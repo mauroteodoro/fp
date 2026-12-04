@@ -647,28 +647,20 @@ window.renderizarGraficos = function() {
 
     // Saldo por conta: real (só pagas) ou projetado (inclui pendentes do mês).
     const nomes = [], saldos = [], coresBar = [];
-    const chaveMesGraf = window.chaveMes(dataFiltro);
 
     contasGlobais.forEach(c => {
-        let s = parseFloat(c.saldoInicial || 0);
-        bancoDeDados.forEach(d => {
-            if ((d.contaId || 'c_padrao') !== c.id) return;
-
-            if (window._modoGraficos === 'real') {
-                if (!d.pago) return;
-            } else {
-                // Projetado: só pendentes DESTE mês (parcelas futuras distantes não entram).
-                if (!d.pago) {
-                    const dataRef = d.vencimento || d.vencimentoOriginal || d.dataLancamento;
-                    if (!dataRef || dataRef.length !== 10) return;
-                    if (dataRef.substring(3) !== chaveMesGraf) return;
-                }
-            }
-
-            const v = valorFloat(d.valor);
-            const isR = d.tipo === 'Receita' || d.natureza === 'Receita';
-            s += isR ? v : -v;
-        });
+        let s = calcularSaldoConta(c.id);
+        if (window._modoGraficos !== 'real') {
+            // Projetado: soma também o que está pendente DESTE mês
+            // (parcelas futuras distantes não entram).
+            const mesG = dataFiltro.getMonth(), anoG = dataFiltro.getFullYear();
+            bancoDeDados.forEach(d => {
+                if ((d.contaId || 'c_padrao') !== c.id) return;
+                if (!itemPertenceAoMes(d, mesG, anoG) || estaPagoNoMes(d, mesG, anoG)) return;
+                const v = valorFloat(d.valor);
+                s += ehReceitaItem(d) ? v : -v;
+            });
+        }
         nomes.push(c.nome);
         saldos.push(s);
         coresBar.push(s >= 0 ? '#4D6BFE' : '#E11D48');

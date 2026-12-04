@@ -30,7 +30,7 @@ document.getElementById('inputImportar').addEventListener('change', function(e) 
                 bancoDeDados.forEach(d => apagarDespesaFirestore(d.id));
                 
                 // 2. Recebe os novos dados e salva na subcoleção
-                bancoDeDados = lido; 
+                bancoDeDados = lido.map(normalizarRecorrenteLegado); 
                 bancoDeDados.forEach(d => salvarDespesaFirestore(d));
                 
                 syncToFirebase(); // Apenas para salvar as demais configs globais se necessário
@@ -53,7 +53,8 @@ function capturarSnapshot() {
         contasGlobais: JSON.parse(JSON.stringify(contasGlobais)),
         meuPerfil: JSON.parse(JSON.stringify(meuPerfil)),
         configHoleriteGlobal: JSON.parse(JSON.stringify(configHoleriteGlobal)),
-        saldoBaseMensalGlobal: JSON.parse(JSON.stringify(saldoBaseMensalGlobal))
+        saldoBaseMensalGlobal: JSON.parse(JSON.stringify(saldoBaseMensalGlobal)),
+        orcamentosGlobais: JSON.parse(JSON.stringify(orcamentosGlobais))
     };
 }
 
@@ -233,12 +234,14 @@ window.restaurarBackup = async function(id) {
         // 🎯 contas NÃO são apagadas — permanecem intactas.
         
         // 4. Aplica o snapshot (EXCETO contas)
-        bancoDeDados = dados.bancoDeDados || [];
+        bancoDeDados = (dados.bancoDeDados || []).map(normalizarRecorrenteLegado);
         categoriasGlobais = dados.categoriasGlobais || [];
         // 🎯 contasGlobais NÃO é tocada — segue com o estado atual.
         meuPerfil = dados.meuPerfil || meuPerfil;
         configHoleriteGlobal = dados.configHoleriteGlobal || {};
         saldoBaseMensalGlobal = dados.saldoBaseMensalGlobal || {};
+        // Checkpoints antigos não guardavam orçamentos: mantém os atuais.
+        if (dados.orcamentosGlobais) orcamentosGlobais = dados.orcamentosGlobais;
         cacheSaldoAcumulado = {};
         
         // 5. Repopula o Firestore com os dados restaurados (EXCETO contas)
@@ -290,6 +293,7 @@ document.getElementById('btnConfirmarReset').addEventListener('click', async fun
         bancoDeDados = [];
         configHoleriteGlobal = {};
         saldoBaseMensalGlobal = {};
+        orcamentosGlobais = {};
         categoriasGlobais = JSON.parse(JSON.stringify(CATEGORIAS_PADRAO)); // Clona as originais
         contasGlobais = [{ id: 'c_padrao', nome: 'Carteira Física', saldoInicial: 0 }];
         meuPerfil = { nome: 'Mauro Santos', email: '', cargo: 'Finanças Pessoais', foto: '', salario: '', horas: '220', dependentes: '0', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP' };

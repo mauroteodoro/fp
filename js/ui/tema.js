@@ -94,9 +94,23 @@ setInterval(() => {
     }
 }, 500);
 
+const _htmlLoaderOriginal = loaderInicial.innerHTML;
+function mostrarFalhaCarregamento() {
+    currentUserUID = null; // bloqueia qualquer gravação com dados incompletos
+    loaderInicial.classList.remove('hidden');
+    loaderInicial.innerHTML = `
+        <div class="text-center px-6 max-w-xs">
+            <p class="font-bold text-slate-800 dark:text-gray-100 mb-1">Não foi possível carregar seus dados</p>
+            <p class="text-sm text-slate-500 dark:text-gray-400 mb-5">Verifique sua conexão. Nada foi alterado.</p>
+            <button type="button" onclick="location.reload()" class="w-full bg-[#4D6BFE] hover:bg-[#4338CA] text-white font-bold py-3 rounded-full mb-2">Tentar de novo</button>
+            <button type="button" onclick="fazerLogout()" class="w-full text-sm text-slate-500 hover:underline py-2">Sair</button>
+        </div>`;
+}
+
 onAuthStateChanged(auth, async (user) => {
     if (user) {
         currentUserUID = user.uid;
+        loaderInicial.innerHTML = _htmlLoaderOriginal;
         loaderInicial.classList.remove('hidden');
         
         try {
@@ -109,7 +123,7 @@ onAuthStateChanged(auth, async (user) => {
                 const despesasSnap = await getDocs(despesasRef);
                 bancoDeDados = [];
                 despesasSnap.forEach(docItem => {
-                    bancoDeDados.push(docItem.data());
+                    bancoDeDados.push(normalizarRecorrenteLegado(docItem.data()));
                 });
 
                 meuPerfil = data.perfil || meuPerfil;
@@ -161,7 +175,16 @@ onAuthStateChanged(auth, async (user) => {
                 
                 await syncToFirebase();
             }
-        } catch(e) { console.error("Erro ao baixar dados:", e); }
+        } catch(e) {
+            // 🎯 Antes o app abria VAZIO quando o download falhava (rede
+            //    instável, sessão expirada). Parecia que os dados tinham
+            //    sumido, qualquer alteração gravava por cima de uma base
+            //    incompleta e o backup automático guardava esse estado vazio.
+            //    Agora fica no carregamento, com a opção de tentar de novo.
+            console.error("Erro ao baixar dados:", e);
+            mostrarFalhaCarregamento();
+            return;
+        }
         
         loginScreen.classList.add('opacity-0');
         setTimeout(() => { 
