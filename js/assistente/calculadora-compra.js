@@ -163,7 +163,7 @@ function asRespAnaliseCompra(valor, parcelasMaximas, reservaMin, nomeItem, opts)
 
     let html = `
         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-1">${nomeItem ? '💻 Análise · ' + nome : '🛒 Análise de compra'}</p>
-        <p class="text-2xl font-bold text-[#4D6BFE] font-montserrat tracking-tight mb-1">${formatMoeda(valor)}</p>
+        <p class="text-2xl font-bold text-[#3D63FF] font-montserrat tracking-tight mb-1">${formatMoeda(valor)}</p>
         ${reservaMin > 0 ? `<p class="text-[11px] text-slate-500 dark:text-gray-400 mb-3">Reserva mínima mensal: <strong>${formatMoeda(reservaMin)}</strong></p>` : '<div class="mb-3"></div>'}
     `;
 

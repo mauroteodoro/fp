@@ -124,54 +124,45 @@ const CATEGORIAS_PADRAO = [
 ];
 
 let categoriasGlobais = [];
+// Bancos disponíveis para as contas. Os logos ficam em assets/bancos/ (servidos
+// pelo próprio app: não dependem de sites externos e funcionam offline).
+//   cor   → cor da marca (usada no monograma de reserva)
+//   cheio → a arte já é um quadrado colorido: ocupa o selo inteiro
 const BANCOS = {
-    'itau': { id: 'itau', nome: 'Itaú', domain: 'itau.com.br' },
-    'nubank': { id: 'nubank', nome: 'Nubank', domain: 'nubank.com.br', customImg: 'https://upload.wikimedia.org/wikipedia/commons/f/f7/Nubank_logo_2021.svg' },
-    'inter': { id: 'inter', nome: 'Inter', domain: 'bancointer.com.br', customImg: 'https://upload.wikimedia.org/wikipedia/commons/c/c1/Bancointer_oficial.png' },
-    // bgFixo: envolve o PNG em selo branco (funde no light, destaca no dark).
-    'mp': { id: 'mp', nome: 'Mercado Pago', domain: 'mercadopago.com.br', customImg: 'https://upload.wikimedia.org/wikipedia/commons/c/cb/Mercado_Pago_logo.svg' },
-    'bradesco': { id: 'bradesco', nome: 'Bradesco', domain: 'bradesco.com.br' },
-    'santander': { id: 'santander', nome: 'Santander', domain: 'santander.com.br' },
-    'bb': { id: 'bb', nome: 'B. do Brasil', domain: 'bb.com.br' },
-    'caixa': { id: 'caixa', nome: 'Caixa', domain: 'caixa.gov.br', customImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Caixa_Econ%C3%B4mica_Federal_logo.svg/512px-Caixa_Econ%C3%B4mica_Federal_logo.svg.png' },
-    // bgFixoDark: fundo branco só no dark (logo escuro sumiria no fundo escuro).
-    'c6': { id: 'c6', nome: 'C6 Bank', domain: 'c6bank.com.br', customImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/C6_Bank_logo.svg/512px-C6_Bank_logo.svg.png', bgFixoDark: '#ffffff' },
-    'sicredi': { id: 'sicredi', nome: 'Sicredi', domain: 'sicredi.com.br', customImg: 'https://upload.wikimedia.org/wikipedia/commons/thumb/5/59/Sicredi_logo.svg/512px-Sicredi_logo.svg.png' },
-    'carteira': { id: 'carteira', nome: 'Carteira Física', isIcon: true, svg: '<svg class="w-full h-full text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>' },
-    'outros': { id: 'outros', nome: 'Outra Conta', isIcon: true, svg: '<svg class="w-full h-full text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"></path></svg>' }
+    'itau':      { id: 'itau',      nome: 'Itaú',            logo: 'assets/bancos/itau.svg',      cor: '#EC7000', cheio: true },
+    'nubank':    { id: 'nubank',    nome: 'Nubank',          logo: 'assets/bancos/nubank.svg',    cor: '#820AD1' },
+    'inter':     { id: 'inter',     nome: 'Inter',           logo: 'assets/bancos/inter.svg',     cor: '#FF7A00', cheio: true },
+    'mp':        { id: 'mp',        nome: 'Mercado Pago',    logo: 'assets/bancos/mp.svg',        cor: '#00B1EA' },
+    'bradesco':  { id: 'bradesco',  nome: 'Bradesco',        logo: 'assets/bancos/bradesco.svg',  cor: '#CC092F' },
+    'santander': { id: 'santander', nome: 'Santander',       logo: 'assets/bancos/santander.svg', cor: '#EC0000' },
+    'bb':        { id: 'bb',        nome: 'B. do Brasil',    logo: 'assets/bancos/bb.svg',        cor: '#FCFC30', cheio: true },
+    'caixa':     { id: 'caixa',     nome: 'Caixa',           logo: 'assets/bancos/caixa.svg',     cor: '#005CA9', cheio: true },
+    'c6':        { id: 'c6',        nome: 'C6 Bank',         logo: 'assets/bancos/c6.svg',        cor: '#242424' },
+    'sicredi':   { id: 'sicredi',   nome: 'Sicredi',         logo: 'assets/bancos/sicredi.svg',   cor: '#3FA110' },
+    'sicoob':    { id: 'sicoob',    nome: 'Sicoob',          logo: 'assets/bancos/sicoob.svg',    cor: '#003641' },
+    'picpay':    { id: 'picpay',    nome: 'PicPay',          logo: 'assets/bancos/picpay.svg',    cor: '#21C25E' },
+    'btg':       { id: 'btg',       nome: 'BTG Pactual',     logo: 'assets/bancos/btg.svg',       cor: '#195AB4', cheio: true },
+    'xp':        { id: 'xp',        nome: 'XP',              logo: 'assets/bancos/xp.svg',        cor: '#111111' },
+    'neon':      { id: 'neon',      nome: 'Neon',            logo: 'assets/bancos/neon.svg',      cor: '#00A5F0', cheio: true },
+    'safra':     { id: 'safra',     nome: 'Safra',           logo: 'assets/bancos/safra.svg',     cor: '#0E1E54' },
+    'stone':     { id: 'stone',     nome: 'Stone',           logo: 'assets/bancos/stone.svg',     cor: '#00A868' },
+    'carteira':  { id: 'carteira',  nome: 'Carteira Física', isIcon: true, cor: '#059669', svg: '<svg class="w-[58%] h-[58%]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>' },
+    'outros':    { id: 'outros',    nome: 'Outra Conta',     isIcon: true, cor: '#64748B', svg: '<svg class="w-[58%] h-[58%]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>' }
 };
 
+// Selo do banco: quadrado de cantos arredondados (como o ícone de um app),
+// igual em todos os lugares e nos dois temas. Ocupa 100% do contêiner,
+// então o tamanho vem de quem chama (w-8 h-8, w-10 h-10…).
 function renderBankLogo(b) {
-    // Logo sem moldura — tamanho natural, limitado ao container.
-
-    // 1. Ícones SVG genéricos (Carteira, Outros) — herdam a cor do próprio SVG
+    if (!b) b = BANCOS['outros'];
+    const cor = b.cor || '#64748B';
     if (b.isIcon) {
-        return `<div class="w-full h-full flex items-center justify-center">${b.svg}</div>`;
+        return `<div class="selo-banco selo-banco--icone" style="--cor-banco:${cor}" aria-hidden="true">${b.svg}</div>`;
     }
-
-    // 2. SVG Nativo injetado direto no código
-    if (b.isRawSvg) {
-        return `<div class="w-full h-full flex items-center justify-center">${b.svg}</div>`;
-    }
-
-    // 3. Imagens externas (Clearbit, custom ou fallback Google)
-    const imgSource = b.customImg ? b.customImg : `https://logo.clearbit.com/${b.domain}`;
-    const classeInversao = b.logoEscuro ? ' logo-invert-light' : '';
-
-    // no-referrer evita bloqueio de hotlink em logodownload.org.
-    const imgTag = `<img src="${imgSource}" referrerpolicy="no-referrer" onload="this.style.opacity='1'" onerror="this.onerror=null; this.src='https://www.google.com/s2/favicons?domain=${b.domain}&sz=128';" alt="${b.nome}" style="opacity:0; transition: opacity 0.25s ease;" class="w-full h-full object-contain${classeInversao}">`;
-
-    // PNG com fundo branco embutido → wrapper com bgFixo + cantos arredondados.
-    if (b.bgFixo) {
-        return `<div class="w-full h-full rounded-md overflow-hidden flex items-center justify-center" style="background-color: ${b.bgFixo};">${imgTag}</div>`;
-    }
-
-    // Fundo condicional por tema: cor só no dark mode.
-    if (b.bgFixoDark) {
-        return `<div class="w-full h-full rounded-md overflow-hidden flex items-center justify-center banco-bg-fixo-dark" style="--bg-fixo-cor: ${b.bgFixoDark};">${imgTag}</div>`;
-    }
-
-    return imgTag;
+    const iniciais = (b.nome || '?').replace(/[^A-Za-zÀ-ú0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+    // Se o arquivo faltar, cai num monograma com a cor do banco.
+    const reserva = `this.parentNode.classList.add('selo-banco--monograma'); this.replaceWith(Object.assign(document.createElement('span'), { textContent: '${iniciais}' }));`;
+    return `<div class="selo-banco${b.cheio ? ' selo-banco--cheio' : ''}" style="--cor-banco:${cor}"><img src="${b.logo}" alt="${b.nome}" loading="lazy" decoding="async" draggable="false" onerror="${reserva}"></div>`;
 }
 
 function getSVGIcon(name, classes = "w-5 h-5") {

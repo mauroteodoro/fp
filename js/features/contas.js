@@ -79,7 +79,7 @@ window.renderListaContasModal = function() {
                 </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
-                <button type="button" onclick="abrirEdicaoConta('${c.id}')" title="Editar conta" class="text-slate-400 hover:text-[#4D6BFE] transition-colors p-2 active:scale-90 rounded-lg">
+                <button type="button" onclick="abrirEdicaoConta('${c.id}')" title="Editar conta" class="text-slate-400 hover:text-[#3D63FF] transition-colors p-2 active:scale-90 rounded-lg">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                 </button>
                 <button type="button" onclick="apagarContaDireto('${c.id}')" title="Apagar conta" class="text-slate-400 hover:text-red-500 transition-colors p-2 active:scale-90 rounded-lg">
@@ -99,12 +99,12 @@ window.renderGridBancos = function(bancoSelecionado) {
         btn.type = 'button';
         btn.title = b.nome;
         const isSelected = bancoSelecionado === b.id;
-        btn.className = `p-1 flex flex-col items-center justify-center rounded-lg transition-all border-2 ${isSelected ? 'border-[#4D6BFE] bg-[#4D6BFE]/5' : 'border-transparent hover:bg-[#4D6BFE]/5'}`;
+        btn.className = `p-1 flex flex-col items-center justify-center rounded-lg transition-all border-2 ${isSelected ? 'border-[#3D63FF] bg-[#3D63FF]/5' : 'border-transparent hover:bg-[#3D63FF]/5'}`;
         btn.innerHTML = `
-            <div class="w-7 h-7 mb-0.5 shrink-0">
+            <div class="w-9 h-9 mb-1 shrink-0">
                 ${renderBankLogo(b)}
             </div>
-            <span class="text-[7.5px] font-semibold leading-tight ${isSelected ? 'text-[#4D6BFE]' : 'text-slate-500'} truncate w-full text-center">${b.nome}</span>
+            <span class="text-[10px] font-semibold leading-tight ${isSelected ? 'text-[#3D63FF]' : 'text-slate-500'} truncate w-full text-center">${b.nome}</span>
         `;
         // stopPropagation: botão é recriado no clique — sem isso o backdrop fecharia o modal.
         btn.onclick = (e) => {
@@ -252,7 +252,7 @@ window.renderTabelaContasTela = function() {
         div.className = "hidden md:grid grid-cols-[minmax(180px,2fr)_minmax(100px,1fr)_minmax(100px,1fr)_minmax(100px,1fr)_minmax(100px,1fr)] gap-3 p-4 border-b border-slate-100 dark:border-[#1e2a40] hover:bg-slate-50 dark:hover:bg-[#1a2639] transition-colors items-center last:border-0";
         div.innerHTML = `
             <div class="flex items-center gap-3 overflow-hidden pr-2">
-                <div class="w-8 h-8 shrink-0">${renderBankLogo(b)}</div>
+                <div class="w-9 h-9 shrink-0">${renderBankLogo(b)}</div>
                 <span class="font-bold text-sm text-slate-700 dark:text-gray-200 truncate">${c.nome}</span>
             </div>
             <div class="text-center text-slate-500 dark:text-gray-400 font-medium valor-sensivel">${formatMoeda(saldoInicialMes)}</div>
@@ -263,27 +263,22 @@ window.renderTabelaContasTela = function() {
         corpoTabela.appendChild(div);
 
         const divMob = document.createElement('div');
-        divMob.className = "md:hidden flex flex-col p-4 border-b border-slate-100 dark:border-[#1e2a40] gap-3 last:border-0";
+        divMob.className = "md:hidden flex items-center gap-3 px-5 py-4 border-b border-slate-100 dark:border-[#1e2a40] last:border-0";
         divMob.innerHTML = `
-            <div class="flex justify-between items-center">
-                <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-8 h-8 shrink-0">${renderBankLogo(b)}</div>
-                    <span class="font-bold text-sm text-slate-700 dark:text-gray-200 truncate">${c.nome}</span>
+            <div class="w-11 h-11 shrink-0">${renderBankLogo(b)}</div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-baseline justify-between gap-2">
+                    <span class="font-semibold text-[15px] text-slate-800 dark:text-gray-100 truncate">${c.nome}</span>
+                    <span class="font-bold text-[16px] ${saldoReal < 0 ? 'text-red-600 dark:text-red-400' : 'text-slate-900 dark:text-white'} valor-sensivel whitespace-nowrap">${formatMoeda(saldoReal)}</span>
                 </div>
-                <button type="button" onclick="abrirEdicaoContaPelaTela('${c.id}')" class="text-slate-400 hover:text-slate-900 dark:hover:text-cyan-400 p-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
-                </button>
-            </div>
-            <div class="flex justify-between text-xs text-slate-500 dark:text-gray-400">
-                <span>Inicial: <span class="valor-sensivel">${formatMoeda(saldoInicialMes)}</span></span>
-            </div>
-            <div class="flex justify-between items-end">
-                <div class="flex flex-col gap-1 text-xs">
-                    <span class="text-green-600 dark:text-green-500">Rec: <span class="valor-sensivel">${formatMoeda(recMes)}</span></span>
-                    <span class="text-red-600 dark:text-red-400">Desp: <span class="valor-sensivel">${formatMoeda(despMes)}</span></span>
+                <div class="flex items-center gap-3 mt-1 text-[12px] text-slate-500 dark:text-gray-400">
+                    <span class="text-emerald-600 dark:text-emerald-400 valor-sensivel whitespace-nowrap">+ ${formatMoeda(recMes)}</span>
+                    <span class="text-rose-600 dark:text-rose-400 valor-sensivel whitespace-nowrap">− ${formatMoeda(despMes)}</span>
                 </div>
-                <div class="font-bold text-lg text-[#0F172A] dark:text-indigo-400 valor-sensivel">${formatMoeda(saldoReal)}</div>
             </div>
+            <button type="button" onclick="abrirEdicaoContaPelaTela('${c.id}')" aria-label="Editar ${c.nome}" class="-mr-2 w-9 h-9 shrink-0 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-[#1a2639]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z"></path></svg>
+            </button>
         `;
         corpoTabela.appendChild(divMob);
     });
@@ -627,7 +622,7 @@ function configurarNavContasMobile() {
         dots.forEach((dot, i) => {
             if (i === idx) {
                 // Ativo: traço alongado, roxo-marca, transição longa
-                dot.className = 'nav-conta-dot w-7 h-2.5 rounded-full bg-[#4D6BFE] transition-all duration-300 ease-out';
+                dot.className = 'nav-conta-dot w-7 h-2.5 rounded-full bg-[#3D63FF] transition-all duration-300 ease-out';
             } else {
                 // Inativo: bolinha cinza média — visível o suficiente
                 // para o usuário saber que a conta existe, apagado o
@@ -828,7 +823,7 @@ window.renderizarCarrosselContas = function() {
         let b = BANCOS[c.banco || 'carteira'] || BANCOS['outros'];
 
         let div = document.createElement('div');
-        div.className = "w-full sm:w-auto sm:min-w-[240px] snap-start flex-shrink-0 flex flex-col justify-between cursor-grab active:cursor-grabbing select-none relative rounded-xl px-5 py-4 bg-transparent hover:bg-slate-50 dark:hover:bg-[#1a2639] gap-3";
+        div.className = "cartao-conta w-full sm:w-auto sm:min-w-[220px] snap-start flex-shrink-0 flex flex-col justify-between cursor-grab active:cursor-grabbing select-none relative rounded-2xl p-4 gap-4";
         div.style.transition = 'transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, background-color 0.2s ease';
         div.dataset.contaId = c.id;
         div.style.scrollSnapStop = 'always';
@@ -898,15 +893,16 @@ window.renderizarCarrosselContas = function() {
         div.innerHTML = `
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-3 overflow-hidden">
-                    <div class="w-9 h-9 shrink-0">${renderBankLogo(b)}</div>
-                    <span class="font-semibold text-sm text-slate-600 dark:text-gray-300 truncate">${c.nome}</span>
+                    <div class="w-10 h-10 shrink-0">${renderBankLogo(b)}</div>
+                    <span class="font-semibold text-[15px] text-slate-700 dark:text-gray-200 truncate">${c.nome}</span>
                 </div>
-                <button type="button" onclick="abrirModalAjuste('Conta|${c.id}')" title="Reajustar" class="p-1.5 text-slate-300 dark:text-gray-500 hover:text-[#4D6BFE] transition-colors active:scale-90 rounded-full hover:bg-[#4D6BFE]/10 shrink-0">
+                <button type="button" onclick="abrirModalAjuste('Conta|${c.id}')" title="Reajustar" class="p-1.5 text-slate-300 dark:text-gray-500 hover:text-[#3D63FF] transition-colors active:scale-90 rounded-full hover:bg-[#3D63FF]/10 shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                 </button>
             </div>
             <div class="flex flex-col mt-auto">
-                <p class="font-montserrat font-bold ${isNeg ? 'text-red-600 dark:text-red-500' : 'text-slate-900 dark:text-white'} valor-sensivel text-xl tracking-tight">
+                <p class="text-[11px] font-medium text-slate-400 dark:text-gray-500 mb-0.5">Saldo atual</p>
+                <p class="font-montserrat font-bold ${isNeg ? 'text-red-600 dark:text-red-500' : 'text-slate-900 dark:text-white'} valor-sensivel text-[22px] leading-tight tracking-tight">
                     ${formatMoeda(saldoReal)}
                 </p>
             </div>

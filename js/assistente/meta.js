@@ -232,11 +232,11 @@ function asRespPlanejarMeta(valorMeta, valorAtual, mesAlvo, anoAlvo, pisoMensal)
     let html = `
         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-1">🎯 Meta · ${nomeMeses[mesAlvo]}/${anoAlvo}</p>
         <div class="flex justify-between items-baseline mb-1">
-            <p class="text-2xl font-bold text-[#4D6BFE] font-montserrat tracking-tight">${formatMoeda(valorMeta)}</p>
+            <p class="text-2xl font-bold text-[#3D63FF] font-montserrat tracking-tight">${formatMoeda(valorMeta)}</p>
             <span class="text-[11px] font-semibold text-slate-500 dark:text-gray-400">${pct.toFixed(0)}%</span>
         </div>
         <div class="w-full h-2 bg-slate-200 dark:bg-[#1a2639] rounded-full overflow-hidden mb-3">
-            <div class="h-full bg-gradient-to-r from-[#4D6BFE] to-[#6B85FF] rounded-full" style="width: ${pct}%"></div>
+            <div class="h-full bg-gradient-to-r from-[#3D63FF] to-[#6E8BFF] rounded-full" style="width: ${pct}%"></div>
         </div>
         <div class="grid grid-cols-2 gap-2 mb-3">
             <div class="bg-slate-50 dark:bg-[#0b1120] p-2.5 rounded-lg border border-slate-200 dark:border-[#1e2a40]">
@@ -298,7 +298,7 @@ function asRespPlanejarMeta(valorMeta, valorAtual, mesAlvo, anoAlvo, pisoMensal)
             }
             return `<div class="flex justify-between gap-2 text-[11.5px]">
                 <span class="text-slate-500 dark:text-gray-400">${nomeMeses[m.mes].substring(0,3)}/${String(m.ano).substring(2)}${marcador}</span>
-                <span class="font-bold text-[#4D6BFE] whitespace-nowrap">${formatMoeda(m.capacidade)}</span>
+                <span class="font-bold text-[#3D63FF] whitespace-nowrap">${formatMoeda(m.capacidade)}</span>
             </div>`;
         }).join('');
 
@@ -359,7 +359,7 @@ function asRespPlanejarMeta(valorMeta, valorAtual, mesAlvo, anoAlvo, pisoMensal)
                     ${amostra.map(m => `
                         <div class="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11.5px] items-baseline">
                             <span class="text-slate-500 dark:text-gray-400 min-w-[72px] shrink-0">${nomeMeses[m.mes].substring(0,3)}/${String(m.ano).substring(2)}</span>
-                            <span class="font-bold text-[#4D6BFE] flex-1 text-right shrink-0 whitespace-nowrap">${formatMoeda(m.alocacao)}</span>
+                            <span class="font-bold text-[#3D63FF] flex-1 text-right shrink-0 whitespace-nowrap">${formatMoeda(m.alocacao)}</span>
                             <span class="text-[10px] text-slate-400 dark:text-gray-500 w-full sm:w-auto sm:min-w-[80px] text-right shrink-0 whitespace-nowrap">sobra ${formatMoeda(m.sobra)}</span>
                         </div>
                     `).join('')}
@@ -620,7 +620,7 @@ function asSugestoes(lista) {
         <div class="mt-3 pt-3 border-t border-slate-300/60 dark:border-[#2a3850]/60">
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-1.5">Perguntas relacionadas</p>
             <div class="flex flex-wrap gap-1.5">
-                ${lista.map(s => `<button type="button" data-q="${s.q}" onclick="asPerguntar(this.dataset.q)" class="px-2.5 py-1 text-[11px] font-medium rounded-full bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-600 dark:text-gray-300 hover:border-[#4D6BFE] hover:text-[#4D6BFE] dark:hover:text-cyan-400 transition-colors active:scale-95 whitespace-nowrap">${s.txt}</button>`).join('')}
+                ${lista.map(s => `<button type="button" data-q="${s.q}" onclick="asPerguntar(this.dataset.q)" class="px-2.5 py-1 text-[11px] font-medium rounded-full bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-600 dark:text-gray-300 hover:border-[#3D63FF] hover:text-[#3D63FF] dark:hover:text-cyan-400 transition-colors active:scale-95 whitespace-nowrap">${s.txt}</button>`).join('')}
             </div>
         </div>
     `;
@@ -698,7 +698,7 @@ function asRespFerias(mes, ano, foco) {
         return `
             ${aviso}
             <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-1">Férias · ${nomeAlvo}/${anoFinal}</p>
-            <p class="text-3xl font-bold text-[#4D6BFE] dark:text-cyan-400 font-montserrat tracking-tight mb-1">${dias} dias corridos</p>
+            <p class="text-3xl font-bold text-[#3D63FF] dark:text-cyan-400 font-montserrat tracking-tight mb-1">${dias} dias corridos</p>
             <p class="text-slate-600 dark:text-gray-300 text-[13px]">De <strong>${fmt(dtInicio)}</strong> a <strong>${fmt(dtFim)}</strong>.</p>
             <p class="text-[11px] text-slate-400 dark:text-gray-500 mt-2 leading-snug">Para ver o valor a receber, pergunte <em>"Quanto vou receber de férias?"</em>.</p>
             ${sugestoes}
@@ -887,7 +887,7 @@ function asRespNaoEntendi() {
         <p class="text-[12px] text-slate-500 dark:text-gray-400 mt-2 mb-3">Toque em uma das opções abaixo ou digite <strong>ajuda</strong>:</p>
         <div class="flex flex-wrap gap-1.5">
             ${opcoes.map(o =>
-                `<button type="button" data-q="${o.q}" onclick="asPerguntar(this.dataset.q)" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-full bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-[#1a2639] hover:border-[#4D6BFE] dark:hover:border-[#4D6BFE] transition-colors active:scale-95 whitespace-nowrap">${o.txt}</button>`
+                `<button type="button" data-q="${o.q}" onclick="asPerguntar(this.dataset.q)" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-full bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:bg-slate-50 dark:hover:bg-[#1a2639] hover:border-[#3D63FF] dark:hover:border-[#3D63FF] transition-colors active:scale-95 whitespace-nowrap">${o.txt}</button>`
             ).join('')}
         </div>
     `;

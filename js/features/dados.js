@@ -160,7 +160,7 @@ window.renderListaBackups = async function() {
                 <span class="text-[10px] text-slate-400 font-semibold whitespace-nowrap shrink-0">${b.resumo.despesas} lanç. · ${b.resumo.contas} contas</span>
             </div>
             <div class="flex gap-2">
-                <button type="button" onclick="restaurarBackup('${b.id}')" class="flex-1 bg-[#4D6BFE] hover:bg-[#4338CA] text-white font-bold py-2 rounded-lg text-xs transition-all active:scale-95">Restaurar</button>
+                <button type="button" onclick="restaurarBackup('${b.id}')" class="flex-1 bg-[#3D63FF] hover:bg-[#2F4FE6] text-white font-bold py-2 rounded-lg text-xs transition-all active:scale-95">Restaurar</button>
                 <button type="button" onclick="apagarBackup('${b.id}')" class="bg-red-50 dark:bg-red-900/20 hover:bg-red-100 dark:hover:bg-red-900/40 text-red-500 dark:text-red-400 border border-red-200 dark:border-red-900/30 font-bold py-2 px-3 rounded-lg text-xs transition-colors active:scale-95">Apagar</button>
             </div>
         `;

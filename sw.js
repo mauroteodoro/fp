@@ -9,7 +9,7 @@
 //  • Firebase (dados, login): sempre rede, nunca cache.
 //
 // Ao mudar a estratégia, incremente CACHE para descartar o cache antigo.
-const CACHE = 'financas-v2';
+const CACHE = 'financas-v3';
 
 self.addEventListener('install', () => {
   self.skipWaiting();

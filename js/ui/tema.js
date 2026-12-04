@@ -50,7 +50,7 @@ function atualizarBotoesTema() {
     const btnEscuro = document.getElementById('btnTemaEscuro');
     if (!btnClaro || !btnEscuro) return;
 
-    const ativoClasses = ['bg-[#4D6BFE]', 'text-white', 'border-[#4D6BFE]', 'shadow-md', 'shadow-[#4D6BFE]/30'];
+    const ativoClasses = ['bg-[#3D63FF]', 'text-white', 'border-[#3D63FF]', 'shadow-md', 'shadow-[#3D63FF]/30'];
     const inativoClasses = ['bg-slate-100', 'dark:bg-[#1a2639]', 'text-slate-700', 'dark:text-gray-300', 'border-slate-200', 'dark:border-[#1e2a40]'];
 
     const marcar = (btn, isAtivo) => {
@@ -102,7 +102,7 @@ function mostrarFalhaCarregamento() {
         <div class="text-center px-6 max-w-xs">
             <p class="font-bold text-slate-800 dark:text-gray-100 mb-1">Não foi possível carregar seus dados</p>
             <p class="text-sm text-slate-500 dark:text-gray-400 mb-5">Verifique sua conexão. Nada foi alterado.</p>
-            <button type="button" onclick="location.reload()" class="w-full bg-[#4D6BFE] hover:bg-[#4338CA] text-white font-bold py-3 rounded-full mb-2">Tentar de novo</button>
+            <button type="button" onclick="location.reload()" class="w-full bg-[#3D63FF] hover:bg-[#2F4FE6] text-white font-bold py-3 rounded-full mb-2">Tentar de novo</button>
             <button type="button" onclick="fazerLogout()" class="w-full text-sm text-slate-500 hover:underline py-2">Sair</button>
         </div>`;
 }

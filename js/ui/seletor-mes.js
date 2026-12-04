@@ -48,7 +48,7 @@ function renderizarPainelMes() {
         const btn = document.createElement('button'); const ativo = (idx === dataFiltro.getMonth() && anoSeletor === dataFiltro.getFullYear());
         btn.type = 'button'; 
         // Atualizado para rounded-full e hover azuladinho
-        btn.className = `text-xs font-semibold py-2 rounded-full transition-colors ${ativo ? 'bg-[#4D6BFE] text-white shadow-md shadow-[#4D6BFE]/20' : 'hover:bg-[#4D6BFE]/10 text-slate-600'}`;
+        btn.className = `text-xs font-semibold py-2 rounded-full transition-colors ${ativo ? 'bg-[#3D63FF] text-white shadow-md shadow-[#3D63FF]/20' : 'hover:bg-[#3D63FF]/10 text-slate-600'}`;
         btn.textContent = nome.substring(0, 3);
         btn.addEventListener('click', () => { dataFiltro.setFullYear(anoSeletor); dataFiltro.setMonth(idx); renderizarMesTopo(); fecharPainelMes(); });
         gridMeses.appendChild(btn);

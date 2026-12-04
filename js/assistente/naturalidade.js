@@ -32,7 +32,7 @@ function asSaudacaoHora() {
 
 // 🎯 Botão inline de sugestão (padrão visual único).
 function asBotaoInline(txt, q) {
-    return `<button type="button" data-q="${q}" onclick="asPerguntar(this.dataset.q)" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-full bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:bg-[#4D6BFE]/5 dark:hover:bg-[#4D6BFE]/10 hover:border-[#4D6BFE] dark:hover:border-[#4D6BFE] hover:text-[#4D6BFE] dark:hover:text-[#4D6BFE] transition-all active:scale-95 whitespace-nowrap">${txt}</button>`;
+    return `<button type="button" data-q="${q}" onclick="asPerguntar(this.dataset.q)" class="px-2.5 py-1.5 text-[11px] font-semibold rounded-full bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:bg-[#3D63FF]/5 dark:hover:bg-[#3D63FF]/10 hover:border-[#3D63FF] dark:hover:border-[#3D63FF] hover:text-[#3D63FF] dark:hover:text-[#3D63FF] transition-all active:scale-95 whitespace-nowrap">${txt}</button>`;
 }
 
 // ---------- RESPOSTAS DE CORTESIA ----------
@@ -337,7 +337,7 @@ function asInterpretar(texto) {
                             'Quero juntar 5000 até dezembro sobrando 400 por mês',
                             'Preciso juntar 6500 até março de 2027, tenho 1200 no Cofrinho',
                             'Quero juntar 10000 até dezembro, usar 500 do Cofrinho como entrada'
-                        ].map(q => `<button type="button" data-q="${q}" onclick="asPerguntar(this.dataset.q)" class="w-full text-left px-3 py-2 text-[12px] rounded-lg bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:border-[#4D6BFE] hover:text-[#4D6BFE] transition-all active:scale-[0.98]">${q}</button>`).join('')}
+                        ].map(q => `<button type="button" data-q="${q}" onclick="asPerguntar(this.dataset.q)" class="w-full text-left px-3 py-2 text-[12px] rounded-lg bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:border-[#3D63FF] hover:text-[#3D63FF] transition-all active:scale-[0.98]">${q}</button>`).join('')}
                     </div>
                 `;
             }
@@ -360,11 +360,11 @@ function asInterpretar(texto) {
                 };
                 return `
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-1">🎯 Meta · ${nomeMeses[dtAlvo.mes]}/${dtAlvo.ano}</p>
-                    <p class="text-2xl font-bold text-[#4D6BFE] font-montserrat tracking-tight mb-2">${formatMoeda(vMeta)}</p>
+                    <p class="text-2xl font-bold text-[#3D63FF] font-montserrat tracking-tight mb-2">${formatMoeda(vMeta)}</p>
                     <p class="text-slate-600 dark:text-gray-300 text-[13px] mb-3">
                         ${vAtual > 0 ? `Começando com <strong>${formatMoeda(vAtual)}</strong>, faltam <strong>${formatMoeda(vMeta - vAtual)}</strong>. ` : ''}Antes de montar o plano, uma pergunta:
                     </p>
-                    <div class="p-3 bg-[#4D6BFE]/5 dark:bg-[#4D6BFE]/10 rounded-xl border border-[#4D6BFE]/20 dark:border-[#4D6BFE]/30">
+                    <div class="p-3 bg-[#3D63FF]/5 dark:bg-[#3D63FF]/10 rounded-xl border border-[#3D63FF]/20 dark:border-[#3D63FF]/30">
                         <p class="text-[13px] text-slate-700 dark:text-gray-200 leading-relaxed">
                             <strong>Quer manter alguma reserva mensal?</strong> Ou seja, um valor que sobra para outras coisas depois de guardar para a meta.
                         </p>
@@ -401,7 +401,7 @@ function asInterpretar(texto) {
                     'Dá pra comprar uma TV de 3000 em 6x?',
                     'Consigo comprar um notebook de 4000 sobrando 400?',
                     'Consigo comprar um sofá de 2500 parcelado?'
-                ].map(q => `<button type="button" data-q="${q}" onclick="asPerguntar(this.dataset.q)" class="w-full text-left px-3 py-2 text-[12px] rounded-lg bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:border-[#4D6BFE] hover:text-[#4D6BFE] transition-all active:scale-[0.98]">${q}</button>`).join('')}
+                ].map(q => `<button type="button" data-q="${q}" onclick="asPerguntar(this.dataset.q)" class="w-full text-left px-3 py-2 text-[12px] rounded-lg bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:border-[#3D63FF] hover:text-[#3D63FF] transition-all active:scale-[0.98]">${q}</button>`).join('')}
             </div>
         `;
     }
@@ -735,9 +735,13 @@ window.asAtualizarSaudacaoPerfil = function() {
             const salvo = JSON.parse(localStorage.getItem('fabAssistentePosV2') || 'null');
             if (salvo && typeof salvo.x === 'number' && typeof salvo.y === 'number') return salvo;
         } catch(_) {}
+        // Canto inferior direito, logo acima da barra de navegação
+        // (ali não cobre valores dos cards).
+        const nav = document.getElementById('mobileBottomNav');
+        const topoNav = nav ? nav.getBoundingClientRect().top : window.innerHeight - 86;
         return {
-            x: window.innerWidth - BTN_SIZE - MARGEM,
-            y: Math.max(MARGEM, Math.round(window.innerHeight * 0.6) - BTN_SIZE / 2)
+            x: window.innerWidth - BTN_SIZE - MARGEM - 4,
+            y: Math.max(MARGEM, Math.round((topoNav > 0 ? topoNav : window.innerHeight - 86) - BTN_SIZE - 14))
         };
     }
 

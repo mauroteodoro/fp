@@ -29,7 +29,7 @@ window.exportarReciboPDF = function() {
     .row span:first-child { color: #475569; }
     .row span:last-child { font-weight: 600; }
     .totais { display: flex; gap: 20px; margin-top: 24px; }
-    .totais > div { flex: 1; padding: 16px; background: #F7F8FB; border-radius: 12px; }
+    .totais > div { flex: 1; padding: 16px; background: #F3F5FA; border-radius: 12px; }
     .totais p:first-child { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: #94A3B8; margin-bottom: 6px; }
     .totais p:last-child { font-size: 18px; font-weight: 800; }
     .liquido { margin-top: 20px; padding: 20px; background: #0B1120; color: #fff; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; }
