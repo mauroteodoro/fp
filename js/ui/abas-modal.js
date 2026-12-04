@@ -31,16 +31,16 @@ function marcarBtnMenuAtivo(el) {
         'hover:bg-slate-50', 'dark:hover:bg-[#1a2639]'
     );
     el.classList.add(
-        'bg-[#4D6BFE]', 'text-white',
-        'shadow-md', 'shadow-[#4D6BFE]/20'
+        'bg-[#3D63FF]', 'text-white',
+        'shadow-md', 'shadow-[#3D63FF]/20'
     );
 }
 
 function marcarBtnMenuInativo(el) {
     if (!el) return;
     el.classList.remove(
-        'bg-[#4D6BFE]', 'text-white',
-        'shadow-md', 'shadow-[#4D6BFE]/20', 'shadow-[#4D6BFE]/30'
+        'bg-[#3D63FF]', 'text-white',
+        'shadow-md', 'shadow-[#3D63FF]/20', 'shadow-[#3D63FF]/30'
     );
     el.classList.add(
         'bg-transparent',
@@ -66,13 +66,13 @@ window.abrirTela = function(tela) {
         const ativo = btn.dataset.bottomTela === chaveTelaBottom;
         // 🎯 `is-active-bottom` é a fonte de verdade do estado ativo.
         // O CSS no fim do <style> usa essa classe + `!important` para
-        // FORÇAR `color: #4D6BFE` no item ativo, vencendo qualquer
+        // FORÇAR `color: #3D63FF` no item ativo, vencendo qualquer
         // utilitário do Tailwind CDN que possa sobrescrever.
-        // `text-[#4D6BFE]` continua sendo adicionada por compat, mas
+        // `text-[#3D63FF]` continua sendo adicionada por compat, mas
         // quem manda agora é o CSS externo.
-        btn.classList.remove('text-[#4D6BFE]', 'dark:text-cyan-400', 'text-slate-500', 'dark:text-gray-400', 'is-active-bottom');
+        btn.classList.remove('text-[#3D63FF]', 'dark:text-cyan-400', 'text-slate-500', 'dark:text-gray-400', 'is-active-bottom');
         if (ativo) {
-            btn.classList.add('text-[#4D6BFE]', 'is-active-bottom');
+            btn.classList.add('text-[#3D63FF]', 'is-active-bottom');
         } else {
             btn.classList.add('text-slate-500', 'dark:text-gray-400');
         }
@@ -216,7 +216,7 @@ window.renderizarGraficos = function() {
     Chart.defaults.font.size = 11;
     Chart.defaults.color = cores.texto;
 
-    const PALETA_CAT = ['#4D6BFE', '#059669', '#D97706', '#E11D48', '#8b5cf6', '#06b6d4', '#94a3b8'];
+    const PALETA_CAT = ['#3D63FF', '#059669', '#D97706', '#E11D48', '#8b5cf6', '#06b6d4', '#94a3b8'];
 
     // Real: só efetivadas. Projetado: base do Simulador + pendentes.
     const ehProjetado = window._modoGraficos !== 'real';
@@ -661,7 +661,7 @@ window.renderizarGraficos = function() {
         }
         nomes.push(c.nome);
         saldos.push(s);
-        coresBar.push(s >= 0 ? '#4D6BFE' : '#E11D48');
+        coresBar.push(s >= 0 ? '#3D63FF' : '#E11D48');
     });
 
     // Atualiza o subtítulo do card de contas
@@ -691,7 +691,7 @@ window.renderizarGraficos = function() {
                     borderRadius: 8,
                     borderSkipped: false,
                     barThickness: 26,
-                    hoverBackgroundColor: coresBar.map(c => c === '#4D6BFE' ? '#6B85FF' : '#F43F5E')
+                    hoverBackgroundColor: coresBar.map(c => c === '#3D63FF' ? '#6E8BFF' : '#F43F5E')
                 }]
             },
             options: {
@@ -831,7 +831,7 @@ window.renderizarCalendarioSimples = function() {
     let anosListItems = '';
     for (let a = ANO_MIN; a <= ANO_MAX; a++) {
         const isSel = (a === y);
-        anosListItems += `<li class="cursor-pointer px-3 py-1.5 text-center font-semibold transition-colors ${isSel ? 'bg-[#4D6BFE]/10 text-[#4D6BFE] dark:bg-[#4D6BFE]/15 dark:text-cyan-400' : 'text-slate-700 dark:text-gray-200 hover:bg-slate-100 dark:hover:bg-[#1a2639]'}" data-ano-selecionado="${isSel}" onclick="window.mudarCalSimplesAno('${a}', event)">${a}</li>`;
+        anosListItems += `<li class="cursor-pointer px-3 py-1.5 text-center font-semibold transition-colors ${isSel ? 'bg-[#3D63FF]/10 text-[#3D63FF] dark:bg-[#3D63FF]/15 dark:text-cyan-400' : 'text-slate-700 dark:text-gray-200 hover:bg-slate-100 dark:hover:bg-[#1a2639]'}" data-ano-selecionado="${isSel}" onclick="window.mudarCalSimplesAno('${a}', event)">${a}</li>`;
     }
 
     let html = `
@@ -885,9 +885,9 @@ window.renderizarCalendarioSimples = function() {
 
         let baseClass = "h-9 w-9 mx-auto flex items-center justify-center rounded-full text-sm font-semibold cursor-pointer transition-colors";
         if(isSel) {
-            baseClass += " bg-[#4D6BFE] text-white shadow-md shadow-[#4D6BFE]/30";
+            baseClass += " bg-[#3D63FF] text-white shadow-md shadow-[#3D63FF]/30";
         } else if(isHoje) {
-            baseClass += " bg-[#4D6BFE]/10 border border-[#4D6BFE]/30 text-[#4D6BFE] dark:bg-[#4D6BFE]/20 dark:border-[#4D6BFE]/40 dark:text-[#93A5FF]";
+            baseClass += " bg-[#3D63FF]/10 border border-[#3D63FF]/30 text-[#3D63FF] dark:bg-[#3D63FF]/20 dark:border-[#3D63FF]/40 dark:text-[#93A5FF]";
         } else {
             baseClass += " text-slate-700 dark:text-gray-300 hover:bg-slate-100 dark:hover:bg-[#1a2639]";
         }
@@ -903,7 +903,7 @@ window.renderizarCalendarioSimples = function() {
             // o modal. Sem isso, o modal some no mesmo frame do clique e o
             // usuário não vê qual dia selecionou.
             btn.classList.remove('text-slate-700', 'dark:text-gray-300', 'hover:bg-slate-100', 'dark:hover:bg-[#1a2639]');
-            btn.classList.add('bg-[#4D6BFE]', 'text-white', 'shadow-md', 'shadow-[#4D6BFE]/30');
+            btn.classList.add('bg-[#3D63FF]', 'text-white', 'shadow-md', 'shadow-[#3D63FF]/30');
 
             setTimeout(() => {
                 if (input) {

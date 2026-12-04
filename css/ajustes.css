@@ -21,7 +21,7 @@
     #conteudoPrincipal.conteudo-principal { padding-top: 0 !important; }
 }
 
-/* Bottom nav ativo + ícone da Assistente sempre em #4D6BFE. */
+/* Bottom nav ativo + ícone da Assistente sempre em #3D63FF. */
 .bottom-nav-btn.is-active-bottom,
 .bottom-nav-btn.is-active-bottom svg,
 .bottom-nav-btn.is-active-bottom span,
@@ -29,23 +29,7 @@
 #mainHeader button[title="Assistente"] svg {
     color: rgb(var(--azul-500)) !important;
 }
-        /* Logos escuros ganham inversão no light (flag `logoEscuro`). */
-.logo-invert-light {
-    filter: invert(1);
-}
-html.dark .logo-invert-light {
-    filter: none;
-}
-
-/* Wrapper ganha fundo sólido apenas no dark (bancos escuros). */
-.banco-bg-fixo-dark {
-    background-color: transparent;
-}
-html.dark .banco-bg-fixo-dark {
-    background-color: var(--bg-fixo-cor, #ffffff);
-}
-
-/* Substitui cyan por roxo-marca (#4D6BFE) em classes dark:*cyan*. */
+/* Substitui cyan por roxo-marca (#3D63FF) em classes dark:*cyan*. */
 html.dark [class*="dark:text-cyan-400"],
 html.dark [class*="dark:text-cyan-500"],
 html.dark [class*="dark:hover:text-cyan-400"]:hover,

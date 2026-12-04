@@ -107,9 +107,9 @@ window.destacarLancamentoNoExtrato = function(id, tentativa) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         el.animate(
             [
-                { backgroundColor: 'rgba(77, 107, 254, 0.22)', boxShadow: 'inset 3px 0 0 #4D6BFE' },
-                { backgroundColor: 'rgba(77, 107, 254, 0.22)', boxShadow: 'inset 3px 0 0 #4D6BFE', offset: 0.7 },
-                { backgroundColor: 'rgba(77, 107, 254, 0)',    boxShadow: 'inset 3px 0 0 rgba(77, 107, 254, 0)' }
+                { backgroundColor: 'rgba(61, 99, 255, 0.22)', boxShadow: 'inset 3px 0 0 #3D63FF' },
+                { backgroundColor: 'rgba(61, 99, 255, 0.22)', boxShadow: 'inset 3px 0 0 #3D63FF', offset: 0.7 },
+                { backgroundColor: 'rgba(61, 99, 255, 0)',    boxShadow: 'inset 3px 0 0 rgba(61, 99, 255, 0)' }
             ],
             { duration: 2400, easing: 'ease-out', fill: 'none' }
         );

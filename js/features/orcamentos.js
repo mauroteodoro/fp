@@ -63,7 +63,7 @@ window.renderListaOrcamentos = function() {
                            data-orc-cat="${cat.nome}"
                            value="${valorAtual > 0 ? window.formatarParaMascara(valorAtual) : ''}"
                            placeholder="0,00"
-                           class="w-full border border-slate-200 dark:border-[#1e2a40] bg-slate-50 dark:bg-[#0b1120] rounded-lg py-2 pl-8 pr-2 text-right text-[12.5px] font-bold text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-0 focus:border-[#4D6BFE] dark:focus:border-[#4D6BFE] transition-all">
+                           class="w-full border border-slate-200 dark:border-[#1e2a40] bg-slate-50 dark:bg-[#0b1120] rounded-lg py-2 pl-8 pr-2 text-right text-[12.5px] font-bold text-slate-800 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:ring-0 focus:border-[#3D63FF] dark:focus:border-[#3D63FF] transition-all">
                 </div>
                 <button type="button" data-orc-clear="${cat.nome}" title="Apagar limite de ${cat.nome}"
                         class="w-8 h-8 shrink-0 rounded-lg flex items-center justify-center transition-all active:scale-90 text-slate-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 ${temTeto ? '' : 'hidden'}">

@@ -155,8 +155,8 @@ function asRenderBoasVindas() {
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 ${atalhos.map(a => `
                     <button type="button" data-q="${a.pergunta}" onclick="asPerguntar(this.dataset.q)"
-                            class="group flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] hover:border-[#4D6BFE] dark:hover:border-[#4D6BFE] hover:bg-[#4D6BFE]/5 dark:hover:bg-[#4D6BFE]/10 transition-all active:scale-[0.98] text-left">
-                        <div class="w-8 h-8 rounded-lg bg-[#4D6BFE]/10 dark:bg-[#4D6BFE]/20 text-[#4D6BFE] flex items-center justify-center shrink-0 group-hover:bg-[#4D6BFE] group-hover:text-white transition-colors">
+                            class="group flex items-center gap-3 px-3 py-2.5 rounded-xl bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] hover:border-[#3D63FF] dark:hover:border-[#3D63FF] hover:bg-[#3D63FF]/5 dark:hover:bg-[#3D63FF]/10 transition-all active:scale-[0.98] text-left">
+                        <div class="w-8 h-8 rounded-lg bg-[#3D63FF]/10 dark:bg-[#3D63FF]/20 text-[#3D63FF] flex items-center justify-center shrink-0 group-hover:bg-[#3D63FF] group-hover:text-white transition-colors">
                             ${a.icon}
                         </div>
                         <div class="min-w-0 flex-1">
@@ -170,7 +170,7 @@ function asRenderBoasVindas() {
             <!-- Rodapé discreto -->
             <p class="text-[10.5px] text-slate-400 dark:text-gray-500 text-center mt-4 leading-snug">
                 Sou um assistente por regras — respondo com seus dados reais, sem inventar.
-                Digite <button type="button" data-q="ajuda" onclick="asPerguntar(this.dataset.q)" class="text-[#4D6BFE] dark:text-cyan-400 font-semibold underline-offset-2 hover:underline">ajuda</button> para ver tudo.
+                Digite <button type="button" data-q="ajuda" onclick="asPerguntar(this.dataset.q)" class="text-[#3D63FF] dark:text-cyan-400 font-semibold underline-offset-2 hover:underline">ajuda</button> para ver tudo.
             </p>
         </div>
     `;
@@ -182,7 +182,7 @@ function asAdicionarMsgUsuario(texto) {
     if (!container) return;
     const el = document.createElement('div');
     el.className = 'flex justify-end anim-fade-in';
-    el.innerHTML = `<div class="max-w-[85%] bg-[#4D6BFE] text-white rounded-2xl rounded-tr-md px-4 py-2.5 text-sm shadow-sm">${texto.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`;
+    el.innerHTML = `<div class="max-w-[85%] bg-[#3D63FF] text-white rounded-2xl rounded-tr-md px-4 py-2.5 text-sm shadow-sm">${texto.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>`;
     container.appendChild(el);
     asScrollFinal();
 }
@@ -197,7 +197,7 @@ function asAdicionarMsgAssistente(html) {
         <div class="max-w-[88%] bg-slate-100 dark:bg-[#1a2639] rounded-2xl rounded-tl-md px-4 py-3 text-sm text-slate-800 dark:text-gray-100 shadow-sm">
             <div class="flex items-center gap-1.5 mb-1.5">
                 <div class="w-4 h-4 rounded-full flex items-center justify-center text-white shrink-0"
-                     style="background: linear-gradient(135deg, #6B85FF 0%, #4D6BFE 100%);">
+                     style="background: linear-gradient(135deg, #6E8BFF 0%, #3D63FF 100%);">
                     <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
                 </div>
                 <span class="text-[10px] font-bold text-slate-500 dark:text-gray-400 uppercase tracking-wider">Assistente</span>
@@ -327,7 +327,7 @@ function asRespAjuda() {
                     <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-2">${g.titulo}</p>
                     <div class="flex flex-col gap-1.5">
                         ${g.itens.map(o =>
-                            `<button type="button" data-q="${o.q}" onclick="asPerguntar(this.dataset.q)" class="w-full text-left px-3 py-2 text-[12px] font-medium rounded-lg bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:bg-[#4D6BFE]/5 dark:hover:bg-[#4D6BFE]/10 hover:border-[#4D6BFE] dark:hover:border-[#4D6BFE] hover:text-[#4D6BFE] dark:hover:text-[#4D6BFE] transition-all active:scale-[0.98]">${o.txt}</button>`
+                            `<button type="button" data-q="${o.q}" onclick="asPerguntar(this.dataset.q)" class="w-full text-left px-3 py-2 text-[12px] font-medium rounded-lg bg-white dark:bg-[#121b2b] border border-slate-200 dark:border-[#2a3850] text-slate-700 dark:text-gray-300 hover:bg-[#3D63FF]/5 dark:hover:bg-[#3D63FF]/10 hover:border-[#3D63FF] dark:hover:border-[#3D63FF] hover:text-[#3D63FF] dark:hover:text-[#3D63FF] transition-all active:scale-[0.98]">${o.txt}</button>`
                         ).join('')}
                     </div>
                 </div>
@@ -1135,7 +1135,7 @@ function asRespTransferenciasMes(mes, ano, modo = 'todas') {
     }
 
     const labelModo = modo === 'pendente' ? ' · pendentes' : modo === 'pago' ? ' · efetivadas' : '';
-    const corTotal = modo === 'pendente' ? 'text-amber-600 dark:text-amber-400' : 'text-[#4D6BFE]';
+    const corTotal = modo === 'pendente' ? 'text-amber-600 dark:text-amber-400' : 'text-[#3D63FF]';
 
     return `
         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-1">Transferências${labelModo} · ${nome}/${ano}</p>

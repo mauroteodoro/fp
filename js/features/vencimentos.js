@@ -124,7 +124,7 @@ window.verificarAlertasVencimento = function(forcar) {
         iconeEl.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2"/></svg>';
         tituloEl.textContent = 'Vencendo hoje';
     } else {
-        iconeEl.className = 'w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-[#4D6BFE]/10 dark:bg-[#4D6BFE]/20 text-[#4D6BFE]';
+        iconeEl.className = 'w-11 h-11 rounded-full flex items-center justify-center shrink-0 bg-[#3D63FF]/10 dark:bg-[#3D63FF]/20 text-[#3D63FF]';
         iconeEl.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2"/></svg>';
         tituloEl.textContent = 'Vencendo em breve';
     }
@@ -199,15 +199,15 @@ window.atualizarIconeAlertaVencimento = function() {
     const { atrasadas, hojeItens, amanhaItens } = _alertasVencimentoColetar();
     const total = atrasadas.length + hojeItens.length + amanhaItens.length;
 
-    const baseClasses = 'order-2 sm:order-5 ml-auto sm:ml-0 w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-full flex items-center justify-center shadow-sm transition active:scale-90 relative';
+    const baseClasses = 'btn-icone relative order-2 sm:order-5';
 
     if (total === 0) {
         // Estado neutro (cinza): passa despercebido.
-        btn.className = baseClasses + ' bg-slate-100 dark:bg-[#1a2639] border border-slate-200 dark:border-[#1e2a40] hover:bg-slate-200 dark:hover:bg-[#2a3850] text-slate-500 dark:text-gray-400';
+        btn.className = baseClasses;
         badge.classList.add('hidden');
     } else {
         // Estado ativo (âmbar): badge vermelho se há atrasada, âmbar caso contrário.
-        btn.className = baseClasses + ' bg-amber-100 dark:bg-amber-900/30 border border-amber-300 dark:border-amber-800/50 hover:bg-amber-200 dark:hover:bg-amber-900/50 text-amber-600 dark:text-amber-400';
+        btn.className = baseClasses + ' btn-icone--alerta';
 
         badge.textContent = total > 99 ? '99+' : String(total);
         badge.classList.remove('hidden');

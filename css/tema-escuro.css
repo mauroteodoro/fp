@@ -165,15 +165,15 @@ html.dark #inputBuscaGlobal:focus {
 }
 
 /* Glow + scale no hover dos botões primários (sem sticky hover no mobile). */
-button[class*="bg-[#4D6BFE]"]:not(#btnAcaoPrincipal):not(:disabled),
-a[class*="bg-[#4D6BFE]"]:not(:disabled) {
+button[class*="bg-[#3D63FF]"]:not(#btnAcaoPrincipal):not(:disabled),
+a[class*="bg-[#3D63FF]"]:not(:disabled) {
     transition: box-shadow 0.25s ease,
                 transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1),
                 background-color 0.2s ease;
 }
 @media (hover: hover) and (pointer: fine) {
-    button[class*="bg-[#4D6BFE]"]:not(#btnAcaoPrincipal):not(:disabled):hover,
-    a[class*="bg-[#4D6BFE]"]:not(:disabled):hover {
+    button[class*="bg-[#3D63FF]"]:not(#btnAcaoPrincipal):not(:disabled):hover,
+    a[class*="bg-[#3D63FF]"]:not(:disabled):hover {
         box-shadow: 0 20px 25px -5px rgb(var(--azul-500) / 0.35),
                     0 8px 10px -6px rgb(var(--azul-500) / 0.25);
         transform: scale(1.03);
@@ -181,8 +181,8 @@ a[class*="bg-[#4D6BFE]"]:not(:disabled) {
 }
 /* 🎯 Em mobile, o feedback vem no :active (toque). */
 @media (hover: none), (pointer: coarse) {
-    button[class*="bg-[#4D6BFE]"]:not(#btnAcaoPrincipal):not(:disabled):active,
-    a[class*="bg-[#4D6BFE]"]:not(:disabled):active {
+    button[class*="bg-[#3D63FF]"]:not(#btnAcaoPrincipal):not(:disabled):active,
+    a[class*="bg-[#3D63FF]"]:not(:disabled):active {
         box-shadow: 0 20px 25px -5px rgb(var(--azul-500) / 0.35),
                     0 8px 10px -6px rgb(var(--azul-500) / 0.25);
         transform: scale(1.03);

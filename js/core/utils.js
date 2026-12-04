@@ -155,7 +155,7 @@ window.fecharModalGenerico = function(idModal, displayClass = 'flex', idConteudo
 
 window.mostrarAviso = function(mensagem, tipo = 'sucesso') {
     const container = document.getElementById('toast-container'); const toast = document.createElement('div');
-    let corFundo = tipo === 'sucesso' ? 'bg-[#4D6BFE] dark:bg-[#4338CA]' : (tipo === 'info' ? 'bg-slate-600 dark:bg-[#1e3a8a]' : 'bg-red-500 dark:bg-red-900');
+    let corFundo = tipo === 'sucesso' ? 'bg-[#3D63FF] dark:bg-[#2F4FE6]' : (tipo === 'info' ? 'bg-slate-600 dark:bg-[#1e3a8a]' : 'bg-red-500 dark:bg-red-900');
     const svgIcone = tipo === 'sucesso'
         ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
         : (tipo === 'info'
@@ -175,7 +175,7 @@ window.mostrarAviso = function(mensagem, tipo = 'sucesso') {
 window.mostrarObservacao = function(texto) {
     const container = document.getElementById('toast-obs-container');
     const toast = document.createElement('div');
-    toast.className = "bg-[#4D6BFE] dark:bg-[#4338CA] text-white px-5 py-3.5 rounded-full shadow-2xl text-sm font-medium transform transition-all duration-300 translate-y-full opacity-0 w-full flex items-center gap-3";
+    toast.className = "bg-[#3D63FF] dark:bg-[#2F4FE6] text-white px-5 py-3.5 rounded-full shadow-2xl text-sm font-medium transform transition-all duration-300 translate-y-full opacity-0 w-full flex items-center gap-3";
     toast.innerHTML = `
         <svg class="w-5 h-5 text-white/90 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
         <div class="flex-1 leading-relaxed truncate">${texto}</div>
@@ -209,8 +209,8 @@ window.setNatureza = function(nat) {
         lblDesc.textContent = "Descrição da Despesa";
         // 🎯 Despesa: o dinheiro SAI — "Origem".
         if (lblOrigem) lblOrigem.textContent = "Origem";
-        btnLancar.innerHTML = "LANÇAR DESPESA";
-        btnLancar.className = "w-full bg-[#4D6BFE] hover:bg-[#4338CA] text-white font-extrabold py-4 px-4 rounded-full transition-all duration-300 shadow-lg shadow-[#4D6BFE]/20 tracking-wide font-montserrat active:scale-95 mt-2";
+        btnLancar.innerHTML = "Lançar despesa";
+        btnLancar.className = "w-full bg-[#3D63FF] hover:bg-[#2F4FE6] text-white font-extrabold py-4 px-4 rounded-full transition-all duration-300 shadow-lg shadow-[#3D63FF]/20 tracking-wide font-montserrat active:scale-95 mt-2";
         if (boxCompoe) boxCompoe.classList.add('hidden');
     } else {
         if(tituloModal) tituloModal.textContent = "Nova Receita";
@@ -219,7 +219,7 @@ window.setNatureza = function(nat) {
         lblDesc.textContent = "Descrição da Receita";
         // 🎯 Receita: o dinheiro ENTRA — "Destino".
         if (lblOrigem) lblOrigem.textContent = "Destino";
-        btnLancar.innerHTML = "LANÇAR RECEITA";
+        btnLancar.innerHTML = "Lançar receita";
         btnLancar.className = "w-full bg-[#00A650] hover:bg-[#008f45] text-white font-extrabold py-4 px-4 rounded-full transition-all duration-300 shadow-lg shadow-[#00A650]/20 tracking-wide font-montserrat active:scale-95 mt-2";
         if (boxCompoe) boxCompoe.classList.remove('hidden');
     }

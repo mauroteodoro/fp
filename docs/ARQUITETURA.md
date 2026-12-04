@@ -7,7 +7,10 @@ App estático (HTML + CSS + JS), **sem etapa de build**: o que está no reposit�
 ```
 index.html              Marcação de todas as telas e modais + ordem de carregamento
 sw.js                   Service worker (PWA/offline)
-assets/icons/           Favicon e ícone do iPhone
+assets/icons/           Favicon, ícone do iPhone e ícone 512px (manifest)
+assets/marca/           Logo do app (simbolo.svg)
+assets/bancos/          Logos dos bancos (SVG local, ver LEIA-ME.md)
+manifest.webmanifest    Nome, cores e ícones para instalar como app
 css/
   tokens.css            ★ Design tokens: cores, raios, sombras, fontes (claro/escuro)
   base.css              Fontes, campos, cards, animações, barra de rolagem
@@ -19,6 +22,7 @@ css/
   ajustes.css           Ajustes finos (alinhamento, logos, transferências)
   tipografia.css        Hierarquia de pesos de fonte
   utilitarios.css       ★ Classes prontas com os tokens (para a nova interface)
+  design-system.css     ★ Componentes (.btn, .card-app, .campo…) e padronização das telas
 js/
   boot/                 Config do Tailwind (antes do CDN) e registro do service worker
   core/                 Firebase, estado global, categorias, utilidades
@@ -81,6 +85,17 @@ Caminho sugerido para a nova interface:
 2. Redesenhe uma tela por vez, trocando cores fixas (`bg-white dark:bg-[#121b2b]`) pelas classes semânticas (`bg-superficie`).
 3. Conforme cada tela migrar, apague as regras correspondentes de `tema-escuro.css`, que hoje "corrige" o escuro na marra com `!important`.
 4. Remova os itens de compatibilidade abaixo.
+
+## Design system
+
+`css/design-system.css` é carregado por último e tem duas partes:
+
+- **Componentes** para telas novas: `.btn` + `.btn-primario` / `.btn-secundario` / `.btn-fantasma` / `.btn-perigo` (e `.btn-sm`, `.btn-bloco`), `.btn-icone`, `.card-app`, `.rotulo`, `.campo`, `.chip`, `.marca-simbolo`, `.marca-nome`, `.selo-banco`.
+- **Padronização** das telas atuais (botões sem caixa alta, cards com raio 20px, títulos de card em 16px, barra inferior flutuante, cabeçalho translúcido, controles segmentados na cor da marca).
+
+Padrão: cor de ação `#3D63FF` (hover `#2F4FE6`), botões e campos com 48px de altura, espaçamento em múltiplos de 4px (`--esp-*` em `tokens.css`), escala de texto `--texto-*`.
+
+Logos dos bancos: `renderBankLogo(b)` (em `js/core/categorias.js`) desenha o selo a partir de `BANCOS[id].logo`. Para adicionar um banco, siga `assets/bancos/LEIA-ME.md`.
 
 ## Compatibilidade com o visual antigo
 

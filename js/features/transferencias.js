@@ -26,7 +26,7 @@ window.renderDropdownTransferencia = function(listId, inputId, lblId, menuId, ex
     liTerceiro.dataset.terceiroItem = 'true';
     liTerceiro.className = "cursor-pointer px-4 py-3 hover:bg-slate-100 dark:hover:bg-[#1a2639] flex items-center gap-3 transition-colors border-b border-slate-100 dark:border-[#1e2a40]";
     liTerceiro.innerHTML = `
-        <div class="w-6 h-6 shrink-0 flex items-center justify-center text-[#4D6BFE]">
+        <div class="w-6 h-6 shrink-0 flex items-center justify-center text-[#3D63FF]">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                 <circle cx="9" cy="7" r="4"/>
@@ -39,7 +39,7 @@ window.renderDropdownTransferencia = function(listId, inputId, lblId, menuId, ex
         input.value = window.TRANSF_TERCEIRO;
         lbl.innerHTML = `
             <div class="flex items-center gap-2.5 truncate">
-                <div class="w-5 h-5 shrink-0 flex items-center justify-center text-[#4D6BFE]">
+                <div class="w-5 h-5 shrink-0 flex items-center justify-center text-[#3D63FF]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                         <circle cx="9" cy="7" r="4"/>
@@ -91,7 +91,7 @@ window.renderDropdownTransferencia = function(listId, inputId, lblId, menuId, ex
     if (input.value === window.TRANSF_TERCEIRO) {
         lbl.innerHTML = `
             <div class="flex items-center gap-2.5 truncate">
-                <div class="w-5 h-5 shrink-0 flex items-center justify-center text-[#4D6BFE]">
+                <div class="w-5 h-5 shrink-0 flex items-center justify-center text-[#3D63FF]">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                         <circle cx="9" cy="7" r="4"/>

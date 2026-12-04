@@ -1,0 +1,313 @@
+/* ==========================================================================
+   DESIGN SYSTEM — componentes e padronização visual
+   --------------------------------------------------------------------------
+   Carregado por ÚLTIMO. Duas partes:
+
+   A. COMPONENTES — classes para usar em telas novas ou ao reescrever uma:
+        .btn  .btn-primario  .btn-secundario  .btn-fantasma  .btn-perigo
+        .btn-sm  .btn-bloco  .btn-icone
+        .card-app  .rotulo  .campo  .chip
+        .marca-simbolo  .marca-nome  .selo-banco
+      Todas usam os tokens de css/tokens.css e funcionam no claro e no escuro.
+
+   B. PADRONIZAÇÃO — regras que alinham as telas atuais ao mesmo padrão
+      (raios, alturas de botão e campo, títulos, barra inferior, cabeçalho)
+      sem reescrever cada elemento do index.html. Quando uma tela for
+      reescrita com as classes da parte A, a regra correspondente aqui
+      pode sair.
+
+   Padrão adotado
+     • Cor de ação: azul da marca (#3D63FF), hover #2F4FE6.
+     • Botões de ação: pílula, 48px de altura (40px no .btn-sm), texto em
+       caixa normal, peso 600. Nada de CAIXA ALTA em botão.
+     • Campos: 48px de altura, raio 12px, texto 16px no celular (o iOS não
+       dá zoom), borda de 1px que vira azul no foco.
+     • Cards: raio 20px, borda sutil + sombra leve; padding 20px no
+       celular e 24px no desktop.
+     • Títulos de card: 16px, peso 600, caixa normal.
+     • Rótulos (legenda de um valor): 11px, CAIXA ALTA, espaçado.
+   ========================================================================== */
+
+/* ── A. COMPONENTES ──────────────────────────────────────────────────────── */
+
+.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--esp-2);
+    height: var(--altura-controle); padding: 0 var(--esp-6);
+    border-radius: 9999px; border: 1px solid transparent;
+    font-size: var(--texto-sm); font-weight: 600; letter-spacing: 0; text-transform: none;
+    line-height: 1; white-space: nowrap; cursor: pointer; user-select: none;
+    transition: background-color var(--duracao-rapida), color var(--duracao-rapida),
+                box-shadow var(--duracao-rapida), transform var(--duracao-rapida);
+}
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid rgb(var(--cor-marca)); outline-offset: 2px; }
+.btn:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.btn-sm { height: var(--altura-controle-sm); padding: 0 var(--esp-4); font-size: var(--texto-xs); }
+.btn-bloco { width: 100%; }
+
+.btn-primario { background: rgb(var(--cor-marca)); color: #fff; box-shadow: var(--sombra-marca); }
+.btn-primario:hover { background: rgb(var(--cor-marca-forte)); }
+.btn-secundario { background: rgb(var(--cor-superficie)); color: rgb(var(--cor-texto)); border-color: rgb(var(--cor-borda)); }
+.btn-secundario:hover { background: rgb(var(--cor-superficie-sutil)); }
+.btn-fantasma { background: transparent; color: rgb(var(--cor-marca)); }
+.btn-fantasma:hover { background: rgb(var(--cor-marca) / .08); }
+.btn-perigo { background: rgb(var(--cor-perigo)); color: #fff; }
+.btn-perigo:hover { background: rgb(var(--rosa-700)); }
+
+.btn-icone {
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    width: var(--altura-icone); height: var(--altura-icone); border-radius: 9999px;
+    background: rgb(var(--cor-superficie-sutil)); color: rgb(var(--cor-texto-suave));
+    border: 1px solid rgb(var(--cor-borda) / .7);
+    transition: background-color var(--duracao-rapida), color var(--duracao-rapida), transform var(--duracao-rapida);
+}
+.btn-icone:hover { background: rgb(var(--cor-borda) / .6); color: rgb(var(--cor-texto)); }
+.btn-icone:active { transform: scale(.92); }
+.btn-icone svg { width: 20px; height: 20px; }
+
+.card-app {
+    background: rgb(var(--cor-superficie)); border: 1px solid rgb(var(--cor-borda) / .7);
+    border-radius: 1.25rem; box-shadow: var(--sombra-card); padding: var(--esp-5);
+}
+@media (min-width: 768px) { .card-app { padding: var(--esp-6); } }
+
+.rotulo {
+    font-size: var(--texto-2xs); font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+    color: rgb(var(--cor-texto-suave));
+}
+
+.campo {
+    width: 100%; height: var(--altura-controle); padding: 0 var(--esp-4);
+    border-radius: var(--raio-md); border: 1px solid rgb(var(--cor-borda));
+    background: rgb(var(--cor-superficie-sutil)); color: rgb(var(--cor-texto));
+    font-size: var(--texto-base);
+    transition: border-color var(--duracao-rapida), box-shadow var(--duracao-rapida), background-color var(--duracao-rapida);
+}
+.campo:focus { outline: none; background: rgb(var(--cor-superficie)); border-color: rgb(var(--cor-marca)); box-shadow: 0 0 0 4px rgb(var(--cor-marca) / .12); }
+@media (min-width: 768px) { .campo { font-size: var(--texto-sm); } }
+
+.chip {
+    display: inline-flex; align-items: center; gap: 6px; height: 2rem; padding: 0 .875rem;
+    border-radius: 9999px; font-size: var(--texto-xs); font-weight: 600;
+    background: rgb(var(--cor-superficie-sutil)); color: rgb(var(--cor-texto-suave));
+    border: 1px solid rgb(var(--cor-borda));
+}
+
+/* Logo do app: símbolo (assets/marca/simbolo.svg) + nome */
+.marca-simbolo { display: block; flex-shrink: 0; border-radius: 26%; box-shadow: 0 6px 16px -6px rgb(var(--azul-700) / .55); }
+.marca-nome {
+    font-family: 'Plus Jakarta Sans', 'Figtree', sans-serif; font-weight: 800;
+    letter-spacing: -0.045em; line-height: 1; color: rgb(var(--cor-texto));
+}
+.marca-nome b { color: rgb(var(--cor-marca)); font-weight: 800; }
+
+/* Selo do banco (gerado por renderBankLogo, em js/core/categorias.js).
+   Quadrado de cantos arredondados, sempre com fundo claro: os logos
+   oficiais foram desenhados para fundo claro e ficam iguais nos dois temas. */
+.selo-banco {
+    position: relative; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 28%; overflow: hidden; background: #fff;
+    box-shadow: inset 0 0 0 1px rgb(15 23 42 / .08);
+    container-type: size;
+}
+.selo-banco img { width: 76%; height: 76%; object-fit: contain; pointer-events: none; }
+.selo-banco--cheio { box-shadow: none; }
+.selo-banco--cheio img { width: 100%; height: 100%; object-fit: cover; }
+.selo-banco--icone { background: color-mix(in srgb, var(--cor-banco) 12%, transparent); color: var(--cor-banco); box-shadow: none; }
+.selo-banco--monograma { background: var(--cor-banco); color: #fff; box-shadow: none; }
+.selo-banco--monograma span { font-weight: 700; font-size: 38cqh; letter-spacing: -.02em; }
+html.dark .selo-banco { box-shadow: none; }
+html.dark .selo-banco--icone { background: color-mix(in srgb, var(--cor-banco) 22%, transparent); }
+
+
+/* ── B. PADRONIZAÇÃO DAS TELAS ATUAIS ────────────────────────────────────── */
+
+body { background-color: rgb(var(--cor-fundo)); }
+
+/* Botões de ação na cor da marca: mesmo peso, sem CAIXA ALTA, mesmo foco */
+button[class*="bg-[#3D63FF]"] {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    font-family: 'Figtree', sans-serif !important;
+}
+button[class*="bg-[#3D63FF]"][class*="w-full"],
+button[type="submit"][class*="bg-[#3D63FF]"] {
+    min-height: var(--altura-controle);
+    font-weight: 600 !important;
+    font-size: var(--texto-base) !important;
+    border-radius: 9999px !important;
+    box-shadow: var(--sombra-marca) !important;
+}
+button:focus-visible { outline: 2px solid rgb(var(--cor-marca)); outline-offset: 2px; }
+
+/* Cards das telas: raio 20px, borda sutil e sombra leve */
+#conteudoPrincipal main > div > div.rounded-2xl,
+#conteudoPrincipal main > div.rounded-2xl,
+#conteudoPrincipal main > div > div > div.rounded-2xl,
+#conteudoPrincipal [class*="anim-fade-up"].rounded-2xl {
+    border-radius: 1.25rem !important;
+    border: 1px solid rgb(var(--cor-borda) / .7);
+    box-shadow: var(--sombra-card) !important;
+}
+
+/* Títulos de card: 16px, caixa normal (antes: 11px em CAIXA ALTA) */
+#conteudoPrincipal h2.uppercase,
+#conteudoPrincipal h3.uppercase[class*="tracking-[0.15em]"] {
+    text-transform: none !important;
+    font-size: var(--texto-base) !important;
+    letter-spacing: -0.01em !important;
+    font-weight: 650 !important;
+    color: rgb(var(--cor-texto)) !important;
+}
+
+/* Campos de formulário em modais e telas: altura e raio padronizados */
+[id^="modal"] input[type="text"]:not([class*="h-"]):not(.sr-only),
+[id^="modal"] input[type="email"],
+[id^="modal"] input[type="password"],
+[id^="modal"] input[type="date"],
+[id^="modal"] input[type="number"]:not([class*="h-"]),
+#telaLogin input {
+    min-height: var(--altura-controle);
+    border-radius: var(--raio-md) !important;
+}
+#telaLogin input:focus,
+[id^="modal"] input:focus {
+    border-color: rgb(var(--cor-marca)) !important;
+    box-shadow: 0 0 0 4px rgb(var(--cor-marca) / .12) !important;
+}
+
+/* ── Cabeçalho ── */
+#mainHeader {
+    background: rgb(var(--cor-superficie) / .88) !important;
+    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    backdrop-filter: saturate(1.6) blur(16px);
+    box-shadow: 0 1px 0 rgb(var(--cor-borda) / .8) !important;
+}
+#mainHeader .btn-icone { width: 2.5rem; height: 2.5rem; }
+@media (min-width: 640px) { #mainHeader .btn-icone { width: 2.75rem; height: 2.75rem; } }
+
+/* ── Menu lateral (desktop) ── */
+#conteudoPrincipal > aside {
+    background: rgb(var(--cor-superficie)) !important;
+    border-right: 1px solid rgb(var(--cor-borda) / .8);
+    padding-left: 1rem !important; padding-right: 1rem !important;
+}
+#conteudoPrincipal > aside nav > button {
+    border-radius: 0.75rem !important;
+    padding-top: .7rem !important; padding-bottom: .7rem !important;
+    font-size: var(--texto-sm) !important;
+}
+#conteudoPrincipal > aside nav > button[class*="bg-[#3D63FF]"] {
+    background: rgb(var(--cor-marca) / .1) !important;
+    color: rgb(var(--cor-marca)) !important;
+    box-shadow: none !important;
+    font-weight: 650 !important;
+}
+html.dark #conteudoPrincipal > aside nav > button[class*="bg-[#3D63FF]"] {
+    background: rgb(var(--cor-marca) / .18) !important;
+    color: rgb(var(--azul-400)) !important;
+}
+#conteudoPrincipal > aside nav p { font-size: 10px !important; color: rgb(var(--cor-texto-suave)) !important; opacity: .8; }
+
+/* ── Barra inferior (celular): flutuante, alvo de toque de 56px ── */
+#mobileBottomNav {
+    left: 12px !important; right: 12px !important;
+    bottom: calc(10px + var(--safe-bottom)) !important;
+    padding-bottom: 0 !important;
+    border-radius: 22px !important;
+    background: rgb(var(--cor-superficie) / .92) !important;
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    backdrop-filter: saturate(1.6) blur(18px);
+    border: 1px solid rgb(var(--cor-borda) / .8);
+    box-shadow: 0 10px 30px -10px rgb(15 23 42 / .25) !important;
+}
+#mobileBottomNav > div { padding: 6px; gap: 2px; }
+#mobileBottomNav .bottom-nav-btn {
+    height: 56px; padding: 0 !important; gap: 4px !important;
+    border-radius: 16px; color: rgb(var(--cor-texto-suave));
+}
+#mobileBottomNav .bottom-nav-btn span { font-size: 10.5px !important; font-weight: 600 !important; letter-spacing: 0 !important; }
+#mobileBottomNav .bottom-nav-btn svg { width: 22px; height: 22px; }
+#mobileBottomNav .bottom-nav-btn.is-active-bottom { background: rgb(var(--cor-marca) / .1); }
+html.dark #mobileBottomNav .bottom-nav-btn.is-active-bottom { background: rgb(var(--cor-marca) / .2); }
+html.dark #mobileBottomNav .bottom-nav-btn.is-active-bottom,
+html.dark #mobileBottomNav .bottom-nav-btn.is-active-bottom svg,
+html.dark #mobileBottomNav .bottom-nav-btn.is-active-bottom span { color: rgb(var(--azul-400)) !important; }
+
+/* Conteúdo não fica escondido atrás da barra flutuante */
+@media (max-width: 767px) {
+    #conteudoPrincipal main { padding-bottom: calc(96px + var(--safe-bottom)) !important; }
+}
+
+/* Botão do assistente: sólido, mesmo azul da marca */
+#fabAssistente {
+    background: linear-gradient(135deg, #4A6DFF 0%, #1F3BC4 100%) !important;
+    box-shadow: 0 10px 24px -8px rgb(var(--azul-700) / .7) !important;
+}
+
+/* ── Saldos das contas (Resumo) ── */
+#containerContas > .cartao-conta {
+    border: 1px solid rgb(var(--cor-borda) / .8);
+    background: rgb(var(--cor-superficie-sutil)) !important;
+    border-radius: 1rem !important;
+}
+@media (max-width: 639px) {
+    /* No celular o próximo card "espia" pela borda: fica claro que dá para arrastar */
+    #containerContas > .cartao-conta { width: 78% !important; min-width: 78% !important; }
+    #containerContas { padding-left: 1.25rem !important; padding-right: 1.25rem !important; scroll-padding-left: 1.25rem !important; }
+}
+
+/* ── Celular: respiros e tamanhos ── */
+@media (max-width: 639px) {
+    #conteudoPrincipal main > div > div.rounded-2xl > .px-5,
+    #conteudoPrincipal main > div > div.rounded-2xl > div > .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; }
+    #cardSaldoGeral { font-size: var(--texto-3xl) !important; }
+}
+
+/* ── Tela de login ── */
+#telaLogin { background: rgb(var(--cor-fundo)) !important; }
+.login-painel {
+    background:
+        radial-gradient(120% 80% at 100% 0%, rgb(var(--menta-400) / .22) 0%, transparent 55%),
+        radial-gradient(90% 70% at 0% 100%, rgb(255 255 255 / .12) 0%, transparent 60%),
+        linear-gradient(150deg, #4A6DFF 0%, #2F4FE6 45%, #14246E 100%);
+}
+.login-painel::after {
+    content: ""; position: absolute; width: 420px; height: 420px; right: -160px; bottom: -160px;
+    border-radius: 50%; border: 60px solid rgb(255 255 255 / .06);
+}
+.login-cartao-deco {
+    width: 280px; padding: 18px 20px; border-radius: 20px;
+    background: rgb(255 255 255 / .12); border: 1px solid rgb(255 255 255 / .22);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+}
+@media (max-width: 1023px) {
+    #telaLogin { justify-content: flex-start !important; padding-top: max(6vh, var(--safe-top)); }
+    .login-cartao { background: transparent !important; max-width: 420px; }
+}
+
+/* Carregamento: logo "respirando" */
+.loader-marca { position: relative; width: 72px; height: 72px; margin-bottom: 22px; }
+.loader-marca img { position: relative; z-index: 1; border-radius: 20px; box-shadow: 0 14px 30px -10px rgb(var(--azul-700) / .6); animation: marcaRespira 1.6s ease-in-out infinite; }
+.loader-marca::before { content: ""; position: absolute; inset: 0; border-radius: 22px; background: rgb(var(--cor-marca) / .35); animation: marcaOnda 1.6s ease-out infinite; }
+@keyframes marcaRespira { 0%,100% { transform: scale(1); } 50% { transform: scale(.94); } }
+@keyframes marcaOnda { 0% { transform: scale(1); opacity: .7; } 100% { transform: scale(1.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .loader-marca img, .loader-marca::before { animation: none; } }
+
+/* Sino com contas a vencer */
+.btn-icone--alerta { background: rgb(var(--cor-alerta) / .12); border-color: rgb(var(--cor-alerta) / .35); color: rgb(var(--cor-alerta)); }
+.btn-icone--alerta:hover { background: rgb(var(--cor-alerta) / .2); color: rgb(var(--ambar-700)); }
+
+/* Cabeçalho no celular: respiro acima da 1ª linha */
+@media (max-width: 639px) {
+    #mainHeader { padding-top: calc(var(--safe-top) + 8px) !important; padding-bottom: 10px !important; }
+}
+
+/* Controles segmentados (Auto/Vale/Salário, Real/Projetado, 6/12 meses…):
+   a opção escolhida usa a cor da marca, como o resto das seleções do app */
+button.bg-slate-900.text-white.shadow-sm {
+    background-color: rgb(var(--cor-marca)) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 10px -4px rgb(var(--cor-marca) / .6) !important;
+}

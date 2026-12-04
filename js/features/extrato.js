@@ -112,7 +112,7 @@ function _atualizarChipsExtrato() {
     const lblOrigem = document.getElementById('lblFiltroChipOrigem');
     const optVale = document.getElementById('btnOptValeChip');
 
-    const ativoFlex   = 'flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors bg-[#4D6BFE] text-white shadow-sm shadow-[#4D6BFE]/20 whitespace-nowrap';
+    const ativoFlex   = 'flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors bg-[#3D63FF] text-white shadow-sm shadow-[#3D63FF]/20 whitespace-nowrap';
     const inativoFlex = 'flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-full transition-colors bg-slate-100 text-slate-600 hover:bg-slate-200 whitespace-nowrap';
 
     // Origem visível só em CLT com vale (PJ e sem-vale não têm os 2 buckets).
@@ -506,8 +506,8 @@ function atualizarTabela() {
             // (a variável corOrigem foi removida; a renderização não a usa mais)
             
             let obsTexto = transacao.observacao ? transacao.observacao.replace(/'/g, "\\'") : '';
-            let obsIcon = transacao.observacao ? `<button type="button" onclick="mostrarObservacao('${obsTexto}')" class="text-slate-400 hover:text-[#4D6BFE] transition-colors p-1 shrink-0 active:scale-90"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></button>` : '';
-            let anexoIcon = transacao.anexo ? `<button type="button" onclick="visualizarAnexo(${transacao.id})" title="Visualizar Anexo" class="text-slate-400 hover:text-[#4D6BFE] transition-colors p-1 shrink-0 active:scale-90"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg></button>` : '';
+            let obsIcon = transacao.observacao ? `<button type="button" onclick="mostrarObservacao('${obsTexto}')" class="text-slate-400 hover:text-[#3D63FF] transition-colors p-1 shrink-0 active:scale-90"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg></button>` : '';
+            let anexoIcon = transacao.anexo ? `<button type="button" onclick="visualizarAnexo(${transacao.id})" title="Visualizar Anexo" class="text-slate-400 hover:text-[#3D63FF] transition-colors p-1 shrink-0 active:scale-90"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg></button>` : '';
             let infoIcons = (obsIcon || anexoIcon) ? `<div class="flex items-center ml-1">${obsIcon}${anexoIcon}</div>` : '';
             
             let descDisplay = `<span class="flex-wrap">${transacao.descricaoOriginal || transacao.descricao}</span>${infoIcons}`;
@@ -608,9 +608,9 @@ function atualizarTabela() {
 
             let btnAcaoEspecial = "";
             if (isTransf) {
-                btnAcaoEspecial += `<button type="button" onclick="abrirModalTransferencia(${transacao.id})" class="text-slate-400 hover:text-[#4D6BFE] transition-colors p-2 md:p-1.5" title="Editar transferência"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-4 md:w-4 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>`;
+                btnAcaoEspecial += `<button type="button" onclick="abrirModalTransferencia(${transacao.id})" class="text-slate-400 hover:text-[#3D63FF] transition-colors p-2 md:p-1.5" title="Editar transferência"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-4 md:w-4 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>`;
             } else {
-                btnAcaoEspecial += `<button type="button" onclick="abrirModalEdicao(${transacao.id})" class="text-slate-400 hover:text-[#4D6BFE] transition-colors p-2 md:p-1.5" title="Editar"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-4 md:w-4 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>`;
+                btnAcaoEspecial += `<button type="button" onclick="abrirModalEdicao(${transacao.id})" class="text-slate-400 hover:text-[#3D63FF] transition-colors p-2 md:p-1.5" title="Editar"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-4 md:w-4 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>`;
                 if (transacao.isRecorrente && !transacao.encerradoEm) { btnAcaoEspecial += `<button type="button" onclick="encerrarRecorrencia(${transacao.transacaoId})" class="text-orange-500 hover:text-orange-700 dark:text-slate-400 dark:hover:text-orange-400 transition-colors p-2 md:p-1.5" title="Encerrar Recorrência"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-4 md:w-4 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg></button>`; }
             }
             btnAcaoEspecial += `<button type="button" onclick="abrirModalApagar(${transacao.id})" class="text-red-500 hover:text-red-700 dark:text-slate-400 dark:hover:text-red-400 transition-colors p-2 md:p-1.5" title="Apagar"><svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 md:h-4 md:w-4 block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>`;
@@ -619,13 +619,13 @@ function atualizarTabela() {
             const menuKebabId = `menuAcoesExtrato_${transacao.id}`;
             let kebabItens = '';
             if (isTransf) {
-                kebabItens += `<button type="button" onclick="fecharMenusExtrato(); abrirModalTransferencia(${transacao.id})" class="w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#4D6BFE]/10 hover:text-[#4D6BFE] flex items-center gap-3 transition-colors">
-                    <svg class="w-4 h-4 text-[#4D6BFE]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                kebabItens += `<button type="button" onclick="fecharMenusExtrato(); abrirModalTransferencia(${transacao.id})" class="w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#3D63FF]/10 hover:text-[#3D63FF] flex items-center gap-3 transition-colors">
+                    <svg class="w-4 h-4 text-[#3D63FF]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                     Editar
                 </button>`;
             } else {
-                kebabItens += `<button type="button" onclick="fecharMenusExtrato(); abrirModalEdicao(${transacao.id})" class="w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#4D6BFE]/10 hover:text-[#4D6BFE] flex items-center gap-3 transition-colors">
-                    <svg class="w-4 h-4 text-[#4D6BFE]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+                kebabItens += `<button type="button" onclick="fecharMenusExtrato(); abrirModalEdicao(${transacao.id})" class="w-full text-left px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-[#3D63FF]/10 hover:text-[#3D63FF] flex items-center gap-3 transition-colors">
+                    <svg class="w-4 h-4 text-[#3D63FF]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
                     Editar
                 </button>`;
                 if (transacao.isRecorrente && !transacao.encerradoEm) {
