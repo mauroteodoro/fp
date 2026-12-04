@@ -186,13 +186,6 @@ const AS_KB_APP = [
         corpo: '<p>No topo do card <strong>Recibo de Pagamento</strong>, toque no ícone de download. Abre uma versão formatada para impressão — de lá você pode salvar como PDF.</p>',
         sug: [{ txt: 'Simulador', q: 'Como funciona o Simulador?' }]
     },
-    // ═══════════ RELATÓRIOS ═══════════
-    {
-        chaves: ['relatórios', 'relatorios', 'gerar relatório', 'gerar relatorio'],
-        titulo: '📊 Relatórios',
-        corpo: '<p>Escolha os filtros (Período, Natureza, Conta, Categoria, Origem) e toque em <strong>Gerar Relatório</strong>. A lista mostra tudo que casa com os filtros, com totais consolidados no topo.</p>',
-        sug: [{ txt: 'Filtrar por período', q: 'Como filtro por período?' }]
-    },
     // ═══════════ CONFIGURAÇÕES ═══════════
     {
         chaves: ['backup', 'checkpoint', 'exportar dados', 'salvar backup'],

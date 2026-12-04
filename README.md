@@ -1,6 +1,6 @@
 # Finanças Pessoais
 
-App web (PWA) de controle financeiro pessoal: extrato, contas, holerite/férias, relatórios e um assistente financeiro. Dados no Firebase.
+App web (PWA) de controle financeiro pessoal: extrato, contas, holerite/férias, gráficos e um assistente financeiro. Dados no Firebase.
 
 ## Rodar localmente
 

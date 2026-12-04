@@ -115,3 +115,22 @@ window.togglePago = function(idUnico, anoMesStr) {
         if(typeof renderTabelaContasTela === 'function') renderTabelaContasTela();
     }
 }
+
+// ===================== MODAL DE NOVO LANÇAMENTO =====================
+window.abrirModalLancamento = function(natureza) {
+    document.getElementById('menuAcaoPrincipal').classList.add('hidden');
+
+    // Garante que outras telas sejam fechadas primeiro para não encavalar
+    if (!document.getElementById('modalContas').classList.contains('hidden')) fecharModalContas();
+    if (!document.getElementById('modalPerfil').classList.contains('hidden')) fecharModalPerfil();
+    if (!document.getElementById('modalEdicao').classList.contains('hidden')) fecharModalEdicao();
+
+    setNatureza(natureza);
+    // Reseta para garantir estado limpo (tipo À Vista, datas, toggle Compor, Efetivada)
+    if (typeof resetarFormularioLancamento === 'function') resetarFormularioLancamento();
+    window.abrirModalGenerico('modalNovoLancamento', 'block', 'formArea');
+}
+
+window.fecharModalLancamento = function() {
+    window.fecharModalGenerico('modalNovoLancamento', 'block', 'formArea');
+}
