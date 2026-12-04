@@ -92,6 +92,13 @@ O `index.html` original tinha caracteres invisíveis (BOM) antes do `<!DOCTYPE>`
 
 Na nova interface, esses ajustes podem sair. Ao editar arquivos, salve em **UTF-8 sem BOM**: o `.editorconfig` já pede isso aos editores.
 
+## Status de pagamento e saldos
+
+- Lançamento comum (à vista, parcela, transferência): campo `pago`.
+- Recorrente: status **por mês** em `pagamentos["AAAAMM"]`. Cada mês pago movimenta o saldo uma vez. Recorrentes antigos que guardavam o 1º mês em `pago` são convertidos ao carregar (`normalizarRecorrenteLegado`).
+- Para saber se algo está pago num mês use `estaPagoNoMes(d, mes, ano)`, e para saldo de conta use `calcularSaldoConta(contaId)` (ambos em `js/core/utils.js`). Não recalcule saldo "na mão" em outro arquivo.
+- Parcelamentos guardam `periodicidade`; o valor é dividido em centavos e a sobra vai para a última parcela.
+
 ## Service worker
 
 - Arquivos do próprio app: **rede primeiro**, com o cache como reserva offline. Assim, um deploy novo nunca mistura HTML novo com JS antigo.

@@ -175,23 +175,29 @@ function calcularINSS(base) {
     }
 }
 function calcularIRRF(baseTributavel, qtdDependentes) {
-    // 🎯 IRRF 2026 — com redutor da Lei 15.079/2024.
+    // 🎯 IRRF a partir de 2026 — Lei 15.270/2025.
     //
-    // A regra correta é:
-    //   1. Calcula o IRRF pela TABELA PROGRESSIVA CLÁSSICA (que sempre existiu)
-    //   2. Aplica o REDUTOR por cima, subtraindo do valor apurado
-    //   3. O resultado nunca fica negativo
-    //
-    // O redutor zera a cobrança até R$ 5.000 e vai diminuindo
-    // linearmente até R$ 7.350. Acima disso, o redutor é zero.
+    //   1. Base = rendimento − deduções. A dedução é a MAIOR entre
+    //      (INSS + R$ 189,59 por dependente) e o desconto simplificado
+    //      mensal (R$ 607,20), como faz a folha de pagamento.
+    //   2. Imposto pela tabela progressiva mensal.
+    //   3. Redutor, calculado sobre o RENDIMENTO TRIBUTÁVEL BRUTO (não
+    //      sobre a base já deduzida):
+    //        • até R$ 5.000,00: zera o imposto;
+    //        • de R$ 5.000,01 a R$ 7.350,00: 978,62 − 0,133145 × rendimento;
+    //        • acima disso: sem redutor.
+    //      O redutor nunca passa do imposto apurado.
+    if (!baseTributavel || baseTributavel <= 0) return 0;
 
     const inss = calcularINSS(baseTributavel);
     const deducaoDep = (parseInt(qtdDependentes) || 0) * 189.59;
-    const baseIRRF = baseTributavel - inss - deducaoDep;
+    const DESCONTO_SIMPLIFICADO = 607.20;
+    const deducao = Math.max(inss + deducaoDep, DESCONTO_SIMPLIFICADO);
+    const baseIRRF = baseTributavel - deducao;
 
     if (baseIRRF <= 0) return 0;
 
-    // 1) IRRF pela tabela progressiva clássica
+    // 1) IRRF pela tabela progressiva mensal
     let irrfTabela = 0;
     if (baseIRRF <= 2428.80)      irrfTabela = 0;
     else if (baseIRRF <= 2826.65) irrfTabela = (baseIRRF * 0.075) - 182.16;
@@ -200,14 +206,13 @@ function calcularIRRF(baseTributavel, qtdDependentes) {
     else                          irrfTabela = (baseIRRF * 0.275) - 908.73;
     irrfTabela = Math.max(0, irrfTabela);
 
-    // 2) Redutor 2026 — só incide até R$ 7.350
+    // 2) Redutor sobre o rendimento bruto
     let redutor = 0;
-    if (baseIRRF <= 7350.00) {
-        redutor = Math.max(0, 978.62 - (0.133145 * baseIRRF));
-    }
+    if (baseTributavel <= 5000.00) redutor = irrfTabela;
+    else if (baseTributavel <= 7350.00) redutor = Math.max(0, 978.62 - (0.133145 * baseTributavel));
 
     // 3) Resultado final
-    return Math.max(0, irrfTabela - redutor);
+    return Math.max(0, irrfTabela - Math.min(redutor, irrfTabela));
 }
 
 const chkFerias = document.getElementById('checkFerias');

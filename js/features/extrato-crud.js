@@ -171,11 +171,14 @@ hint.classList.add('hidden');
 return;
     }
 
-    if (tipoValor === 'parcela') {
-hint.innerHTML = `Total da compra: <strong>${formatMoeda(valorBase * numParcelas)}</strong> &nbsp;·&nbsp; ${numParcelas}x de ${formatMoeda(valorBase)}`;
-    } else {
-hint.innerHTML = `${numParcelas}x de <strong>${formatMoeda(valorBase / numParcelas)}</strong> &nbsp;·&nbsp; Total: ${formatMoeda(valorBase)}`;
-    }
+    // 🎯 Mesma conta do lançamento: o total é dividido pela quantidade
+    //    TOTAL de parcelas. Se a parcela inicial for > 1, só as restantes
+    //    são lançadas (antes o aviso dividia pelas restantes e mostrava
+    //    um valor diferente do que era salvo).
+    const valorParcela = tipoValor === 'parcela' ? valorBase : valorBase / qtd;
+    const valorTotal = tipoValor === 'parcela' ? valorBase * qtd : valorBase;
+    const restantes = pAtual > 1 ? ` &nbsp;·&nbsp; lança da ${pAtual}ª à ${qtd}ª (${numParcelas})` : '';
+    hint.innerHTML = `${qtd}x de <strong>${formatMoeda(valorParcela)}</strong> &nbsp;·&nbsp; Total: ${formatMoeda(valorTotal)}${restantes}`;
     hint.classList.remove('hidden');
 };
 
@@ -227,6 +230,43 @@ inputVencimento.focus();
     if (typeof window.atualizarHintValorParcelado === 'function') window.atualizarHintValorParcelado();
 }
 
+// Data da parcela `offset` posições depois da data-base (D/M/A), conforme a
+// periodicidade. Meses curtos usam o último dia (31/01 → 28/02).
+function calcularDataParcela(dBase, mBase, aBase, offset, periodicidade) {
+    let dM;
+    if (periodicidade === 'Diário' || periodicidade === 'Semanal') {
+        dM = new Date(aBase, mBase, dBase, 12, 0, 0);
+        dM.setDate(dM.getDate() + offset * (periodicidade === 'Semanal' ? 7 : 1));
+    } else {
+        const passoMeses = periodicidade === 'Trimestral' ? 3 : periodicidade === 'Anual' ? 12 : 1;
+        dM = new Date(aBase, mBase + offset * passoMeses, 1, 12, 0, 0);
+        const ultimoDiaDoMes = new Date(dM.getFullYear(), dM.getMonth() + 1, 0).getDate();
+        dM.setDate(Math.min(dBase, ultimoDiaDoMes));
+    }
+    return `${String(dM.getDate()).padStart(2, '0')}/${String(dM.getMonth() + 1).padStart(2, '0')}/${dM.getFullYear()}`;
+}
+
+// Periodicidade de um parcelamento. Os antigos não guardavam o campo:
+// deduz pela distância entre duas parcelas seguidas do mesmo grupo.
+function obterPeriodicidadeParcelamento(item) {
+    if (item.periodicidade) return item.periodicidade;
+    const grupo = bancoDeDados
+        .filter(d => d.transacaoId === item.transacaoId && d.vencimento && d.vencimento.length === 10)
+        .sort((a, b) => a.parcelaAtual - b.parcelaAtual);
+    for (let i = 1; i < grupo.length; i++) {
+        if (grupo[i].parcelaAtual !== grupo[i - 1].parcelaAtual + 1) continue;
+        const [d1, m1, a1] = grupo[i - 1].vencimento.split('/').map(Number);
+        const [d2, m2, a2] = grupo[i].vencimento.split('/').map(Number);
+        const dias = Math.round((new Date(a2, m2 - 1, d2) - new Date(a1, m1 - 1, d1)) / 86400000);
+        if (dias === 1) return 'Diário';
+        if (dias === 7) return 'Semanal';
+        if (dias > 300) return 'Anual';
+        if (dias > 80) return 'Trimestral';
+        return 'Mensal';
+    }
+    return 'Mensal';
+}
+
 btnLancar.addEventListener('click', function() {
     const valorBase = valorFloat(inputValorForm.value);
     if (inputDescricaoForm.value === '' || valorBase <= 0) { window.mostrarAviso("Preencha a Descrição e um Valor válido!", "erro"); return; }
@@ -274,41 +314,21 @@ valorFinal = valorBase / qtd;
         const mBase = parseInt(pData[1], 10) - 1; 
         const aBase = parseInt(pData[2], 10);
 
+        // 🎯 Centavos: divide arredondando para baixo e põe a sobra na
+        //    última parcela. Assim a soma bate com o total digitado
+        //    (R$ 100 em 3x = 33,33 + 33,33 + 33,34, e não 99,99).
+        const valorParcelaCent = Math.floor(Math.round(valorFinal * 100 * 1000) / 1000);
+        const valorUltimaCent = Math.round(valorTotalCompra * 100) - valorParcelaCent * (qtd - 1);
+
         for (let p = pAtual; p <= qtd; p++) {
-            let offset = p - pAtual; 
-            let dM;
-            
-            if (periodicidade === 'Diário') {
-                dM = new Date(aBase, mBase, dBase);
-                dM.setDate(dM.getDate() + offset);
-            } else if (periodicidade === 'Semanal') {
-                dM = new Date(aBase, mBase, dBase);
-                dM.setDate(dM.getDate() + offset * 7);
-            } else if (periodicidade === 'Trimestral') {
-                dM = new Date(aBase, mBase, 1, 12, 0, 0);
-                dM.setMonth(mBase + offset * 3);
-                let ultimoDiaDoMes = new Date(dM.getFullYear(), dM.getMonth() + 1, 0).getDate();
-                dM.setDate(Math.min(dBase, ultimoDiaDoMes));
-            } else if (periodicidade === 'Anual') {
-                dM = new Date(aBase, mBase, 1, 12, 0, 0);
-                dM.setFullYear(aBase + offset);
-                let ultimoDiaDoMes = new Date(dM.getFullYear(), dM.getMonth() + 1, 0).getDate();
-                dM.setDate(Math.min(dBase, ultimoDiaDoMes));
-            } else {
-                // Mensal (padrão)
-                dM = new Date(aBase, mBase, 1, 12, 0, 0);
-                dM.setMonth(mBase + offset);
-                let ultimoDiaDoMes = new Date(dM.getFullYear(), dM.getMonth() + 1, 0).getDate();
-                dM.setDate(Math.min(dBase, ultimoDiaDoMes));
-            }
-            
-            let venc = `${String(dM.getDate()).padStart(2, '0')}/${String(dM.getMonth() + 1).padStart(2, '0')}/${dM.getFullYear()}`;
+            const venc = calcularDataParcela(dBase, mBase, aBase, p - pAtual, periodicidade);
+            const valorDestaParcela = ((p === qtd ? valorUltimaCent : valorParcelaCent) / 100).toFixed(2);
         
         let novaDespesa = {
             id: Date.now() + p, transacaoId: idMestreTransacao, dataLancamento: dataLancamento,
             descricaoOriginal: desc, descricao: desc, categoria: cat, subcategoria: subcat, contaId: idContaSelecionada,
-            valorCompraOriginal: valorTotalCompra, valor: valorFinal.toFixed(2), tipo: tipoCompra, natureza: nat, compoeResumo: compoeResumoVal,
-            origem: determinarOrigem(venc, nat, origemManualVal), totalParcelas: qtd, parcelaAtual: p,
+            valorCompraOriginal: valorTotalCompra, valor: valorDestaParcela, tipo: tipoCompra, natureza: nat, compoeResumo: compoeResumoVal,
+            origem: determinarOrigem(venc, nat, origemManualVal), totalParcelas: qtd, parcelaAtual: p, periodicidade: periodicidade,
             vencimentoOriginal: dataVencimentoStr, vencimento: venc, observacao: obsValue, 
             pago: p === 1 ? (document.getElementById('chkEfetivada')?.checked || false) : false, 
             dataPagamento: (p === 1 && document.getElementById('chkEfetivada')?.checked) ? getTimestampAtual() : null, 
@@ -325,8 +345,12 @@ valorFinal = valorBase / qtd;
         descricaoOriginal: desc, descricao: desc, categoria: cat, subcategoria: subcat, contaId: idContaSelecionada, valorCompraOriginal: valorBase, valor: valorBase.toFixed(2), tipo: tipoCompra, natureza: nat, compoeResumo: compoeResumoVal,
         origem: determinarOrigem(dataVencimentoStr, nat, origemManualVal), vencimentoOriginal: dataVencimentoStr, vencimento: '',
         isRecorrente: true, encerradoEm: null, observacao: obsValue, 
-        pago: document.getElementById('chkEfetivada')?.checked || false, 
-        dataPagamento: document.getElementById('chkEfetivada')?.checked ? getTimestampAtual() : null, 
+        // 🎯 Recorrente guarda o status POR MÊS (é o que o extrato e o
+        //    saldo leem). "Efetivada" aqui = 1º mês já pago.
+        pago: false, dataPagamento: null,
+        pagamentos: document.getElementById('chkEfetivada')?.checked
+            ? { [`${dataVencimentoStr.split('/')[2]}${dataVencimentoStr.split('/')[1]}`]: getTimestampAtual() }
+            : {}, 
         mesesOcultos: [], 
         dataEfetivacao: document.getElementById('chkEfetivada')?.checked ? (document.getElementById('dataEfetivacaoNovo')?.value || dataLancamento) : null, 
         anexo: anexoAtualBase64
@@ -356,8 +380,8 @@ fecharModalLancamento(); // Fecha a janela após salvar o lançamento
 
 let itemSendoApagado = null; const modalApagar = document.getElementById('modalApagar');
 window.abrirModalApagar = function(idUnico) {
-    travarScroll();
     itemSendoApagado = bancoDeDados.find(d => d.id === idUnico); if (!itemSendoApagado) return;
+    travarScroll();
     const boxEscopo = document.getElementById('boxApagarEscopo'); const texto = document.getElementById('textoApagar');
     
     if (itemSendoApagado.isTransferencia && itemSendoApagado.isTerceiro) {
@@ -422,8 +446,8 @@ document.getElementById('btnConfirmarApagar').addEventListener('click', function
 
 let itemSendoEditado = null; const modalEdicao = document.getElementById('modalEdicao');
 window.abrirModalEdicao = function(idUnico) {
-    travarScroll();
     itemSendoEditado = bancoDeDados.find(d => d.id === idUnico); if (!itemSendoEditado) return;
+    travarScroll();
     if (itemSendoEditado.isTransferencia) {
         window.mostrarAviso("Para alterar uma transferência, apague-a e crie uma nova.", "info");
         itemSendoEditado = null;
@@ -566,20 +590,20 @@ document.getElementById('btnSalvarEdicao').addEventListener('click', function() 
 
         salvarDespesaFirestore(itemSendoEditado);
     } else {
-        const pd = ndt.split('/'); const dBase = parseInt(pd[0], 10); const mBase = parseInt(pd[1], 10) - 1; const aBase = parseInt(pd[2], 10); let offset = 0;
+        const pd = ndt.split('/'); const dBase = parseInt(pd[0], 10); const mBase = parseInt(pd[1], 10) - 1; const aBase = parseInt(pd[2], 10); 
+        // 🎯 Respeita a periodicidade (antes toda parcela virava mensal) e a
+        //    posição de cada parcela, não a ordem em que estão na memória.
+        const periodicidadeEdit = obterPeriodicidadeParcelamento(itemSendoEditado);
+        // Só reescreve o valor se ele mudou: preserva o centavo de ajuste da última parcela.
+        const valorMudou = nv.toFixed(2) !== valorFloat(itemSendoEditado.valor).toFixed(2);
         bancoDeDados.forEach(d => {
             if (d.transacaoId === itemSendoEditado.transacaoId && d.parcelaAtual >= itemSendoEditado.parcelaAtual) {
-                d.descricaoOriginal = nd; d.descricao = nd; d.valor = nv.toFixed(2); d.dataLancamento = ndc; d.categoria = nc; d.subcategoria = ns; d.observacao = nobs; d.dataEfetivacao = ndEfet; d.anexo = anexoEditBase64; d.contaId = document.getElementById('editContaSelecionada').value;
+                d.descricaoOriginal = nd; d.descricao = nd; if (valorMudou) d.valor = nv.toFixed(2); d.dataLancamento = ndc; d.categoria = nc; d.subcategoria = ns; d.observacao = nobs; d.dataEfetivacao = ndEfet; d.anexo = anexoEditBase64; d.contaId = document.getElementById('editContaSelecionada').value;
                 if (d.tipo === 'Receita' || d.natureza === 'Receita') d.compoeResumo = compoeResumoEdit;
                 
-                let dM = new Date(aBase, mBase, 1, 12, 0, 0); 
-                dM.setMonth(mBase + offset);
-                
-                let ultimoDiaDoMes = new Date(dM.getFullYear(), dM.getMonth() + 1, 0).getDate();
-                dM.setDate(Math.min(dBase, ultimoDiaDoMes));
-                
-                d.vencimento = `${String(dM.getDate()).padStart(2, '0')}/${String(dM.getMonth() + 1).padStart(2, '0')}/${dM.getFullYear()}`;
-                d.origem = determinarOrigem(d.vencimento, d.natureza, origemManualEdit); offset++;
+                d.vencimento = calcularDataParcela(dBase, mBase, aBase, d.parcelaAtual - itemSendoEditado.parcelaAtual, periodicidadeEdit);
+                d.periodicidade = periodicidadeEdit;
+                d.origem = determinarOrigem(d.vencimento, d.natureza, origemManualEdit);
                 salvarDespesaFirestore(d);
             }
         });

@@ -10,16 +10,7 @@ window.saldoValeAtualCalculado = 0;
 window.saldoSalarioAtualCalculado = 0;
 
 window.obterSaldoContaReal = function(contaId) {
-    let s = contasGlobais.find(c => c.id === contaId)?.saldoInicial || 0;
-    bancoDeDados.forEach(d => {
-        let idAlvo = d.contaId || 'c_padrao';
-        if (idAlvo === contaId && d.pago) {
-            let val = parseFloat(d.valor);
-            if (d.tipo === 'Receita' || d.natureza === 'Receita') s += val;
-            else s -= val;
-        }
-    });
-    return s;
+    return calcularSaldoConta(contaId);
 }
 
 window.abrirModalAjuste = function(alvo = 'Geral') {

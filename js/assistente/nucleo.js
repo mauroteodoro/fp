@@ -32,9 +32,9 @@ function asCalcularTotaisMes(mes, ano, modo = 'todos') {
         // Terceiro entra como receita/despesa real; próprio fica fora.
         if (d.isTransferencia && !d.isTerceiro) return;
         // 'pago' = só efetivados; 'pendente' = só a pagar; 'todos' = ambos.
-        if (modo === 'pago' && !d.pago) return;
-        if (modo === 'pendente' && d.pago) return;
         if (!itemPertenceAoMes(d, mes, ano)) return;
+        if (modo === 'pago' && !estaPagoNoMes(d, mes, ano)) return;
+        if (modo === 'pendente' && estaPagoNoMes(d, mes, ano)) return;
 
         const val = valorFloat(d.valor);
         const isR = d.tipo === 'Receita' || d.natureza === 'Receita';
@@ -451,13 +451,7 @@ function asRespUltimosMeses(n) {
 
 function asRespSaldoConta(conta) {
     let saldo = parseFloat(conta.saldoInicial || 0);
-    bancoDeDados.forEach(d => {
-        if ((d.contaId || 'c_padrao') === conta.id && d.pago) {
-            const val = valorFloat(d.valor);
-            const isR = d.tipo === 'Receita' || d.natureza === 'Receita';
-            saldo += isR ? val : -val;
-        }
-    });
+    saldo = calcularSaldoConta(conta.id);
     const cor = saldo >= 0 ? 'text-green-600 dark:text-green-500' : 'text-red-600 dark:text-red-400';
     return `
         <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-gray-400 mb-1">Saldo · ${conta.nome}</p>
@@ -839,7 +833,7 @@ function asRespExtremosGasto(mes, ano, tipo = 'maior') {
             nome: d.descricaoOriginal || d.descricao || '—',
             categoria: d.categoria || '—',
             valor: valorFloat(d.valor),
-            pago: !!d.pago
+            pago: estaPagoNoMes(d, mes, ano)
         });
     });
 
@@ -880,14 +874,7 @@ function asRespSaldoReal() {
     let total = 0;
     const linhas = [];
     contasGlobais.forEach(c => {
-        let saldo = parseFloat(c.saldoInicial || 0);
-        bancoDeDados.forEach(d => {
-            if ((d.contaId || 'c_padrao') === c.id && d.pago) {
-                const val = valorFloat(d.valor);
-                const isR = d.tipo === 'Receita' || d.natureza === 'Receita';
-                saldo += isR ? val : -val;
-            }
-        });
+        let saldo = calcularSaldoConta(c.id);
         total += saldo;
         linhas.push({ nome: c.nome, saldo });
     });
@@ -992,7 +979,7 @@ function asCalcularGastosBucket(mes, ano, bucket) {
 
         const val = valorFloat(d.valor);
         total += val;
-        if (d.pago) pago += val; else pendente += val;
+        if (estaPagoNoMes(d, mes, ano)) pago += val; else pendente += val;
     });
 
     return { total, pago, pendente };
@@ -1030,7 +1017,7 @@ function asRespGastosCategoria(mes, ano, catNome) {
 
         const val = valorFloat(d.valor);
         total += val;
-        if (d.pago) pago += val; else pendente += val;
+        if (estaPagoNoMes(d, mes, ano)) pago += val; else pendente += val;
     });
 
     const nome = nomeMeses[mes];
@@ -1068,7 +1055,7 @@ function asRespReceitaBucket(mes, ano, bucket) {
 
         const val = valorFloat(d.valor);
         total += val;
-        if (d.pago) pago += val; else pendente += val;
+        if (estaPagoNoMes(d, mes, ano)) pago += val; else pendente += val;
     });
 
     const nome = nomeMeses[mes];
@@ -1102,7 +1089,7 @@ function asCalcularTransferenciasMes(mes, ano, modo = 'todas') {
 
         const val = valorFloat(d.valor);
         total += val;
-        if (d.pago) pago += val; else pendente += val;
+        if (estaPagoNoMes(d, mes, ano)) pago += val; else pendente += val;
 
         const par = d.isTerceiro ? null : bancoDeDados.find(x => x.transferenciaId === d.transferenciaId && x.id !== d.id);
         const contaDoLanc = contasGlobais.find(c => c.id === (d.contaId || 'c_padrao'));

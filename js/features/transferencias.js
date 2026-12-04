@@ -5,7 +5,7 @@
 // Cria DOIS lançamentos espelhados (saída na origem + entrada no destino)
 // ligados por um "transferenciaId". A saída aparece no extrato; a entrada
 // fica oculta (ocultoExtrato: true) — mas ambas movem o saldo das contas.
-// Nenhuma das duas conta nos cards de Resumo nem no Relatório (isTransferencia).
+// Nenhuma das duas conta nos cards de Resumo (isTransferencia).
 // 🎯 Sentinela usada nos dropdowns de transferência para indicar "Terceiro"
 window.TRANSF_TERCEIRO = '__TERCEIRO__';
 

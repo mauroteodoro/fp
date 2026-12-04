@@ -227,30 +227,21 @@ window.renderTabelaContasTela = function() {
         let saldoReal = saldoIni;
 
         // SOMA APENAS A REALIDADE: Ignora o Salário/Vale do holerite
+        const mesF = dataFiltro.getMonth(), anoF = dataFiltro.getFullYear();
         bancoDeDados.forEach(d => {
             let idAlvo = d.contaId || 'c_padrao';
             if (idAlvo !== c.id) return;
 
-            let val = parseFloat(d.valor);
-            let isR = d.tipo === 'Receita' || d.natureza === 'Receita';
-            let noMes = false;
-            
+            let val = valorFloat(d.valor);
+            let isR = ehReceitaItem(d);
             // 🎯 Sempre pelo VENCIMENTO — parcelado, à vista ou recorrente.
-            // Uma conta vence em outubro → entra nas receitas/despesas
-            // de outubro, mesmo que tenha sido lançada em outro mês.
-            let dataRefConta = d.vencimento || d.vencimentoOriginal || d.dataLancamento;
-            if (dataRefConta) {
-                noMes = formatarDataComparacao(dataRefConta).substring(3) === mesAnoFiltro;
-            }
-
+            let noMes = itemPertenceAoMes(d, mesF, anoF);
             let ehAjusteSilencioso = d.isAjuste || d.ocultoExtrato;
-            
-            if (d.pago) {
-                if (isR) saldoReal += val; else saldoReal -= val;
-                if (noMes && !ehAjusteSilencioso && !d.isTransferencia) { if (isR) recMes += val; else despMes += val; }
-            } else {
-                if (noMes && !ehAjusteSilencioso && !d.isTransferencia) { if (isR) recMesPendente += val; else despMesPendente += val; }
-            }
+
+            saldoReal += valorEfetivadoItem(d);
+            if (!noMes || ehAjusteSilencioso || d.isTransferencia) return;
+            if (estaPagoNoMes(d, mesF, anoF)) { if (isR) recMes += val; else despMes += val; }
+            else { if (isR) recMesPendente += val; else despMesPendente += val; }
         });
 
         let saldoInicialMes = saldoReal - recMes + despMes;
@@ -829,14 +820,7 @@ window.renderizarCarrosselContas = function() {
     });
 
     // SOMA APENAS A REALIDADE: Despesas e Receitas Manuais Pagas
-    bancoDeDados.forEach(d => {
-        let idAlvo = d.contaId || 'c_padrao'; 
-        if (saldosContas[idAlvo] !== undefined && d.pago) {
-            let val = parseFloat(d.valor);
-            if (d.tipo === 'Receita' || d.natureza === 'Receita') saldosContas[idAlvo] += val;
-            else saldosContas[idAlvo] -= val;
-        }
-    });
+    contasGlobais.forEach(c => { saldosContas[c.id] = calcularSaldoConta(c.id); });
 
     contasGlobais.forEach(c => {
         let saldoReal = saldosContas[c.id];

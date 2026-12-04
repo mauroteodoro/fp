@@ -105,13 +105,6 @@ window.fecharModalLancamento = (function(orig) {
     };
 })(window.fecharModalLancamento);
 
-// Conecta os botões da aba Relatórios ao motor exclusivo para abrirem as listas
-document.getElementById('btnFiltroPeriodo')?.addEventListener('click', (e) => window.abrirCalendarioRelatorio(e));
-document.getElementById('btnFiltroTipo')?.addEventListener('click', (e) => window.abrirMenuExclusivo('menuFiltroTipo', e));
-document.getElementById('btnFiltroConta')?.addEventListener('click', (e) => window.abrirMenuExclusivo('menuFiltroConta', e));
-document.getElementById('btnFiltroCategoria')?.addEventListener('click', (e) => window.abrirMenuExclusivo('menuFiltroCategoria', e));
-document.getElementById('btnFiltroOrigem')?.addEventListener('click', (e) => window.abrirMenuExclusivo('menuFiltroOrigem', e));
-document.getElementById('btnFiltroStatus')?.addEventListener('click', (e) => window.abrirMenuExclusivo('menuFiltroStatus', e));
 
 // Atualiza o preview do parcelamento em tempo real
 ['valor', 'qtdParcelas', 'parcAtual'].forEach(id => {

@@ -18,7 +18,7 @@ formLogin.addEventListener('submit', async (e) => {
     btnText.classList.add('hidden'); spinner.classList.remove('hidden'); errMsg.classList.add('hidden');
     
     try { await signInWithEmailAndPassword(auth, email, pass); } 
-    catch (error) { errMsg.classList.remove('hidden'); } 
+    catch (error) { errMsg.textContent = 'E-mail ou senha incorretos.'; errMsg.classList.remove('hidden'); } 
     finally { btnText.classList.remove('hidden'); spinner.classList.add('hidden'); }
 });
 

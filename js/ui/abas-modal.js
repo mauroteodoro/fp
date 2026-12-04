@@ -4,7 +4,6 @@
 // ===================== SISTEMA DE ABAS E MODAL =====================
 const abaCaixa = document.getElementById('abaCaixa');
 const abaProjecao = document.getElementById('abaProjecao');
-const abaRelatorios = document.getElementById('abaRelatorios');
 
 // 🎬 Helper: dispara a animação de fade-in num elemento.
 //    O `void offsetWidth` força um reflow, o que reinicia a
@@ -55,7 +54,7 @@ window.abrirTela = function(tela) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
     // 1. Reseta o visual de TODOS os botões do menu lateral
-    ['btnMenuResumo', 'btnMenuExtrato', 'btnMenuContas', 'btnMenuRelatorios', 'btnMenuGraficos', 'btnTabProjecao', 'btnMenuAssistente'].forEach(b => {
+    ['btnMenuResumo', 'btnMenuExtrato', 'btnMenuContas', 'btnMenuGraficos', 'btnTabProjecao', 'btnMenuAssistente'].forEach(b => {
         marcarBtnMenuInativo(document.getElementById(b));
     });
 
@@ -82,7 +81,6 @@ window.abrirTela = function(tela) {
     // 2. Esconde todas as abas principais (Main Containers)
     abaCaixa.classList.remove('block'); abaCaixa.classList.add('hidden');
     abaProjecao.classList.remove('block'); abaProjecao.classList.add('hidden');
-    if(abaRelatorios) { abaRelatorios.classList.remove('block'); abaRelatorios.classList.add('hidden'); }
     const abaGraficosEl = document.getElementById('abaGraficos');
     if (abaGraficosEl) { abaGraficosEl.classList.remove('block'); abaGraficosEl.classList.add('hidden'); }
     const abaAssistenteEl = document.getElementById('abaAssistente');
@@ -647,28 +645,20 @@ window.renderizarGraficos = function() {
 
     // Saldo por conta: real (só pagas) ou projetado (inclui pendentes do mês).
     const nomes = [], saldos = [], coresBar = [];
-    const chaveMesGraf = window.chaveMes(dataFiltro);
 
     contasGlobais.forEach(c => {
-        let s = parseFloat(c.saldoInicial || 0);
-        bancoDeDados.forEach(d => {
-            if ((d.contaId || 'c_padrao') !== c.id) return;
-
-            if (window._modoGraficos === 'real') {
-                if (!d.pago) return;
-            } else {
-                // Projetado: só pendentes DESTE mês (parcelas futuras distantes não entram).
-                if (!d.pago) {
-                    const dataRef = d.vencimento || d.vencimentoOriginal || d.dataLancamento;
-                    if (!dataRef || dataRef.length !== 10) return;
-                    if (dataRef.substring(3) !== chaveMesGraf) return;
-                }
-            }
-
-            const v = valorFloat(d.valor);
-            const isR = d.tipo === 'Receita' || d.natureza === 'Receita';
-            s += isR ? v : -v;
-        });
+        let s = calcularSaldoConta(c.id);
+        if (window._modoGraficos !== 'real') {
+            // Projetado: soma também o que está pendente DESTE mês
+            // (parcelas futuras distantes não entram).
+            const mesG = dataFiltro.getMonth(), anoG = dataFiltro.getFullYear();
+            bancoDeDados.forEach(d => {
+                if ((d.contaId || 'c_padrao') !== c.id) return;
+                if (!itemPertenceAoMes(d, mesG, anoG) || estaPagoNoMes(d, mesG, anoG)) return;
+                const v = valorFloat(d.valor);
+                s += ehReceitaItem(d) ? v : -v;
+            });
+        }
         nomes.push(c.nome);
         saldos.push(s);
         coresBar.push(s >= 0 ? '#4D6BFE' : '#E11D48');

@@ -244,3 +244,60 @@ function aplicarMascaraData(inp) {
         e.target.setSelectionRange(cursorPosition, cursorPosition);
     }); 
 }
+// ===================== STATUS DE PAGAMENTO E SALDOS =====================
+// Regra única usada pelo extrato, contas, gráficos, ajuste e assistente.
+//
+// • Lançamento comum (à vista, parcela, transferência): `pago` true/false.
+// • Recorrente (despesa/receita fixa): o status é POR MÊS, em
+//   `pagamentos["AAAAMM"]` (texto com a data do pagamento, ou false).
+//   Cada mês marcado como pago movimenta o saldo da conta uma vez.
+
+const ehReceitaItem = (d) => d.tipo === 'Receita' || d.natureza === 'Receita';
+
+// Recorrentes antigos guardavam o status do 1º mês em `pago` (o campo
+// que o extrato nunca lia para recorrentes). Converte para o mapa por
+// mês, só em memória: o documento é regravado no próximo salvamento.
+function normalizarRecorrenteLegado(d) {
+    if (!d || !d.isRecorrente || !d.pago) return d;
+    const p = (d.vencimentoOriginal || '').split('/');
+    if (p.length === 3) {
+        const chave = `${p[2]}${p[1].padStart(2, '0')}`;
+        if (!d.pagamentos) d.pagamentos = {};
+        if (d.pagamentos[chave] === undefined) d.pagamentos[chave] = d.dataPagamento || true;
+    }
+    d.pago = false;
+    d.dataPagamento = null;
+    return d;
+}
+
+// Pago no mês (mes 0-11)? Para não recorrentes, o mês não importa.
+function estaPagoNoMes(d, mes, ano) {
+    if (d.isRecorrente) {
+        const chave = `${ano}${String(mes + 1).padStart(2, '0')}`;
+        return !!(d.pagamentos && d.pagamentos[chave]);
+    }
+    return !!d.pago;
+}
+
+// Quanto este lançamento já movimentou o saldo da conta (com sinal).
+function valorEfetivadoItem(d) {
+    const val = valorFloat(d.valor);
+    let vezes;
+    if (d.isRecorrente) {
+        vezes = d.pagamentos ? Object.values(d.pagamentos).filter(Boolean).length : 0;
+    } else {
+        vezes = d.pago ? 1 : 0;
+    }
+    if (!vezes) return 0;
+    return (ehReceitaItem(d) ? val : -val) * vezes;
+}
+
+// Saldo real da conta: saldo inicial + tudo que já foi efetivado nela.
+function calcularSaldoConta(contaId) {
+    const conta = contasGlobais.find(c => c.id === contaId);
+    let saldo = parseFloat(conta?.saldoInicial || 0) || 0;
+    bancoDeDados.forEach(d => {
+        if ((d.contaId || 'c_padrao') === contaId) saldo += valorEfetivadoItem(d);
+    });
+    return Math.round(saldo * 100) / 100;
+}
