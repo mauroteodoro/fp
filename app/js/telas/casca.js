@@ -8,6 +8,7 @@ import { mudarMes, voltarParaHoje, filtrosMov } from '../ui/estado.js';
 import { telaInicio } from './inicio.js';
 import { telaMovimentos, ligarMovimentos } from './movimentos.js';
 import { abrirLancamento } from './lancamento.js';
+import { telaCarteira, ligarCarteira } from './carteira.js';
 import { telaEmBreve } from './em-breve.js';
 import { telaAjustes } from './ajustes.js';
 import { sair } from '../firebase.js';
@@ -70,6 +71,7 @@ export function montarCasca(raiz, dados, usuario) {
     ligacao = new AbortController();
     const conteudo = id === 'inicio' ? telaInicio(dados)
       : id === 'movimentos' ? telaMovimentos(dados)
+      : id === 'carteira' ? telaCarteira(dados)
       : id === 'ajustes' ? telaAjustes(dados, usuario)
       : telaEmBreve(id, ROTAS.find((r) => r.id === id).titulo);
     montar(tela, conteudo);
@@ -77,6 +79,7 @@ export function montarCasca(raiz, dados, usuario) {
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
     animarContagens(tela);
     if (id === 'movimentos') ligarMovimentos(tela, dados, () => render({ rolar: false }), ligacao.signal);
+    if (id === 'carteira') ligarCarteira(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (rolar) window.scrollTo({ top: 0 });
   }
 

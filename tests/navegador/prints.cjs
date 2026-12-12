@@ -190,6 +190,50 @@ const servidor = http.createServer((req, res) => {
   const est = (await novasDesde(n0)).find((x) => x[1].includes('/despesas/'))?.[2];
   conferir(est?.anexos?.length === 1 && est.anexo === est.anexos[0].url && est.anexos[0].nome === 'ticket.png', 'novo lançamento já nasce com o comprovante');
 
+  // Fase 5: Carteira
+  await cel.click('.barra [data-rota=carteira]'); await esperar(cel);
+  await cel.screenshot({ path: `${saida}/celular-carteira.png` });
+  await cel.screenshot({ path: `${saida}/celular-carteira-inteira.png`, fullPage: true });
+  await cel.click('[data-conta-abrir="conta_2"]'); await cel.waitForTimeout(400);
+  await cel.screenshot({ path: `${saida}/celular-conta.png` });
+  await cel.click('.folha [data-reajustar]'); await cel.waitForTimeout(300);
+  await cel.fill('.folha [name=novoSaldo]', '50000');
+  await cel.screenshot({ path: `${saida}/celular-reajuste.png` });
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  const aj = (await novasDesde(n0)).find((x) => x[1].includes('/despesas/'))?.[2];
+  conferir(aj?.isAjuste && aj.alvoAjuste === 'Conta|conta_2' && aj.contaId === 'conta_2' && aj.ocultoExtrato === true && aj.subcategoria === 'Ajuste Manual', 'reajuste cria lançamento de ajuste da conta');
+  conferir((await cel.textContent('[data-conta-abrir="conta_2"] .conta__saldo')).replace(/\s/g, '') === 'R$500,00', 'saldo do Nubank passa a ser 500,00');
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('[data-nova-conta]'); await cel.waitForTimeout(400);
+  await cel.click('.folha .banco-op:has(input[value=c6])');
+  await cel.fill('.folha [name=saldoInicial]', '25000');
+  await cel.screenshot({ path: `${saida}/celular-nova-conta.png` });
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  const nova = (await novasDesde(n0)).find((x) => x[1].includes('/contas/'))?.[2];
+  conferir(nova?.id.startsWith('conta_') && nova.banco === 'c6' && nova.nome === 'C6 Bank' && nova.saldoInicial === 250 && nova.ordem === 5, 'nova conta C6 gravada como no app atual');
+  await cel.click('[data-conta-abrir="conta_4"]'); await cel.waitForTimeout(300);
+  await cel.click('.folha [data-editar-conta]'); await cel.waitForTimeout(300);
+  await cel.fill('.folha [name=nome]', 'MP Reserva');
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  conferir((await ultima('userData/teste/contas/conta_4'))?.[2].nome === 'MP Reserva', 'editar nome da conta');
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('[data-reordenar=iniciar]'); await cel.waitForTimeout(300);
+  await cel.click('[data-mover="conta_2"][data-dir="-1"]'); await cel.waitForTimeout(200);
+  await cel.screenshot({ path: `${saida}/celular-ordenar.png` });
+  await cel.click('[data-reordenar=salvar]'); await esperar(cel);
+  const ordem = (await novasDesde(n0)).filter((x) => x[1].includes('/contas/')).map((x) => [x[2].id, x[2].ordem]);
+  conferir(ordem.length === 6 && ordem[0][0] === 'conta_2' && ordem[0][1] === 0 && ordem.every((o) => !String(o).includes('_saldo')), 'reordenar grava ordem de todas as contas');
+  conferir(await cel.evaluate(() => !window.__gravacoes.some((x) => x[1].includes('/contas/') && Object.keys(x[2]).some((k) => k.startsWith('_')))), 'nenhum campo interno (_) nas contas');
+  await cel.click('[data-conta-abrir="conta_4"]'); await cel.waitForTimeout(300);
+  await cel.click('.folha [data-apagar-conta]'); await cel.waitForTimeout(300);
+  await cel.click('.folha [data-confirmar-apagar-conta]'); await esperar(cel);
+  conferir((await cel.evaluate(() => window.__gravacoes.some((x) => x[0] === 'deleteDoc' && x[1] === 'userData/teste/contas/conta_4'))) && !(await cel.$('[data-conta-abrir="conta_4"]')), 'apagar conta');
+  await cel.click('[data-conta-abrir="conta_1"]'); await cel.waitForTimeout(300);
+  await cel.click('.folha [data-ver-movs]'); await esperar(cel);
+  conferir((await cel.inputValue('[data-conta]')) === 'conta_1', '"Ver movimentos" abre Movimentos filtrado pela conta');
+  await cel.selectOption('[data-conta]', '');
+
   await cel.click('.barra [data-rota=inicio]'); await esperar(cel);
   const gravacoes = await cel.evaluate(() => window.__gravacoes.length);
 
@@ -208,6 +252,8 @@ const servidor = http.createServer((req, res) => {
   await pc.reload(); await esperar(pc);
   conferir(await pc.evaluate(() => document.querySelector('.casca').classList.contains('menu-recolhido')), 'menu recolhido continua assim depois de recarregar');
   await pc.click('[data-recolher]'); await pc.waitForTimeout(400);
+  await pc.click('.lateral [data-rota=carteira]'); await esperar(pc);
+  await pc.screenshot({ path: `${saida}/computador-carteira.png` });
   await pc.click('.lateral [data-rota=movimentos]'); await esperar(pc);
   await pc.screenshot({ path: `${saida}/computador-movimentos.png` });
   await pc.click('[data-abrir="3"]'); await pc.waitForTimeout(500);
