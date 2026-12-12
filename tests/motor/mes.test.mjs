@@ -122,3 +122,31 @@ test('próximas rendas: salário no 5º dia útil e vale no dia 20', async () =>
   assert.equal(r[1].tipo, 'Salário');
   assert.equal(r[1].data.getMonth(), 0);
 });
+
+test('fixas do mês: ativas por dia, encerradas e totais', async () => {
+  const { fixasDoMes } = await import('../../app/js/motor/mes.js');
+  const L = [
+    { id: 1, descricao: 'Aluguel', valor: '1.500,00', isRecorrente: true, vencimentoOriginal: '10/01/2026', vencimento: '10/01/2026', pagamentos: { 202612: '01/12/2026 às 10:00' } },
+    { id: 2, descricao: 'Internet', valor: 120, isRecorrente: true, vencimentoOriginal: '05/03/2026', vencimento: '05/03/2026' },
+    { id: 3, descricao: 'Academia', valor: 90, isRecorrente: true, vencimentoOriginal: '15/02/2026', vencimento: '15/02/2026', encerradoEm: 202611 },
+    { id: 4, descricao: 'Aluguel recebido', valor: 800, tipo: 'Receita', isRecorrente: true, vencimentoOriginal: '20/01/2026', vencimento: '20/01/2026' },
+    { id: 5, descricao: 'Mercado', valor: 300, vencimento: '03/12/2026' },
+    { id: 6, descricao: 'Poupança', valor: 200, isRecorrente: true, isTransferencia: true, vencimentoOriginal: '02/01/2026', vencimento: '02/01/2026' },
+  ];
+  const f = fixasDoMes(L, 2026, 11);
+  assert.deepEqual(f.ativas.map((l) => l.id), [2, 1, 4]);
+  assert.deepEqual(f.encerradas.map((l) => l.id), [3]);
+  assert.equal(f.totalDespesas, 1620);
+  assert.equal(f.totalReceitas, 800);
+  assert.equal(f.pagas, 1);
+  assert.equal(f.faltaPagar, 120);
+  assert.equal(f.ativas[0].vencimento, '05/12/2026');
+});
+
+test('definir teto: grava número, apaga com zero e mantém o resto', async () => {
+  const { definirTeto } = await import('../../app/js/motor/mes.js');
+  const o = { 'Lazer': 300, _total: 4000 };
+  assert.deepEqual(definirTeto(o, 'Saúde', '1.250,50'), { 'Lazer': 300, _total: 4000, 'Saúde': 1250.5 });
+  assert.deepEqual(definirTeto(o, 'Lazer', ''), { _total: 4000 });
+  assert.deepEqual(o, { 'Lazer': 300, _total: 4000 });
+});

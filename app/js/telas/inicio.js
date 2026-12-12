@@ -189,7 +189,7 @@ function orcamentos(dados, lancamentos) {
           <div class="orcamentos__linha"><span>${o.cat}</span><span class="suave">${valor(o.gasto)} <small>/ ${valor(o.teto)}</small></span></div>
           <div class="barra-fina barra-fina--${nivel(o.pct)}"><i style="width:${limitar(o.pct)}%"></i></div>
         </li>`)}
-    </ul>` : html`<p class="suave vazio-curto">Nenhum orçamento definido. Eles chegam ao Norte na fase de Planejar.</p>`}
+    </ul>` : html`<p class="suave vazio-curto">Nenhum orçamento definido. <a class="link" href="#/planejar">Criar no Planejar</a></p>`}
   </article>`;
 }
 
