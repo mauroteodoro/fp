@@ -156,6 +156,40 @@ const servidor = http.createServer((req, res) => {
   await cel.click('.folha button[data-fechar]'); await cel.waitForTimeout(400);
   conferir((await cel.evaluate(() => window.__gravacoes.filter((x) => x[1].includes('/backups/')).length)) === 1, 'continua um backup só na sessão');
 
+  // Fase 4: vários comprovantes
+  const foto = await cel.screenshot({ clip: { x: 0, y: 0, width: 390, height: 520 } });
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF');
+  await cel.click('[data-abrir="3"]'); await cel.waitForTimeout(400);
+  conferir((await cel.$$('.folha .comp__ver')).length === 1, 'anexo antigo aparece na galeria');
+  await cel.setInputFiles('.folha [data-enviar-anexo]', [
+    { name: 'nota.png', mimeType: 'image/png', buffer: foto },
+    { name: 'boleto.pdf', mimeType: 'application/pdf', buffer: pdf },
+  ]);
+  await esperar(cel);
+  let mercado = (await ultima('userData/teste/despesas/3'))?.[2];
+  const envios = await cel.evaluate(() => window.__envios || []);
+  conferir(mercado?.anexos?.length === 3 && mercado.anexo === (await cel.evaluate(() => window.__reciboAntigo)) && mercado.anexos[0].legado === true, 'lista com antigo + 2 novos; anexo antigo continua no campo anexo');
+  conferir(envios.length === 2 && envios[0].caminho.startsWith('anexos/teste/') && envios[0].tipo === 'image/jpeg' && envios[1].tipo === 'application/pdf', 'foto comprimida em JPEG e PDF enviados para anexos/{uid}/');
+  await cel.screenshot({ path: `${saida}/celular-comprovantes.png` });
+  await cel.click('.folha [data-ver-anexo="1"]'); await cel.waitForTimeout(400);
+  await cel.screenshot({ path: `${saida}/celular-visor.png` });
+  await cel.click('.visor__fechar'); await cel.waitForTimeout(300);
+  await cel.click('.folha [data-remover-anexo="2"]'); await esperar(cel);
+  mercado = (await ultima('userData/teste/despesas/3'))?.[2];
+  conferir(mercado?.anexos?.length === 2 && mercado.anexos.every((a) => a.tipo !== 'pdf'), 'remover tira o PDF da lista');
+  await cel.click('.folha button[data-fechar]'); await cel.waitForTimeout(400);
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('.barra__mais'); await cel.waitForTimeout(500);
+  await cel.fill('.folha [name=valor]', '1200');
+  await cel.fill('.folha [name=descricao]', 'Estacionamento');
+  await cel.selectOption('.folha [name=categoria]', 'Transporte');
+  await cel.setInputFiles('.folha [data-enviar-anexo]', [{ name: 'ticket.png', mimeType: 'image/png', buffer: foto }]);
+  await esperar(cel);
+  await cel.screenshot({ path: `${saida}/celular-novo-com-comprovante.png` });
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  const est = (await novasDesde(n0)).find((x) => x[1].includes('/despesas/'))?.[2];
+  conferir(est?.anexos?.length === 1 && est.anexo === est.anexos[0].url && est.anexos[0].nome === 'ticket.png', 'novo lançamento já nasce com o comprovante');
+
   await cel.click('.barra [data-rota=inicio]'); await esperar(cel);
   const gravacoes = await cel.evaluate(() => window.__gravacoes.length);
 

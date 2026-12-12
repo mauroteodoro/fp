@@ -76,6 +76,8 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
     tipo, natureza: nat, compoeResumo: nat === 'Receita' ? !!f.compoeResumo : false,
     observacao: f.observacao || '', anexo: f.anexo ?? null,
   };
+  // Comprovantes do Norte: lista em `anexos`, e o 1º em `anexo` para o app atual.
+  if (f.anexos?.length) Object.assign(comum, { anexos: f.anexos, anexo: f.anexos[0].url });
   const origem = (data) => origemDoLancamento(data, perfil, nat, f.origemManual || 'Auto');
   const efetivacao = f.pago ? (f.dataEfetivacao || dataLancamento) : null;
 
@@ -150,6 +152,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
       dataEfetivacao: efet, contaId, anexo: d.anexo ?? null,
     });
     if (receita(d)) d.compoeResumo = !!f.compoeResumo;
+    if (f.anexos) Object.assign(d, { anexos: f.anexos, anexo: f.anexos[0]?.url ?? null });
     if (d.isRecorrente && d.vencimentoOriginal) {
       const o = d.vencimentoOriginal.split('/');
       const n = venc.split('/');
@@ -172,6 +175,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
     if (receita(d)) d.compoeResumo = !!f.compoeResumo;
     d.vencimento = dataDaParcela(dBase, mBase - 1, aBase, d.parcelaAtual - item.parcelaAtual, periodicidade);
     d.periodicidade = periodicidade;
+    if (f.anexos) Object.assign(d, { anexos: f.anexos, anexo: f.anexos[0]?.url ?? null });
     d.origem = origemDoLancamento(d.vencimento, perfil, d.natureza, origemManual);
     return d;
   });

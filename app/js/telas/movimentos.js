@@ -4,6 +4,8 @@
 import { html, montar, $, avisar } from '../ui/dom.js';
 import { abrirFolha, fecharFolha } from '../ui/folha.js';
 import { abrirLancamento } from './lancamento.js';
+import { galeria, ligarGaleria } from '../ui/comprovantes.js';
+import { anexosDoDoc, comAnexos } from '../dados/anexos.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { estado, filtrosMov } from '../ui/estado.js';
@@ -182,10 +184,10 @@ function detalhe(l, dados) {
   <h2 class="folha__titulo">${l.descricao || 'Sem descrição'}</h2>
   <div class="folha__valor ${l._receita ? 'entra' : ''}">${valorGrande(l._receita ? l._valor : -l._valor)}</div>
   <dl class="folha__campos">${campos.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
-  ${l._anexos?.length ? html`
+  ${l._anexos?.length || dados.brutos.despesas.has(String(l.id)) ? html`
   <div class="folha__anexos">
-    <span class="suave pequeno">Comprovantes</span>
-    ${l._anexos.map((a) => html`<a class="anexo" href="${a.url}" target="_blank" rel="noopener">${icone('clipe', 15)} ${a.nome || 'Comprovante'} ${icone('externo', 13)}</a>`)}
+    <span class="suave pequeno">Comprovantes${l._anexos?.length ? ` (${l._anexos.length})` : ''}</span>
+    <div data-galeria>${galeria(l._anexos || [], { editavel: dados.brutos.despesas.has(String(l.id)) })}</div>
   </div>` : ''}
   <div class="folha__acoes">
     ${pode ? html`<button type="button" class="botao ${l._pago ? 'botao--vidro' : 'botao--branco'}" data-pagar="${l.id}">${icone('pagar', 18)} ${l._pago ? 'Desmarcar pagamento' : (l._receita ? 'Marcar como recebido' : 'Marcar como pago')}</button>` : ''}
@@ -235,11 +237,26 @@ export function ligarMovimentos(tela, dados, renderizar, signal) {
   const itemPorId = (id) => itensDoMes(dados, hoje()).find((x) => String(x.id) === String(id));
 
   let folha = null;
+  let idAberto = null;
   const abrirDetalhe = (id) => {
     const l = itemPorId(id);
     if (!l) { folha?.fechar(); return; }
-    if (folha && document.body.contains(folha.el)) folha.trocar(detalhe(l, dados));
-    else folha = abrirFolha(detalhe(l, dados), { rotulo: l.descricao || 'Lançamento', aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
+    idAberto = id;
+    if (folha && document.body.contains(folha.el)) { folha.trocar(detalhe(l, dados)); return; }
+    folha = abrirFolha(detalhe(l, dados), { rotulo: l.descricao || 'Lançamento', aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
+    ligarGaleria(folha.corpo, {
+      uid: dados.uid,
+      obter: () => anexosDoDoc(bruto(idAberto)),
+      definir: async (lista) => {
+        const antes = anexosDoDoc(bruto(idAberto)).length;
+        const ok = await mudar({ docs: [comAnexos(bruto(idAberto), lista)] }, lista.length > antes ? 'Comprovante salvo.' : 'Comprovante removido da lista.');
+        if (!ok) throw new Error('não salvou');
+        atualizarTudo();
+        const n = lista.length;
+        const rotulo = folha?.corpo.querySelector('.folha__anexos > span');
+        if (rotulo) rotulo.textContent = `Comprovantes${n ? ` (${n})` : ''}`;
+      },
+    });
   };
 
   async function mudar(mudancas, mensagem) {

@@ -10,6 +10,8 @@ import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
 import { criarLancamento, editarLancamento, criarTransferencia, TIPOS, PERIODICIDADES, TERCEIRO } from '../motor/lancamentos.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { listaDeCategorias } from '../dados/categorias.js';
+import { galeria, ligarGaleria } from '../ui/comprovantes.js';
+import { anexosDoDoc } from '../dados/anexos.js';
 
 const isoParaBR = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
 const brParaISO = (br) => { const d = lerDataBR(br); return d ? dataISO(d) : ''; };
@@ -65,7 +67,7 @@ function blocoOrigem(dados, atual) {
 
 // ---------- Formulário de lançamento (novo ou edição) ----------
 
-function formLancamento(dados, { natureza, item }) {
+function formLancamento(dados, { natureza, item, anexos = [] }) {
   const editando = !!item;
   const receita = natureza === 'Receita';
   const dia = diaPadrao();
@@ -106,6 +108,7 @@ function formLancamento(dados, { natureza, item }) {
     ${editando && (item.pago || item.dataEfetivacao) ? campo('Data do pagamento', html`<input name="dataEfetivacao" type="date" value="${brParaISO(item.dataEfetivacao)}">`) : ''}
     ${receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem)}
     ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional">${item?.observacao || ''}</textarea>`)}
+    <div class="campo"><span>Comprovantes</span><div data-galeria>${galeria(anexos)}</div></div>
     ${editando ? html`<p class="dica suave pequeno">${icone('calendario', 14)} O vencimento fica em ${nomeMes(estado.mes)} de ${estado.ano}, o mês que você está vendo.</p>` : ''}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${editando ? 'Salvar alterações' : 'Salvar'}</button></div>
   </form>`;
@@ -193,9 +196,11 @@ function mascaraMoeda(input) {
  * Abre o formulário. `modo`: 'saida' | 'entrada' | 'transferencia' | 'editar'.
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
-export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar } = {}) {
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false } = {}) {
+  let anexos = item ? anexosDoDoc(item) : [];
+  let anexosMudaram = false;
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados)
-    : formLancamento(dados, { natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null }));
+    : formLancamento(dados, { natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos }));
   let salvando = false;
 
   const preparar = (folha) => {
@@ -217,12 +222,13 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar }
     if (form.dataset.form === 'transferencia') {
       r = criarTransferencia(f, { contas: dados.contas, perfil: dados.perfil });
     } else if (item && modo === 'editar') {
-      r = editarLancamento(dados.brutos.despesas.get(String(item.id)), [...dados.brutos.despesas.values()], f,
+      r = editarLancamento(dados.brutos.despesas.get(String(item.id)), [...dados.brutos.despesas.values()], anexosMudaram ? { ...f, anexos } : f,
         { escopo: f.escopo || 'unica', ano: estado.ano, mes: estado.mes, perfil: dados.perfil });
     } else {
-      r = criarLancamento({ ...f, natureza: form.dataset.natureza }, { perfil: dados.perfil });
+      r = criarLancamento({ ...f, natureza: form.dataset.natureza, anexos }, { perfil: dados.perfil });
     }
     if (r.erro) { avisar(r.erro, 'erro'); return; }
+    if (form.querySelector('.comp--enviando')) { avisar('Espere o comprovante terminar de enviar.'); return; }
     salvando = true;
     const botao = form.querySelector('[type=submit]');
     botao.disabled = true; botao.textContent = 'Salvando…';
@@ -247,5 +253,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar }
     },
   });
   preparar(folha);
+  ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });
+  if (escolherArquivo) folha.corpo.querySelector('[data-enviar-anexo]')?.click();
   return folha;
 }

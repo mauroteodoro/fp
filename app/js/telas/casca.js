@@ -79,7 +79,7 @@ export function montarCasca(raiz, dados, usuario) {
   raiz.addEventListener('click', async (e) => {
     const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov],[data-novo]');
     if (!alvo) return;
-    if (alvo.dataset.novo) { abrirLancamento(dados, { modo: alvo.dataset.novo, aoSalvar: () => render({ rolar: false }) }); return; }
+    if (alvo.dataset.novo) { abrirLancamento(dados, { modo: alvo.dataset.novo, escolherArquivo: alvo.hasAttribute('data-com-arquivo'), aoSalvar: () => render({ rolar: false }) }); return; }
     if (alvo.dataset.filtroMov) { Object.assign(filtrosMov, { busca: '', conta: '', status: alvo.dataset.filtroMov }); return; }
     if (alvo.dataset.mes) {
       if (alvo.dataset.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(alvo.dataset.mes));
