@@ -9,6 +9,7 @@ import { telaInicio } from './inicio.js';
 import { telaMovimentos, ligarMovimentos } from './movimentos.js';
 import { abrirLancamento } from './lancamento.js';
 import { telaCarteira, ligarCarteira } from './carteira.js';
+import { telaPlanejar, ligarPlanejar } from './planejar.js';
 import { telaEmBreve } from './em-breve.js';
 import { telaAjustes } from './ajustes.js';
 import { sair } from '../firebase.js';
@@ -72,6 +73,7 @@ export function montarCasca(raiz, dados, usuario) {
     const conteudo = id === 'inicio' ? telaInicio(dados)
       : id === 'movimentos' ? telaMovimentos(dados)
       : id === 'carteira' ? telaCarteira(dados)
+      : id === 'planejar' ? telaPlanejar(dados)
       : id === 'ajustes' ? telaAjustes(dados, usuario)
       : telaEmBreve(id, ROTAS.find((r) => r.id === id).titulo);
     montar(tela, conteudo);
@@ -80,6 +82,7 @@ export function montarCasca(raiz, dados, usuario) {
     animarContagens(tela);
     if (id === 'movimentos') ligarMovimentos(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (id === 'carteira') ligarCarteira(tela, dados, () => render({ rolar: false }), ligacao.signal);
+    if (id === 'planejar') ligarPlanejar(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (rolar) window.scrollTo({ top: 0 });
   }
 

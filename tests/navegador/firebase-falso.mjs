@@ -8,10 +8,10 @@ window.__reciboAntigo = RECIBO_ANTIGO;
 
 const DADOS = {
   'userData/teste': {
-    perfil: { nome: 'Mauro Teodoro', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP', dependentes: '0' },
+    perfil: { nome: 'Mauro Teodoro', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP', dependentes: '0', salario: '7.800,00', horas: '220' },
     configHolerite: {
-      '11/2026': { salarioLiquido: 4100, valeAdiantamento: 2400, valor13: 0 },
-      '12/2026': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 3100 },
+      '11/2026': { salarioLiquido: 4100, valeAdiantamento: 2400, valor13: 0, bruto: 7800 },
+      '12/2026': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 3100, bruto: 7800, horasMensais: 220, convMed: 180, convOdo: 25, fretadoPct: 6, ext50: 0, ext100: 0, bonusNome: '', bonusVal: 0, descNome1: 'Farmácia', descVal1: 64.9 },
       '01/2027': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 0 },
     },
     orcamentos: { 'Alimentação': 1200, 'Transporte': 450, 'Lazer': 300, 'Casa': 1600, _total: 4000 },
@@ -64,9 +64,15 @@ export async function getDoc(ref) { const d = DADOS[ref.caminho]; return { exist
 export async function getDocs(ref) { const l = DADOS[ref.caminho] || []; return { forEach: (fn) => l.forEach((d) => fn({ data: () => structuredClone(d) })) }; }
 const pai = (caminho) => caminho.split('/').slice(0, -1).join('/');
 const idDe = (caminho) => caminho.split('/').pop();
-export async function setDoc(ref, dados) {
+export async function setDoc(ref, dados, opcoes) {
   if (sessionStorage.getItem('falso:falhar')) throw new Error('falha simulada');
-  window.__gravacoes.push(['setDoc', ref.caminho, structuredClone(dados)]);
+  window.__gravacoes.push(['setDoc', ref.caminho, structuredClone(dados), opcoes ? structuredClone(opcoes) : undefined]);
+  if (opcoes?.mergeFields) {
+    // Documento raiz (userData/{uid}): troca só os campos pedidos, inteiros.
+    const atual = (DADOS[ref.caminho] ||= {});
+    for (const k of opcoes.mergeFields) atual[k] = structuredClone(dados[k]);
+    return;
+  }
   const lista = (DADOS[pai(ref.caminho)] ||= []);
   const i = lista.findIndex((d) => String(d.id) === idDe(ref.caminho));
   if (i >= 0) lista[i] = structuredClone(dados); else lista.push(structuredClone(dados));

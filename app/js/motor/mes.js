@@ -229,3 +229,36 @@ export function proximasRendas({ perfil = {}, configHolerite = {}, saldoBaseMens
   }
   return eventos.filter((e) => e.data >= inicio).sort((a, b) => a.data - b.data).slice(0, quantas);
 }
+
+/**
+ * Despesas e receitas fixas do mês (ativas), do dia mais cedo para o mais
+ * tarde, e as que já foram encerradas antes dele. Transferências próprias e
+ * ajustes ficam fora.
+ */
+export function fixasDoMes(lancamentos, ano, mes) {
+  const alvo = ano * 100 + mes + 1;
+  const ehFixa = (l) => l.isRecorrente && !l.isAjuste && (!l.isTransferencia || l.isTerceiro);
+  const dia = (l) => parseInt(String(l.vencimentoOriginal || '').split('/')[0], 10) || 1;
+  const enfeitar = (l) => ({ ...l, _pago: estaPagoNoMes(l, ano, mes), _valor: paraNumero(l.valor), _receita: ehReceita(l), _dia: dia(l) });
+  const ativas = lancamentosDoMes(lancamentos, ano, mes).filter(ehFixa).map(enfeitar)
+    .sort((a, b) => a._dia - b._dia || String(a.descricao).localeCompare(String(b.descricao)));
+  const encerradas = lancamentos.filter((l) => ehFixa(l) && l.encerradoEm && alvo >= l.encerradoEm).map(enfeitar)
+    .sort((a, b) => b.encerradoEm - a.encerradoEm);
+  const despesas = ativas.filter((l) => !l._receita);
+  const receitas = ativas.filter((l) => l._receita);
+  const soma = (lista) => arredondar(lista.reduce((s, l) => s + l._valor, 0));
+  return {
+    ativas, encerradas,
+    totalDespesas: soma(despesas), totalReceitas: soma(receitas),
+    pagas: despesas.filter((l) => l._pago).length, qtdDespesas: despesas.length,
+    faltaPagar: soma(despesas.filter((l) => !l._pago)),
+  };
+}
+
+/** Novo mapa de orçamentos com o teto da categoria trocado (0 ou vazio tira o teto), como o app atual. */
+export function definirTeto(orcamentos, categoria, valor) {
+  const novo = { ...(orcamentos || {}) };
+  const v = paraNumero(valor);
+  if (v > 0.005) novo[categoria] = v; else delete novo[categoria];
+  return novo;
+}

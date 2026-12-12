@@ -35,6 +35,8 @@ export const ler = {
 export const escrever = {
   documento: (caminho, dados) => setDoc(doc(db, ...caminho), dados),
   apagar: (caminho) => deleteDoc(doc(db, ...caminho)),
+  /** Troca só os campos dados (cada um inteiro) e mantém o resto do documento. */
+  campos: (caminho, campos) => setDoc(doc(db, ...caminho), campos, { mergeFields: Object.keys(campos) }),
 };
 
 /** Envia um arquivo (data URL) para o Storage e devolve a URL pública. Mesma pasta do app atual. */

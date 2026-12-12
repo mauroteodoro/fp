@@ -243,6 +243,54 @@ const servidor = http.createServer((req, res) => {
   conferir((await cel.inputValue('[data-conta]')) === 'conta_1', '"Ver movimentos" abre Movimentos filtrado pela conta');
   await cel.selectOption('[data-conta]', '');
 
+  // Fase 6: Planejar (holerite, orçamentos, fixas)
+  await cel.click('.barra [data-rota=planejar]'); await esperar(cel);
+  await cel.waitForTimeout(400);
+  await cel.screenshot({ path: `${saida}/celular-planejar-holerite.png` });
+  await cel.screenshot({ path: `${saida}/celular-planejar-holerite-inteiro.png`, fullPage: true });
+  conferir(await cel.$('.anel svg .anel__fatia--liquido') !== null, 'anel do holerite aparece');
+  const liqAntes = await cel.textContent('.holerite__liquido b');
+  await cel.fill('[data-form-hol] [name=ext50]', '10'); await cel.waitForTimeout(300);
+  const liqDepois = await cel.textContent('.holerite__liquido b');
+  conferir(liqAntes !== liqDepois && (await cel.textContent('.holerite')).includes('Horas extras 50%'), 'horas extras recalculam na hora');
+  conferir(await cel.$('.aviso-leve--acao') !== null, 'aviso de projeção não salva');
+  await cel.screenshot({ path: `${saida}/celular-planejar-alterado.png` });
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('[data-form-hol] [type=submit]'); await esperar(cel);
+  const hol = (await novasDesde(n0)).find((x) => x[1] === 'userData/teste');
+  const cfg = hol?.[2].configHolerite;
+  conferir(JSON.stringify(hol?.[3]?.mergeFields) === JSON.stringify(['configHolerite', 'saldoBaseMensal']), 'projeção grava só configHolerite e saldoBaseMensal');
+  conferir(cfg?.['12/2026'].ext50 === 10 && cfg['12/2026'].bruto === 7800 && cfg['12/2026'].descNome1 === 'Farmácia' && cfg['12/2026'].temFerias === false && cfg['12/2026'].diasTrabalhadosNoMes === 30, 'projeção de dezembro gravada no formato do app atual');
+  conferir(cfg?.['11/2026'].salarioLiquido === 4100 && cfg['01/2027'].salarioLiquido === 4250.4, 'outros meses do holerite ficam como estavam');
+  conferir(Math.abs(hol?.[2].saldoBaseMensal['12/2026'].salario - cfg?.['12/2026'].salarioLiquido) < 0.001 && hol[2].saldoBaseMensal['12/2026'].vale === cfg['12/2026'].valeAdiantamento, 'saldo base do mês acompanha a projeção');
+  conferir(await cel.$('.aviso-leve--acao') === null, 'aviso some depois de salvar');
+  await cel.click('[data-aba-planejar=orcamentos]'); await esperar(cel);
+  await cel.screenshot({ path: `${saida}/celular-planejar-orcamentos.png` });
+  await cel.screenshot({ path: `${saida}/celular-planejar-orcamentos-inteiro.png`, fullPage: true });
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.fill('[data-teto="Saúde"]', '20000'); await cel.press('[data-teto="Saúde"]', 'Enter'); await esperar(cel);
+  let orc = (await novasDesde(n0)).find((x) => x[1] === 'userData/teste');
+  conferir(JSON.stringify(orc?.[3]?.mergeFields) === '["orcamentos"]' && orc[2].orcamentos['Saúde'] === 200 && orc[2].orcamentos._total === 4000 && orc[2].orcamentos.Casa === 1600, 'novo teto grava só orçamentos e mantém os outros');
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('[data-tirar-teto="Lazer"]'); await esperar(cel);
+  orc = (await novasDesde(n0)).find((x) => x[1] === 'userData/teste');
+  conferir(orc && !('Lazer' in orc[2].orcamentos) && orc[2].orcamentos['Saúde'] === 200, 'tirar teto remove só a categoria');
+  await cel.click('[data-aba-planejar=fixas]'); await esperar(cel);
+  await cel.screenshot({ path: `${saida}/celular-planejar-fixas.png` });
+  const pagoAntes = await cel.getAttribute('[data-pagar-fixa="2"]', 'aria-pressed');
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('.lista-mov [data-pagar-fixa="2"]'); await esperar(cel);
+  const alu = (await novasDesde(n0)).find((x) => x[1] === 'userData/teste/despesas/2')?.[2];
+  conferir(alu && !!alu.pagamentos['202612'] === (pagoAntes !== 'true') && alu.pagamentos['202611'] === 'x', 'marcar fixa como paga no mês grava pagamentos[202612]');
+  await cel.click('[data-fixa="6"]'); await cel.waitForTimeout(400);
+  await cel.screenshot({ path: `${saida}/celular-planejar-fixa.png` });
+  await cel.click('.folha [data-reativar-fixa="6"]'); await esperar(cel);
+  conferir(!(await ultima('userData/teste/despesas/6'))?.[2].encerradoEm, 'reativar fixa tira o encerramento');
+  await cel.click('.folha [data-encerrar-fixa="6"]'); await esperar(cel);
+  conferir((await ultima('userData/teste/despesas/6'))?.[2].encerradoEm === 202701, 'encerrar fixa pelo Planejar');
+  await cel.click('.folha button[data-fechar]'); await cel.waitForTimeout(400);
+  await cel.click('[data-aba-planejar=holerite]'); await esperar(cel);
+
   await cel.click('.barra [data-rota=inicio]'); await esperar(cel);
   const gravacoes = await cel.evaluate(() => window.__gravacoes.length);
 
@@ -263,6 +311,13 @@ const servidor = http.createServer((req, res) => {
   await pc.click('[data-recolher]'); await pc.waitForTimeout(400);
   await pc.click('.lateral [data-rota=carteira]'); await esperar(pc);
   await pc.screenshot({ path: `${saida}/computador-carteira.png` });
+  await pc.click('.lateral [data-rota=planejar]'); await esperar(pc);
+  await pc.screenshot({ path: `${saida}/computador-planejar-holerite.png` });
+  await pc.screenshot({ path: `${saida}/computador-planejar-holerite-inteiro.png`, fullPage: true });
+  await pc.click('[data-aba-planejar=orcamentos]'); await esperar(pc);
+  await pc.screenshot({ path: `${saida}/computador-planejar-orcamentos.png` });
+  await pc.click('[data-aba-planejar=fixas]'); await esperar(pc);
+  await pc.screenshot({ path: `${saida}/computador-planejar-fixas.png` });
   await pc.click('.lateral [data-rota=movimentos]'); await esperar(pc);
   await pc.screenshot({ path: `${saida}/computador-movimentos.png` });
   await pc.click('[data-abrir="3"]'); await pc.waitForTimeout(500);

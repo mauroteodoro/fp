@@ -135,3 +135,22 @@ export async function gravarContas(dados, { docs = [], apagar = [] }) {
   }
   dados.contas.splice(0, dados.contas.length, ...ordenarContas(brutas.map(adaptarConta)));
 }
+
+/** Campos do documento principal que o Norte pode gravar (mesmos do syncToFirebase do app atual). */
+const CAMPOS_RAIZ = ['configHolerite', 'saldoBaseMensal', 'orcamentos', 'perfil'];
+
+/**
+ * Grava campos do documento principal (userData/{uid}), cada um inteiro, com
+ * backup antes. Os outros campos (tema etc.) ficam como estão.
+ */
+export async function gravarRaiz(dados, campos) {
+  const chaves = Object.keys(campos);
+  if (!chaves.length) return;
+  if (chaves.some((k) => !CAMPOS_RAIZ.includes(k))) throw new Error(`Campo não permitido: ${chaves.join(', ')}`);
+  await garantirBackup(dados);
+  await escrever.campos(['userData', dados.uid], campos);
+  for (const k of chaves) {
+    dados.brutos.raiz[k] = campos[k];
+    dados[k] = k === 'perfil' ? { ...dados.perfil, ...campos[k] } : campos[k];
+  }
+}
