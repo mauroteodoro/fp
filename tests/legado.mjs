@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const raiz = new URL('../', import.meta.url);
 
-function extrair(fonte, inicio) {
+export function extrair(fonte, inicio) {
   const i = fonte.indexOf(inicio);
   if (i < 0) throw new Error(`Não achei "${inicio}" no código antigo`);
   let j = fonte.indexOf('{', i), nivel = 0;

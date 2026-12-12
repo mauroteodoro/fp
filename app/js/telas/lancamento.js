@@ -1,0 +1,251 @@
+// Formulário de lançamento (Fase 3): novo gasto, nova entrada, transferência
+// e edição. Monta os documentos com motor/lancamentos.js (mesmo formato do app
+// atual) e grava por dados/gravacao.js (backup antes).
+import { html, avisar } from '../ui/dom.js';
+import { icone } from '../ui/icones.js';
+import { abrirFolha } from '../ui/folha.js';
+import { estado } from '../ui/estado.js';
+import { lerDataBR, dataBR, dataISO, diasNoMes, nomeMes } from '../motor/datas.js';
+import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
+import { criarLancamento, editarLancamento, criarTransferencia, TIPOS, PERIODICIDADES, TERCEIRO } from '../motor/lancamentos.js';
+import { gravarMudancas } from '../dados/gravacao.js';
+import { listaDeCategorias } from '../dados/categorias.js';
+
+const isoParaBR = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
+const brParaISO = (br) => { const d = lerDataBR(br); return d ? dataISO(d) : ''; };
+
+/** Dia padrão: hoje, se o mês exibido é o atual; senão, o dia 1 do mês exibido. */
+function diaPadrao() {
+  const hoje = new Date();
+  return estado.ano === hoje.getFullYear() && estado.mes === hoje.getMonth() ? hoje : new Date(estado.ano, estado.mes, 1);
+}
+
+const campoValor = (valor) => html`
+  <label class="valor-campo">
+    <span>R$</span>
+    <input name="valor" inputmode="numeric" autocomplete="off" value="${valor ? formatarNumero(valor) : ''}" placeholder="0,00" aria-label="Valor" data-moeda>
+  </label>`;
+
+const segmento = (nome, opcoes, atual) => html`
+  <div class="segmento" role="radiogroup">
+    ${opcoes.map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="${nome}" value="${v}" ${v === atual ? 'checked' : ''}><span>${t}</span></label>`)}
+  </div>`;
+
+const interruptor = (nome, texto, ligado, ajuda = '') => html`
+  <label class="interruptor">
+    <span><b>${texto}</b>${ajuda ? html`<small>${ajuda}</small>` : ''}</span>
+    <input type="checkbox" name="${nome}" ${ligado ? 'checked' : ''}><i></i>
+  </label>`;
+
+const campo = (rotulo, conteudo, classe = '') => html`<label class="campo ${classe}"><span>${rotulo}</span>${conteudo}</label>`;
+
+function opcoesConta(dados, atual, comTerceiro = false) {
+  return html`${dados.contas.map((c) => html`<option value="${c.id}" ${c.id === atual ? 'selected' : ''}>${c.nome}</option>`)}
+    ${comTerceiro ? html`<option value="${TERCEIRO}" ${atual === TERCEIRO ? 'selected' : ''}>Outra pessoa</option>` : ''}`;
+}
+
+function opcoesCategoria(dados, atual) {
+  const cats = listaDeCategorias(dados);
+  const existe = cats.some((c) => c.nome === atual);
+  return html`<option value="" ${atual ? '' : 'selected'} disabled>Escolha</option>
+    ${!existe && atual ? html`<option selected>${atual}</option>` : ''}
+    ${cats.map((c) => html`<option ${c.nome === atual ? 'selected' : ''}>${c.nome}</option>`)}`;
+}
+
+function opcoesSub(dados, categoria, atual) {
+  const subs = listaDeCategorias(dados).find((c) => c.nome === categoria)?.subcategorias || [];
+  const lista = atual && !subs.includes(atual) ? [atual, ...subs] : subs;
+  return html`<option value="">Nenhuma</option>${lista.map((s) => html`<option ${s === atual ? 'selected' : ''}>${s}</option>`)}`;
+}
+
+function blocoOrigem(dados, atual) {
+  if (dados.perfil.regime === 'PJ' || dados.perfil.temVale === 'Não') return '';
+  return campo('Sai de', segmento('origemManual', [['Auto', 'Automático'], ['Salário', 'Salário'], ['Vale', 'Vale']], ['Salário', 'Vale'].includes(atual) ? atual : 'Auto'));
+}
+
+// ---------- Formulário de lançamento (novo ou edição) ----------
+
+function formLancamento(dados, { natureza, item }) {
+  const editando = !!item;
+  const receita = natureza === 'Receita';
+  const dia = diaPadrao();
+  const tipo = item ? (item.isRecorrente ? TIPOS.fixa : item.totalParcelas ? TIPOS.parcelado : TIPOS.avista) : TIPOS.avista;
+  const venc = item ? (item.vencimento || item.vencimentoOriginal) : dataBR(dia);
+  const ultimoDia = diasNoMes(estado.ano, estado.mes);
+  const doMes = `${estado.ano}-${String(estado.mes + 1).padStart(2, '0')}`;
+  return html`
+  <form class="form-lanc" data-form="lancamento" data-natureza="${natureza}" novalidate>
+    ${editando ? '' : abasNovo(natureza === 'Receita' ? 'entrada' : 'saida')}
+    <h2 class="folha__titulo">${editando ? 'Editar lançamento' : receita ? 'Nova entrada' : 'Novo gasto'}</h2>
+    ${campoValor(item ? paraNumero(item.valor) : 0)}
+    ${campo('Descrição', html`<input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required>`)}
+    <div class="duas">
+      ${campo('Categoria', html`<select name="categoria" required>${opcoesCategoria(dados, item?.categoria)}</select>`)}
+      ${campo('Subcategoria', html`<select name="subcategoria">${opcoesSub(dados, item?.categoria, item?.subcategoria)}</select>`)}
+    </div>
+    ${campo(receita ? 'Entra na conta' : 'Sai da conta', html`<select name="contaId">${opcoesConta(dados, item?.contaId || 'c_padrao')}</select>`)}
+    ${editando ? '' : campo('Como é', segmento('tipo', [[TIPOS.avista, 'Única'], [TIPOS.parcelado, 'Parcelada'], [TIPOS.fixa, 'Fixa mensal']], tipo))}
+    <div class="parcelas" data-parcelas ${tipo === TIPOS.parcelado && !editando ? '' : 'hidden'}>
+      <div class="duas">
+        ${campo('Parcelas', html`<input name="parcelas" type="number" inputmode="numeric" min="1" max="360" value="2">`)}
+        ${campo('Começa na', html`<input name="parcelaAtual" type="number" inputmode="numeric" min="1" value="1">`)}
+      </div>
+      <div class="duas">
+        ${campo('O valor é', html`<select name="tipoValor"><option value="total">Total da compra</option><option value="parcela">De cada parcela</option></select>`)}
+        ${campo('A cada', html`<select name="periodicidade">${PERIODICIDADES.map((p) => html`<option>${p}</option>`)}</select>`)}
+      </div>
+      <p class="dica suave pequeno" data-dica-parcela></p>
+    </div>
+    <div class="duas">
+      ${campo('Data da compra', html`<input name="dataLancamento" type="date" value="${brParaISO(item?.dataLancamento || dataBR(dia))}" required>`)}
+      ${campo(tipo === TIPOS.fixa ? 'Vence todo dia' : 'Vencimento', html`<input name="vencimento" type="date" value="${brParaISO(venc)}" ${editando ? html`min="${doMes}-01" max="${doMes}-${ultimoDia}"` : ''}>`)}
+    </div>
+    ${editando && item.totalParcelas > 1 && item.parcelaAtual < item.totalParcelas
+      ? campo('Aplicar em', segmento('escopo', [['unica', 'Só esta parcela'], ['seguintes', 'Esta e as próximas']], 'unica')) : ''}
+    ${editando ? '' : interruptor('pago', receita ? 'Já recebi' : 'Já paguei', false, tipo === TIPOS.parcelado ? 'Vale para a 1ª parcela' : '')}
+    ${editando && (item.pago || item.dataEfetivacao) ? campo('Data do pagamento', html`<input name="dataEfetivacao" type="date" value="${brParaISO(item.dataEfetivacao)}">`) : ''}
+    ${receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem)}
+    ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional">${item?.observacao || ''}</textarea>`)}
+    ${editando ? html`<p class="dica suave pequeno">${icone('calendario', 14)} O vencimento fica em ${nomeMes(estado.mes)} de ${estado.ano}, o mês que você está vendo.</p>` : ''}
+    <div class="folha__acoes"><button type="submit" class="botao botao--branco">${editando ? 'Salvar alterações' : 'Salvar'}</button></div>
+  </form>`;
+}
+
+function abasNovo(ativa) {
+  return html`<div class="abas-lanc" role="tablist">
+    ${[['saida', 'Gasto', 'saida'], ['entrada', 'Entrada', 'entrada'], ['transferencia', 'Transferência', 'transferir']].map(([id, t, ic]) => html`
+      <button type="button" role="tab" class="${id === ativa ? 'ativo' : ''}" aria-selected="${id === ativa}" data-aba="${id}">${icone(ic, 16)} ${t}</button>`)}
+  </div>`;
+}
+
+function formTransferencia(dados) {
+  const dia = diaPadrao();
+  const origem = dados.contas[0]?.id;
+  const destino = dados.contas[1]?.id || TERCEIRO;
+  return html`
+  <form class="form-lanc" data-form="transferencia" novalidate>
+    ${abasNovo('transferencia')}
+    <h2 class="folha__titulo">Transferência</h2>
+    ${campoValor(0)}
+    <div class="duas">
+      ${campo('De', html`<select name="origemId">${opcoesConta(dados, origem, true)}</select>`)}
+      ${campo('Para', html`<select name="destinoId">${opcoesConta(dados, destino, true)}</select>`)}
+    </div>
+    ${campo('Nome da outra pessoa', html`<input name="terceiroNome" placeholder="Ex.: João" autocomplete="off">`, 'campo-terceiro')}
+    ${campo('Data', html`<input name="data" type="date" value="${dataISO(dia)}">`)}
+    ${interruptor('pago', 'Já foi feita', true)}
+    ${blocoOrigem(dados, 'Auto')}
+    ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional"></textarea>`)}
+    <div class="folha__acoes"><button type="submit" class="botao botao--branco">Transferir</button></div>
+  </form>`;
+}
+
+// ---------- Comportamento ----------
+
+function lerForm(form) {
+  const v = Object.fromEntries(new FormData(form).entries());
+  const cb = (n) => !!form.querySelector(`[name="${n}"]`)?.checked;
+  return {
+    ...v,
+    valor: paraNumero(v.valor || '0'),
+    dataLancamento: isoParaBR(v.dataLancamento),
+    vencimento: isoParaBR(v.vencimento),
+    data: isoParaBR(v.data),
+    dataEfetivacao: v.dataEfetivacao !== undefined ? isoParaBR(v.dataEfetivacao) : undefined,
+    pago: cb('pago'),
+    compoeResumo: cb('compoeResumo'),
+  };
+}
+
+function atualizarVisiveis(form, dados) {
+  const tipo = form.querySelector('[name="tipo"]:checked')?.value;
+  const parcelas = form.querySelector('[data-parcelas]');
+  if (parcelas && tipo) parcelas.hidden = tipo !== TIPOS.parcelado;
+  const rotuloVenc = form.querySelector('[name="vencimento"]')?.closest('.campo')?.querySelector('span');
+  if (rotuloVenc && tipo) rotuloVenc.textContent = tipo === TIPOS.fixa ? 'Vence todo dia' : tipo === TIPOS.parcelado ? '1º vencimento' : 'Vencimento';
+  const dica = form.querySelector('[data-dica-parcela]');
+  if (dica && tipo === TIPOS.parcelado) {
+    const f = lerForm(form);
+    const qtd = parseInt(f.parcelas, 10) || 1;
+    const ini = parseInt(f.parcelaAtual, 10) || 1;
+    const cada = f.tipoValor === 'parcela' ? f.valor : f.valor / qtd;
+    dica.textContent = f.valor > 0 ? `${qtd - ini + 1} lançamento(s) de R$ ${formatarNumero(cada)}${f.tipoValor === 'parcela' ? `, total R$ ${formatarNumero(f.valor * qtd)}` : ''}.` : '';
+  }
+  const terceiro = form.querySelector('.campo-terceiro');
+  if (terceiro) {
+    const t = form.origemId.value === TERCEIRO || form.destinoId.value === TERCEIRO;
+    terceiro.hidden = !t;
+  }
+  const sub = form.querySelector('[name="subcategoria"]');
+  if (sub && form.categoria && sub.dataset.cat !== form.categoria.value) {
+    sub.dataset.cat = form.categoria.value;
+    if (sub.dataset.iniciado) sub.innerHTML = opcoesSub(dados, form.categoria.value, '').__html;
+    sub.dataset.iniciado = '1';
+  }
+}
+
+function mascaraMoeda(input) {
+  const digitos = input.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12);
+  input.value = digitos ? formatarNumero(parseInt(digitos, 10) / 100) : '';
+}
+
+/**
+ * Abre o formulário. `modo`: 'saida' | 'entrada' | 'transferencia' | 'editar'.
+ * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
+ */
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar } = {}) {
+  const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados)
+    : formLancamento(dados, { natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null }));
+  let salvando = false;
+
+  const preparar = (folha) => {
+    const form = folha.corpo.querySelector('form');
+    form.addEventListener('input', (e) => {
+      if (e.target.matches('[data-moeda]')) mascaraMoeda(e.target);
+      atualizarVisiveis(form, dados);
+    });
+    form.addEventListener('change', () => atualizarVisiveis(form, dados));
+    form.addEventListener('submit', (e) => { e.preventDefault(); salvar(form, folha); });
+    atualizarVisiveis(form, dados);
+    if (modo !== 'editar') setTimeout(() => form.querySelector('[data-moeda]')?.focus({ preventScroll: true }), 320);
+  };
+
+  async function salvar(form, folha) {
+    if (salvando) return;
+    const f = lerForm(form);
+    let r;
+    if (form.dataset.form === 'transferencia') {
+      r = criarTransferencia(f, { contas: dados.contas, perfil: dados.perfil });
+    } else if (item && modo === 'editar') {
+      r = editarLancamento(dados.brutos.despesas.get(String(item.id)), [...dados.brutos.despesas.values()], f,
+        { escopo: f.escopo || 'unica', ano: estado.ano, mes: estado.mes, perfil: dados.perfil });
+    } else {
+      r = criarLancamento({ ...f, natureza: form.dataset.natureza }, { perfil: dados.perfil });
+    }
+    if (r.erro) { avisar(r.erro, 'erro'); return; }
+    salvando = true;
+    const botao = form.querySelector('[type=submit]');
+    botao.disabled = true; botao.textContent = 'Salvando…';
+    try {
+      await gravarMudancas(dados, { docs: r.docs });
+      folha.fechar();
+      const n = r.docs.length;
+      avisar(item ? 'Alterações salvas.' : form.dataset.form === 'transferencia' ? 'Transferência registrada.' : n > 1 ? `${n} parcelas lançadas.` : 'Lançamento salvo.', 'sucesso');
+      aoSalvar?.();
+    } catch (erro) {
+      console.error('Norte: falha ao gravar', erro);
+      avisar('Não foi possível salvar. Confira a conexão e tente de novo.', 'erro');
+      botao.disabled = false; botao.textContent = 'Tentar de novo';
+    } finally { salvando = false; }
+  }
+
+  const folha = abrirFolha(montarForm(modo), {
+    rotulo: modo === 'editar' ? 'Editar lançamento' : 'Novo lançamento',
+    aoClicar: (e, fl) => {
+      const aba = e.target.closest('[data-aba]');
+      if (aba) { fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); }
+    },
+  });
+  preparar(folha);
+  return folha;
+}

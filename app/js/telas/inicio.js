@@ -63,9 +63,10 @@ function hero({ total, contas, previsto, ehMesAtual, resumo, renda }) {
       ${renda.proxima ? html`<span class="pilula pilula--clara">${icone('entrada', 15)} ${renda.proxima.tipo} ${emDias(renda.proxima.data, renda.hoje)}</span>` : ''}
     </div>
     <div class="atalhos">
-      ${[['mais', 'Lançar'], ['transferir', 'Transferir'], ['pagar', 'Pagar', '#/movimentos', 'apagar'], ['camera', 'Comprovante']].map(([i, t, href, filtro]) => (href
-    ? html`<a class="atalho" href="${href}" data-filtro-mov="${filtro}"><span>${icone(i, 21)}</span>${t}</a>`
-    : html`<button type="button" class="atalho" data-em-breve="${t}"><span>${icone(i, 21)}</span>${t}</button>`))}
+      <button type="button" class="atalho" data-novo="saida"><span>${icone('mais', 21)}</span>Lançar</button>
+      <button type="button" class="atalho" data-novo="transferencia"><span>${icone('transferir', 21)}</span>Transferir</button>
+      <a class="atalho" href="#/movimentos" data-filtro-mov="apagar"><span>${icone('pagar', 21)}</span>Pagar</a>
+      <button type="button" class="atalho" data-em-breve="Comprovantes"><span>${icone('camera', 21)}</span>Comprovante</button>
     </div>
   </div>`;
 }

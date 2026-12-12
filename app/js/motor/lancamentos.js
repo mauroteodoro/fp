@@ -1,0 +1,267 @@
+// Criar, editar, apagar e encerrar lançamentos, e criar transferências, como
+// funções puras. Recebem os documentos crus do Firebase e devolvem o que
+// gravar e o que apagar, no MESMO formato que o app atual produz.
+// Portado de js/features/extrato-crud.js (btnLancar, btnSalvarEdicao,
+// btnConfirmarApagar, encerrarRecorrencia, reativarRecorrenciaEdicao) e de
+// js/features/transferencias.js (salvarTransferencia). Os testes em
+// tests/motor/lancamentos.test.mjs rodam o código antigo e comparam.
+
+import { origemDoLancamento } from './calendario.js';
+import { lerDataBR } from './datas.js';
+import { carimboAgora } from './acoes.js';
+
+const dois = (n) => String(n).padStart(2, '0');
+const normalizarData = (s) => {
+  const p = String(s).split('/');
+  return p.length === 3 ? `${p[0].padStart(2, '0')}/${p[1].padStart(2, '0')}/${p[2]}` : s;
+};
+const grupo = (d) => d.transacaoId || d.id;
+export const TIPOS = { avista: 'À Vista', parcelado: 'A Prazo', fixa: 'Recorrente' };
+export const PERIODICIDADES = ['Mensal', 'Semanal', 'Diário', 'Trimestral', 'Anual'];
+
+/** Data da parcela `offset` posições depois da base, pela periodicidade (31/01 → 28/02). */
+export function dataDaParcela(dBase, mBase, aBase, offset, periodicidade) {
+  let d;
+  if (periodicidade === 'Diário' || periodicidade === 'Semanal') {
+    d = new Date(aBase, mBase, dBase, 12);
+    d.setDate(d.getDate() + offset * (periodicidade === 'Semanal' ? 7 : 1));
+  } else {
+    const passo = periodicidade === 'Trimestral' ? 3 : periodicidade === 'Anual' ? 12 : 1;
+    d = new Date(aBase, mBase + offset * passo, 1, 12);
+    d.setDate(Math.min(dBase, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()));
+  }
+  return `${dois(d.getDate())}/${dois(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+/** Periodicidade de um parcelamento; os antigos não guardavam, então deduz pelas datas. */
+export function periodicidadeDoGrupo(item, todos) {
+  if (item.periodicidade) return item.periodicidade;
+  const g = todos.filter((d) => d.transacaoId === item.transacaoId && d.vencimento && d.vencimento.length === 10)
+    .sort((a, b) => a.parcelaAtual - b.parcelaAtual);
+  for (let i = 1; i < g.length; i++) {
+    if (g[i].parcelaAtual !== g[i - 1].parcelaAtual + 1) continue;
+    const dias = Math.round((lerDataBR(g[i].vencimento) - lerDataBR(g[i - 1].vencimento)) / 864e5);
+    if (dias === 1) return 'Diário';
+    if (dias === 7) return 'Semanal';
+    if (dias > 300) return 'Anual';
+    if (dias > 80) return 'Trimestral';
+    return 'Mensal';
+  }
+  return 'Mensal';
+}
+
+/**
+ * Novo lançamento. `f`: { natureza, descricao, valor (número), categoria,
+ * subcategoria, contaId, tipo ('À Vista' | 'A Prazo' | 'Recorrente'),
+ * dataLancamento, vencimento, parcelas, parcelaAtual, periodicidade,
+ * tipoValor ('total' | 'parcela'), pago, dataEfetivacao, observacao,
+ * origemManual, compoeResumo }.
+ * Devolve { erro } ou { docs }.
+ */
+export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo = carimboAgora() } = {}) {
+  const valorBase = Number(f.valor) || 0;
+  if (!f.descricao || valorBase <= 0) return { erro: 'Preencha a descrição e um valor válido.' };
+  if (!f.categoria) return { erro: 'Escolha uma categoria.' };
+  const tipo = f.tipo || TIPOS.avista;
+  if ((tipo === TIPOS.parcelado || tipo === TIPOS.fixa) && !lerDataBR(f.vencimento)) return { erro: 'Vencimento inválido.' };
+  if (!lerDataBR(f.dataLancamento)) return { erro: 'Data da compra inválida.' };
+  const dataLancamento = f.dataLancamento;
+  const venc = lerDataBR(f.vencimento) ? f.vencimento : dataLancamento;
+  if (lerDataBR(venc) < lerDataBR(dataLancamento)) return { erro: 'O vencimento não pode ser antes da data da compra.' };
+
+  const nat = f.natureza || 'Despesa';
+  const comum = {
+    transacaoId: idBase, dataLancamento, descricaoOriginal: f.descricao, descricao: f.descricao,
+    categoria: f.categoria, subcategoria: f.subcategoria || '', contaId: f.contaId || 'c_padrao',
+    tipo, natureza: nat, compoeResumo: nat === 'Receita' ? !!f.compoeResumo : false,
+    observacao: f.observacao || '', anexo: f.anexo ?? null,
+  };
+  const origem = (data) => origemDoLancamento(data, perfil, nat, f.origemManual || 'Auto');
+  const efetivacao = f.pago ? (f.dataEfetivacao || dataLancamento) : null;
+
+  if (tipo === TIPOS.parcelado) {
+    const qtd = parseInt(f.parcelas, 10) || 1;
+    const pAtual = parseInt(f.parcelaAtual, 10) || 1;
+    if (pAtual > qtd) return { erro: 'A parcela inicial não pode ser maior que a quantidade.' };
+    const periodicidade = f.periodicidade || 'Mensal';
+    const porParcela = f.tipoValor === 'parcela';
+    const valorFinal = porParcela ? valorBase : valorBase / qtd;
+    const total = porParcela ? valorBase * qtd : valorBase;
+    const [dBase, mBase, aBase] = venc.split('/').map((x) => parseInt(x, 10));
+    // Centavos: arredonda para baixo e põe a sobra na última parcela.
+    const parcelaCent = Math.floor(Math.round(valorFinal * 100 * 1000) / 1000);
+    const ultimaCent = Math.round(total * 100) - parcelaCent * (qtd - 1);
+    const docs = [];
+    for (let p = pAtual; p <= qtd; p++) {
+      const v = dataDaParcela(dBase, mBase - 1, aBase, p - pAtual, periodicidade);
+      // Como no app atual, só a parcela 1 pode nascer paga.
+      const paga = p === 1 && !!f.pago;
+      docs.push({
+        ...comum, id: idBase + p, valorCompraOriginal: total, valor: ((p === qtd ? ultimaCent : parcelaCent) / 100).toFixed(2),
+        origem: origem(v), totalParcelas: qtd, parcelaAtual: p, periodicidade, vencimentoOriginal: venc, vencimento: v,
+        pago: paga, dataPagamento: paga ? carimbo : null, dataEfetivacao: paga ? efetivacao : null,
+      });
+    }
+    return { docs };
+  }
+  if (tipo === TIPOS.fixa) {
+    const [, m, a] = venc.split('/');
+    return { docs: [{
+      ...comum, id: idBase, valorCompraOriginal: valorBase, valor: valorBase.toFixed(2), origem: origem(venc),
+      vencimentoOriginal: venc, vencimento: '', isRecorrente: true, encerradoEm: null,
+      pago: false, dataPagamento: null, pagamentos: f.pago ? { [`${a}${m}`]: carimbo } : {}, mesesOcultos: [],
+      dataEfetivacao: efetivacao,
+    }] };
+  }
+  return { docs: [{
+    ...comum, id: idBase, valorCompraOriginal: valorBase, valor: valorBase.toFixed(2), origem: origem(venc),
+    vencimentoOriginal: venc, vencimento: venc,
+    pago: !!f.pago, dataPagamento: f.pago ? carimbo : null, dataEfetivacao: efetivacao,
+  }] };
+}
+
+/**
+ * Edição. `ano`/`mes` (0–11) são do mês exibido: o novo vencimento tem que
+ * cair nele (regra do app atual). `escopo` 'seguintes' vale para parcelas:
+ * esta e as próximas. Devolve { erro } ou { docs }.
+ */
+export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, perfil = {} }) {
+  if (item.isTransferencia) return { erro: 'Para mudar uma transferência, apague e crie de novo.' };
+  const nv = Number(f.valor) || 0;
+  const venc = f.vencimento || '';
+  const compra = f.dataLancamento || '';
+  if (!f.descricao || nv <= 0 || !lerDataBR(venc) || !lerDataBR(compra)) return { erro: 'Preencha todos os campos corretamente.' };
+  if (f.dataEfetivacao && !lerDataBR(f.dataEfetivacao)) return { erro: 'Data do pagamento inválida.' };
+  const objV = lerDataBR(venc);
+  if (objV < lerDataBR(compra)) return { erro: 'O vencimento não pode ser antes da data da compra.' };
+  if (objV.getMonth() !== mes || objV.getFullYear() !== ano) return { erro: 'O vencimento precisa ficar no mês que você está vendo.' };
+
+  const receita = (d) => d.tipo === 'Receita' || d.natureza === 'Receita';
+  const origemManual = f.origemManual || 'Auto';
+  const contaId = f.contaId || item.contaId || 'c_padrao';
+  const efet = f.dataEfetivacao ?? '';
+
+  if (escopo !== 'seguintes' || !item.totalParcelas) {
+    const d = structuredClone(item);
+    Object.assign(d, {
+      descricaoOriginal: f.descricao, descricao: f.descricao, valor: nv.toFixed(2), dataLancamento: compra,
+      vencimento: normalizarData(venc), categoria: f.categoria ?? d.categoria, subcategoria: f.subcategoria ?? d.subcategoria,
+      origem: origemDoLancamento(venc, perfil, d.natureza, origemManual), observacao: f.observacao ?? '',
+      dataEfetivacao: efet, contaId, anexo: d.anexo ?? null,
+    });
+    if (receita(d)) d.compoeResumo = !!f.compoeResumo;
+    if (d.isRecorrente && d.vencimentoOriginal) {
+      const o = d.vencimentoOriginal.split('/');
+      const n = venc.split('/');
+      if (o.length === 3 && n.length === 3) d.vencimentoOriginal = `${n[0].padStart(2, '0')}/${o[1]}/${o[2]}`;
+    } else d.vencimentoOriginal = normalizarData(venc);
+    return { docs: [d] };
+  }
+
+  const [dBase, mBase, aBase] = venc.split('/').map((x) => parseInt(x, 10));
+  const periodicidade = periodicidadeDoGrupo(item, todos);
+  const valorMudou = nv.toFixed(2) !== (Number(String(item.valor).replace(',', '.')) || 0).toFixed(2);
+  const docs = todos.filter((d) => d.transacaoId === item.transacaoId && d.parcelaAtual >= item.parcelaAtual).map((orig) => {
+    const d = structuredClone(orig);
+    Object.assign(d, {
+      descricaoOriginal: f.descricao, descricao: f.descricao, dataLancamento: compra, categoria: f.categoria ?? d.categoria,
+      subcategoria: f.subcategoria ?? d.subcategoria, observacao: f.observacao ?? '', dataEfetivacao: efet, contaId,
+      anexo: item.anexo ?? null,
+    });
+    if (valorMudou) d.valor = nv.toFixed(2);
+    if (receita(d)) d.compoeResumo = !!f.compoeResumo;
+    d.vencimento = dataDaParcela(dBase, mBase - 1, aBase, d.parcelaAtual - item.parcelaAtual, periodicidade);
+    d.periodicidade = periodicidade;
+    d.origem = origemDoLancamento(d.vencimento, perfil, d.natureza, origemManual);
+    return d;
+  });
+  return { docs };
+}
+
+/**
+ * Apagar. `escopo` 'unica': só esta parcela, ou só este mês da fixa (vai para
+ * mesesOcultos). Transferência apaga os dois lados. Devolve { apagar: ids, docs }.
+ */
+export function apagarLancamento(item, todos, { escopo = 'todas', ano, mes }) {
+  if (item.isTransferencia) return { apagar: todos.filter((d) => d.transferenciaId === item.transferenciaId).map((d) => d.id), docs: [] };
+  if (item.isRecorrente && escopo === 'unica') {
+    const d = structuredClone(item);
+    if (!d.mesesOcultos) d.mesesOcultos = [];
+    d.mesesOcultos.push(ano * 100 + mes + 1);
+    return { apagar: [], docs: [d] };
+  }
+  if (item.totalParcelas > 1 && escopo === 'unica') return { apagar: [item.id], docs: [] };
+  return { apagar: todos.filter((d) => grupo(d) === grupo(item)).map((d) => d.id), docs: [] };
+}
+
+/** Encerra a fixa a partir do mês seguinte ao exibido. */
+export function encerrarFixa(item, todos, { ano, mes }) {
+  const prox = new Date(ano, mes + 1, 1);
+  const em = prox.getFullYear() * 100 + prox.getMonth() + 1;
+  return todos.filter((d) => grupo(d) === grupo(item) && d.isRecorrente).map((d) => ({ ...structuredClone(d), encerradoEm: em }));
+}
+
+/** Volta a fixa encerrada a valer todo mês. */
+export function reativarFixa(item, todos) {
+  return todos.filter((d) => grupo(d) === grupo(item)).map((d) => ({ ...structuredClone(d), encerradoEm: null }));
+}
+
+export const TERCEIRO = '__TERCEIRO__';
+
+/**
+ * Transferência. `f`: { origemId, destinoId (ou TERCEIRO), terceiroNome, valor,
+ * data, dataLancamento, dataEfetivacao, pago, observacao, origemManual }.
+ * Entre contas próprias cria o par saída + entrada (a entrada fica oculta no extrato).
+ */
+export function criarTransferencia(f, { contas, perfil = {}, idBase = Date.now(), transId, carimbo = carimboAgora() }) {
+  const { origemId, destinoId } = f;
+  const valor = Number(f.valor) || 0;
+  const deTerceiro = origemId === TERCEIRO;
+  const paraTerceiro = destinoId === TERCEIRO;
+  if (!origemId) return { erro: 'Escolha a conta de origem.' };
+  if (!destinoId) return { erro: 'Escolha a conta de destino.' };
+  if (deTerceiro && paraTerceiro) return { erro: 'Origem e destino não podem ser ambos de terceiros.' };
+  if (!deTerceiro && !paraTerceiro && origemId === destinoId) return { erro: 'Origem e destino não podem ser a mesma conta.' };
+  if (valor <= 0) return { erro: 'Informe um valor válido.' };
+  if (!lerDataBR(f.data)) return { erro: 'Data inválida.' };
+  const terceiroNome = (deTerceiro || paraTerceiro) ? (f.terceiroNome || '').trim() : '';
+  if ((deTerceiro || paraTerceiro) && !terceiroNome) return { erro: 'Informe o nome de quem envia ou recebe.' };
+  const origemObj = deTerceiro ? null : contas.find((c) => c.id === origemId);
+  const destinoObj = paraTerceiro ? null : contas.find((c) => c.id === destinoId);
+  if (!deTerceiro && !origemObj) return { erro: 'Conta de origem não encontrada.' };
+  if (!paraTerceiro && !destinoObj) return { erro: 'Conta de destino não encontrada.' };
+
+  const tid = transId || `trf_${idBase}_${Math.floor(Math.random() * 1000)}`;
+  const dataVenc = f.data;
+  const dataLanc = f.dataLancamento || dataVenc;
+  const pago = !!f.pago;
+  const base = (descricao) => ({
+    transferenciaId: tid, isTransferencia: true, dataLancamento: dataLanc, descricaoOriginal: descricao, descricao,
+    categoria: 'Transferência', valorCompraOriginal: valor, valor: valor.toFixed(2), vencimentoOriginal: dataVenc,
+    vencimento: dataVenc, observacao: (f.observacao || '').trim(), pago, dataPagamento: pago ? carimbo : null,
+    dataEfetivacao: pago ? (f.dataEfetivacao || dataVenc) : null, anexo: null,
+  });
+  const origemSaida = f.origemManual === 'Vale' || f.origemManual === 'Salário'
+    ? f.origemManual : origemDoLancamento(dataVenc, perfil, 'Despesa', null);
+
+  if (deTerceiro) {
+    return { docs: [{
+      ...base(`${terceiroNome} → ${destinoObj.nome}`), id: idBase, transacaoId: idBase, isTerceiro: true, terceiroNome,
+      direcao: 'entrada', subcategoria: terceiroNome, contaId: destinoId, tipo: 'Receita', natureza: 'Receita',
+      origem: 'Transferência', compoeResumo: true,
+    }] };
+  }
+  if (paraTerceiro) {
+    return { docs: [{
+      ...base(`${origemObj.nome} → ${terceiroNome}`), id: idBase, transacaoId: idBase, isTerceiro: true, terceiroNome,
+      direcao: 'saida', subcategoria: terceiroNome, contaId: origemId, tipo: 'Despesa', natureza: 'Despesa', origem: origemSaida,
+    }] };
+  }
+  const desc = `${origemObj.nome} → ${destinoObj.nome}`;
+  return { docs: [
+    { ...base(desc), id: idBase, transacaoId: idBase, transferenciaParId: idBase + 1, isTerceiro: false, direcao: 'saida',
+      subcategoria: destinoObj.nome, contaId: origemId, tipo: 'Despesa', natureza: 'Despesa', origem: origemSaida },
+    { ...base(desc), id: idBase + 1, transacaoId: idBase + 1, transferenciaParId: idBase, isTerceiro: false, direcao: 'entrada',
+      subcategoria: origemObj.nome, contaId: destinoId, tipo: 'Receita', natureza: 'Receita', origem: 'Transferência', ocultoExtrato: true },
+  ] };
+}
