@@ -291,6 +291,59 @@ const servidor = http.createServer((req, res) => {
   await cel.click('.folha button[data-fechar]'); await cel.waitForTimeout(400);
   await cel.click('[data-aba-planejar=holerite]'); await esperar(cel);
 
+  // Fase 7: Ajustes (perfil, categorias, checkpoints)
+  await cel.click('a.botao-ic[href="#/ajustes"]'); await esperar(cel);
+  await cel.waitForSelector('[data-restaurar]');
+  await cel.screenshot({ path: `${saida}/celular-ajustes.png` });
+  await cel.screenshot({ path: `${saida}/celular-ajustes-inteiro.png`, fullPage: true });
+  await cel.click('[data-editar-perfil]'); await cel.waitForTimeout(400);
+  await cel.fill('.folha [name=salario]', '800000');
+  await cel.screenshot({ path: `${saida}/celular-ajustes-perfil.png` });
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  const perf = (await novasDesde(n0)).find((x) => x[1] === 'userData/teste');
+  conferir(JSON.stringify(perf?.[3]?.mergeFields) === '["perfil","configHolerite","saldoBaseMensal"]' && perf[2].perfil.salario === '8000' && perf[2].perfil.nome === 'Mauro Teodoro', 'perfil salvo como o app atual');
+  conferir(perf?.[2].configHolerite['01/2027'].bruto === 8000 && perf[2].configHolerite['12/2026'].bruto === 7800, 'salário novo só nas projeções a partir do mês seguinte');
+  await cel.click('[data-nova-categoria]'); await cel.waitForTimeout(400);
+  await cel.fill('.folha [name=nome]', 'Pets');
+  await cel.fill('.folha [name=novaSub]', 'Ração'); await cel.press('.folha [name=novaSub]', 'Enter');
+  await cel.fill('.folha [name=novaSub]', 'Veterinário'); await cel.click('.folha [data-add-sub]');
+  await cel.screenshot({ path: `${saida}/celular-ajustes-categoria.png` });
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  let catsG = (await novasDesde(n0)).filter((x) => x[1].includes('/categorias/'));
+  const pets = catsG.find((x) => x[2].nome === 'Pets')?.[2];
+  conferir(catsG.length === 10 && pets?.id.startsWith('c_') && JSON.stringify(pets.subcategorias) === '["Ração","Veterinário"]' && pets.icon === 'tag', 'nova categoria grava as padrão (como o app atual) e a nova');
+  await cel.click('[data-categoria="c1"]'); await cel.waitForTimeout(400);
+  await cel.fill('.folha [name=novaSub]', 'Gás'); await cel.click('.folha [data-add-sub]');
+  await cel.click('.folha [data-sub="Internet"] [data-tirar-sub]');
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  const c1 = (await ultima('userData/teste/categorias/c1'))?.[2];
+  conferir(c1?.nome === 'Moradia' && c1.subcategorias.includes('Gás') && !c1.subcategorias.includes('Internet') && c1.icon === 'home', 'editar subcategorias');
+  await cel.click(`[data-categoria="${pets.id}"]`); await cel.waitForTimeout(400);
+  await cel.click('.folha [data-apagar-categoria]'); await cel.waitForTimeout(300);
+  await cel.click('.folha [data-confirmar=categoria]'); await esperar(cel);
+  conferir(await cel.evaluate((id) => window.__gravacoes.some((x) => x[0] === 'deleteDoc' && x[1] === `userData/teste/categorias/${id}`), pets.id), 'apagar categoria');
+  // O relógio está parado; avança para os checkpoints terem ids diferentes, como na vida real.
+  await cel.clock.setFixedTime(new Date(2026, 11, 12, 10, 5));
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('[data-criar-backup]'); await esperar(cel);
+  conferir((await novasDesde(n0)).some((x) => x[1].startsWith('userData/teste/backups/') && x[2].nome === 'Manual'), 'criar checkpoint manual');
+  const antesNorte = await cel.evaluate(() => window.__gravacoes.find((x) => x[1].startsWith('userData/teste/backups/') && x[2].nome === 'Antes do Norte')?.[2].id);
+  await cel.clock.setFixedTime(new Date(2026, 11, 12, 10, 10));
+  await cel.click(`[data-restaurar="${antesNorte}"]`); await cel.waitForTimeout(400);
+  await cel.screenshot({ path: `${saida}/celular-ajustes-restaurar.png` });
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('.folha [data-confirmar=restaurar]');
+  await cel.waitForFunction(() => document.body.textContent.includes('Checkpoint restaurado'), null, { timeout: 8000 });
+  const rest = await novasDesde(n0);
+  conferir(rest[0]?.[1].startsWith('userData/teste/backups/') && rest[0][2].nome === 'Segurança (pré-restauração)', 'backup de segurança antes de restaurar');
+  const raizRest = rest.find((x) => x[1] === 'userData/teste');
+  conferir(raizRest?.[2].perfil.salario === '7.800,00' && raizRest[2].configHolerite['01/2027'].bruto === undefined && raizRest[2].configHolerite['12/2026'].salarioLiquido === 4250.4, 'restaurar volta perfil e holerite do checkpoint');
+  conferir(rest.filter((x) => x[1].includes('/despesas/') && x[0] === 'setDoc').length === 12 && rest.some((x) => x[0] === 'deleteDoc' && x[1].includes('/despesas/')), 'restaurar grava os 12 lançamentos do checkpoint e tira os criados depois');
+  conferir(!rest.some((x) => x[1].includes('/contas/')) && !rest.some((x) => x[0] === 'deleteDoc' && x[1].includes('/categorias/')), 'restaurar não mexe nas contas nem apaga categorias');
+  await cel.waitForTimeout(1500); await esperar(cel);
+
   await cel.click('.barra [data-rota=inicio]'); await esperar(cel);
   const gravacoes = await cel.evaluate(() => window.__gravacoes.length);
 

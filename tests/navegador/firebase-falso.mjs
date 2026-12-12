@@ -60,7 +60,11 @@ export async function sendPasswordResetEmail() {}
 export const getFirestore = () => ({});
 export const doc = (_db, ...p) => ({ caminho: p.join('/') });
 export const collection = (_db, ...p) => ({ caminho: p.join('/') });
-export async function getDoc(ref) { const d = DADOS[ref.caminho]; return { exists: () => !!d, data: () => structuredClone(d) }; }
+export async function getDoc(ref) {
+  const p = ref.caminho.split('/');
+  const d = DADOS[ref.caminho] ?? (DADOS[p.slice(0, -1).join('/')] || []).find?.((x) => String(x.id) === p[p.length - 1]);
+  return { exists: () => !!d, data: () => structuredClone(d) };
+}
 export async function getDocs(ref) { const l = DADOS[ref.caminho] || []; return { forEach: (fn) => l.forEach((d) => fn({ data: () => structuredClone(d) })) }; }
 const pai = (caminho) => caminho.split('/').slice(0, -1).join('/');
 const idDe = (caminho) => caminho.split('/').pop();
