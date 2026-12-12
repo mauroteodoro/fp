@@ -5,7 +5,7 @@
 import { ler, escrever } from '../firebase.js';
 import { normalizarRecorrenteLegado } from '../motor/saldos.js';
 import { carimboAgora } from '../motor/acoes.js';
-import { adaptarLancamento } from './adaptador.js';
+import { adaptarLancamento, adaptarConta, ordenarContas } from './adaptador.js';
 
 // Mesmas cotas do app atual (js/features/dados.js).
 const MAX_BACKUPS = 10;
@@ -114,4 +114,24 @@ export function removerDaMemoria(dados, ids) {
   const fora = new Set(ids.map(String));
   fora.forEach((id) => dados.brutos.despesas.delete(id));
   for (let i = dados.lancamentos.length - 1; i >= 0; i--) if (fora.has(String(dados.lancamentos[i].id))) dados.lancamentos.splice(i, 1);
+}
+
+/** Grava/apaga contas (subcoleção contas), com backup antes, e atualiza a memória. */
+export async function gravarContas(dados, { docs = [], apagar = [] }) {
+  if (!docs.length && !apagar.length) return;
+  // Sem contas salvas, o app atual grava a Carteira Física padrão; fazemos o mesmo.
+  if (!dados.brutos.contas.length && !docs.some((c) => c.id === 'c_padrao')) docs = [{ id: 'c_padrao', nome: 'Carteira Física', saldoInicial: 0 }, ...docs];
+  await garantirBackup(dados);
+  for (const c of docs) await escrever.documento(['userData', dados.uid, 'contas', String(c.id)], c);
+  for (const id of apagar) await escrever.apagar(['userData', dados.uid, 'contas', String(id)]);
+  const brutas = dados.brutos.contas;
+  for (const c of docs) {
+    const i = brutas.findIndex((x) => x.id === c.id);
+    if (i >= 0) brutas[i] = c; else brutas.push(c);
+  }
+  for (const id of apagar) {
+    const i = brutas.findIndex((x) => x.id === id);
+    if (i >= 0) brutas.splice(i, 1);
+  }
+  dados.contas.splice(0, dados.contas.length, ...ordenarContas(brutas.map(adaptarConta)));
 }
