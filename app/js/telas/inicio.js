@@ -258,10 +258,6 @@ export function telaInicio(dados, hoje = new Date()) {
         ${carteira(contas)}
         ${orcamentos(dados, lancamentos)}
         ${ultimosMovimentos(lancamentos)}
-        <div class="vidro nota">
-          ${icone('ferramenta', 20)}
-          <p><b>Norte em construção.</b> Por enquanto ele só lê seus dados. Para lançar e editar, use o <a href="../">app atual</a>.</p>
-        </div>
       </div>
     </div>
   </section>`;
