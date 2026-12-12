@@ -51,6 +51,18 @@
   .lateral__item.ativo { background: rgba(49,112,255,.16); color: #fff; border-color: rgba(49,112,255,.3); }
   .lateral__item.ativo .ic { color: var(--gelo); }
   .lateral__fim { margin-top: auto; }
+  .lateral { transition: width .3s var(--suave), padding .3s var(--suave); overflow: hidden; }
+  .conteudo { transition: margin-left .3s var(--suave); }
+  .lateral__item, .lateral__marca { white-space: nowrap; }
+  .lateral__item span, .lateral__marca span { transition: opacity .2s; }
+  .lateral__recolher { width: 100%; text-align: left; color: var(--texto-3); }
+  .lateral__recolher .ic { transition: transform .3s var(--suave); }
+  .menu-recolhido { --lateral: 84px; }
+  .menu-recolhido .lateral { padding: 28px 16px; }
+  .menu-recolhido .lateral__item { justify-content: center; padding: 12px 0; gap: 0; }
+  .menu-recolhido .lateral__item span, .menu-recolhido .lateral__marca span { opacity: 0; width: 0; overflow: hidden; }
+  .menu-recolhido .lateral__marca { justify-content: center; margin: 0 0 30px; gap: 0; }
+  .menu-recolhido .lateral__recolher .ic { transform: scaleX(-1); }
   .conteudo { margin-left: var(--lateral); padding: 28px 40px 48px; }
   .topo { padding-bottom: 24px; }
   .ola { font-size: 34px; }

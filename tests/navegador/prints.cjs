@@ -202,6 +202,12 @@ const servidor = http.createServer((req, res) => {
   await pc.screenshot({ path: `${saida}/computador-inicio.png` });
   await pc.screenshot({ path: `${saida}/computador-inicio-inteiro.png`, fullPage: true });
   const saldo = await pc.textContent('.hero__valor');
+  await pc.click('[data-recolher]'); await pc.waitForTimeout(500);
+  conferir((await pc.evaluate(() => document.querySelector('.lateral').getBoundingClientRect().width)) < 100, 'menu lateral recolhe para só ícones');
+  await pc.screenshot({ path: `${saida}/computador-menu-recolhido.png` });
+  await pc.reload(); await esperar(pc);
+  conferir(await pc.evaluate(() => document.querySelector('.casca').classList.contains('menu-recolhido')), 'menu recolhido continua assim depois de recarregar');
+  await pc.click('[data-recolher]'); await pc.waitForTimeout(400);
   await pc.click('.lateral [data-rota=movimentos]'); await esperar(pc);
   await pc.screenshot({ path: `${saida}/computador-movimentos.png` });
   await pc.click('[data-abrir="3"]'); await pc.waitForTimeout(500);
