@@ -1,0 +1,16 @@
+// Estado de navegação compartilhado entre as telas (só em memória).
+const hoje = new Date();
+export const estado = { ano: hoje.getFullYear(), mes: hoje.getMonth() };
+
+/** Avança ou volta `delta` meses no mês que as telas mostram. */
+export function mudarMes(delta) {
+  const d = new Date(estado.ano, estado.mes + delta, 1);
+  estado.ano = d.getFullYear();
+  estado.mes = d.getMonth();
+}
+
+export function voltarParaHoje() {
+  const d = new Date();
+  estado.ano = d.getFullYear();
+  estado.mes = d.getMonth();
+}

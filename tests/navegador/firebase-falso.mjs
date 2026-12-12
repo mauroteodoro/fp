@@ -3,7 +3,15 @@
 // Também registra qualquer tentativa de gravação em window.__gravacoes.
 
 const DADOS = {
-  'userData/teste': { perfil: { nome: 'Mauro Teodoro', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP', dependentes: '0' } },
+  'userData/teste': {
+    perfil: { nome: 'Mauro Teodoro', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP', dependentes: '0' },
+    configHolerite: {
+      '11/2026': { salarioLiquido: 4100, valeAdiantamento: 2400, valor13: 0 },
+      '12/2026': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 3100 },
+      '01/2027': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 0 },
+    },
+    orcamentos: { 'Alimentação': 1200, 'Transporte': 450, 'Lazer': 300, 'Casa': 1600, _total: 4000 },
+  },
   'userData/teste/contas': [
     { id: 'conta_1', nome: 'Itaú', banco: 'itau', saldoInicial: 9000, ordem: 0 },
     { id: 'conta_2', nome: 'Nubank', banco: 'nubank', saldoInicial: 1200, ordem: 1 },
@@ -12,11 +20,18 @@ const DADOS = {
     { id: 'c_padrao', nome: 'Carteira', saldoInicial: 148.18, ordem: 4 },
   ],
   'userData/teste/despesas': [
-    { id: 1, descricao: 'Salário', valor: '5500.70', tipo: 'Receita', natureza: 'Receita', contaId: 'conta_1', pago: true, vencimento: '08/12/2026' },
-    { id: 2, descricao: 'Aluguel', valor: '1450.00', natureza: 'Despesa', contaId: 'conta_1', isRecorrente: true, vencimentoOriginal: '15/10/2026', pagamentos: { 202610: 'x', 202611: 'x' } },
-    { id: 3, descricao: 'Supermercado', valor: '138.02', natureza: 'Despesa', contaId: 'conta_2', pago: true, vencimento: '12/12/2026', anexo: 'https://exemplo/recibo.jpg' },
-    { id: 4, descricao: 'Padaria', valor: '28.18', natureza: 'Despesa', pago: true, vencimento: '12/12/2026' },
-    { id: 5, descricao: 'Notebook', valor: '389.90', natureza: 'Despesa', contaId: 'conta_1', pago: false, parcelaAtual: 3, totalParcelas: 10, vencimento: '10/12/2026' },
+    { id: 1, descricao: 'Salário', valor: '4250.40', tipo: 'Receita', natureza: 'Receita', contaId: 'conta_1', pago: true, vencimento: '07/12/2026' },
+    { id: 2, descricao: 'Aluguel', valor: '1450.00', natureza: 'Despesa', categoria: 'Casa', contaId: 'conta_1', isRecorrente: true, vencimentoOriginal: '15/10/2026', pagamentos: { 202610: 'x', 202611: 'x' } },
+    { id: 3, descricao: 'Supermercado', valor: '438.02', natureza: 'Despesa', categoria: 'Alimentação', contaId: 'conta_2', pago: true, vencimento: '11/12/2026', anexo: 'https://exemplo/recibo.jpg' },
+    { id: 4, descricao: 'Padaria', valor: '28.18', natureza: 'Despesa', categoria: 'Alimentação', pago: true, vencimento: '12/12/2026' },
+    { id: 5, descricao: 'Notebook', valor: '389.90', natureza: 'Despesa', categoria: 'Compras', contaId: 'conta_1', pago: false, parcelaAtual: 3, totalParcelas: 10, vencimento: '10/12/2026' },
+    { id: 6, descricao: 'Internet', valor: '119.90', natureza: 'Despesa', categoria: 'Casa', contaId: 'conta_1', isRecorrente: true, vencimentoOriginal: '18/09/2026', pagamentos: { 202609: 'x', 202610: 'x', 202611: 'x' } },
+    { id: 7, descricao: 'Combustível', valor: '250.00', natureza: 'Despesa', categoria: 'Transporte', contaId: 'conta_2', pago: true, vencimento: '05/12/2026' },
+    { id: 8, descricao: 'Cinema', valor: '96.00', natureza: 'Despesa', categoria: 'Lazer', contaId: 'conta_2', pago: true, vencimento: '09/12/2026' },
+    { id: 9, descricao: 'Mercado do mês', valor: '690.00', natureza: 'Despesa', categoria: 'Alimentação', contaId: 'conta_1', pago: true, vencimento: '02/12/2026' },
+    { id: 10, descricao: 'Academia', valor: '129.90', natureza: 'Despesa', categoria: 'Saúde', contaId: 'conta_3', pago: false, vencimento: '16/12/2026' },
+    { id: 11, descricao: 'Freela site', valor: '800.00', tipo: 'Receita', natureza: 'Receita', contaId: 'conta_3', pago: false, vencimento: '17/12/2026', compoeResumo: true },
+    { id: 12, descricao: 'Uber', valor: '42.70', natureza: 'Despesa', categoria: 'Transporte', contaId: 'conta_2', pago: true, vencimento: '12/12/2026' },
   ],
   'userData/teste/categorias': [],
 };

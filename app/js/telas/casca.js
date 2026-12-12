@@ -3,7 +3,8 @@
 import { html, montar, $, $$, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
-import { alternarOcultos, valoresOcultos } from '../ui/valores.js';
+import { alternarOcultos, valoresOcultos, animarContagens } from '../ui/valores.js';
+import { mudarMes, voltarParaHoje } from '../ui/estado.js';
 import { telaInicio } from './inicio.js';
 import { telaEmBreve } from './em-breve.js';
 import { telaAjustes } from './ajustes.js';
@@ -56,7 +57,7 @@ export function montarCasca(raiz, dados, usuario) {
   </div>`);
 
   const tela = $('#tela', raiz);
-  function render() {
+  function render({ rolar = true } = {}) {
     const id = rotaAtual();
     const conteudo = id === 'inicio' ? telaInicio(dados)
       : id === 'ajustes' ? telaAjustes(dados, usuario)
@@ -64,12 +65,18 @@ export function montarCasca(raiz, dados, usuario) {
     montar(tela, conteudo);
     tela.classList.remove('entrando'); void tela.offsetWidth; tela.classList.add('entrando');
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
-    window.scrollTo({ top: 0 });
+    animarContagens(tela);
+    if (rolar) window.scrollTo({ top: 0 });
   }
 
   raiz.addEventListener('click', async (e) => {
-    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair]');
+    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes]');
     if (!alvo) return;
+    if (alvo.dataset.mes) {
+      if (alvo.dataset.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(alvo.dataset.mes));
+      render({ rolar: false });
+      return;
+    }
     if (alvo.dataset.emBreve) avisar(`${alvo.dataset.emBreve} chegam nas próximas fases. Por enquanto, use o app atual.`);
     if (alvo.hasAttribute('data-olho')) {
       const oculto = alternarOcultos();
@@ -79,6 +86,6 @@ export function montarCasca(raiz, dados, usuario) {
     if (alvo.hasAttribute('data-sair')) await sair();
   });
 
-  window.onhashchange = render;
+  window.onhashchange = () => render();
   render();
 }
