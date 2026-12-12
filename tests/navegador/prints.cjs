@@ -28,6 +28,8 @@ const servidor = http.createServer((req, res) => {
     const ctx = await navegador.newContext(opcoes);
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
     const p = await ctx.newPage();
+    // Data fixa para os prints serem sempre iguais (12/dez/2026, 10h).
+    await p.clock.setFixedTime(new Date(2026, 11, 12, 10));
     p.on('pageerror', (e) => erros.push(e.message));
     p.on('console', (m) => m.type() === 'error' && !/fonts|Failed to load resource/.test(m.text()) && erros.push(m.text()));
     return p;
@@ -43,10 +45,16 @@ const servidor = http.createServer((req, res) => {
   await cel.fill('input[name=senha]', 'errada'); await cel.click('button[type=submit]'); await esperar(cel);
   const erroLogin = await cel.textContent('.login__erro');
   await cel.fill('input[name=senha]', 'certa'); await cel.click('button[type=submit]'); await esperar(cel);
+  await cel.waitForTimeout(600);
   await cel.screenshot({ path: `${saida}/celular-inicio.png` });
+  await cel.screenshot({ path: `${saida}/celular-inicio-inteiro.png`, fullPage: true });
   await cel.click('[data-olho]'); await esperar(cel);
   await cel.screenshot({ path: `${saida}/celular-oculto.png` });
   await cel.click('[data-olho]');
+  await cel.click('[data-mes="1"]'); await esperar(cel);
+  const mesSeguinte = await cel.textContent('.seletor-mes__nome');
+  await cel.screenshot({ path: `${saida}/celular-proximo-mes.png`, fullPage: true });
+  await cel.click('[data-mes="hoje"]'); await esperar(cel);
   await cel.click('.barra [data-rota=planejar]'); await esperar(cel);
   await cel.screenshot({ path: `${saida}/celular-planejar.png` });
   const gravacoes = await cel.evaluate(() => window.__gravacoes.length);
@@ -56,10 +64,12 @@ const servidor = http.createServer((req, res) => {
   await pc.goto(url); await esperar(pc);
   await pc.fill('input[name=email]', 'mauro@exemplo.com'); await pc.fill('input[name=senha]', 'certa');
   await pc.click('button[type=submit]'); await esperar(pc);
+  await pc.waitForTimeout(600);
   await pc.screenshot({ path: `${saida}/computador-inicio.png` });
+  await pc.screenshot({ path: `${saida}/computador-inicio-inteiro.png`, fullPage: true });
   const saldo = await pc.textContent('.hero__valor');
 
-  console.log(JSON.stringify({ erroLogin, saldo: saldo.replace(/\s+/g, ' '), gravacoes, erros }, null, 2));
+  console.log(JSON.stringify({ erroLogin, mesSeguinte, saldo: saldo.replace(/\s+/g, ' '), gravacoes, erros }, null, 2));
   await navegador.close(); servidor.close();
   process.exit(erros.length ? 1 : 0);
 })();

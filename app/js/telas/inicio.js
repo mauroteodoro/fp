@@ -1,10 +1,23 @@
-// Início (Fase 0): prova de que a leitura funciona. Mostra o saldo somado das
-// contas e cada conta, calculados pelo motor novo. A tela completa vem na Fase 1.
+// Início (Fase 1): a fotografia do mês. Saldo real nas contas, previsão para o
+// fim do mês, ritmo de gastos, envelopes Salário e Vale, o que vence nos
+// próximos dias, orçamentos e contas. Tudo calculado pelo motor, só leitura.
 import { html } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valorGrande, valor } from '../ui/valores.js';
-import { saldoDaConta, saldoTotal } from '../motor/saldos.js';
+import { estado } from '../ui/estado.js';
+import { saldoDaConta, saldoTotal, estaPagoNoMes } from '../motor/saldos.js';
+import {
+  resumoDoMes, previsaoFimDoMes, ritmoDoMes, gastoPorDia, statusOrcamentos,
+  agendaDePagamentos, proximasRendas, lancamentosDoMes,
+} from '../motor/mes.js';
+import { diasNoMes, nomeMes, nomeMesCurto, lerDataBR } from '../motor/datas.js';
+import { paraNumero } from '../motor/dinheiro.js';
 import { BANCOS, logoDoBanco } from '../dados/bancos.js';
+
+const DIAS_SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const pct = (n) => `${Math.round(n)}%`;
+const limitar = (n) => Math.max(0, Math.min(100, n));
 
 function seloConta(conta) {
   const id = conta.banco || (conta.id === 'c_padrao' ? 'carteira' : 'outros');
@@ -14,34 +27,249 @@ function seloConta(conta) {
     : html`<span class="selo selo--icone">${icone(BANCOS[id]?.icone || 'carteira', 17)}</span>`;
 }
 
-export function telaInicio(dados) {
-  const total = saldoTotal(dados.contas, dados.lancamentos);
-  const contas = dados.contas.map((c) => ({ ...c, saldo: saldoDaConta(c, dados.lancamentos) }));
-  return html`
-  <section class="tela tela--inicio">
-    <div class="hero">
-      <div class="hero__topo"><span>Disponível em ${contas.length} ${contas.length === 1 ? 'conta' : 'contas'}</span></div>
-      <div class="hero__valor">${valorGrande(total)}</div>
-      <div class="hero__sub">${dados.lancamentos.length} lançamentos carregados</div>
-      <div class="atalhos">
-        ${[['mais', 'Lançar'], ['transferir', 'Transferir'], ['pagar', 'Pagar'], ['camera', 'Comprovante']].map(([i, t]) => html`
-          <button type="button" class="atalho" data-em-breve="${t}"><span>${icone(i, 21)}</span>${t}</button>`)}
-      </div>
-    </div>
+/** "hoje", "amanhã", "seg, 15" */
+function quando(data, hoje) {
+  const dias = Math.round((data - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 864e5);
+  if (dias === 0) return 'hoje';
+  if (dias === 1) return 'amanhã';
+  if (dias < 0) return `${data.getDate()} ${nomeMesCurto(data.getMonth())}`;
+  return `${DIAS_SEMANA[data.getDay()]}, ${data.getDate()}`;
+}
 
+function emDias(data, hoje) {
+  const dias = Math.round((data - new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())) / 864e5);
+  return dias === 0 ? 'hoje' : dias === 1 ? 'amanhã' : `em ${dias} dias`;
+}
+
+const nomeLanc = (l) => {
+  const parcela = l.totalParcelas ? ` ${l.parcelaAtual}/${l.totalParcelas}` : '';
+  return `${l.descricao || 'Sem descrição'}${parcela}`;
+};
+
+// ---------- Blocos ----------
+
+function seletorMes(ehMesAtual) {
+  return html`
+  <div class="seletor-mes" role="group" aria-label="Mês exibido">
+    <button type="button" class="botao-ic botao-ic--p" data-mes="-1" aria-label="Mês anterior">${icone('voltar', 18)}</button>
+    <span class="seletor-mes__nome">${maiuscula(nomeMes(estado.mes))} <span class="suave">${estado.ano}</span></span>
+    <button type="button" class="botao-ic botao-ic--p" data-mes="1" aria-label="Próximo mês">${icone('seta', 18)}</button>
+    ${ehMesAtual ? '' : html`<button type="button" class="pilula pilula--vidro" data-mes="hoje">Hoje</button>`}
+  </div>`;
+}
+
+function hero({ total, contas, previsto, ehMesAtual, resumo, renda }) {
+  const rodape = ehMesAtual
+    ? html`<span>Previsto para o fim do mês</span><b>${valor(previsto)}</b>`
+    : html`<span>Sobra prevista em ${nomeMes(estado.mes)}</span><b>${valor(resumo.total)}</b>`;
+  return html`
+  <div class="hero">
+    <div class="hero__topo"><span>Saldo hoje em ${contas.length} ${contas.length === 1 ? 'conta' : 'contas'}</span></div>
+    <div class="hero__valor">${valorGrande(total, { contar: true })}</div>
+    <div class="hero__previsao">${rodape}</div>
+    <div class="hero__pilulas">
+      <span class="pilula pilula--clara">${icone('bussola', 15)} Sobra do mês <b>${valor(resumo.total)}</b></span>
+      ${renda.proxima ? html`<span class="pilula pilula--clara">${icone('entrada', 15)} ${renda.proxima.tipo} ${emDias(renda.proxima.data, renda.hoje)}</span>` : ''}
+    </div>
+    <div class="atalhos">
+      ${[['mais', 'Lançar'], ['transferir', 'Transferir'], ['pagar', 'Pagar'], ['camera', 'Comprovante']].map(([i, t]) => html`
+        <button type="button" class="atalho" data-em-breve="${t}"><span>${icone(i, 21)}</span>${t}</button>`)}
+    </div>
+  </div>`;
+}
+
+const ESTADOS = {
+  'no-rumo': { rotulo: 'No rumo', classe: 'ok' },
+  atencao: { rotulo: 'Atenção', classe: 'atencao' },
+  acima: { rotulo: 'Acima do ritmo', classe: 'perigo' },
+  'sem-renda': { rotulo: 'Sem renda no mês', classe: 'neutro' },
+};
+
+function cartaoRitmo({ resumo, hoje, ehMesAtual, lancamentos }) {
+  const total = diasNoMes(estado.ano, estado.mes);
+  const passado = new Date(estado.ano, estado.mes, 1) < new Date(hoje.getFullYear(), hoje.getMonth(), 1);
+  const diaAtual = ehMesAtual ? hoje.getDate() : passado ? total : 0;
+  const renda = resumo.regime === 'PJ'
+    ? resumo.salario.base
+    : resumo.salario.base + resumo.salario.receita + resumo.vale.base + resumo.vale.receita;
+  const r = ritmoDoMes(resumo.despesasDoMes, renda, diaAtual, total);
+  const est = ESTADOS[r.estado];
+  const barras = gastoPorDia(lancamentos, estado.ano, estado.mes);
+  const maior = Math.max(...barras, 1);
+  const frase = r.estado === 'sem-renda'
+    ? html`Sem holerite ou renda para ${nomeMes(estado.mes)}. Configure em Planejar para acompanhar o ritmo.`
+    : html`Você comprometeu <b>${pct(r.pctGasto)}</b> da renda do mês${ehMesAtual ? html` e o mês está em <b>${pct(r.pctMes)}</b>` : ''}.`;
+  return html`
+  <article class="vidro cartao ritmo ritmo--${est.classe}">
+    <header class="cartao__topo">
+      <span class="cartao__titulo">${icone('bussola', 18)} Ritmo do mês</span>
+      <span class="etiqueta etiqueta--${est.classe}">${est.rotulo}</span>
+    </header>
+    <p class="ritmo__frase">${frase}</p>
+    <div class="trilho" style="--p:${limitar(r.pctGasto)}%">
+      <i></i>${ehMesAtual ? html`<b class="trilho__marca" style="left:${limitar(r.pctMes)}%" title="Hoje"></b>` : ''}
+    </div>
+    <div class="ritmo__dias" aria-hidden="true">
+      ${barras.map((v, i) => html`<i class="${i + 1 === diaAtual ? 'hoje' : i + 1 > diaAtual ? 'futuro' : ''}" style="--h:${v > 0 ? Math.max(8, (v / maior) * 100) : 3}%"></i>`)}
+    </div>
+    <footer class="ritmo__rodape suave pequeno">
+      <span>Gastos do mês <b class="claro">${valor(resumo.despesasDoMes)}</b></span>
+      <span>Renda <b class="claro">${valor(renda)}</b></span>
+    </footer>
+  </article>`;
+}
+
+function envelope(nome, env, icn) {
+  const entrou = env.base + (env.receita || 0) + Math.max(0, env.ajuste || 0);
+  const usado = entrou > 0 ? limitar((env.gasto / entrou) * 100) : 0;
+  const negativo = env.saldo < 0;
+  return html`
+  <article class="vidro cartao envelope ${negativo ? 'envelope--negativo' : ''}">
+    <span class="cartao__titulo">${icone(icn, 18)} ${nome}</span>
+    <div class="envelope__valor">${valorGrande(env.saldo)}</div>
+    <div class="barra-fina"><i style="width:${usado}%"></i></div>
+    <div class="envelope__rodape suave pequeno">
+      <span>Gasto ${valor(env.gasto)}</span><span>de ${valor(entrou)}</span>
+    </div>
+  </article>`;
+}
+
+function envelopes(resumo) {
+  if (resumo.regime === 'PJ') {
+    return html`<div class="envelopes envelopes--um">${envelope('Caixa do mês', { base: resumo.salario.base, gasto: resumo.salario.gasto, saldo: resumo.total }, 'carteira')}</div>`;
+  }
+  const semVale = resumo.vale.base === 0 && resumo.vale.gasto === 0 && resumo.vale.receita === 0;
+  return html`
+  <div class="envelopes ${semVale ? 'envelopes--um' : ''}">
+    ${envelope('Salário', resumo.salario, 'dinheiro')}
+    ${semVale ? '' : envelope('Vale', resumo.vale, 'calendario')}
+  </div>
+  ${resumo.temHolerite ? '' : html`<p class="suave pequeno aviso-leve">${icone('alerta', 15)} Sem holerite salvo para ${nomeMes(estado.mes)}: os envelopes mostram só os lançamentos.</p>`}`;
+}
+
+function linhaAgenda(l, hoje, atrasado) {
+  return html`
+  <li class="linha-mov">
+    <span class="linha-mov__ic ${l._receita ? 'entra' : atrasado ? 'atrasado' : ''}">${icone(l._receita ? 'entrada' : atrasado ? 'alerta' : 'saida', 17)}</span>
+    <span class="linha-mov__texto"><b>${nomeLanc(l)}</b><small>${atrasado ? html`<em class="perigo">Venceu ${quando(l._data, hoje)}</em>` : maiuscula(quando(l._data, hoje))}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
+    <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</span>
+  </li>`;
+}
+
+function proximosDias({ agenda, rendas, hoje }) {
+  const rendasNaJanela = rendas.filter((e) => e.valor > 0 && (e.data - hoje) / 864e5 <= 7);
+  const vazio = !agenda.atrasados.length && !agenda.proximos.length && !rendasNaJanela.length;
+  const aPagar = [...agenda.atrasados, ...agenda.proximos].filter((l) => !l._receita).reduce((s, l) => s + l._valor, 0);
+  return html`
+  <article class="vidro cartao">
+    <header class="cartao__topo">
+      <span class="cartao__titulo">${icone('calendario', 18)} Próximos 7 dias</span>
+      ${aPagar > 0 ? html`<span class="suave pequeno">A pagar ${valor(aPagar)}</span>` : ''}
+    </header>
+    ${vazio ? html`<p class="suave vazio-curto">Nada vencendo nos próximos dias.</p>` : html`
+    <ul class="lista-mov">
+      ${agenda.atrasados.map((l) => linhaAgenda(l, hoje, true))}
+      ${rendasNaJanela.map((e) => html`
+        <li class="linha-mov">
+          <span class="linha-mov__ic entra">${icone('entrada', 17)}</span>
+          <span class="linha-mov__texto"><b>${e.tipo}</b><small>${maiuscula(quando(e.data, hoje))} · previsto pelo holerite</small></span>
+          <span class="linha-mov__valor entra">+${valor(e.valor)}</span>
+        </li>`)}
+      ${agenda.proximos.map((l) => linhaAgenda(l, hoje, false))}
+    </ul>`}
+  </article>`;
+}
+
+function orcamentos(dados, lancamentos) {
+  const st = statusOrcamentos(dados.orcamentos, lancamentos, estado.ano, estado.mes);
+  const nivel = (p) => (p >= 100 ? 'perigo' : p >= 80 ? 'atencao' : 'ok');
+  return html`
+  <article class="vidro cartao">
+    <header class="cartao__topo">
+      <span class="cartao__titulo">${icone('alvo', 18)} Orçamentos</span>
+      ${st.tetoTotal ? html`<span class="suave pequeno">${valor(st.totalGasto)} de ${valor(st.tetoTotal)}</span>` : ''}
+    </header>
+    ${st.itens.length ? html`
+    <ul class="orcamentos">
+      ${st.itens.slice(0, 5).map((o) => html`
+        <li>
+          <div class="orcamentos__linha"><span>${o.cat}</span><span class="suave">${valor(o.gasto)} <small>/ ${valor(o.teto)}</small></span></div>
+          <div class="barra-fina barra-fina--${nivel(o.pct)}"><i style="width:${limitar(o.pct)}%"></i></div>
+        </li>`)}
+    </ul>` : html`<p class="suave vazio-curto">Nenhum orçamento definido. Eles chegam ao Norte na fase de Planejar.</p>`}
+  </article>`;
+}
+
+function ultimosMovimentos(lancamentos) {
+  const doMes = lancamentosDoMes(lancamentos, estado.ano, estado.mes)
+    .filter((l) => !l.isAjuste && estaPagoNoMes(l, estado.ano, estado.mes))
+    .map((l) => ({ ...l, _data: lerDataBR(l.vencimento) || new Date(0), _valor: paraNumero(l.valor), _receita: l.tipo === 'Receita' || l.natureza === 'Receita' }))
+    .sort((a, b) => b._data - a._data || String(b.id).localeCompare(String(a.id)))
+    .slice(0, 6);
+  return html`
+  <article class="vidro cartao">
+    <header class="cartao__topo">
+      <span class="cartao__titulo">${icone('movimentos', 18)} Últimos movimentos</span>
+      <a class="suave pequeno" href="#/movimentos">Ver todos</a>
+    </header>
+    ${doMes.length ? html`
+    <ul class="lista-mov">
+      ${doMes.map((l) => html`
+        <li class="linha-mov">
+          <span class="linha-mov__ic ${l._receita ? 'entra' : ''} ${l.isTransferencia && !l.isTerceiro ? 'neutro' : ''}">${icone(l.isTransferencia && !l.isTerceiro ? 'transferir' : l._receita ? 'entrada' : 'saida', 17)}</span>
+          <span class="linha-mov__texto"><b>${nomeLanc(l)}${l._anexos?.length ? html` <span class="clipe" title="Tem comprovante">${icone('clipe', 13)}</span>` : ''}</b><small>${l._data.getTime() ? `${l._data.getDate()} ${nomeMesCurto(l._data.getMonth())}` : ''}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
+          <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</span>
+        </li>`)}
+    </ul>` : html`<p class="suave vazio-curto">Nenhum movimento pago neste mês ainda.</p>`}
+  </article>`;
+}
+
+function carteira(contas) {
+  return html`
+  <section>
     <div class="secao"><h2>Carteira</h2><a href="#/carteira">Ver contas</a></div>
     <div class="grade-contas">
       ${contas.map((c) => html`
         <div class="vidro conta">
           ${seloConta(c)}
           <small>${c.nome}</small>
-          <b>${valor(c.saldo)}</b>
+          <b class="${c.saldo < 0 ? 'perigo' : ''}">${valor(c.saldo)}</b>
         </div>`)}
     </div>
+  </section>`;
+}
 
-    <div class="vidro nota">
-      ${icone('ferramenta', 20)}
-      <p><b>Norte em construção.</b> Esta versão só lê seus dados, sem alterar nada. Para lançar e editar, continue usando o <a href="../">app atual</a> por enquanto.</p>
+// ---------- Tela ----------
+
+export function telaInicio(dados, hoje = new Date()) {
+  const { lancamentos } = dados;
+  const ehMesAtual = estado.ano === hoje.getFullYear() && estado.mes === hoje.getMonth();
+  const total = saldoTotal(dados.contas, lancamentos);
+  const contas = dados.contas.map((c) => ({ ...c, saldo: saldoDaConta(c, lancamentos) }));
+  const resumo = resumoDoMes(dados, estado.ano, estado.mes);
+  const previsto = previsaoFimDoMes(total, lancamentos, hoje.getFullYear(), hoje.getMonth());
+  const rendas = proximasRendas(dados, hoje, 3);
+  const agenda = agendaDePagamentos(lancamentos, hoje, 7);
+
+  return html`
+  <section class="tela tela--inicio">
+    ${seletorMes(ehMesAtual)}
+    <div class="inicio-grade">
+      <div class="inicio-col">
+        ${hero({ total, contas, previsto, ehMesAtual, resumo, renda: { proxima: rendas.find((e) => e.valor > 0), hoje } })}
+        ${cartaoRitmo({ resumo, hoje, ehMesAtual, lancamentos })}
+        ${envelopes(resumo)}
+        ${proximosDias({ agenda, rendas, hoje })}
+      </div>
+      <div class="inicio-col">
+        ${carteira(contas)}
+        ${orcamentos(dados, lancamentos)}
+        ${ultimosMovimentos(lancamentos)}
+        <div class="vidro nota">
+          ${icone('ferramenta', 20)}
+          <p><b>Norte em construção.</b> Por enquanto ele só lê seus dados. Para lançar e editar, use o <a href="../">app atual</a>.</p>
+        </div>
+      </div>
     </div>
   </section>`;
 }
