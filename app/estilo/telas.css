@@ -51,6 +51,18 @@
   .lateral__item.ativo { background: rgba(49,112,255,.16); color: #fff; border-color: rgba(49,112,255,.3); }
   .lateral__item.ativo .ic { color: var(--gelo); }
   .lateral__fim { margin-top: auto; }
+  .lateral { transition: width .3s var(--suave), padding .3s var(--suave); overflow: hidden; }
+  .conteudo { transition: margin-left .3s var(--suave); }
+  .lateral__item, .lateral__marca { white-space: nowrap; }
+  .lateral__item span, .lateral__marca span { transition: opacity .2s; }
+  .lateral__recolher { width: 100%; text-align: left; color: var(--texto-3); }
+  .lateral__recolher .ic { transition: transform .3s var(--suave); }
+  .menu-recolhido { --lateral: 84px; }
+  .menu-recolhido .lateral { padding: 28px 16px; }
+  .menu-recolhido .lateral__item { justify-content: center; padding: 12px 0; gap: 0; }
+  .menu-recolhido .lateral__item span, .menu-recolhido .lateral__marca span { opacity: 0; width: 0; overflow: hidden; }
+  .menu-recolhido .lateral__marca { justify-content: center; margin: 0 0 30px; gap: 0; }
+  .menu-recolhido .lateral__recolher .ic { transform: scaleX(-1); }
   .conteudo { margin-left: var(--lateral); padding: 28px 40px 48px; }
   .topo { padding-bottom: 24px; }
   .ola { font-size: 34px; }
@@ -311,3 +323,26 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 .botao--perigo { color: var(--perda); }
 .botao--perigo-cheio { background: var(--perda); color: #fff; box-shadow: 0 10px 26px -10px rgba(255,107,107,.8); }
 .folha .botao--fantasma { width: 100%; }
+
+/* ===== Comprovantes ===== */
+.comps { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 10px; }
+.comp { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: rgba(255,255,255,.05); border: 1px solid var(--borda); }
+.comp__ver { width: 100%; height: 100%; display: block; }
+.comp__ver img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--suave); }
+.comp__ver:hover img { transform: scale(1.05); }
+.comp__pdf { width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: 4px; color: var(--gelo); background: linear-gradient(160deg, rgba(49,112,255,.18), rgba(49,112,255,.04)); }
+.comp__pdf small { font-size: 11px; letter-spacing: .08em; color: var(--texto-2); }
+.comp__tirar { position: absolute; top: 5px; right: 5px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(5,7,13,.75); border: 1px solid var(--borda-forte); color: #fff; backdrop-filter: blur(6px); }
+.comp__tirar .ic { stroke-width: 2.4; }
+.comp--novo { display: grid; place-items: center; align-content: center; gap: 4px; cursor: pointer; border-style: dashed; border-color: rgba(163,189,255,.35); color: var(--gelo); transition: background .2s; }
+.comp--novo:hover { background: rgba(49,112,255,.1); }
+.comp--novo small { font-size: 12px; color: var(--texto-2); }
+.comp--enviando { display: grid; place-items: center; }
+.giro { width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid rgba(163,189,255,.25); border-top-color: var(--gelo); animation: girar .8s linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+.folha__anexos { display: grid; gap: 10px; margin-top: 18px; }
+.visor { position: fixed; inset: 0; z-index: 60; background: rgba(3,5,10,.92); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 64px 16px 90px; animation: aparecer-fundo .2s ease; }
+.visor img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: subir .3s var(--suave); }
+.visor__fechar { position: absolute; top: calc(14px + env(safe-area-inset-top)); right: 14px; }
+.visor__abrir { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); }
+.visor.saindo { opacity: 0; transition: opacity .2s; }

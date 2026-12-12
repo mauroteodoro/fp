@@ -5,6 +5,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, collection, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getStorage, ref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyAGMWr0bZyNhiuquF1RKS-OnP_-76n1cjo',
@@ -17,6 +18,7 @@ const app = initializeApp({
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+const storage = getStorage(app);
 
 export const aoMudarSessao = (fn) => onAuthStateChanged(auth, fn);
 export const entrar = (email, senha) => signInWithEmailAndPassword(auth, email, senha);
@@ -34,3 +36,10 @@ export const escrever = {
   documento: (caminho, dados) => setDoc(doc(db, ...caminho), dados),
   apagar: (caminho) => deleteDoc(doc(db, ...caminho)),
 };
+
+/** Envia um arquivo (data URL) para o Storage e devolve a URL pública. Mesma pasta do app atual. */
+export async function enviarArquivo(caminho, dataUrl) {
+  const r = ref(storage, caminho);
+  await uploadString(r, dataUrl, 'data_url');
+  return getDownloadURL(r);
+}

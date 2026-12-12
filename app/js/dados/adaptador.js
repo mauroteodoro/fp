@@ -6,6 +6,7 @@
 import { paraNumero } from '../motor/dinheiro.js';
 import { lerDataBR } from '../motor/datas.js';
 import { normalizarRecorrenteLegado, ehReceita, CONTA_PADRAO } from '../motor/saldos.js';
+import { anexosDoDoc } from '../motor/anexos.js';
 
 export const PERFIL_PADRAO = { nome: '', email: '', salario: '', horas: '220', dependentes: '0', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP' };
 
@@ -20,7 +21,7 @@ export function adaptarLancamento(bruto) {
     _vencimento: lerDataBR(l.vencimento || l.vencimentoOriginal),
     // O app atual guarda um anexo por lançamento em `anexo`. O Norte usa uma
     // lista; o antigo entra como o primeiro item (Fase 4).
-    _anexos: Array.isArray(l.anexos) ? l.anexos : (l.anexo ? [{ url: l.anexo, nome: 'Comprovante', legado: true }] : []),
+    _anexos: anexosDoDoc(l),
   };
 }
 

@@ -2,6 +2,10 @@
 // O script de prints troca os módulos do SDK (gstatic) por este arquivo.
 // Também registra qualquer tentativa de gravação em window.__gravacoes.
 
+// Anexo no formato antigo (uma URL só), desenhado aqui para não depender de rede.
+const RECIBO_ANTIGO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400"><rect width="300" height="400" fill="#f4f1ea"/><text x="30" y="60" font-family="monospace" font-size="20">SUPERMERCADO</text><text x="30" y="110" font-family="monospace" font-size="14">ARROZ 5KG ..... 28,90</text><text x="30" y="135" font-family="monospace" font-size="14">CAFE .......... 19,50</text><text x="30" y="350" font-family="monospace" font-size="20">TOTAL 438,02</text></svg>')}`;
+window.__reciboAntigo = RECIBO_ANTIGO;
+
 const DADOS = {
   'userData/teste': {
     perfil: { nome: 'Mauro Teodoro', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP', dependentes: '0' },
@@ -22,7 +26,7 @@ const DADOS = {
   'userData/teste/despesas': [
     { id: 1, descricao: 'Salário', valor: '4250.40', tipo: 'Receita', natureza: 'Receita', contaId: 'conta_1', pago: true, vencimento: '07/12/2026' },
     { id: 2, descricao: 'Aluguel', valor: '1450.00', natureza: 'Despesa', categoria: 'Casa', contaId: 'conta_1', isRecorrente: true, vencimentoOriginal: '15/10/2026', pagamentos: { 202610: 'x', 202611: 'x' } },
-    { id: 3, descricao: 'Supermercado', valor: '438.02', natureza: 'Despesa', categoria: 'Alimentação', contaId: 'conta_2', pago: true, vencimento: '11/12/2026', anexo: 'https://exemplo/recibo.jpg' },
+    { id: 3, descricao: 'Supermercado', valor: '438.02', natureza: 'Despesa', categoria: 'Alimentação', contaId: 'conta_2', pago: true, vencimento: '11/12/2026', anexo: RECIBO_ANTIGO },
     { id: 4, descricao: 'Padaria', valor: '28.18', natureza: 'Despesa', categoria: 'Alimentação', pago: true, vencimento: '12/12/2026' },
     { id: 5, descricao: 'Notebook', valor: '389.90', natureza: 'Despesa', categoria: 'Compras', contaId: 'conta_1', pago: false, parcelaAtual: 3, totalParcelas: 10, vencimento: '10/12/2026' },
     { id: 6, descricao: 'Internet', valor: '119.90', natureza: 'Despesa', categoria: 'Casa', contaId: 'conta_1', isRecorrente: true, vencimentoOriginal: '18/09/2026', pagamentos: { 202609: 'x', 202610: 'x', 202611: 'x' } },
@@ -73,3 +77,13 @@ export async function deleteDoc(ref) {
   const i = lista.findIndex((d) => String(d.id) === idDe(ref.caminho));
   if (i >= 0) lista.splice(i, 1);
 }
+// firebase-storage
+export const getStorage = () => ({});
+export const ref = (_s, caminho) => ({ caminho });
+const arquivos = {};
+export async function uploadString(r, dataUrl) {
+  if (sessionStorage.getItem('falso:falhar')) throw new Error('falha simulada');
+  window.__envios = (window.__envios || []).concat([{ caminho: r.caminho, tamanho: dataUrl.length, tipo: dataUrl.slice(5, dataUrl.indexOf(';')) }]);
+  arquivos[r.caminho] = dataUrl;
+}
+export async function getDownloadURL(r) { return arquivos[r.caminho]; }

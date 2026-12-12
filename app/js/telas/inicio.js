@@ -66,7 +66,7 @@ function hero({ total, contas, previsto, ehMesAtual, resumo, renda }) {
       <button type="button" class="atalho" data-novo="saida"><span>${icone('mais', 21)}</span>Lançar</button>
       <button type="button" class="atalho" data-novo="transferencia"><span>${icone('transferir', 21)}</span>Transferir</button>
       <a class="atalho" href="#/movimentos" data-filtro-mov="apagar"><span>${icone('pagar', 21)}</span>Pagar</a>
-      <button type="button" class="atalho" data-em-breve="Comprovantes"><span>${icone('camera', 21)}</span>Comprovante</button>
+      <button type="button" class="atalho" data-novo="saida" data-com-arquivo><span>${icone('camera', 21)}</span>Comprovante</button>
     </div>
   </div>`;
 }

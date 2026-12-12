@@ -29,15 +29,19 @@ function primeiroNome(dados, usuario) {
   return nome || 'você';
 }
 
+const CHAVE_MENU = 'norte:menu-recolhido';
+const menuRecolhido = () => localStorage.getItem(CHAVE_MENU) === '1';
+
 export function montarCasca(raiz, dados, usuario) {
-  const navItem = (r, cls) => html`<a class="${cls}" href="#/${r.id}" data-rota="${r.id}">${icone(r.id, 21)}<span>${r.titulo}</span></a>`;
+  const navItem = (r, cls) => html`<a class="${cls}" href="#/${r.id}" data-rota="${r.id}" title="${r.titulo}">${icone(r.id, 21)}<span>${r.titulo}</span></a>`;
   montar(raiz, html`
-  <div class="casca">
+  <div class="casca ${menuRecolhido() ? 'menu-recolhido' : ''}">
     <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
     <aside class="lateral">
       <div class="lateral__marca">${logo(38)}<span>Norte</span></div>
       <nav>${ROTAS.map((r) => navItem(r, 'lateral__item'))}</nav>
-      <a class="lateral__item lateral__fim" href="#/ajustes" data-rota="ajustes">${icone('ajustes', 21)}<span>Ajustes</span></a>
+      <a class="lateral__item lateral__fim" href="#/ajustes" data-rota="ajustes" title="Ajustes">${icone('ajustes', 21)}<span>Ajustes</span></a>
+      <button type="button" class="lateral__item lateral__recolher" data-recolher aria-label="${menuRecolhido() ? 'Expandir menu' : 'Recolher menu'}" aria-expanded="${!menuRecolhido()}" title="${menuRecolhido() ? 'Expandir menu' : 'Recolher menu'}">${icone('recolher', 21)}<span>Recolher menu</span></button>
     </aside>
     <div class="conteudo">
       <header class="topo">
@@ -77,9 +81,17 @@ export function montarCasca(raiz, dados, usuario) {
   }
 
   raiz.addEventListener('click', async (e) => {
-    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov],[data-novo]');
+    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov],[data-novo],[data-recolher]');
     if (!alvo) return;
-    if (alvo.dataset.novo) { abrirLancamento(dados, { modo: alvo.dataset.novo, aoSalvar: () => render({ rolar: false }) }); return; }
+    if (alvo.hasAttribute('data-recolher')) {
+      const recolher = !menuRecolhido();
+      localStorage.setItem(CHAVE_MENU, recolher ? '1' : '0');
+      raiz.querySelector('.casca').classList.toggle('menu-recolhido', recolher);
+      const rotulo = recolher ? 'Expandir menu' : 'Recolher menu';
+      alvo.setAttribute('aria-label', rotulo); alvo.title = rotulo; alvo.setAttribute('aria-expanded', String(!recolher));
+      return;
+    }
+    if (alvo.dataset.novo) { abrirLancamento(dados, { modo: alvo.dataset.novo, escolherArquivo: alvo.hasAttribute('data-com-arquivo'), aoSalvar: () => render({ rolar: false }) }); return; }
     if (alvo.dataset.filtroMov) { Object.assign(filtrosMov, { busca: '', conta: '', status: alvo.dataset.filtroMov }); return; }
     if (alvo.dataset.mes) {
       if (alvo.dataset.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(alvo.dataset.mes));
