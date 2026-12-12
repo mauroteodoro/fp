@@ -4,8 +4,9 @@ import { html, montar, $, $$, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
 import { alternarOcultos, valoresOcultos, animarContagens } from '../ui/valores.js';
-import { mudarMes, voltarParaHoje } from '../ui/estado.js';
+import { mudarMes, voltarParaHoje, filtrosMov } from '../ui/estado.js';
 import { telaInicio } from './inicio.js';
+import { telaMovimentos, ligarMovimentos } from './movimentos.js';
 import { telaEmBreve } from './em-breve.js';
 import { telaAjustes } from './ajustes.js';
 import { sair } from '../firebase.js';
@@ -57,21 +58,27 @@ export function montarCasca(raiz, dados, usuario) {
   </div>`);
 
   const tela = $('#tela', raiz);
+  let ligacao = null;
   function render({ rolar = true } = {}) {
     const id = rotaAtual();
+    ligacao?.abort();
+    ligacao = new AbortController();
     const conteudo = id === 'inicio' ? telaInicio(dados)
+      : id === 'movimentos' ? telaMovimentos(dados)
       : id === 'ajustes' ? telaAjustes(dados, usuario)
       : telaEmBreve(id, ROTAS.find((r) => r.id === id).titulo);
     montar(tela, conteudo);
     tela.classList.remove('entrando'); void tela.offsetWidth; tela.classList.add('entrando');
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
     animarContagens(tela);
+    if (id === 'movimentos') ligarMovimentos(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (rolar) window.scrollTo({ top: 0 });
   }
 
   raiz.addEventListener('click', async (e) => {
-    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes]');
+    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov]');
     if (!alvo) return;
+    if (alvo.dataset.filtroMov) { Object.assign(filtrosMov, { busca: '', conta: '', status: alvo.dataset.filtroMov }); return; }
     if (alvo.dataset.mes) {
       if (alvo.dataset.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(alvo.dataset.mes));
       render({ rolar: false });

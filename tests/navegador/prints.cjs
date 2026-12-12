@@ -31,7 +31,7 @@ const servidor = http.createServer((req, res) => {
     // Data fixa para os prints serem sempre iguais (12/dez/2026, 10h).
     await p.clock.setFixedTime(new Date(2026, 11, 12, 10));
     p.on('pageerror', (e) => erros.push(e.message));
-    p.on('console', (m) => m.type() === 'error' && !/fonts|Failed to load resource/.test(m.text()) && erros.push(m.text()));
+    p.on('console', (m) => m.type() === 'error' && !/fonts|Failed to load resource|Norte: falha ao gravar/.test(m.text()) && erros.push(m.text()));
     return p;
   }
   const url = `http://localhost:${porta}/app/`;
@@ -57,6 +57,44 @@ const servidor = http.createServer((req, res) => {
   await cel.click('[data-mes="hoje"]'); await esperar(cel);
   await cel.click('.barra [data-rota=planejar]'); await esperar(cel);
   await cel.screenshot({ path: `${saida}/celular-planejar.png` });
+  const gravacoesSoLeitura = await cel.evaluate(() => window.__gravacoes.length);
+
+  // Movimentos: lista, marcar pago (com backup antes), detalhe, falha de rede
+  const verificacoes = [];
+  const conferir = (ok, texto) => { verificacoes.push(`${ok ? 'ok' : 'FALHOU'}: ${texto}`); if (!ok) erros.push(texto); };
+  await cel.click('.barra [data-rota=movimentos]'); await esperar(cel);
+  await cel.screenshot({ path: `${saida}/celular-movimentos.png` });
+  await cel.screenshot({ path: `${saida}/celular-movimentos-inteiro.png`, fullPage: true });
+  await cel.click('[data-pagar="10"]'); await esperar(cel);
+  let g = await cel.evaluate(() => window.__gravacoes);
+  conferir(g[0]?.[1].startsWith('userData/teste/backups/') && g[0][2].nome === 'Antes do Norte', 'backup "Antes do Norte" antes da 1ª gravação');
+  const snap = g[0] && JSON.parse(g[0][2].dados);
+  conferir(snap?.bancoDeDados.length === 12 && snap.contasGlobais.length === 5 && snap.configHoleriteGlobal['12/2026'], 'backup tem lançamentos, contas e holerite');
+  const academia = g.find((x) => x[1] === 'userData/teste/despesas/10')?.[2];
+  conferir(academia?.pago === true && /^12\/12\/2026 às 10:00$/.test(academia.dataPagamento) && academia.dataEfetivacao === '16/12/2026', 'Academia gravada como paga no formato do app atual');
+  conferir(!Object.keys(academia || {}).some((k) => k.startsWith('_')), 'nenhum campo interno (_) gravado');
+  await cel.screenshot({ path: `${saida}/celular-movimentos-pago.png` });
+  await cel.click('[data-abrir="2"]'); await cel.waitForTimeout(500);
+  await cel.screenshot({ path: `${saida}/celular-detalhe.png` });
+  await cel.click('.folha [data-pagar="2"]'); await esperar(cel);
+  g = await cel.evaluate(() => window.__gravacoes);
+  const aluguel = g.filter((x) => x[1] === 'userData/teste/despesas/2').pop()?.[2];
+  conferir(aluguel?.pagamentos?.['202612'] && aluguel.pagamentos['202610'] === 'x' && aluguel.isRecorrente, 'fixa paga só em dez/2026 (pagamentos["202612"])');
+  conferir(g.filter((x) => x[1].includes('/backups/')).length === 1, 'só um backup na sessão');
+  await cel.screenshot({ path: `${saida}/celular-detalhe-pago.png` });
+  await cel.click('.folha button[data-fechar]'); await cel.waitForTimeout(400);
+  await cel.evaluate(() => sessionStorage.setItem('falso:falhar', '1'));
+  const antesFalha = await cel.evaluate(() => window.__gravacoes.length);
+  await cel.click('[data-pagar="5"]'); await esperar(cel);
+  conferir(await cel.evaluate(() => !document.querySelector('[data-pagar="5"]').classList.contains('check--ok')), 'falha ao gravar desfaz a marcação');
+  conferir((await cel.evaluate(() => window.__gravacoes.length)) === antesFalha, 'falha não registra gravação');
+  await cel.screenshot({ path: `${saida}/celular-falha.png` });
+  await cel.evaluate(() => sessionStorage.removeItem('falso:falhar'));
+  await cel.fill('[data-busca]', 'uber'); await cel.waitForTimeout(300);
+  conferir((await cel.$$('.tela--mov .linha-mov')).length === 1, 'busca "uber" acha 1 lançamento');
+  await cel.fill('[data-busca]', ''); await cel.click('[data-status=apagar]'); await cel.waitForTimeout(300);
+  await cel.screenshot({ path: `${saida}/celular-a-pagar.png` });
+  await cel.click('.barra [data-rota=inicio]'); await esperar(cel);
   const gravacoes = await cel.evaluate(() => window.__gravacoes.length);
 
   // Computador
@@ -68,8 +106,12 @@ const servidor = http.createServer((req, res) => {
   await pc.screenshot({ path: `${saida}/computador-inicio.png` });
   await pc.screenshot({ path: `${saida}/computador-inicio-inteiro.png`, fullPage: true });
   const saldo = await pc.textContent('.hero__valor');
+  await pc.click('.lateral [data-rota=movimentos]'); await esperar(pc);
+  await pc.screenshot({ path: `${saida}/computador-movimentos.png` });
+  await pc.click('[data-abrir="3"]'); await pc.waitForTimeout(500);
+  await pc.screenshot({ path: `${saida}/computador-detalhe.png` });
 
-  console.log(JSON.stringify({ erroLogin, mesSeguinte, saldo: saldo.replace(/\s+/g, ' '), gravacoes, erros }, null, 2));
+  console.log(JSON.stringify({ erroLogin, mesSeguinte, saldo: saldo.replace(/\s+/g, ' '), gravacoesSoLeitura, gravacoes, verificacoes, erros }, null, 2));
   await navegador.close(); servidor.close();
   process.exit(erros.length ? 1 : 0);
 })();

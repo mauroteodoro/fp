@@ -3,7 +3,8 @@
 //   userData/{uid}/despesas       → lançamentos
 //   userData/{uid}/contas         → contas
 //   userData/{uid}/categorias     → categorias
-// Fase 0 só lê. Se algo não existir, usa padrões em memória e não grava nada.
+// Guarda também os documentos crus (`brutos`): gravações e backups partem
+// deles, nunca da versão adaptada para as telas.
 
 import { ler } from '../firebase.js';
 import { adaptarLancamento, adaptarConta, ordenarContas, PERFIL_PADRAO } from './adaptador.js';
@@ -21,7 +22,12 @@ export async function carregarDados(uid) {
   const brutas = [];
   contas.forEach((d) => brutas.push(d.data()));
   const lancamentos = [];
-  despesas.forEach((d) => lancamentos.push(adaptarLancamento(d.data())));
+  const despesasBrutas = new Map();
+  despesas.forEach((d) => {
+    const bruto = d.data();
+    if (bruto?.id !== undefined && bruto?.id !== null) despesasBrutas.set(String(bruto.id), bruto);
+    lancamentos.push(adaptarLancamento(bruto));
+  });
   const cats = [];
   categorias.forEach((d) => cats.push(d.data()));
 
@@ -35,5 +41,7 @@ export async function carregarDados(uid) {
     contas: ordenarContas((brutas.length ? brutas : [CONTA_CARTEIRA]).map(adaptarConta)),
     lancamentos,
     categorias: cats,
+    uid,
+    brutos: { raiz, despesas: despesasBrutas, contas: brutas, categorias: cats },
   };
 }
