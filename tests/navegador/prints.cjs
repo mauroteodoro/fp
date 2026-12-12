@@ -94,6 +94,68 @@ const servidor = http.createServer((req, res) => {
   conferir((await cel.$$('.tela--mov .linha-mov')).length === 1, 'busca "uber" acha 1 lançamento');
   await cel.fill('[data-busca]', ''); await cel.click('[data-status=apagar]'); await cel.waitForTimeout(300);
   await cel.screenshot({ path: `${saida}/celular-a-pagar.png` });
+  // Fase 3: lançar, parcelar, transferir, editar, apagar, encerrar fixa
+  const ultima = (caminho) => cel.evaluate((c) => window.__gravacoes.filter((x) => x[1] === c).pop(), caminho);
+  const novasDesde = async (n) => (await cel.evaluate(() => window.__gravacoes)).slice(n);
+  await cel.click('[data-status=todos]'); await cel.waitForTimeout(200);
+  await cel.click('.barra__mais'); await cel.waitForTimeout(500);
+  await cel.screenshot({ path: `${saida}/celular-novo.png` });
+  let n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.fill('.folha [name=valor]', '4590');
+  conferir((await cel.inputValue('.folha [name=valor]')) === '45,90', 'máscara de valor (4590 → 45,90)');
+  await cel.fill('.folha [name=descricao]', 'Farmácia');
+  await cel.selectOption('.folha [name=categoria]', 'Saúde');
+  await cel.selectOption('.folha [name=contaId]', 'conta_2');
+  await cel.screenshot({ path: `${saida}/celular-novo-preenchido.png` });
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  let novas = await novasDesde(n0);
+  const farm = novas.find((x) => x[1].includes('/despesas/'))?.[2];
+  conferir(novas.length === 1 && farm?.valor === '45.90' && farm.tipo === 'À Vista' && farm.vencimento === '12/12/2026' && farm.contaId === 'conta_2' && farm.categoria === 'Saúde' && farm.origem === 'Salário', 'gasto avulso gravado no formato do app atual');
+  conferir((await cel.$$('.folha-fundo')).length === 0, 'formulário fecha depois de salvar');
+
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('.barra__mais'); await cel.waitForTimeout(500);
+  await cel.fill('.folha [name=valor]', '30000');
+  await cel.fill('.folha [name=descricao]', 'Cadeira');
+  await cel.selectOption('.folha [name=categoria]', 'Moradia');
+  await cel.click('.folha .segmento__op:has(input[value="A Prazo"])');
+  await cel.fill('.folha [name=parcelas]', '3');
+  await cel.waitForTimeout(200);
+  await cel.screenshot({ path: `${saida}/celular-parcelado.png` });
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  novas = await novasDesde(n0);
+  conferir(novas.length === 3 && novas.every((x) => x[2].valor === '100.00' && x[2].totalParcelas === 3) && novas[2][2].vencimento === '12/02/2027', 'parcelado 3x de 100,00 até fev/2027');
+
+  n0 = (await cel.evaluate(() => window.__gravacoes.length));
+  await cel.click('.barra__mais'); await cel.waitForTimeout(500);
+  await cel.click('.folha [data-aba=transferencia]'); await cel.waitForTimeout(300);
+  await cel.fill('.folha [name=valor]', '10000');
+  await cel.screenshot({ path: `${saida}/celular-transferencia.png` });
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  novas = await novasDesde(n0);
+  conferir(novas.length === 2 && novas[0][2].contaId === 'conta_1' && novas[1][2].contaId === 'conta_2' && novas[1][2].ocultoExtrato === true && novas[0][2].transferenciaId === novas[1][2].transferenciaId, 'transferência Itaú → Nubank cria o par');
+
+  await cel.click('[data-abrir="4"]'); await cel.waitForTimeout(400);
+  await cel.click('.folha [data-editar]'); await cel.waitForTimeout(500);
+  await cel.fill('.folha [name=valor]', '3000');
+  await cel.screenshot({ path: `${saida}/celular-editar.png` });
+  await cel.click('.folha [type=submit]'); await esperar(cel);
+  const padaria = (await ultima('userData/teste/despesas/4'))?.[2];
+  conferir(padaria?.valor === '30.00' && padaria.descricao === 'Padaria' && padaria.pago === true, 'edição mantém o resto e muda o valor');
+
+  await cel.click('[data-abrir="8"]'); await cel.waitForTimeout(400);
+  await cel.click('.folha [data-apagar]'); await cel.waitForTimeout(300);
+  await cel.screenshot({ path: `${saida}/celular-apagar.png` });
+  await cel.click('.folha [data-confirmar-apagar]'); await esperar(cel);
+  conferir(!!(await ultima('userData/teste/despesas/8')) && (await cel.evaluate(() => window.__gravacoes.some((x) => x[0] === 'deleteDoc' && x[1] === 'userData/teste/despesas/8'))) && !(await cel.$('[data-abrir="8"]')), 'apagar remove Cinema');
+
+  await cel.click('[data-abrir="6"]'); await cel.waitForTimeout(400);
+  await cel.click('.folha [data-encerrar]'); await esperar(cel);
+  conferir((await ultima('userData/teste/despesas/6'))?.[2].encerradoEm === 202701, 'encerrar fixa grava encerradoEm 202701');
+  await cel.screenshot({ path: `${saida}/celular-fixa-encerrada.png` });
+  await cel.click('.folha button[data-fechar]'); await cel.waitForTimeout(400);
+  conferir((await cel.evaluate(() => window.__gravacoes.filter((x) => x[1].includes('/backups/')).length)) === 1, 'continua um backup só na sessão');
+
   await cel.click('.barra [data-rota=inicio]'); await esperar(cel);
   const gravacoes = await cel.evaluate(() => window.__gravacoes.length);
 
@@ -110,6 +172,9 @@ const servidor = http.createServer((req, res) => {
   await pc.screenshot({ path: `${saida}/computador-movimentos.png` });
   await pc.click('[data-abrir="3"]'); await pc.waitForTimeout(500);
   await pc.screenshot({ path: `${saida}/computador-detalhe.png` });
+  await pc.click('.folha button[data-fechar]'); await pc.waitForTimeout(400);
+  await pc.click('.topo [data-novo]'); await pc.waitForTimeout(500);
+  await pc.screenshot({ path: `${saida}/computador-novo.png` });
 
   console.log(JSON.stringify({ erroLogin, mesSeguinte, saldo: saldo.replace(/\s+/g, ' '), gravacoesSoLeitura, gravacoes, verificacoes, erros }, null, 2));
   await navegador.close(); servidor.close();

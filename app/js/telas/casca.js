@@ -7,6 +7,7 @@ import { alternarOcultos, valoresOcultos, animarContagens } from '../ui/valores.
 import { mudarMes, voltarParaHoje, filtrosMov } from '../ui/estado.js';
 import { telaInicio } from './inicio.js';
 import { telaMovimentos, ligarMovimentos } from './movimentos.js';
+import { abrirLancamento } from './lancamento.js';
 import { telaEmBreve } from './em-breve.js';
 import { telaAjustes } from './ajustes.js';
 import { sair } from '../firebase.js';
@@ -45,14 +46,14 @@ export function montarCasca(raiz, dados, usuario) {
           <button type="button" class="botao-ic" data-olho aria-label="Ocultar valores">${icone(valoresOcultos() ? 'olhoFechado' : 'olho', 20)}</button>
           <button type="button" class="botao-ic" data-em-breve="Avisos" aria-label="Avisos">${icone('sino', 20)}</button>
           <a class="botao-ic so-celular" href="#/ajustes" aria-label="Ajustes">${icone('ajustes', 20)}</a>
-          <button type="button" class="botao botao--branco so-computador" data-em-breve="Lançamentos">${icone('mais', 18)} Novo lançamento</button>
+          <button type="button" class="botao botao--branco so-computador" data-novo="saida">${icone('mais', 18)} Novo lançamento</button>
         </div>
       </header>
       <main id="tela" tabindex="-1"></main>
     </div>
     <nav class="barra" aria-label="Navegação">
       ${navItem(ROTAS[0], 'barra__item')}${navItem(ROTAS[1], 'barra__item')}
-      <button type="button" class="barra__mais" data-em-breve="Lançamentos" aria-label="Novo lançamento">${icone('mais', 24)}</button>
+      <button type="button" class="barra__mais" data-novo="saida" aria-label="Novo lançamento">${icone('mais', 24)}</button>
       ${navItem(ROTAS[2], 'barra__item')}${navItem(ROTAS[3], 'barra__item')}
     </nav>
   </div>`);
@@ -76,8 +77,9 @@ export function montarCasca(raiz, dados, usuario) {
   }
 
   raiz.addEventListener('click', async (e) => {
-    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov]');
+    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov],[data-novo]');
     if (!alvo) return;
+    if (alvo.dataset.novo) { abrirLancamento(dados, { modo: alvo.dataset.novo, aoSalvar: () => render({ rolar: false }) }); return; }
     if (alvo.dataset.filtroMov) { Object.assign(filtrosMov, { busca: '', conta: '', status: alvo.dataset.filtroMov }); return; }
     if (alvo.dataset.mes) {
       if (alvo.dataset.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(alvo.dataset.mes));

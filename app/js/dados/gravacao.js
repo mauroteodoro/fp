@@ -96,3 +96,22 @@ export function aplicarNaMemoria(dados, docs) {
     if (i >= 0) dados.lancamentos[i] = novo; else dados.lancamentos.push(novo);
   }
 }
+
+/**
+ * Grava e apaga lançamentos de uma vez (criar, editar, apagar, transferência).
+ * `docs`: documentos crus a gravar; `apagar`: ids a remover.
+ */
+export async function gravarMudancas(dados, { docs = [], apagar = [] }) {
+  if (!docs.length && !apagar.length) return;
+  await garantirBackup(dados);
+  for (const d of docs) await escrever.documento(['userData', dados.uid, 'despesas', String(d.id)], d);
+  for (const id of apagar) await escrever.apagar(['userData', dados.uid, 'despesas', String(id)]);
+  aplicarNaMemoria(dados, docs);
+  removerDaMemoria(dados, apagar);
+}
+
+export function removerDaMemoria(dados, ids) {
+  const fora = new Set(ids.map(String));
+  fora.forEach((id) => dados.brutos.despesas.delete(id));
+  for (let i = dados.lancamentos.length - 1; i >= 0; i--) if (fora.has(String(dados.lancamentos[i].id))) dados.lancamentos.splice(i, 1);
+}
