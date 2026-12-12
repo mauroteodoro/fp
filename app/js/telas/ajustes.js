@@ -65,7 +65,7 @@ export function telaAjustes(dados, usuario) {
         </article>
 
         <article class="vidro cartao">
-          <a class="linha-ajuste" href="../" data-classico>${icone('externo', 18)}<span><b>Abrir o app atual</b><small class="suave">A versão anterior, com os mesmos dados</small></span></a>
+          <a class="linha-ajuste" href="../classico/" data-classico>${icone('externo', 18)}<span><b>Abrir o app clássico</b><small class="suave">A versão anterior, com os mesmos dados</small></span></a>
           <button type="button" class="linha-ajuste linha-ajuste--perigo" data-sair>${icone('sair', 18)}<span><b>Sair</b><small class="suave">${usuario?.email || ''}</small></span></button>
         </article>
       </div>

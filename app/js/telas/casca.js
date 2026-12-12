@@ -105,7 +105,7 @@ export function montarCasca(raiz, dados, usuario) {
       render({ rolar: false });
       return;
     }
-    if (alvo.dataset.emBreve) avisar(`${alvo.dataset.emBreve} chegam nas próximas fases. Por enquanto, use o app atual.`);
+    if (alvo.dataset.emBreve) avisar(`${alvo.dataset.emBreve} ainda não chegaram ao Norte. Os vencimentos aparecem no Início, em Próximos 7 dias.`);
     if (alvo.hasAttribute('data-olho')) {
       const oculto = alternarOcultos();
       montar(alvo, icone(oculto ? 'olhoFechado' : 'olho', 20));
