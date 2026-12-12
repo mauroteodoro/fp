@@ -1,0 +1,41 @@
+/* Norte — tokens de design. "Um azul forte, todo o resto calmo." */
+:root {
+  /* Paleta */
+  --noite: #05070D;      /* fundo, ~60% da tela */
+  --azul: #3170FF;       /* toda ação, ~20% */
+  --azul-claro: #5D8BFF;
+  --azul-escuro: #1C47D6;
+  --gelo: #A3BDFF;       /* dados e destaques suaves */
+  --ganho: #22D4B5;      /* entradas de dinheiro */
+  --perda: #FF6B6B;      /* saídas e alertas */
+  --atencao: #F5B759;    /* a vencer */
+
+  /* Texto */
+  --texto: #F3F5FA;
+  --texto-2: #8C94A7;
+  --texto-3: #596175;
+
+  /* Superfícies de vidro */
+  --vidro: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025));
+  --vidro-solido: rgba(22,25,36,.72);
+  --borda: rgba(255,255,255,.08);
+  --borda-forte: rgba(255,255,255,.14);
+  --sutil: rgba(255,255,255,.06);
+
+  /* Forma */
+  --raio-p: 12px;
+  --raio: 22px;
+  --raio-g: 28px;
+  --pilula: 999px;
+
+  /* Tipografia */
+  --fonte: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Movimento */
+  --mola: cubic-bezier(.2, .9, .25, 1.15);
+  --suave: cubic-bezier(.25, .8, .25, 1);
+
+  /* Medidas */
+  --barra-altura: 66px;
+  --lateral: 244px;
+}

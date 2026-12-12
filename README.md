@@ -18,6 +18,16 @@ python -m http.server 8080
 
 Abrir `index.html` direto pelo arquivo (`file://`) não funciona, porque o service worker e os módulos exigem `http://`.
 
+## Norte (app novo, em construção)
+
+O Norte é a reformulação do app, feita em paralelo em [`app/`](app/) (abre em `/app/`). Ele usa o mesmo Firebase e os mesmos dados; o app atual continua funcionando até o Norte cobrir tudo.
+
+- `app/js/motor/`: cálculos sem tela (dinheiro, datas, saldos, INSS/IRRF, calendário), portados do app atual.
+- `app/js/dados/`: leitura do Firestore e adaptação dos dados. Na fase 0 o Norte **só lê**.
+- `app/js/telas/` e `app/js/ui/`: telas e componentes; `app/estilo/`: visual (tokens em `tokens.css`).
+- Testes dos cálculos, comparando com o código do app atual: `npm test` (só precisa do Node 20+).
+- Prints com Firebase falso: `node tests/navegador/prints.cjs pasta-de-saida` (precisa do Playwright).
+
 ## Organização
 
 - `index.html`: telas e modais, e a ordem de carregamento dos scripts

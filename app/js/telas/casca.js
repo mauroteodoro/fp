@@ -1,0 +1,84 @@
+// Casca do app: menu lateral (computador), barra inferior (celular),
+// cabeçalho e o roteador por hash (#/inicio, #/movimentos…).
+import { html, montar, $, $$, avisar } from '../ui/dom.js';
+import { icone } from '../ui/icones.js';
+import { logo } from '../ui/marca.js';
+import { alternarOcultos, valoresOcultos } from '../ui/valores.js';
+import { telaInicio } from './inicio.js';
+import { telaEmBreve } from './em-breve.js';
+import { telaAjustes } from './ajustes.js';
+import { sair } from '../firebase.js';
+
+export const ROTAS = [
+  { id: 'inicio', titulo: 'Início' },
+  { id: 'movimentos', titulo: 'Movimentos' },
+  { id: 'carteira', titulo: 'Carteira' },
+  { id: 'planejar', titulo: 'Planejar' },
+];
+
+const rotaAtual = () => {
+  const id = location.hash.replace(/^#\/?/, '') || 'inicio';
+  return ROTAS.some((r) => r.id === id) || id === 'ajustes' ? id : 'inicio';
+};
+
+function primeiroNome(dados, usuario) {
+  const nome = (dados.perfil.nome || usuario?.displayName || '').trim().split(/\s+/)[0];
+  return nome || 'você';
+}
+
+export function montarCasca(raiz, dados, usuario) {
+  const navItem = (r, cls) => html`<a class="${cls}" href="#/${r.id}" data-rota="${r.id}">${icone(r.id, 21)}<span>${r.titulo}</span></a>`;
+  montar(raiz, html`
+  <div class="casca">
+    <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
+    <aside class="lateral">
+      <div class="lateral__marca">${logo(38)}<span>Norte</span></div>
+      <nav>${ROTAS.map((r) => navItem(r, 'lateral__item'))}</nav>
+      <a class="lateral__item lateral__fim" href="#/ajustes" data-rota="ajustes">${icone('ajustes', 21)}<span>Ajustes</span></a>
+    </aside>
+    <div class="conteudo">
+      <header class="topo">
+        <div class="ola">Olá, ${primeiroNome(dados, usuario)}!</div>
+        <div class="topo__acoes">
+          <button type="button" class="botao-ic" data-olho aria-label="Ocultar valores">${icone(valoresOcultos() ? 'olhoFechado' : 'olho', 20)}</button>
+          <button type="button" class="botao-ic" data-em-breve="Avisos" aria-label="Avisos">${icone('sino', 20)}</button>
+          <a class="botao-ic so-celular" href="#/ajustes" aria-label="Ajustes">${icone('ajustes', 20)}</a>
+          <button type="button" class="botao botao--branco so-computador" data-em-breve="Lançamentos">${icone('mais', 18)} Novo lançamento</button>
+        </div>
+      </header>
+      <main id="tela" tabindex="-1"></main>
+    </div>
+    <nav class="barra" aria-label="Navegação">
+      ${navItem(ROTAS[0], 'barra__item')}${navItem(ROTAS[1], 'barra__item')}
+      <button type="button" class="barra__mais" data-em-breve="Lançamentos" aria-label="Novo lançamento">${icone('mais', 24)}</button>
+      ${navItem(ROTAS[2], 'barra__item')}${navItem(ROTAS[3], 'barra__item')}
+    </nav>
+  </div>`);
+
+  const tela = $('#tela', raiz);
+  function render() {
+    const id = rotaAtual();
+    const conteudo = id === 'inicio' ? telaInicio(dados)
+      : id === 'ajustes' ? telaAjustes(dados, usuario)
+      : telaEmBreve(id, ROTAS.find((r) => r.id === id).titulo);
+    montar(tela, conteudo);
+    tela.classList.remove('entrando'); void tela.offsetWidth; tela.classList.add('entrando');
+    $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
+    window.scrollTo({ top: 0 });
+  }
+
+  raiz.addEventListener('click', async (e) => {
+    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair]');
+    if (!alvo) return;
+    if (alvo.dataset.emBreve) avisar(`${alvo.dataset.emBreve} chegam nas próximas fases. Por enquanto, use o app atual.`);
+    if (alvo.hasAttribute('data-olho')) {
+      const oculto = alternarOcultos();
+      montar(alvo, icone(oculto ? 'olhoFechado' : 'olho', 20));
+      alvo.setAttribute('aria-label', oculto ? 'Mostrar valores' : 'Ocultar valores');
+    }
+    if (alvo.hasAttribute('data-sair')) await sair();
+  });
+
+  window.onhashchange = render;
+  render();
+}

@@ -1,0 +1,39 @@
+// Carrega os dados do usuário do Firestore (mesma estrutura do app atual):
+//   userData/{uid}                → perfil, configHolerite, saldoBaseMensal, orcamentos, tema
+//   userData/{uid}/despesas       → lançamentos
+//   userData/{uid}/contas         → contas
+//   userData/{uid}/categorias     → categorias
+// Fase 0 só lê. Se algo não existir, usa padrões em memória e não grava nada.
+
+import { ler } from '../firebase.js';
+import { adaptarLancamento, adaptarConta, ordenarContas, PERFIL_PADRAO } from './adaptador.js';
+
+const CONTA_CARTEIRA = { id: 'c_padrao', nome: 'Carteira Física', saldoInicial: 0, banco: 'carteira' };
+
+export async function carregarDados(uid) {
+  const [docUsuario, despesas, contas, categorias] = await Promise.all([
+    ler.documento('userData', uid),
+    ler.colecao('userData', uid, 'despesas'),
+    ler.colecao('userData', uid, 'contas'),
+    ler.colecao('userData', uid, 'categorias'),
+  ]);
+  const raiz = docUsuario.exists() ? docUsuario.data() : {};
+  const brutas = [];
+  contas.forEach((d) => brutas.push(d.data()));
+  const lancamentos = [];
+  despesas.forEach((d) => lancamentos.push(adaptarLancamento(d.data())));
+  const cats = [];
+  categorias.forEach((d) => cats.push(d.data()));
+
+  return {
+    existe: docUsuario.exists(),
+    perfil: { ...PERFIL_PADRAO, ...(raiz.perfil || {}) },
+    configHolerite: raiz.configHolerite || {},
+    saldoBaseMensal: raiz.saldoBaseMensal || {},
+    orcamentos: raiz.orcamentos || {},
+    tema: raiz.tema || null,
+    contas: ordenarContas((brutas.length ? brutas : [CONTA_CARTEIRA]).map(adaptarConta)),
+    lancamentos,
+    categorias: cats,
+  };
+}
