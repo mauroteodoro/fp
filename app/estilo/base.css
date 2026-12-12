@@ -1,0 +1,30 @@
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; padding: 0; }
+html { background: var(--noite); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: var(--fonte); color: var(--texto); background: var(--noite);
+  -webkit-font-smoothing: antialiased; min-height: 100dvh; font-size: 15px; line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+img { display: block; max-width: 100%; }
+.ic { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.num { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.suave { color: var(--texto-2); }
+.pequeno { font-size: 13px; }
+:focus-visible { outline: 2px solid var(--gelo); outline-offset: 2px; border-radius: 8px; }
+
+/* Brilhos azuis difusos do fundo */
+.brilho { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; }
+.brilho--a { width: 420px; height: 420px; left: -140px; top: -160px; background: rgba(49,112,255,.42); }
+.brilho--b { width: 360px; height: 360px; right: -160px; bottom: -120px; background: rgba(49,112,255,.16); }
+
+/* Valores ocultos: borra em vez de trocar por asteriscos */
+.valor { transition: filter .25s var(--suave); }
+.ocultar-valores .valor { filter: blur(9px); user-select: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

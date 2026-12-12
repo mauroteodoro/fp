@@ -1,0 +1,47 @@
+/* Vidro: cartões escuros translúcidos com borda fina */
+.vidro { background: var(--vidro); border: 1px solid var(--borda); border-radius: var(--raio); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* Botões */
+.botao { height: 50px; padding: 0 22px; border-radius: var(--pilula); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15.5px; font-weight: 500; transition: transform .15s var(--suave), box-shadow .2s, background .2s; }
+.botao:active { transform: scale(.97); }
+.botao:disabled { opacity: .6; cursor: default; }
+.botao--branco { background: #fff; color: var(--noite); box-shadow: 0 0 0 rgba(163,189,255,0); }
+.botao--branco:hover { box-shadow: 0 0 28px rgba(163,189,255,.35); }
+.botao--azul { background: linear-gradient(160deg, var(--azul-claro), var(--azul)); color: #fff; box-shadow: 0 10px 26px -10px rgba(49,112,255,.9); }
+.botao--vidro { background: var(--sutil); border: 1px solid var(--borda); color: var(--texto); }
+.botao--vidro:hover { background: rgba(255,255,255,.1); }
+.botao--fantasma { color: var(--texto-2); height: 40px; }
+.botao--fantasma:hover { color: var(--texto); }
+
+.botao-ic { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.07); border: 1px solid var(--borda); backdrop-filter: blur(10px); transition: background .2s, transform .15s; }
+.botao-ic:hover { background: rgba(255,255,255,.12); }
+.botao-ic:active { transform: scale(.94); }
+
+/* Campos */
+.campo { display: grid; gap: 7px; font-size: 13.5px; color: var(--texto-2); }
+.campo input { height: 52px; border-radius: 16px; background: rgba(255,255,255,.05); border: 1px solid var(--borda); padding: 0 16px; font-size: 16px; color: var(--texto); outline: none; width: 100%; transition: border-color .2s, box-shadow .2s; }
+.campo input::placeholder { color: var(--texto-3); }
+.campo input:focus { border-color: rgba(49,112,255,.7); box-shadow: 0 0 0 4px rgba(49,112,255,.18); }
+.campo__linha { position: relative; display: block; }
+.campo__acao { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--texto-2); }
+
+/* Selo de banco */
+.selo { width: 34px; height: 34px; border-radius: 10px; background: #fff; overflow: hidden; display: grid; place-items: center; flex: none; }
+.selo img { width: 100%; height: 100%; object-fit: cover; }
+.selo--icone { background: var(--sutil); border: 1px solid var(--borda); color: #DDE3F2; }
+
+/* Títulos e seções */
+.titulo { font-size: 30px; font-weight: 300; letter-spacing: -.02em; }
+.secao { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 2px 12px; }
+.secao h2 { font-size: 18px; font-weight: 400; letter-spacing: -.01em; }
+.secao a { font-size: 13.5px; color: var(--texto-2); }
+.secao a:hover { color: var(--texto); }
+
+/* Avisos (toast) */
+#avisos { position: fixed; left: 50%; bottom: calc(var(--barra-altura) + 40px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; z-index: 50; width: min(92vw, 420px); }
+.aviso { background: rgba(30,34,48,.92); border: 1px solid var(--borda-forte); backdrop-filter: blur(16px); color: var(--texto); padding: 13px 18px; border-radius: 18px; font-size: 14px; box-shadow: 0 20px 40px rgba(0,0,0,.45); animation: subir .35s var(--mola); }
+.aviso.saindo { opacity: 0; transform: translateY(8px); transition: .3s; }
+@media (min-width: 900px) { #avisos { bottom: 32px; } }
+
+@keyframes subir { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
