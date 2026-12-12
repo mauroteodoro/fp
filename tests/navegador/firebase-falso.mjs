@@ -58,5 +58,18 @@ export const doc = (_db, ...p) => ({ caminho: p.join('/') });
 export const collection = (_db, ...p) => ({ caminho: p.join('/') });
 export async function getDoc(ref) { const d = DADOS[ref.caminho]; return { exists: () => !!d, data: () => structuredClone(d) }; }
 export async function getDocs(ref) { const l = DADOS[ref.caminho] || []; return { forEach: (fn) => l.forEach((d) => fn({ data: () => structuredClone(d) })) }; }
-export async function setDoc(...a) { window.__gravacoes.push(['setDoc', a]); }
-export async function deleteDoc(...a) { window.__gravacoes.push(['deleteDoc', a]); }
+const pai = (caminho) => caminho.split('/').slice(0, -1).join('/');
+const idDe = (caminho) => caminho.split('/').pop();
+export async function setDoc(ref, dados) {
+  if (sessionStorage.getItem('falso:falhar')) throw new Error('falha simulada');
+  window.__gravacoes.push(['setDoc', ref.caminho, structuredClone(dados)]);
+  const lista = (DADOS[pai(ref.caminho)] ||= []);
+  const i = lista.findIndex((d) => String(d.id) === idDe(ref.caminho));
+  if (i >= 0) lista[i] = structuredClone(dados); else lista.push(structuredClone(dados));
+}
+export async function deleteDoc(ref) {
+  window.__gravacoes.push(['deleteDoc', ref.caminho]);
+  const lista = DADOS[pai(ref.caminho)] || [];
+  const i = lista.findIndex((d) => String(d.id) === idDe(ref.caminho));
+  if (i >= 0) lista.splice(i, 1);
+}

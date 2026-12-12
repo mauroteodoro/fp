@@ -14,3 +14,6 @@ export function voltarParaHoje() {
   estado.ano = d.getFullYear();
   estado.mes = d.getMonth();
 }
+
+/** Filtros da tela Movimentos (ficam enquanto o app está aberto). */
+export const filtrosMov = { busca: '', status: 'todos', conta: '' };

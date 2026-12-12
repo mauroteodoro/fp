@@ -23,6 +23,7 @@ export function carregarLegado(contexto = {}) {
   const utils = readFileSync(new URL('js/core/utils.js', raiz), 'utf8');
   const holerite = readFileSync(new URL('js/features/holerite.js', raiz), 'utf8');
   const extrato = readFileSync(new URL('js/features/extrato.js', raiz), 'utf8');
+  const tipo = readFileSync(new URL('js/features/lancamento-tipo.js', raiz), 'utf8');
   const trechos = [
     extrair(utils, 'window.paraFloat = function'),
     'const valorFloat = (val) => { return window.paraFloat(val); };',
@@ -43,12 +44,15 @@ export function carregarLegado(contexto = {}) {
     extrair(extrato, 'function ajustarVencimentosRecorrentes'),
     extrair(extrato, 'function atualizarCardsSaldoPJ'),
     extrair(extrato, 'function atualizarCardsSaldo('),
+    extrair(utils, 'function getTimestampAtual'),
+    extrair(tipo, 'window.togglePago = function'),
     // expõe o que é declarado com const/function
     'globalThis.__ = { itemPertenceAoMes, ajustarVencimentosRecorrentes, atualizarCardsSaldo, paraFloat: window.paraFloat, normalizarRecorrenteLegado, estaPagoNoMes, valorEfetivadoItem, calcularSaldoConta, obterFeriados, calcularMotorCalendario, getQuintoDiaUtil, getDiaValeEfetivo, determinarOrigem, calcularINSS, calcularIRRF };',
   ];
   const ctx = {
     window: { chaveMes: (d) => `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}` },
     document: { getElementById: () => null },
+    salvarDespesaFirestore: () => {}, atualizarTabela: () => {},
     formatMoeda: (v) => String(v), _largurasBarrasCache: {}, saldosOcultos: false, simulacaoAtualGlobal: null,
     configHoleriteGlobal: {}, saldoBaseMensalGlobal: {}, dataFiltro: new Date(),
     meuPerfil: { cidade: 'Iperó - SP', regime: 'CLT', temVale: 'Sim' }, contasGlobais: [], bancoDeDados: [], ...contexto,

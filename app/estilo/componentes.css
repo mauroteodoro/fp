@@ -40,6 +40,10 @@
 /* Avisos (toast) */
 #avisos { position: fixed; left: 50%; bottom: calc(var(--barra-altura) + 40px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; z-index: 50; width: min(92vw, 420px); }
 .aviso { background: rgba(30,34,48,.92); border: 1px solid var(--borda-forte); backdrop-filter: blur(16px); color: var(--texto); padding: 13px 18px; border-radius: 18px; font-size: 14px; box-shadow: 0 20px 40px rgba(0,0,0,.45); animation: subir .35s var(--mola); }
+.aviso--sucesso { border-color: rgba(34,212,181,.35); }
+.aviso--sucesso::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ganho); margin-right: 10px; vertical-align: 1px; box-shadow: 0 0 8px var(--ganho); }
+.aviso--erro { border-color: rgba(255,107,107,.45); }
+.aviso--erro::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--perda); margin-right: 10px; vertical-align: 1px; }
 .aviso.saindo { opacity: 0; transform: translateY(8px); transition: .3s; }
 @media (min-width: 900px) { #avisos { bottom: 32px; } }
 

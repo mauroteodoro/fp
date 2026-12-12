@@ -5,6 +5,7 @@ import { html } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valorGrande, valor } from '../ui/valores.js';
 import { estado } from '../ui/estado.js';
+import { seletorMes } from '../ui/seletor-mes.js';
 import { saldoDaConta, saldoTotal, estaPagoNoMes } from '../motor/saldos.js';
 import {
   resumoDoMes, previsaoFimDoMes, ritmoDoMes, gastoPorDia, statusOrcamentos,
@@ -48,16 +49,6 @@ const nomeLanc = (l) => {
 
 // ---------- Blocos ----------
 
-function seletorMes(ehMesAtual) {
-  return html`
-  <div class="seletor-mes" role="group" aria-label="Mês exibido">
-    <button type="button" class="botao-ic botao-ic--p" data-mes="-1" aria-label="Mês anterior">${icone('voltar', 18)}</button>
-    <span class="seletor-mes__nome">${maiuscula(nomeMes(estado.mes))} <span class="suave">${estado.ano}</span></span>
-    <button type="button" class="botao-ic botao-ic--p" data-mes="1" aria-label="Próximo mês">${icone('seta', 18)}</button>
-    ${ehMesAtual ? '' : html`<button type="button" class="pilula pilula--vidro" data-mes="hoje">Hoje</button>`}
-  </div>`;
-}
-
 function hero({ total, contas, previsto, ehMesAtual, resumo, renda }) {
   const rodape = ehMesAtual
     ? html`<span>Previsto para o fim do mês</span><b>${valor(previsto)}</b>`
@@ -72,8 +63,9 @@ function hero({ total, contas, previsto, ehMesAtual, resumo, renda }) {
       ${renda.proxima ? html`<span class="pilula pilula--clara">${icone('entrada', 15)} ${renda.proxima.tipo} ${emDias(renda.proxima.data, renda.hoje)}</span>` : ''}
     </div>
     <div class="atalhos">
-      ${[['mais', 'Lançar'], ['transferir', 'Transferir'], ['pagar', 'Pagar'], ['camera', 'Comprovante']].map(([i, t]) => html`
-        <button type="button" class="atalho" data-em-breve="${t}"><span>${icone(i, 21)}</span>${t}</button>`)}
+      ${[['mais', 'Lançar'], ['transferir', 'Transferir'], ['pagar', 'Pagar', '#/movimentos', 'apagar'], ['camera', 'Comprovante']].map(([i, t, href, filtro]) => (href
+    ? html`<a class="atalho" href="${href}" data-filtro-mov="${filtro}"><span>${icone(i, 21)}</span>${t}</a>`
+    : html`<button type="button" class="atalho" data-em-breve="${t}"><span>${icone(i, 21)}</span>${t}</button>`))}
     </div>
   </div>`;
 }
@@ -253,7 +245,7 @@ export function telaInicio(dados, hoje = new Date()) {
 
   return html`
   <section class="tela tela--inicio">
-    ${seletorMes(ehMesAtual)}
+    ${seletorMes(hoje)}
     <div class="inicio-grade">
       <div class="inicio-col">
         ${hero({ total, contas, previsto, ehMesAtual, resumo, renda: { proxima: rendas.find((e) => e.valor > 0), hoje } })}
