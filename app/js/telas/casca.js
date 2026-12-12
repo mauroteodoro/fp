@@ -11,7 +11,7 @@ import { abrirLancamento } from './lancamento.js';
 import { telaCarteira, ligarCarteira } from './carteira.js';
 import { telaPlanejar, ligarPlanejar } from './planejar.js';
 import { telaEmBreve } from './em-breve.js';
-import { telaAjustes } from './ajustes.js';
+import { telaAjustes, ligarAjustes } from './ajustes.js';
 import { sair } from '../firebase.js';
 
 export const ROTAS = [
@@ -82,6 +82,7 @@ export function montarCasca(raiz, dados, usuario) {
     animarContagens(tela);
     if (id === 'movimentos') ligarMovimentos(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (id === 'carteira') ligarCarteira(tela, dados, () => render({ rolar: false }), ligacao.signal);
+    if (id === 'ajustes') ligarAjustes(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (id === 'planejar') ligarPlanejar(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (rolar) window.scrollTo({ top: 0 });
   }

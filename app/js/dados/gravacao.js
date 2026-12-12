@@ -29,10 +29,10 @@ export function montarSnapshot(dados) {
   };
 }
 
-async function listarBackups(uid) {
+export async function listarBackups(uid) {
   const snap = await ler.colecao('userData', uid, 'backups');
   const lista = [];
-  snap.forEach((d) => { const v = d.data(); lista.push({ id: v.id, nome: v.nome }); });
+  snap.forEach((d) => { const v = d.data(); lista.push({ id: v.id, nome: v.nome, data: v.data, resumo: v.resumo || {} }); });
   return lista.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
 }
 
@@ -49,13 +49,14 @@ async function criarBackup(dados, nome) {
 }
 
 /** Mesma faxina do app atual; o backup "Antes do Norte" mais recente nunca sai. */
-async function limparAntigos(uid) {
+async function limparAntigos(uid, protegerTambem = null) {
   const lista = await listarBackups(uid);
   const protegido = lista.find((b) => b.nome === NOME_BACKUP_NORTE)?.id;
   const remover = new Set();
   lista.filter((b) => b.nome === 'Automático').slice(MAX_AUTOMATICOS).forEach((b) => remover.add(b.id));
   lista.filter((b) => !remover.has(b.id)).slice(MAX_BACKUPS).forEach((b) => remover.add(b.id));
   remover.delete(protegido);
+  if (protegerTambem) remover.delete(protegerTambem);
   for (const id of remover) {
     try { await escrever.apagar(['userData', uid, 'backups', id]); } catch { /* um que falhe não trava os outros */ }
   }
@@ -153,4 +154,72 @@ export async function gravarRaiz(dados, campos) {
     dados.brutos.raiz[k] = campos[k];
     dados[k] = k === 'perfil' ? { ...dados.perfil, ...campos[k] } : campos[k];
   }
+}
+
+// ---------- Ajustes: categorias e backups ----------
+
+/** Grava/apaga categorias (subcoleção categorias), com backup antes, e atualiza a memória. */
+export async function gravarCategorias(dados, { docs = [], apagar = [] }, padrao = []) {
+  if (!docs.length && !apagar.length) return;
+  // Sem categorias salvas, o app atual grava as padrão; fazemos o mesmo antes de mudar.
+  if (!dados.brutos.categorias.length) {
+    const ids = new Set(docs.map((c) => c.id).concat(apagar));
+    docs = [...padrao.filter((c) => !ids.has(c.id)).map((c) => structuredClone(c)), ...docs];
+  }
+  await garantirBackup(dados);
+  for (const c of docs) await escrever.documento(['userData', dados.uid, 'categorias', String(c.id)], c);
+  for (const id of apagar) await escrever.apagar(['userData', dados.uid, 'categorias', String(id)]);
+  const lista = dados.brutos.categorias;
+  for (const c of docs) {
+    const i = lista.findIndex((x) => x.id === c.id);
+    if (i >= 0) lista[i] = c; else lista.push(c);
+  }
+  for (const id of apagar) {
+    const i = lista.findIndex((x) => x.id === id);
+    if (i >= 0) lista.splice(i, 1);
+  }
+  dados.categorias = lista;
+}
+
+/** Checkpoint manual, igual ao "Criar checkpoint" do app atual. */
+export async function criarBackupManual(dados, nome = 'Manual') {
+  await criarBackup(dados, nome);
+  await limparAntigos(dados.uid);
+}
+
+export async function apagarBackup(dados, id) {
+  await escrever.apagar(['userData', dados.uid, 'backups', String(id)]);
+}
+
+/**
+ * Restaura um checkpoint como o app atual: antes, um backup de segurança do
+ * estado de agora. Lançamentos, categorias, perfil, holerite e saldos base
+ * voltam ao que estava no checkpoint; orçamentos só se o checkpoint os tiver.
+ * Contas NÃO são tocadas (os saldos iniciais ficam como estão).
+ * Grava primeiro e só depois apaga o que não existia no checkpoint.
+ */
+export async function restaurarBackup(dados, id) {
+  const snap = await ler.documento('userData', dados.uid, 'backups', String(id));
+  if (!snap.exists()) throw new Error('Checkpoint não encontrado.');
+  const s = JSON.parse(snap.data().dados);
+  await criarBackup(dados, 'Segurança (pré-restauração)');
+  const despesas = (s.bancoDeDados || []).map(normalizarRecorrenteLegado).filter((d) => d && d.id !== undefined && d.id !== null);
+  const categorias = (s.categoriasGlobais || []).filter((c) => c && c.id !== undefined);
+  for (const d of despesas) await escrever.documento(['userData', dados.uid, 'despesas', String(d.id)], d);
+  for (const c of categorias) await escrever.documento(['userData', dados.uid, 'categorias', String(c.id)], c);
+  const ficam = new Set(despesas.map((d) => String(d.id)));
+  for (const idAtual of [...dados.brutos.despesas.keys()]) if (!ficam.has(idAtual)) await escrever.apagar(['userData', dados.uid, 'despesas', idAtual]);
+  // Checkpoint sem categorias (feito quando só existiam as padrão): as de agora ficam.
+  if (categorias.length) {
+    const catsFicam = new Set(categorias.map((c) => String(c.id)));
+    for (const c of dados.brutos.categorias) if (!catsFicam.has(String(c.id))) await escrever.apagar(['userData', dados.uid, 'categorias', String(c.id)]);
+  }
+  const campos = {
+    perfil: s.meuPerfil || dados.brutos.raiz.perfil || {},
+    configHolerite: s.configHoleriteGlobal || {},
+    saldoBaseMensal: s.saldoBaseMensalGlobal || {},
+  };
+  if (s.orcamentosGlobais) campos.orcamentos = s.orcamentosGlobais;
+  await escrever.campos(['userData', dados.uid], campos);
+  await limparAntigos(dados.uid, String(id));
 }
