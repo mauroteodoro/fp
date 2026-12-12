@@ -11,13 +11,13 @@ import { lancamentosDoMes } from '../motor/mes.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
 import { lerDataBR, nomeMes, nomeMesCurto } from '../motor/datas.js';
 import { salvarConta, podeApagarConta, reordenarContas, ajusteDeConta } from '../motor/contas.js';
-import { BANCOS, logoDoBanco } from '../dados/bancos.js';
+import { BANCOS, BANCOS_ORDEM, logoDoBanco } from '../dados/bancos.js';
 import { gravarContas, gravarMudancas } from '../dados/gravacao.js';
 
 /** Se a Carteira pode gravar (decisão do Mauro). */
 export const CARTEIRA_GRAVA = true;
 
-const idBanco = (c) => c.banco || (c.id === 'c_padrao' ? 'carteira' : 'outros');
+const idBanco = (c) => { const id = c.banco || (c.id === 'c_padrao' ? 'carteira' : 'outros'); return BANCOS[id] ? id : 'outros'; };
 function selo(c, tamanho = '') {
   const id = idBanco(c);
   const src = logoDoBanco(id);
@@ -78,7 +78,7 @@ export function telaCarteira(dados, hoje = new Date()) {
       ${lista.map((c, i) => html`
       <article class="vidro conta conta--grande">
         <button type="button" class="conta__abrir" data-conta-abrir="${c.id}" ${reordenando ? 'disabled' : ''}>
-          <span class="conta__topo">${selo(c)}<span class="conta__nome"><b>${c.nome}</b>${BANCOS[idBanco(c)]?.nome && BANCOS[idBanco(c)].nome !== c.nome ? html`<small>${BANCOS[idBanco(c)].nome}</small>` : ''}</span></span>
+          <span class="conta__topo">${selo(c)}<span class="conta__nome"><b>${c.nome}</b>${logoDoBanco(c.banco) && BANCOS[c.banco].nome !== c.nome ? html`<small>${BANCOS[c.banco].nome}</small>` : ''}</span></span>
           <span class="conta__saldo ${c.saldo < 0 ? 'perigo' : ''}">${valorGrande(c.saldo)}</span>
           <span class="conta__mes"><span>${icone('entrada', 13)} ${valor(c.entrou)}</span><span>${icone('saida', 13)} ${valor(c.saiu)}</span><span class="suave">prev. ${valor(c.previsto)}</span></span>
         </button>
@@ -127,10 +127,10 @@ function detalheConta(c, dados) {
   </div>`;
 }
 
-const BANCOS_ORDEM = ['itau', 'nubank', 'inter', 'mp', 'bradesco', 'santander', 'bb', 'caixa', 'c6', 'picpay', 'btg', 'xp', 'neon', 'sicredi', 'sicoob', 'safra', 'stone', 'carteira', 'outros'];
 
 function formConta(c) {
-  const banco = c ? idBanco(c) : 'itau';
+  // Banco que já não está na lista fica sem escolha marcada e é mantido ao salvar.
+  const banco = c ? (c.banco || (c.id === 'c_padrao' ? 'carteira' : 'outros')) : BANCOS_ORDEM[0];
   return html`
   <form class="form-lanc" data-form-conta="${c?.id || ''}" novalidate>
     <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${c ? 'Editar conta' : 'Nova conta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
@@ -205,7 +205,7 @@ export function ligarCarteira(tela, dados, renderizar, signal) {
     const botao = form.querySelector('[type=submit]');
     if (form.dataset.formConta !== undefined) {
       const id = form.dataset.formConta || null;
-      const r = salvarConta({ id, nome: form.nome.value, banco: form.querySelector('[name=banco]:checked')?.value, saldoInicial: paraNumero(form.saldoInicial.value) }, dados.brutos.contas.length ? dados.brutos.contas : dados.contas);
+      const r = salvarConta({ id, nome: form.nome.value, banco: form.querySelector('[name=banco]:checked')?.value || bruta(id)?.banco || 'outros', saldoInicial: paraNumero(form.saldoInicial.value) }, dados.brutos.contas.length ? dados.brutos.contas : dados.contas);
       if (r.erro) { avisar(r.erro, 'erro'); return; }
       botao.disabled = true;
       if (await salvar(() => gravarContas(dados, { docs: [r.doc] }), id ? 'Conta salva.' : 'Conta criada.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;

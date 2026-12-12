@@ -126,26 +126,15 @@ const CATEGORIAS_PADRAO = [
 let categoriasGlobais = [];
 // Bancos disponíveis para as contas. Os logos ficam em assets/bancos/ (servidos
 // pelo próprio app: não dependem de sites externos e funcionam offline).
+// Por enquanto só os bancos que o Mauro usa (dez/2026). Contas antigas com
+// outro banco continuam como estão e aparecem com o ícone neutro de "outros".
 //   cor   → cor da marca (usada no monograma de reserva)
 //   cheio → a arte já é um quadrado colorido: ocupa o selo inteiro
 const BANCOS = {
-    'itau':      { id: 'itau',      nome: 'Itaú',            logo: 'assets/bancos/itau.svg',      cor: '#EC7000', cheio: true },
-    'nubank':    { id: 'nubank',    nome: 'Nubank',          logo: 'assets/bancos/nubank.svg',    cor: '#820AD1' },
-    'inter':     { id: 'inter',     nome: 'Inter',           logo: 'assets/bancos/inter.svg',     cor: '#FF7A00', cheio: true },
-    'mp':        { id: 'mp',        nome: 'Mercado Pago',    logo: 'assets/bancos/mp.svg',        cor: '#00B1EA' },
-    'bradesco':  { id: 'bradesco',  nome: 'Bradesco',        logo: 'assets/bancos/bradesco.svg',  cor: '#CC092F' },
-    'santander': { id: 'santander', nome: 'Santander',       logo: 'assets/bancos/santander.svg', cor: '#EC0000' },
-    'bb':        { id: 'bb',        nome: 'B. do Brasil',    logo: 'assets/bancos/bb.svg',        cor: '#FCFC30', cheio: true },
-    'caixa':     { id: 'caixa',     nome: 'Caixa',           logo: 'assets/bancos/caixa.svg',     cor: '#005CA9', cheio: true },
-    'c6':        { id: 'c6',        nome: 'C6 Bank',         logo: 'assets/bancos/c6.svg',        cor: '#242424' },
-    'sicredi':   { id: 'sicredi',   nome: 'Sicredi',         logo: 'assets/bancos/sicredi.svg',   cor: '#3FA110' },
-    'sicoob':    { id: 'sicoob',    nome: 'Sicoob',          logo: 'assets/bancos/sicoob.svg',    cor: '#003641' },
-    'picpay':    { id: 'picpay',    nome: 'PicPay',          logo: 'assets/bancos/picpay.svg',    cor: '#21C25E' },
-    'btg':       { id: 'btg',       nome: 'BTG Pactual',     logo: 'assets/bancos/btg.svg',       cor: '#195AB4', cheio: true },
-    'xp':        { id: 'xp',        nome: 'XP',              logo: 'assets/bancos/xp.svg',        cor: '#111111' },
-    'neon':      { id: 'neon',      nome: 'Neon',            logo: 'assets/bancos/neon.svg',      cor: '#00A5F0', cheio: true },
-    'safra':     { id: 'safra',     nome: 'Safra',           logo: 'assets/bancos/safra.svg',     cor: '#0E1E54' },
-    'stone':     { id: 'stone',     nome: 'Stone',           logo: 'assets/bancos/stone.svg',     cor: '#00A868' },
+    'revolut':   { id: 'revolut',   nome: 'Revolut',         logo: 'assets/bancos/revolut.png',   cor: '#191C1F', cheio: true },
+    'inter':     { id: 'inter',     nome: 'Inter',           logo: 'assets/bancos/inter.png',     cor: '#EB7100', cheio: true },
+    'mp':        { id: 'mp',        nome: 'Mercado Pago',    logo: 'assets/bancos/mp.png',        cor: '#00B1EA', cheio: true },
+    'itau':      { id: 'itau',      nome: 'Itaú',            logo: 'assets/bancos/itau.png',      cor: '#FF6600', cheio: true },
     'carteira':  { id: 'carteira',  nome: 'Carteira Física', isIcon: true, cor: '#059669', svg: '<svg class="w-[58%] h-[58%]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>' },
     'outros':    { id: 'outros',    nome: 'Outra Conta',     isIcon: true, cor: '#64748B', svg: '<svg class="w-[58%] h-[58%]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>' }
 };

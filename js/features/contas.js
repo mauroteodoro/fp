@@ -161,7 +161,7 @@ window.voltarParaListaContas = function() {
 window.salvarEdicaoConta = function() {
     const bancoId = document.getElementById('contaEditBanco').value;
     let nome = document.getElementById('contaEditNome').value.trim();
-    if(!nome) nome = BANCOS[bancoId].nome;
+    if(!nome) nome = (BANCOS[bancoId] || BANCOS['outros']).nome;
     
     let saldoIni = valorFloat(document.getElementById('contaEditSaldo').value);
     if(isNaN(saldoIni)) saldoIni = 0;
