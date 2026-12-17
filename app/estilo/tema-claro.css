@@ -1,0 +1,57 @@
+/* Tema claro: ajustes que as variáveis de tokens.css não cobrem sozinhas.
+   O cartão azul do Início, o botão azul e o logo continuam iguais nos dois temas. */
+[data-tema="claro"] body { background: radial-gradient(1200px 600px at 0% 0%, rgba(49,112,255,.07), transparent 60%), var(--noite); }
+
+/* Brilhos do fundo: bem mais discretos no papel claro */
+[data-tema="claro"] .brilho--a { background: rgba(49,112,255,.16); }
+[data-tema="claro"] .brilho--b { background: rgba(34,212,181,.10); }
+
+/* Cartões de vidro: brancos, com sombra leve em vez de brilho */
+[data-tema="claro"] .vidro { box-shadow: 0 1px 2px rgba(11,16,32,.04), 0 8px 24px -12px var(--sombra); }
+[data-tema="claro"] .selo--icone { color: var(--texto-2); }
+
+/* Saudação em degradê */
+[data-tema="claro"] .ola { background-image: linear-gradient(90deg, var(--texto-2) 0%, var(--texto-2) 25%, var(--texto) 45%); }
+
+/* Navegação */
+[data-tema="claro"] .barra { border-color: var(--borda); box-shadow: 0 16px 36px -12px var(--sombra); }
+[data-tema="claro"] .barra__item.ativo,
+[data-tema="claro"] .lateral__item.ativo { background: rgba(49,112,255,.1); border-color: rgba(49,112,255,.25); color: var(--azul); }
+[data-tema="claro"] .barra__mais { box-shadow: 0 10px 24px -8px rgba(11,16,32,.45); }
+[data-tema="claro"] .lateral { background: rgba(255,255,255,.6); }
+
+/* Botões e pílulas principais (pílula branca vira tinta escura) */
+[data-tema="claro"] .botao--branco:hover,
+[data-tema="claro"] .pilula--branca:hover { box-shadow: 0 10px 24px -10px rgba(11,16,32,.5); }
+[data-tema="claro"] .chip.ativo { box-shadow: 0 8px 18px -10px rgba(11,16,32,.5); }
+[data-tema="claro"] .botao-ic { backdrop-filter: none; background: #fff; box-shadow: 0 1px 2px rgba(11,16,32,.06); }
+[data-tema="claro"] .botao-ic:hover { background: #fff; border-color: var(--borda-forte); }
+
+/* Ritmo do mês */
+[data-tema="claro"] .trilho__marca,
+[data-tema="claro"] .ritmo__dias i.hoje { background: var(--tinta); box-shadow: none; }
+[data-tema="claro"] .ritmo__dias i { background: rgba(49,112,255,.35); }
+[data-tema="claro"] .ritmo__dias i.futuro { background: var(--sutil-forte); }
+[data-tema="claro"] .trilho i { box-shadow: none; }
+
+/* Folhas, avisos e visor */
+[data-tema="claro"] .folha-fundo { background: rgba(11,16,32,.28); }
+[data-tema="claro"] .folha { box-shadow: 0 -20px 60px rgba(11,16,32,.18); }
+[data-tema="claro"] .aviso { background: rgba(11,16,32,.92); color: #fff; border-color: transparent; box-shadow: 0 20px 40px -12px rgba(11,16,32,.45); }
+[data-tema="claro"] .interruptor i::after { box-shadow: 0 1px 3px rgba(11,16,32,.25); }
+[data-tema="claro"] .check--ok .ic { color: #fff; }
+[data-tema="claro"] .campo input[type=date]::-webkit-calendar-picker-indicator { filter: opacity(.6); }
+[data-tema="claro"] .comp__tirar { color: #fff; }
+
+/* Carteira e Planejar */
+[data-tema="claro"] .patrimonio { background: radial-gradient(120% 120% at 0% 0%, rgba(49,112,255,.12), transparent 60%), var(--vidro); }
+[data-tema="claro"] .distribuicao i,
+[data-tema="claro"] .legenda i { background: rgba(49,112,255,var(--o)); }
+[data-tema="claro"] .anel__fatia--vale { stroke: #A3BDFF; }
+[data-tema="claro"] .anel__cor--vale { background: #A3BDFF; }
+[data-tema="claro"] .reordenando .conta--grande { border-color: rgba(49,112,255,.4); }
+[data-tema="claro"] .comp--novo { border-color: rgba(49,112,255,.35); }
+
+/* Troca de tema suave (só durante a troca feita em Ajustes) */
+.trocando-tema *, .trocando-tema *::before, .trocando-tema *::after { transition: background-color .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease !important; }
+[data-tema="claro"] .linha-mov.pendente .linha-mov__valor.entra { color: var(--ganho); opacity: .75; }
