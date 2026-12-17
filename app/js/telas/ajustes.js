@@ -42,32 +42,32 @@ export function telaAjustes(dados, usuario) {
           <header class="perfil-topo">
             <span class="avatar">${inicial}</span>
             <span class="perfil-topo__nome"><b>${p.nome || 'Sem nome'}</b><small class="suave">${usuario?.email || ''}</small></span>
-            <button type="button" class="pilula pilula--vidro" data-editar-perfil>${icone('editar', 15)} Editar</button>
+            <button type="button" class="pilula pilula--vidro" data-editar-perfil>${icone('editar', 16)}<span class="rot">Editar</span></button>
           </header>
           <dl class="folha__campos">${linhas.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
         </article>
 
         <article class="vidro cartao">
-          <header class="cartao__topo"><span class="cartao__titulo">${icone('sol', 18)} Aparência</span></header>
+          <header class="cartao__topo"><span class="cartao__titulo">${icone('sol', 18)}<span class="rot">Aparência</span></span></header>
           <div class="segmento segmento--tema" role="radiogroup" aria-label="Tema">
-            ${[['claro', 'Claro', 'sol'], ['escuro', 'Escuro', 'lua'], ['sistema', 'Sistema', 'aparelho']].map(([v, t, ic]) => html`<label class="segmento__op"><input type="radio" name="tema" value="${v}" data-tema-op ${v === preferenciaTema() ? 'checked' : ''}><span>${icone(ic, 16)}${t}</span></label>`)}
+            ${[['claro', 'Claro', 'sol'], ['escuro', 'Escuro', 'lua'], ['sistema', 'Sistema', 'aparelho']].map(([v, t, ic]) => html`<label class="segmento__op"><input type="radio" name="tema" value="${v}" data-tema-op ${v === preferenciaTema() ? 'checked' : ''}><span>${icone(ic, 16)}<span class="rot">${t}</span></span></label>`)}
           </div>
           <p class="suave pequeno">Em Sistema, o Norte acompanha o modo claro ou escuro do celular ou do computador.</p>
         </article>
 
         <article class="vidro cartao">
-          <header class="cartao__topo"><span class="cartao__titulo">${icone('documento', 18)} Checkpoints</span>
-            <button type="button" class="pilula pilula--branca" data-criar-backup>${icone('mais', 15)} Criar agora</button></header>
+          <header class="cartao__topo"><span class="cartao__titulo">${icone('documento', 18)}<span class="rot">Checkpoints</span></span>
+            <button type="button" class="pilula pilula--branca" data-criar-backup>${icone('mais', 16)}<span class="rot">Criar agora</span></button></header>
           <p class="suave pequeno">Cópias de tudo (lançamentos, contas, categorias, perfil e holerite). O Norte faz uma automática por dia e uma antes de qualquer restauração.</p>
           <div data-backups>${listaBackupsHtml()}</div>
-          <button type="button" class="botao botao--fantasma" data-baixar>${icone('externo', 16)} Baixar uma cópia (arquivo .json)</button>
+          <button type="button" class="botao botao--fantasma" data-baixar>${icone('externo', 16)}<span class="rot">Baixar uma cópia (arquivo .json)</span></button>
         </article>
       </div>
 
       <div class="planejar-col">
         <article class="vidro cartao">
-          <header class="cartao__topo"><span class="cartao__titulo">${icone('alvo', 18)} Categorias</span>
-            <button type="button" class="pilula pilula--vidro" data-nova-categoria>${icone('mais', 15)} Nova</button></header>
+          <header class="cartao__topo"><span class="cartao__titulo">${icone('alvo', 18)}<span class="rot">Categorias</span></span>
+            <button type="button" class="pilula pilula--vidro" data-nova-categoria>${icone('mais', 16)}<span class="rot">Nova</span></button></header>
           <ul class="lista-cats">${cats.map((c) => html`
             <li><button type="button" data-categoria="${c.id}"><span><b>${c.nome}</b><small class="suave">${c.subcategorias?.length ? c.subcategorias.join(', ') : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
           </ul>
@@ -89,7 +89,7 @@ function listaBackupsHtml() {
     <li>
       <span class="lista-backups__texto"><b>${b.data || '—'}</b><small class="suave">${b.nome}${b.nome === NOME_BACKUP_NORTE ? ' · protegido' : ''} · ${b.resumo?.despesas ?? '?'} lanç. · ${b.resumo?.contas ?? '?'} contas</small></span>
       <button type="button" class="pilula pilula--vidro" data-restaurar="${b.id}">Restaurar</button>
-      ${b.nome === NOME_BACKUP_NORTE ? html`<span class="espaco-ic" title="Protegido: não pode ser apagado">${icone('alvo', 14)}</span>` : html`<button type="button" class="botao-ic botao-ic--p" data-apagar-backup="${b.id}" aria-label="Apagar checkpoint de ${b.data}">${icone('lixeira', 15)}</button>`}
+      ${b.nome === NOME_BACKUP_NORTE ? html`<span class="espaco-ic" title="Protegido: não pode ser apagado">${icone('alvo', 14)}</span>` : html`<button type="button" class="botao-ic botao-ic--p" data-apagar-backup="${b.id}" aria-label="Apagar checkpoint de ${b.data}">${icone('lixeira', 16)}</button>`}
     </li>`)}</ul>`;
 }
 
@@ -126,11 +126,11 @@ function formCategoria(c) {
     ${c ? html`<p class="dica suave pequeno">Mudar o nome não muda os lançamentos antigos, que continuam com o nome anterior (como no app atual).</p>` : ''}
     <div class="folha__acoes">
       <button type="submit" class="botao botao--branco">${c ? 'Salvar categoria' : 'Criar categoria'}</button>
-      ${c ? html`<button type="button" class="botao botao--fantasma botao--perigo" data-apagar-categoria="${c.id}">${icone('lixeira', 16)} Apagar categoria</button>` : ''}
+      ${c ? html`<button type="button" class="botao botao--fantasma botao--perigo" data-apagar-categoria="${c.id}">${icone('lixeira', 16)}<span class="rot">Apagar categoria</span></button>` : ''}
     </div>
   </form>`;
 }
-const subcat = (s) => html`<span class="subcat" data-sub="${s}">${s}<button type="button" data-tirar-sub aria-label="Tirar ${s}">${icone('fechar', 13)}</button></span>`;
+const subcat = (s) => html`<span class="subcat" data-sub="${s}">${s}<button type="button" data-tirar-sub aria-label="Tirar ${s}">${icone('fechar', 14)}</button></span>`;
 
 function confirmar({ etiqueta, titulo, texto, botao, acao, id }) {
   return html`

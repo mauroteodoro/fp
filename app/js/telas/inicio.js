@@ -25,7 +25,7 @@ function seloConta(conta) {
   const src = logoDoBanco(id);
   return src
     ? html`<span class="selo"><img src="${src}" alt="" loading="lazy"></span>`
-    : html`<span class="selo selo--icone">${icone(BANCOS[id]?.icone || 'carteira', 17)}</span>`;
+    : html`<span class="selo selo--icone">${icone(BANCOS[id]?.icone || 'carteira', 18)}</span>`;
 }
 
 /** "hoje", "amanhã", "seg, 15" */
@@ -63,14 +63,14 @@ function hero({ total, contas, previsto, ehMesAtual, passado, resumo, renda }) {
     <div class="hero__valor">${valorGrande(ehMesAtual ? total : previsto, { contar: true })}</div>
     <div class="hero__previsao">${rodape}</div>
     <div class="hero__pilulas">
-      <span class="pilula pilula--clara">${icone('bussola', 15)} Sobra do mês <b>${valor(resumo.total)}</b></span>
-      ${renda.proxima ? html`<span class="pilula pilula--clara">${icone('entrada', 15)} ${renda.proxima.tipo} ${emDias(renda.proxima.data, renda.hoje)}</span>` : ''}
+      <span class="pilula pilula--clara">${icone('bussola', 16)}<span class="rot">Sobra do mês</span> <b>${valor(resumo.total)}</b></span>
+      ${renda.proxima ? html`<span class="pilula pilula--clara">${icone('entrada', 16)}<span class="rot">${renda.proxima.tipo} ${emDias(renda.proxima.data, renda.hoje)}</span></span>` : ''}
     </div>
     <div class="atalhos">
-      <button type="button" class="atalho" data-novo="saida"><span>${icone('mais', 21)}</span>Lançar</button>
-      <button type="button" class="atalho" data-novo="transferencia"><span>${icone('transferir', 21)}</span>Transferir</button>
-      <a class="atalho" href="#/movimentos" data-filtro-mov="apagar"><span>${icone('pagar', 21)}</span>Pagar</a>
-      <button type="button" class="atalho" data-novo="saida" data-com-arquivo><span>${icone('camera', 21)}</span>Comprovante</button>
+      <button type="button" class="atalho" data-novo="saida"><span>${icone('mais', 22)}</span>Lançar</button>
+      <button type="button" class="atalho" data-novo="transferencia"><span>${icone('transferir', 22)}</span>Transferir</button>
+      <a class="atalho" href="#/movimentos" data-filtro-mov="apagar"><span>${icone('pagar', 22)}</span>Pagar</a>
+      <button type="button" class="atalho" data-novo="saida" data-com-arquivo><span>${icone('camera', 22)}</span>Comprovante</button>
     </div>
   </div>`;
 }
@@ -99,7 +99,7 @@ function cartaoRitmo({ resumo, hoje, ehMesAtual, lancamentos }) {
   return html`
   <article class="vidro cartao ritmo ritmo--${est.classe}">
     <header class="cartao__topo">
-      <span class="cartao__titulo">${icone('bussola', 18)} Ritmo do mês</span>
+      <span class="cartao__titulo">${icone('bussola', 18)}<span class="rot">Ritmo do mês</span></span>
       <span class="etiqueta etiqueta--${est.classe}">${est.rotulo}</span>
     </header>
     <p class="ritmo__frase">${frase}</p>
@@ -122,7 +122,7 @@ function envelope(nome, env, icn) {
   const negativo = env.saldo < 0;
   return html`
   <article class="vidro cartao envelope ${negativo ? 'envelope--negativo' : ''}">
-    <span class="cartao__titulo">${icone(icn, 18)} ${nome}</span>
+    <span class="cartao__titulo">${icone(icn, 18)}<span class="rot">${nome}</span></span>
     <div class="envelope__valor">${valorGrande(env.saldo)}</div>
     <div class="barra-fina"><i style="width:${usado}%"></i></div>
     <div class="envelope__rodape suave pequeno">
@@ -141,7 +141,7 @@ function envelopes(resumo) {
     ${envelope('Salário', resumo.salario, 'dinheiro')}
     ${semVale ? '' : envelope('Vale', resumo.vale, 'calendario')}
   </div>
-  ${resumo.temHolerite ? '' : html`<p class="suave pequeno aviso-leve">${icone('alerta', 15)} Sem holerite salvo para ${nomeMes(estado.mes)}: os envelopes mostram só os lançamentos.</p>`}`;
+  ${resumo.temHolerite ? '' : html`<p class="suave pequeno aviso-leve">${icone('alerta', 16)} Sem holerite salvo para ${nomeMes(estado.mes)}: os envelopes mostram só os lançamentos.</p>`}`;
 }
 
 function linhaAgenda(l, hoje, atrasado) {
@@ -149,7 +149,7 @@ function linhaAgenda(l, hoje, atrasado) {
   return html`
   <li class="linha-mov linha-mov--toque">
     <a class="linha-mov__abrir" href="#/movimentos" data-ir-mov="${l.id}" data-ano="${l._data.getFullYear()}" data-mes-mov="${l._data.getMonth()}" aria-label="Abrir ${nomeLanc(l)} em Movimentos">
-    <span class="linha-mov__ic ${l._receita ? 'entra' : atrasado ? 'atrasado' : 'sai'}">${icone(l._receita ? 'entrada' : atrasado ? 'alerta' : 'saida', 17)}</span>
+    <span class="linha-mov__ic ${l._receita ? 'entra' : atrasado ? 'atrasado' : 'sai'}">${icone(l._receita ? 'entrada' : atrasado ? 'alerta' : 'saida', 18)}</span>
     <span class="linha-mov__texto"><b>${nomeLanc(l)}</b><small>${atrasado ? html`<em class="perigo">Venceu ${quando(l._data, hoje)}</em>` : maiuscula(quando(l._data, hoje))}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
     <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</span>
     <span class="linha-mov__ir">${icone('seta', 16)}</span>
@@ -164,7 +164,7 @@ function proximosDias({ agenda, rendas, hoje }) {
   return html`
   <article class="vidro cartao">
     <header class="cartao__topo">
-      <span class="cartao__titulo">${icone('calendario', 18)} Próximos 7 dias</span>
+      <span class="cartao__titulo">${icone('calendario', 18)}<span class="rot">Próximos 7 dias</span></span>
       ${aPagar > 0 ? html`<span class="suave pequeno">A pagar ${valor(aPagar)}</span>` : ''}
     </header>
     ${vazio ? html`<p class="suave vazio-curto">Nada vencendo nos próximos dias.</p>` : html`
@@ -173,7 +173,7 @@ function proximosDias({ agenda, rendas, hoje }) {
       ${rendasNaJanela.map((e) => html`
         <li class="linha-mov linha-mov--toque">
           <a class="linha-mov__abrir" href="#/planejar" aria-label="Ver holerite no Planejar">
-          <span class="linha-mov__ic entra">${icone('entrada', 17)}</span>
+          <span class="linha-mov__ic entra">${icone('entrada', 18)}</span>
           <span class="linha-mov__texto"><b>${e.tipo}</b><small>${maiuscula(quando(e.data, hoje))} · previsto pelo holerite</small></span>
           <span class="linha-mov__valor entra">+${valor(e.valor)}</span>
           <span class="linha-mov__ir">${icone('seta', 16)}</span>
@@ -190,7 +190,7 @@ function orcamentos(dados, lancamentos) {
   return html`
   <article class="vidro cartao">
     <header class="cartao__topo">
-      <span class="cartao__titulo">${icone('alvo', 18)} Orçamentos</span>
+      <span class="cartao__titulo">${icone('alvo', 18)}<span class="rot">Orçamentos</span></span>
       ${st.tetoTotal ? html`<span class="suave pequeno">${valor(st.totalGasto)} de ${valor(st.tetoTotal)}</span>` : ''}
     </header>
     ${st.itens.length ? html`
@@ -213,15 +213,15 @@ function ultimosMovimentos(lancamentos) {
   return html`
   <article class="vidro cartao">
     <header class="cartao__topo">
-      <span class="cartao__titulo">${icone('movimentos', 18)} Últimos movimentos</span>
+      <span class="cartao__titulo">${icone('movimentos', 18)}<span class="rot">Últimos movimentos</span></span>
       <a class="suave pequeno" href="#/movimentos">Ver todos</a>
     </header>
     ${doMes.length ? html`
     <ul class="lista-mov">
       ${doMes.map((l) => html`
         <li class="linha-mov">
-          <span class="linha-mov__ic ${l.isTransferencia && !l.isTerceiro ? 'neutro' : l._receita ? 'entra' : 'sai'}">${icone(l.isTransferencia && !l.isTerceiro ? 'transferir' : l._receita ? 'entrada' : 'saida', 17)}</span>
-          <span class="linha-mov__texto"><b>${nomeLanc(l)}${l._anexos?.length ? html` <span class="clipe" title="Tem comprovante">${icone('clipe', 13)}</span>` : ''}</b><small>${l._data.getTime() ? `${l._data.getDate()} ${nomeMesCurto(l._data.getMonth())}` : ''}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
+          <span class="linha-mov__ic ${l.isTransferencia && !l.isTerceiro ? 'neutro' : l._receita ? 'entra' : 'sai'}">${icone(l.isTransferencia && !l.isTerceiro ? 'transferir' : l._receita ? 'entrada' : 'saida', 18)}</span>
+          <span class="linha-mov__texto"><b>${nomeLanc(l)}${l._anexos?.length ? html` <span class="clipe" title="Tem comprovante">${icone('clipe', 14)}</span>` : ''}</b><small>${l._data.getTime() ? `${l._data.getDate()} ${nomeMesCurto(l._data.getMonth())}` : ''}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
           <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</span>
         </li>`)}
     </ul>` : html`<p class="suave vazio-curto">Nenhum movimento pago neste mês ainda.</p>`}

@@ -72,22 +72,22 @@ function linha(l, contas) {
   const conta = contas.find((c) => c.id === l.contaId)?.nome;
   const detalhes = [l.categoria, conta].filter(Boolean).join(' · ');
   const marcas = [
-    l.isRecorrente ? html`<span class="marca">${icone('repetir', 11)} Fixa</span>` : '',
+    l.isRecorrente ? html`<span class="marca">${icone('repetir', 12)}<span class="rot">Fixa</span></span>` : '',
     l.totalParcelas ? html`<span class="marca">${l.parcelaAtual}/${l.totalParcelas}</span>` : '',
     l._atrasado && !l._receita ? html`<span class="marca marca--perigo">Atrasada</span>` : '',
-    l._anexos?.length ? html`<span class="clipe" title="Tem comprovante">${icone('clipe', 13)}</span>` : '',
+    l._anexos?.length ? html`<span class="clipe" title="Tem comprovante">${icone('clipe', 14)}</span>` : '',
   ];
   const pode = podeAlternarPago(l);
   return html`
   <li class="linha-mov linha-mov--toque ${l._pago ? '' : 'pendente'}">
     <button type="button" class="linha-mov__abrir" data-abrir="${l.id}" aria-label="Ver ${l.descricao || 'lançamento'}">
-      <span class="linha-mov__ic ${cls}">${icone(ic, 17)}</span>
+      <span class="linha-mov__ic ${cls}">${icone(ic, 18)}</span>
       <span class="linha-mov__texto"><b>${l.descricao || 'Sem descrição'}</b><small>${marcas}${detalhes}</small></span>
       <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</span>
     </button>
     ${pode
-      ? html`<button type="button" class="check ${l._pago ? 'check--ok' : ''}" data-pagar="${l.id}" aria-pressed="${l._pago}" aria-label="${l._pago ? 'Desmarcar pagamento' : 'Marcar como pago'}">${icone('pagar', 15)}</button>`
-      : html`<span class="check check--fixo" title="Ajuste de saldo">${icone('pagar', 15)}</span>`}
+      ? html`<button type="button" class="check ${l._pago ? 'check--ok' : ''}" data-pagar="${l.id}" aria-pressed="${l._pago}" aria-label="${l._pago ? 'Desmarcar pagamento' : 'Marcar como pago'}">${icone('pagar', 16)}</button>`
+      : html`<span class="check check--fixo" title="Ajuste de saldo">${icone('pagar', 16)}</span>`}
   </li>`;
 }
 
@@ -127,8 +127,8 @@ function resumo(dados, hoje) {
   const t = totais(itensDoMes(dados, hoje));
   return html`
   <div class="mov-resumo">
-    <div class="vidro mini"><small>${icone('entrada', 14)} Entradas</small><b class="entra">${valor(t.entradas)}</b></div>
-    <div class="vidro mini"><small>${icone('saida', 14)} Saídas</small><b>${valor(t.saidas)}</b></div>
+    <div class="vidro mini"><small>${icone('entrada', 14)}<span class="rot">Entradas</span></small><b class="entra">${valor(t.entradas)}</b></div>
+    <div class="vidro mini"><small>${icone('saida', 14)}<span class="rot">Saídas</span></small><b>${valor(t.saidas)}</b></div>
     <div class="vidro mini"><small>Saldo do mês</small><b class="${t.saldo < 0 ? 'perigo' : ''}">${valor(t.saldo)}</b></div>
   </div>`;
 }
@@ -190,10 +190,10 @@ function detalhe(l, dados) {
     <div data-galeria>${galeria(l._anexos || [], { editavel: dados.brutos.despesas.has(String(l.id)) })}</div>
   </div>` : ''}
   <div class="folha__acoes">
-    ${pode ? html`<button type="button" class="botao ${l._pago ? 'botao--vidro' : 'botao--branco'}" data-pagar="${l.id}">${icone('pagar', 18)} ${l._pago ? 'Desmarcar pagamento' : (l._receita ? 'Marcar como recebido' : 'Marcar como pago')}</button>` : ''}
+    ${pode ? html`<button type="button" class="botao ${l._pago ? 'botao--vidro' : 'botao--branco'}" data-pagar="${l.id}">${icone('pagar', 18)}<span class="rot">${l._pago ? 'Desmarcar pagamento' : (l._receita ? 'Marcar como recebido' : 'Marcar como pago')}</span></button>` : ''}
     <div class="acoes-linha">
-      ${editavel ? html`<button type="button" class="botao botao--vidro" data-editar="${l.id}">${icone('editar', 18)} Editar</button>` : ''}
-      ${l.isAjuste ? '' : html`<button type="button" class="botao botao--vidro botao--perigo" data-apagar="${l.id}">${icone('lixeira', 18)} Apagar</button>`}
+      ${editavel ? html`<button type="button" class="botao botao--vidro" data-editar="${l.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>` : ''}
+      ${l.isAjuste ? '' : html`<button type="button" class="botao botao--vidro botao--perigo" data-apagar="${l.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>`}
     </div>
     ${l.isRecorrente && !l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-encerrar="${l.id}">Encerrar esta fixa depois de ${nomeMes(estado.mes)}</button>` : ''}
     ${l.isRecorrente && l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-reativar="${l.id}">Reativar esta fixa</button>` : ''}
@@ -219,7 +219,7 @@ function confirmarApagar(l) {
     ${opcoes.map(([v, t], i) => html`<label class="segmento__op"><input type="radio" name="escopoApagar" value="${v}" ${i === 0 ? 'checked' : ''}><span>${t}</span></label>`)}
   </div>` : ''}
   <div class="folha__acoes">
-    <button type="button" class="botao botao--perigo-cheio" data-confirmar-apagar="${l.id}">${icone('lixeira', 18)} Apagar</button>
+    <button type="button" class="botao botao--perigo-cheio" data-confirmar-apagar="${l.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
     <button type="button" class="botao botao--vidro" data-voltar="${l.id}">Voltar</button>
   </div>`;
 }

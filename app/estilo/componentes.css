@@ -49,3 +49,16 @@
 
 @keyframes subir { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ===== Ícones: geometria =====
+   1. Todo ícone é desenhado numa grade 24×24 com a "tinta" centrada (ver OTICA em js/ui/icones.js).
+   2. Botão só com ícone: caixa quadrada/redonda com display:grid + place-items:center.
+   3. Ícone + texto: o texto é aparado à altura das maiúsculas (text-box), então o
+      align-items:center da linha alinha o meio do ícone com o meio das letras, sem
+      depender das sobras da fonte. Conferido por tests/navegador/alinhamento.cjs (≤ 0,5 px). */
+.ic { overflow: visible; }
+.rot { text-box: trim-both cap alphabetic; min-width: 0; }
+.pilula > b { text-box: trim-both cap alphabetic; }
+/* Pílula com ícone na frente: o ícone fica concêntrico com a ponta redonda.
+   Raio = altura / 2; espaço do lado do ícone = raio − metade do ícone (32px e ícone 16 → 8px). */
+.pilula:has(> .ic:first-child) { padding-left: calc(var(--alt-pilula, 32px) / 2 - 8px); }
