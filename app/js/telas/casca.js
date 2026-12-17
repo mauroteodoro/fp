@@ -4,7 +4,7 @@ import { html, montar, $, $$, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
 import { alternarOcultos, valoresOcultos, animarContagens } from '../ui/valores.js';
-import { mudarMes, voltarParaHoje, filtrosMov } from '../ui/estado.js';
+import { mudarMes, voltarParaHoje, filtrosMov, estado, focoMov } from '../ui/estado.js';
 import { telaInicio } from './inicio.js';
 import { telaMovimentos, ligarMovimentos } from './movimentos.js';
 import { abrirLancamento } from './lancamento.js';
@@ -77,6 +77,8 @@ export function montarCasca(raiz, dados, usuario) {
       : id === 'ajustes' ? telaAjustes(dados, usuario)
       : telaEmBreve(id, ROTAS.find((r) => r.id === id).titulo);
     montar(tela, conteudo);
+    // A saudação acompanha o perfil: editar o nome em Ajustes já muda aqui.
+    $('.ola', raiz).textContent = `Olá, ${primeiroNome(dados, usuario)}!`;
     tela.classList.remove('entrando'); void tela.offsetWidth; tela.classList.add('entrando');
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
     animarContagens(tela);
@@ -88,7 +90,7 @@ export function montarCasca(raiz, dados, usuario) {
   }
 
   raiz.addEventListener('click', async (e) => {
-    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov],[data-novo],[data-recolher]');
+    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov],[data-novo],[data-recolher],[data-ir-mov]');
     if (!alvo) return;
     if (alvo.hasAttribute('data-recolher')) {
       const recolher = !menuRecolhido();
@@ -99,6 +101,14 @@ export function montarCasca(raiz, dados, usuario) {
       return;
     }
     if (alvo.dataset.novo) { abrirLancamento(dados, { modo: alvo.dataset.novo, escolherArquivo: alvo.hasAttribute('data-com-arquivo'), aoSalvar: () => render({ rolar: false }) }); return; }
+    if (alvo.dataset.irMov) {
+      // Próximos 7 dias → o mesmo lançamento em Movimentos, sem filtros que o escondam.
+      Object.assign(estado, { ano: Number(alvo.dataset.ano), mes: Number(alvo.dataset.mesMov) });
+      Object.assign(filtrosMov, { busca: '', conta: '', status: 'todos' });
+      focoMov.id = alvo.dataset.irMov;
+      if (rotaAtual() === 'movimentos') { e.preventDefault(); render(); }
+      return;
+    }
     if (alvo.dataset.filtroMov) { Object.assign(filtrosMov, { busca: '', conta: '', status: alvo.dataset.filtroMov }); return; }
     if (alvo.dataset.mes) {
       if (alvo.dataset.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(alvo.dataset.mes));
