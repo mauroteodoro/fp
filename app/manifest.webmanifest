@@ -5,7 +5,7 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0B0C0B",
+  "background_color": "#141404",
   "theme_color": "#0B0C0B",
   "icons": [
     { "src": "marca/icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
