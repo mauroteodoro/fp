@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      var p; try { p = localStorage.getItem('norte:tema'); } catch (e) {}
+      var t = p === 'escuro' || (p === 'sistema' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = t;
+    })();
+  </script>
+  <title>Norte · Identidade visual</title>
+  <link rel="icon" href="norte.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- O manual usa os mesmos arquivos do app: o que se vê aqui é o que o app usa. -->
+  <link rel="stylesheet" href="../estilo/tokens.css">
+  <link rel="stylesheet" href="../estilo/base.css">
+  <link rel="stylesheet" href="../estilo/componentes.css">
+  <link rel="stylesheet" href="../estilo/telas.css">
+  <link rel="stylesheet" href="../estilo/tema-claro.css">
+  <link rel="stylesheet" href="identidade.css">
+  <script type="module" src="identidade.js"></script>
+</head>
+<body>
+  <div id="manual"></div>
+</body>
+</html>

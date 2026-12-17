@@ -58,6 +58,30 @@
   --fonte: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --cap: .703; /* altura das maiúsculas da Outfit, em em: base do alinhamento ícone + texto */
 
+  /* Escala de tipos: os únicos tamanhos de letra do app (ver marca/identidade.html).
+     Valores de dinheiro grandes usam numero/numero-g/gigante; texto corrido, corpo. */
+  --t-micro: 11px;       /* selos e marcas mínimas */
+  --t-legenda: 12.5px;   /* legendas, rótulos de eixo, datas */
+  --t-pequeno: 13.5px;   /* texto de apoio, links de seção */
+  --t-apoio: 14.5px;     /* linhas de lista secundárias, botões pequenos */
+  --t-corpo: 15px;       /* texto do app */
+  --t-campo: 16px;       /* campos de formulário (16px evita zoom no iPhone) */
+  --t-subtitulo: 17px;   /* títulos de seção e de linha */
+  --t-titulo-p: 20px;
+  --t-titulo: 22px;
+  --t-titulo-g: 28px;
+  --t-display: 32px;     /* título de tela */
+  --t-numero: 38px;      /* valores em destaque */
+  --t-numero-g: 44px;    /* saldo */
+  --t-gigante: 58px;     /* saldo no computador */
+  --peso-leve: 300;
+  --peso-normal: 400;
+  --peso-medio: 500;     /* peso da marca: títulos, valores, botões */
+  --peso-forte: 600;
+
+  /* Espaço: grade de 4px */
+  --e-1: 4px; --e-2: 8px; --e-3: 12px; --e-4: 16px; --e-5: 20px; --e-6: 24px; --e-8: 32px; --e-10: 40px;
+
   /* Movimento */
   --mola: cubic-bezier(.34, 1.4, .5, 1);
   --suave: cubic-bezier(.22, .9, .28, 1);

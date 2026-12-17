@@ -14,7 +14,7 @@ const mensagem = (e) => ERROS[e?.code] || 'Não foi possível entrar. Tente de n
 
 export function telaLogin(raiz) {
   montar(raiz, html`
-  <main class="login">
+  <main class="login com-padrao">
     <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
     <form class="login__caixa vidro" novalidate>
       <div class="login__marca">${logo(64)}<span>Norte</span></div>

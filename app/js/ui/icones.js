@@ -61,3 +61,6 @@ export const icone = (nome, tamanho = 20) => {
   const [x, y] = OTICA[nome] || [0, 0];
   return seguro(`<svg class="ic" width="${tamanho}" height="${tamanho}" viewBox="${x} ${y} 24 24" aria-hidden="true">${P[nome] || ''}</svg>`);
 };
+
+/** Nomes de todos os ícones (usado pelo manual da marca, marca/identidade.html). */
+export const NOMES_ICONES = Object.keys(P);
