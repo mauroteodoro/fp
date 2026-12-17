@@ -148,6 +148,7 @@
 .linha-mov:last-child { border-bottom: 0; padding-bottom: 2px; }
 .linha-mov__ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--sutil); border: 1px solid var(--borda); color: var(--texto-2); }
 .linha-mov__ic.entra { color: var(--ganho); background: rgba(34,212,181,.08); border-color: rgba(34,212,181,.22); }
+.linha-mov__ic.sai { color: var(--perda); background: rgba(255,107,107,.08); border-color: rgba(255,107,107,.22); }
 .linha-mov__ic.atrasado { color: var(--perda); background: rgba(255,107,107,.08); border-color: rgba(255,107,107,.25); }
 .linha-mov__ic.neutro { color: var(--gelo); }
 .linha-mov__texto { flex: 1; min-width: 0; display: grid; }

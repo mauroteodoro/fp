@@ -64,7 +64,7 @@ function iconeDoItem(l) {
   if (l.isAjuste) return ['ajuste', 'neutro'];
   if (transfPropria(l)) return ['transferir', 'neutro'];
   if (l._atrasado && !l._receita) return ['alerta', 'atrasado'];
-  return l._receita ? ['entrada', 'entra'] : ['saida', ''];
+  return l._receita ? ['entrada', 'entra'] : ['saida', 'sai'];
 }
 
 function linha(l, contas) {

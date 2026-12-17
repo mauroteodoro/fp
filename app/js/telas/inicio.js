@@ -143,7 +143,7 @@ function envelopes(resumo) {
 function linhaAgenda(l, hoje, atrasado) {
   return html`
   <li class="linha-mov">
-    <span class="linha-mov__ic ${l._receita ? 'entra' : atrasado ? 'atrasado' : ''}">${icone(l._receita ? 'entrada' : atrasado ? 'alerta' : 'saida', 17)}</span>
+    <span class="linha-mov__ic ${l._receita ? 'entra' : atrasado ? 'atrasado' : 'sai'}">${icone(l._receita ? 'entrada' : atrasado ? 'alerta' : 'saida', 17)}</span>
     <span class="linha-mov__texto"><b>${nomeLanc(l)}</b><small>${atrasado ? html`<em class="perigo">Venceu ${quando(l._data, hoje)}</em>` : maiuscula(quando(l._data, hoje))}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
     <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</span>
   </li>`;
@@ -209,7 +209,7 @@ function ultimosMovimentos(lancamentos) {
     <ul class="lista-mov">
       ${doMes.map((l) => html`
         <li class="linha-mov">
-          <span class="linha-mov__ic ${l._receita ? 'entra' : ''} ${l.isTransferencia && !l.isTerceiro ? 'neutro' : ''}">${icone(l.isTransferencia && !l.isTerceiro ? 'transferir' : l._receita ? 'entrada' : 'saida', 17)}</span>
+          <span class="linha-mov__ic ${l.isTransferencia && !l.isTerceiro ? 'neutro' : l._receita ? 'entra' : 'sai'}">${icone(l.isTransferencia && !l.isTerceiro ? 'transferir' : l._receita ? 'entrada' : 'saida', 17)}</span>
           <span class="linha-mov__texto"><b>${nomeLanc(l)}${l._anexos?.length ? html` <span class="clipe" title="Tem comprovante">${icone('clipe', 13)}</span>` : ''}</b><small>${l._data.getTime() ? `${l._data.getDate()} ${nomeMesCurto(l._data.getMonth())}` : ''}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
           <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</span>
         </li>`)}

@@ -77,6 +77,8 @@ export function montarCasca(raiz, dados, usuario) {
       : id === 'ajustes' ? telaAjustes(dados, usuario)
       : telaEmBreve(id, ROTAS.find((r) => r.id === id).titulo);
     montar(tela, conteudo);
+    // A saudação acompanha o perfil: editar o nome em Ajustes já muda aqui.
+    $('.ola', raiz).textContent = `Olá, ${primeiroNome(dados, usuario)}!`;
     tela.classList.remove('entrando'); void tela.offsetWidth; tela.classList.add('entrando');
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
     animarContagens(tela);
