@@ -4,13 +4,13 @@
 // casca.js) e o motor de dados (js/motor, js/dados) continuam no repositório,
 // fora da interface, para serem reaproveitados quando cada parte voltar.
 import { html, montar } from '../ui/dom.js';
-import { logo } from '../ui/marca.js';
+import { logotipo } from '../ui/marca.js';
 import { interruptorTema, ligarInterruptorTema } from '../ui/interruptor-tema.js';
 
 export function montarCabecalho(raiz) {
   montar(raiz, html`
   <header class="cabecalho">
-    <a class="cabecalho__marca" href="./" aria-label="Norte · Finanças pessoais">${logo(30)}<span>Finanças pessoais</span></a>
+    <a class="cabecalho__marca" href="./" aria-label="Norte · Finanças pessoais">${logotipo(26)}<span>Finanças pessoais</span></a>
     ${interruptorTema()}
   </header>
   <main id="tela" tabindex="-1"></main>`);
