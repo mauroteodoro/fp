@@ -21,6 +21,13 @@
   --borda: rgba(255,255,255,.08);
   --borda-forte: rgba(255,255,255,.14);
   --sutil: rgba(255,255,255,.06);
+  --sutil-forte: rgba(255,255,255,.11);
+  --campo: rgba(255,255,255,.05);       /* fundo de campos e controles */
+  --folha: #10131C;                     /* folhas e menus sólidos */
+  --forte: #fff;                        /* texto em destaque máximo */
+  --tinta: #fff;                        /* pílulas e botões principais */
+  --sobre-tinta: #05070D;
+  --sombra: rgba(0,0,0,.5);
 
   /* Forma */
   --raio-p: 12px;
@@ -38,4 +45,34 @@
   /* Medidas */
   --barra-altura: 66px;
   --lateral: 244px;
+  --largura-conteudo: 1240px; /* largura máxima do conteúdo no computador */
+}
+
+/* Tema claro: mesma identidade (azul, verde, coral, Outfit), sobre papel gelo.
+   O tema é escolhido em Ajustes e aplicado em <html data-tema> antes da pintura. */
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --noite: #F3F5FA;
+  --azul-escuro: #1C47D6;
+  --gelo: #3170FF;        /* nos acentos, o gelo vira o próprio azul para ter contraste */
+  --ganho: #0F9F86;
+  --perda: #E5484D;
+  --atencao: #B9770E;
+
+  --texto: #0B1020;
+  --texto-2: #5A6378;
+  --texto-3: #8E96A8;
+
+  --vidro: linear-gradient(180deg, rgba(255,255,255,.92), rgba(255,255,255,.78));
+  --vidro-solido: rgba(255,255,255,.86);
+  --borda: rgba(11,16,32,.08);
+  --borda-forte: rgba(11,16,32,.14);
+  --sutil: rgba(11,16,32,.045);
+  --sutil-forte: rgba(11,16,32,.08);
+  --campo: #fff;
+  --folha: #FFFFFF;
+  --forte: #0B1020;
+  --tinta: #0B1020;
+  --sobre-tinta: #fff;
+  --sombra: rgba(23,35,79,.14);
 }

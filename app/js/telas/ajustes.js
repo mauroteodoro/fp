@@ -5,6 +5,7 @@ import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { estado } from '../ui/estado.js';
+import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
 import { salvarPerfil, salvarCategoria } from '../motor/ajustes.js';
 import { listaDeCategorias, CATEGORIAS_PADRAO } from '../dados/categorias.js';
@@ -44,6 +45,14 @@ export function telaAjustes(dados, usuario) {
             <button type="button" class="pilula pilula--vidro" data-editar-perfil>${icone('editar', 15)} Editar</button>
           </header>
           <dl class="folha__campos">${linhas.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
+        </article>
+
+        <article class="vidro cartao">
+          <header class="cartao__topo"><span class="cartao__titulo">${icone('sol', 18)} Aparência</span></header>
+          <div class="segmento segmento--tema" role="radiogroup" aria-label="Tema">
+            ${[['claro', 'Claro', 'sol'], ['escuro', 'Escuro', 'lua'], ['sistema', 'Sistema', 'aparelho']].map(([v, t, ic]) => html`<label class="segmento__op"><input type="radio" name="tema" value="${v}" data-tema-op ${v === preferenciaTema() ? 'checked' : ''}><span>${icone(ic, 16)}${t}</span></label>`)}
+          </div>
+          <p class="suave pequeno">Em Sistema, o Norte acompanha o modo claro ou escuro do celular ou do computador.</p>
         </article>
 
         <article class="vidro cartao">
@@ -267,5 +276,6 @@ export function ligarAjustes(tela, dados, renderizar, signal) {
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
   }, { signal });
+  tela.addEventListener('change', (e) => { if (e.target.matches('[data-tema-op]')) escolherTema(e.target.value); }, { signal });
   signal.addEventListener('abort', () => { folha?.fechar(); });
 }

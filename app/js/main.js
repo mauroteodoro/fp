@@ -6,9 +6,11 @@ import { montarCasca } from './telas/casca.js';
 import { html, montar } from './ui/dom.js';
 import { logo } from './ui/marca.js';
 import { aplicarOcultos } from './ui/valores.js';
+import { aplicarTema } from './ui/tema.js';
 
 const raiz = document.getElementById('app');
 aplicarOcultos();
+aplicarTema();
 
 function carregando() {
   montar(raiz, html`<div class="abertura">${logo(72)}<div class="abertura__barra"><i></i></div></div>`);
