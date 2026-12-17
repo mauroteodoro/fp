@@ -41,7 +41,8 @@
 #tela.entrando { animation: tela-entra var(--t-lento) var(--sair) both; }
 #tela.entrando .surge { animation: surgir var(--t-lento) var(--sair) both; animation-delay: calc(min(var(--i, 0), 8) * 35ms); }
 @keyframes tela-entra { from { transform: translateX(calc(var(--dir, 0) * 28px)); } to { transform: none; } }
-@keyframes surgir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* Como no vídeo de referência, o bloco também sai de um leve desfoque. */
+@keyframes surgir { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
 
 /* ===== Folha (painel) ===== */
 .folha-fundo { animation: aparecer-fundo var(--t-medio) ease both; }

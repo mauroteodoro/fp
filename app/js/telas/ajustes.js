@@ -276,6 +276,10 @@ export function ligarAjustes(tela, dados, renderizar, signal) {
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
   }, { signal });
-  tela.addEventListener('change', (e) => { if (e.target.matches('[data-tema-op]')) escolherTema(e.target.value); }, { signal });
+  tela.addEventListener('change', (e) => {
+    if (!e.target.matches('[data-tema-op]')) return;
+    const r = e.target.closest('label').getBoundingClientRect();
+    escolherTema(e.target.value, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+  }, { signal });
   signal.addEventListener('abort', () => { folha?.fechar(); });
 }

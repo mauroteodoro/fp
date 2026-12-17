@@ -1,57 +1,48 @@
-/* Tema claro: ajustes que as variáveis de tokens.css não cobrem sozinhas.
-   O cartão azul do Início, o botão azul e o logo continuam iguais nos dois temas. */
-[data-tema="claro"] body { background: radial-gradient(1200px 600px at 0% 0%, rgba(49,112,255,.07), transparent 60%), var(--noite); }
+/* Tema claro (padrão): papel cinza-gelo, cartões quase brancos com luz no topo
+   e sombra macia, tinta preta para o que está ativo. Escolhido em Ajustes ou no
+   botão de sol/lua e aplicado em <html data-tema> antes da pintura. */
+:root[data-tema="claro"] {
+  color-scheme: light;
+  --noite: #E5E7E2;
+  --azul: #0A0A0A;
+  --azul-claro: #0A0A0A;
+  --azul-escuro: #0A0A0A;
+  --gelo: #2A2B28;
+  --acento-rgb: 10,10,10;
+  --ganho: #1F8F5F;
+  --perda: #D2453D;
+  --atencao: #A86F0C;
+  --ganho-rgb: 31,143,95;
+  --perda-rgb: 210,69,61;
+  --atencao-rgb: 168,111,12;
 
-/* Brilhos do fundo: bem mais discretos no papel claro */
-[data-tema="claro"] .brilho--a { background: rgba(49,112,255,.16); }
-[data-tema="claro"] .brilho--b { background: rgba(34,212,181,.10); }
+  --texto: #0A0A0A;
+  --texto-2: #6B6D67;
+  --texto-3: #9FA19B;
 
-/* Cartões de vidro: brancos, com sombra leve em vez de brilho */
-[data-tema="claro"] .vidro { box-shadow: 0 1px 2px rgba(11,16,32,.04), 0 8px 24px -12px var(--sombra); }
-[data-tema="claro"] .selo--icone { color: var(--texto-2); }
+  --cartao: #F1F3F0;
+  --vidro: linear-gradient(180deg, #F6F7F5, #EEF0EC);
+  --vidro-solido: rgba(244,245,242,.86);
+  --borda: rgba(10,10,10,.06);
+  --borda-forte: rgba(10,10,10,.12);
+  --sutil: rgba(10,10,10,.045);
+  --sutil-forte: rgba(10,10,10,.08);
+  --campo: #F7F8F6;
+  --folha: #F3F4F1;
+  --forte: #000;
+  --tinta: #0A0A0A;
+  --sobre-tinta: #fff;
+  --sombra: rgba(30,32,26,.16);
+  --sombra-cartao: 0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(20,22,18,.04), 0 14px 32px -18px rgba(20,22,18,.28);
+  --realce: rgba(255,255,255,.9);
 
-/* Saudação em degradê */
-[data-tema="claro"] .ola { background-image: linear-gradient(90deg, var(--texto-2) 0%, var(--texto-2) 25%, var(--texto) 45%); }
+  --destaque: #0A0A0A;
+  --sobre-destaque: #F4F4F0;
+  --sobre-destaque-2: rgba(244,244,240,.6);
+  --destaque-sutil: rgba(255,255,255,.1);
+  --destaque-borda: rgba(255,255,255,.14);
+}
 
-/* Navegação */
-[data-tema="claro"] .barra { border-color: var(--borda); box-shadow: 0 16px 36px -12px var(--sombra); }
-[data-tema="claro"] .barra__item.ativo,
-[data-tema="claro"] .lateral__item.ativo { background: rgba(49,112,255,.1); border-color: rgba(49,112,255,.25); color: var(--azul); }
-[data-tema="claro"] .barra__mais { box-shadow: 0 10px 24px -8px rgba(11,16,32,.45); }
-[data-tema="claro"] .lateral { background: rgba(255,255,255,.6); }
-
-/* Botões e pílulas principais (pílula branca vira tinta escura) */
-[data-tema="claro"] .botao--branco:hover,
-[data-tema="claro"] .pilula--branca:hover { box-shadow: 0 10px 24px -10px rgba(11,16,32,.5); }
-[data-tema="claro"] .chip.ativo { box-shadow: 0 8px 18px -10px rgba(11,16,32,.5); }
-[data-tema="claro"] .botao-ic { backdrop-filter: none; background: #fff; box-shadow: 0 1px 2px rgba(11,16,32,.06); }
-[data-tema="claro"] .botao-ic:hover { background: #fff; border-color: var(--borda-forte); }
-
-/* Ritmo do mês */
-[data-tema="claro"] .trilho__marca,
-[data-tema="claro"] .ritmo__dias i.hoje { background: var(--tinta); box-shadow: none; }
-[data-tema="claro"] .ritmo__dias i { background: rgba(49,112,255,.35); }
-[data-tema="claro"] .ritmo__dias i.futuro { background: var(--sutil-forte); }
-[data-tema="claro"] .trilho i { box-shadow: none; }
-
-/* Folhas, avisos e visor */
-[data-tema="claro"] .folha-fundo { background: rgba(11,16,32,.28); }
-[data-tema="claro"] .folha { box-shadow: 0 -20px 60px rgba(11,16,32,.18); }
-[data-tema="claro"] .aviso { background: rgba(11,16,32,.92); color: #fff; border-color: transparent; box-shadow: 0 20px 40px -12px rgba(11,16,32,.45); }
-[data-tema="claro"] .interruptor i::after { box-shadow: 0 1px 3px rgba(11,16,32,.25); }
-[data-tema="claro"] .check--ok .ic { color: #fff; }
 [data-tema="claro"] .campo input[type=date]::-webkit-calendar-picker-indicator { filter: opacity(.6); }
-[data-tema="claro"] .comp__tirar { color: #fff; }
-
-/* Carteira e Planejar */
-[data-tema="claro"] .patrimonio { background: radial-gradient(120% 120% at 0% 0%, rgba(49,112,255,.12), transparent 60%), var(--vidro); }
-[data-tema="claro"] .distribuicao i,
-[data-tema="claro"] .legenda i { background: rgba(49,112,255,var(--o)); }
-[data-tema="claro"] .anel__fatia--vale { stroke: #A3BDFF; }
-[data-tema="claro"] .anel__cor--vale { background: #A3BDFF; }
-[data-tema="claro"] .reordenando .conta--grande { border-color: rgba(49,112,255,.4); }
-[data-tema="claro"] .comp--novo { border-color: rgba(49,112,255,.35); }
-
-/* Troca de tema suave (só durante a troca feita em Ajustes) */
-.trocando-tema *, .trocando-tema *::before, .trocando-tema *::after { transition: background-color .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease !important; }
-[data-tema="claro"] .linha-mov.pendente .linha-mov__valor.entra { color: var(--ganho); opacity: .75; }
+[data-tema="claro"] .folha-fundo { background: rgba(20,22,18,.22); }
+[data-tema="claro"] .visor { background: rgba(20,22,18,.86); }
