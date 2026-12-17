@@ -17,7 +17,7 @@
 
 /* ===== Toque ===== */
 .botao, .botao-ic, .pilula, .chip, .barra__item, .barra__mais, .lateral__item, .abas-lanc button,
-.segmento__op span, .linha-mov__abrir, .linha-ajuste, .campo__acao, .comp__tirar, .comp--novo, .conta, .atalho span {
+.segmento__op > span, .linha-mov__abrir, .linha-ajuste, .campo__acao, .comp__tirar, .comp--novo, .conta, .atalho span {
   touch-action: manipulation;
   transition: transform var(--t-medio) var(--volta), background-color var(--t-rapido) ease, color var(--t-rapido) ease,
     border-color var(--t-rapido) ease, box-shadow var(--t-medio) ease, opacity var(--t-rapido) ease, padding var(--t-medio) var(--sair);
@@ -25,7 +25,7 @@
 .botao:active:not(:disabled), .pilula:is(button, a):active, .chip:active, .abas-lanc button:active, .linha-ajuste:active, .conta:active {
   transform: scale(.97); transition-duration: var(--t-toque); transition-timing-function: ease-out;
 }
-.botao-ic:active, .barra__item:active, .campo__acao:active, .comp__tirar:active, .segmento__op:active span { transform: scale(.92); transition-duration: var(--t-toque); transition-timing-function: ease-out; }
+.botao-ic:active, .barra__item:active, .campo__acao:active, .comp__tirar:active, .segmento__op:active > span { transform: scale(.92); transition-duration: var(--t-toque); transition-timing-function: ease-out; }
 .barra__mais:active { transform: scale(.9) rotate(90deg); transition-duration: var(--t-toque); }
 .atalho:active span { transform: scale(.9); transition-duration: var(--t-toque); }
 .linha-mov__abrir:active { transform: scale(.985); transition-duration: var(--t-toque); }
@@ -34,13 +34,6 @@
 .botao-ic--p, .comp__tirar, .campo__acao { position: relative; }
 .botao-ic--p::after, .comp__tirar::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
 .comp__tirar::after { inset: -10px; }
-
-/* Hover só onde existe mouse; no celular o "hover grudado" depois do toque some. */
-@media (hover: none) {
-  .botao--branco:hover { box-shadow: none; }
-  .botao--vidro:hover, .botao-ic:hover, .pilula--vidro:hover { background: var(--sutil); }
-  .atalho:hover span { background: rgba(255,255,255,.17); box-shadow: none; }
-}
 
 /* ===== Troca de tela e de mês =====
    A tela anda na direção da navegação (aba à direita ou mês seguinte: vem da direita)

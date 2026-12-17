@@ -54,6 +54,7 @@ const OTICA = {
   calendario: [0, -0.25],
   clipe: [0, 0.3],
   editar: [0, -0.56],
+  lua: [0.29, -0.29],
 };
 
 export const icone = (nome, tamanho = 20) => {

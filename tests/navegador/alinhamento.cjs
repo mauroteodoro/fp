@@ -115,8 +115,9 @@ function medir(tela) {
   const navegador = await chromium.launch();
   const erros = [];
   const todas = [];
-  async function pagina(opcoes) {
+  async function pagina(opcoes, tema) {
     const ctx = await navegador.newContext({ ...opcoes, reducedMotion: 'reduce' });
+    await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
     const p = await ctx.newPage();
     await p.clock.setFixedTime(new Date(2026, 11, 12, 10));
@@ -155,10 +156,13 @@ function medir(tela) {
     if (!celular) { await p.click('[data-recolher]'); await m('menu recolhido'); await p.click('[data-recolher]'); }
   }
 
-  const cel = await pagina({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
-  await percorrer(cel, 'celular', true);
-  const pc = await pagina({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-  await percorrer(pc, 'computador', false);
+  for (const tema of ['claro', 'escuro']) {
+    const cel = await pagina({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, tema);
+    await percorrer(cel, `celular ${tema}`, true);
+    const pc = await pagina({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 }, tema);
+    await percorrer(pc, `computador ${tema}`, false);
+    await cel.context().close(); await pc.context().close();
+  }
 
   const ruins = todas.filter((r) => r.caixa > TOL || r.tinta > TOL);
   const pior = todas.reduce((a, r) => Math.max(a, r.caixa, r.tinta), 0);
