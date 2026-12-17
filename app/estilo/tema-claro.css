@@ -54,3 +54,4 @@
 
 /* Troca de tema suave (só durante a troca feita em Ajustes) */
 .trocando-tema *, .trocando-tema *::before, .trocando-tema *::after { transition: background-color .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease !important; }
+[data-tema="claro"] .linha-mov.pendente .linha-mov__valor.entra { color: var(--ganho); opacity: .75; }

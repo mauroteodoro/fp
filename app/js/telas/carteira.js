@@ -113,7 +113,7 @@ function detalheConta(c, dados) {
   </dl>
   ${movs.length ? html`<div class="folha__anexos"><span class="suave pequeno">Últimos movimentos</span>
     <ul class="lista-mov">${movs.map((l) => html`<li class="linha-mov">
-      <span class="linha-mov__ic ${ehReceita(l) ? 'entra' : ''}">${icone(l.isAjuste ? 'ajuste' : ehReceita(l) ? 'entrada' : 'saida', 16)}</span>
+      <span class="linha-mov__ic ${l.isAjuste ? 'neutro' : ehReceita(l) ? 'entra' : 'sai'}">${icone(l.isAjuste ? 'ajuste' : ehReceita(l) ? 'entrada' : 'saida', 16)}</span>
       <span class="linha-mov__texto"><b>${l.descricao || 'Sem descrição'}</b><small>${l._data.getDate()} ${nomeMesCurto(l._data.getMonth())}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
       <span class="linha-mov__valor ${ehReceita(l) ? 'entra' : ''}">${ehReceita(l) ? '+' : '−'}${valor(paraNumero(l.valor))}</span></li>`)}</ul></div>` : ''}
   <div class="folha__acoes">

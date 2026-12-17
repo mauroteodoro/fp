@@ -15,5 +15,8 @@ export function voltarParaHoje() {
   estado.mes = d.getMonth();
 }
 
+/** Lançamento que Movimentos deve mostrar e abrir ao entrar (vindo do Início). */
+export const focoMov = { id: null };
+
 /** Filtros da tela Movimentos (ficam enquanto o app está aberto). */
 export const filtrosMov = { busca: '', status: 'todos', conta: '' };
