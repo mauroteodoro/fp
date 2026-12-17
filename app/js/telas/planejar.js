@@ -81,8 +81,8 @@ function datasDoMes(calc, dados) {
   const temVale = dados.perfil.temVale !== 'Não';
   return html`
   <div class="datas-hol">
-    <div class="data-hol"><span class="data-hol__ic">${icone('calendario', 17)}</span><span><small class="suave">Salário · 5º dia útil</small><b>${dataCurta(salario)}, ${SEMANA[salario.getDay()]}</b></span><b class="data-hol__valor">${valor(calc.liquido)}</b></div>
-    ${temVale ? html`<div class="data-hol"><span class="data-hol__ic">${icone('calendario', 17)}</span><span><small class="suave">Vale · dia 20</small><b>${dataCurta(vale)}, ${SEMANA[vale.getDay()]}</b>${motivoVale ? html`<small class="atencao-txt">${maiuscula(motivoVale)}.</small>` : ''}</span><b class="data-hol__valor">${valor(calc.vale)}</b></div>` : ''}
+    <div class="data-hol"><span class="data-hol__ic">${icone('calendario', 18)}</span><span><small class="suave">Salário · 5º dia útil</small><b>${dataCurta(salario)}, ${SEMANA[salario.getDay()]}</b></span><b class="data-hol__valor">${valor(calc.liquido)}</b></div>
+    ${temVale ? html`<div class="data-hol"><span class="data-hol__ic">${icone('calendario', 18)}</span><span><small class="suave">Vale · dia 20</small><b>${dataCurta(vale)}, ${SEMANA[vale.getDay()]}</b>${motivoVale ? html`<small class="atencao-txt">${maiuscula(motivoVale)}.</small>` : ''}</span><b class="data-hol__valor">${valor(calc.vale)}</b></div>` : ''}
   </div>`;
 }
 
@@ -92,7 +92,7 @@ function resultadoHolerite(calc, r, dados) {
   const naoSalvo = r.alterado || !calc.salvo;
   return html`
   <article class="vidro cartao cartao--anel">
-    <header class="cartao__topo"><span class="cartao__titulo">${icone('planejar', 18)} ${calc.clt ? 'Holerite' : 'Mês PJ'} de ${nomeMes(estado.mes)}</span>
+    <header class="cartao__topo"><span class="cartao__titulo">${icone('planejar', 18)}<span class="rot">${calc.clt ? 'Holerite' : 'Mês PJ'} de ${nomeMes(estado.mes)}</span></span>
       ${calc.tem13 ? html`<span class="etiqueta etiqueta--ok">13º neste mês</span>` : calc.salvo && !r.alterado ? html`<span class="etiqueta etiqueta--neutro">Projeção salva</span>` : ''}
     </header>
     <div class="anel-area">${anel(calc)}</div>
@@ -106,7 +106,7 @@ function resultadoHolerite(calc, r, dados) {
     <button type="button" class="pilula pilula--branca" data-salvar-hol>Salvar</button>
   </div>` : ''}
   <article class="vidro cartao">
-    <header class="cartao__topo"><span class="cartao__titulo">${icone('documento', 18)} Detalhe</span></header>
+    <header class="cartao__topo"><span class="cartao__titulo">${icone('documento', 18)}<span class="rot">Detalhe</span></span></header>
     <ul class="holerite">
       ${prov.map((l) => html`<li><span>${l.rotulo}</span><b class="entra">+${valor(l.valor)}</b></li>`)}
       <li class="holerite__total"><span>Proventos</span><b>${valor(calc.proventos)}</b></li>
@@ -130,7 +130,7 @@ function formHolerite(e, dados) {
   if (pj) {
     return html`
     <form class="vidro cartao form-hol" data-form-hol novalidate>
-      <header class="cartao__topo"><span class="cartao__titulo">${icone('ajuste', 18)} Valores do mês</span></header>
+      <header class="cartao__topo"><span class="cartao__titulo">${icone('ajuste', 18)}<span class="rot">Valores do mês</span></span></header>
       ${campoMoeda('bruto', 'Faturamento bruto', e.bruto)}
       <div class="duas"><label class="campo"><span>Receita extra</span><input name="bonusNome" value="${e.bonusNome}" placeholder="Nome" autocomplete="off"></label>${campoMoeda('bonusVal', 'Valor', e.bonusVal)}</div>
       ${campoMoeda('despesasPJ', 'Custos e despesas do mês', e.despesasPJ)}
@@ -139,7 +139,7 @@ function formHolerite(e, dados) {
   }
   return html`
   <form class="vidro cartao form-hol" data-form-hol novalidate>
-    <header class="cartao__topo"><span class="cartao__titulo">${icone('ajuste', 18)} Valores do mês</span></header>
+    <header class="cartao__topo"><span class="cartao__titulo">${icone('ajuste', 18)}<span class="rot">Valores do mês</span></span></header>
     <p class="calendario-hol suave pequeno">Mês apurado: ${nomeMes(ap.mes)} · ${ap.uteis} dias úteis · ${ap.dsr} de DSR${feriados.length ? html`<br>Feriados: ${feriados.map((f) => `${f.dia} ${f.nome}`).join(' · ')}` : ''}</p>
     ${campoMoeda('bruto', `Salário bruto de ${nomeMes(ap.mes)}`, e.bruto)}
     <div class="duas">
@@ -229,7 +229,7 @@ function abaOrcamentos(dados) {
     ${l.teto ? html`<small class="suave orc__sobra">${l.pct >= 100 ? html`Passou ${valor(l.gasto - l.teto)}` : html`Sobram ${valor(l.teto - l.gasto)}`}</small>` : ''}
     ${PLANEJAR_GRAVA ? html`<div class="orc__teto">
       <div class="campo__caixa campo__caixa--mini"><small>R$</small><input data-teto="${l.cat}" inputmode="numeric" data-moeda value="${l.teto ? formatarNumero(l.teto) : ''}" placeholder="Sem teto" aria-label="Teto de ${l.cat}" enterkeyhint="done"></div>
-      ${l.teto ? html`<button type="button" class="botao-ic botao-ic--p" data-tirar-teto="${l.cat}" aria-label="Tirar teto de ${l.cat}">${icone('lixeira', 15)}</button>` : ''}
+      ${l.teto ? html`<button type="button" class="botao-ic botao-ic--p" data-tirar-teto="${l.cat}" aria-label="Tirar teto de ${l.cat}">${icone('lixeira', 16)}</button>` : ''}
     </div>` : ''}
   </li>`;
 
@@ -237,7 +237,7 @@ function abaOrcamentos(dados) {
   <div class="planejar-grade">
     <div class="planejar-col">
       <article class="vidro cartao">
-        <header class="cartao__topo"><span class="cartao__titulo">${icone('alvo', 18)} ${maiuscula(nomeMes(estado.mes))}</span>${orc._total > 0 ? html`<span class="suave pequeno">Teto geral ${valor(orc._total)}</span>` : ''}</header>
+        <header class="cartao__topo"><span class="cartao__titulo">${icone('alvo', 18)}<span class="rot">${maiuscula(nomeMes(estado.mes))}</span></span>${orc._total > 0 ? html`<span class="suave pequeno">Teto geral ${valor(orc._total)}</span>` : ''}</header>
         ${comTeto.length ? html`
         <div class="orc-resumo"><div><small class="suave">Gasto nas categorias com teto</small><div class="orc-resumo__valor">${valorGrande(gastoComTeto, { contar: true })}</div></div><div class="orc-resumo__de"><small class="suave">de</small><b>${valor(somaTetos)}</b></div></div>
         <div class="barra-fina barra-fina--grossa barra-fina--${nivel(pctGeral)}"><i style="width:${limitar(pctGeral)}%"></i></div>
@@ -264,11 +264,11 @@ function abaFixas(dados, hoje) {
     return html`
     <li class="linha-mov linha-mov--toque ${l._pago || encerrada ? '' : 'pendente'}">
       <button type="button" class="linha-mov__abrir" data-fixa="${l.id}" aria-label="Ver ${l.descricao || 'fixa'}">
-        <span class="linha-mov__ic ${l._receita ? 'entra' : atrasada ? 'atrasado' : ''}">${icone(l._receita ? 'entrada' : 'repetir', 17)}</span>
+        <span class="linha-mov__ic ${l._receita ? 'entra' : atrasada ? 'atrasado' : ''}">${icone(l._receita ? 'entrada' : 'repetir', 18)}</span>
         <span class="linha-mov__texto"><b>${l.descricao || 'Sem descrição'}</b><small>${encerrada ? `Até ${ultimoMes(l.encerradoEm)}` : `Dia ${l._dia}`}${[l.categoria, conta(l)].filter(Boolean).map((t) => ` · ${t}`).join('')}${atrasada ? html` <span class="marca marca--perigo">Atrasada</span>` : ''}</small></span>
         <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(l._valor)}</span>
       </button>
-      ${encerrada ? '' : html`<button type="button" class="check ${l._pago ? 'check--ok' : ''}" data-pagar-fixa="${l.id}" aria-pressed="${l._pago}" aria-label="${l._pago ? 'Desmarcar pagamento' : 'Marcar como pago'}">${icone('pagar', 15)}</button>`}
+      ${encerrada ? '' : html`<button type="button" class="check ${l._pago ? 'check--ok' : ''}" data-pagar-fixa="${l.id}" aria-pressed="${l._pago}" aria-label="${l._pago ? 'Desmarcar pagamento' : 'Marcar como pago'}">${icone('pagar', 16)}</button>`}
     </li>`;
   };
   const despesas = f.ativas.filter((l) => !l._receita);
@@ -313,8 +313,8 @@ function detalheFixa(l, dados, encerrada) {
   <div class="folha__valor ${l._receita ? 'entra' : ''}">${valorGrande(l._receita ? l._valor : -l._valor)}</div>
   <dl class="folha__campos">${campos.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
   <div class="folha__acoes">
-    ${encerrada ? '' : html`<button type="button" class="botao ${l._pago ? 'botao--vidro' : 'botao--branco'}" data-pagar-fixa="${l.id}">${icone('pagar', 18)} ${l._pago ? 'Desmarcar pagamento' : (l._receita ? 'Marcar como recebida' : 'Marcar como paga')}</button>`}
-    ${dados.brutos.despesas.has(String(l.id)) ? html`<button type="button" class="botao botao--vidro" data-editar-fixa="${l.id}">${icone('editar', 18)} Editar</button>` : ''}
+    ${encerrada ? '' : html`<button type="button" class="botao ${l._pago ? 'botao--vidro' : 'botao--branco'}" data-pagar-fixa="${l.id}">${icone('pagar', 18)}<span class="rot">${l._pago ? 'Desmarcar pagamento' : (l._receita ? 'Marcar como recebida' : 'Marcar como paga')}</span></button>`}
+    ${dados.brutos.despesas.has(String(l.id)) ? html`<button type="button" class="botao botao--vidro" data-editar-fixa="${l.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>` : ''}
     ${l.encerradoEm
       ? html`<button type="button" class="botao botao--fantasma" data-reativar-fixa="${l.id}">Reativar esta fixa</button>`
       : html`<button type="button" class="botao botao--fantasma" data-encerrar-fixa="${l.id}">Encerrar depois de ${nomeMes(estado.mes)}</button>`}

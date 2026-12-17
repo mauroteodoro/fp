@@ -5,6 +5,7 @@ import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
 import { alternarOcultos, valoresOcultos, animarContagens } from '../ui/valores.js';
 import { mudarMes, voltarParaHoje, filtrosMov, estado, focoMov } from '../ui/estado.js';
+import { entrarTela } from '../ui/movimento.js';
 import { telaInicio } from './inicio.js';
 import { telaMovimentos, ligarMovimentos } from './movimentos.js';
 import { abrirLancamento } from './lancamento.js';
@@ -35,15 +36,15 @@ const CHAVE_MENU = 'norte:menu-recolhido';
 const menuRecolhido = () => localStorage.getItem(CHAVE_MENU) === '1';
 
 export function montarCasca(raiz, dados, usuario) {
-  const navItem = (r, cls) => html`<a class="${cls}" href="#/${r.id}" data-rota="${r.id}" title="${r.titulo}">${icone(r.id, 21)}<span>${r.titulo}</span></a>`;
+  const navItem = (r, cls) => html`<a class="${cls}" href="#/${r.id}" data-rota="${r.id}" title="${r.titulo}">${icone(r.id, 22)}<span class="rot">${r.titulo}</span></a>`;
   montar(raiz, html`
   <div class="casca ${menuRecolhido() ? 'menu-recolhido' : ''}">
     <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
     <aside class="lateral">
       <div class="lateral__marca">${logo(38)}<span>Norte</span></div>
       <nav>${ROTAS.map((r) => navItem(r, 'lateral__item'))}</nav>
-      <a class="lateral__item lateral__fim" href="#/ajustes" data-rota="ajustes" title="Ajustes">${icone('ajustes', 21)}<span>Ajustes</span></a>
-      <button type="button" class="lateral__item lateral__recolher" data-recolher aria-label="${menuRecolhido() ? 'Expandir menu' : 'Recolher menu'}" aria-expanded="${!menuRecolhido()}" title="${menuRecolhido() ? 'Expandir menu' : 'Recolher menu'}">${icone('recolher', 21)}<span>Recolher menu</span></button>
+      <a class="lateral__item lateral__fim" href="#/ajustes" data-rota="ajustes" title="Ajustes">${icone('ajustes', 22)}<span class="rot">Ajustes</span></a>
+      <button type="button" class="lateral__item lateral__recolher" data-recolher aria-label="${menuRecolhido() ? 'Expandir menu' : 'Recolher menu'}" aria-expanded="${!menuRecolhido()}" title="${menuRecolhido() ? 'Expandir menu' : 'Recolher menu'}">${icone('recolher', 22)}<span class="rot">Recolher menu</span></button>
     </aside>
     <div class="conteudo">
       <header class="topo">
@@ -52,7 +53,7 @@ export function montarCasca(raiz, dados, usuario) {
           <button type="button" class="botao-ic" data-olho aria-label="Ocultar valores">${icone(valoresOcultos() ? 'olhoFechado' : 'olho', 20)}</button>
           <button type="button" class="botao-ic" data-em-breve="Avisos" aria-label="Avisos">${icone('sino', 20)}</button>
           <a class="botao-ic so-celular" href="#/ajustes" aria-label="Ajustes">${icone('ajustes', 20)}</a>
-          <button type="button" class="botao botao--branco so-computador" data-novo="saida">${icone('mais', 18)} Novo lançamento</button>
+          <button type="button" class="botao botao--branco so-computador" data-novo="saida">${icone('mais', 18)}<span class="rot">Novo lançamento</span></button>
         </div>
       </header>
       <main id="tela" tabindex="-1"></main>
@@ -79,7 +80,7 @@ export function montarCasca(raiz, dados, usuario) {
     montar(tela, conteudo);
     // A saudação acompanha o perfil: editar o nome em Ajustes já muda aqui.
     $('.ola', raiz).textContent = `Olá, ${primeiroNome(dados, usuario)}!`;
-    tela.classList.remove('entrando'); void tela.offsetWidth; tela.classList.add('entrando');
+    entrarTela(tela, id);
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
     animarContagens(tela);
     if (id === 'movimentos') ligarMovimentos(tela, dados, () => render({ rolar: false }), ligacao.signal);

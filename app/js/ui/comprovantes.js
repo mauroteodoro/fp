@@ -36,7 +36,7 @@ export function verComprovante(a) {
   montar(caixa, html`
     <button type="button" class="botao-ic visor__fechar" aria-label="Fechar">${icone('fechar', 20)}</button>
     <img src="${a.url}" alt="${a.nome || 'Comprovante'}">
-    <a class="botao botao--vidro visor__abrir" href="${a.url}" target="_blank" rel="noopener">${icone('externo', 16)} Abrir original</a>`);
+    <a class="botao botao--vidro visor__abrir" href="${a.url}" target="_blank" rel="noopener">${icone('externo', 16)}<span class="rot">Abrir original</span></a>`);
   const fechar = () => { caixa.classList.add('saindo'); setTimeout(() => caixa.remove(), 200); document.removeEventListener('keydown', tecla, true); };
   const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } };
   caixa.addEventListener('click', (e) => { if (!e.target.closest('a')) fechar(); });

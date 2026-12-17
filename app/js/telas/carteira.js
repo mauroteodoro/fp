@@ -23,7 +23,7 @@ function selo(c, tamanho = '') {
   const src = logoDoBanco(id);
   return src
     ? html`<span class="selo ${tamanho}"><img src="${src}" alt="" loading="lazy"></span>`
-    : html`<span class="selo selo--icone ${tamanho}">${icone(BANCOS[id]?.icone || 'carteira', 17)}</span>`;
+    : html`<span class="selo selo--icone ${tamanho}">${icone(BANCOS[id]?.icone || 'carteira', 18)}</span>`;
 }
 
 /** Saldo, previsão e movimento do mês de cada conta. */
@@ -61,7 +61,7 @@ export function telaCarteira(dados, hoje = new Date()) {
       ${CARTEIRA_GRAVA ? html`<div class="carteira-acoes">
         ${reordenando
           ? html`<button type="button" class="pilula pilula--vidro" data-reordenar="cancelar">Cancelar</button><button type="button" class="pilula pilula--branca" data-reordenar="salvar">Salvar ordem</button>`
-          : html`<button type="button" class="pilula pilula--vidro" data-reordenar="iniciar">${icone('ordenar', 15)} Ordenar</button><button type="button" class="pilula pilula--branca" data-nova-conta>${icone('mais', 15)} Nova conta</button>`}
+          : html`<button type="button" class="pilula pilula--vidro" data-reordenar="iniciar">${icone('ordenar', 16)}<span class="rot">Ordenar</span></button><button type="button" class="pilula pilula--branca" data-nova-conta>${icone('mais', 16)}<span class="rot">Nova conta</span></button>`}
       </div>` : ''}
     </div>
 
@@ -80,7 +80,7 @@ export function telaCarteira(dados, hoje = new Date()) {
         <button type="button" class="conta__abrir" data-conta-abrir="${c.id}" ${reordenando ? 'disabled' : ''}>
           <span class="conta__topo">${selo(c)}<span class="conta__nome"><b>${c.nome}</b>${logoDoBanco(c.banco) && BANCOS[c.banco].nome !== c.nome ? html`<small>${BANCOS[c.banco].nome}</small>` : ''}</span></span>
           <span class="conta__saldo ${c.saldo < 0 ? 'perigo' : ''}">${valorGrande(c.saldo)}</span>
-          <span class="conta__mes"><span>${icone('entrada', 13)} ${valor(c.entrou)}</span><span>${icone('saida', 13)} ${valor(c.saiu)}</span><span class="suave">prev. ${valor(c.previsto)}</span></span>
+          <span class="conta__mes"><span>${icone('entrada', 14)}<span class="rot">${valor(c.entrou)}</span></span><span>${icone('saida', 14)}<span class="rot">${valor(c.saiu)}</span></span><span class="suave">prev. ${valor(c.previsto)}</span></span>
         </button>
         ${reordenando ? html`<span class="conta__setas">
           <button type="button" class="botao-ic botao-ic--p" data-mover="${c.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${c.nome}">${icone('cima', 16)}</button>
@@ -117,13 +117,13 @@ function detalheConta(c, dados) {
       <span class="linha-mov__texto"><b>${l.descricao || 'Sem descrição'}</b><small>${l._data.getDate()} ${nomeMesCurto(l._data.getMonth())}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
       <span class="linha-mov__valor ${ehReceita(l) ? 'entra' : ''}">${ehReceita(l) ? '+' : '−'}${valor(paraNumero(l.valor))}</span></li>`)}</ul></div>` : ''}
   <div class="folha__acoes">
-    <a class="botao botao--branco" href="#/movimentos" data-ver-movs="${c.id}">${icone('movimentos', 18)} Ver movimentos da conta</a>
+    <a class="botao botao--branco" href="#/movimentos" data-ver-movs="${c.id}">${icone('movimentos', 18)}<span class="rot">Ver movimentos da conta</span></a>
     ${CARTEIRA_GRAVA ? html`
     <div class="acoes-linha">
-      <button type="button" class="botao botao--vidro" data-reajustar="${c.id}">${icone('ajuste', 18)} Reajustar saldo</button>
-      <button type="button" class="botao botao--vidro" data-editar-conta="${c.id}">${icone('editar', 18)} Editar</button>
+      <button type="button" class="botao botao--vidro" data-reajustar="${c.id}">${icone('ajuste', 18)}<span class="rot">Reajustar saldo</span></button>
+      <button type="button" class="botao botao--vidro" data-editar-conta="${c.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>
     </div>
-    <button type="button" class="botao botao--fantasma botao--perigo" data-apagar-conta="${c.id}">${icone('lixeira', 16)} Apagar conta</button>` : ''}
+    <button type="button" class="botao botao--fantasma botao--perigo" data-apagar-conta="${c.id}">${icone('lixeira', 16)}<span class="rot">Apagar conta</span></button>` : ''}
   </div>`;
 }
 
@@ -137,7 +137,7 @@ function formConta(c) {
     <div class="campo"><span>Banco</span>
       <div class="bancos" role="radiogroup">${BANCOS_ORDEM.map((id) => html`
         <label class="banco-op" title="${BANCOS[id].nome}"><input type="radio" name="banco" value="${id}" ${id === banco ? 'checked' : ''}>
-          ${logoDoBanco(id) ? html`<span class="selo"><img src="${logoDoBanco(id)}" alt="" loading="lazy"></span>` : html`<span class="selo selo--icone">${icone(BANCOS[id].icone, 17)}</span>`}
+          ${logoDoBanco(id) ? html`<span class="selo"><img src="${logoDoBanco(id)}" alt="" loading="lazy"></span>` : html`<span class="selo selo--icone">${icone(BANCOS[id].icone, 18)}</span>`}
           <small>${BANCOS[id].nome}</small></label>`)}
       </div>
     </div>
@@ -167,7 +167,7 @@ function confirmarApagarConta(c) {
   <h2 class="folha__titulo">Apagar "${c.nome}"?</h2>
   <p class="suave">Os lançamentos desta conta continuam existindo, como no app atual, mas deixam de aparecer no saldo das contas. Um backup é feito antes.</p>
   <div class="folha__acoes">
-    <button type="button" class="botao botao--perigo-cheio" data-confirmar-apagar-conta="${c.id}">${icone('lixeira', 18)} Apagar conta</button>
+    <button type="button" class="botao botao--perigo-cheio" data-confirmar-apagar-conta="${c.id}">${icone('lixeira', 18)}<span class="rot">Apagar conta</span></button>
     <button type="button" class="botao botao--vidro" data-conta-abrir="${c.id}">Voltar</button>
   </div>`;
 }

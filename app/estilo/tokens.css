@@ -37,6 +37,7 @@
 
   /* Tipografia */
   --fonte: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cap: .703; /* altura das maiúsculas da Outfit, em em: base do alinhamento ícone + texto */
 
   /* Movimento */
   --mola: cubic-bezier(.2, .9, .25, 1.15);

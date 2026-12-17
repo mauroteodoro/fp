@@ -159,7 +159,9 @@
 .linha-mov__texto em { font-style: normal; }
 .linha-mov__valor { font-size: 14.5px; white-space: nowrap; }
 .linha-mov__valor.entra { color: var(--ganho); }
-.clipe { color: var(--texto-3); vertical-align: -1px; }
+.clipe { color: var(--texto-3); }
+/* Ícone no meio de uma linha de texto: desce até o meio das maiúsculas (altura de maiúscula da Outfit = 0,703 em). */
+.clipe .ic { vertical-align: calc((var(--cap) * 1em - 14px) / 2); }
 
 /* Orçamentos */
 .orcamentos { list-style: none; display: grid; gap: 14px; }
@@ -239,7 +241,7 @@
 @keyframes foco-mov { 0%, 35% { background: rgba(49,112,255,.16); box-shadow: 0 0 0 1px rgba(49,112,255,.45); } 100% { background: transparent; box-shadow: 0 0 0 1px transparent; } }
 .linha-mov.pendente .linha-mov__valor { color: var(--texto-2); }
 .linha-mov.pendente .linha-mov__valor.entra { color: rgba(34,212,181,.7); }
-.marca { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; padding: 1px 7px; border-radius: var(--pilula); background: var(--sutil); border: 1px solid var(--borda); color: var(--texto-2); margin-right: 6px; vertical-align: 1px; }
+.marca { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; height: 19px; padding: 0 7px; border-radius: var(--pilula); background: var(--sutil); border: 1px solid var(--borda); color: var(--texto-2); margin-right: 6px; vertical-align: 1px; }
 .marca--perigo { color: var(--perda); border-color: rgba(255,107,107,.3); background: rgba(255,107,107,.08); }
 .linha-mov__texto small .clipe { margin-right: 6px; }
 .check { width: 44px; height: 44px; flex: none; display: grid; place-items: center; position: relative; }
@@ -311,11 +313,11 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 .segmento { display: flex; gap: 4px; padding: 4px; border-radius: var(--pilula); background: var(--campo); border: 1px solid var(--borda); }
 .segmento__op { flex: 1; position: relative; }
 .segmento__op input { position: absolute; opacity: 0; pointer-events: none; }
-.segmento__op span { display: grid; place-items: center; height: 40px; padding: 0 10px; border-radius: var(--pilula); font-size: 14px; color: var(--texto-2); cursor: pointer; text-align: center; transition: background .2s, color .2s; }
+.segmento__op > span { display: grid; place-items: center; height: 40px; padding: 0 10px; border-radius: var(--pilula); font-size: 14px; color: var(--texto-2); cursor: pointer; text-align: center; transition: background .2s, color .2s; }
 .segmento__op input:checked + span { background: var(--tinta); color: var(--sobre-tinta); }
 .segmento__op input:focus-visible + span { outline: 2px solid var(--gelo); outline-offset: 2px; }
 .segmento--coluna { flex-direction: column; border-radius: 20px; margin: 8px 0 4px; }
-.segmento--coluna .segmento__op span { border-radius: 16px; height: 46px; }
+.segmento--coluna .segmento__op > span { border-radius: 16px; height: 46px; }
 .interruptor { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); cursor: pointer; }
 .interruptor span { display: grid; }
 .interruptor b { font-weight: 400; font-size: 15px; }
@@ -541,4 +543,4 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 }
 [data-so-clt][hidden] { display: none; }
 .espaco-ic { width: 36px; height: 36px; display: grid; place-items: center; color: var(--texto-3); flex: none; }
-.segmento--tema .segmento__op span { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.segmento--tema .segmento__op > span { display: flex; align-items: center; justify-content: center; gap: 6px; }

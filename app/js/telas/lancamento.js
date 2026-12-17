@@ -117,7 +117,7 @@ function formLancamento(dados, { natureza, item, anexos = [] }) {
 function abasNovo(ativa) {
   return html`<div class="abas-lanc" role="tablist">
     ${[['saida', 'Gasto', 'saida'], ['entrada', 'Entrada', 'entrada'], ['transferencia', 'Transferência', 'transferir']].map(([id, t, ic]) => html`
-      <button type="button" role="tab" class="${id === ativa ? 'ativo' : ''}" aria-selected="${id === ativa}" data-aba="${id}">${icone(ic, 16)} ${t}</button>`)}
+      <button type="button" role="tab" class="${id === ativa ? 'ativo' : ''}" aria-selected="${id === ativa}" data-aba="${id}">${icone(ic, 16)}<span class="rot">${t}</span></button>`)}
   </div>`;
 }
 

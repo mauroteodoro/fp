@@ -13,18 +13,28 @@ export function valorGrande(n, { contar = false } = {}) {
   return html`<span class="valor num"${contar ? html` data-contar="${n}"` : ''}>${partesHTML(n)}</span>`;
 }
 
-/** Anima os valores marcados com data-contar dentro de `raiz` (uma vez por montagem). */
+// Último valor mostrado em cada destaque, para a próxima contagem partir dele
+// (trocar de mês faz o saldo "andar" do valor antigo até o novo, sem voltar a zero).
+const ultimos = new Map();
+
+/** Anima os valores marcados com data-contar dentro de `raiz`. */
 export function animarContagens(raiz) {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  raiz.querySelectorAll('[data-contar]').forEach((el) => {
+  raiz.querySelectorAll('[data-contar]').forEach((el, i) => {
     const alvo = Number(el.dataset.contar) || 0;
-    const duracao = 900;
+    const chave = `${location.hash}|${i}`;
+    const de = ultimos.has(chave) ? ultimos.get(chave) : 0;
+    ultimos.set(chave, alvo);
+    if (de === alvo || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Mudança pequena anda rápido; da primeira vez (de zero) leva um pouco mais.
+    const duracao = de === 0 ? 900 : 600;
     let inicio = null;
+    el.innerHTML = partesHTML(de).__html;
     const passo = (t) => {
+      if (!el.isConnected) return;
       inicio ??= t;
       const p = Math.min(1, (t - inicio) / duracao);
-      const suave = 1 - (1 - p) ** 3;
-      el.innerHTML = partesHTML(alvo * suave).__html;
+      const suave = 1 - (1 - p) ** 4; // desacelera no fim, como objeto real freando
+      el.innerHTML = partesHTML(de + (alvo - de) * suave).__html;
       if (p < 1) requestAnimationFrame(passo);
     };
     requestAnimationFrame(passo);

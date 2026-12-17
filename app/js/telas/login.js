@@ -23,7 +23,7 @@ export function telaLogin(raiz) {
       <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="username" required placeholder="voce@email.com"></label>
       <label class="campo"><span>Senha</span>
         <span class="campo__linha"><input name="senha" type="password" autocomplete="current-password" required placeholder="Sua senha">
-        <button type="button" class="campo__acao" data-ver aria-label="Mostrar senha">${icone('olho', 19)}</button></span>
+        <button type="button" class="campo__acao" data-ver aria-label="Mostrar senha">${icone('olho', 20)}</button></span>
       </label>
       <p class="login__erro" role="alert" hidden></p>
       <button class="botao botao--branco" type="submit">Entrar</button>

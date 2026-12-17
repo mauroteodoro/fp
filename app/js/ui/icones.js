@@ -43,5 +43,21 @@ const P = {
   externo: '<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
 };
 
-export const icone = (nome, tamanho = 20) =>
-  seguro(`<svg class="ic" width="${tamanho}" height="${tamanho}" viewBox="0 0 24 24" aria-hidden="true">${P[nome] || ''}</svg>`);
+// Centro óptico: alguns desenhos não ficam no meio exato da grade 24×24
+// (ex.: carteira desce meio ponto). O deslocamento abaixo põe o centro da
+// "tinta" de cada ícone em (12, 12), assim todo ícone fica no meio do botão.
+// Medido com getBBox; confira com `node tests/navegador/alinhamento.cjs`.
+const OTICA = {
+  carteira: [0, 0.5],
+  pagar: [0, -0.5],
+  ferramenta: [0.54, -0.54],
+  calendario: [0, -0.25],
+  clipe: [0, 0.3],
+  editar: [0, -0.56],
+  lua: [0.29, -0.29],
+};
+
+export const icone = (nome, tamanho = 20) => {
+  const [x, y] = OTICA[nome] || [0, 0];
+  return seguro(`<svg class="ic" width="${tamanho}" height="${tamanho}" viewBox="${x} ${y} 24 24" aria-hidden="true">${P[nome] || ''}</svg>`);
+};
