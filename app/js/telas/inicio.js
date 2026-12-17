@@ -58,7 +58,7 @@ function hero({ total, contas, previsto, ehMesAtual, passado, resumo, renda }) {
     ? html`<span>Previsto para o fim do mês</span><b>${valor(previsto)}</b>`
     : html`<span>Saldo hoje</span><b>${valor(total)}</b>`;
   return html`
-  <div class="hero">
+  <div class="hero com-padrao">
     <div class="hero__topo"><span>${titulo}</span></div>
     <div class="hero__valor">${valorGrande(ehMesAtual ? total : previsto, { contar: true })}</div>
     <div class="hero__previsao">${rodape}</div>

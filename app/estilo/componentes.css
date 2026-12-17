@@ -2,12 +2,12 @@
 .vidro { background: var(--vidro); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra-cartao); }
 
 /* Botões */
-.botao { height: 50px; padding: 0 22px; border-radius: var(--pilula); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15.5px; font-weight: 500; transition: transform .15s var(--suave), box-shadow .2s, background .2s; }
+.botao { height: 50px; padding: 0 22px; border-radius: var(--pilula); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--t-corpo); font-weight: var(--peso-medio); transition: transform .15s var(--suave), box-shadow .2s, background .2s; }
 .botao:active { transform: scale(.97); }
 .botao:disabled { opacity: .6; cursor: default; }
 .botao--branco { background: var(--tinta); color: var(--sobre-tinta); box-shadow: 0 0 0 rgba(var(--acento-rgb),0); }
 .botao--branco:hover { box-shadow: 0 12px 26px -12px var(--sombra); transform: translateY(-1px); }
-.botao--p { height: 42px; padding: 0 18px; font-size: 14.5px; }
+.botao--p { height: 42px; padding: 0 18px; font-size: var(--t-apoio); }
 .botao--azul { background: var(--tinta); color: var(--sobre-tinta); box-shadow: 0 10px 24px -12px var(--sombra); }
 .botao--vidro { background: var(--sutil); border: 1px solid var(--borda); color: var(--texto); }
 .botao--vidro:hover { background: var(--sutil-forte); }
@@ -20,8 +20,8 @@
 .botao-ic:active { transform: scale(.94); }
 
 /* Campos */
-.campo { display: grid; gap: 7px; font-size: 13.5px; color: var(--texto-2); }
-.campo input { height: 52px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 16px; font-size: 16px; color: var(--texto); outline: none; width: 100%; transition: border-color .2s, box-shadow .2s; }
+.campo { display: grid; gap: 7px; font-size: var(--t-pequeno); color: var(--texto-2); }
+.campo input { height: 52px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 16px; font-size: var(--t-campo); color: var(--texto); outline: none; width: 100%; transition: border-color .2s, box-shadow .2s; }
 .campo input::placeholder { color: var(--texto-3); }
 .campo input:focus { border-color: rgba(var(--acento-rgb),.45); box-shadow: 0 0 0 4px rgba(var(--acento-rgb),.08); }
 .campo__linha { position: relative; display: block; }
@@ -33,15 +33,15 @@
 .selo--icone { background: var(--sutil); border: 1px solid var(--borda); color: var(--texto-2); }
 
 /* Títulos e seções */
-.titulo { font-size: 32px; font-weight: 500; letter-spacing: -.035em; }
+.titulo { font-size: var(--t-display); font-weight: var(--peso-medio); letter-spacing: -.035em; }
 .secao { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 2px 12px; }
-.secao h2 { font-size: 17px; font-weight: 500; letter-spacing: -.015em; }
-.secao a { font-size: 13.5px; color: var(--texto-2); }
+.secao h2 { font-size: var(--t-subtitulo); font-weight: var(--peso-medio); letter-spacing: -.015em; }
+.secao a { font-size: var(--t-pequeno); color: var(--texto-2); }
 .secao a:hover { color: var(--texto); }
 
 /* Avisos (toast) */
 #avisos { position: fixed; left: 50%; bottom: calc(var(--barra-altura) + 40px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; z-index: 50; width: min(92vw, 420px); }
-.aviso { justify-self: center; display: flex; align-items: center; background: var(--aviso, #0A0A0A); color: #F4F4F0; border: 1px solid rgba(255,255,255,.08); padding: 11px 18px 11px 14px; border-radius: var(--pilula); font-size: 14px; box-shadow: 0 18px 40px -14px rgba(0,0,0,.55); animation: subir .45s var(--mola); }
+.aviso { justify-self: center; display: flex; align-items: center; background: var(--aviso, #0A0A0A); color: #F4F4F0; border: 1px solid rgba(255,255,255,.08); padding: 11px 18px 11px 14px; border-radius: var(--pilula); font-size: var(--t-apoio); box-shadow: 0 18px 40px -14px rgba(0,0,0,.55); animation: subir .45s var(--mola); }
 .aviso::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.5); margin-right: 10px; }
 .aviso--sucesso::before { background: #5DD39E; }
 .aviso--erro::before { background: #FF7B72; }
@@ -63,3 +63,9 @@
 /* Pílula com ícone na frente: o ícone fica concêntrico com a ponta redonda.
    Raio = altura / 2; espaço do lado do ícone = raio − metade do ícone (32px e ícone 16 → 8px). */
 .pilula:has(> .ic:first-child) { padding-left: calc(var(--alt-pilula, 32px) / 2 - 8px); }
+
+/* Padrão da marca: "linhas de rumo" (marca/padrao.svg) como máscara, na cor do texto
+   do elemento. Só em superfícies de marca: cartão de saldo e login. */
+.com-padrao { isolation: isolate; }
+.com-padrao::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto auto; width: min(100%, 420px); aspect-ratio: 1; background: currentColor; opacity: var(--padrao-opacidade, .09); pointer-events: none;
+  -webkit-mask: url(../marca/padrao.svg) top right / 100% no-repeat; mask: url(../marca/padrao.svg) top right / 100% no-repeat; }

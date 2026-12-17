@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke="#000" stroke-width="1">
+  <!-- Padrão do Norte: "linhas de rumo". Círculos concêntricos e rumos de uma
+       rosa dos ventos, saindo do canto superior direito (o norte do cartão).
+       Usado como máscara (mask-image) para herdar a cor do tema. -->
+  <circle cx="400" cy="0" r="36"/><circle cx="400" cy="0" r="72"/><circle cx="400" cy="0" r="108"/><circle cx="400" cy="0" r="144"/><circle cx="400" cy="0" r="180"/><circle cx="400" cy="0" r="216"/><circle cx="400" cy="0" r="252"/><circle cx="400" cy="0" r="288"/><circle cx="400" cy="0" r="324"/><circle cx="400" cy="0" r="360"/><circle cx="400" cy="0" r="396"/><circle cx="400" cy="0" r="432"/><circle cx="400" cy="0" r="468"/><circle cx="400" cy="0" r="504"/><circle cx="400" cy="0" r="540"/><circle cx="400" cy="0" r="576"/><circle cx="400" cy="0" r="612"/>
+  <path d="M400 0L400.0 620.0 M400 0L279.0 608.1 M400 0L162.7 572.8 M400 0L55.5 515.5 M400 0L-38.4 438.4 M400 0L-115.5 344.5 M400 0L-172.8 237.3 M400 0L-208.1 121.0 M400 0L-220.0 0.0" stroke-dasharray="2 6"/>
+</svg>
