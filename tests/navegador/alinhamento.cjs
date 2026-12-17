@@ -130,7 +130,7 @@ function medir(tela) {
   async function percorrer(p, disp, celular) {
     const m = async (tela) => { await pausa(p, 450); todas.push(...(await p.evaluate(medir, `${disp} · ${tela}`))); };
     const fechar = async () => { await p.keyboard.press('Escape'); await pausa(p, 350); };
-    const ir = async (rota) => { await p.click(`${celular ? '.barra' : '.lateral'} [data-rota=${rota}]`); await pausa(p, 700); };
+    const ir = async (rota) => { await p.click(`${celular ? '.barra' : '.menu'} [data-rota=${rota}]`); await pausa(p, 700); };
     await p.goto(url); await pausa(p, 900);
     await m('login');
     await p.fill('input[name=email]', 'mauro@exemplo.com'); await p.fill('input[name=senha]', 'certa');
@@ -139,7 +139,7 @@ function medir(tela) {
     await ir('movimentos'); await m('movimentos');
     await p.click('[data-abrir="3"]'); await m('detalhe'); await fechar();
     await p.click('[data-abrir="6"]'); await m('detalhe fixa'); await fechar();
-    await p.click(celular ? '.barra__mais' : '.topo [data-novo]'); await m('novo lançamento');
+    await p.click(celular ? '.barra__mais' : '.cabeca [data-novo]'); await m('novo lançamento');
     await p.click('.folha [data-aba=transferencia]'); await m('transferência'); await fechar();
     await ir('carteira'); await m('carteira');
     await p.click('[data-conta-abrir="conta_2"]'); await m('conta'); await fechar();
@@ -149,11 +149,10 @@ function medir(tela) {
     await p.click('[data-aba-planejar=orcamentos]'); await m('planejar orçamentos');
     await p.click('[data-aba-planejar=fixas]'); await m('planejar fixas');
     await p.click('[data-fixa="6"]'); await m('fixa'); await fechar();
-    await p.click(celular ? 'a.botao-ic[href="#/ajustes"]' : '.lateral [href="#/ajustes"]'); await pausa(p, 900); await m('ajustes');
+    await p.click('.avatar-mini'); await pausa(p, 900); await m('ajustes');
     await p.click('[data-editar-perfil]'); await m('perfil'); await fechar();
     await p.click('[data-categoria="c1"]'); await m('categoria'); await fechar();
     await ir('inicio');
-    if (!celular) { await p.click('[data-recolher]'); await m('menu recolhido'); await p.click('[data-recolher]'); }
   }
 
   for (const tema of ['claro', 'escuro']) {

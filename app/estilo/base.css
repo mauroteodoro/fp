@@ -1,8 +1,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; padding: 0; }
-html { background: var(--noite); color-scheme: dark; -webkit-text-size-adjust: 100%; }
+html { background: var(--noite); -webkit-text-size-adjust: 100%; }
 body {
-  font-family: var(--fonte); color: var(--texto); background: var(--noite);
+  font-family: var(--fonte); color: var(--texto); background: var(--noite); font-feature-settings: 'ss01';
   -webkit-font-smoothing: antialiased; min-height: 100dvh; font-size: 15px; line-height: 1.4;
   -webkit-tap-highlight-color: transparent;
 }
@@ -16,10 +16,16 @@ img { display: block; max-width: 100%; }
 .pequeno { font-size: 13px; }
 :focus-visible { outline: 2px solid var(--gelo); outline-offset: 2px; border-radius: 8px; }
 
-/* Brilhos azuis difusos do fundo */
-.brilho { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0; }
-.brilho--a { width: 420px; height: 420px; left: -140px; top: -160px; background: rgba(49,112,255,.42); }
-.brilho--b { width: 360px; height: 360px; right: -160px; bottom: -120px; background: rgba(49,112,255,.16); }
+/* Luz difusa do fundo (só no login): um halo neutro, sem cor */
+.brilho { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; }
+.brilho--a { width: 420px; height: 420px; left: -140px; top: -160px; background: var(--realce); }
+.brilho--b { width: 360px; height: 360px; right: -160px; bottom: -120px; background: rgba(var(--acento-rgb),.06); }
+
+/* Troca de tema: o tema novo abre num círculo a partir do botão (ver js/ui/tema.js) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 2; }
+/* Sem View Transitions: as cores só se fundem */
+.trocando-tema *, .trocando-tema *::before, .trocando-tema *::after { transition: background-color .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease !important; }
 
 /* Valores ocultos: borra em vez de trocar por asteriscos */
 .valor { transition: filter .25s var(--suave); }

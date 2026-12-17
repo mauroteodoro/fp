@@ -292,7 +292,7 @@ const servidor = http.createServer((req, res) => {
   await cel.click('[data-aba-planejar=holerite]'); await esperar(cel);
 
   // Fase 7: Ajustes (perfil, categorias, checkpoints)
-  await cel.click('a.botao-ic[href="#/ajustes"]'); await esperar(cel);
+  await cel.click('.avatar-mini'); await esperar(cel);
   await cel.waitForSelector('[data-restaurar]');
   await cel.screenshot({ path: `${saida}/celular-ajustes.png` });
   await cel.screenshot({ path: `${saida}/celular-ajustes-inteiro.png`, fullPage: true });
@@ -346,6 +346,12 @@ const servidor = http.createServer((req, res) => {
 
   await cel.click('.barra [data-rota=inicio]'); await esperar(cel);
   const gravacoes = await cel.evaluate(() => window.__gravacoes.length);
+  await cel.click('[data-tema-alternar]'); await cel.waitForTimeout(1000);
+  await cel.screenshot({ path: `${saida}/celular-inicio-escuro.png` });
+  await cel.click('.barra [data-rota=movimentos]'); await esperar(cel);
+  await cel.screenshot({ path: `${saida}/celular-movimentos-escuro.png` });
+  await cel.click('.barra [data-rota=inicio]'); await esperar(cel);
+  await cel.click('[data-tema-alternar]'); await cel.waitForTimeout(1000);
 
   // Computador
   const pc = await pagina({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
@@ -356,27 +362,36 @@ const servidor = http.createServer((req, res) => {
   await pc.screenshot({ path: `${saida}/computador-inicio.png` });
   await pc.screenshot({ path: `${saida}/computador-inicio-inteiro.png`, fullPage: true });
   const saldo = await pc.textContent('.hero__valor');
-  await pc.click('[data-recolher]'); await pc.waitForTimeout(500);
-  conferir((await pc.evaluate(() => document.querySelector('.lateral').getBoundingClientRect().width)) < 100, 'menu lateral recolhe para só ícones');
-  await pc.screenshot({ path: `${saida}/computador-menu-recolhido.png` });
-  await pc.reload(); await esperar(pc);
-  conferir(await pc.evaluate(() => document.querySelector('.casca').classList.contains('menu-recolhido')), 'menu recolhido continua assim depois de recarregar');
-  await pc.click('[data-recolher]'); await pc.waitForTimeout(400);
-  await pc.click('.lateral [data-rota=carteira]'); await esperar(pc);
+  // Menu em pílula: o indicador desliza até o item ativo
+  const posInd = () => pc.evaluate(() => { const i = document.querySelector('.menu .indicador').getBoundingClientRect(); const a = document.querySelector('.menu [data-rota].ativo').getBoundingClientRect(); return Math.abs(i.left - a.left) < 2 && Math.abs(i.width - a.width) < 2; });
+  conferir(await posInd(), 'indicador do menu sobre Início');
+  // Botão de sol/lua: troca para o escuro (com o círculo) e guarda a escolha
+  await pc.click('[data-tema-alternar]'); await pc.waitForTimeout(1000);
+  conferir(await pc.evaluate(() => document.documentElement.dataset.tema === 'escuro' && localStorage.getItem('norte:tema') === 'escuro'), 'botão de tema troca para o escuro');
+  await pc.screenshot({ path: `${saida}/computador-inicio-escuro.png` });
+  await pc.click('.menu [data-rota=movimentos]'); await esperar(pc);
+  await pc.screenshot({ path: `${saida}/computador-movimentos-escuro.png` });
+  await pc.click('.menu [data-rota=carteira]'); await esperar(pc);
+  await pc.screenshot({ path: `${saida}/computador-carteira-escuro.png` });
+  await pc.click('.menu [data-rota=inicio]'); await esperar(pc);
+  await pc.click('[data-tema-alternar]'); await pc.waitForTimeout(1000);
+  conferir(await pc.evaluate(() => document.documentElement.dataset.tema === 'claro'), 'botão de tema volta para o claro');
+  await pc.click('.menu [data-rota=carteira]'); await esperar(pc);
+  conferir(await posInd(), 'indicador do menu desliza até Carteira');
   await pc.screenshot({ path: `${saida}/computador-carteira.png` });
-  await pc.click('.lateral [data-rota=planejar]'); await esperar(pc);
+  await pc.click('.menu [data-rota=planejar]'); await esperar(pc);
   await pc.screenshot({ path: `${saida}/computador-planejar-holerite.png` });
   await pc.screenshot({ path: `${saida}/computador-planejar-holerite-inteiro.png`, fullPage: true });
   await pc.click('[data-aba-planejar=orcamentos]'); await esperar(pc);
   await pc.screenshot({ path: `${saida}/computador-planejar-orcamentos.png` });
   await pc.click('[data-aba-planejar=fixas]'); await esperar(pc);
   await pc.screenshot({ path: `${saida}/computador-planejar-fixas.png` });
-  await pc.click('.lateral [data-rota=movimentos]'); await esperar(pc);
+  await pc.click('.menu [data-rota=movimentos]'); await esperar(pc);
   await pc.screenshot({ path: `${saida}/computador-movimentos.png` });
   await pc.click('[data-abrir="3"]'); await pc.waitForTimeout(500);
   await pc.screenshot({ path: `${saida}/computador-detalhe.png` });
   await pc.click('.folha button[data-fechar]'); await pc.waitForTimeout(400);
-  await pc.click('.topo [data-novo]'); await pc.waitForTimeout(500);
+  await pc.click('.cabeca [data-novo]'); await pc.waitForTimeout(500);
   await pc.screenshot({ path: `${saida}/computador-novo.png` });
 
   console.log(JSON.stringify({ erroLogin, mesSeguinte, saldo: saldo.replace(/\s+/g, ' '), gravacoesSoLeitura, gravacoes, verificacoes, erros }, null, 2));

@@ -1,5 +1,5 @@
-// Casca do app: menu lateral (computador), barra inferior (celular),
-// cabeçalho e o roteador por hash (#/inicio, #/movimentos…).
+// Casca do app: cabeçalho com o menu em pílula (computador), barra inferior
+// (celular) e o roteador por hash (#/inicio, #/movimentos…).
 import { html, montar, $, $$, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
@@ -14,6 +14,7 @@ import { telaPlanejar, ligarPlanejar } from './planejar.js';
 import { telaEmBreve } from './em-breve.js';
 import { telaAjustes, ligarAjustes } from './ajustes.js';
 import { sair } from '../firebase.js';
+import { escolherTema, temaAtual } from '../ui/tema.js';
 
 export const ROTAS = [
   { id: 'inicio', titulo: 'Início' },
@@ -32,38 +33,63 @@ function primeiroNome(dados, usuario) {
   return nome || 'você';
 }
 
-const CHAVE_MENU = 'norte:menu-recolhido';
-const menuRecolhido = () => localStorage.getItem(CHAVE_MENU) === '1';
+function iniciais(dados, usuario) {
+  const partes = (dados.perfil.nome || usuario?.displayName || usuario?.email || '').trim().split(/\s+/).filter(Boolean);
+  const letras = partes.length > 1 ? partes[0][0] + partes[partes.length - 1][0] : (partes[0] || '?').slice(0, 2);
+  return letras.toUpperCase();
+}
+
+/** Desliza a pílula do menu até o item ativo (como no vídeo de referência). */
+function moverIndicador(nav, animar = true) {
+  if (!nav || !nav.getClientRects().length) return; // escondido nesta largura
+  const ind = nav.querySelector('.indicador');
+  const ativo = nav.querySelector('[data-rota].ativo');
+  if (!ind) return;
+  if (!ativo) { ind.style.opacity = '0'; return; }
+  if (!animar) ind.classList.add('sem-transicao');
+  // Mede o item já no tamanho final (o padding do item ativo também anima).
+  const itens = [...nav.querySelectorAll('[data-rota], .barra__mais')];
+  itens.forEach((el) => { el.style.transition = 'none'; });
+  const largura = ativo.offsetWidth; const esquerda = ativo.offsetLeft;
+  itens.forEach((el) => { el.style.transition = ''; });
+  ind.style.opacity = '1';
+  ind.style.width = `${largura}px`;
+  ind.style.transform = `translateX(${esquerda}px)`;
+  if (!animar) { void ind.offsetWidth; ind.classList.remove('sem-transicao'); }
+}
 
 export function montarCasca(raiz, dados, usuario) {
-  const navItem = (r, cls) => html`<a class="${cls}" href="#/${r.id}" data-rota="${r.id}" title="${r.titulo}">${icone(r.id, 22)}<span class="rot">${r.titulo}</span></a>`;
+  const navItem = (r, cls, tam) => html`<a class="${cls}" href="#/${r.id}" data-rota="${r.id}" title="${r.titulo}">${icone(r.id, tam)}<span class="rot">${r.titulo}</span></a>`;
   montar(raiz, html`
-  <div class="casca ${menuRecolhido() ? 'menu-recolhido' : ''}">
-    <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
-    <aside class="lateral">
-      <div class="lateral__marca">${logo(38)}<span>Norte</span></div>
-      <nav>${ROTAS.map((r) => navItem(r, 'lateral__item'))}</nav>
-      <a class="lateral__item lateral__fim" href="#/ajustes" data-rota="ajustes" title="Ajustes">${icone('ajustes', 22)}<span class="rot">Ajustes</span></a>
-      <button type="button" class="lateral__item lateral__recolher" data-recolher aria-label="${menuRecolhido() ? 'Expandir menu' : 'Recolher menu'}" aria-expanded="${!menuRecolhido()}" title="${menuRecolhido() ? 'Expandir menu' : 'Recolher menu'}">${icone('recolher', 22)}<span class="rot">Recolher menu</span></button>
-    </aside>
+  <div class="casca">
+    <header class="cabeca">
+      <a class="cabeca__marca" href="#/inicio" aria-label="Norte, início">${logo(38)}<span><b>Norte</b><small>Finanças pessoais</small></span></a>
+      <nav class="menu" aria-label="Navegação"><i class="indicador" aria-hidden="true"></i>${ROTAS.map((r) => navItem(r, 'menu__item', 18))}</nav>
+      <div class="topo__acoes">
+        <button type="button" class="botao-ic" data-olho aria-label="Ocultar valores" title="Ocultar valores">${icone(valoresOcultos() ? 'olhoFechado' : 'olho', 18)}</button>
+        <button type="button" class="botao-ic botao-tema" data-tema-alternar aria-label="Alternar tema claro e escuro" title="Tema claro ou escuro">${icone('lua', 18)}${icone('sol', 18)}</button>
+        <button type="button" class="botao-ic botao-ic--tinta" data-em-breve="Avisos" aria-label="Avisos" title="Avisos">${icone('sino', 18)}</button>
+        <a class="avatar-mini" href="#/ajustes" data-rota="ajustes" aria-label="Ajustes" title="Ajustes">${iniciais(dados, usuario)}</a>
+        <button type="button" class="botao botao--branco botao--p so-computador" data-novo="saida">${icone('mais', 17)}<span class="rot">Novo lançamento</span></button>
+      </div>
+    </header>
     <div class="conteudo">
-      <header class="topo">
-        <div class="ola">Olá, ${primeiroNome(dados, usuario)}!</div>
-        <div class="topo__acoes">
-          <button type="button" class="botao-ic" data-olho aria-label="Ocultar valores">${icone(valoresOcultos() ? 'olhoFechado' : 'olho', 20)}</button>
-          <button type="button" class="botao-ic" data-em-breve="Avisos" aria-label="Avisos">${icone('sino', 20)}</button>
-          <a class="botao-ic so-celular" href="#/ajustes" aria-label="Ajustes">${icone('ajustes', 20)}</a>
-          <button type="button" class="botao botao--branco so-computador" data-novo="saida">${icone('mais', 18)}<span class="rot">Novo lançamento</span></button>
-        </div>
-      </header>
+      <div class="topo"><h1 class="ola">Olá, ${primeiroNome(dados, usuario)}!</h1></div>
       <main id="tela" tabindex="-1"></main>
     </div>
     <nav class="barra" aria-label="Navegação">
-      ${navItem(ROTAS[0], 'barra__item')}${navItem(ROTAS[1], 'barra__item')}
-      <button type="button" class="barra__mais" data-novo="saida" aria-label="Novo lançamento">${icone('mais', 24)}</button>
-      ${navItem(ROTAS[2], 'barra__item')}${navItem(ROTAS[3], 'barra__item')}
+      <i class="indicador" aria-hidden="true"></i>
+      ${navItem(ROTAS[0], 'barra__item', 21)}${navItem(ROTAS[1], 'barra__item', 21)}
+      <button type="button" class="barra__mais" data-novo="saida" aria-label="Novo lançamento">${icone('mais', 22)}</button>
+      ${navItem(ROTAS[2], 'barra__item', 21)}${navItem(ROTAS[3], 'barra__item', 21)}
     </nav>
   </div>`);
+
+  const menus = [$('.menu', raiz), $('.barra', raiz)];
+  const reposicionar = (animar) => menus.forEach((m) => moverIndicador(m, animar));
+  window.addEventListener('resize', () => reposicionar(false));
+  document.fonts?.ready.then(() => reposicionar(false));
+  let rotaAnterior = null;
 
   const tela = $('#tela', raiz);
   let ligacao = null;
@@ -81,7 +107,11 @@ export function montarCasca(raiz, dados, usuario) {
     // A saudação acompanha o perfil: editar o nome em Ajustes já muda aqui.
     $('.ola', raiz).textContent = `Olá, ${primeiroNome(dados, usuario)}!`;
     entrarTela(tela, id);
+    $('.avatar-mini', raiz).textContent = iniciais(dados, usuario);
+    $('.topo', raiz).hidden = id !== 'inicio'; // nas outras telas o título é o da própria tela
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
+    reposicionar(rotaAnterior !== null);
+    rotaAnterior = id;
     animarContagens(tela);
     if (id === 'movimentos') ligarMovimentos(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (id === 'carteira') ligarCarteira(tela, dados, () => render({ rolar: false }), ligacao.signal);
@@ -91,14 +121,11 @@ export function montarCasca(raiz, dados, usuario) {
   }
 
   raiz.addEventListener('click', async (e) => {
-    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov],[data-novo],[data-recolher],[data-ir-mov]');
+    const alvo = e.target.closest('[data-em-breve],[data-olho],[data-sair],[data-mes],[data-filtro-mov],[data-novo],[data-tema-alternar],[data-ir-mov]');
     if (!alvo) return;
-    if (alvo.hasAttribute('data-recolher')) {
-      const recolher = !menuRecolhido();
-      localStorage.setItem(CHAVE_MENU, recolher ? '1' : '0');
-      raiz.querySelector('.casca').classList.toggle('menu-recolhido', recolher);
-      const rotulo = recolher ? 'Expandir menu' : 'Recolher menu';
-      alvo.setAttribute('aria-label', rotulo); alvo.title = rotulo; alvo.setAttribute('aria-expanded', String(!recolher));
+    if (alvo.hasAttribute('data-tema-alternar')) {
+      const r = alvo.getBoundingClientRect();
+      escolherTema(temaAtual() === 'claro' ? 'escuro' : 'claro', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
       return;
     }
     if (alvo.dataset.novo) { abrirLancamento(dados, { modo: alvo.dataset.novo, escolherArquivo: alvo.hasAttribute('data-com-arquivo'), aoSalvar: () => render({ rolar: false }) }); return; }
@@ -119,7 +146,7 @@ export function montarCasca(raiz, dados, usuario) {
     if (alvo.dataset.emBreve) avisar(`${alvo.dataset.emBreve} ainda não chegaram ao Norte. Os vencimentos aparecem no Início, em Próximos 7 dias.`);
     if (alvo.hasAttribute('data-olho')) {
       const oculto = alternarOcultos();
-      montar(alvo, icone(oculto ? 'olhoFechado' : 'olho', 20));
+      montar(alvo, icone(oculto ? 'olhoFechado' : 'olho', 18));
       alvo.setAttribute('aria-label', oculto ? 'Mostrar valores' : 'Ocultar valores');
     }
     if (alvo.hasAttribute('data-sair')) await sair();

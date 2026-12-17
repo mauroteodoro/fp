@@ -81,12 +81,12 @@ const servidor = http.createServer((req, res) => {
     const cor = (sel) => { const e = document.querySelector(sel); return e && getComputedStyle(e).color; };
     return { sai: cor('.linha-mov__ic.sai'), entra: cor('.linha-mov__ic.entra') };
   });
-  conferir(cores.sai === 'rgb(255, 107, 107)' && cores.entra === 'rgb(34, 212, 181)', `seta de despesa vermelha (${cores.sai}) e de entrada verde (${cores.entra})`);
+  conferir(cores.sai === 'rgb(210, 69, 61)' && cores.entra === 'rgb(31, 143, 95)', `seta de despesa vermelha (${cores.sai}) e de entrada verde (${cores.entra})`);
   await cel.evaluate(() => window.scrollTo(0, 0));
   await cel.screenshot({ path: `${saida}/celular-movimentos-setas.png` });
 
   // 4) Nome em Ajustes atualiza a saudação na hora
-  await cel.click('a.botao-ic[href="#/ajustes"]'); await esperar(cel);
+  await cel.click('.avatar-mini'); await esperar(cel);
   await cel.click('[data-editar-perfil]'); await cel.waitForTimeout(400);
   await cel.fill('.folha [name=nome]', 'Ciclano de Tal');
   await cel.click('.folha [type=submit]'); await esperar(cel, 1200);
