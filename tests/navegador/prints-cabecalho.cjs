@@ -25,7 +25,7 @@ const servidor = http.createServer((req, res) => {
   for (const tema of ['claro', 'escuro']) {
     for (const [nome, vp] of [['celular', { width: 390, height: 844 }], ['computador', { width: 1536, height: 864 }]]) {
       const ctx = await navegador.newContext({ viewport: vp, deviceScaleFactor: 2 });
-      await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
+      await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); sessionStorage.setItem('norte:abertura-vista', '1'); }, tema);
       const pg = await ctx.newPage();
       pg.on('pageerror', (e) => erros.push(e.message));
       pg.on('requestfailed', (r) => { if (r.url().includes('localhost')) erros.push('falhou ' + r.url()); });

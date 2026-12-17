@@ -6,6 +6,7 @@
 import { html, montar } from '../ui/dom.js';
 import { logotipo } from '../ui/marca.js';
 import { interruptorTema, ligarInterruptorTema } from '../ui/interruptor-tema.js';
+import { deveTocarAbertura, tocarAbertura } from '../ui/abertura.js';
 
 export function montarCabecalho(raiz) {
   montar(raiz, html`
@@ -15,4 +16,7 @@ export function montarCabecalho(raiz) {
   </header>
   <main id="tela" tabindex="-1"></main>`);
   ligarInterruptorTema(raiz);
+  if (deveTocarAbertura()) {
+    tocarAbertura(raiz.querySelector('.cabecalho .logotipo'), [raiz.querySelector('.cabecalho__marca span'), raiz.querySelector('.interruptor')]);
+  }
 }
