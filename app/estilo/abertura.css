@@ -1,0 +1,6 @@
+/* Abertura: camada por cima de tudo enquanto o logotipo se constrói (ver js/ui/abertura.js). */
+.abertura { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--noite); cursor: pointer; }
+.abertura__marca { width: min(78vw, 560px); height: auto; overflow: visible; color: var(--tinta); }
+.abertura__guias line { stroke: var(--tinta); stroke-opacity: .22; stroke-width: 2.4; }
+.abertura__traco { fill: none; stroke: var(--tinta); stroke-width: 5; stroke-linejoin: round; }
+.abertura__cheio { fill: var(--tinta); opacity: 0; }

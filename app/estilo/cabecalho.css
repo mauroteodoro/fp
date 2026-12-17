@@ -1,0 +1,51 @@
+/* Cabeçalho do Norte recomeçado: logo + "Finanças pessoais" + interruptor de tema. */
+.cabecalho {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: calc(var(--largura-conteudo) + 64px); margin: 0 auto;
+  padding: max(14px, env(safe-area-inset-top)) 20px 14px;
+}
+.cabecalho__marca { display: inline-flex; align-items: center; gap: 12px; color: var(--tinta); font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
+.cabecalho__marca .logotipo { flex: none; display: block; }
+/* "Finanças pessoais" fica ao lado do logotipo, mais leve, separado por um fio */
+.cabecalho__marca span { color: var(--texto-2); font-size: .82em; padding-left: 12px; border-left: 1px solid var(--borda-forte); line-height: 1.1; }
+@media (min-width: 900px) { .cabecalho { padding: 22px 32px; } .cabecalho__marca { font-size: 21px; gap: 14px; } }
+
+/* Interruptor: pílula com o astro (sol ↔ lua) que desliza com mola */
+.interruptor {
+  --w: 70px; --h: 38px; --p: 4px; --astro: calc(var(--h) - 2 * var(--p));
+  position: relative; flex: none; width: var(--w); height: var(--h); border-radius: var(--pilula);
+  background: var(--cartao); box-shadow: var(--sombra-cartao), 0 0 0 1px var(--borda) inset;
+  overflow: hidden; isolation: isolate;
+  transition: background-color .35s var(--suave), transform .2s var(--mola);
+}
+.interruptor:active { transform: scale(.96); }
+.interruptor__astro {
+  position: absolute; top: var(--p); left: var(--p); width: var(--astro); height: var(--astro);
+  display: grid; place-items: center; border-radius: 50%;
+  background: var(--tinta); color: var(--sobre-tinta);
+  box-shadow: 0 2px 6px -1px var(--sombra), 0 1px 0 rgba(255,255,255,.18) inset;
+  transition: transform .5s var(--mola);
+}
+.interruptor__astro svg { overflow: visible; }
+.interruptor__raios { transform-origin: 12px 12px; transition: transform .5s var(--mola), opacity .3s var(--suave); }
+.interruptor__miolo { transition: r .5s var(--mola); }
+.interruptor__sombra { transition: cx .5s var(--mola), cy .5s var(--mola); }
+.interruptor__estrelas i {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%; background: var(--tinta);
+  opacity: 0; transform: scale(.2); transition: opacity .3s var(--suave), transform .45s var(--mola);
+}
+.interruptor__estrelas i:nth-child(1) { left: 12px; top: 10px; }
+.interruptor__estrelas i:nth-child(2) { left: 22px; top: 20px; width: 2px; height: 2px; transition-delay: .06s; }
+.interruptor__estrelas i:nth-child(3) { left: 13px; top: 26px; width: 2px; height: 2px; transition-delay: .12s; }
+
+/* Ligado = escuro: o astro vai para a direita, os raios se recolhem girando,
+   o miolo cresce e a sombra entra pela diagonal, virando lua; estrelas acendem. */
+.interruptor[aria-checked="true"] .interruptor__astro { transform: translateX(calc(var(--w) - var(--astro) - 2 * var(--p))) rotate(360deg); }
+.interruptor[aria-checked="true"] .interruptor__raios { transform: rotate(90deg) scale(.4); opacity: 0; }
+.interruptor[aria-checked="true"] .interruptor__miolo { r: 7.6px; }
+.interruptor[aria-checked="true"] .interruptor__sombra { cx: 16.5px; cy: 7.5px; }
+.interruptor[aria-checked="true"] .interruptor__estrelas i { opacity: .9; transform: scale(1); }
+.interruptor[aria-checked="true"] .interruptor__estrelas i:nth-child(2) { animation: cintila 2.4s 1s ease-in-out infinite; }
+
+@keyframes cintila { 50% { opacity: .25; } }
