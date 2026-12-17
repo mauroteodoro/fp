@@ -1,0 +1,88 @@
+/* Norte — movimento.
+   Regras da casa:
+   - Entrar desacelera (--sair, "ease-out"): chega rápido e freia, como objeto real.
+   - Sair acelera (--sumir, "ease-in") e é mais curto que entrar: o que vai embora não prende o olho.
+   - Toque responde em menos de 100 ms (lei de Doherty) e volta com uma mola leve (squash & stretch).
+   - Só transform e opacity nas animações (rodam na GPU, sem travar a rolagem).
+   - Com "reduzir movimento" no sistema, nada se desloca (base.css zera as durações). */
+:root {
+  --t-toque: 90ms;
+  --t-rapido: 160ms;
+  --t-medio: 260ms;
+  --t-lento: 420ms;
+  --sair: cubic-bezier(.16, 1, .3, 1);     /* entra e freia */
+  --sumir: cubic-bezier(.55, 0, .75, .2);  /* acelera para sair */
+  --volta: cubic-bezier(.34, 1.56, .64, 1); /* mola curta ao soltar */
+}
+
+/* ===== Toque ===== */
+.botao, .botao-ic, .pilula, .chip, .barra__item, .barra__mais, .lateral__item, .abas-lanc button,
+.segmento__op span, .linha-mov__abrir, .linha-ajuste, .campo__acao, .comp__tirar, .comp--novo, .conta, .atalho span {
+  touch-action: manipulation;
+  transition: transform var(--t-medio) var(--volta), background-color var(--t-rapido) ease, color var(--t-rapido) ease,
+    border-color var(--t-rapido) ease, box-shadow var(--t-medio) ease, opacity var(--t-rapido) ease, padding var(--t-medio) var(--sair);
+}
+.botao:active:not(:disabled), .pilula:is(button, a):active, .chip:active, .abas-lanc button:active, .linha-ajuste:active, .conta:active {
+  transform: scale(.97); transition-duration: var(--t-toque); transition-timing-function: ease-out;
+}
+.botao-ic:active, .barra__item:active, .campo__acao:active, .comp__tirar:active, .segmento__op:active span { transform: scale(.92); transition-duration: var(--t-toque); transition-timing-function: ease-out; }
+.barra__mais:active { transform: scale(.9) rotate(90deg); transition-duration: var(--t-toque); }
+.atalho:active span { transform: scale(.9); transition-duration: var(--t-toque); }
+.linha-mov__abrir:active { transform: scale(.985); transition-duration: var(--t-toque); }
+
+/* Alvo de toque mínimo de 44 px (lei de Fitts) sem mudar o desenho dos botões pequenos. */
+.botao-ic--p, .comp__tirar, .campo__acao { position: relative; }
+.botao-ic--p::after, .comp__tirar::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; }
+.comp__tirar::after { inset: -10px; }
+
+/* Hover só onde existe mouse; no celular o "hover grudado" depois do toque some. */
+@media (hover: none) {
+  .botao--branco:hover { box-shadow: none; }
+  .botao--vidro:hover, .botao-ic:hover, .pilula--vidro:hover { background: var(--sutil); }
+  .atalho:hover span { background: rgba(255,255,255,.17); box-shadow: none; }
+}
+
+/* ===== Troca de tela e de mês =====
+   A tela anda na direção da navegação (aba à direita ou mês seguinte: vem da direita)
+   e os blocos entram em cascata curta. */
+#tela.entrando { animation: tela-entra var(--t-lento) var(--sair) both; }
+#tela.entrando .surge { animation: surgir var(--t-lento) var(--sair) both; animation-delay: calc(min(var(--i, 0), 8) * 35ms); }
+@keyframes tela-entra { from { transform: translateX(calc(var(--dir, 0) * 28px)); } to { transform: none; } }
+@keyframes surgir { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* ===== Folha (painel) ===== */
+.folha-fundo { animation: aparecer-fundo var(--t-medio) ease both; }
+.folha { animation: subir-folha var(--t-lento) var(--sair) both; }
+.folha-fundo.saindo { opacity: 0; transition: opacity 200ms var(--sumir); }
+.folha-fundo.saindo .folha { transform: translateY(40%); transition: transform 200ms var(--sumir); }
+/* O conteúdo da folha acompanha a subida um instante depois (follow-through). */
+.folha__corpo > * > *, .folha__corpo > :not(form) { animation: surgir var(--t-lento) var(--sair) both; animation-delay: 60ms; }
+@media (min-width: 900px) {
+  .folha { animation-name: entrar-lado; }
+  .folha-fundo.saindo .folha { transform: translateX(30%); }
+}
+
+/* ===== Marcar como pago =====
+   O círculo "estala" (aperta e passa um pouco do tamanho) e o visto é desenhado. */
+.check--agora::before { animation: estalo 420ms var(--volta); }
+.check--agora .ic path { stroke-dasharray: 24; animation: desenhar 320ms var(--sair) 80ms both; }
+@keyframes estalo { 0% { transform: scale(.7); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
+@keyframes desenhar { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+
+/* ===== Barra inferior ===== */
+.barra__item.ativo .ic { animation: pulo var(--t-medio) var(--volta); }
+@keyframes pulo { 0% { transform: translateY(0); } 40% { transform: translateY(-3px); } 100% { transform: none; } }
+
+/* ===== Avisos ===== */
+.aviso { animation: subir var(--t-lento) var(--volta); }
+.aviso.saindo { opacity: 0; transform: translateY(8px) scale(.98); transition: opacity 200ms var(--sumir), transform 200ms var(--sumir); }
+
+/* ===== Interruptor: a bolinha desliza com mola ===== */
+.interruptor i::after { transition: transform var(--t-medio) var(--volta); }
+
+/* ===== Olho (ocultar valores): o borrão entra e sai suave ===== */
+.valor { transition: filter var(--t-medio) var(--sair); }
+
+@media (prefers-reduced-motion: reduce) {
+  #tela.entrando, #tela.entrando .surge, .folha, .folha__corpo > * > *, .folha__corpo > :not(form) { animation: none !important; }
+}

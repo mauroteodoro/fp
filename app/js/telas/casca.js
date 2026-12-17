@@ -5,6 +5,7 @@ import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
 import { alternarOcultos, valoresOcultos, animarContagens } from '../ui/valores.js';
 import { mudarMes, voltarParaHoje, filtrosMov, estado, focoMov } from '../ui/estado.js';
+import { entrarTela } from '../ui/movimento.js';
 import { telaInicio } from './inicio.js';
 import { telaMovimentos, ligarMovimentos } from './movimentos.js';
 import { abrirLancamento } from './lancamento.js';
@@ -79,7 +80,7 @@ export function montarCasca(raiz, dados, usuario) {
     montar(tela, conteudo);
     // A saudação acompanha o perfil: editar o nome em Ajustes já muda aqui.
     $('.ola', raiz).textContent = `Olá, ${primeiroNome(dados, usuario)}!`;
-    tela.classList.remove('entrando'); void tela.offsetWidth; tela.classList.add('entrando');
+    entrarTela(tela, id);
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
     animarContagens(tela);
     if (id === 'movimentos') ligarMovimentos(tela, dados, () => render({ rolar: false }), ligacao.signal);

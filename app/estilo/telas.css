@@ -543,4 +543,4 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 }
 [data-so-clt][hidden] { display: none; }
 .espaco-ic { width: 36px; height: 36px; display: grid; place-items: center; color: var(--texto-3); flex: none; }
-.segmento--tema .segmento__op span { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.segmento--tema .segmento__op > span { display: flex; align-items: center; justify-content: center; gap: 6px; }
