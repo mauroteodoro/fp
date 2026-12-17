@@ -8,7 +8,7 @@ import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc, comAnexos } from '../dados/anexos.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
-import { estado, filtrosMov } from '../ui/estado.js';
+import { estado, filtrosMov, focoMov } from '../ui/estado.js';
 import { seletorMes } from '../ui/seletor-mes.js';
 import { lancamentosDoMes } from '../motor/mes.js';
 import { estaPagoNoMes, ehReceita } from '../motor/saldos.js';
@@ -343,4 +343,21 @@ export function ligarMovimentos(tela, dados, renderizar, signal) {
     }
   }, { signal });
   signal.addEventListener('abort', () => { if (folha) fecharFolha(true); });
+
+  // Veio do Início (Próximos 7 dias): rola até o lançamento, destaca e abre o detalhe.
+  if (focoMov.id) {
+    const id = focoMov.id;
+    focoMov.id = null;
+    const botao = [...tela.querySelectorAll('[data-abrir]')].find((b) => b.dataset.abrir === String(id));
+    if (botao) {
+      const li = botao.closest('.linha-mov');
+      requestAnimationFrame(() => {
+        const reduzir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        li.scrollIntoView({ block: 'center', behavior: reduzir ? 'auto' : 'smooth' });
+        li.classList.add('linha-mov--foco');
+        setTimeout(() => li.classList.remove('linha-mov--foco'), 2400);
+        setTimeout(() => { if (!signal.aborted) abrirDetalhe(id); }, reduzir ? 0 : 450);
+      });
+    }
+  }
 }

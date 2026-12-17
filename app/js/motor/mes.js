@@ -4,9 +4,9 @@
 // atualizarCardsSaldo e atualizarCardsSaldoPJ), sem DOM e sem alterar os dados.
 
 import { paraNumero, arredondar } from './dinheiro.js';
-import { chaveMesBarra, diasNoMes, lerDataBR } from './datas.js';
+import { chaveMesBarra, chaveMesCompacta, diasNoMes, lerDataBR } from './datas.js';
 import { origemDoLancamento, quintoDiaUtil, diaDoVale } from './calendario.js';
-import { ehReceita, estaPagoNoMes } from './saldos.js';
+import { ehReceita, estaPagoNoMes, saldoDaConta, CONTA_PADRAO } from './saldos.js';
 
 const doisDig = (n) => String(n).padStart(2, '0');
 const normalizarData = (s) => {
@@ -158,6 +158,57 @@ export function previsaoFimDoMes(saldoAtual, lancamentos, ano, mes) {
     previsto += ehReceita(l) ? paraNumero(l.valor) : -paraNumero(l.valor);
   }
   return arredondar(previsto);
+}
+
+const indiceMes = (ano, mes) => ano * 12 + mes;
+
+/** Mês (índice ano*12+mes) em que um lançamento não recorrente movimenta a conta. */
+function mesDoLancamento(l) {
+  const d = lerDataBR(normalizarData(l.vencimento || l.vencimentoOriginal || l.dataLancamento || ''));
+  return d ? indiceMes(d.getFullYear(), d.getMonth()) : null;
+}
+
+/**
+ * Saldo de cada conta e o total no FIM do mês navegado (`mes` 0–11).
+ * - Mês atual ou futuro: saldo real de hoje + tudo que ainda não foi pago
+ *   (receitas entram, despesas saem) do mês atual até o mês escolhido,
+ *   como a previsão do fim do mês, só que mês a mês.
+ * - Mês passado: saldo real de hoje − o que foi efetivado depois daquele mês.
+ * Transferências entre contas mexem nas duas contas e se anulam no total.
+ */
+export function saldosNoFimDoMes(contas, lancamentos, ano, mes, hoje = new Date()) {
+  const alvo = indiceMes(ano, mes);
+  const atual = indiceMes(hoje.getFullYear(), hoje.getMonth());
+  const delta = new Map(contas.map((c) => [c.id, 0]));
+  const mexer = (l, v) => {
+    const id = l.contaId || CONTA_PADRAO;
+    if (delta.has(id)) delta.set(id, delta.get(id) + (ehReceita(l) ? v : -v));
+  };
+
+  if (alvo >= atual) {
+    for (let k = atual; k <= alvo; k++) {
+      const a = Math.floor(k / 12), m = k % 12;
+      for (const l of lancamentosDoMes(lancamentos, a, m)) {
+        if (l.isAjuste || estaPagoNoMes(l, a, m)) continue;
+        mexer(l, paraNumero(l.valor));
+      }
+    }
+  } else {
+    const chaveAlvo = Number(chaveMesCompacta(ano, mes));
+    for (const l of lancamentos) {
+      const v = paraNumero(l.valor);
+      if (l.isRecorrente) {
+        const depois = Object.entries(l.pagamentos || {}).filter(([k, p]) => p && Number(k) > chaveAlvo).length;
+        if (depois) mexer(l, -v * depois);
+      } else if (l.pago) {
+        const m = mesDoLancamento(l);
+        if (m !== null && m > alvo) mexer(l, -v);
+      }
+    }
+  }
+
+  const porConta = contas.map((c) => ({ id: c.id, saldo: arredondar(saldoDaConta(c, lancamentos) + delta.get(c.id)) }));
+  return { total: arredondar(porConta.reduce((s, c) => s + c.saldo, 0)), contas: porConta };
 }
 
 /** Gasto por dia do mês (índice 0 = dia 1), para as mini barras de ritmo. */

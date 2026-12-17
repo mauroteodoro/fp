@@ -9,7 +9,7 @@ import { seletorMes } from '../ui/seletor-mes.js';
 import { saldoDaConta, saldoTotal, estaPagoNoMes } from '../motor/saldos.js';
 import {
   resumoDoMes, previsaoFimDoMes, ritmoDoMes, gastoPorDia, statusOrcamentos,
-  agendaDePagamentos, proximasRendas, lancamentosDoMes,
+  agendaDePagamentos, proximasRendas, lancamentosDoMes, saldosNoFimDoMes,
 } from '../motor/mes.js';
 import { diasNoMes, nomeMes, nomeMesCurto, lerDataBR } from '../motor/datas.js';
 import { paraNumero } from '../motor/dinheiro.js';
@@ -49,14 +49,18 @@ const nomeLanc = (l) => {
 
 // ---------- Blocos ----------
 
-function hero({ total, contas, previsto, ehMesAtual, resumo, renda }) {
+function hero({ total, contas, previsto, ehMesAtual, passado, resumo, renda }) {
+  const nContas = `${contas.length} ${contas.length === 1 ? 'conta' : 'contas'}`;
+  const titulo = ehMesAtual ? `Saldo hoje em ${nContas}`
+    : passado ? `Saldo no fim de ${nomeMes(estado.mes)} em ${nContas}`
+      : `Saldo previsto no fim de ${nomeMes(estado.mes)} em ${nContas}`;
   const rodape = ehMesAtual
     ? html`<span>Previsto para o fim do mês</span><b>${valor(previsto)}</b>`
-    : html`<span>Sobra prevista em ${nomeMes(estado.mes)}</span><b>${valor(resumo.total)}</b>`;
+    : html`<span>Saldo hoje</span><b>${valor(total)}</b>`;
   return html`
   <div class="hero">
-    <div class="hero__topo"><span>Saldo hoje em ${contas.length} ${contas.length === 1 ? 'conta' : 'contas'}</span></div>
-    <div class="hero__valor">${valorGrande(total, { contar: true })}</div>
+    <div class="hero__topo"><span>${titulo}</span></div>
+    <div class="hero__valor">${valorGrande(ehMesAtual ? total : previsto, { contar: true })}</div>
     <div class="hero__previsao">${rodape}</div>
     <div class="hero__pilulas">
       <span class="pilula pilula--clara">${icone('bussola', 15)} Sobra do mês <b>${valor(resumo.total)}</b></span>
@@ -141,11 +145,15 @@ function envelopes(resumo) {
 }
 
 function linhaAgenda(l, hoje, atrasado) {
+  // Leva ao mesmo lançamento em Movimentos (no mês dele), já aberto.
   return html`
-  <li class="linha-mov">
+  <li class="linha-mov linha-mov--toque">
+    <a class="linha-mov__abrir" href="#/movimentos" data-ir-mov="${l.id}" data-ano="${l._data.getFullYear()}" data-mes-mov="${l._data.getMonth()}" aria-label="Abrir ${nomeLanc(l)} em Movimentos">
     <span class="linha-mov__ic ${l._receita ? 'entra' : atrasado ? 'atrasado' : 'sai'}">${icone(l._receita ? 'entrada' : atrasado ? 'alerta' : 'saida', 17)}</span>
     <span class="linha-mov__texto"><b>${nomeLanc(l)}</b><small>${atrasado ? html`<em class="perigo">Venceu ${quando(l._data, hoje)}</em>` : maiuscula(quando(l._data, hoje))}${l.categoria ? ` · ${l.categoria}` : ''}</small></span>
     <span class="linha-mov__valor ${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</span>
+    <span class="linha-mov__ir">${icone('seta', 16)}</span>
+    </a>
   </li>`;
 }
 
@@ -163,10 +171,13 @@ function proximosDias({ agenda, rendas, hoje }) {
     <ul class="lista-mov">
       ${agenda.atrasados.map((l) => linhaAgenda(l, hoje, true))}
       ${rendasNaJanela.map((e) => html`
-        <li class="linha-mov">
+        <li class="linha-mov linha-mov--toque">
+          <a class="linha-mov__abrir" href="#/planejar" aria-label="Ver holerite no Planejar">
           <span class="linha-mov__ic entra">${icone('entrada', 17)}</span>
           <span class="linha-mov__texto"><b>${e.tipo}</b><small>${maiuscula(quando(e.data, hoje))} · previsto pelo holerite</small></span>
           <span class="linha-mov__valor entra">+${valor(e.valor)}</span>
+          <span class="linha-mov__ir">${icone('seta', 16)}</span>
+          </a>
         </li>`)}
       ${agenda.proximos.map((l) => linhaAgenda(l, hoje, false))}
     </ul>`}
@@ -217,10 +228,11 @@ function ultimosMovimentos(lancamentos) {
   </article>`;
 }
 
-function carteira(contas) {
+function carteira(contas, ehMesAtual, passado) {
+  const quando = ehMesAtual ? '' : `${passado ? 'fim de' : 'previsto em'} ${nomeMesCurto(estado.mes)}${estado.ano !== new Date().getFullYear() ? `/${String(estado.ano).slice(2)}` : ''}`;
   return html`
   <section>
-    <div class="secao"><h2>Carteira</h2><a href="#/carteira">Ver contas</a></div>
+    <div class="secao"><h2>Carteira${quando ? html` <small class="suave">· ${quando}</small>` : ''}</h2><a href="#/carteira">Ver contas</a></div>
     <div class="grade-contas">
       ${contas.map((c) => html`
         <div class="vidro conta">
@@ -237,10 +249,13 @@ function carteira(contas) {
 export function telaInicio(dados, hoje = new Date()) {
   const { lancamentos } = dados;
   const ehMesAtual = estado.ano === hoje.getFullYear() && estado.mes === hoje.getMonth();
+  const passado = new Date(estado.ano, estado.mes, 1) < new Date(hoje.getFullYear(), hoje.getMonth(), 1);
   const total = saldoTotal(dados.contas, lancamentos);
-  const contas = dados.contas.map((c) => ({ ...c, saldo: saldoDaConta(c, lancamentos) }));
+  // Mês atual: saldo de hoje. Outros meses: como cada conta fica no fim dele.
+  const fim = ehMesAtual ? null : saldosNoFimDoMes(dados.contas, lancamentos, estado.ano, estado.mes, hoje);
+  const contas = dados.contas.map((c) => ({ ...c, saldo: fim ? fim.contas.find((x) => x.id === c.id).saldo : saldoDaConta(c, lancamentos) }));
   const resumo = resumoDoMes(dados, estado.ano, estado.mes);
-  const previsto = previsaoFimDoMes(total, lancamentos, hoje.getFullYear(), hoje.getMonth());
+  const previsto = fim ? fim.total : previsaoFimDoMes(total, lancamentos, hoje.getFullYear(), hoje.getMonth());
   const rendas = proximasRendas(dados, hoje, 3);
   const agenda = agendaDePagamentos(lancamentos, hoje, 7);
 
@@ -249,13 +264,13 @@ export function telaInicio(dados, hoje = new Date()) {
     ${seletorMes(hoje)}
     <div class="inicio-grade">
       <div class="inicio-col">
-        ${hero({ total, contas, previsto, ehMesAtual, resumo, renda: { proxima: rendas.find((e) => e.valor > 0), hoje } })}
+        ${hero({ total, contas, previsto, ehMesAtual, passado, resumo, renda: { proxima: rendas.find((e) => e.valor > 0), hoje } })}
         ${cartaoRitmo({ resumo, hoje, ehMesAtual, lancamentos })}
         ${envelopes(resumo)}
         ${proximosDias({ agenda, rendas, hoje })}
       </div>
       <div class="inicio-col">
-        ${carteira(contas)}
+        ${carteira(contas, ehMesAtual, passado)}
         ${orcamentos(dados, lancamentos)}
         ${ultimosMovimentos(lancamentos)}
       </div>
