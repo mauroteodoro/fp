@@ -1,9 +1,13 @@
-// Abertura do Norte: o logotipo se constrói no meio da tela e depois vai para o cabeçalho.
-// Etapas (inspiradas no vídeo de construção de marca que o Mauro mandou):
-//   1. guias da grade (linha de base, altura do x, ascendente) se desenham;
-//   2. as letras "n o r t e" são traçadas a pena, uma a uma;
-//   3. as letras se preenchem e a estrela polar se acende no miolo do "o";
-//   4. o logotipo encolhe até o cabeçalho e o resto da interface aparece.
+// Abertura do Norte (dez/2026, segunda versão, pedida pelo Mauro):
+//   1. linhas de rumo grandes cobrem a tela inteira, como um mapa ganhando forma:
+//      paralelos (linha de base, altura do x, ascendente e outras em ritmo),
+//      meridianos nas bordas de cada letra, anéis em volta do "o" e a linha do
+//      norte, que sobe do miolo do "o" até o alto da tela;
+//   2. a palavra "norte" é traçada a pena, se preenche e a estrela polar acende
+//      (como na primeira versão);
+//   3. o mapa se apaga e o "norte" sobe para o topo;
+//   4. a palavra se recolhe no "o": n, r, t, e encolhem para dentro dele e fica
+//      só o símbolo do app, que pousa no lugar dele no cabeçalho.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 const NS = 'http://www.w3.org/2000/svg';
 const LETRAS = {
@@ -16,6 +20,7 @@ const LETRAS = {
 const ESTRELA = 'M798 114L844 398L948 444L844 490L798 594L752 490L648 444L752 398Z';
 const CENTRO_O = [798.0, 444.0];
 const G = { base: 687, xh: 201, asc: -39, larg: 2433, alt: 710 };
+const O = { x: 532, y: 178, lado: 532 }; // caixa do "o" = caixa do símbolo (viewBox 532 x 532)
 const CHAVE = 'norte:abertura-vista';
 
 const ease = 'cubic-bezier(.65,0,.35,1)';
@@ -35,8 +40,8 @@ export function deveTocarAbertura() {
 }
 
 /**
- * Toca a abertura por cima da página. `alvo` é o logotipo do cabeçalho (para onde
- * o logotipo grande voa no fim); `revelar` são os elementos que aparecem depois.
+ * Toca a abertura por cima da página. `alvo` é o símbolo do cabeçalho (onde o "o"
+ * pousa no fim); `revelar` são os elementos que aparecem depois.
  * Devolve uma Promise que resolve quando a abertura termina (ou é pulada).
  */
 export function tocarAbertura(alvo, revelar = []) {
@@ -44,79 +49,148 @@ export function tocarAbertura(alvo, revelar = []) {
   const camada = document.createElement('div');
   camada.className = 'abertura';
   camada.setAttribute('aria-hidden', 'true');
-  const m = 60;
-  const svg = el('svg', { viewBox: `${-m} ${-m - 40} ${G.larg + 2 * m} ${G.alt + 2 * m + 40}`, class: 'abertura__marca' }, camada);
-  const defs = el('defs', {}, svg);
-  const mascara = el('mask', { id: 'abertura-estrela', maskUnits: 'userSpaceOnUse', x: -m, y: -m - 400, width: G.larg + 2 * m, height: G.alt + 800 }, defs);
-  el('rect', { x: -m, y: -m - 400, width: G.larg + 2 * m, height: G.alt + 800, fill: '#fff' }, mascara);
-  const estrela = el('path', { d: ESTRELA, fill: '#000', class: 'abertura__estrela' }, mascara);
+  document.body.append(camada);
 
-  const guias = el('g', { class: 'abertura__guias' }, svg);
-  for (const y of [G.base, G.xh, G.asc]) el('line', { x1: -m, y1: y, x2: G.larg + m, y2: y }, guias);
-  const letras = Object.entries(LETRAS).map(([k, d]) => {
-    const grupo = el('g', k === 'o' ? { mask: 'url(#abertura-estrela)' } : {}, svg);
+  // O SVG ocupa a tela inteira e usa pixels da tela como unidade.
+  const vw = innerWidth, vh = innerHeight;
+  const svg = el('svg', { viewBox: `0 0 ${vw} ${vh}`, width: vw, height: vh, class: 'abertura__tela' }, camada);
+  const largura = Math.min(vw * 0.78, 560);
+  const k = largura / G.larg;
+  const x0 = (vw - largura) / 2;
+  const y0 = vh / 2 - (G.alt * k) / 2;
+  const X = (u) => x0 + u * k;
+  const Y = (u) => y0 + u * k;
+
+  const defs = el('defs', {}, svg);
+  const mascara = el('mask', { id: 'abertura-estrela', maskUnits: 'userSpaceOnUse', x: -400, y: -800, width: G.larg + 800, height: G.alt + 1600 }, defs);
+  el('rect', { x: -400, y: -800, width: G.larg + 800, height: G.alt + 1600, fill: '#fff' }, mascara);
+  const estrela = el('path', { d: ESTRELA, fill: '#000' }, mascara);
+
+  // --- 1. o mapa ---
+  const mapa = el('g', { class: 'abertura__mapa' }, svg);
+  const linhas = []; // { no, peso } peso = distância ao centro (para o atraso)
+  const cx = X(CENTRO_O[0]), cy = Y(CENTRO_O[1]);
+  const linha = (x1, y1, x2, y2, classe, opac) => {
+    const no = el('line', { x1, y1, x2, y2, class: classe || '' }, mapa);
+    if (opac !== undefined) no.style.strokeOpacity = opac;
+    const meio = Math.hypot((x1 + x2) / 2 - vw / 2, (y1 + y2) / 2 - vh / 2);
+    linhas.push({ no, peso: meio });
+  };
+  // paralelos: as três guias da letra e mais linhas no mesmo ritmo até as bordas
+  const passo = (G.base - G.xh) * k / 2;
+  const guias = [G.asc, G.xh, G.base].map(Y);
+  guias.forEach((y) => linha(0, y, vw, y, 'guia'));
+  for (let n = 1; ; n++) {
+    const cima = Y(G.asc) - n * passo, baixo = Y(G.base) + n * passo;
+    if (cima < 0 && baixo > vh) break;
+    const op = Math.max(0.05, 0.2 - n * 0.025);
+    if (cima >= 0) linha(0, cima, vw, cima, '', op);
+    if (baixo <= vh) linha(0, baixo, vw, baixo, '', op);
+  }
+  // anéis em volta do "o", como as distâncias num mapa
+  const r0 = (O.lado / 2) * k;
+  const aneis = [];
+  for (const [f, op] of [[1.6, .2], [2.6, .15], [4, .11], [6, .08], [8.5, .06]]) {
+    const r = r0 * f;
+    if (r > Math.hypot(vw, vh)) break;
+    const c = el('circle', { cx, cy, r, class: 'anel' }, mapa);
+    c.style.strokeOpacity = op;
+    aneis.push(c);
+  }
+  // linha do norte: do miolo do "o" até o alto da tela, mais forte
+  const norte = el('line', { x1: cx, y1: cy, x2: cx, y2: 0, class: 'norte' }, mapa);
+  const ponta = el('path', { d: `M${cx} 10l5 12h-10z`, class: 'ponta' }, mapa);
+
+  // --- 2. a palavra ---
+  const palavra = el('g', { class: 'abertura__palavra' }, svg);
+  palavra.style.transform = `translate(${x0}px, ${y0}px) scale(${k})`;
+  palavra.style.transformOrigin = '0 0';
+  const letras = Object.entries(LETRAS).map(([nome, d]) => {
+    const grupo = el('g', nome === 'o' ? { mask: 'url(#abertura-estrela)' } : { class: 'abertura__letra' }, palavra);
     const cheio = el('path', { d, class: 'abertura__cheio', 'fill-rule': 'evenodd' }, grupo);
     const traco = el('path', { d, class: 'abertura__traco' }, grupo);
-    return { k, cheio, traco };
+    return { nome, grupo, cheio, traco };
   });
-  // linhas verticais nas bordas de cada letra (como as colunas do vídeo)
-  document.body.append(camada);
+  // meridianos: as bordas de cada letra, prolongadas do alto ao pé da tela
   letras.forEach(({ traco }) => {
     const b = traco.getBBox();
-    for (const x of [b.x, b.x + b.width]) el('line', { x1: x, y1: -m - 40, x2: x, y2: G.alt + m }, guias);
+    for (const x of [b.x, b.x + b.width]) linha(X(x), 0, X(x), vh, 'guia');
   });
+  for (let n = 1; ; n++) { // e mais meridianos fora da palavra, no ritmo dos paralelos
+    const esq = X(0) - n * passo * 2, dir = X(G.larg) + n * passo * 2;
+    if (esq < 0 && dir > vw) break;
+    const op = Math.max(0.05, 0.16 - n * 0.03);
+    if (esq >= 0) linha(esq, 0, esq, vh, '', op);
+    if (dir <= vw) linha(dir, 0, dir, vh, '', op);
+  }
 
   const anims = [];
   const a = (alvoEl, quadros, opcoes) => { const an = alvoEl.animate(quadros, opcoes); anims.push(an); return an; };
-  // 1. guias
-  [...guias.children].forEach((l, i) => {
-    const L = l.getTotalLength(); l.style.strokeDasharray = L;
-    a(l, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 700, delay: i * 35, easing: ease, fill: 'both' });
-  });
-  // 2. letras traçadas
-  letras.forEach(({ traco }, i) => {
-    const L = traco.getTotalLength(); traco.style.strokeDasharray = L;
-    a(traco, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 750, delay: 350 + i * 140, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'both' });
-  });
-  // 3. preenchimento + estrela
+  const tracar = (no, opcoes) => {
+    const L = no.getTotalLength ? no.getTotalLength() : 0;
+    no.style.strokeDasharray = L;
+    a(no, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { fill: 'both', ...opcoes });
+  };
+  // 1. o mapa se desenha do centro para fora
+  const longe = Math.max(...linhas.map((l) => l.peso), 1);
+  linhas.forEach(({ no, peso }) => tracar(no, { duration: 900, delay: (peso / longe) * 450, easing: ease }));
+  aneis.forEach((c, i) => tracar(c, { duration: 1100, delay: 150 + i * 110, easing: ease }));
+  tracar(norte, { duration: 900, delay: 900, easing: 'cubic-bezier(.3,0,.2,1)' });
+  a(ponta, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 400, delay: 1650, easing: mola, fill: 'both' });
+  // 2. letras traçadas, preenchidas e a estrela acende
+  letras.forEach(({ traco }, i) => tracar(traco, { duration: 750, delay: 500 + i * 140, easing: 'cubic-bezier(.45,0,.2,1)' }));
   letras.forEach(({ cheio, traco }, i) => {
-    a(cheio, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 1250 + i * 80, easing: ease, fill: 'both' });
-    a(traco, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 1500 + i * 80, fill: 'forwards' });
+    a(cheio, [{ opacity: 0 }, { opacity: 1 }], { duration: 380, delay: 1400 + i * 80, easing: ease, fill: 'both' });
+    a(traco, [{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 1650 + i * 80, fill: 'forwards' });
   });
-  const [cx, cy] = CENTRO_O;
+  const [ox, oy] = CENTRO_O;
   a(estrela, [
-    { transform: `translate(${cx}px, ${cy}px) rotate(-90deg) scale(0) translate(${-cx}px, ${-cy}px)` },
-    { transform: `translate(${cx}px, ${cy}px) rotate(8deg) scale(1.12) translate(${-cx}px, ${-cy}px)`, offset: .7 },
+    { transform: `translate(${ox}px, ${oy}px) rotate(-90deg) scale(0) translate(${-ox}px, ${-oy}px)` },
+    { transform: `translate(${ox}px, ${oy}px) rotate(8deg) scale(1.12) translate(${-ox}px, ${-oy}px)`, offset: .7 },
     { transform: 'none' },
-  ], { duration: 800, delay: 1650, easing: mola, fill: 'both' });
-  a(guias, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 2200, easing: ease, fill: 'forwards' });
-  a(svg, [{ transform: 'scale(1)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 600, delay: 1700, easing: mola });
+  ], { duration: 800, delay: 1800, easing: mola, fill: 'both' });
 
-  // 4. voo até o cabeçalho
-  const T4 = 2650;
+  // 3 e 4. o "norte" sobe, a palavra se recolhe no "o" e o símbolo pousa no cabeçalho
+  const T3 = 2900;
   let pular = () => {};
   revelar.forEach((r) => { r.style.opacity = '0'; });
   if (alvo) alvo.style.visibility = 'hidden';
-  const voo = new Promise((ok) => {
+  const fim = new Promise((ok) => {
     const t = setTimeout(() => {
-      const de = svg.getBoundingClientRect();
-      const para = alvo ? alvo.getBoundingClientRect() : de;
-      // o logotipo grande tem margem no viewBox: medir a área útil
-      const util = { x: de.left + de.width * (m / (G.larg + 2 * m)), y: de.top + de.height * ((m + 40) / (G.alt + 2 * m + 40)), w: de.width * (G.larg / (G.larg + 2 * m)) };
-      const s = para.width / util.w;
-      const tx = para.left - (util.x - de.left) * s - de.left;
-      const ty = para.top - (util.y - de.top) * s - de.top;
-      svg.style.transformOrigin = '0 0';
-      a(svg, [{ transform: 'none' }, { transform: `translate(${tx}px, ${ty}px) scale(${s})` }], { duration: 850, easing: ease, fill: 'forwards' });
-      a(camada, [{ backgroundColor: getComputedStyle(camada).backgroundColor }, { backgroundColor: 'transparent' }], { duration: 600, delay: 250, easing: ease, fill: 'forwards' });
-      revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 550 + i * 80, easing: ease, fill: 'forwards' }));
-      setTimeout(ok, 1150);
-    }, T4);
+      // topo: a palavra centrada, com a altura do símbolo do cabeçalho
+      const para = alvo ? alvo.getBoundingClientRect() : { left: 20, top: 20, width: 28, height: 28 };
+      const kTopo = (para.height * 1.25) / G.alt;
+      const topo = `translate(${(vw - G.larg * kTopo) / 2}px, ${para.top + para.height / 2 - (G.alt * kTopo) / 2}px) scale(${kTopo})`;
+      const kFim = para.width / O.lado;
+      const final = `translate(${para.left - O.x * kFim}px, ${para.top - O.y * kFim}px) scale(${kFim})`;
+      const inicio = palavra.style.transform;
+      a(palavra, [
+        { transform: inicio },
+        { transform: topo, offset: .4, easing: 'linear' },
+        { transform: topo, offset: .52 },
+        { transform: final },
+      ], { duration: 1900, easing: ease, fill: 'forwards' });
+      a(mapa, [{ opacity: 1 }, { opacity: 0 }], { duration: 650, easing: ease, fill: 'forwards' });
+      a(camada, [{ backgroundColor: getComputedStyle(camada).backgroundColor }, { backgroundColor: 'transparent' }], { duration: 700, delay: 350, easing: ease, fill: 'forwards' });
+      // n, r, t, e encolhem para dentro do "o"
+      letras.filter((l) => l.nome !== 'o').forEach(({ grupo }) => {
+        const b = grupo.getBBox();
+        const dx = ox - (b.x + b.width / 2), dy = oy - (b.y + b.height / 2);
+        grupo.style.transformBox = 'fill-box';
+        grupo.style.transformOrigin = 'center';
+        a(grupo, [
+          { transform: 'none', opacity: 1 },
+          { transform: `translate(${dx * .6}px, ${dy * .6}px) scale(.55)`, opacity: 1, offset: .6 },
+          { transform: `translate(${dx}px, ${dy}px) scale(.15)`, opacity: 0 },
+        ], { duration: 820, delay: 980, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'forwards' });
+      });
+      revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 450, delay: 1650 + i * 80, easing: ease, fill: 'forwards' }));
+      setTimeout(ok, 2200);
+    }, T3);
     pular = () => { clearTimeout(t); ok(); };
   });
-  const aoTocar = () => pular();
-  camada.addEventListener('pointerdown', aoTocar);
-  return voo.then(() => {
+  camada.addEventListener('pointerdown', () => pular());
+  return fim.then(() => {
     anims.forEach((an) => an.cancel());
     revelar.forEach((r) => { r.style.opacity = ''; });
     if (alvo) alvo.style.visibility = '';
