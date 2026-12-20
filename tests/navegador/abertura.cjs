@@ -1,5 +1,5 @@
 // Abertura do Norte: grava vídeo e quadros (celular e computador, claro e escuro) e confere
-// que a camada some e o logotipo do cabeçalho fica visível no fim.
+// que a camada some e o símbolo e os botões do cabeçalho ficam visíveis no fim.
 // Uso: node tests/navegador/abertura.cjs <pasta-de-saida>
 const { chromium } = require('playwright');
 const http = require('http');
@@ -30,14 +30,18 @@ const servidor = http.createServer((req, res) => {
       const pg = await ctx.newPage();
       pg.on('pageerror', (e) => erros.push(e.message));
       await pg.goto(url);
-      for (const ms of [700, 1400, 2100, 3000]) {
-        await pg.waitForTimeout(ms === 700 ? 700 : 700);
-        if (nome === 'celular') await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-${ms}ms.png` });
+      // quadros: mapa se desenhando, palavra traçada, preenchida, subindo e se recolhendo no "o"
+      let ant = 0;
+      for (const ms of [500, 1100, 1900, 2700, 3500, 4000, 4500]) {
+        await pg.waitForTimeout(ms - ant); ant = ms;
+        await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-${ms}ms.png` });
       }
-      await pg.waitForTimeout(1600);
+      await pg.waitForTimeout(900);
       if (await pg.$('.abertura')) erros.push(`a abertura não terminou (${nome}, ${tema})`);
-      const visivel = await pg.$eval('.cabecalho .logotipo', (e) => getComputedStyle(e).visibility);
-      if (visivel !== 'visible') erros.push('logotipo do cabeçalho escondido no fim');
+      const visivel = await pg.$eval('.cabecalho .logo', (e) => getComputedStyle(e).visibility);
+      if (visivel !== 'visible') erros.push('símbolo do cabeçalho escondido no fim');
+      const opac = await pg.$eval('.cabecalho__acoes', (e) => getComputedStyle(e).opacity);
+      if (opac !== '1') erros.push('botões do cabeçalho não apareceram no fim');
       await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-fim.png` });
       // recarregar na mesma sessão não repete a abertura
       await pg.reload(); await pg.waitForTimeout(300);

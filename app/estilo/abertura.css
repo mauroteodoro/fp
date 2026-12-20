@@ -1,6 +1,9 @@
-/* Abertura: camada por cima de tudo enquanto o logotipo se constrói (ver js/ui/abertura.js). */
-.abertura { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--noite); cursor: pointer; }
-.abertura__marca { width: min(78vw, 560px); height: auto; overflow: visible; color: var(--tinta); }
-.abertura__guias line { stroke: var(--tinta); stroke-opacity: .22; stroke-width: 2.4; }
+/* Abertura: camada por cima de tudo enquanto o mapa se desenha e o "norte" se constrói (ver js/ui/abertura.js). */
+.abertura { position: fixed; inset: 0; z-index: 50; background: var(--noite); cursor: pointer; overflow: hidden; }
+.abertura__tela { position: absolute; inset: 0; display: block; overflow: visible; color: var(--tinta); }
+.abertura__mapa line, .abertura__mapa circle { fill: none; stroke: var(--tinta); stroke-width: 1; stroke-opacity: .14; }
+.abertura__mapa .guia { stroke-opacity: .26; }
+.abertura__mapa .norte { stroke-opacity: .55; stroke-width: 1.2; }
+.abertura__mapa .ponta { fill: var(--tinta); fill-opacity: .55; }
 .abertura__traco { fill: none; stroke: var(--tinta); stroke-width: 5; stroke-linejoin: round; }
 .abertura__cheio { fill: var(--tinta); opacity: 0; }
