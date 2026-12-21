@@ -63,7 +63,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       // Metas e reserva: a meta da casa (cofrinho Reserva) e a reserva pessoal de 400.
       const metas = await texto(pg, '#ini-metas-titulo + *, .ini-secao:has(#ini-metas-titulo)');
       console.log('metas:', metas);
-      conferir(/Viagem/.test(metas) && /R\$ 400,00/.test(metas), 'metas/reserva não aparecem');
+      conferir(/Viagem de fim de ano/.test(metas) && /R\$ 400,00/.test(metas), 'metas/reserva não aparecem');
       conferir(/descontados/.test(await texto(pg, '.ini-gastar')), 'pode gastar não diz o que foi descontado');
       await pg.click('[data-meta="meta_1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       console.log('meta:', await texto(pg, '.folha'));
@@ -145,6 +145,26 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     }
     await ctx.close();
   }
+  // Telas estreitas: nada pode passar da largura (metas, barra, bancos), com valores grandes.
+  for (const largura of [320, 360, 390]) {
+    const { ctx, pg } = await abrir('claro', { width: largura, height: 800 });
+    const vaza = await pg.evaluate(() => {
+      const larg = document.documentElement.clientWidth;
+      const fora = [];
+      if (document.documentElement.scrollWidth > larg) fora.push('página ' + document.documentElement.scrollWidth);
+      document.querySelectorAll('.inicio *').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width && (r.right > larg + 0.5 || r.left < -0.5)) fora.push(el.className || el.tagName);
+      });
+      return fora.slice(0, 5);
+    });
+    conferir(!vaza.length, `vazou em ${largura}px: ${vaza.join(', ')}`);
+    await pg.evaluate(() => document.querySelector('#ini-metas-titulo').scrollIntoView());
+    await pg.waitForTimeout(200);
+    await pg.screenshot({ path: `${saida}/celular-${largura}-metas.png` });
+    await ctx.close();
+  }
+
   // Computador
   const { ctx, pg } = await abrir('claro', { width: 1536, height: 864 });
   await pg.screenshot({ path: `${saida}/computador-claro-inicio.png` });
