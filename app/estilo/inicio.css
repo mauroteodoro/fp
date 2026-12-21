@@ -32,17 +32,20 @@
 .ini-gastar__descontos { margin-top: 6px; font-size: 13px !important; }
 
 /* Metas: barra fina de progresso, prazo e se as sobras cobrem */
-.ini-meta { width: 100%; display: grid; gap: 7px; padding: 14px 2px; text-align: left; border-bottom: 1px solid var(--borda); border-radius: 10px; transition: background .2s; }
-.ini-meta:hover { background: var(--sutil); }
-.ini-meta__topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.ini-meta__topo b { font-size: 15.5px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ini-meta__topo > span { font-size: 15px; font-weight: 500; white-space: nowrap; }
+.ini-meta { width: calc(100% + 24px); margin: 0 -12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 12px; text-align: left; transition: background .2s; }
+.ini-lista > li:has(> .ini-meta) { border-bottom: 1px solid var(--borda); }
+
+.ini-meta__topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; min-width: 0; }
+.ini-meta__topo b { flex: 1 1 140px; font-size: 15.5px; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
+.ini-meta__topo > span { flex: 0 1 auto; margin-left: auto; font-size: 15px; font-weight: 500; text-align: right; }
+.ini-meta__topo .valor { white-space: nowrap; }
 .ini-meta__topo small { font-size: 12.5px; font-weight: 400; color: var(--texto-2); }
-.ini-meta__barra { display: block; height: 6px; border-radius: 6px; background: var(--sutil-forte); overflow: hidden; }
+.ini-meta__barra { display: block; width: 100%; max-width: 100%; height: 6px; border-radius: 6px; background: var(--sutil-forte); overflow: hidden; }
 .ini-meta__barra i { display: block; height: 100%; border-radius: inherit; background: var(--tinta); }
 .ini-meta__barra--g { height: 8px; margin: 0 0 14px; }
-.ini-meta__info { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--texto-2); }
-.ini-meta__situacao { font-size: 13px; color: var(--texto-2); }
+.ini-meta__info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; min-width: 0; font-size: 13px; color: var(--texto-2); }
+.ini-meta__situacao { font-size: 13px; line-height: 1.45; color: var(--texto-2); min-width: 0; }
+.ini-meta__situacao .valor, .ini-meta__info .valor { white-space: nowrap; }
 .ini-reserva { padding: 14px 2px; }
 .ini-por-mes { font-size: 12.5px; font-weight: 400; color: var(--texto-2); margin-left: 2px; }
 .ini-definir { font-size: 13.5px; padding: 6px 12px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); }
@@ -60,9 +63,19 @@
 .ini-conta-mes__sub dt { padding-left: 12px; font-size: 13.5px; }
 .ini-conta-mes__sub dd { font-size: 13.5px; color: var(--texto-2); }
 .ini-mes__seta { grid-column: 2; grid-row: 2; justify-self: end; color: var(--texto-3); }
-.ini-banco__topo { padding: 14px 2px 6px; }
+.ini-banco__topo { padding-top: 16px; padding-bottom: 10px; }
+
+/* Toque e passar o mouse: o fundo cinza ganha respiro (as linhas saem 12px
+   para os lados) e só aparece com mouse; no celular, só enquanto o dedo aperta. */
+@media (hover: hover) {
+  .ini-conta:hover, .ini-meta:hover, .ini-mes:hover { background: var(--sutil); }
+}
+.ini-conta:active, .ini-meta:active, .ini-mes:active { background: var(--sutil-forte); }
+.ini-conta, .ini-meta, .ini-mes { border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.ini-conta__texto small { overflow-wrap: anywhere; }
 
 /* Seções */
+.ini-secao + .ini-gastar { margin-top: 28px; }
 .ini-secao { margin-top: 30px; scroll-margin-top: 16px; }
 .ini-secao__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
 .ini-secao__topo h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
@@ -74,10 +87,10 @@
 
 /* Contas por banco */
 .ini-bancos, .ini-lista, .ini-meses, .ini-itens { list-style: none; }
-.ini-banco { border-bottom: 1px solid var(--borda); padding-bottom: 6px; }
-.ini-conta { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 2px 8px; text-align: left; border-radius: 10px; transition: background .2s; }
-.ini-conta:hover { background: var(--sutil); }
-.ini-conta--dentro { padding: 9px 2px 9px 0; }
+.ini-banco { border-bottom: 1px solid var(--borda); padding: 4px 0 8px; }
+.ini-conta { width: calc(100% + 24px); margin: 0 -12px; display: flex; align-items: center; gap: 14px; padding: 14px 12px; text-align: left; border-radius: 10px; transition: background .2s; }
+
+.ini-conta--dentro { padding-top: 11px; padding-bottom: 11px; }
 .ini-conta__marca { flex: none; width: 34px; display: grid; place-items: center; color: var(--texto-3); }
 .ini-conta__marca::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--borda-forte); }
 .ini-conta__marca.cofre::before { display: none; }
@@ -92,8 +105,8 @@
 
 /* Mês a mês */
 .ini-meses li { border-bottom: 1px solid var(--borda); }
-.ini-mes { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 15px 2px; text-align: left; border-radius: 10px; transition: background .2s; }
-.ini-mes:hover { background: var(--sutil); }
+.ini-mes { width: calc(100% + 24px); margin: 0 -12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 15px 12px; text-align: left; transition: background .2s; }
+
 .ini-mes__nome { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ini-mes__nome b { font-size: 16px; font-weight: 500; }
 .ini-mes__nome b small { font-size: 13px; font-weight: 400; color: var(--texto-2); }
