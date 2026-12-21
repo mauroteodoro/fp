@@ -1,15 +1,14 @@
-// Abertura do Norte (dez/2026, quarta versão, pedida pelo Mauro):
-//   1. ao fundo, anéis finos e ondulados aparecem em volta do "o", como a
-//      gravação de segurança de uma cédula (guilhochê): alude a dinheiro sem enfeitar;
-//   2. as letras de "norte" sobem e aparecem uma a uma;
-//   3. a agulha do norte nasce de dentro do "o" e sobe para o lugar dela,
-//      acima da letra (o app dá a direção);
-//   4. o fundo se desfaz e o "norte" sobe ao cabeçalho num só movimento; lá, a
+// Abertura do Norte (dez/2026, quinta versão, pedida pelo Mauro):
+//   1. a palavra "norte" aparece logo de cara, letra por letra, no centro;
+//   2. ao fundo, um mapa sóbrio se forma: grade fina, curvas de nível e um
+//      caminho que sobe até o "o" (o rumo das finanças);
+//   3. a agulha do norte nasce de dentro do "o" e sobe para o lugar dela;
+//   4. o mapa se desfaz e o "norte" sobe ao cabeçalho num só movimento; lá, a
 //      palavra se recolhe para a esquerda: o "n" sai, "r", "t" e "e" deslizam
 //      para baixo do "o" e fica só o símbolo (o "o" com a agulha).
-// Para ficar lisa no iPhone, tudo o que se mexe é uma camada HTML própria e só
-// transform e opacity são animados (o navegador compõe sem redesenhar): os
-// anéis e as letras são desenhados uma vez, antes de a animação começar.
+// Para ficar lisa no iPhone: cada parte é uma imagem pronta (SVG decodificado
+// antes de começar) numa camada própria, e só transform e opacity são animados.
+// O relógio só começa quando as imagens estão prontas para aparecer.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 const LETRAS = {
   n: 'M474 733L474 422L472 398L468 374L463 359L457 344L450 330L442 316L432 304L422 292L410 281L398 271L384 262L370 255L348 246L332 241L315 239L298 237L271 238L244 241L228 245L204 253L188 260L167 273L153 285L153 247L0 247L0 733L153 733L153 456L154 444L156 432L159 422L166 408L175 397L185 387L197 380L211 375L222 372L238 371L250 372L266 375L280 381L289 387L301 399L308 407L313 417L318 432L320 444L321 456L321 733Z',
@@ -32,19 +31,67 @@ export function deveTocarAbertura() {
   try { return !sessionStorage.getItem(CHAVE); } catch { return true; }
 }
 
-/**
- * Anel ondulado de raio r: o raio oscila `onda` px, `voltas` vezes por volta.
- * Começa no alto (no norte) e gira no sentido horário.
- */
-function anel(cx, cy, r, onda, voltas, fase) {
-  const pontos = Math.max(120, voltas * 8);
+const f1 = (n) => n.toFixed(1);
+
+/** Curva de nível: laço fechado e irregular em volta de (x, y). */
+function nivel(x, y, r, fases) {
   let d = '';
-  for (let i = 0; i <= pontos; i++) {
-    const t = (i / pontos) * Math.PI * 2;
-    const raio = r + onda * Math.sin(voltas * t + fase);
-    d += `${i ? 'L' : 'M'}${(cx + raio * Math.sin(t)).toFixed(1)} ${(cy - raio * Math.cos(t)).toFixed(1)}`;
+  for (let i = 0; i <= 96; i++) {
+    const t = (i / 96) * Math.PI * 2;
+    const m = 1 + 0.16 * Math.sin(2 * t + fases[0]) + 0.08 * Math.sin(3 * t + fases[1]) + 0.04 * Math.sin(5 * t + fases[2]);
+    d += `${i ? 'L' : 'M'}${f1(x + r * m * Math.cos(t))} ${f1(y + r * m * 0.82 * Math.sin(t))}`;
   }
   return d + 'Z';
+}
+
+/** O mapa: grade fina, curvas de nível e o meridiano que passa pelo "o". */
+function mapa(vw, vh, cx, cy, topoO, livre, cor) {
+  const linhas = [];
+  const passo = 44;
+  for (let x = cx % passo; x < vw; x += passo) linhas.push(`<path d="M${f1(x)} 0V${vh}"/>`);
+  for (let y = cy % passo; y < vh; y += passo) linhas.push(`<path d="M0 ${f1(y)}H${vw}"/>`);
+  const curvas = [];
+  const m = Math.min(vw, vh);
+  for (const [hx, hy, n, fases] of [
+    [vw * 0.12, vh * 0.82, 8, [0.3, 1.2, 2.1]],
+    [vw * 0.9, vh * 0.16, 7, [1.9, 0.4, 0.8]],
+    [vw * 0.82, vh * 0.95, 5, [2.6, 2.2, 0.1]],
+  ]) {
+    for (let j = 1; j <= n; j++) curvas.push(`<path d="${nivel(hx, hy, m * 0.06 * j, fases.map((f) => f + j * 0.12))}"/>`);
+  }
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}">
+<defs><radialGradient id="v" gradientUnits="userSpaceOnUse" cx="${f1(vw / 2)}" cy="${f1(cy)}" r="${f1(Math.hypot(vw, vh) * 0.6)}">
+<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${Math.min(0.9, livre / (Math.hypot(vw, vh) * 0.6)).toFixed(3)}" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></radialGradient>
+<mask id="m"><rect width="${vw}" height="${vh}" fill="url(#v)"/></mask></defs>
+<g mask="url(#m)" fill="none" stroke="${cor}">
+<g stroke-width=".6" stroke-opacity=".08">${linhas.join('')}</g>
+<g stroke-width=".8" stroke-opacity=".16">${curvas.join('')}</g>
+</g>
+<path d="M${f1(cx)} 0V${f1(topoO)}" stroke="${cor}" stroke-width=".8" stroke-opacity=".22" stroke-dasharray="2 5"/>
+</svg>`;
+}
+
+/** O caminho: sai do pé da tela e sobe, em curvas suaves, até o pé do "o". */
+function caminho(vw, vh, fimX, fimY, cor) {
+  // duas curvas que se emendam sem quina no marco do meio
+  const marco = [vw * 0.34, vh * 0.66];
+  const c1 = [vw * 0.22, vh * 0.71];
+  const c2 = [2 * marco[0] - c1[0], 2 * marco[1] - c1[1]];
+  const d = `M${f1(vw * 0.06)} ${f1(vh + 4)}C${f1(vw * 0.3)} ${f1(vh * 0.9)} ${f1(c1[0])} ${f1(c1[1])} ${f1(marco[0])} ${f1(marco[1])}`
+    + `C${f1(c2[0])} ${f1(c2[1])} ${f1(fimX)} ${f1(fimY + vh * 0.07)} ${f1(fimX)} ${f1(fimY)}`;
+  const marcos = [marco].map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="3" fill="${cor}" fill-opacity=".55"/>`).join('');
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}"><path d="${d}" fill="none" stroke="${cor}" stroke-width="1.3" stroke-opacity=".45" stroke-linecap="round"/>${marcos}</svg>`;
+}
+
+function imagem(svg, classe, pai, estilo = {}) {
+  const img = new Image();
+  img.decoding = 'async';
+  img.alt = '';
+  img.className = classe;
+  Object.assign(img.style, estilo);
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  pai.append(img);
+  return img;
 }
 
 function div(classe, pai, estilo = {}) {
@@ -53,11 +100,6 @@ function div(classe, pai, estilo = {}) {
   Object.assign(e.style, estilo);
   pai.append(e);
   return e;
-}
-
-/** SVG com o desenho da palavra inteira (mesmo viewBox), para empilhar as letras. */
-function desenho(d, viewBox = `0 0 ${G.larg} ${G.alt}`) {
-  return `<svg viewBox="${viewBox}" preserveAspectRatio="none" fill="currentColor"><path fill-rule="evenodd" d="${d}"/></svg>`;
 }
 
 /**
@@ -70,6 +112,8 @@ export function tocarAbertura(alvo, revelar = []) {
   const camada = document.createElement('div');
   camada.className = 'abertura';
   camada.setAttribute('aria-hidden', 'true');
+  document.body.append(camada);
+  const cor = getComputedStyle(camada).color || '#0A0A0A';
   const vw = innerWidth, vh = innerHeight;
   const largura = Math.min(vw * 0.72, 520);
   const k = largura / G.larg;
@@ -78,95 +122,86 @@ export function tocarAbertura(alvo, revelar = []) {
   const y0 = vh / 2 - altura / 2;
   const [ox, oy] = G.centroO;
   const cx = x0 + ox * k, cy = y0 + oy * k;
-  const pct = (u, total) => `${(u / total) * 100}%`;
+  const px = (u) => `${u * k}px`;
 
   const veu = div('abertura__veu', camada);
+  const fundo = imagem(mapa(vw, vh, cx, cy, y0 + G.oTopo * k - 4, largura * 0.62, cor), 'abertura__mapa', camada, { transformOrigin: `${cx}px ${cy}px` });
+  // o caminho aparece de baixo para cima: a moldura sobe e a imagem desce na mesma medida
+  const moldura = div('abertura__moldura', camada);
+  const rota = imagem(caminho(vw, vh, cx, y0 + G.alt * k + 6, cor), 'abertura__rota', moldura);
 
-  // --- 1. o fundo: anéis de guilhochê, desenhados uma vez numa camada só ---
-  const raioO = (G.oLado / 2) * k;
-  const longe = Math.hypot(Math.max(cx, vw - cx), Math.max(cy, vh - cy));
-  const passo = Math.max(16, raioO * 0.5);
-  const livre = largura * 0.55; // miolo mais claro para a palavra respirar
-  let tracos = '';
-  for (let r = raioO * 1.7, i = 0; r < longe + passo; r += passo, i++) {
-    const voltas = 2 * Math.round((Math.PI * r) / 56); // uma onda a cada ~56 px
-    const perto = Math.min(1, (r / livre) ** 2);
-    const opac = (Math.max(0.06, 0.26 - i * 0.016) * perto).toFixed(3);
-    if (opac < 0.01) continue;
-    for (const fase of [0, Math.PI]) { // dois fios em oposição formam o trançado
-      tracos += `<path stroke-opacity="${opac}" d="${anel(cx, cy, r, Math.min(4, passo * 0.16), voltas, fase)}"/>`;
-    }
-  }
-  const aneis = div('abertura__aneis', camada, { transformOrigin: `${cx}px ${cy}px` });
-  aneis.innerHTML = `<svg width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}">${tracos}</svg>`;
-
-  // --- 2. a palavra: palavra (sobe ao cabeçalho) > deslize (recolhe à esquerda) > letras ---
-  const palavra = div('abertura__palavra', camada, { left: '0px', top: '0px', width: `${largura}px`, height: `${altura}px`, transform: `translate(${x0}px, ${y0}px)` });
+  // a palavra: palavra (sobe ao cabeçalho) > deslize (recolhe à esquerda) > letras
+  const palavra = div('abertura__palavra', camada, { width: `${largura}px`, height: `${altura}px`, transform: `translate(${x0}px, ${y0}px)` });
   const deslize = div('abertura__deslize', palavra);
   const letras = {};
+  const caixas = { n: [0, 474], o: [532, 1064], r: [1132, 1518], t: [1527, 1900], e: [1927, 2433] };
   for (const nome of ['n', 'r', 't', 'e', 'o']) { // o "o" por último: as outras passam por baixo dele
-    letras[nome] = div('abertura__letra', deslize);
-    letras[nome].innerHTML = desenho(LETRAS[nome]);
+    const [a0, a1] = caixas[nome];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${(a1 - a0) * k}" height="${altura}" viewBox="${a0} 0 ${a1 - a0} ${G.alt}"><path fill="${cor}" fill-rule="evenodd" d="${LETRAS[nome]}"/></svg>`;
+    letras[nome] = div('abertura__letra', deslize, { left: px(a0), width: px(a1 - a0), height: `${altura}px` });
+    imagem(svg, '', letras[nome]);
   }
   // a agulha mora numa janela que termina no topo do "o": sobe de dentro dele
   const [ax0, ay0, ax1] = [700, -60, 896];
-  const janela = div('abertura__janela', letras.o, {
-    left: pct(ax0, G.larg), top: pct(ay0, G.alt), width: pct(ax1 - ax0, G.larg), height: pct(G.oTopo - ay0, G.alt),
-  });
-  const agulha = div('abertura__agulha', janela);
-  agulha.innerHTML = desenho(AGULHA, `${ax0} ${ay0} ${ax1 - ax0} ${G.oTopo - ay0}`);
-  document.body.append(camada);
+  const janela = div('abertura__janela', letras.o, { left: px(ax0 - 532), top: px(ay0), width: px(ax1 - ax0), height: px(G.oTopo - ay0) });
+  const agulha = imagem(`<svg xmlns="http://www.w3.org/2000/svg" width="${(ax1 - ax0) * k}" height="${(G.oTopo - ay0) * k}" viewBox="${ax0} ${ay0} ${ax1 - ax0} ${G.oTopo - ay0}"><path fill="${cor}" d="${AGULHA}"/></svg>`, 'abertura__agulha', janela);
 
   const anims = [];
   const a = (alvoEl, quadros, opcoes) => { const an = alvoEl.animate(quadros, { fill: 'both', ...opcoes }); anims.push(an); return an; };
   revelar.forEach((r) => { r.style.opacity = '0'; });
   if (alvo) alvo.style.visibility = 'hidden';
 
+  const imagens = [...camada.querySelectorAll('img')];
+  const prontas = Promise.race([
+    Promise.all(imagens.map((i) => i.decode().catch(() => {}))),
+    new Promise((ok) => setTimeout(ok, 1200)), // se algo demorar, toca assim mesmo
+  ]);
+
   let pular = () => {};
   const fim = new Promise((ok) => {
     let relogio = 0;
     pular = () => { clearTimeout(relogio); ok(); };
-    // começa depois de dois quadros: as camadas já foram desenhadas e a animação não engasga no início
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      // 1. os anéis surgem de dentro para fora, girando de leve até o norte
-      a(aneis, [
-        { opacity: 0, transform: 'scale(.86) rotate(-6deg)' },
-        { opacity: 1, transform: 'none' },
-      ], { duration: 1700, easing: chegada });
-      // 2. as letras sobem e aparecem
+    // o relógio só começa com as imagens prontas e dois quadros depois: nada engasga nem é pulado
+    prontas.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+      // 1. "norte", letra por letra
       ['n', 'o', 'r', 't', 'e'].forEach((n, i) => a(letras[n], [
-        { opacity: 0, transform: 'translateY(22%)' },
+        { opacity: 0, transform: 'translateY(16%)' },
         { opacity: 1, transform: 'none' },
-      ], { duration: 900, delay: 200 + i * 90, easing: chegada }));
+      ], { duration: 700, delay: 120 + i * 120, easing: chegada }));
+      // 2. o mapa se forma atrás, e o caminho sobe até o "o"
+      a(fundo, [{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: 1500, delay: 250, easing: chegada });
+      a(moldura, [{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 1100, delay: 700, easing: suave });
+      a(rota, [{ transform: 'translateY(-100%)' }, { transform: 'none' }], { duration: 1100, delay: 700, easing: suave });
       // 3. a agulha nasce de dentro do "o" e sobe para o norte
       a(agulha, [
         { transform: 'translateY(100%)' },
         { transform: 'translateY(-6%)', offset: .7 },
         { transform: 'none' },
-      ], { duration: 800, delay: 1050, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      ], { duration: 800, delay: 1500, easing: 'cubic-bezier(.3,.7,.3,1)' });
 
-      // 4. o fundo se desfaz, o "norte" sobe ao cabeçalho e se recolhe no símbolo
-      const T = 2300;
+      // 4. o mapa se desfaz, o "norte" sobe ao cabeçalho e se recolhe no símbolo
+      const T = 2700;
       const para = alvo ? alvo.getBoundingClientRect() : { left: 20, top: 16, width: 24, height: 34 };
       const kFim = para.height / altura;
       a(palavra, [
         { transform: `translate(${x0}px, ${y0}px)` },
         { transform: `translate(${para.left}px, ${para.top}px) scale(${kFim})` },
       ], { duration: 1100, delay: T, easing: saida, fill: 'forwards' });
-      a(deslize, [{ transform: 'none' }, { transform: `translateX(${-(G.oX / G.larg) * 100}%)` }], { duration: 820, delay: T + 620, easing: suave, fill: 'forwards' });
-      a(letras.n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-7%)' }], { duration: 520, delay: T + 600, easing: suave, fill: 'forwards' });
+      a(deslize, [{ transform: 'none' }, { transform: `translateX(${-G.oX * k}px)` }], { duration: 820, delay: T + 620, easing: suave, fill: 'forwards' });
+      a(letras.n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30%)' }], { duration: 520, delay: T + 600, easing: suave, fill: 'forwards' });
       ['r', 't', 'e'].forEach((n, i) => {
-        const centro = { r: 1325, t: 1713, e: 2180 }[n];
+        const [a0, a1] = caixas[n];
         a(letras[n], [
           { opacity: 1, transform: 'none' },
-          { opacity: 0, transform: `translateX(${((ox - centro) / G.larg) * 70}%)` },
+          { opacity: 0, transform: `translateX(${(ox - (a0 + a1) / 2) * k * 0.7}px)` },
         ], { duration: 520 + i * 50, delay: T + 600, easing: suave, fill: 'forwards' });
       });
-      a(aneis, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 720, delay: T, easing: suave, fill: 'forwards' });
+      a(fundo, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 700, delay: T, easing: suave, fill: 'forwards' });
+      a(moldura, [{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: T, easing: suave, fill: 'forwards' });
       a(veu, [{ opacity: 1 }, { opacity: 0 }], { duration: 650, delay: T + 300, easing: suave, fill: 'forwards' });
       revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: T + 1150 + i * 90, easing: suave }));
       relogio = setTimeout(ok, T + 1800);
-    }));
+    })));
   });
   camada.addEventListener('pointerdown', () => pular());
   return fim.then(() => {
