@@ -1,0 +1,158 @@
+// Extrato do Norte (dez/2026): tudo o que está lançado no mês, pago e a pagar,
+// sem misturar entrada com saída. Duas abas (Saídas / Entradas) e, em cada uma,
+// "A pagar" (vencimento mais próximo primeiro, atrasados no topo) e "Já pago"
+// (mais recente primeiro, com a marca de pago). Visual de app de banco: fundo
+// claro, título grande, listas com divisória fina e valor à direita, saldo com
+// olho. O botão "Novo" abre o formulário de gasto, entrada ou transferência.
+import { html, montar, $ } from '../ui/dom.js';
+import { icone } from '../ui/icones.js';
+import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
+import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
+import { seletorMes } from '../ui/seletor-mes.js';
+import { extratoDoMes, prazo } from '../motor/extrato.js';
+import { nomeMes } from '../motor/datas.js';
+import { criarDetalhe } from './detalhe.js';
+import { abrirLancamento } from './lancamento.js';
+
+const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const ABAS = {
+  saidas: { nome: 'Saídas', pendentes: 'A pagar', feitos: 'Já pago', marca: 'Pago', vazioP: 'Nada a pagar neste mês.', vazioF: 'Nada pago ainda neste mês.' },
+  entradas: { nome: 'Entradas', pendentes: 'A receber', feitos: 'Já recebido', marca: 'Recebido', vazioP: 'Nada a receber neste mês.', vazioF: 'Nada recebido ainda neste mês.' },
+};
+let aba = 'saidas';
+
+function linha(l, contas, ab) {
+  const conta = contas.find((c) => c.id === l.contaId)?.nome;
+  const extras = [
+    l.categoria,
+    conta,
+    l.isRecorrente ? 'Fixa' : null,
+    l.totalParcelas ? `${l.parcelaAtual}/${l.totalParcelas}` : null,
+    l._transferencia ? 'Transferência' : null,
+    l.isAjuste ? 'Ajuste de saldo' : null,
+  ].filter(Boolean).join(' · ');
+  const d = l._data;
+  const status = l._pago
+    ? html`<small class="ext-linha__status ext-linha__status--ok">${icone('pagar', 12)}<span class="rot">${ab.marca}</span></small>`
+    : html`<small class="ext-linha__status ${l._atrasado ? 'ext-linha__status--atrasado' : l._dias <= 3 ? 'ext-linha__status--perto' : ''}">${prazo(l._dias, l._receita)}</small>`;
+  return html`
+  <li>
+    <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" data-abrir="${l.id}">
+      <span class="ext-linha__data ${l._atrasado ? 'atrasado' : ''}" aria-hidden="true"><b>${d ? d.getDate() : '–'}</b><small>${d ? SEMANA[d.getDay()] : ''}</small></span>
+      <span class="ext-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
+      <span class="ext-linha__fim"><b class="${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${status}</span>
+    </button>
+  </li>`;
+}
+
+function grupo(titulo, total, itens, vazio, contas, ab, classe = '') {
+  return html`
+  <section class="ext-grupo ${classe}">
+    <header class="ext-grupo__topo">
+      <h2>${titulo} <span class="ext-grupo__qtd">${itens.length}</span></h2>
+      ${itens.length ? html`<span class="num">${valor(total)}</span>` : ''}
+    </header>
+    ${itens.length
+      ? html`<ul class="ext-lista">${itens.map((l) => linha(l, contas, ab))}</ul>`
+      : html`<p class="ext-grupo__vazio">${vazio}</p>`}
+  </section>`;
+}
+
+function listas(dados, hoje) {
+  const ex = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje);
+  const ab = ABAS[aba];
+  const lado = ex[aba];
+  const t = ex.totais;
+  const totP = aba === 'saidas' ? t.aPagar : t.aReceber;
+  const totF = aba === 'saidas' ? t.pago : t.recebido;
+  const atrasados = lado.pendentes.filter((l) => l._atrasado);
+  return html`
+  ${aba === 'saidas' && atrasados.length ? html`
+  <p class="ext-alerta">${icone('alerta', 16)}<span class="rot">${atrasados.length} ${atrasados.length === 1 ? 'conta atrasada' : 'contas atrasadas'} · ${valor(t.atrasado)}</span></p>` : ''}
+  ${grupo(ab.pendentes, totP, lado.pendentes, ab.vazioP, dados.contas, ab, 'ext-grupo--pendente')}
+  ${grupo(ab.feitos, totF, lado.feitos, ab.vazioF, dados.contas, ab, 'ext-grupo--feito')}`;
+}
+
+function resumo(dados, hoje) {
+  const { totais: t } = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje);
+  const oculto = valoresOcultos();
+  return html`
+  <div class="ext-saldo">
+    <div class="ext-saldo__topo">
+      <span>Saldo de ${nomeMes(estado.mes)}</span>
+      <button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>
+    </div>
+    <div class="ext-saldo__valor ${t.saldo < 0 ? 'negativo' : ''}">${valorGrande(t.saldo)}</div>
+    <dl class="ext-saldo__partes">
+      <div><dt>${icone('entrada', 14)}<span class="rot">Entradas</span></dt><dd>${valor(t.entradas)}</dd></div>
+      <div><dt>${icone('saida', 14)}<span class="rot">Saídas</span></dt><dd>${valor(t.saidas)}</dd></div>
+      <div><dt>Falta pagar</dt><dd>${valor(t.aPagar)}</dd></div>
+    </dl>
+  </div>`;
+}
+
+function abas(dados, hoje) {
+  const ex = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje);
+  return html`
+  <div class="ext-abas" role="tablist" aria-label="Tipo">
+    ${Object.entries(ABAS).map(([id, a]) => {
+      const n = ex[id].pendentes.length;
+      return html`<button type="button" role="tab" class="ext-aba" data-aba="${id}" aria-selected="${id === aba}">${a.nome}${n ? html` <span class="ext-aba__qtd" title="${n} ${id === 'saidas' ? 'a pagar' : 'a receber'}">${n}</span>` : ''}</button>`;
+    })}
+  </div>`;
+}
+
+export function telaExtrato(dados, hoje = new Date()) {
+  return html`
+  <section class="extrato">
+    <header class="extrato__topo">
+      <h1 class="extrato__titulo">Extrato</h1>
+      ${seletorMes(hoje)}
+    </header>
+    <div data-resumo>${resumo(dados, hoje)}</div>
+    <div data-abas>${abas(dados, hoje)}</div>
+    <div data-lista class="ext-listas">${listas(dados, hoje)}</div>
+  </section>
+  <button type="button" class="botao-novo" data-novo aria-label="Novo lançamento">${icone('mais', 20)}<span class="rot">Novo</span></button>`;
+}
+
+/** Monta o extrato em `raiz` e liga os eventos. Redesenha a si mesmo depois de gravar. */
+export function montarExtrato(alvo, dados) {
+  // Um contêiner novo a cada montagem: sair e entrar de novo não duplica os eventos.
+  const raiz = document.createElement('div');
+  raiz.className = 'extrato-raiz';
+  alvo.replaceChildren(raiz);
+  const hoje = () => new Date();
+  const renderizar = () => montar(raiz, telaExtrato(dados, hoje()));
+  const atualizar = () => {
+    montar($('[data-resumo]', raiz), resumo(dados, hoje()));
+    montar($('[data-abas]', raiz), abas(dados, hoje()));
+    montar($('[data-lista]', raiz), listas(dados, hoje()));
+  };
+  const itemPorId = (id) => {
+    const ex = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje());
+    return [...ex.saidas.pendentes, ...ex.saidas.feitos, ...ex.entradas.pendentes, ...ex.entradas.feitos].find((x) => String(x.id) === String(id));
+  };
+  const det = criarDetalhe(dados, { itemPorId, atualizar, renderizar: atualizar });
+
+  raiz.addEventListener('click', (e) => {
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-novo],[data-olho]');
+    if (!alvo) return;
+    const d = alvo.dataset;
+    if (d.mes) {
+      if (d.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(d.mes));
+      renderizar();
+    } else if (d.aba) {
+      aba = d.aba;
+      montar($('[data-abas]', raiz), abas(dados, hoje()));
+      montar($('[data-lista]', raiz), listas(dados, hoje()));
+    } else if (d.abrir) det.abrir(d.abrir);
+    else if (alvo.hasAttribute('data-novo')) {
+      abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', aoSalvar: atualizar });
+    } else if (alvo.hasAttribute('data-olho')) {
+      alternarOcultos();
+      montar($('[data-resumo]', raiz), resumo(dados, hoje()));
+    }
+  });
+  renderizar();
+}
