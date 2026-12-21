@@ -1,0 +1,66 @@
+/* Salário: mesmo desenho do Extrato (extrato.css) e das listas do Início
+   (inicio.css). Aqui só o recibo em blocos, o aviso de não salvo e a impressão. */
+.sal-abas { margin: -6px 0 14px; }
+.sal-partes--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.sal-aviso { margin-top: 16px; padding: 12px 14px; border-radius: var(--raio-p); font-size: 14px; line-height: 1.45; background: rgba(var(--atencao-rgb), .1); }
+.sal-aviso ul { list-style: none; display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; color: var(--texto-2); }
+.sal-aviso li b { font-weight: 500; white-space: nowrap; }
+.sal-link { min-height: 32px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Blocos do recibo */
+.sal-bloco { margin-top: 28px; }
+.sal-bloco__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
+.sal-bloco__topo h2 { min-width: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.sal-editar { flex: none; }
+.sal-prazo { flex: none; font-size: 13.5px; color: var(--texto-2); }
+.sal-vazio { padding: 14px 0 0; font-size: 14px; color: var(--texto-2); }
+.sal-linhas { list-style: none; }
+.sal-linhas li { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--borda); font-size: 15px; }
+.sal-linhas li > span { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.sal-linhas li small { font-size: 12.5px; color: var(--texto-2); }
+.sal-linhas li > b { flex: none; font-weight: 500; white-space: nowrap; }
+.sal-linhas .sal-linhas__total { border-bottom: 0; font-weight: 500; }
+.sal-cai { display: flex; align-items: center; gap: 14px; padding: 13px 0; }
+.sal-cai > b { flex: none; font-size: 15.5px; font-weight: 500; white-space: nowrap; }
+.sal-cai .ext-linha__texto small { white-space: normal; }
+
+.sal-fecho { margin-top: 28px; padding: 6px 18px; border-radius: var(--raio); background: var(--cartao); border: 1px solid var(--borda); }
+.sal-fecho div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; font-size: 15px; }
+.sal-fecho div + div { border-top: 1px solid var(--borda); }
+.sal-fecho dt { color: var(--texto-2); }
+.sal-fecho dd { font-weight: 500; white-space: nowrap; }
+.sal-fecho__liquido dt { color: var(--texto); font-weight: 500; }
+.sal-fecho__liquido dd { font-size: 20px; letter-spacing: -.02em; }
+.sal-acoes { display: grid; gap: 10px; margin-top: 24px; }
+/* Tela estreita: valores de cinco dígitos não cabem em três colunas. */
+@media (max-width: 380px) { .salario .ext-saldo__partes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Folhas */
+.sal-folha-titulo { font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
+.sal-grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.sal-grupo[hidden], .duas[hidden] { display: none; }
+.form-lanc .ini-sub { margin: 6px 0 -4px; }
+.sal-previa { padding: 12px 14px; border-radius: var(--raio-p); background: var(--sutil); font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
+.sal-previa b { color: var(--texto); font-weight: 500; white-space: nowrap; }
+[data-form-sal] .botao--p { height: auto; min-height: 42px; padding: 8px 14px; }
+[data-form-sal] .campo__caixa { display: flex; align-items: center; gap: 8px; height: 52px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; transition: border-color .2s; }
+[data-form-sal] .campo__caixa:focus-within { border-color: var(--tinta); }
+[data-form-sal] .campo__caixa input { height: auto; flex: 1; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; font-variant-numeric: tabular-nums; }
+[data-form-sal] .campo__caixa small { flex: none; font-size: 13.5px; }
+
+/* Recibo: só aparece no papel (ou no PDF) */
+#impressao { display: none; }
+@media print {
+  body:has(#impressao) > *:not(#impressao) { display: none !important; }
+  html:has(#impressao), body:has(#impressao) { background: #fff !important; }
+  #impressao { display: block; padding: 24px; color: #000; font-size: 13px; }
+  #impressao h1 { font-size: 22px; font-weight: 600; }
+  #impressao p { margin: 4px 0 20px; color: #555; }
+  #impressao table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+  #impressao td { padding: 8px 0; border-bottom: 1px solid #ddd; }
+  #impressao td + td { text-align: right; white-space: nowrap; }
+  #impressao .total td { font-weight: 500; }
+  #impressao .liquido td { font-size: 18px; font-weight: 600; border-bottom: 0; padding-top: 14px; }
+  #impressao small { color: #777; }
+}

@@ -25,6 +25,7 @@ O Norte é a reformulação do app, feita em paralelo em [`app/`](app/) (abre em
 - `app/js/motor/`: cálculos sem tela (dinheiro, datas, saldos, INSS/IRRF, calendário), portados do app atual.
 - `app/js/dados/`: leitura do Firestore e adaptação dos dados. Toda gravação passa por `gravacao.js`, que faz um backup (subcoleção `backups`, mesmo formato do app atual) antes da primeira gravação da sessão e grava o documento inteiro no formato de hoje.
 - `app/js/telas/` e `app/js/ui/`: telas e componentes; `app/estilo/`: visual (tokens em `tokens.css`).
+- Tela Salário (`telas/salario.js`): o simulador do app atual, com o 13º separado em parcelas e média de horas extras. Sem média, avos ou 1ª parcela informados, `motor/holerite.js` + `motor/decimo.js` dão os mesmos valores do app atual. A exceção: se novembro já tem a 1ª parcela salva, a 2ª é o 13º inteiro menos ela (o app atual sempre usa metade). Os ajustes do 13º ficam em `decimoTerceiro[ano]`, no documento principal.
 - Testes dos cálculos, comparando com o código do app atual: `npm test` (só precisa do Node 20+).
 - Prints com Firebase falso: `node tests/navegador/prints.cjs pasta-de-saida` (precisa do Playwright).
 

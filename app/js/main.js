@@ -1,5 +1,5 @@
-// Início do Norte: o cabeçalho e, abaixo dele, o login ou as telas (Início e
-// Extrato, trocadas pela barra de baixo e pelo endereço #/inicio, #/extrato),
+// Início do Norte: o cabeçalho e, abaixo dele, o login ou as telas (Início,
+// Extrato e Salário, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
 import { aoMudarSessao, sair } from './firebase.js';
@@ -8,6 +8,7 @@ import { montarCabecalho, definirConta } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
 import { montarExtrato } from './telas/extrato.js';
 import { montarInicio } from './telas/painel.js';
+import { montarSalario } from './telas/salario.js';
 import { icone } from './ui/icones.js';
 import { html, montar } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
@@ -34,14 +35,15 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Início', extrato: 'Extrato' };
-const telaDoEndereco = () => (location.hash === '#/extrato' ? 'extrato' : 'inicio');
+const TELAS = { inicio: 'Início', extrato: 'Extrato', salario: 'Salário' };
+const ICONES = { inicio: 'inicio', extrato: 'movimentos', salario: 'dinheiro' };
+const telaDoEndereco = () => { const id = location.hash.replace('#/', ''); return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
 
 /** Barra de telas: embaixo no celular, no alto no computador. */
 function barra(atual) {
   return html`<nav class="barra-telas" aria-label="Telas">${Object.entries(TELAS).map(([id, nome]) => html`
-    <a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${icone(id === 'inicio' ? 'inicio' : 'movimentos', 22)}<span class="rot">${nome}</span></a>`)}</nav>
+    <a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${icone(ICONES[id], 22)}<span class="rot">${nome}</span></a>`)}</nav>
     <button type="button" class="barra-telas__alca" aria-label="Mostrar menu"><i></i></button>`;
 }
 
@@ -51,6 +53,7 @@ function mostrarTela() {
   const caixa = document.createElement('div');
   norte.replaceChildren(caixa);
   if (atual === 'extrato') montarExtrato(caixa, dadosAtuais);
+  else if (atual === 'salario') montarSalario(caixa, dadosAtuais);
   else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
   norte.insertAdjacentHTML('beforeend', barra(atual).__html);
   document.body.classList.add('com-barra');
