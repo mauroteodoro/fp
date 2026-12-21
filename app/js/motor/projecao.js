@@ -199,7 +199,7 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     if (reserva > 0.005) {
       const dias = diasNoMes(ano, mes);
       const valor = atual ? arredondar((reserva * (dias - hoje.getDate() + 1)) / dias) : reserva;
-      despesas.push({ id: `reserva-${k}`, descricao: 'Reserva pessoal', valor, reserva: true, parcial: atual });
+      despesas.push({ id: `reserva-${k}`, descricao: 'Reserva pessoal', valor, reserva: true, parcial: atual, dias: atual ? dias - hoje.getDate() + 1 : dias });
     }
     for (const m of metas) {
       if (m.alvoIdx === k && m.falta > 0.005) despesas.push({ id: `meta-${m.id}`, descricao: `Meta: ${m.nome}`, valor: m.falta, meta: true });
@@ -210,8 +210,13 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     const resultado = arredondar(entradas - saidas);
     const inicio = arredondar(saldo);
     saldo = arredondar(inicio + resultado);
+    // Separado das contas reais: a reserva pessoal é uma estimativa, e a meta é dinheiro guardado.
+    const reservaMes = soma(despesas.filter((x) => x.reserva));
+    const metasMes = soma(despesas.filter((x) => x.meta));
     lista.push({
       ano, mes, atual, inicio, entradas, saidas, resultado, fim: saldo,
+      saidasContas: arredondar(saidas - reservaMes - metasMes), reservaMes, metasMes,
+      reservaDias: despesas.find((x) => x.reserva)?.dias ?? 0,
       holerite, receitas, despesas, receitasForaDoResumo: arredondar(receitasForaDoResumo),
       temEntrada: entradas > 0.005,
     });
@@ -260,13 +265,16 @@ export function explicarMes(m) {
   const prox = mesDepois(m);
   if (m.atual) {
     const partes = ['Você tem ', v(m.inicio), ' livres hoje.'];
-    if (m.entradas || m.saidas) {
+    const contas = m.saidasContas ?? m.saidas;
+    if (m.entradas || contas) {
       partes.push(' Até o fim do mês ainda ');
-      if (m.entradas && m.saidas) partes.push('entram ', v(m.entradas), ' e saem ', v(m.saidas));
+      if (m.entradas && contas) partes.push('entram ', v(m.entradas), ' e saem ', v(contas), ' em contas');
       else if (m.entradas) partes.push('entram ', v(m.entradas));
-      else partes.push('saem ', v(m.saidas));
+      else partes.push('saem ', v(contas), ' em contas');
       partes.push('.');
-    } else partes.push(' Nada mais a pagar ou receber neste mês.');
+    } else partes.push(' Não há mais contas a pagar nem a receber neste mês.');
+    if (m.reservaMes > 0) partes.push(' Ficam reservados ', v(m.reservaMes), ' para o dia a dia (estimativa).');
+    if (m.metasMes > 0) partes.push(' Vão para metas ', v(m.metasMes), '.');
     partes.push(` ${m.fim >= 0 ? 'Sobram' : 'Faltam'} `, v(Math.abs(m.fim)), ` para ${prox}.`);
     return partes;
   }
