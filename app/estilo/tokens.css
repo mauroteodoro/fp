@@ -28,6 +28,7 @@
   --cartao: #151513;
   --vidro: linear-gradient(180deg, #181816, #141412);
   --vidro-solido: rgba(24,24,22,.86);
+  --vidro-fume: rgba(10,11,10,.9);     /* cabeçalho e barra: vidro escurecido e desfocado */
   --borda: rgba(255,255,255,.06);
   --borda-forte: rgba(255,255,255,.12);
   --sutil: rgba(255,255,255,.05);
