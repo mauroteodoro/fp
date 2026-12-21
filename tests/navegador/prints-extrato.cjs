@@ -63,6 +63,34 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     conferir(!pend.includes('Salário') && !pagos.includes('Salário'), 'entrada apareceu nas saídas');
     conferir((await pg.$$('.ext-grupo--feito .ext-linha__status--ok')).length === pagos.length, 'nem todo pago tem a marca');
 
+    // Seletor de mês: as setas nunca saem do lugar e o nome nunca quebra de linha,
+    // em nenhum mês, com ou sem o "Hoje", em telas de 390, 360 e 320 px.
+    for (const largura of [390, 360, 320]) {
+      await pg.setViewportSize({ width: largura, height: 844 });
+      const caixas = async () => pg.evaluate(() => {
+        const q = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; };
+        const nome = document.querySelector('.ext-mes__nome');
+        return { ant: q('[data-mes="-1"]'), prox: q('[data-mes="1"]'), linhas: Math.round(nome.getBoundingClientRect().height / parseFloat(getComputedStyle(nome).lineHeight || 20)), corta: nome.scrollWidth > nome.clientWidth };
+      });
+      const base = await caixas();
+      for (let i = 0; i < 13; i++) {
+        await pg.click('[data-mes="1"]'); await pg.waitForTimeout(30);
+        const c = await caixas();
+        const nome = await pg.textContent('.ext-mes__nome');
+        conferir(JSON.stringify(c.ant) === JSON.stringify(base.ant) && JSON.stringify(c.prox) === JSON.stringify(base.prox), `setas mudaram de lugar em ${nome} (${largura}px)`);
+        conferir(!c.corta, `nome do mês cortado em ${nome} (${largura}px)`);
+        conferir((await pg.$eval('.ext-mes__nome', (e) => e.getClientRects().length)) === 1 && (await pg.$eval('.ext-mes__nome', (e) => e.offsetHeight)) < 30, `nome do mês em duas linhas em ${nome} (${largura}px)`);
+        if (largura === 320 && /Fevereiro/.test(nome)) await pg.screenshot({ path: `${saida}/celular-${tema}-fevereiro-320.png` });
+      }
+      await pg.click('[data-mes="hoje"]'); await pg.waitForTimeout(50);
+      conferir(JSON.stringify((await caixas()).prox) === JSON.stringify(base.prox), `setas mudaram ao voltar para hoje (${largura}px)`);
+    }
+    await pg.setViewportSize({ width: 390, height: 844 });
+
+    // Tema: dois toques seguidos no botão respondem os dois (sem trava) e voltam ao tema de antes.
+    await pg.click('.botao-tema'); await pg.waitForTimeout(80); await pg.click('.botao-tema'); await pg.waitForTimeout(600);
+    conferir(await pg.evaluate((t) => document.documentElement.dataset.tema === t, tema), 'o segundo toque no tema não respondeu');
+
     // Olho esconde os valores
     await pg.click('[data-olho]'); await pg.waitForTimeout(300);
     conferir(await pg.evaluate(() => document.documentElement.classList.contains('ocultar-valores')), 'o olho não escondeu');

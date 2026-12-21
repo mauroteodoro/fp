@@ -8,7 +8,7 @@
 .cabecalho__marca { display: inline-flex; align-items: center; gap: 12px; color: var(--tinta); font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
 .cabecalho__marca .logo { flex: none; display: block; }
 /* "Finanças pessoais" fica ao lado do logotipo, mais leve, separado por um fio */
-.cabecalho__marca span { color: var(--texto-2); font-size: .82em; padding-left: 12px; border-left: 1px solid var(--borda-forte); line-height: 1.1; }
+.cabecalho__marca span { white-space: nowrap; color: var(--texto-2); font-size: .82em; padding-left: 12px; border-left: 1px solid var(--borda-forte); line-height: 1.1; }
 @media (min-width: 900px) { .cabecalho { padding: 22px 32px; } .cabecalho__marca { font-size: 21px; gap: 14px; } }
 
 
@@ -27,10 +27,10 @@
 
 /* Tema: sol no claro; no escuro os raios se recolhem girando, o miolo cresce
    e a sombra entra pela diagonal, virando lua crescente. */
-.botao-tema svg { transition: transform .6s var(--mola); }
-.botao-tema__raios { transform-origin: 12px 12px; transition: transform .5s var(--mola), opacity .3s var(--suave); }
-.botao-tema__miolo { transition: r .5s var(--mola); }
-.botao-tema__sombra { transition: cx .5s var(--mola), cy .5s var(--mola); }
+.botao-tema svg { transition: transform .42s var(--mola); }
+.botao-tema__raios { transform-origin: 12px 12px; transition: transform .4s var(--mola), opacity .25s var(--suave); }
+.botao-tema__miolo { transition: r .4s var(--mola); }
+.botao-tema__sombra { transition: cx .4s var(--mola), cy .4s var(--mola); }
 [data-tema="escuro"] .botao-tema svg { transform: rotate(360deg); }
 [data-tema="escuro"] .botao-tema__raios { transform: rotate(90deg) scale(.4); opacity: 0; }
 [data-tema="escuro"] .botao-tema__miolo { r: 8px; }

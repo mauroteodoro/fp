@@ -23,13 +23,10 @@ export function ligarBotaoTema(raiz) {
   const botao = raiz.querySelector('.botao-tema');
   if (!botao) return;
   const sincronizar = () => { const r = rotulo(temaAtual()); botao.setAttribute('aria-label', r); botao.title = r; };
-  let ocupado = false;
+  // Sem trava: cada toque troca na hora (um toque no meio da troca encerra a anterior).
   botao.addEventListener('click', () => {
-    if (ocupado) return;
-    ocupado = true;
     const r = botao.getBoundingClientRect();
     escolherTema(temaAtual() === 'claro' ? 'escuro' : 'claro', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-    setTimeout(() => { ocupado = false; }, 720);
   });
   // O tema muda também por fora (preferência "sistema"): o rótulo acompanha.
   new MutationObserver(sincronizar).observe(document.documentElement, { attributes: true, attributeFilter: ['data-tema'] });
