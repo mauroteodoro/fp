@@ -95,7 +95,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       // Ver no extrato a partir do mês.
       await pg.click('[data-mes-proj="2"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
       await pg.click('[data-ver-extrato]'); await pg.waitForSelector('.extrato'); await pg.waitForTimeout(300);
-      conferir(/Fevereiro/.test(await texto(pg, '.seletor-mes__nome')), 'não abriu fevereiro no extrato');
+      conferir(/Fevereiro/.test(await texto(pg, '.ext-mes__nome, .seletor-mes__nome')), 'não abriu fevereiro no extrato');
       await pg.screenshot({ path: `${saida}/celular-${tema}-extrato-com-barra.png` });
     } else {
       await pg.click('[data-mes-proj="1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
