@@ -13,3 +13,12 @@ Imagens servidas pelo próprio app (sem depender de sites externos), usadas pelo
 
 Para incluir outro banco: coloque o PNG quadrado nesta pasta com o novo id e adicione a
 entrada nos dois `BANCOS` (no app atual: `logo`, `cor` e `cheio: true`).
+
+## Versão sem fundo (`transparente/`, usada pelo Norte)
+
+Pedido do Mauro (21/dez/2026): no Norte as logos aparecem sem o quadrado branco atrás.
+`transparente/*.png` são as mesmas artes com o branco tirado e recortadas rente à marca;
+o Itaú fica com o próprio quadrado laranja (é a marca dele), só com cantos arredondados;
+o Mercado Pago ficou só com o símbolo (sem o texto). No tema escuro o Revolut (letra preta)
+aparece invertido pelo CSS (`app/estilo/componentes.css`). O app clássico continua com as
+imagens quadradas desta pasta.
