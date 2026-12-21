@@ -115,6 +115,8 @@ export function avaliarMetas(metas, contas, saldos, hoje = new Date()) {
     return efetivo;
   };
   let foraDeConta = 0;
+  // Livre que ainda sobra nas contas comuns (para o valor antigo sem conta).
+  const livreComum = () => contas.filter((c) => !ehCofrinho(c)).reduce((s, c) => s + restante(c.id), 0);
   const lista = (metas || []).map((m) => {
     const valor = paraNumero(m.valor);
     const partes = [];
@@ -128,12 +130,17 @@ export function avaliarMetas(metas, contas, saldos, hoje = new Date()) {
       const conta = contas.find((c) => c.id === m.contaId);
       if (conta) partes.push({ contaId: conta.id, conta, pedido: null, valor: separar(conta.id, Math.min(valor, saldos.get(conta.id) ?? 0)) });
     }
-    const avulso = !(m.separacoes || []).length && !m.contaId ? paraNumero(m.guardado) : 0;
+    // Meta antiga com "já tenho" digitado sem conta: vale só até o livre que
+    // sobra nas contas comuns (e a tela pede para escolher de onde vem).
+    const avulsoPedido = !(m.separacoes || []).length && !m.contaId ? paraNumero(m.guardado) : 0;
+    const avulso = arredondar(Math.min(avulsoPedido, Math.max(0, livreComum() - foraDeConta)));
     foraDeConta += avulso;
+    // O que foi pedido e a conta não tem mais (o saldo caiu depois de separar).
+    const excedente = arredondar(partes.reduce((s, x) => s + (x.pedido === null ? 0 : Math.max(0, x.pedido - x.valor)), 0) + (avulsoPedido - avulso));
     const guardado = arredondar(partes.reduce((s, x) => s + x.valor, 0) + avulso);
     const alvo = indiceDe(m.mes) ?? atual;
     return {
-      ...m, valor, guardado, partes, avulso,
+      ...m, valor, guardado, partes, avulso, excedente,
       falta: arredondar(Math.max(0, valor - guardado)),
       alvoIdx: Math.max(0, alvo - atual),
       vencida: alvo < atual,
