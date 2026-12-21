@@ -1,0 +1,78 @@
+/* Barras do Norte: cabeçalho no alto e barra de telas embaixo, em vidro fumê
+   (escurecido, fosco e desfocado) para o conteúdo que passa por trás não se
+   misturar com os rótulos. A barra de baixo encolhe ao rolar para baixo e volta
+   ao rolar para cima, no topo e no fim da página (ver js/ui/barras.js). */
+
+/* Vidro do cabeçalho: ocupa a largura toda da tela (o cabeçalho é centrado) e só
+   aparece quando há conteúdo passando por trás. */
+.cabecalho::before {
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  background: var(--vidro-fume);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow: 0 1px 0 var(--borda-forte);
+  opacity: 0; transition: opacity .25s var(--suave);
+  pointer-events: none;
+}
+.rolou .cabecalho::before { opacity: 1; }
+[data-versao="classico"] .cabecalho::before { display: none; }
+
+/* Barra de telas: embaixo no celular, pílula flutuante no computador.
+   No celular fica rente à borda: o fundo cobre a faixa do indicador de início
+   do iPhone, mas os ícones só guardam um respiro mínimo dela. */
+.com-barra {
+  --barra-telas-folga: max(6px, calc(env(safe-area-inset-bottom) - 14px));
+  --barra-telas-h: calc(57px + var(--barra-telas-folga));
+}
+.com-barra.barra-recolhida { --barra-telas-h: calc(37px + var(--barra-telas-folga)); }
+.barra-telas {
+  position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  padding: 5px 12px var(--barra-telas-folga);
+  background: var(--vidro-fume);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
+  border-top: 1px solid var(--borda-forte);
+}
+.barra-telas__item {
+  position: relative; height: 46px; display: grid; place-items: center; align-content: center; gap: 4px;
+  font-size: 11.5px; color: var(--texto-2); border-radius: 14px;
+  transition: color .2s, height .3s var(--suave);
+}
+.barra-telas__item .ic { transition: transform .3s var(--suave); }
+.barra-telas__item .rot { line-height: 1; transition: opacity .2s var(--suave), transform .3s var(--suave); }
+.barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 500; }
+.barra-telas__item[aria-current="page"] .ic { stroke-width: 2.2; }
+body.com-folha .barra-telas { visibility: hidden; }
+
+/* Recolhida: só os ícones, um pouco menores; os rótulos somem. */
+@media (max-width: 899px) {
+  .barra-recolhida .barra-telas__item { height: 30px; }
+  .barra-recolhida .barra-telas__item .ic { transform: scale(.86); }
+  .barra-recolhida .barra-telas__item .rot { position: absolute; bottom: 0; opacity: 0; transform: translateY(6px); pointer-events: none; }
+}
+
+.com-barra .botao-novo { bottom: calc(var(--barra-telas-h) + 14px); transition: transform .2s var(--mola), box-shadow .2s, bottom .3s var(--suave); }
+.com-barra #avisos { bottom: calc(var(--barra-telas-h) + 80px); transition: bottom .3s var(--suave); }
+.com-barra .inicio, .com-barra .extrato { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 900px) {
+  .barra-telas {
+    left: 50%; right: auto; bottom: 22px; transform: translateX(-50%);
+    grid-template-columns: repeat(2, auto); gap: 4px; padding: 5px;
+    border: 1px solid var(--borda-forte); border-radius: var(--pilula);
+    box-shadow: 0 14px 30px -14px var(--sombra);
+  }
+  .barra-telas__item { height: 42px; padding: 0 20px; grid-auto-flow: column; gap: 8px; font-size: 14.5px; border-radius: var(--pilula); }
+  .barra-telas__item[aria-current="page"] { background: var(--tinta); color: var(--sobre-tinta); }
+  .com-barra .botao-novo { bottom: 22px; }
+  .com-barra #avisos { bottom: 96px; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .cabecalho::before, .barra-telas { background: var(--folha); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* O vidro do cabeçalho passa um pouco da largura útil quando há barra de rolagem. */
+body { overflow-x: clip; }
+
+/* Jeito de app: sem zoom por duplo toque (o de pinça é travado em js/ui/app-nativo.js). */
+html { touch-action: manipulation; }

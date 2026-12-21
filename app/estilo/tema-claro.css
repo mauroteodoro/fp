@@ -23,6 +23,7 @@
   --cartao: #F1F3F0;
   --vidro: linear-gradient(180deg, #F6F7F5, #EEF0EC);
   --vidro-solido: rgba(244,245,242,.86);
+  --vidro-fume: rgba(214,217,211,.9);
   --borda: rgba(10,10,10,.06);
   --borda-forte: rgba(10,10,10,.12);
   --sutil: rgba(10,10,10,.045);

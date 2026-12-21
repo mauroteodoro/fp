@@ -12,9 +12,13 @@ import { icone } from './ui/icones.js';
 import { html, montar } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
 import { aplicarOcultos } from './ui/valores.js';
+import { ligarBarras, recolherBarra } from './ui/barras.js';
+import { travarZoom } from './ui/app-nativo.js';
 
 aplicarTema();
 aplicarOcultos();
+travarZoom();
+ligarBarras();
 const app = document.getElementById('app');
 montarCabecalho(app);
 const norte = document.getElementById('norte');
@@ -49,6 +53,7 @@ function mostrarTela() {
   else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
   norte.insertAdjacentHTML('beforeend', barra(atual).__html);
   document.body.classList.add('com-barra');
+  recolherBarra(false);
   scrollTo(0, 0);
 }
 addEventListener('hashchange', mostrarTela);
