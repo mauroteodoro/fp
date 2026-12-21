@@ -17,6 +17,8 @@ const DADOS = {
       '02/2027': { salarioLiquido: 3000, valeAdiantamento: 1200, valor13: 0 },
       '03/2027': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 0 },
     },
+    metas: [{ id: 'meta_1', nome: 'Documentação da casa', valor: 8000, mes: '2027-03', contaId: 'conta_6' }],
+    reservaPessoal: { valor: 400 },
     orcamentos: { 'Alimentação': 1200, 'Transporte': 450, 'Lazer': 300, 'Casa': 1600, _total: 4000 },
   },
   'userData/teste/contas': [

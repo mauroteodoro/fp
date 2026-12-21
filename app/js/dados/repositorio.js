@@ -1,5 +1,6 @@
 // Carrega os dados do usuário do Firestore (mesma estrutura do app atual):
-//   userData/{uid}                → perfil, configHolerite, saldoBaseMensal, orcamentos, tema
+//   userData/{uid}                → perfil, configHolerite, saldoBaseMensal, orcamentos, tema,
+//                                    metas e reservaPessoal (só do Norte)
 //   userData/{uid}/despesas       → lançamentos
 //   userData/{uid}/contas         → contas
 //   userData/{uid}/categorias     → categorias
@@ -37,6 +38,8 @@ export async function carregarDados(uid) {
     configHolerite: raiz.configHolerite || {},
     saldoBaseMensal: raiz.saldoBaseMensal || {},
     orcamentos: raiz.orcamentos || {},
+    metas: Array.isArray(raiz.metas) ? raiz.metas : [],
+    reservaPessoal: raiz.reservaPessoal || { valor: 0 },
     tema: raiz.tema || null,
     contas: ordenarContas((brutas.length ? brutas : [CONTA_CARTEIRA]).map(adaptarConta)),
     lancamentos,
