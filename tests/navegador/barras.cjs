@@ -1,6 +1,6 @@
 // Conferência das barras e das folhas do Norte no celular (toque de verdade, via CDP):
 // cabeçalho e barra de baixo em vidro fumê, barra que some ao rolar (sobra uma alça), zoom travado,
-// folha que fecha arrastando a alça e tela de trás que não rola com a folha aberta.
+// folha que fecha arrastando para baixo (sem alça) e tela de trás que não rola com a folha aberta.
 // Firebase falso (nada toca nos dados reais). Temas claro e escuro, 320/360/390 px.
 // Sem isMobile: com ele o Chromium sem tela desenha o backdrop-filter fora do lugar nos prints.
 // Uso: node tests/navegador/barras.cjs <pasta-de-saida>
@@ -100,9 +100,14 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await toque([largura / 2, caixa.y + caixa.height - 240, largura / 2, caixa.y + caixa.height - 40]); await pg.waitForTimeout(300);
       conferir(await pg.evaluate(() => scrollY) === antes, `${tag}: a tela de trás rolou com a folha aberta`);
       conferir(await pg.$('.folha'), `${tag}: folha fechou sem arrastar a alça`);
-      // Arraste curto pela alça: volta para o lugar.
-      const alca = await pg.locator('.folha__alca').boundingBox();
-      const ax = alca.x + alca.width / 2, ay = alca.y + 14;
+      // Sem alça visível: arrasta-se pelo alto da folha.
+      conferir(!(await pg.$('.folha__alca')), `${tag}: a alça voltou`);
+      // Arraste para o lado não move nada dentro da folha.
+      const fx = await pg.evaluate(() => { const f = document.querySelector('.folha'); return [f.scrollWidth - f.clientWidth, getComputedStyle(f).overflowX, getComputedStyle(f).touchAction]; });
+      conferir(fx[0] <= 0 || fx[1] === 'hidden', `${tag}: folha rola para os lados ${fx}`);
+      conferir(fx[2] === 'pan-y', `${tag}: folha sem touch-action pan-y ${fx}`);
+      // Arraste curto: volta para o lugar.
+      const ax = caixa.x + caixa.width / 2, ay = caixa.y + 8;
       await toque([ax, ay, ax, ay + 40], 10, 400); await pg.waitForTimeout(450);
       conferir(await pg.$('.folha') && await pg.evaluate(() => document.querySelector('.folha').style.transform === ''), `${tag}: arraste curto não voltou a folha`);
       // Meio do arraste (print) e soltar longe: fecha.
@@ -111,7 +116,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.screenshot({ path: `${saida}/celular-${tag}-folha-arrastando.png` });
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
       await pg.waitForTimeout(500);
-      conferir(!(await pg.$('.folha-fundo')), `${tag}: arrastar a alça para baixo não fechou a folha`);
+      conferir(!(await pg.$('.folha-fundo')), `${tag}: arrastar a folha para baixo não fechou`);
       conferir(await pg.evaluate(() => !document.documentElement.classList.contains('com-folha')), `${tag}: trava de rolagem ficou presa`);
       conferir(await pg.evaluate(() => scrollY) === antes, `${tag}: posição da tela mudou depois de fechar`);
 
