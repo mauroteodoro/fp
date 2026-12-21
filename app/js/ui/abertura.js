@@ -1,9 +1,9 @@
-// Abertura do Norte (dez/2026, sexta versão, pedida pelo Mauro):
+// Abertura do Norte (dez/2026, sétima versão, pedida pelo Mauro):
 //   1. aparece o "o" no centro e, atrás, um mapa sóbrio (grade fina, curvas de nível);
 //   2. uma linha fina sobe do pé da tela e encosta no "o" (o rumo das finanças);
-//   3. a seta do norte nasce de dentro do "o" e sobe para o lugar dela;
-//   4. só então "norte" se completa, com calma, e fica legível no centro;
-//   5. o mapa se desfaz e "norte" sobe inteiro ao cabeçalho; lá fica um instante
+//   3. quando ela encosta, a seta nasce do "o" e "norte" se escreve, com calma,
+//      e fica legível no centro;
+//   4. o mapa se desfaz e "norte" sobe inteiro ao cabeçalho; lá fica um instante
 //      e some aos poucos para a esquerda, deixando só o símbolo (o "o" com a seta).
 // Para ficar lisa no iPhone: cada parte é uma imagem pronta (SVG decodificado
 // antes de começar) numa camada própria, e só transform e opacity são animados.
@@ -71,15 +71,24 @@ function mapa(vw, vh, cx, cy, topoO, livre, cor) {
 }
 
 /** O caminho: sai do pé da tela e sobe, em curvas suaves, até o pé do "o". */
-function caminho(vw, vh, fimX, fimY, cor) {
-  // duas curvas que se emendam sem quina no marco do meio
+/**
+ * O caminho: sobe do pé da tela, em curvas suaves, até o pé do "o". A imagem é
+ * mais alta que a tela (`extra` px abaixo dela): assim a linha pode subir
+ * deslizando, sem esticar, e nunca aparece a ponta de baixo.
+ */
+function caminho(vw, vh, extra, fimX, fimY, cor) {
+  // curvas que se emendam sem quina (o controle de cada lado é espelhado)
   const marco = [vw * 0.34, vh * 0.66];
   const c1 = [vw * 0.22, vh * 0.71];
   const c2 = [2 * marco[0] - c1[0], 2 * marco[1] - c1[1]];
-  const d = `M${f1(vw * 0.06)} ${f1(vh + 4)}C${f1(vw * 0.3)} ${f1(vh * 0.9)} ${f1(c1[0])} ${f1(c1[1])} ${f1(marco[0])} ${f1(marco[1])}`
+  const pe = [vw * 0.06, vh + 4];
+  const c0 = [vw * 0.3, vh * 0.9];
+  const cAntes = [2 * pe[0] - c0[0], 2 * pe[1] - c0[1]];
+  const d = `M${f1(-vw * 0.2)} ${f1(vh + extra)}C${f1(-vw * 0.26)} ${f1(vh + extra * 0.5)} ${f1(cAntes[0])} ${f1(cAntes[1])} ${f1(pe[0])} ${f1(pe[1])}`
+    + `C${f1(c0[0])} ${f1(c0[1])} ${f1(c1[0])} ${f1(c1[1])} ${f1(marco[0])} ${f1(marco[1])}`
     + `C${f1(c2[0])} ${f1(c2[1])} ${f1(fimX)} ${f1(fimY + vh * 0.07)} ${f1(fimX)} ${f1(fimY)}`;
-  const marcos = [marco].map(([x, y]) => `<circle cx="${f1(x)}" cy="${f1(y)}" r="3" fill="${cor}" fill-opacity=".55"/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}"><path d="${d}" fill="none" stroke="${cor}" stroke-width="1.3" stroke-opacity=".45" stroke-linecap="round"/>${marcos}</svg>`;
+  const h = vh + extra;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${h}" viewBox="0 0 ${vw} ${h}"><path d="${d}" fill="none" stroke="${cor}" stroke-width="1.3" stroke-opacity=".45" stroke-linecap="round"/><circle cx="${f1(marco[0])}" cy="${f1(marco[1])}" r="3" fill="${cor}" fill-opacity=".55"/></svg>`;
 }
 
 function imagem(svg, classe, pai, estilo = {}) {
@@ -125,8 +134,11 @@ export function tocarAbertura(alvo, revelar = []) {
 
   const veu = div('abertura__veu', camada);
   const fundo = imagem(mapa(vw, vh, cx, cy, y0 + G.oTopo * k - 4, largura * 0.62, cor), 'abertura__mapa', camada, { transformOrigin: `${cx}px ${cy}px` });
-  // o caminho cresce do pé da tela até encostar no "o": uma camada só, esticada a partir de baixo
-  const rota = imagem(caminho(vw, vh, cx, Math.round(y0 + G.alt * k + 4), cor), 'abertura__rota', camada, { transformOrigin: `50% ${vh}px` });
+  // o caminho sobe deslizando, numa camada só, até encostar no "o"; nada se estica
+  // (no Safari, um efeito de escala é redesenhado ao terminar e a linha fina "pula")
+  const fimRota = Math.round(y0 + G.alt * k + 3);
+  const subida = Math.round(vh - fimRota + 24);
+  const rota = imagem(caminho(vw, vh, subida, Math.round(cx), fimRota, cor), 'abertura__rota', camada);
 
   // a palavra: palavra (sobe ao cabeçalho) > deslize (recolhe à esquerda) > letras
   const palavra = div('abertura__palavra', camada, { width: `${largura}px`, height: `${altura}px`, transform: `translate(${x0}px, ${y0}px)` });
@@ -161,46 +173,46 @@ export function tocarAbertura(alvo, revelar = []) {
     pular = () => { clearTimeout(relogio); ok(); };
     // o relógio só começa com as imagens prontas e dois quadros depois: nada engasga nem é pulado
     prontas.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-      // 1. primeiro só o "o"; o mapa se forma atrás
-      a(letras.o, [{ opacity: 0, transform: 'translateY(10%) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 100, easing: chegada });
-      a(fundo, [{ opacity: 0, transform: 'scale(1.06)' }, { opacity: 1, transform: 'none' }], { duration: 1600, delay: 200, easing: chegada });
-      // 2. a linha fina sobe do pé da tela e encosta no "o"
-      a(rota, [{ opacity: 0, transform: 'scaleY(0)' }, { opacity: 1, offset: .15 }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: 550, easing: chegada });
-      // 3. a seta nasce de dentro do "o" e aponta o norte
+      // 1. primeiro só o "o"; o mapa aparece atrás (só transparência: nada é redesenhado)
+      a(letras.o, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 100, easing: chegada });
+      a(fundo, [{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay: 200, easing: suave });
+      // 2. a linha fina sobe do pé da tela e encosta no "o" (chega sem rabicho lento)
+      const CHEGA = 550 + 1200;
+      a(rota, [{ opacity: 0, transform: `translate3d(0, ${subida}px, 0)` }, { opacity: 1, offset: .2 }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { duration: 1200, delay: 550, easing: 'cubic-bezier(.33,.0,.2,1)' });
+      // 3. quando ela encosta, a seta nasce do "o" e a palavra se escreve, com calma
       a(agulha, [
         { transform: 'translateY(100%)' },
         { transform: 'translateY(-6%)', offset: .7 },
         { transform: 'none' },
-      ], { duration: 800, delay: 1450, easing: 'cubic-bezier(.3,.7,.3,1)' });
-      // 4. só então a palavra se completa, com calma: n, r, t, e
+      ], { duration: 800, delay: CHEGA - 80, easing: 'cubic-bezier(.3,.7,.3,1)' });
       ['n', 'r', 't', 'e'].forEach((n, i) => a(letras[n], [
-        { opacity: 0, transform: `translateX(${n === 'n' ? 10 : -10}%)` },
+        { opacity: 0, transform: `translateX(${n === 'n' ? 8 : -8}%)` },
         { opacity: 1, transform: 'none' },
-      ], { duration: 800, delay: 2150 + i * 150, easing: chegada }));
+      ], { duration: 900, delay: CHEGA + 150 + i * 160, easing: chegada }));
 
       // 5. "norte" inteiro sobe ao cabeçalho, fica um instante e se recolhe ao "o" com a seta
-      const T = 3900; // a palavra fica inteira no centro de ~3,4 s a 3,9 s
+      const T = 4100; // a palavra fica inteira no centro de ~3,3 s a 4,1 s
       const para = alvo ? alvo.getBoundingClientRect() : { left: 20, top: 16, width: 24, height: 34 };
       const kFim = para.height / altura;
       a(palavra, [
         { transform: `translate(${x0}px, ${y0}px)` },
         { transform: `translate(${Math.round(para.left)}px, ${Math.round(para.top)}px) scale(${kFim})` },
-      ], { duration: 1100, delay: T, easing: saida, fill: 'forwards' });
-      a(fundo, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 800, delay: T, easing: suave, fill: 'forwards' });
+      ], { duration: 1300, delay: T, easing: saida, fill: 'forwards' });
+      a(fundo, [{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: T, easing: suave, fill: 'forwards' });
       a(rota, [{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: T, easing: suave, fill: 'forwards' });
       a(veu, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: T + 300, easing: suave, fill: 'forwards' });
-      const R = T + 1100 + 650; // lá em cima, "norte" fica legível por ~0,65 s e então some aos poucos
-      a(deslize, [{ transform: 'none' }, { transform: `translateX(${-G.oX * k}px)` }], { duration: 1000, delay: R + 150, easing: suave, fill: 'forwards' });
-      a(letras.n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30%)' }], { duration: 800, delay: R, easing: suave, fill: 'forwards' });
+      const R = T + 1300 + 900; // lá em cima, "norte" fica legível por ~0,9 s e então se reduz ao "o", sem pressa
+      a(deslize, [{ transform: 'none' }, { transform: `translateX(${-G.oX * k}px)` }], { duration: 1300, delay: R + 200, easing: suave, fill: 'forwards' });
+      a(letras.n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30%)' }], { duration: 1100, delay: R, easing: suave, fill: 'forwards' });
       ['r', 't', 'e'].forEach((n, i) => {
         const [a0, a1] = caixas[n];
         a(letras[n], [
           { opacity: 1, transform: 'none' },
           { opacity: 0, transform: `translateX(${(ox - (a0 + a1) / 2) * k * 0.6}px)` },
-        ], { duration: 900 + i * 80, delay: R + (2 - i) * 60, easing: suave, fill: 'forwards' });
+        ], { duration: 1200 + i * 80, delay: R + (2 - i) * 80, easing: suave, fill: 'forwards' });
       });
-      revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: R + 800 + i * 90, easing: suave }));
-      relogio = setTimeout(ok, R + 1450);
+      revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: R + 1100 + i * 90, easing: suave }));
+      relogio = setTimeout(ok, R + 1900);
     })));
   });
   camada.addEventListener('pointerdown', () => pular());
