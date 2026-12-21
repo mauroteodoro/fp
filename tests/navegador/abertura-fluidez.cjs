@@ -12,7 +12,7 @@ await ctx.route('https://www.gstatic.com/firebasejs/**',r=>r.fulfill({contentTyp
 await ctx.addInitScript(()=>{localStorage.setItem('norte:tema','claro');window.__q=[];let ult=performance.now();const f=(t)=>{if(document.querySelector('.abertura'))window.__q.push(t-ult);ult=t;requestAnimationFrame(f)};requestAnimationFrame(f);});
 const pg=await ctx.newPage(); const cdp=await ctx.newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
 await b.startTracing(pg,{categories:['devtools.timeline','disabled-by-default-devtools.timeline']});
-await pg.goto(`http://localhost:${sv.address().port}/app/`); await pg.waitForTimeout(10000);
+await pg.goto(`http://localhost:${sv.address().port}/app/`); await pg.waitForTimeout(8000);
 const tr=JSON.parse((await b.stopTracing()).toString()).traceEvents;
 const soma={}; for(const e of tr){ if(e.ph==='X'&&['Paint','RasterTask','Layout','UpdateLayoutTree','PrePaint','Layerize','UpdateLayer','PaintImage'].includes(e.name)){soma[e.name]=(soma[e.name]||0)+e.dur/1000;} }
 const pinturas=tr.filter(e=>e.name==='Paint'&&e.ph==='X').length;

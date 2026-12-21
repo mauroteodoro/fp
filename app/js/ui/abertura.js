@@ -1,8 +1,8 @@
-// Abertura do Norte (dez/2026, sétima versão, pedida pelo Mauro):
+// Abertura do Norte (dez/2026, oitava versão, pedida pelo Mauro):
 //   1. aparece o "o" no centro e, atrás, um mapa sóbrio (grade fina, curvas de nível);
 //   2. uma linha fina sobe do pé da tela e encosta no "o" (o rumo das finanças);
-//   3. quando ela encosta, a seta nasce do "o" e "norte" se escreve, com calma,
-//      e fica legível no centro;
+//   3. quando ela encosta, a seta nasce do "o" e, no mesmo instante, as outras
+//      letras aparecem: "norte" fica pronto no meio da tela;
 //   4. o mapa se desfaz e "norte" sobe inteiro ao cabeçalho; lá fica um instante
 //      e some aos poucos para a esquerda, deixando só o símbolo (o "o" com a seta).
 // Para ficar lisa no iPhone: cada parte é uma imagem pronta (SVG decodificado
@@ -174,45 +174,45 @@ export function tocarAbertura(alvo, revelar = []) {
     // o relógio só começa com as imagens prontas e dois quadros depois: nada engasga nem é pulado
     prontas.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
       // 1. primeiro só o "o"; o mapa aparece atrás (só transparência: nada é redesenhado)
-      a(letras.o, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 800, delay: 100, easing: chegada });
-      a(fundo, [{ opacity: 0 }, { opacity: 1 }], { duration: 1400, delay: 200, easing: suave });
+      a(letras.o, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 80, easing: chegada });
+      a(fundo, [{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: 150, easing: suave });
       // 2. a linha fina sobe do pé da tela e encosta no "o" (chega sem rabicho lento)
-      const CHEGA = 550 + 1200;
-      a(rota, [{ opacity: 0, transform: `translate3d(0, ${subida}px, 0)` }, { opacity: 1, offset: .2 }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { duration: 1200, delay: 550, easing: 'cubic-bezier(.33,.0,.2,1)' });
+      const CHEGA = 400 + 950;
+      a(rota, [{ opacity: 0, transform: `translate3d(0, ${subida}px, 0)` }, { opacity: 1, offset: .2 }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { duration: 950, delay: 400, easing: 'cubic-bezier(.33,.0,.2,1)' });
       // 3. quando ela encosta, a seta nasce do "o" e a palavra se escreve, com calma
       a(agulha, [
         { transform: 'translateY(100%)' },
         { transform: 'translateY(-6%)', offset: .7 },
         { transform: 'none' },
-      ], { duration: 800, delay: CHEGA - 80, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      ], { duration: 650, delay: CHEGA - 60, easing: 'cubic-bezier(.3,.7,.3,1)' });
       ['n', 'r', 't', 'e'].forEach((n, i) => a(letras[n], [
         { opacity: 0, transform: `translateX(${n === 'n' ? 8 : -8}%)` },
         { opacity: 1, transform: 'none' },
-      ], { duration: 900, delay: CHEGA + 150 + i * 160, easing: chegada }));
+      ], { duration: 600, delay: CHEGA + i * 70, easing: chegada })); // junto com a seta, ainda no meio
 
       // 5. "norte" inteiro sobe ao cabeçalho, fica um instante e se recolhe ao "o" com a seta
-      const T = 4100; // a palavra fica inteira no centro de ~3,3 s a 4,1 s
+      const T = 2750; // "norte" fica pronto no centro de ~2,2 s a 2,75 s
       const para = alvo ? alvo.getBoundingClientRect() : { left: 20, top: 16, width: 24, height: 34 };
       const kFim = para.height / altura;
       a(palavra, [
         { transform: `translate(${x0}px, ${y0}px)` },
         { transform: `translate(${Math.round(para.left)}px, ${Math.round(para.top)}px) scale(${kFim})` },
-      ], { duration: 1300, delay: T, easing: saida, fill: 'forwards' });
+      ], { duration: 1000, delay: T, easing: saida, fill: 'forwards' });
       a(fundo, [{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: T, easing: suave, fill: 'forwards' });
       a(rota, [{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: T, easing: suave, fill: 'forwards' });
       a(veu, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: T + 300, easing: suave, fill: 'forwards' });
-      const R = T + 1300 + 900; // lá em cima, "norte" fica legível por ~0,9 s e então se reduz ao "o", sem pressa
-      a(deslize, [{ transform: 'none' }, { transform: `translateX(${-G.oX * k}px)` }], { duration: 1300, delay: R + 200, easing: suave, fill: 'forwards' });
-      a(letras.n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30%)' }], { duration: 1100, delay: R, easing: suave, fill: 'forwards' });
+      const R = T + 1000 + 550; // lá em cima, "norte" fica legível por ~0,55 s e então se recolhe ao "o"
+      a(deslize, [{ transform: 'none' }, { transform: `translateX(${-G.oX * k}px)` }], { duration: 950, delay: R + 150, easing: suave, fill: 'forwards' });
+      a(letras.n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30%)' }], { duration: 800, delay: R, easing: suave, fill: 'forwards' });
       ['r', 't', 'e'].forEach((n, i) => {
         const [a0, a1] = caixas[n];
         a(letras[n], [
           { opacity: 1, transform: 'none' },
           { opacity: 0, transform: `translateX(${(ox - (a0 + a1) / 2) * k * 0.6}px)` },
-        ], { duration: 1200 + i * 80, delay: R + (2 - i) * 80, easing: suave, fill: 'forwards' });
+        ], { duration: 850 + i * 60, delay: R + (2 - i) * 60, easing: suave, fill: 'forwards' });
       });
-      revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: R + 1100 + i * 90, easing: suave }));
-      relogio = setTimeout(ok, R + 1900);
+      revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: R + 800 + i * 80, easing: suave }));
+      relogio = setTimeout(ok, R + 1400);
     })));
   });
   camada.addEventListener('pointerdown', () => pular());
