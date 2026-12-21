@@ -17,7 +17,7 @@ const DADOS = {
       '02/2027': { salarioLiquido: 3000, valeAdiantamento: 1200, valor13: 0 },
       '03/2027': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 0 },
     },
-    metas: [{ id: 'meta_1', nome: 'Viagem', valor: 8000, mes: '2027-03', separacoes: [{ contaId: 'conta_6', valor: 5000 }, { contaId: 'conta_1', valor: 1000 }] }],
+    metas: [{ id: 'meta_1', nome: 'Viagem de fim de ano com a família', valor: 16890.75, mes: '2027-03', separacoes: [{ contaId: 'conta_6', valor: 5000 }, { contaId: 'conta_1', valor: 1000 }] }],
     reservaPessoal: { valor: 400 },
     orcamentos: { 'Alimentação': 1200, 'Transporte': 450, 'Lazer': 300, 'Casa': 1600, _total: 4000 },
   },
