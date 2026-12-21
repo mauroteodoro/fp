@@ -1,15 +1,13 @@
-/* Abertura (ver js/ui/abertura.js): cada parte que se mexe é uma camada própria,
-   e só transform e opacity são animados, para o navegador compor sem redesenhar. */
-.abertura { position: fixed; inset: 0; z-index: 50; cursor: pointer; overflow: hidden; contain: strict; color: var(--tinta); }
-.abertura > div { position: absolute; will-change: transform, opacity; }
-.abertura__veu { inset: 0; background: var(--noite); }
-.abertura__aneis { inset: 0; opacity: 0; }
-.abertura__aneis svg { display: block; fill: none; stroke: var(--tinta); stroke-width: .75; }
-.abertura__palavra { transform-origin: 0 0; }
-.abertura__deslize, .abertura__letra { position: absolute; inset: 0; will-change: transform, opacity; }
-.abertura__letra { opacity: 0; }
-.abertura svg { overflow: visible; }
-.abertura__letra > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Abertura (ver js/ui/abertura.js): cada parte é uma imagem pronta numa camada
+   própria, e só transform e opacity são animados, para o navegador compor sem redesenhar. */
+.abertura { position: fixed; inset: 0; z-index: 50; cursor: pointer; overflow: hidden; color: var(--tinta); }
+.abertura img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.abertura__veu { position: absolute; inset: 0; background: var(--noite); will-change: opacity; }
+.abertura__mapa { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+.abertura__moldura { position: absolute; inset: 0; overflow: hidden; transform: translateY(100%); will-change: transform, opacity; }
+.abertura__rota { position: absolute; left: 0; top: 0; will-change: transform; }
+.abertura__palavra { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.abertura__deslize { position: absolute; inset: 0; will-change: transform; }
+.abertura__letra { position: absolute; top: 0; opacity: 0; will-change: transform, opacity; }
 .abertura__janela { position: absolute; overflow: hidden; }
-.abertura__agulha { position: absolute; inset: 0; transform: translateY(100%); will-change: transform; }
-.abertura__agulha svg { display: block; width: 100%; height: 100%; }
+.abertura__agulha { position: absolute; left: 0; top: 0; transform: translateY(100%); will-change: transform; }

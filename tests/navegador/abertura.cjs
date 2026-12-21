@@ -34,11 +34,11 @@ const servidor = http.createServer((req, res) => {
       await pg.goto(url);
       // quadros: anéis se desenhando, palavra traçada e preenchida, agulha subindo, palavra indo ao cabeçalho e se recolhendo
       let ant = 0;
-      for (const ms of [500, 1100, 1700, 2300, 2900, 3300, 3700, 4200]) {
+      for (const ms of [400, 900, 1500, 2200, 2900, 3400, 3900, 4400]) {
         await pg.waitForTimeout(ms - ant); ant = ms;
         await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-${ms}ms.png` });
       }
-      await pg.waitForTimeout(900);
+      await pg.waitForTimeout(1200);
       if (await pg.$('.abertura')) erros.push(`a abertura não terminou (${nome}, ${tema})`);
       const visivel = await pg.$eval('.cabecalho .logo', (e) => getComputedStyle(e).visibility);
       if (visivel !== 'visible') erros.push('símbolo do cabeçalho escondido no fim');
