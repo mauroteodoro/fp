@@ -1,4 +1,5 @@
-// Início do Norte: o cabeçalho e, abaixo dele, o login ou o extrato do mês,
+// Início do Norte: o cabeçalho e, abaixo dele, o login ou as telas (Início e
+// Extrato, trocadas pela barra de baixo e pelo endereço #/inicio, #/extrato),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
 import { aoMudarSessao, sair } from './firebase.js';
@@ -6,6 +7,8 @@ import { carregarDados } from './dados/repositorio.js';
 import { montarCabecalho, definirConta } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
 import { montarExtrato } from './telas/extrato.js';
+import { montarInicio } from './telas/painel.js';
+import { icone } from './ui/icones.js';
 import { html, montar } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
 import { aplicarOcultos } from './ui/valores.js';
@@ -27,12 +30,36 @@ function falha(erro) {
   </div>`);
 }
 
+const TELAS = { inicio: 'Início', extrato: 'Extrato' };
+const telaDoEndereco = () => (location.hash === '#/extrato' ? 'extrato' : 'inicio');
+let dadosAtuais = null;
+
+/** Barra de telas: embaixo no celular, no alto no computador. */
+function barra(atual) {
+  return html`<nav class="barra-telas" aria-label="Telas">${Object.entries(TELAS).map(([id, nome]) => html`
+    <a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${icone(id === 'inicio' ? 'inicio' : 'movimentos', 22)}<span class="rot">${nome}</span></a>`)}</nav>`;
+}
+
+function mostrarTela() {
+  if (!dadosAtuais) return;
+  const atual = telaDoEndereco();
+  const caixa = document.createElement('div');
+  norte.replaceChildren(caixa);
+  if (atual === 'extrato') montarExtrato(caixa, dadosAtuais);
+  else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
+  norte.insertAdjacentHTML('beforeend', barra(atual).__html);
+  document.body.classList.add('com-barra');
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', mostrarTela);
+
 carregando();
 aoMudarSessao(async (usuario) => {
   definirConta(app, usuario, () => sair());
-  if (!usuario) { telaLogin(norte); return; }
+  if (!usuario) { dadosAtuais = null; document.body.classList.remove('com-barra'); telaLogin(norte); return; }
   carregando();
   try {
-    montarExtrato(norte, await carregarDados(usuario.uid));
+    dadosAtuais = await carregarDados(usuario.uid);
+    mostrarTela();
   } catch (e) { falha(e); }
 });

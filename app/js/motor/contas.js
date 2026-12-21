@@ -7,19 +7,60 @@ import { carimboAgora } from './acoes.js';
 
 const dois = (n) => String(n).padStart(2, '0');
 
-/** Nova conta (sem `id`) ou edição (com `id`). Devolve { erro } ou { doc }. */
-export function salvarConta({ id, nome, banco, saldoInicial }, contas, { agora = Date.now() } = {}) {
+/** A conta é um cofrinho (dinheiro guardado dentro de um banco)? Campo novo, que o app antigo ignora. */
+export const ehCofrinho = (c) => !!c?.cofrinho;
+
+/**
+ * Nova conta (sem `id`) ou edição (com `id`). Devolve { erro } ou { doc }.
+ * `cofrinho: true` marca a conta como cofrinho do banco; cofrinho precisa de
+ * nome (um banco pode ter vários). Na edição, `saldoInicial` ou `cofrinho`
+ * indefinidos mantêm o que estava. O app antigo vê o cofrinho como mais uma
+ * conta do banco, com o nome dele.
+ */
+export function salvarConta({ id, nome, banco, saldoInicial, cofrinho }, contas, { agora = Date.now() } = {}) {
   const bancoId = banco || 'carteira';
-  const nomeFinal = (nome || '').trim() || BANCOS[bancoId]?.nome || 'Conta';
+  const nomeLimpo = (nome || '').trim();
+  if (cofrinho && !nomeLimpo) return { erro: 'Dê um nome ao cofrinho (o mesmo que aparece no banco).' };
+  const nomeFinal = nomeLimpo || BANCOS[bancoId]?.nome || 'Conta';
   const saldo = Number.isNaN(Number(saldoInicial)) ? 0 : Number(saldoInicial) || 0;
+  const marcar = (doc) => {
+    if (cofrinho) doc.cofrinho = true; else delete doc.cofrinho;
+    return doc;
+  };
   if (id) {
     const orig = contas.find((c) => c.id === id);
     if (!orig) return { erro: 'Esta conta não existe mais.' };
-    return { doc: { ...structuredClone(orig), nome: nomeFinal, saldoInicial: saldo, banco: bancoId } };
+    const doc = { ...structuredClone(orig), nome: nomeFinal, banco: bancoId };
+    if (saldoInicial !== undefined) doc.saldoInicial = saldo;
+    if (cofrinho !== undefined) marcar(doc);
+    return { doc };
   }
   let maxOrdem = -1;
   contas.forEach((c) => { if ((c.ordem ?? -1) > maxOrdem) maxOrdem = c.ordem; });
-  return { doc: { id: `conta_${agora}`, nome: nomeFinal, saldoInicial: saldo, banco: bancoId, ordem: maxOrdem + 1 } };
+  return { doc: marcar({ id: `conta_${agora}`, nome: nomeFinal, saldoInicial: saldo, banco: bancoId, ordem: maxOrdem + 1 }) };
+}
+
+/** Banco da conta, como o app atual decide (sem banco: Carteira Física para a padrão, "outros" para o resto). */
+export const bancoDaConta = (c) => c.banco || (c.id === 'c_padrao' ? 'carteira' : 'outros');
+
+/**
+ * Contas agrupadas por banco, na ordem das contas: em cada banco, primeiro as
+ * contas comuns e depois os cofrinhos. `saldos` é um Map id → saldo.
+ * Devolve [{ banco, contas, cofrinhos, total, livre, guardado }].
+ */
+export function contasPorBanco(contas, saldos) {
+  const grupos = new Map();
+  for (const c of contas) {
+    const b = bancoDaConta(c);
+    if (!grupos.has(b)) grupos.set(b, { banco: b, contas: [], cofrinhos: [], total: 0, livre: 0, guardado: 0 });
+    const g = grupos.get(b);
+    const saldo = saldos.get(c.id) ?? 0;
+    const item = { ...c, saldo };
+    if (ehCofrinho(c)) { g.cofrinhos.push(item); g.guardado += saldo; } else { g.contas.push(item); g.livre += saldo; }
+    g.total += saldo;
+  }
+  const r = (n) => Math.round(n * 100) / 100;
+  return [...grupos.values()].map((g) => ({ ...g, total: r(g.total), livre: r(g.livre), guardado: r(g.guardado) }));
 }
 
 /** Apagar conta: os lançamentos dela continuam existindo. Precisa sobrar pelo menos uma. */

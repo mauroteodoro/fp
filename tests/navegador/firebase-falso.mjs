@@ -12,7 +12,10 @@ const DADOS = {
     configHolerite: {
       '11/2026': { salarioLiquido: 4100, valeAdiantamento: 2400, valor13: 0, bruto: 7800 },
       '12/2026': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 3100, bruto: 7800, horasMensais: 220, convMed: 180, convOdo: 25, fretadoPct: 6, ext50: 0, ext100: 0, bonusNome: '', bonusVal: 0, descNome1: 'Farmácia', descVal1: 64.9 },
-      '01/2027': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 0 },
+      // Volta de férias: janeiro e fevereiro com menos dinheiro; março normaliza.
+      '01/2027': { salarioLiquido: 1900, valeAdiantamento: 800, valor13: 0 },
+      '02/2027': { salarioLiquido: 3000, valeAdiantamento: 1200, valor13: 0 },
+      '03/2027': { salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 0 },
     },
     orcamentos: { 'Alimentação': 1200, 'Transporte': 450, 'Lazer': 300, 'Casa': 1600, _total: 4000 },
   },
@@ -22,6 +25,9 @@ const DADOS = {
     { id: 'conta_3', nome: 'Inter', banco: 'inter', saldoInicial: 905.5, ordem: 2 },
     { id: 'conta_4', nome: 'Mercado Pago', banco: 'mp', saldoInicial: 310.9, ordem: 3 },
     { id: 'c_padrao', nome: 'Carteira', saldoInicial: 148.18, ordem: 4 },
+    { id: 'conta_5', nome: 'Revolut', banco: 'revolut', saldoInicial: 420, ordem: 5 },
+    { id: 'conta_6', nome: 'Reserva', banco: 'itau', saldoInicial: 5000, ordem: 6, cofrinho: true },
+    { id: 'conta_7', nome: 'Viagem', banco: 'itau', saldoInicial: 1800, ordem: 7, cofrinho: true },
   ],
   'userData/teste/despesas': [
     { id: 1, descricao: 'Salário', valor: '4250.40', tipo: 'Receita', natureza: 'Receita', contaId: 'conta_1', pago: true, vencimento: '07/12/2026' },
@@ -35,6 +41,9 @@ const DADOS = {
     { id: 9, descricao: 'Mercado do mês', valor: '690.00', natureza: 'Despesa', categoria: 'Alimentação', contaId: 'conta_1', pago: true, vencimento: '02/12/2026' },
     { id: 10, descricao: 'Academia', valor: '129.90', natureza: 'Despesa', categoria: 'Saúde', contaId: 'conta_3', pago: false, vencimento: '16/12/2026' },
     { id: 11, descricao: 'Freela site', valor: '800.00', tipo: 'Receita', natureza: 'Receita', contaId: 'conta_3', pago: false, vencimento: '17/12/2026', compoeResumo: true },
+    { id: 13, descricao: 'Fatura do cartão', valor: '2100.00', natureza: 'Despesa', categoria: 'Compras', contaId: 'conta_1', pago: false, vencimento: '10/01/2027' },
+    { id: 14, descricao: 'IPVA', valor: '1600.00', natureza: 'Despesa', categoria: 'Transporte', contaId: 'conta_1', pago: false, vencimento: '20/02/2027' },
+    { id: 15, descricao: 'Material escolar', valor: '650.00', natureza: 'Despesa', categoria: 'Casa', contaId: 'conta_3', pago: false, vencimento: '05/02/2027' },
     { id: 12, descricao: 'Uber', valor: '42.70', natureza: 'Despesa', categoria: 'Transporte', contaId: 'conta_2', pago: true, vencimento: '12/12/2026' },
   ],
   'userData/teste/categorias': [],

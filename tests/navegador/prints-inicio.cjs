@@ -1,0 +1,115 @@
+// Prints e conferência do Início do Norte (saldos, cofrinhos, pode gastar e
+// mês a mês), com o Firebase falso (nada toca nos dados reais). Data fixa: 21/12/2026.
+// Uso: node tests/navegador/prints-inicio.cjs <pasta-de-saida>
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const raiz = path.resolve(__dirname, '../..');
+const saida = path.resolve(process.argv[2] || 'prints');
+fs.mkdirSync(saida, { recursive: true });
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const servidor = http.createServer((req, res) => {
+  let arq = path.join(raiz, decodeURIComponent(req.url.split('?')[0]));
+  if (arq.startsWith(raiz) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
+  if (!arq.startsWith(raiz) || !fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+  fs.createReadStream(arq).pipe(res);
+}).listen(0);
+const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
+
+(async () => {
+  const navegador = await chromium.launch();
+  const erros = [];
+  const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
+  const url = `http://localhost:${servidor.address().port}/app/`;
+
+  async function abrir(tema, vp) {
+    const ctx = await navegador.newContext({ viewport: vp, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+    await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+    await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); sessionStorage.setItem('norte:abertura-vista', '1'); }, tema);
+    const pg = await ctx.newPage();
+    await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });
+    await pg.clock.resume();
+    pg.on('pageerror', (e) => erros.push(e.message));
+    pg.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+    await pg.goto(url); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
+    await pg.fill('input[name=email]', 'mauro@exemplo.com');
+    await pg.fill('input[name=senha]', 'certa');
+    await pg.click('.login [type=submit]');
+    await pg.waitForSelector('.inicio'); await pg.mouse.move(0, 0); await pg.waitForTimeout(400);
+    return { ctx, pg };
+  }
+  const texto = (pg, sel) => pg.$eval(sel, (e) => e.textContent.replace(/\s+/g, ' ').trim());
+  const textos = (pg, sel) => pg.$$eval(sel, (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+
+  for (const tema of ['claro', 'escuro']) {
+    const { ctx, pg } = await abrir(tema, { width: 390, height: 844 });
+    await pg.screenshot({ path: `${saida}/celular-${tema}-inicio.png` });
+    await pg.screenshot({ path: `${saida}/celular-${tema}-inicio-inteiro.png`, fullPage: true });
+    if (tema === 'claro') {
+      console.log('hoje:', await texto(pg, '.ini-hoje'));
+      console.log('gastar:', await texto(pg, '.ini-gastar'));
+      console.log('bancos:', (await textos(pg, '.ini-banco')).join(' | '));
+      
+      // Itaú tem a conta e os dois cofrinhos dentro.
+      const itau = await texto(pg, '.ini-banco:has(.ini-conta--dentro)');
+      conferir(/Itaú/.test(itau) && /Reserva/.test(itau) && /Viagem/.test(itau) && /2 cofrinhos/.test(itau), 'cofrinhos fora do Itaú: ' + itau);
+      conferir((await textos(pg, '.ini-mes')).length === 5, 'mês a mês deveria mostrar dez→abr');
+      await pg.click('[data-todos-meses]'); await pg.waitForTimeout(200);
+      conferir((await textos(pg, '.ini-mes')).length === 12, 'ver mais não mostrou os 12 meses');
+
+      // Detalhe de janeiro: explica a sobra que veio de dezembro.
+      await pg.click('[data-mes-proj="1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      const det = await texto(pg, '.folha');
+      console.log('janeiro:', det);
+      conferir(/Veio de dezembro/.test(det) && /Salário \(holerite\)/.test(det) && /Fatura do cartão/.test(det), 'detalhe de janeiro incompleto');
+      await pg.screenshot({ path: `${saida}/celular-${tema}-mes-janeiro.png` });
+      await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
+
+      // Novo cofrinho no Itaú: grava a conta com cofrinho: true e o banco certo.
+      await pg.click('.ini-banco:has(.ini-conta--dentro) [data-novo-cofre]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(450);
+      await pg.screenshot({ path: `${saida}/celular-${tema}-novo-cofrinho.png` });
+      await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
+      conferir(await pg.$('.folha form'), 'cofrinho sem nome foi aceito');
+      await pg.fill('.folha [name=nome]', 'Carro');
+      await pg.fill('.folha [name=saldo]', '35000');
+      await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
+      const grav = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/contas/')).map((g) => g[2]));
+      const novo = grav.find((c) => c.nome === 'Carro');
+      conferir(novo && novo.cofrinho === true && novo.banco === 'itau' && novo.saldoInicial === 350, 'cofrinho gravado errado: ' + JSON.stringify(novo));
+      conferir(/Carro/.test(await texto(pg, '.ini-banco:has(.ini-conta--dentro)')), 'cofrinho novo não apareceu no Itaú');
+
+      // Atualizar o saldo da Reserva (espelho do banco): vira ajuste oculto do extrato.
+      await pg.click('.ini-conta:has-text("Reserva")'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      await pg.screenshot({ path: `${saida}/celular-${tema}-cofrinho.png` });
+      await pg.click('[data-atualizar]'); await pg.waitForSelector('[data-form-atualizar]'); await pg.waitForTimeout(300);
+      await pg.fill('.folha [name=novoSaldo]', '520000');
+      await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
+      const aj = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/despesas/')).map((g) => g[2]).pop());
+      conferir(aj && aj.isAjuste && aj.ocultoExtrato && aj.contaId === 'conta_6' && aj.valor === '200.00' && aj.tipo === 'Receita', 'ajuste errado: ' + JSON.stringify(aj));
+      conferir(/R\$ 5\.200,00/.test(await texto(pg, '.ini-conta:has-text("Reserva")')), 'saldo da Reserva não mudou');
+      await pg.screenshot({ path: `${saida}/celular-${tema}-depois.png`, fullPage: true });
+
+      // Ver no extrato a partir do mês.
+      await pg.click('[data-mes-proj="2"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
+      await pg.click('[data-ver-extrato]'); await pg.waitForSelector('.extrato'); await pg.waitForTimeout(300);
+      conferir(/Fevereiro/.test(await texto(pg, '.ext-mes__nome, .seletor-mes__nome')), 'não abriu fevereiro no extrato');
+      await pg.screenshot({ path: `${saida}/celular-${tema}-extrato-com-barra.png` });
+    } else {
+      await pg.click('[data-mes-proj="1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      await pg.screenshot({ path: `${saida}/celular-${tema}-mes-janeiro.png` });
+    }
+    await ctx.close();
+  }
+  // Computador
+  const { ctx, pg } = await abrir('claro', { width: 1536, height: 864 });
+  await pg.screenshot({ path: `${saida}/computador-claro-inicio.png` });
+  await ctx.close();
+
+  await navegador.close();
+  servidor.close();
+  if (erros.length) { console.error('PROBLEMAS:\n- ' + erros.join('\n- ')); process.exit(1); }
+  console.log('ok');
+})();

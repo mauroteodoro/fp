@@ -42,7 +42,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     await pg.fill('input[name=email]', 'mauro@exemplo.com');
     await pg.fill('input[name=senha]', 'certa');
     await pg.click('.login [type=submit]');
-    await pg.waitForSelector('.extrato'); await pg.mouse.move(0, 0); await pg.waitForTimeout(300);
+    await pg.waitForSelector('.inicio'); await pg.click('.barra-telas a[href="#/extrato"]'); await pg.waitForSelector('.extrato'); await pg.mouse.move(0, 0); await pg.waitForTimeout(300);
   };
   const textos = (pg, sel) => pg.$$eval(sel, (els) => els.map((e) => e.textContent.trim()));
 
