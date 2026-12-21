@@ -13,6 +13,7 @@
 .ini-hoje__valor .centavos { font-size: 20px; color: var(--texto-2); margin-left: 1px; }
 .ini-hoje__valor.negativo { color: var(--perda); }
 .ini-hoje__partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ini-hoje__partes--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .ini-hoje__partes div { display: grid; gap: 4px; min-width: 0; }
 .ini-hoje__partes dt { font-size: 12.5px; color: var(--texto-2); }
 .ini-hoje__partes dd { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -27,6 +28,24 @@
 .ini-gastar p .valor { color: var(--texto); font-weight: 500; }
 .ini-gastar__link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; height: 34px; padding: 0 12px 0 10px; border-radius: var(--pilula); font-size: 13.5px; color: var(--texto); border: 1px solid var(--borda-forte); transition: background .2s; }
 .ini-gastar__link:hover { background: var(--sutil); }
+
+.ini-gastar__descontos { margin-top: 6px; font-size: 13px !important; }
+
+/* Metas: barra fina de progresso, prazo e se as sobras cobrem */
+.ini-meta { width: 100%; display: grid; gap: 7px; padding: 14px 2px; text-align: left; border-bottom: 1px solid var(--borda); border-radius: 10px; transition: background .2s; }
+.ini-meta:hover { background: var(--sutil); }
+.ini-meta__topo { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.ini-meta__topo b { font-size: 15.5px; font-weight: 500; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-meta__topo > span { font-size: 15px; font-weight: 500; white-space: nowrap; }
+.ini-meta__topo small { font-size: 12.5px; font-weight: 400; color: var(--texto-2); }
+.ini-meta__barra { display: block; height: 6px; border-radius: 6px; background: var(--sutil-forte); overflow: hidden; }
+.ini-meta__barra i { display: block; height: 100%; border-radius: inherit; background: var(--tinta); }
+.ini-meta__barra--g { height: 8px; margin: 0 0 14px; }
+.ini-meta__info { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--texto-2); }
+.ini-meta__situacao { font-size: 13px; color: var(--texto-2); }
+.ini-reserva { padding: 14px 2px; }
+.ini-por-mes { font-size: 12.5px; font-weight: 400; color: var(--texto-2); margin-left: 2px; }
+.ini-definir { font-size: 13.5px; padding: 6px 12px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); }
 
 /* Seções */
 .ini-secao { margin-top: 30px; scroll-margin-top: 16px; }

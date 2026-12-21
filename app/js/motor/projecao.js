@@ -19,10 +19,19 @@
 //   holerite que ainda vai cair (5º dia útil e dia do vale) entra.
 // - Transferências entre as próprias contas comuns e ajustes de saldo ficam fora.
 // - "Pode gastar agora" é a menor sobra acumulada entre hoje e o último mês com
-//   entrada lançada: gastar um real hoje tira um real de todos os meses seguintes.
+//   entrada lançada (ou o mês da última meta): gastar um real hoje tira um real
+//   de todos os meses seguintes.
+// - Metas (dez/2026): o que já está guardado para uma meta sai do disponível
+//   (se estiver num cofrinho, já estava fora); o que falta juntar vira uma saída
+//   no mês da meta. Assim as sobras até lá "pagam" a meta, e o pode gastar já
+//   vem descontado. Transferências agendadas para a conta da meta não contam
+//   de novo como saída até o mês dela.
+// - Reserva pessoal: o valor que a pessoa separa por mês para si (lanche,
+//   combustível) sai como uma linha própria de cada mês; no mês atual, só a parte
+//   dos dias que faltam.
 
 import { paraNumero, arredondar } from './dinheiro.js';
-import { nomeMes, chaveMesBarra } from './datas.js';
+import { nomeMes, chaveMesBarra, diasNoMes } from './datas.js';
 import { lancamentosDoMes, baseDoHolerite } from './mes.js';
 import { quintoDiaUtil, diaDoVale } from './calendario.js';
 import { ehReceita, estaPagoNoMes, saldoDaConta, CONTA_PADRAO } from './saldos.js';
@@ -84,6 +93,33 @@ function holeriteDoMes(dados, ano, mes) {
  *   holerite: [{nome, valor}], receitas: [itens], despesas: [itens],
  *   receitasForaDoResumo, temEntrada, considerado }.
  */
+/** Índice ano*12+mês de "AAAA-MM". */
+const indiceDe = (txt) => { const [a, m] = String(txt || '').split('-').map(Number); return a && m ? a * 12 + m - 1 : null; };
+
+/**
+ * Situação de cada meta hoje: quanto já tem, quanto falta, em quantos meses.
+ * `guardado` vem do saldo da conta ligada ou, sem conta, do valor informado.
+ * `separado` é a parte que está em conta comum e por isso sai do disponível.
+ */
+export function avaliarMetas(metas, contas, saldos, hoje = new Date()) {
+  const atual = hoje.getFullYear() * 12 + hoje.getMonth();
+  return (metas || []).map((m) => {
+    const valor = paraNumero(m.valor);
+    const conta = m.contaId ? contas.find((c) => c.id === m.contaId) : null;
+    const guardado = arredondar(conta ? Math.max(0, saldos.get(conta.id) ?? 0) : paraNumero(m.guardado));
+    const alvo = indiceDe(m.mes) ?? atual;
+    return {
+      ...m, valor, guardado, conta: conta || null,
+      falta: arredondar(Math.max(0, valor - guardado)),
+      separado: conta && ehCofrinho(conta) ? 0 : arredondar(Math.min(guardado, valor)),
+      alvoIdx: Math.max(0, alvo - atual),
+      vencida: alvo < atual,
+      ano: Math.floor(alvo / 12), mesAlvo: alvo % 12,
+      pct: valor > 0 ? Math.min(100, (guardado / valor) * 100) : 0,
+    };
+  });
+}
+
 export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
   const { contas = [], lancamentos = [] } = dados;
   const agora = saldosDeHoje(contas, lancamentos);
@@ -91,7 +127,16 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
   const porId = new Map(lancamentos.map((l) => [String(l.id), l]));
   const dia0 = meiaNoite(hoje);
   const lista = [];
-  let saldo = agora.disponivel;
+  const metas = avaliarMetas(dados.metas, contas, agora.saldos, hoje);
+  const separadoMetas = arredondar(metas.reduce((s, m) => s + m.separado, 0));
+  agora.separadoMetas = separadoMetas;
+  agora.livre = arredondar(agora.disponivel - separadoMetas);
+  // Conta ligada a meta → último mês (índice) em que ela ainda está juntando.
+  const contaDeMeta = new Map();
+  for (const m of metas) if (m.contaId) contaDeMeta.set(m.contaId, Math.max(contaDeMeta.get(m.contaId) ?? -1, m.alvoIdx));
+  const reserva = paraNumero(dados.reservaPessoal?.valor);
+  meses = Math.min(36, Math.max(meses, ...metas.map((m) => m.alvoIdx + 1)));
+  let saldo = agora.livre;
 
   for (let k = 0; k < meses; k++) {
     const ref = new Date(hoje.getFullYear(), hoje.getMonth() + k, 1);
@@ -104,12 +149,24 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     let receitasForaDoResumo = 0;
     for (const l of lancamentosDoMes(lancamentos, ano, mes)) {
       if (estaPagoNoMes(l, ano, mes)) continue;
+      if (l.isTransferencia && !l.isTerceiro) {
+        const par = porId.get(String(l.transferenciaParId));
+        if (par && (contaDeMeta.get(contaDe(par)) ?? -1) >= k && !ehReceita(l)) continue; // já conta como parte da meta
+      }
       const p = papel(l, cofres, porId);
       if (!p) continue;
       const item = { id: l.id, descricao: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), vencimento: l.vencimento || l.dataLancamento, categoria: l.categoria, fixa: !!l.isRecorrente, cofrinho: !!l.isTransferencia };
       if (p === 'saida') despesas.push(item);
       else if (hol.tem && !l.compoeResumo && !l.isTransferencia) receitasForaDoResumo += item.valor;
       else receitas.push(item);
+    }
+    if (reserva > 0.005) {
+      const dias = diasNoMes(ano, mes);
+      const valor = atual ? arredondar((reserva * (dias - hoje.getDate() + 1)) / dias) : reserva;
+      despesas.push({ id: `reserva-${k}`, descricao: 'Reserva pessoal', valor, reserva: true, parcial: atual });
+    }
+    for (const m of metas) {
+      if (m.alvoIdx === k && m.falta > 0.005) despesas.push({ id: `meta-${m.id}`, descricao: `Meta: ${m.nome}`, valor: m.falta, meta: true });
     }
     const soma = (xs) => arredondar(xs.reduce((s, x) => s + x.valor, 0));
     const entradas = arredondar(soma(holerite) + soma(receitas));
@@ -126,14 +183,26 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
 
   // Só conta para "pode gastar" até o último mês com alguma entrada lançada:
   // depois dele a projeção só tem saídas e não diz nada de útil.
-  let ultimo = 0;
-  lista.forEach((m, i) => { if (m.temEntrada) ultimo = i; });
+  let ultimo = Math.max(0, ...metas.map((m) => m.alvoIdx));
+  lista.forEach((m, i) => { if (m.temEntrada && i > ultimo) ultimo = i; });
   lista.forEach((m, i) => { m.considerado = i <= ultimo; });
   let apertado = lista[0];
   for (const m of lista.slice(0, ultimo + 1)) if (m.fim < apertado.fim) apertado = m;
 
+  // Cada meta: dá para chegar com as sobras até o mês dela?
+  for (const m of metas) {
+    const ate = lista.slice(0, m.alvoIdx + 1);
+    const menor = Math.min(...ate.map((x) => x.fim));
+    m.chega = menor >= -0.005;
+    m.deficit = m.chega ? 0 : arredondar(-menor);
+    m.porMes = arredondar(m.falta / Math.max(1, m.alvoIdx));
+    m.folgaNoMes = lista[m.alvoIdx]?.fim ?? 0;
+  }
+
   return {
     hoje: agora,
+    metas,
+    reserva,
     meses: lista,
     podeGastar: arredondar(apertado.fim),
     mesMaisApertado: apertado,
@@ -154,7 +223,7 @@ export function explicarMes(m) {
   const v = (n, sinal = false) => ({ v: n, sinal });
   const prox = mesDepois(m);
   if (m.atual) {
-    const partes = ['Você tem ', v(m.inicio), ' disponíveis hoje.'];
+    const partes = ['Você tem ', v(m.inicio), ' livres hoje.'];
     if (m.entradas || m.saidas) {
       partes.push(' Até o fim do mês ainda ');
       if (m.entradas && m.saidas) partes.push('entram ', v(m.entradas), ' e saem ', v(m.saidas));

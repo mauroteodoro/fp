@@ -60,11 +60,42 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.click('[data-todos-meses]'); await pg.waitForTimeout(200);
       conferir((await textos(pg, '.ini-mes')).length === 12, 'ver mais não mostrou os 12 meses');
 
+      // Metas e reserva: a meta da casa (cofrinho Reserva) e a reserva pessoal de 400.
+      const metas = await texto(pg, '#ini-metas-titulo + *, .ini-secao:has(#ini-metas-titulo)');
+      console.log('metas:', metas);
+      conferir(/Documentação da casa/.test(metas) && /R\$ 400,00/.test(metas), 'metas/reserva não aparecem');
+      conferir(/descontados/.test(await texto(pg, '.ini-gastar')), 'pode gastar não diz o que foi descontado');
+      await pg.click('[data-meta="meta_1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      console.log('meta:', await texto(pg, '.folha'));
+      await pg.screenshot({ path: `${saida}/celular-${tema}-meta.png` });
+      await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
+
+      // Nova meta sem conta, com valor já separado: sai do livre.
+      await pg.click('[data-nova-meta]'); await pg.waitForSelector('[data-form-meta]'); await pg.waitForTimeout(450);
+      await pg.fill('.folha [name=nome]', 'Notebook novo');
+      await pg.fill('.folha [name=valor]', '300000');
+      await pg.fill('.folha [name=mes]', '2027-06');
+      await pg.fill('.folha [name=guardado]', '50000');
+      await pg.screenshot({ path: `${saida}/celular-${tema}-nova-meta.png` });
+      await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
+      const gm = await pg.evaluate(() => window.__gravacoes.filter((g) => g[3]?.mergeFields?.includes('metas')).map((g) => g[2].metas).pop());
+      conferir(gm && gm.length === 2 && gm[1].nome === 'Notebook novo' && gm[1].valor === 3000 && gm[1].guardado === 500 && gm[1].mes === '2027-06', 'meta gravada errada: ' + JSON.stringify(gm));
+      conferir(/Para metas/.test(await texto(pg, '.ini-hoje')), 'separado para metas não aparece');
+
+      // Reserva pessoal: muda para 350.
+      await pg.click('[data-reserva]'); await pg.waitForSelector('[data-form-reserva]'); await pg.waitForTimeout(450);
+      await pg.screenshot({ path: `${saida}/celular-${tema}-reserva.png` });
+      await pg.fill('.folha [name=valor]', '35000');
+      await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
+      const gr = await pg.evaluate(() => window.__gravacoes.filter((g) => g[3]?.mergeFields?.includes('reservaPessoal')).map((g) => g[2].reservaPessoal).pop());
+      conferir(gr && gr.valor === 350, 'reserva gravada errada: ' + JSON.stringify(gr));
+      await pg.screenshot({ path: `${saida}/celular-${tema}-com-metas.png`, fullPage: true });
+
       // Detalhe de janeiro: explica a sobra que veio de dezembro.
       await pg.click('[data-mes-proj="1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       const det = await texto(pg, '.folha');
       console.log('janeiro:', det);
-      conferir(/Veio de dezembro/.test(det) && /Salário \(holerite\)/.test(det) && /Fatura do cartão/.test(det), 'detalhe de janeiro incompleto');
+      conferir(/Veio de dezembro/.test(det) && /Salário \(holerite\)/.test(det) && /Fatura do cartão/.test(det) && /Reserva pessoal/.test(det), 'detalhe de janeiro incompleto');
       await pg.screenshot({ path: `${saida}/celular-${tema}-mes-janeiro.png` });
       await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
 
@@ -82,14 +113,14 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       conferir(/Carro/.test(await texto(pg, '.ini-banco:has(.ini-conta--dentro)')), 'cofrinho novo não apareceu no Itaú');
 
       // Atualizar o saldo da Reserva (espelho do banco): vira ajuste oculto do extrato.
-      await pg.click('.ini-conta:has-text("Reserva")'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      await pg.click('.ini-conta--dentro:has-text("Reserva")'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       await pg.screenshot({ path: `${saida}/celular-${tema}-cofrinho.png` });
       await pg.click('[data-atualizar]'); await pg.waitForSelector('[data-form-atualizar]'); await pg.waitForTimeout(300);
       await pg.fill('.folha [name=novoSaldo]', '520000');
       await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
       const aj = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/despesas/')).map((g) => g[2]).pop());
       conferir(aj && aj.isAjuste && aj.ocultoExtrato && aj.contaId === 'conta_6' && aj.valor === '200.00' && aj.tipo === 'Receita', 'ajuste errado: ' + JSON.stringify(aj));
-      conferir(/R\$ 5\.200,00/.test(await texto(pg, '.ini-conta:has-text("Reserva")')), 'saldo da Reserva não mudou');
+      conferir(/R\$ 5\.200,00/.test(await texto(pg, '.ini-conta--dentro:has-text("Reserva")')), 'saldo da Reserva não mudou');
       await pg.screenshot({ path: `${saida}/celular-${tema}-depois.png`, fullPage: true });
 
       // Ver no extrato a partir do mês.

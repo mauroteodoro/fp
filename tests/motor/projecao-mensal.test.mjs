@@ -109,7 +109,7 @@ test('explicação do exemplo do Mauro: +300 em março, −100 em abril, ficam 2
   const devendo = { ano: 2027, mes: 1, atual: false, inicio: -200, resultado: 500, fim: 300 };
   assert.match(texto(explicarMes(devendo)), /começa com \[-200\] de janeiro/);
   const hoje = { ano: 2026, mes: 11, atual: true, inicio: 1000, entradas: 0, saidas: 200, fim: 800 };
-  assert.equal(texto(explicarMes(hoje)), 'Você tem [1000] disponíveis hoje. Até o fim do mês ainda saem [200]. Sobram [800] para janeiro.');
+  assert.equal(texto(explicarMes(hoje)), 'Você tem [1000] livres hoje. Até o fim do mês ainda saem [200]. Sobram [800] para janeiro.');
 });
 
 test('cofrinho: precisa de nome, grava a marca e mantém o saldo inicial na edição', () => {
@@ -132,4 +132,67 @@ test('contas agrupadas por banco, cofrinhos depois das contas', () => {
   assert.equal(g[0].total, 2100);
   assert.equal(g[0].guardado, 2000);
   assert.deepEqual(g[0].cofrinhos.map((c) => c.nome), ['Viagem']);
+});
+
+import { salvarMeta, apagarMeta, salvarReserva } from '../../app/js/motor/metas.js';
+
+test('meta: o guardado sai do disponível e o que falta vira saída no mês dela', () => {
+  const d = base();
+  d.contas[0].saldoInicial = 12000; // disponível hoje 4600 (ver acima)
+  // Documentação da casa em março: 3000, já tenho 1000 separados numa conta comum.
+  d.metas = [{ id: 'm1', nome: 'Documentação da casa', valor: 3000, mes: '2027-03', guardado: 1000 }];
+  const p = projecaoMensal(d, HOJE, { meses: 6 });
+  assert.equal(p.hoje.separadoMetas, 1000);
+  assert.equal(p.hoje.livre, 3600);
+  const [dez, jan, fev, mar] = p.meses;
+  assert.equal(dez.inicio, 3600);
+  assert.ok(mar.despesas.some((x) => x.meta && x.valor === 2000));
+  assert.equal(mar.fim, 6600 - 1000 - 2000);
+  const m = p.metas[0];
+  assert.equal(m.falta, 2000);
+  assert.equal(m.alvoIdx, 3);
+  assert.equal(m.chega, false); // janeiro fica 100 no vermelho no caminho
+  assert.equal(m.deficit, 100);
+  assert.equal(m.porMes, 666.67);
+  // Janeiro continua o mais apertado: 900 − 1000 = −100 → falta.
+  assert.equal(jan.fim, -100);
+  assert.equal(p.podeGastar, -100);
+});
+
+test('meta ligada a cofrinho: o saldo dele é o guardado e transferências para ele não contam de novo', () => {
+  const d = base();
+  d.contas[0].saldoInicial = 12000;
+  d.metas = [{ id: 'm1', nome: 'Viagem', valor: 2500, mes: '2027-02', contaId: 'itau_viagem' }];
+  const p = projecaoMensal(d, HOJE, { meses: 4 });
+  const m = p.metas[0];
+  assert.equal(m.guardado, 2000);
+  assert.equal(m.separado, 0); // já estava fora, no cofrinho
+  assert.equal(m.falta, 500);
+  // Fevereiro: "Guardar 100" no cofrinho da meta não sai de novo; sai a falta (500).
+  const fev = p.meses[2];
+  assert.equal(fev.despesas.some((x) => x.descricao === 'Guardar'), false);
+  assert.equal(fev.saidas, 2500 + 500);
+});
+
+test('reserva pessoal: sai todo mês; no mês atual só a parte dos dias que faltam', () => {
+  const d = base();
+  d.contas[0].saldoInicial = 12000;
+  d.reservaPessoal = { valor: 400 };
+  const p = projecaoMensal(d, HOJE, { meses: 3 });
+  const r = (m) => m.despesas.find((x) => x.reserva).valor;
+  assert.equal(r(p.meses[0]), 141.94); // 11 de 31 dias
+  assert.equal(r(p.meses[1]), 400);
+  assert.equal(p.meses[1].fim, 358.06);
+});
+
+test('salvar, editar e apagar meta; reserva', () => {
+  assert.ok(salvarMeta({ nome: '', valor: 1, mes: '2027-03' }).erro);
+  assert.ok(salvarMeta({ nome: 'Casa', valor: 0, mes: '2027-03' }).erro);
+  assert.ok(salvarMeta({ nome: 'Casa', valor: 10, mes: '' }).erro);
+  let { metas } = salvarMeta({ nome: ' Casa ', valor: 3000, mes: '2027-03', guardado: 500 }, [], { agora: 1 });
+  assert.deepEqual(metas, [{ id: 'meta_1', nome: 'Casa', valor: 3000, mes: '2027-03', guardado: 500 }]);
+  ({ metas } = salvarMeta({ id: 'meta_1', nome: 'Casa', valor: 3500, mes: '2027-04', contaId: 'c1' }, metas));
+  assert.deepEqual(metas, [{ id: 'meta_1', nome: 'Casa', valor: 3500, mes: '2027-04', contaId: 'c1' }]);
+  assert.deepEqual(apagarMeta('meta_1', metas), []);
+  assert.deepEqual(salvarReserva('350'), { valor: 350 });
 });

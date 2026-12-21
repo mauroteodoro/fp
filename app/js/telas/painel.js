@@ -1,6 +1,9 @@
 // Início do Norte (pedido do Mauro, 21/dez/2026): sóbrio e direto.
 // 1) Quanto você tem hoje: total, disponível e guardado em cofrinhos.
-// 2) Quanto pode gastar agora sem deixar nenhum mês à frente no vermelho.
+// 2) Quanto pode gastar agora sem deixar nenhum mês à frente no vermelho, já
+//    descontadas as metas e a reserva pessoal do mês.
+// 2b) Metas (juntar um valor até um mês) e a reserva pessoal (quanto separar
+//    por mês para si: lanche, combustível), que não são gastos lançados.
 // 3) As contas por banco, com os cofrinhos de cada banco (espelho manual do
 //    que aparece no app do banco: tocar numa conta permite atualizar o saldo).
 // 4) Mês a mês: quanto entra, sai e sobra em cada mês, com a sobra passando
@@ -16,7 +19,8 @@ import { salvarConta, podeApagarConta, ajusteDeConta, contasPorBanco, ehCofrinho
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
 import { nomeMes, lerDataBR } from '../motor/datas.js';
 import { BANCOS, BANCOS_ORDEM, logoDoBanco } from '../dados/bancos.js';
-import { gravarContas, gravarMudancas } from '../dados/gravacao.js';
+import { gravarContas, gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
+import { salvarMeta, apagarMeta, salvarReserva } from '../motor/metas.js';
 
 const Maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const nomeDoMes = (m) => Maiuscula(nomeMes(m.mes));
@@ -47,8 +51,9 @@ function blocoHoje(p) {
       <button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>
     </div>
     <div class="ini-hoje__valor ${h.total < 0 ? 'negativo' : ''}">${valorGrande(h.total)}</div>
-    <dl class="ini-hoje__partes">
-      <div><dt>Disponível</dt><dd class="${h.disponivel < 0 ? 'sai' : ''}">${valor(h.disponivel)}</dd></div>
+    <dl class="ini-hoje__partes ${h.separadoMetas > 0 ? 'ini-hoje__partes--3' : ''}">
+      <div><dt>Livre</dt><dd class="${h.livre < 0 ? 'sai' : ''}">${valor(h.livre)}</dd></div>
+      ${h.separadoMetas > 0 ? html`<div><dt>Para metas</dt><dd>${valor(h.separadoMetas)}</dd></div>` : ''}
       <div><dt>Em cofrinhos</dt><dd>${valor(h.guardado)}</dd></div>
     </dl>
   </div>`;
@@ -56,20 +61,70 @@ function blocoHoje(p) {
 
 function blocoPodeGastar(p) {
   const m = p.mesMaisApertado;
-  const ok = p.podeGastar >= 0;
+  const ok = p.podeGastar >= 0.005;
   const ultimo = p.ultimoComEntrada;
   const ate = `${nomeMes(ultimo.mes)}${ultimo.ano !== p.meses[0].ano ? ` de ${ultimo.ano}` : ''}`;
-  const texto = m.atual
-    ? (ok ? html`O mês mais apertado até ${ate} é este: ${nomeMes(m.mes)} termina com ${valor(m.fim)} se nada mudar.`
-      : html`${Maiuscula(nomeMes(m.mes))} termina com ${valor(m.fim)} se nada mudar.`)
-    : (ok ? html`${nomeDoMes(m)} é o mês mais apertado até ${ate}: termina com ${valor(m.fim)}. Gastar mais que isso agora deixa ${nomeMes(m.mes)} no vermelho.`
-      : html`Com o que está lançado, ${nomeMes(m.mes)} fecha no vermelho. Para cobrir, seria preciso entrar mais dinheiro ou cortar gastos até lá.`);
+  const texto = ok
+    ? (m.atual
+      ? html`O mês mais apertado até ${ate} é este: ${nomeMes(m.mes)} termina com ${valor(m.fim)} se nada mudar.`
+      : html`${nomeDoMes(m)} é o mês mais apertado até ${ate}: termina com ${valor(m.fim)}. Gastar mais que isso agora deixa ${nomeMes(m.mes)} no vermelho.`)
+    : html`Não dá para gastar nada além do que já está lançado. ${m.fim < 0
+      ? html`${nomeDoMes(m)} fecha em ${valor(m.fim)}: para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
+      : html`${nomeDoMes(m)} fecha no zero.`}`;
+  const metas = p.metas.reduce((s, x) => s + x.falta + x.separado, 0);
+  const descontos = [
+    metas > 0 ? html`${valor(metas)} das metas` : null,
+    p.reserva > 0 ? html`${valor(p.reserva)} por mês da reserva pessoal` : null,
+  ].filter(Boolean);
   return html`
   <section class="ini-gastar ${ok ? '' : 'ini-gastar--falta'}" aria-labelledby="ini-gastar-titulo">
-    <h2 id="ini-gastar-titulo">${ok ? 'Pode gastar agora' : `Falta em ${nomeMes(m.mes)}`}</h2>
-    <div class="ini-gastar__valor">${valorGrande(Math.abs(p.podeGastar))}</div>
+    <h2 id="ini-gastar-titulo">${ok ? 'Pode gastar agora' : m.fim < 0 ? 'No vermelho' : 'Sem folga'}</h2>
+    <div class="ini-gastar__valor">${ok ? valorGrande(p.podeGastar) : valorGrande(Math.min(0, p.podeGastar))}</div>
     <p>${texto}</p>
+    ${descontos.length ? html`<p class="ini-gastar__descontos">Já descontados: ${descontos.length === 2 ? html`${descontos[0]} e ${descontos[1]}` : descontos[0]}.</p>` : ''}
     <button type="button" class="ini-gastar__link" data-rolar="mes-a-mes">${icone('calendario', 16)}<span class="rot">Ver mês a mês</span></button>
+  </section>`;
+}
+
+const prazoMeta = (m) => {
+  const quando = `${nomeMes(m.mesAlvo)}${m.ano !== new Date().getFullYear() ? ` de ${m.ano}` : ''}`;
+  if (m.vencida) return `Era para ${quando}`;
+  if (m.alvoIdx === 0) return `Até ${quando} (este mês)`;
+  return `Até ${quando} · ${m.alvoIdx} ${m.alvoIdx === 1 ? 'mês' : 'meses'}`;
+};
+
+function situacaoMeta(m) {
+  if (m.falta <= 0.005) return html`<span class="entra">Meta alcançada</span>`;
+  if (m.chega) return html`<span class="entra">As sobras até lá cobrem</span> · guarde ${valor(m.porMes)}${m.alvoIdx > 1 ? ' por mês' : ''}`;
+  return html`<span class="sai">Faltam ${valor(m.deficit)} até lá</span>`;
+}
+
+function blocoMetas(p) {
+  return html`
+  <section class="ini-secao" aria-labelledby="ini-metas-titulo">
+    <header class="ini-secao__topo">
+      <h2 id="ini-metas-titulo">Metas e reserva</h2>
+      <button type="button" class="ini-mais" data-nova-meta>${icone('mais', 16)}<span class="rot">Meta</span></button>
+    </header>
+    <ul class="ini-lista">
+      ${p.metas.map((m) => html`
+      <li>
+        <button type="button" class="ini-meta" data-meta="${m.id}">
+          <span class="ini-meta__topo"><b>${m.nome}</b><span>${valor(m.guardado)} <small>de ${valor(m.valor)}</small></span></span>
+          <span class="ini-meta__barra" aria-hidden="true"><i style="width:${m.pct.toFixed(1)}%"></i></span>
+          <span class="ini-meta__info"><span>${prazoMeta(m)}</span><span>Falta ${valor(m.falta)}</span></span>
+          <span class="ini-meta__situacao">${situacaoMeta(m)}</span>
+        </button>
+      </li>`)}
+      <li>
+        <button type="button" class="ini-conta ini-reserva" data-reserva>
+          <span class="selo selo--icone">${icone('dinheiro', 18)}</span>
+          <span class="ini-conta__texto"><b>Reserva pessoal</b><small>${p.reserva > 0 ? 'Separado todo mês para você: lanche, combustível, um churrasco' : 'Quanto separar por mês para você (lanche, combustível)'}</small></span>
+          <span class="ini-conta__valor">${p.reserva > 0 ? html`${valor(p.reserva)}<small class="ini-por-mes">/mês</small>` : html`<span class="ini-definir">Definir</span>`}</span>
+        </button>
+      </li>
+    </ul>
+    ${p.metas.length ? '' : html`<p class="ini-nota">Crie uma meta para juntar um valor até um mês (ex.: documentação da casa em março). O que ela precisa sai do “pode gastar”.</p>`}
   </section>`;
 }
 
@@ -156,6 +211,7 @@ export function telaInicio(dados, hoje = new Date()) {
     <header class="extrato__topo"><h1 class="extrato__titulo">Início</h1></header>
     ${blocoHoje(p)}
     ${blocoPodeGastar(p)}
+    ${blocoMetas(p)}
     ${blocoContas(dados, p)}
     ${blocoMeses(p)}
   </section>`;
@@ -166,7 +222,7 @@ export function telaInicio(dados, hoje = new Date()) {
 function itemLista(l, sinal) {
   const d = lerDataBR(l.vencimento || '');
   return html`<li><span class="ini-item__data">${d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : ''}</span>
-    <span class="ini-item__texto">${l.descricao}${l.fixa ? html` <small>fixa</small>` : ''}${l.cofrinho ? html` <small>cofrinho</small>` : ''}</span>
+    <span class="ini-item__texto">${l.descricao}${l.fixa ? html` <small>fixa</small>` : ''}${l.cofrinho ? html` <small>cofrinho</small>` : ''}${l.parcial ? html` <small>dias que faltam</small>` : ''}</span>
     <span class="${sinal > 0 ? 'entra' : 'sai'}">${sinal > 0 ? '+' : '−'}${valor(l.valor)}</span></li>`;
 }
 
@@ -182,7 +238,7 @@ function detalheMes(m, p) {
   <div class="folha__valor ${m.fim < 0 ? 'sai' : ''}">${valorGrande(m.fim)}</div>
   ${m.considerado ? html`<p class="ini-explica">${frase(explicarMes(m))}</p>` : html`<p class="ini-explica">Nenhuma entrada lançada para este mês. Salve o holerite do mês ou lance as receitas para a conta ficar completa.</p>`}
   <dl class="ini-conta-mes">
-    <div><dt>${m.atual ? 'Disponível hoje' : `Veio de ${ant}`}</dt><dd>${m.atual ? valor(m.inicio) : comSinal(m.inicio)}</dd></div>
+    <div><dt>${m.atual ? 'Livre hoje' : `Veio de ${ant}`}</dt><dd>${m.atual ? valor(m.inicio) : comSinal(m.inicio)}</dd></div>
     <div><dt>${m.atual ? 'Ainda entra' : 'Entradas do mês'}</dt><dd>${comSinal(m.entradas)}</dd></div>
     <div><dt>${m.atual ? 'Ainda sai' : 'Saídas do mês'}</dt><dd>${comSinal(-m.saidas)}</dd></div>
     <div class="ini-conta-mes__total"><dt>${m.fim >= 0 ? `Fica para ${proximoMes(m)}` : 'Falta'}</dt><dd class="${m.fim < 0 ? 'sai' : ''}">${valor(m.fim)}</dd></div>
@@ -252,6 +308,67 @@ function confirmarApagar(c) {
   </div>`;
 }
 
+function opcoesConta(contas, atual) {
+  return html`<option value="">Não está numa conta específica</option>${contas.map((c) => html`<option value="${c.id}" ${c.id === atual ? 'selected' : ''}>${ehCofrinho(c) ? `Cofrinho ${c.nome} (${BANCOS[bancoValido(c)]?.nome || ''})` : c.nome}</option>`)}`;
+}
+
+function formMeta(m, contas, hoje) {
+  const mesPadrao = (() => { const d = new Date(hoje.getFullYear(), hoje.getMonth() + 3, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; })();
+  const minimo = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+  return html`
+  <form class="form-lanc" data-form-meta="${m?.id || ''}" novalidate>
+    <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${m ? 'Editar meta' : 'Nova meta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
+    <label class="campo"><span>Para quê</span><input name="nome" value="${m?.nome || ''}" placeholder="Ex.: Documentação da casa" autocomplete="off"></label>
+    <label class="campo"><span>Quanto precisa juntar</span><div class="valor-campo valor-campo--p"><span>R$</span><input name="valor" inputmode="numeric" data-moeda value="${m ? formatarNumero(m.valor) : ''}" placeholder="0,00"></div></label>
+    <label class="campo"><span>Até quando</span><input type="month" name="mes" value="${m?.mes || mesPadrao}" min="${minimo}"></label>
+    <label class="campo"><span>Onde está o dinheiro dela</span><select name="contaId">${opcoesConta(contas, m?.contaId)}</select></label>
+    <label class="campo" data-campo-guardado ${m?.contaId ? 'hidden' : ''}><span>Quanto já tem separado</span><div class="valor-campo valor-campo--p"><span>R$</span><input name="guardado" inputmode="numeric" data-moeda value="${m && !m.contaId ? formatarNumero(m.guardado || 0) : ''}" placeholder="0,00"></div></label>
+    <p class="dica suave pequeno">Com um cofrinho, o que já tem é o saldo dele. O que já está separado e o que falta juntar saem do “pode gastar”.</p>
+    <div class="folha__acoes"><button type="submit" class="botao botao--branco">${m ? 'Salvar meta' : 'Criar meta'}</button></div>
+  </form>`;
+}
+
+function detalheMeta(m, p) {
+  const quando = `${nomeMes(m.mesAlvo)} de ${m.ano}`;
+  const explica = m.falta <= 0.005
+    ? html`Você já tem o valor da meta. Ele fica separado e não entra no “pode gastar”.`
+    : m.chega
+      ? html`Faltam ${valor(m.falta)} em ${m.alvoIdx || 'menos de 1'} ${m.alvoIdx === 1 ? 'mês' : 'meses'}. Com as receitas e despesas lançadas até ${quando}, as sobras cobrem: guardando ${valor(m.porMes)}${m.alvoIdx > 1 ? ' por mês' : ''} você chega lá, e ${nomeMes(m.mesAlvo)} ainda termina com ${valor(m.folgaNoMes)}.`
+      : html`Faltam ${valor(m.falta)} até ${quando}. Com o que está lançado, as sobras não cobrem: falta ${valor(m.deficit)} no caminho. Dá para entrar mais dinheiro, cortar gastos ou mudar o prazo.`;
+  return html`
+  <header class="folha__topo"><span class="etiqueta ${m.falta <= 0.005 || m.chega ? 'etiqueta--ok' : 'etiqueta--perigo'}">${m.falta <= 0.005 ? 'Alcançada' : m.chega ? 'No caminho' : 'Não fecha'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
+  <h2 class="folha__titulo">${m.nome}</h2>
+  <p class="suave pequeno">Falta juntar</p>
+  <div class="folha__valor">${valorGrande(m.falta)}</div>
+  <span class="ini-meta__barra ini-meta__barra--g" aria-hidden="true"><i style="width:${m.pct.toFixed(1)}%"></i></span>
+  <p class="ini-explica">${explica}</p>
+  <dl class="ini-conta-mes">
+    <div><dt>Meta</dt><dd>${valor(m.valor)}</dd></div>
+    <div><dt>Já tem</dt><dd>${valor(m.guardado)}</dd></div>
+    <div><dt>Prazo</dt><dd>${prazoMeta(m)}</dd></div>
+    <div><dt>Onde está</dt><dd>${m.conta ? (ehCofrinho(m.conta) ? `Cofrinho ${m.conta.nome}` : m.conta.nome) : 'Separado (sem conta)'}</dd></div>
+    ${m.falta > 0.005 ? html`<div><dt>Guardar por mês</dt><dd>${valor(m.porMes)}</dd></div>` : ''}
+  </dl>
+  <div class="folha__acoes">
+    <div class="acoes-linha">
+      <button type="button" class="botao botao--vidro" data-editar-meta="${m.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>
+      <button type="button" class="botao botao--vidro botao--perigo" data-apagar-meta="${m.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
+    </div>
+  </div>`;
+}
+
+function formReserva(valorAtual) {
+  return html`
+  <form class="form-lanc" data-form-reserva novalidate>
+    <header class="folha__topo"><span class="etiqueta etiqueta--neutro">Reserva pessoal</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
+    <h2 class="folha__titulo">Quanto separar por mês para você?</h2>
+    <p class="suave">Não é uma conta a pagar: é o mínimo para viver o mês (lanche, combustível, um churrasco). Pode gastar mais ou menos; o valor só fica separado e sai do “pode gastar” de cada mês.</p>
+    <div class="valor-campo"><span>R$</span><input name="valor" inputmode="numeric" data-moeda value="${valorAtual > 0 ? formatarNumero(valorAtual) : ''}" placeholder="0,00"></div>
+    <p class="dica suave pequeno">Se você lançou isso como uma despesa fixa, apague a despesa para não contar duas vezes. Deixe vazio para desligar.</p>
+    <div class="folha__acoes"><button type="submit" class="botao botao--branco">Salvar</button></div>
+  </form>`;
+}
+
 // ---------- Interação ----------
 
 const mascara = (input) => {
@@ -289,6 +406,7 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
     folha.corpo.addEventListener('input', (e) => { if (e.target.matches('[data-moeda]')) mascara(e.target); });
     folha.corpo.addEventListener('change', (e) => {
+      if (e.target.name === 'contaId') { folha.corpo.querySelector('[data-campo-guardado]').hidden = !!e.target.value; return; }
       if (e.target.name !== 'cofrinho') return;
       const rot = folha.corpo.querySelector('[data-rotulo-nome]');
       const inp = folha.corpo.querySelector('[name=nome]');
@@ -315,6 +433,19 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
       botao.disabled = true;
       const msg = id ? 'Salvo.' : cofrinho ? 'Cofrinho criado.' : 'Conta criada.';
       if (await salvar(() => gravarContas(dados, { docs: [limpar(r.doc)] }), msg)) { folha?.fechar(); renderizar(); } else botao.disabled = false;
+    } else if (form.dataset.formMeta !== undefined) {
+      const id = form.dataset.formMeta || null;
+      const r = salvarMeta({
+        id, nome: form.nome.value, valor: paraNumero(form.valor.value), mes: form.mes.value,
+        contaId: form.contaId.value || null, guardado: paraNumero(form.guardado.value || '0'),
+      }, dados.metas || []);
+      if (r.erro) { avisar(r.erro, 'erro'); return; }
+      botao.disabled = true;
+      if (await salvar(() => gravarRaiz(dados, { metas: r.metas }), id ? 'Meta salva.' : 'Meta criada.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;
+    } else if (form.hasAttribute('data-form-reserva')) {
+      botao.disabled = true;
+      const r = salvarReserva(paraNumero(form.valor.value || '0'));
+      if (await salvar(() => gravarRaiz(dados, { reservaPessoal: r }), r.valor ? 'Reserva pessoal salva.' : 'Reserva pessoal desligada.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;
     } else if (form.dataset.formAtualizar) {
       const c = contaComSaldo(form.dataset.formAtualizar);
       const negativo = form.querySelector('[data-sinal]').textContent === '−';
@@ -335,7 +466,11 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     else if (d.atualizar) abrir(formAtualizar(contaComSaldo(d.atualizar)), 'Atualizar saldo');
     else if (d.editar) abrir(formConta(bruta(d.editar)), 'Editar');
     else if (d.novoCofre) abrir(formConta(null, { banco: d.novoCofre, cofrinho: true }), 'Novo cofrinho');
-    else if (d.apagar) {
+    else if (d.editarMeta) abrir(formMeta((dados.metas || []).find((m) => m.id === d.editarMeta), dados.contas, hoje()), 'Editar meta');
+    else if (d.apagarMeta) {
+      b.disabled = true;
+      if (await salvar(() => gravarRaiz(dados, { metas: apagarMeta(d.apagarMeta, dados.metas || []) }), 'Meta apagada.')) { fl.fechar(); renderizar(); } else b.disabled = false;
+    } else if (d.apagar) {
       const erro = podeApagarConta(dados.contas);
       if (erro) { avisar(erro, 'erro'); return; }
       abrir(confirmarApagar(contaComSaldo(d.apagar)), 'Apagar');
@@ -351,7 +486,7 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
   }
 
   raiz.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-conta],[data-nova-conta],[data-novo-cofre],[data-mes-proj],[data-olho],[data-rolar],[data-todos-meses]');
+    const b = e.target.closest('[data-conta],[data-nova-conta],[data-novo-cofre],[data-mes-proj],[data-olho],[data-rolar],[data-todos-meses],[data-meta],[data-nova-meta],[data-reserva]');
     if (!b) return;
     const d = b.dataset;
     if (d.conta) abrir(detalheConta(contaComSaldo(d.conta)), 'Conta');
@@ -361,6 +496,11 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
       const p = projecaoMensal(dados, hoje(), { meses: 12 });
       abrir(detalheMes(p.meses[Number(d.mesProj)], p), 'Mês');
     } else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }
+    else if (d.meta) {
+      const p = projecaoMensal(dados, hoje(), { meses: 12 });
+      abrir(detalheMeta(p.metas.find((m) => m.id === d.meta), p), 'Meta');
+    } else if (b.hasAttribute('data-nova-meta')) abrir(formMeta(null, dados.contas, hoje()), 'Nova meta');
+    else if (b.hasAttribute('data-reserva')) abrir(formReserva(paraNumero(dados.reservaPessoal?.valor)), 'Reserva pessoal');
     else if (b.hasAttribute('data-todos-meses')) { todosOsMeses = true; renderizar(); }
     else if (d.rolar) document.getElementById(d.rolar)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   });
