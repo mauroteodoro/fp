@@ -109,7 +109,7 @@ test('explicação do exemplo do Mauro: +300 em março, −100 em abril, ficam 2
   const devendo = { ano: 2027, mes: 1, atual: false, inicio: -200, resultado: 500, fim: 300 };
   assert.match(texto(explicarMes(devendo)), /começa com \[-200\] de janeiro/);
   const hoje = { ano: 2026, mes: 11, atual: true, inicio: 1000, entradas: 0, saidas: 200, fim: 800 };
-  assert.equal(texto(explicarMes(hoje)), 'Você tem [1000] livres hoje. Até o fim do mês ainda saem [200]. Sobram [800] para janeiro.');
+  assert.equal(texto(explicarMes(hoje)), 'Você tem [1000] livres hoje. Até o fim do mês ainda saem [200] em contas. Sobram [800] para janeiro.');
 });
 
 test('cofrinho: precisa de nome, grava a marca e mantém o saldo inicial na edição', () => {
@@ -197,6 +197,11 @@ test('reserva pessoal: sai todo mês; no mês atual só a parte dos dias que fal
   assert.equal(r(p.meses[0]), 141.94); // 11 de 31 dias
   assert.equal(r(p.meses[1]), 400);
   assert.equal(p.meses[1].fim, 358.06);
+  // A reserva fica fora das contas reais e diz quantos dias faltam.
+  assert.equal(p.meses[0].reservaMes, 141.94);
+  assert.equal(p.meses[0].reservaDias, 11);
+  assert.equal(p.meses[0].saidasContas, 200);
+  assert.match(texto(explicarMes(p.meses[0])), /saem \[200\] em contas\. Ficam reservados \[141\.94\] para o dia a dia \(estimativa\)\./);
 });
 
 test('meta separando de várias contas: comprometido por conta, sem passar do saldo', () => {
