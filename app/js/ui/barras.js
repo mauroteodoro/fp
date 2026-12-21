@@ -1,6 +1,6 @@
 // Barras do Norte ao rolar: o cabeçalho ganha o vidro fumê quando há conteúdo
 // passando por trás (classe `rolou` no body) e a barra de telas encolhe ao rolar
-// para baixo e volta ao rolar para cima, perto do topo e no fim da página, ou ao
+// para baixo (some, deixando só uma alça fina) e volta ao rolar para cima, perto do topo e no fim da página, ou ao
 // ser tocada (classe `barra-recolhida`). Estilos em estilo/barras.css.
 
 const PARA_RECOLHER = 28; // px rolados para baixo, seguidos, até encolher
@@ -39,9 +39,13 @@ export function ligarBarras() {
     pedido = true;
     requestAnimationFrame(() => { pedido = false; atualizar(); });
   }, { passive: true });
-  // Tocar na barra encolhida a abre de novo (e, se foi num ícone, já troca de tela).
-  document.addEventListener('pointerdown', (e) => {
-    if (document.body.classList.contains('barra-recolhida') && e.target.closest?.('.barra-telas')) recolherBarra(false);
+  // Tocar na alça que sobra quando a barra some a traz de volta.
+  // Pelo clique (e não no toque inicial): assim a alça só sai do caminho depois
+  // do clique, que não cai no que está atrás dela.
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest?.('.barra-telas__alca')) return;
+    e.preventDefault();
+    recolherBarra(false);
   });
   atualizar();
 }

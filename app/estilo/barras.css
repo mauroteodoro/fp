@@ -20,20 +20,23 @@
    No celular fica rente à borda: o fundo cobre a faixa do indicador de início
    do iPhone, mas os ícones só guardam um respiro mínimo dela. */
 .com-barra {
-  --barra-telas-folga: max(6px, calc(env(safe-area-inset-bottom) - 14px));
-  --barra-telas-h: calc(57px + var(--barra-telas-folga));
+  --barra-telas-folga: max(4px, calc(env(safe-area-inset-bottom) - 20px));
+  --barra-telas-h: calc(53px + var(--barra-telas-folga));
 }
-.com-barra.barra-recolhida { --barra-telas-h: calc(37px + var(--barra-telas-folga)); }
+@media (max-width: 899px) { .com-barra.barra-recolhida { --barra-telas-h: 0px; } }
 .barra-telas {
   position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
   display: grid; grid-template-columns: repeat(2, 1fr);
-  padding: 5px 12px var(--barra-telas-folga);
+  padding: 4px 12px var(--barra-telas-folga);
   background: var(--vidro-fume);
   -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
   border-top: 1px solid var(--borda-forte);
+  transition: transform .34s var(--suave), opacity .25s var(--suave);
 }
+/* Alça que sobra quando a barra some: tocar nela traz a barra de volta. */
+.barra-telas__alca { display: none; }
 .barra-telas__item {
-  position: relative; height: 46px; display: grid; place-items: center; align-content: center; gap: 4px;
+  position: relative; height: 44px; display: grid; place-items: center; align-content: center; gap: 3px;
   font-size: 11.5px; color: var(--texto-2); border-radius: 14px;
   transition: color .2s, height .3s var(--suave);
 }
@@ -43,14 +46,22 @@
 .barra-telas__item[aria-current="page"] .ic { stroke-width: 2.2; }
 body.com-folha .barra-telas { visibility: hidden; }
 
-/* Recolhida: só os ícones, um pouco menores; os rótulos somem. */
+/* Recolhida: a barra desce e some; fica só uma alça fina de vidro, centrada,
+   que traz a barra de volta ao toque. */
 @media (max-width: 899px) {
-  .barra-recolhida .barra-telas__item { height: 30px; }
-  .barra-recolhida .barra-telas__item .ic { transform: scale(.86); }
-  .barra-recolhida .barra-telas__item .rot { position: absolute; bottom: 0; opacity: 0; transform: translateY(6px); pointer-events: none; }
+  .barra-recolhida .barra-telas { transform: translateY(calc(100% + 2px)); opacity: 0; pointer-events: none; }
+  .barra-telas__alca {
+    display: grid; place-items: center; position: fixed; z-index: 24; left: 50%; bottom: 0;
+    width: 96px; height: calc(18px + var(--barra-telas-folga)); padding-bottom: var(--barra-telas-folga);
+    transform: translate(-50%, 100%); opacity: 0; pointer-events: none;
+    transition: transform .34s var(--suave), opacity .25s var(--suave);
+  }
+  .barra-telas__alca i { width: 44px; height: 5px; border-radius: 5px; background: var(--texto-3); opacity: .7; }
+  .barra-recolhida .barra-telas__alca { transform: translateX(-50%); opacity: 1; pointer-events: auto; }
+  body.com-folha .barra-telas__alca { visibility: hidden; }
 }
 
-.com-barra .botao-novo { bottom: calc(var(--barra-telas-h) + 14px); transition: transform .2s var(--mola), box-shadow .2s, bottom .3s var(--suave); }
+.com-barra .botao-novo { bottom: max(calc(var(--barra-telas-h) + 14px), calc(14px + env(safe-area-inset-bottom))); transition: transform .2s var(--mola), box-shadow .2s, bottom .3s var(--suave); }
 .com-barra #avisos { bottom: calc(var(--barra-telas-h) + 80px); transition: bottom .3s var(--suave); }
 .com-barra .inicio, .com-barra .extrato { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
 

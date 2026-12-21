@@ -41,7 +41,8 @@ let dadosAtuais = null;
 /** Barra de telas: embaixo no celular, no alto no computador. */
 function barra(atual) {
   return html`<nav class="barra-telas" aria-label="Telas">${Object.entries(TELAS).map(([id, nome]) => html`
-    <a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${icone(id === 'inicio' ? 'inicio' : 'movimentos', 22)}<span class="rot">${nome}</span></a>`)}</nav>`;
+    <a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${icone(id === 'inicio' ? 'inicio' : 'movimentos', 22)}<span class="rot">${nome}</span></a>`)}</nav>
+    <button type="button" class="barra-telas__alca" aria-label="Mostrar menu"><i></i></button>`;
 }
 
 function mostrarTela() {
