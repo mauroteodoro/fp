@@ -8,5 +8,6 @@
 .abertura__palavra { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .abertura__deslize { position: absolute; inset: 0; will-change: transform; }
 .abertura__letra { position: absolute; top: 0; opacity: 0; will-change: transform, opacity; }
-.abertura__janela { position: absolute; overflow: hidden; }
-.abertura__agulha { position: absolute; left: 0; top: 0; transform: translateY(100%); will-change: transform; }
+.abertura__trilho { position: absolute; inset: 0; will-change: transform, opacity; }
+.abertura__letra img { position: absolute; left: 0; top: 0; }
+.abertura__simbolo { opacity: 0; will-change: transform, opacity; }
