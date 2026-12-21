@@ -1,7 +1,6 @@
 // Folha: painel que sobe de baixo no celular e abre na lateral no computador.
 // Uma folha por vez; abrir outra troca o conteúdo. Fecha pelo X, tocando fora,
-// com Esc ou, no celular, arrastando para baixo pela alça (ou pela própria folha
-// quando ela está no topo). Com a folha aberta, a tela de trás não rola.
+// com Esc ou, no celular, arrastando a folha para baixo quando ela está no topo. Com a folha aberta, a tela de trás não rola.
 import { montar } from './dom.js';
 
 let atual = null;
@@ -14,7 +13,7 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe' } 
   fecharFolha(true);
   const fundo = document.createElement('div');
   fundo.className = 'folha-fundo';
-  fundo.innerHTML = `<div class="folha" role="dialog" aria-modal="true"><div class="folha__alca" aria-hidden="true"><i></i></div><div class="folha__corpo"></div></div>`;
+  fundo.innerHTML = `<div class="folha" role="dialog" aria-modal="true"><div class="folha__corpo"></div></div>`;
   fundo.querySelector('.folha').setAttribute('aria-label', rotulo);
   const corpo = fundo.querySelector('.folha__corpo');
   montar(corpo, conteudo);
@@ -60,7 +59,7 @@ const CAMPOS = 'input, textarea, select, [contenteditable]';
  * rolagem nativa assim que o gesto vira arraste.
  */
 function ligarArraste(fundo, folha) {
-  let ini = null; // { x, y, t, alca, modo: null | 'arraste' | 'livre' }
+  let ini = null; // { x, y, t, modo: null | 'arraste' | 'livre' }
   let dy = 0;
 
   const mover = (y) => {
@@ -83,7 +82,7 @@ function ligarArraste(fundo, folha) {
   fundo.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || fundo.classList.contains('saindo')) { ini = null; return; }
     const t = e.touches[0];
-    ini = { x: t.clientX, y: t.clientY, t: e.timeStamp, alca: !!e.target.closest('.folha__alca'), modo: null };
+    ini = { x: t.clientX, y: t.clientY, t: e.timeStamp, modo: null };
     dy = 0;
     folha.style.transition = 'none';
   }, { passive: true });
@@ -100,7 +99,7 @@ function ligarArraste(fundo, folha) {
       if (!mx && !my) return;
       const vertical = Math.abs(my) >= Math.abs(mx);
       const noTopo = folha.scrollTop <= 0;
-      if (vertical && my > 0 && (ini.alca || (dentro && noTopo && !e.target.closest(CAMPOS)))) ini.modo = 'arraste';
+      if (vertical && my > 0 && dentro && noTopo && !e.target.closest(CAMPOS)) ini.modo = 'arraste';
       else ini.modo = 'livre';
     }
     if (ini.modo === 'arraste') {

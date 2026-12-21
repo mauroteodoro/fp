@@ -1,0 +1,99 @@
+// Confere o alto de todas as folhas do Norte (X, etiqueta, logo do banco) sem corte e
+// sem nada passando da largura da folha, nos temas claro/escuro e em 320/360/390 px.
+// Firebase falso. Uso: node tests/navegador/folhas.cjs <pasta-de-saida>
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const raiz = path.resolve(__dirname, '../..');
+const saida = path.resolve(process.argv[2] || 'prints');
+fs.mkdirSync(saida, { recursive: true });
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const servidor = http.createServer((req, res) => {
+  let arq = path.join(raiz, decodeURIComponent(req.url.split('?')[0]));
+  if (arq.startsWith(raiz) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
+  if (!arq.startsWith(raiz) || !fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+  fs.createReadStream(arq).pipe(res);
+}).listen(0);
+const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
+
+// Cada folha: como abrir (a partir da tela indicada) e um nome para o print.
+const SO = process.env.SO;
+const FOLHAS = [
+  ['inicio', 'meta', async (pg) => pg.click('[data-meta]')],
+  ['inicio', 'editar-meta', async (pg) => { await pg.click('[data-meta]'); await pg.waitForSelector('[data-editar-meta]'); await pg.click('[data-editar-meta]'); }],
+  ['inicio', 'nova-meta', async (pg) => pg.click('[data-nova-meta]')],
+  ['inicio', 'reserva', async (pg) => pg.click('[data-reserva]')],
+  ['inicio', 'banco-itau', async (pg) => pg.click('[data-banco="itau"]')],
+  ['inicio', 'conta-mp', async (pg) => pg.click('.ini-conta:has-text("Mercado Pago")', { timeout: 5000 })],
+  ['inicio', 'conta-revolut', async (pg) => pg.click('.ini-conta:has-text("Revolut")', { timeout: 5000 })],
+  ['inicio', 'conta-inter', async (pg) => pg.click('.ini-conta:has-text("Inter")', { timeout: 5000 })],
+  ['inicio', 'mes', async (pg) => { if (await pg.$('[data-todos-meses]')) await pg.click('[data-todos-meses]'); await pg.click('[data-mes-proj="1"]'); }],
+  ['extrato', 'detalhe', async (pg) => pg.locator('.ext-linha').first().click()],
+  ['extrato', 'novo', async (pg) => pg.click('[data-novo]')],
+];
+
+(async () => {
+  const navegador = await chromium.launch();
+  const erros = [];
+  const url = `http://localhost:${servidor.address().port}/app/`;
+  for (const tema of ['claro', 'escuro']) {
+    for (const largura of [320, 360, 390]) {
+      const tag = `${tema}-${largura}`;
+      const ctx = await navegador.newContext({ viewport: { width: largura, height: 780 }, deviceScaleFactor: 2, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+      await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+      await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); sessionStorage.setItem('norte:abertura-vista', '1'); }, tema);
+      const pg = await ctx.newPage();
+      await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });
+      await pg.clock.resume();
+      pg.on('pageerror', (e) => erros.push(`${tag}: ${e.message}`));
+      await pg.goto(url); await pg.evaluate(() => document.fonts.ready);
+      await pg.fill('input[name=email]', 'mauro@exemplo.com');
+      await pg.fill('input[name=senha]', 'certa');
+      await pg.click('.login [type=submit]');
+      await pg.waitForSelector('.inicio'); await pg.waitForTimeout(300);
+      for (const [tela, nome, abrir] of FOLHAS) {
+        if (SO && nome !== SO) continue;
+        await pg.evaluate((t) => { location.hash = `#/${t}`; }, tela);
+        await pg.waitForSelector(tela === 'inicio' ? '.inicio' : '.extrato'); await pg.waitForTimeout(200);
+        try { await abrir(pg); await pg.waitForSelector('.folha'); } catch (e) { erros.push(`${tag} ${nome}: não abriu (${e.message.split('\n')[0]})`); continue; }
+        await pg.waitForTimeout(500);
+        const r = await pg.evaluate(() => {
+          const f = document.querySelector('.folha');
+          const fr = f.getBoundingClientRect();
+          const probs = [];
+          if (f.scrollWidth > f.clientWidth) probs.push(`rola para os lados (${f.scrollWidth} > ${f.clientWidth})`);
+          const x = f.querySelector('[data-fechar]');
+          if (x) {
+            const xr = x.getBoundingClientRect();
+            const cx = xr.left + xr.width / 2, cy = xr.top + xr.height / 2;
+            if (!x.contains(document.elementFromPoint(cx, cy))) probs.push('X coberto');
+            if (xr.top < fr.top + 8 || xr.right > fr.right - 8) probs.push(`X sem respiro (${Math.round(xr.top - fr.top)}, ${Math.round(fr.right - xr.right)})`);
+            for (const [px, py] of [[xr.left + 2, cy], [xr.right - 2, cy], [cx, xr.top + 2], [cx, xr.bottom - 2]]) if (!x.contains(document.elementFromPoint(px, py))) probs.push('borda do X coberta');
+          }
+          const topo = f.querySelector('.folha__topo');
+          if (topo) for (const el of topo.querySelectorAll('*')) {
+            const er = el.getBoundingClientRect();
+            if (er.width && (er.top < fr.top + 4 || er.left < fr.left || er.right > fr.right)) probs.push(`topo cortado: ${el.className?.baseVal ?? el.className}`);
+          }
+          for (const el of f.querySelectorAll('.folha__corpo *')) {
+            const er = el.getBoundingClientRect();
+            if (er.width && er.right > fr.right + 0.5 && getComputedStyle(el).position !== 'absolute') { probs.push(`passa da largura: ${el.tagName}.${el.className?.baseVal ?? el.className} "${(el.textContent||'').trim().slice(0,30)}" pai ${el.parentElement.className} ${Math.round(er.right - fr.right)}px`); break; }
+          }
+          return [...new Set(probs)];
+        });
+        if (r.length) erros.push(`${tag} ${nome}: ${r.join('; ')}`);
+        const caixa = await pg.locator('.folha').boundingBox();
+        await pg.screenshot({ path: `${saida}/${tag}-${nome}.png`, clip: { x: 0, y: Math.max(0, caixa.y - 10), width: largura, height: Math.min(260, 780 - Math.max(0, caixa.y - 10)) } });
+        await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
+      }
+      await ctx.close();
+    }
+  }
+  await navegador.close();
+  servidor.close();
+  if (erros.length) { console.error('FALHOU:\n' + erros.join('\n')); process.exit(1); }
+  console.log('ok: folhas sem corte (claro/escuro, 320/360/390)');
+})();

@@ -30,12 +30,14 @@
 /* Folha de detalhe (de baixo no celular, lateral no computador) */
 .folha-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.5); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; animation: aparecer-fundo .2s ease; }
 .folha { width: min(100%, 560px); max-height: 88dvh; overflow-y: auto; background: var(--folha); border: 1px solid var(--borda-forte); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 10px 22px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px var(--sombra), inset 0 1px 0 var(--realce); animation: subir-folha .32s var(--suave); }
-.folha__alca { position: sticky; top: 0; z-index: 2; height: 36px; margin: -10px -22px 0; padding-top: 10px; display: grid; justify-items: center; align-content: start; background: var(--folha); cursor: grab; touch-action: none; }
-.folha__alca i { width: 40px; height: 5px; border-radius: 5px; background: var(--borda-forte); }
 /* Com folha aberta, a tela de trás não rola (nem por arraste, nem por elástico). */
 html.com-folha, html.com-folha body { overflow: hidden; overscroll-behavior: none; }
 html { scrollbar-gutter: stable; }
-.folha { overscroll-behavior: contain; }
+.folha { overscroll-behavior: contain; overflow-x: hidden; touch-action: pan-y; padding-top: 18px; }
+/* O X e o que fica ao lado dele (etiqueta, logo do banco) nunca se cortam. */
+.folha__topo { gap: 12px; min-height: 40px; }
+.folha__topo > :first-child { min-width: 0; }
+.folha__topo [data-fechar] { flex: none; }
 .folha-fundo { background: rgba(0,0,0, calc(.5 * var(--folha-esmaece, 1))); }
 .folha__topo { display: flex; justify-content: space-between; align-items: center; }
 .folha__titulo { font-size: 22px; font-weight: 500; letter-spacing: -.01em; margin-top: 14px; }
@@ -62,17 +64,25 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
   .seletor { max-width: 240px; }
   .folha-fundo { justify-content: flex-end; align-items: stretch; }
   .folha { max-height: none; height: 100%; width: 440px; border-radius: 28px 0 0 28px; border: 1px solid var(--borda-forte); border-right: 0; padding: 26px 28px; animation: entrar-lado .3s var(--suave); }
-  .folha__alca { display: none; }
   .folha-fundo.saindo .folha { transform: translateX(40px); }
 }
 @keyframes entrar-lado { from { transform: translateX(100%); } to { transform: none; } }
 
 /* ===== Formulário de lançamento ===== */
-.form-lanc { display: grid; gap: 14px; }
+.form-lanc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.form-lanc > *, .duas > * { min-width: 0; }
 .form-lanc .folha__titulo { margin-top: 4px; }
 .abas-lanc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--pilula); background: var(--campo); border: 1px solid var(--borda); }
 .abas-lanc button { height: 40px; border-radius: var(--pilula); display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; color: var(--texto-2); transition: background .2s, color .2s; }
 .abas-lanc button.ativo { background: var(--tinta); color: var(--sobre-tinta); box-shadow: 0 8px 18px -10px var(--sombra); }
+.abas-lanc { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); }
+.abas-lanc button { min-width: 0; padding: 0 6px; }
+.abas-lanc .rot { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 400px) { .abas-lanc .ic { display: none; } }
+@media (max-width: 380px) {
+  .segmento__op > span, .abas-lanc button { font-size: 13px; padding: 0 2px; }
+  .duas:has(input[type=date]) { grid-template-columns: minmax(0, 1fr); }
+}
 .valor-campo { display: flex; align-items: baseline; justify-content: center; gap: 8px; padding: 10px 0 6px; border-bottom: 1px solid var(--borda); }
 .valor-campo span { font-size: 22px; color: var(--texto-2); font-weight: 300; }
 .valor-campo input { width: 100%; max-width: 300px; background: none; border: 0; outline: none; font: inherit; font-size: 44px; font-weight: 500; letter-spacing: -.035em; color: var(--texto); text-align: left; font-variant-numeric: tabular-nums; }
@@ -84,15 +94,17 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 .campo textarea { padding: 12px 14px; resize: vertical; min-height: 56px; }
 .campo select:focus, .campo textarea:focus, .campo input[type=date]:focus, .campo input[type=number]:focus { border-color: rgba(var(--acento-rgb),.7); box-shadow: 0 0 0 4px rgba(var(--acento-rgb),.18); }
 .campo input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(.6); }
-.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.duas .campo, .campo input[type=date] { min-width: 0; }
+.campo input[type=date] { display: block; -webkit-appearance: none; appearance: none; text-align: left; }
 .campo[hidden], .parcelas[hidden] { display: none; }
 .parcelas { display: grid; gap: 12px; padding: 14px; border-radius: 18px; background: rgba(var(--acento-rgb),.06); border: 1px solid rgba(var(--acento-rgb),.2); }
 .dica { display: flex; gap: 6px; align-items: center; }
 .dica:empty { display: none; }
 .segmento { display: flex; gap: 4px; padding: 4px; border-radius: var(--pilula); background: var(--campo); border: 1px solid var(--borda); }
-.segmento__op { flex: 1; position: relative; }
+.segmento__op { flex: 1 1 auto; min-width: 0; position: relative; }
 .segmento__op input { position: absolute; opacity: 0; pointer-events: none; }
-.segmento__op > span { display: grid; place-items: center; height: 40px; padding: 0 10px; border-radius: var(--pilula); font-size: 14px; color: var(--texto-2); cursor: pointer; text-align: center; transition: background .2s, color .2s; }
+.segmento__op > span { display: block; line-height: 40px; height: 40px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--pilula); font-size: 14px; color: var(--texto-2); cursor: pointer; text-align: center; transition: background .2s, color .2s; }
 .segmento__op input:checked + span { background: var(--tinta); color: var(--sobre-tinta); }
 .segmento__op input:focus-visible + span { outline: 2px solid var(--gelo); outline-offset: 2px; }
 .segmento--coluna { flex-direction: column; border-radius: 20px; margin: 8px 0 4px; }
