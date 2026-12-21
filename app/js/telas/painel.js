@@ -116,6 +116,7 @@ function blocoMetas(p) {
           <span class="ini-meta__barra" aria-hidden="true"><i style="width:${m.pct.toFixed(1)}%"></i></span>
           <span class="ini-meta__info"><span>${prazoMeta(m)}</span><span>Falta ${valor(m.falta)}</span></span>
           <span class="ini-meta__situacao">${situacaoMeta(m)}</span>
+          ${m.excedente > 0.005 ? html`<span class="ini-meta__alerta">${icone('alerta', 14)}<span class="rot">${valor(m.excedente)} separados não estão mais nas contas</span></span>` : ''}
         </button>
       </li>`)}
       <li>
@@ -350,7 +351,7 @@ function formMeta(m, dados, p, hoje) {
   const avaliada = m ? p.metas.find((x) => x.id === m.id) : null;
   for (const x of avaliada?.partes || []) atual.set(x.contaId, (atual.get(x.contaId) || 0) + x.valor);
   const contas = dados.contas.filter((c) => (livre.get(c.id) || 0) > 0.005 || atual.has(c.id));
-  const avulso = avaliada?.avulso || 0;
+  const antigo = !m?.separacoes?.length && !m?.contaId ? paraNumero(m?.guardado) : 0;
   return html`
   <form class="form-lanc" data-form-meta="${m?.id || ''}" novalidate>
     <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${m ? 'Editar meta' : 'Nova meta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
@@ -362,10 +363,11 @@ function formMeta(m, dados, p, hoje) {
         <li>
           ${selo(bancoValido(c))}
           <span class="ini-conta__texto"><b>${c.nome}</b><small>${TIPOS_CONTA[tipoDaConta(c)]} · pode separar ${valor(livre.get(c.id) || 0)}</small></span>
-          <span class="ini-separar__campo"><span>R$</span><input data-separar="${c.id}" data-max="${livre.get(c.id) || 0}" inputmode="numeric" data-moeda value="${atual.get(c.id) ? formatarNumero(atual.get(c.id)) : ''}" placeholder="0,00" aria-label="Separar de ${c.nome}"></span>
+          <span class="ini-separar__campo"><span>R$</span><input data-separar="${c.id}" data-max="${livre.get(c.id) || 0}" data-nome="${c.nome}" inputmode="numeric" data-moeda value="${atual.get(c.id) ? formatarNumero(Math.min(atual.get(c.id), livre.get(c.id) || 0)) : ''}" placeholder="0,00" aria-label="Separar de ${c.nome}, até ${formatarMoeda(livre.get(c.id) || 0)}" aria-describedby="sep-${c.id}"></span>
+          <small class="ini-separar__erro" id="sep-${c.id}" role="status" hidden></small>
         </li>`)}
       </ul>
-      ${avulso > 0 ? html`<input type="hidden" name="avulso" value="${avulso}">` : ''}
+      ${antigo > 0 ? html`<p class="ini-aviso">Antes você informou ${valor(antigo)} sem dizer de qual conta. Separe acima de quais contas vem esse dinheiro: ao salvar, só vale o que estiver nas contas.</p>` : ''}
     </div>
     <p class="ini-separar__total" data-total-separado></p>
     <p class="dica suave pequeno">O que você separar fica comprometido com a meta: sai do livre da conta e do “pode gastar”. O que faltar juntar sai das sobras dos meses até o prazo.</p>
@@ -393,6 +395,7 @@ function detalheMeta(m, p) {
     <div><dt>Prazo</dt><dd>${prazoMeta(m)}</dd></div>
     ${m.partes.filter((x) => x.valor > 0).map((x) => html`<div class="ini-conta-mes__sub"><dt>Separado de ${x.conta.nome}</dt><dd>${valor(x.valor)}</dd></div>`)}
     ${m.avulso > 0 ? html`<div class="ini-conta-mes__sub"><dt>Separado (sem conta)</dt><dd>${valor(m.avulso)}</dd></div>` : ''}
+    ${m.excedente > 0.005 ? html`<div class="ini-conta-mes__alerta"><dt>Não está mais nas contas</dt><dd>${valor(m.excedente)}</dd></div>` : ''}
     ${m.falta > 0.005 ? html`<div><dt>Guardar por mês</dt><dd>${valor(m.porMes)}</dd></div>` : ''}
   </dl>
   <div class="folha__acoes">
@@ -422,11 +425,21 @@ const mascara = (input) => {
   input.value = d ? formatarNumero(parseInt(d, 10) / 100) : '';
 };
 
+/** Não deixa digitar mais do que a conta tem livre: corta no máximo e explica embaixo. */
+function limitarSeparacao(input) {
+  const max = Number(input.dataset.max) || 0;
+  const msg = input.closest('li').querySelector('.ini-separar__erro');
+  const passou = paraNumero(input.value || '0') > max + 0.005;
+  if (passou) input.value = max > 0 ? formatarNumero(max) : '';
+  msg.hidden = !passou;
+  msg.textContent = passou ? `${input.dataset.nome} só tem ${formatarMoeda(max)} livre para separar.` : '';
+}
+
 /** Mostra quanto a meta já tem com o que foi digitado em cada conta. */
 function totalSeparado(corpo) {
   const alvo = corpo.querySelector('[data-total-separado]');
   if (!alvo) return;
-  const soma = [...corpo.querySelectorAll('[data-separar]')].reduce((s, i) => s + paraNumero(i.value || '0'), 0) + paraNumero(corpo.querySelector('[name=avulso]')?.value || '0');
+  const soma = [...corpo.querySelectorAll('[data-separar]')].reduce((s, i) => s + paraNumero(i.value || '0'), 0);
   const meta = paraNumero(corpo.querySelector('[name=valor]')?.value || '0');
   montar(alvo, html`Já tem ${valor(soma)}${meta > 0 ? html` · falta ${valor(Math.max(0, meta - soma))}` : ''}`);
 }
@@ -462,6 +475,7 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
     folha.corpo.addEventListener('input', (e) => {
       if (e.target.matches('[data-moeda]')) mascara(e.target);
+      if (e.target.matches('[data-separar]')) limitarSeparacao(e.target);
       if (e.target.matches('[data-separar], [name=valor]')) totalSeparado(folha.corpo);
     });
     folha.corpo.addEventListener('change', (e) => {
@@ -502,13 +516,11 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
         demais.focus(); return;
       }
       const separacoes = campos.map((i) => ({ contaId: i.dataset.separar, valor: paraNumero(i.value || '0') }));
-      const avulso = paraNumero(form.avulso?.value || '0');
-      const r = salvarMeta({ id, nome: form.nome.value, valor: paraNumero(form.valor.value), mes: form.mes.value, separacoes }, dados.metas || []);
-      if (r.erro) { avisar(r.erro, 'erro'); return; }
-      if (avulso > 0 && !separacoes.some((x) => x.valor > 0)) {
-        const m = r.metas.find((x) => x.nome === form.nome.value.trim() && x.mes === form.mes.value);
-        if (m) { delete m.separacoes; m.guardado = avulso; }
-      }
+      // O limite vem da conta de agora (não do que a tela mostrou): o saldo pode ter mudado.
+      const limites = livreParaMeta(dados, proj(), id);
+      const nomes = new Map(dados.contas.map((c) => [c.id, c.nome]));
+      const r = salvarMeta({ id, nome: form.nome.value, valor: paraNumero(form.valor.value), mes: form.mes.value, separacoes }, dados.metas || [], { limites, nomes });
+      if (r.erro) { avisar(r.erro, 'erro'); if (r.contaId) form.querySelector(`[data-separar="${r.contaId}"]`)?.focus(); return; }
       botao.disabled = true;
       if (await salvar(() => gravarRaiz(dados, { metas: r.metas }), id ? 'Meta salva.' : 'Meta criada.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;
     } else if (form.hasAttribute('data-form-reserva')) {
