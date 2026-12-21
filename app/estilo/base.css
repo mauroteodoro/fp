@@ -24,8 +24,6 @@ img { display: block; max-width: 100%; }
 /* Troca de tema: o tema novo abre num círculo a partir do botão (ver js/ui/tema.js) */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { z-index: 2; }
-/* Sem View Transitions: as cores só se fundem */
-.trocando-tema *, .trocando-tema *::before, .trocando-tema *::after { transition: background-color .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease !important; }
 
 /* Valores ocultos: borra em vez de trocar por asteriscos */
 .valor { transition: filter .25s var(--suave); }

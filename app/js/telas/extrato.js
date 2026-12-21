@@ -8,7 +8,6 @@ import { html, montar, $ } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
-import { seletorMes } from '../ui/seletor-mes.js';
 import { extratoDoMes, prazo } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
 import { criarDetalhe } from './detalhe.js';
@@ -40,7 +39,7 @@ function linha(l, contas, ab) {
     <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" data-abrir="${l.id}">
       <span class="ext-linha__data ${l._atrasado ? 'atrasado' : ''}" aria-hidden="true"><b>${d ? d.getDate() : '–'}</b><small>${d ? SEMANA[d.getDay()] : ''}</small></span>
       <span class="ext-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
-      <span class="ext-linha__fim"><b class="${l._receita ? 'entra' : ''}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${status}</span>
+      <span class="ext-linha__fim"><b class="${l._transferencia || l.isAjuste ? '' : l._receita ? 'entra' : 'sai'}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${status}</span>
     </button>
   </li>`;
 }
@@ -49,7 +48,7 @@ function grupo(titulo, total, itens, vazio, contas, ab, classe = '') {
   return html`
   <section class="ext-grupo ${classe}">
     <header class="ext-grupo__topo">
-      <h2>${titulo} <span class="ext-grupo__qtd">${itens.length}</span></h2>
+      <h2><span class="rot">${titulo}</span> <span class="ext-grupo__qtd">${itens.length}</span></h2>
       ${itens.length ? html`<span class="num">${valor(total)}</span>` : ''}
     </header>
     ${itens.length
@@ -84,8 +83,8 @@ function resumo(dados, hoje) {
     </div>
     <div class="ext-saldo__valor ${t.saldo < 0 ? 'negativo' : ''}">${valorGrande(t.saldo)}</div>
     <dl class="ext-saldo__partes">
-      <div><dt>${icone('entrada', 14)}<span class="rot">Entradas</span></dt><dd>${valor(t.entradas)}</dd></div>
-      <div><dt>${icone('saida', 14)}<span class="rot">Saídas</span></dt><dd>${valor(t.saidas)}</dd></div>
+      <div class="entra"><dt>${icone('entrada', 14)}<span class="rot">Entradas</span></dt><dd>${valor(t.entradas)}</dd></div>
+      <div class="sai"><dt>${icone('saida', 14)}<span class="rot">Saídas</span></dt><dd>${valor(t.saidas)}</dd></div>
       <div><dt>Falta pagar</dt><dd>${valor(t.aPagar)}</dd></div>
     </dl>
   </div>`;
@@ -97,8 +96,29 @@ function abas(dados, hoje) {
   <div class="ext-abas" role="tablist" aria-label="Tipo">
     ${Object.entries(ABAS).map(([id, a]) => {
       const n = ex[id].pendentes.length;
-      return html`<button type="button" role="tab" class="ext-aba" data-aba="${id}" aria-selected="${id === aba}">${a.nome}${n ? html` <span class="ext-aba__qtd" title="${n} ${id === 'saidas' ? 'a pagar' : 'a receber'}">${n}</span>` : ''}</button>`;
+      return html`<button type="button" role="tab" class="ext-aba ext-aba--${id}" data-aba="${id}" aria-selected="${id === aba}">${icone(id === 'saidas' ? 'saida' : 'entrada', 16)}<span class="rot">${a.nome}</span>${n ? html` <span class="ext-aba__qtd" title="${n} ${id === 'saidas' ? 'a pagar' : 'a receber'}">${n}</span>` : ''}</button>`;
     })}
+  </div>`;
+}
+
+const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+
+/**
+ * "Hoje" fica na linha do título, longe das setas, e sempre ocupa o mesmo
+ * espaço: no mês atual só fica invisível. Assim nada muda de lugar ao trocar de mês.
+ */
+function botaoHoje(hoje) {
+  const noMesAtual = estado.ano === hoje.getFullYear() && estado.mes === hoje.getMonth();
+  return html`<button type="button" class="ext-hoje" data-mes="hoje" ${noMesAtual ? html`hidden aria-hidden="true" tabindex="-1"` : ''}>${icone('calendario', 16)}<span class="rot">Hoje</span></button>`;
+}
+
+/** Barra do mês: setas presas nas pontas e o nome no meio, numa linha só. */
+function barraMes() {
+  return html`
+  <div class="ext-mes" role="group" aria-label="Mês exibido">
+    <button type="button" class="ext-mes__seta" data-mes="-1" aria-label="Mês anterior">${icone('voltar', 20)}</button>
+    <span class="ext-mes__nome" aria-live="polite">${maiuscula(nomeMes(estado.mes))} <span class="suave">${estado.ano}</span></span>
+    <button type="button" class="ext-mes__seta" data-mes="1" aria-label="Próximo mês">${icone('seta', 20)}</button>
   </div>`;
 }
 
@@ -107,8 +127,9 @@ export function telaExtrato(dados, hoje = new Date()) {
   <section class="extrato">
     <header class="extrato__topo">
       <h1 class="extrato__titulo">Extrato</h1>
-      ${seletorMes(hoje)}
+      ${botaoHoje(hoje)}
     </header>
+    ${barraMes()}
     <div data-resumo>${resumo(dados, hoje)}</div>
     <div data-abas>${abas(dados, hoje)}</div>
     <div data-lista class="ext-listas">${listas(dados, hoje)}</div>

@@ -23,33 +23,36 @@ export function aplicarTema(p = preferenciaTema()) {
   if (meta) meta.content = t === 'claro' ? '#E5E7E2' : '#0B0C0B';
 }
 
+let emCurso = null;
+
 /**
  * Troca o tema. Com `origem` ({x, y} na tela), o tema novo se abre num círculo
- * que cresce a partir daquele ponto, como no vídeo de referência (View
- * Transitions). Sem suporte ou com movimento reduzido, as cores só se fundem.
+ * que cresce a partir daquele ponto (View Transitions). Para ficar leve e
+ * responder na hora: o círculo começa rápido e termina em 420 ms, só a camada
+ * nova é animada (a antiga fica parada), e um toque durante a troca termina a
+ * anterior na hora e começa a nova, sem fila nem trava.
+ * Sem suporte ou com movimento reduzido, o tema troca na hora.
  */
 export function escolherTema(p, origem) {
   if (!OPCOES.includes(p)) return;
   try { localStorage.setItem(CHAVE, p); } catch { /* sem armazenamento: vale só nesta sessão */ }
   const raiz = document.documentElement;
-  const muda = temaEfetivo(p) !== raiz.dataset.tema;
+  if (temaEfetivo(p) === raiz.dataset.tema) return;
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (muda && origem && document.startViewTransition && !calmo) {
-    const { x, y } = origem;
-    const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const transicao = document.startViewTransition(() => aplicarTema(p));
-    transicao.ready.then(() => {
-      raiz.animate(
-        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
-        { duration: 700, easing: 'cubic-bezier(.65, 0, .35, 1)', pseudoElement: '::view-transition-new(root)' },
-      );
-    }).catch(() => {});
-    return;
-  }
-  // Sem círculo: transição curta das cores, sem animar o carregamento da página.
-  raiz.classList.add('trocando-tema');
-  aplicarTema(p);
-  setTimeout(() => raiz.classList.remove('trocando-tema'), 400);
+  emCurso?.skipTransition();
+  emCurso = null;
+  if (!origem || !document.startViewTransition || calmo) { aplicarTema(p); return; }
+  const { x, y } = origem;
+  const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  const transicao = document.startViewTransition(() => aplicarTema(p));
+  emCurso = transicao;
+  transicao.ready.then(() => {
+    raiz.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] },
+      { duration: 420, easing: 'cubic-bezier(.2, .7, .3, 1)', pseudoElement: '::view-transition-new(root)' },
+    );
+  }).catch(() => {});
+  transicao.finished.finally(() => { if (emCurso === transicao) emCurso = null; });
 }
 
 midia.addEventListener('change', () => { if (preferenciaTema() === 'sistema') aplicarTema('sistema'); });

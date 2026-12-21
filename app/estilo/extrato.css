@@ -14,13 +14,20 @@
 
 .extrato { max-width: 720px; margin: 0 auto; padding: 6px 20px calc(120px + env(safe-area-inset-bottom)); }
 
-/* Topo: título grande e o mês */
-.extrato__topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px; margin: 8px 0 18px; }
+/* Topo: título grande e, na mesma linha, o "Hoje" (espaço sempre reservado) */
+.extrato__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 14px; min-height: 40px; }
 .extrato__titulo { font-size: 34px; font-weight: 600; letter-spacing: -.035em; line-height: 1; }
-.extrato__topo .seletor-mes { margin: 0; gap: 6px; }
-.extrato__topo .seletor-mes__nome { min-width: 0; font-size: 16px; padding: 0 4px; }
-.extrato__topo .botao-ic { box-shadow: none; background: transparent; border-color: var(--borda-forte); }
-.extrato__topo .pilula { height: 36px; }
+.ext-hoje { flex: none; height: 36px; padding: 0 14px 0 11px; border-radius: var(--pilula); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--texto); border: 1px solid var(--borda-forte); transition: background .2s; }
+.ext-hoje:hover { background: var(--sutil); }
+.ext-hoje[hidden] { display: inline-flex; visibility: hidden; }
+
+/* Barra do mês: setas presas nas pontas, nome centrado, nunca quebra nem se mexe */
+.ext-mes { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 0 0 18px; padding: 4px; border-radius: var(--pilula); background: var(--sutil); }
+.ext-mes__seta { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--texto); transition: background .2s, transform .15s var(--suave); }
+.ext-mes__seta:hover { background: var(--sutil-forte); }
+.ext-mes__seta:active { transform: scale(.92); }
+.ext-mes__nome { text-align: center; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ext-mes__nome .suave { font-weight: 400; }
 
 /* Saldo do mês, sem cartão: número grande e três partes abaixo */
 .ext-saldo { padding: 4px 0 20px; border-bottom: 1px solid var(--borda-forte); }
@@ -98,3 +105,17 @@ body.com-folha .botao-novo { visibility: hidden; }
   .extrato__titulo { font-size: 40px; }
   .ext-saldo__valor { font-size: 48px; }
 }
+
+/* Cor só para dinheiro: entrada/receita em verde, saída/despesa em vermelho.
+   Transferência entre as próprias contas e ajuste ficam na cor do texto. */
+.sai { color: var(--perda); }
+.folha__valor.sai .centavos, .folha__valor.entra .centavos { color: inherit; opacity: .7; }
+.ext-saldo__partes .entra dt, .ext-saldo__partes .entra dt .ic { color: var(--ganho); }
+.ext-saldo__partes .sai dt, .ext-saldo__partes .sai dt .ic { color: var(--perda); }
+.ext-saldo__partes .entra dd { color: var(--ganho); }
+.ext-saldo__partes .sai dd { color: var(--perda); }
+.ext-aba .ic { stroke-width: 2; }
+.ext-aba--entradas .ic { color: var(--ganho); }
+.ext-aba--saidas .ic { color: var(--perda); }
+.ext-aba--entradas::after { background: var(--ganho); }
+.ext-aba--saidas::after { background: var(--perda); }
