@@ -1,12 +1,14 @@
 // Simulador de holerite (CLT e PJ). Portado de js/features/ferias.js
 // (calcularMotorFolha + botão "Salvar Projeção") e js/features/holerite.js
 // (carregarOuCalcularFolha). Mesmas contas e mesmo formato gravado em
-// configHolerite["MM/AAAA"] e saldoBaseMensal["MM/AAAA"].
+// configHolerite["MM/AAAA"] e saldoBaseMensal["MM/AAAA"]. O 13º fica em
+// decimo.js; a média de horas extras (13º e férias) só entra se for informada.
 
 import { calcularINSS, calcularIRRF } from './impostos.js';
 import { calendarioDoMes, quintoDiaUtil, diaDoVale, feriados, CIDADE_PADRAO } from './calendario.js';
 import { chaveMesBarra, diasNoMes, nomeMes, dataBR, dataISO } from './datas.js';
 import { paraNumero } from './dinheiro.js';
+import { calcularDecimo, valorDaMedia, mediaDasFerias, limparParametros } from './decimo.js';
 
 export const QTD_DESCONTOS = 5;
 
@@ -27,6 +29,10 @@ export function diasTrabalhadosDoMes(configHolerite, ano, mes) {
   return 30;
 }
 
+/** Média de horas extras das férias gravada na projeção (só os campos usados). */
+const CAMPOS_MEDIA = { media50: 'feriasMedia50', media100: 'feriasMedia100', mediaValor: 'feriasMediaValor' };
+const mediasDeFerias = (hol) => Object.fromEntries(Object.entries(CAMPOS_MEDIA).filter(([, c]) => paraNumero(hol[c]) > 0).map(([k, c]) => [k, paraNumero(hol[c])]));
+
 /**
  * Valores iniciais do simulador para o mês: os da projeção salva ou, sem
  * ela, o salário do perfil. Dias úteis/DSR vêm do mês apurado (o anterior).
@@ -40,7 +46,7 @@ export function entradaDoMes({ configHolerite = {}, perfil = {} }, ano, mes) {
     valor: paraNumero(hol?.[`descVal${i + 1}`]),
   }));
   return {
-    bruto: paraNumero(hol ? hol.bruto : perfil.salario),
+    bruto: paraNumero(hol?.bruto ?? perfil.salario),
     horas: paraNumero(hol?.horasMensais || perfil.horas || '220'),
     convMed: hol ? paraNumero(hol.convMed) : 0,
     convOdo: hol ? paraNumero(hol.convOdo) : 0,
@@ -54,7 +60,7 @@ export function entradaDoMes({ configHolerite = {}, perfil = {} }, ano, mes) {
     diasUteis: cal.uteis,
     diasNaoUteis: cal.dsr,
     ferias: hol?.temFerias
-      ? { ativa: true, dias: hol.diasFerias || 30, inicio: hol.diaInicioFerias || 1 }
+      ? { ativa: true, dias: hol.diasFerias || 30, inicio: hol.diaInicioFerias || 1, ...mediasDeFerias(hol) }
       : { ativa: false, dias: 30, inicio: 1 },
     apurado: { ...apurado, uteis: cal.uteis, dsr: cal.dsr, feriados: cal.feriados, dias: diasNoMes(apurado.ano, apurado.mes) },
     salvo: !!hol,
@@ -78,7 +84,7 @@ export function motivoDoVale(ano, mes, cidade = CIDADE_PADRAO) {
  * Calcula o holerite do mês. Devolve as linhas (proventos e descontos), os
  * totais, as datas de crédito e `simulacao`, o objeto que o app atual grava.
  */
-export function calcularFolha(e, { perfil = {}, configHolerite = {} }, ano, mes) {
+export function calcularFolha(e, { perfil = {}, configHolerite = {}, decimoTerceiro = {} }, ano, mes) {
   const clt = perfil.regime !== 'PJ';
   const sB = paraNumero(e.bruto);
   const hM = paraNumero(e.horas) || 220;
@@ -100,20 +106,24 @@ export function calcularFolha(e, { perfil = {}, configHolerite = {} }, ano, mes)
     sBMes = (brutoAnt / 30) * diasTrabAnt;
     rotuloSalario = `Salário base (${diasTrabAnt} de 30 dias em ${nomeMes(ant.mes).toLowerCase()})`;
   }
-  let diasFerias = 0, vF = 0, vTF = 0, inssFerias = 0, irrfFerias = 0;
+  let diasFerias = 0, vF = 0, vMF = 0, vTF = 0, inssFerias = 0, irrfFerias = 0;
   if (e.ferias?.ativa && clt) {
     diasFerias = parseInt(e.ferias.dias, 10) || 30;
     vF = (sB / 30) * diasFerias;
-    vTF = vF / 3;
-    inssFerias = calcularINSS(vF + vTF);
-    irrfFerias = calcularIRRF(vF + vTF, perfil.dependentes);
+    vMF = (valorDaMedia(e.ferias, { bruto: sB, horas: hM }, mediaDasFerias(configHolerite, ano, mes).meses, perfil.cidade || CIDADE_PADRAO).total / 30) * diasFerias;
+    vTF = (vF + vMF) / 3;
+    inssFerias = calcularINSS(vF + vMF + vTF);
+    irrfFerias = calcularIRRF(vF + vMF + vTF, perfil.dependentes);
   }
 
   // 13º: metade em novembro; a outra metade, com INSS e IRRF, em dezembro.
   let v13P1 = 0, v13P2 = 0, inss13 = 0, irrf13 = 0;
   const tem13 = clt && (mes === 10 || mes === 11);
-  if (clt && mes === 10) v13P1 = sB / 2;
-  if (clt && mes === 11) { v13P2 = sB / 2; inss13 = calcularINSS(sB); irrf13 = calcularIRRF(sB, perfil.dependentes); }
+  const decimo = clt ? calcularDecimo({ bruto: sB, horas: hM }, decimoTerceiro?.[ano], {
+    perfil, parcela1Salva: mes === 11 ? configHolerite[chaveMesBarra(ano, 10)]?.valor13 : 0,
+  }, ano) : null;
+  if (clt && mes === 10) v13P1 = decimo.parcela1;
+  if (clt && mes === 11) { v13P2 = decimo.parcela2; inss13 = decimo.inss; irrf13 = decimo.irrf; }
 
   let vH50 = 0, vH100 = 0, dsr = 0, vale = 0, inss = 0, irrf = 0, fret = 0, descC = 0;
   let tribut = sBMes;
@@ -139,7 +149,7 @@ export function calcularFolha(e, { perfil = {}, configHolerite = {} }, ano, mes)
     tempCm = 0; tempCo = 0;
   }
 
-  const proventos = clt ? tribut + v13P1 + v13P2 + vF + vTF : sB + bV;
+  const proventos = clt ? tribut + v13P1 + v13P2 + vF + vMF + vTF : sB + bV;
   const descontos = clt ? inss + irrf + inss13 + irrf13 + inssFerias + irrfFerias + vale + tempCm + tempCo + fret + descC : descC;
   const liquido = proventos - descontos;
 
@@ -155,15 +165,16 @@ export function calcularFolha(e, { perfil = {}, configHolerite = {} }, ano, mes)
     linha('DSR sobre extras', true, dsr, 'extras');
     linha(bN || 'Bônus/premiação', true, bV, 'extras');
     linha(`Férias (${diasFerias} dias)`, true, vF, 'ferias');
+    linha('Média de horas extras nas férias', true, vMF, 'ferias');
     linha('1/3 constitucional', true, vTF, 'ferias');
     linha('13º salário (1ª parcela)', true, v13P1, 'decimo');
     linha('13º salário (2ª parcela)', true, v13P2, 'decimo');
     linha('INSS', false, inss, 'impostos');
     linha('IRRF', false, irrf, 'impostos');
-    linha('INSS sobre férias', false, inssFerias, 'impostos');
-    linha('IRRF sobre férias', false, irrfFerias, 'impostos');
-    linha('INSS sobre 13º', false, inss13, 'impostos');
-    linha('IRRF sobre 13º', false, irrf13, 'impostos');
+    linha('INSS sobre férias', false, inssFerias, 'ferias');
+    linha('IRRF sobre férias', false, irrfFerias, 'ferias');
+    linha('INSS sobre 13º', false, inss13, 'decimo');
+    linha('IRRF sobre 13º', false, irrf13, 'decimo');
     linha('Vale (adiantamento)', false, vale, 'vale');
     linha('Fretado', false, fret, 'beneficios');
     linha('Convênio médico', false, tempCm, 'beneficios');
@@ -202,7 +213,10 @@ export function calcularFolha(e, { perfil = {}, configHolerite = {} }, ano, mes)
     : [];
 
   return {
-    clt, linhas, proventos, descontos, liquido, vale, tem13,
+    clt, linhas, proventos, descontos, liquido, vale, tem13, decimo,
+    // O líquido do mês em partes: o 13º e as férias caem em datas próprias.
+    liquido13: simulacao.valor13,
+    liquidoFerias: vF + vMF + vTF - inssFerias - irrfFerias,
     impostos: inss + irrf + inss13 + irrf13 + inssFerias + irrfFerias,
     datas: { vale: dataVale, salario: dataSalario, motivoVale: clt ? motivoDoVale(ano, mes, cidade) : null },
     simulacao, diferencas, salvo: !!salvo,
@@ -221,6 +235,7 @@ export function salvarProjecao(calc, e, { perfil = {}, configHolerite = {}, sald
     const sobra = Math.max(0, inicio + dias - 1 - diasNoMes(ano, mes));
     const noMes = Math.min(dias, 30 - (inicio - 1));
     Object.assign(sim, { temFerias: true, diasFerias: dias, diaInicioFerias: inicio, diasTrabalhadosNoMes: 30 - noMes, spilloverDias: sobra, brutoFerias: sim.bruto });
+    for (const [k, c] of Object.entries(CAMPOS_MEDIA)) if (paraNumero(e.ferias[k]) > 0) sim[c] = paraNumero(e.ferias[k]);
   } else {
     sim.temFerias = false;
     const ant = mesAnterior(ano, mes);
@@ -243,4 +258,34 @@ export function salvarProjecao(calc, e, { perfil = {}, configHolerite = {}, sald
     configHolerite: { ...configHolerite, [chave]: sim },
     saldoBaseMensal: { ...saldoBaseMensal, [chave]: base },
   };
+}
+
+/** Zerar o mês (como no app antigo): tira a projeção e o saldo base do mês. */
+export function zerarProjecao({ configHolerite = {}, saldoBaseMensal = {} }, ano, mes) {
+  const chave = chaveMesBarra(ano, mes);
+  const sem = ({ [chave]: _fora, ...resto }) => resto;
+  return { configHolerite: sem(configHolerite), saldoBaseMensal: sem(saldoBaseMensal) };
+}
+
+/**
+ * Salvar o 13º do ano (média, avos, 1ª parcela já recebida). As projeções de
+ * novembro e dezembro já salvas são recalculadas, menos as de meses que já
+ * passaram. Devolve os campos a gravar e quais meses mudaram.
+ */
+export function salvarDecimo(params, dados, ano, hoje = new Date()) {
+  const decimoTerceiro = { ...(dados.decimoTerceiro || {}) };
+  const limpo = limparParametros(params);
+  if (limpo) decimoTerceiro[ano] = limpo; else delete decimoTerceiro[ano];
+  let ctx = { ...dados, decimoTerceiro };
+  const meses = [];
+  for (const mes of [10, 11]) {
+    if (ano * 12 + mes < hoje.getFullYear() * 12 + hoje.getMonth()) continue;
+    if (!ctx.configHolerite?.[chaveMesBarra(ano, mes)]) continue;
+    const e = entradaDoMes(ctx, ano, mes);
+    ctx = { ...ctx, ...salvarProjecao(calcularFolha(e, ctx, ano, mes), e, ctx, ano, mes) };
+    meses.push(mes);
+  }
+  const campos = { decimoTerceiro };
+  if (meses.length) { campos.configHolerite = ctx.configHolerite; campos.saldoBaseMensal = ctx.saldoBaseMensal; }
+  return { campos, meses };
 }
