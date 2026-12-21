@@ -34,7 +34,7 @@ const servidor = http.createServer((req, res) => {
       await pg.goto(url);
       // quadros: anéis se desenhando, palavra traçada e preenchida, agulha subindo, palavra indo ao cabeçalho e se recolhendo
       let ant = 0;
-      for (const ms of [800, 1300, 1450, 1650, 1900, 2300, 3000, 3700, 4400, 5000]) {
+      for (const ms of [700, 1300, 1500, 1700, 2100, 2900, 3500, 4100, 4700]) {
         await pg.waitForTimeout(ms - ant); ant = ms;
         await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-${ms}ms.png` });
       }

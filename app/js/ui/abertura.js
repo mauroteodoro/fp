@@ -1,28 +1,28 @@
-// Abertura do Norte (dez/2026, nona versão, pedida pelo Mauro):
-//   1. aparece o "o" no centro e, atrás, um mapa sóbrio (grade fina, curvas de nível);
-//   2. uma linha fina sobe do pé da tela e encosta no "o" (o rumo das finanças);
-//   3. no instante em que ela encosta, a seta nasce do "o"; logo depois as
-//      outras letras completam "Norte", ainda no meio da tela;
-//   4. o mapa se desfaz e "norte" sobe inteiro ao cabeçalho; lá fica um instante
-//      e some aos poucos para a esquerda, deixando só o símbolo (o "o" com a seta).
+// Abertura do Norte (dez/2026, décima versão, pedida pelo Mauro):
+//   1. aparece o "o" sozinho, no centro da tela, e atrás um mapa sóbrio
+//      (grade fina, curvas de nível);
+//   2. uma linha fina e curva sobe do pé da tela e encosta no "o";
+//   3. no mesmo instante, a agulha surge no meio do "o" e N, r, t, e completam
+//      "Norte"; a palavra se ajusta para ficar centralizada;
+//   4. o mapa se desfaz e "Norte" sobe inteiro ao cabeçalho; lá as outras letras
+//      se recolhem e fica só o símbolo (o "o" com a agulha no meio).
 // Para ficar lisa no iPhone: cada parte é uma imagem pronta (SVG decodificado
 // antes de começar) numa camada própria, e só transform e opacity são animados.
 // O relógio só começa quando as imagens estão prontas para aparecer.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
-// Logotipo "Norte" na Syne 700 (OFL), desenhado em caminhos: N (chave n), o, r, t, e
-// e a agulha (unidades da fonte, y para baixo; a ponta da agulha fica em y = 0).
+// Logotipo "Norte": N, r, t, e da Syne 700 (OFL) e, no lugar do "o", o símbolo do app
+// (o disco com a agulha no meio). Unidades da fonte, y para baixo. ANEL é o "o" sem a
+// agulha, como ele aparece no começo da abertura.
 const LETRAS = {
-  n: 'M133 306L614 776L747 776L747 129L614 129L614 603L133 129L0 129L0 776L133 776Z',
-  o: 'M1181 788L1211 786L1225 785L1253 780L1280 775L1293 771L1318 763L1330 758L1352 747L1363 741L1383 728L1392 721L1410 706L1426 689L1440 670L1446 661L1458 640L1466 618L1470 606L1476 582L1479 556L1480 543L1480 515L1479 502L1476 476L1470 451L1462 428L1452 407L1440 386L1433 377L1418 359L1401 343L1392 335L1373 321L1352 309L1330 298L1305 289L1280 281L1267 278L1253 276L1225 271L1196 269L1181 268L1149 268L1119 270L1091 273L1077 276L1050 281L1024 289L1012 293L988 303L966 315L945 328L927 343L910 359L895 377L882 396L870 417L862 440L855 463L850 489L848 515L848 543L849 556L852 582L858 606L862 618L870 640L882 661L895 680L910 698L927 714L945 728L966 741L988 753L1012 763L1037 771L1063 778L1091 783L1119 786L1149 788ZM1156 688L1131 686L1115 683L1099 680L1077 672L1056 663L1044 655L1027 642L1017 632L1004 616L997 603L991 590L986 576L982 554L980 537L981 512L983 496L986 481L991 467L997 453L1009 435L1018 424L1033 409L1045 401L1057 393L1071 386L1085 380L1108 373L1123 370L1140 368L1165 367L1182 368L1207 370L1230 375L1245 380L1259 386L1272 393L1284 401L1296 409L1306 419L1320 436L1328 448L1334 461L1340 474L1344 489L1346 504L1348 521L1347 546L1345 561L1342 576L1337 590L1331 603L1324 616L1316 627L1306 637L1296 647L1284 655L1272 663L1258 670L1244 675L1230 680L1214 683L1190 687L1174 688Z',
-  r: 'M1564 776L1694 776L1694 503L1701 490L1710 475L1722 460L1731 450L1740 440L1751 431L1762 423L1775 415L1788 408L1802 401L1825 393L1849 388L1867 387L1885 386L1885 268L1871 268L1857 270L1844 272L1825 277L1814 281L1797 290L1782 299L1768 310L1756 321L1745 334L1734 347L1725 360L1717 374L1706 396L1699 413L1694 430L1694 279L1564 279Z',
-  t: 'M2049 279L1921 279L1921 380L2049 380L2049 776L2179 776L2179 380L2307 380L2307 279L2179 279L2179 143L2049 143Z',
-  e: 'M2824 611L2819 622L2813 632L2805 642L2795 651L2784 659L2770 666L2748 676L2724 683L2706 686L2687 687L2667 688L2649 688L2631 686L2615 684L2592 678L2577 673L2564 667L2551 660L2540 653L2529 645L2519 636L2506 621L2499 610L2493 600L2488 588L2483 577L2480 564L2478 552L2952 552L2953 536L2952 506L2950 477L2948 464L2942 438L2939 426L2935 414L2926 392L2920 382L2908 363L2893 346L2886 338L2869 323L2859 316L2840 304L2818 294L2806 290L2782 282L2756 276L2728 271L2698 269L2682 268L2650 268L2635 269L2605 271L2576 276L2549 282L2536 285L2511 294L2498 299L2476 310L2465 316L2444 330L2426 345L2409 361L2394 379L2387 388L2375 409L2365 430L2357 453L2351 477L2348 502L2347 529L2348 556L2352 581L2357 605L2365 628L2375 649L2388 669L2403 688L2419 705L2437 720L2457 734L2479 747L2502 758L2514 762L2540 771L2567 778L2580 780L2595 783L2624 786L2639 787L2670 788L2711 787L2748 782L2783 775L2804 769L2824 761L2851 748L2874 732L2889 721L2902 709L2908 702L2923 681L2935 659L2944 636L2950 611ZM2672 367L2683 368L2705 370L2725 374L2744 380L2752 384L2760 387L2776 396L2789 407L2794 413L2804 425L2809 431L2816 445L2818 452L2822 468L2823 476L2485 476L2490 461L2497 447L2501 440L2511 427L2522 415L2529 409L2543 398L2551 393L2559 389L2576 381L2595 375L2605 372L2615 370L2637 368L2648 367Z',
+  n: 'M133 177L614 647L747 647L747 0L614 0L614 474L133 0L0 0L0 647L133 647Z',
+  o: 'M1368 397L1367 372L1363 348L1357 325L1348 301L1339 279L1326 257L1311 237L1296 218L1278 202L1258 186L1238 173L1215 161L1191 153L1168 146L1143 141L1118 139L1153 354L1255 399L1153 444L1108 546L1063 444L961 399L1063 354L1098 139L1073 141L1048 146L1023 153L1001 161L978 173L957 187L937 203L919 219L904 238L889 258L876 281L867 302L859 327L852 351L849 375L848 400L849 425L853 451L860 476L869 500L879 523L893 545L908 565L925 584L945 600L965 616L987 629L1010 639L1034 648L1059 654L1085 658L1110 659L1135 657L1160 653L1185 647L1209 638L1232 628L1254 614L1274 598L1293 582L1310 562L1325 542L1338 520L1348 497L1357 472L1363 448L1367 422Z',
+  r: 'M1452 647L1582 647L1582 374L1589 362L1598 346L1610 331L1619 321L1628 311L1639 302L1650 294L1663 286L1676 278L1690 272L1713 264L1737 259L1755 258L1773 257L1773 139L1759 139L1745 141L1732 143L1713 148L1702 152L1685 161L1670 170L1656 181L1644 192L1633 205L1622 218L1613 231L1605 245L1594 267L1587 284L1582 300L1582 150L1452 150Z',
+  t: 'M1937 150L1809 150L1809 251L1937 251L1937 647L2067 647L2067 251L2195 251L2195 150L2067 150L2067 14L1937 14Z',
+  e: 'M2712 482L2707 493L2701 503L2693 513L2683 522L2672 530L2658 538L2636 547L2612 554L2594 557L2575 558L2555 559L2537 558L2519 557L2503 554L2480 549L2465 544L2452 538L2439 531L2428 524L2417 516L2407 507L2394 492L2387 481L2381 471L2376 459L2371 448L2368 435L2366 423L2840 423L2841 407L2840 377L2838 348L2836 335L2830 309L2827 297L2823 285L2814 264L2808 253L2796 234L2781 217L2774 209L2757 194L2747 187L2728 175L2706 165L2694 161L2670 153L2644 147L2616 142L2586 140L2570 139L2538 139L2523 140L2493 142L2464 147L2437 153L2424 156L2399 165L2386 170L2364 181L2353 187L2332 201L2314 216L2297 232L2282 250L2275 260L2263 280L2253 301L2245 324L2239 348L2236 373L2235 400L2236 427L2240 452L2245 476L2253 499L2263 520L2276 540L2291 559L2307 576L2325 591L2345 605L2367 618L2390 628L2402 633L2428 642L2455 649L2468 651L2483 654L2512 657L2527 658L2558 659L2599 658L2636 653L2671 646L2692 640L2712 632L2739 619L2762 603L2777 592L2790 580L2796 573L2811 552L2823 530L2832 507L2838 482ZM2560 238L2571 239L2593 241L2613 245L2632 251L2640 255L2648 258L2664 268L2677 278L2682 284L2692 296L2697 302L2704 316L2706 323L2710 339L2711 347L2373 347L2378 332L2385 318L2389 311L2399 298L2410 286L2417 280L2431 270L2439 264L2447 260L2464 252L2483 246L2493 243L2503 241L2525 239L2536 238Z',
 };
-const AGULHA = 'M1164 0L1262 229L1164 165L1066 229Z';
-const G = { larg: 2953, alt: 788, oX: 848, oLado: 632, oTopo: 268, centroO: [1164, 528] };
-const CAIXAS = {n: [0, 747], o: [848, 1480], r: [1564, 1885], t: [1921, 2307], e: [2347, 2953]};
-// janela por onde a agulha sobe: da ponta (com folga) até o topo do "o"
-const JANELA = [1046, -40, 1282];
+const ANEL = 'M1368 396L1366 370L1362 345L1356 320L1347 297L1336 274L1322 252L1307 232L1290 213L1270 196L1250 181L1228 168L1205 158L1180 149L1156 143L1130 140L1105 139L1079 141L1054 145L1029 151L1006 160L983 171L961 185L941 200L922 217L905 237L890 257L877 279L867 302L858 327L852 351L849 377L848 402L850 428L854 453L860 478L869 501L880 524L894 546L909 566L926 585L946 602L966 617L988 630L1011 640L1036 649L1060 655L1086 658L1111 659L1137 657L1162 653L1187 647L1210 638L1233 627L1255 613L1275 598L1294 581L1311 561L1326 541L1339 519L1349 496L1358 471L1364 447L1367 421ZM1220 400L1219 411L1217 422L1215 433L1211 443L1206 453L1200 462L1194 471L1186 479L1178 486L1169 493L1159 498L1150 503L1139 506L1128 509L1118 510L1107 511L1096 510L1085 508L1074 506L1064 502L1054 497L1045 491L1036 485L1028 477L1021 469L1014 460L1009 450L1004 441L1001 430L998 419L997 409L996 398L997 387L999 376L1001 365L1005 355L1010 345L1016 336L1022 327L1030 319L1038 312L1047 305L1057 300L1066 295L1077 292L1088 289L1098 288L1109 287L1120 288L1131 290L1142 292L1152 296L1162 301L1171 307L1180 313L1188 321L1195 329L1202 338L1207 348L1212 357L1215 368L1218 379L1219 389Z';
+const G = { larg: 2841, alt: 659, oX: 848, oLado: 520, oTopo: 139, centroO: [1108, 399] };
+const CAIXAS = {n: [0, 747], o: [848, 1368], r: [1452, 1773], t: [1809, 2195], e: [2235, 2841]};
 const CHAVE = 'norte:abertura-vista';
 
 const suave = 'cubic-bezier(.45,0,.2,1)';
@@ -71,7 +71,6 @@ function mapa(vw, vh, cx, cy, topoO, livre, cor) {
 <g stroke-width=".6" stroke-opacity=".08">${linhas.join('')}</g>
 <g stroke-width=".8" stroke-opacity=".16">${curvas.join('')}</g>
 </g>
-<path d="M${f1(cx)} 0V${f1(topoO)}" stroke="${cor}" stroke-width=".8" stroke-opacity=".22" stroke-dasharray="2 5"/>
 </svg>`;
 }
 
@@ -143,7 +142,11 @@ export function tocarAbertura(alvo, revelar = []) {
   // (no Safari, um efeito de escala é redesenhado ao terminar e a linha fina "pula")
   const fimRota = Math.round(y0 + G.alt * k + 3);
   const subida = Math.round(vh - fimRota + 24);
-  const rota = imagem(caminho(vw, vh, subida, Math.round(cx), fimRota, cor), 'abertura__rota', camada);
+  // no começo o "o" fica no centro da tela; quando a palavra se completa, tudo desliza
+  // junto (palavra e linha) até a palavra inteira ficar centralizada
+  const centrar = Math.round(vw / 2 - cx);
+  const trilho = div('abertura__trilho', camada);
+  const rota = imagem(caminho(vw, vh, subida, Math.round(cx) + centrar, fimRota, cor), 'abertura__rota', trilho);
 
   // a palavra: palavra (sobe ao cabeçalho) > deslize (recolhe à esquerda) > letras
   const palavra = div('abertura__palavra', camada, { width: `${largura}px`, height: `${altura}px`, transform: `translate(${x0}px, ${y0}px)` });
@@ -156,10 +159,12 @@ export function tocarAbertura(alvo, revelar = []) {
     letras[nome] = div('abertura__letra', deslize, { left: px(a0), width: px(a1 - a0), height: `${altura}px` });
     imagem(svg, '', letras[nome]);
   }
-  // a agulha mora numa janela que termina no topo do "o": sobe de dentro dele
-  const [ax0, ay0, ax1] = JANELA;
-  const janela = div('abertura__janela', letras.o, { left: px(ax0 - G.oX), top: px(ay0), width: px(ax1 - ax0), height: px(G.oTopo - ay0) });
-  const agulha = imagem(`<svg xmlns="http://www.w3.org/2000/svg" width="${(ax1 - ax0) * k}" height="${(G.oTopo - ay0) * k}" viewBox="${ax0} ${ay0} ${ax1 - ax0} ${G.oTopo - ay0}"><path fill="${cor}" d="${AGULHA}"/></svg>`, 'abertura__agulha', janela);
+  // o "o" começa como anel; a agulha surge girando até o norte (o disco é redondo: só a agulha parece girar)
+  const [o0, o1] = caixas.o;
+  const anel = imagem(`<svg xmlns="http://www.w3.org/2000/svg" width="${(o1 - o0) * k}" height="${altura}" viewBox="${o0} 0 ${o1 - o0} ${G.alt}"><path fill="${cor}" fill-rule="evenodd" d="${ANEL}"/></svg>`, 'abertura__anel', letras.o);
+  const simbolo = letras.o.querySelector('img');
+  simbolo.classList.add('abertura__simbolo');
+  simbolo.style.transformOrigin = `50% ${G.centroO[1] * k}px`;
 
   const anims = [];
   const a = (alvoEl, quadros, opcoes) => { const an = alvoEl.animate(quadros, { fill: 'both', ...opcoes }); anims.push(an); return an; };
@@ -178,36 +183,35 @@ export function tocarAbertura(alvo, revelar = []) {
     pular = () => { clearTimeout(relogio); ok(); };
     // o relógio só começa com as imagens prontas e dois quadros depois: nada engasga nem é pulado
     prontas.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-      // 1. primeiro só o "o"; o mapa aparece atrás (só transparência: nada é redesenhado)
+      // 1. primeiro só o "o", no centro da tela; o mapa aparece atrás (só transparência)
       a(letras.o, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 80, easing: chegada });
       a(fundo, [{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: 150, easing: suave });
-      // 2. a linha fina sobe do pé da tela e encosta no "o" (chega sem rabicho lento)
+      // 2. a linha fina sobe do pé da tela e encosta no "o" (só desliza: nada se estica)
       const CHEGA = 400 + 950;
       a(rota, [{ opacity: 0, transform: `translate3d(0, ${subida}px, 0)` }, { opacity: 1, offset: .2 }, { opacity: 1, transform: 'translate3d(0, 0, 0)' }], { duration: 950, delay: 400, easing: 'cubic-bezier(.33,.0,.2,1)' });
-      // 3. no instante em que ela encosta, a seta nasce do "o"; logo depois as outras
-      //    letras completam "Norte", ainda no meio da tela
-      a(agulha, [
-        { transform: 'translateY(100%)' },
-        { transform: 'translateY(-6%)', offset: .7 },
-        { transform: 'none' },
-      ], { duration: 520, delay: CHEGA - 20, easing: 'cubic-bezier(.3,.7,.3,1)' });
+      // 3. no mesmo instante: a agulha surge no meio do "o" e N, r, t, e completam "Norte"
+      a(simbolo, [{ opacity: 0, transform: 'rotate(-120deg)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: CHEGA, easing: chegada });
+      a(anel, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: CHEGA + 150, easing: suave });
       ['n', 'r', 't', 'e'].forEach((n, i) => a(letras[n], [
         { opacity: 0, transform: `translateX(${n === 'n' ? 8 : -8}%)` },
         { opacity: 1, transform: 'none' },
-      ], { duration: 560, delay: CHEGA + 450 + i * 90, easing: chegada })); // depois da seta
+      ], { duration: 560, delay: CHEGA + 30 + i * 60, easing: chegada }));
+      //    e a palavra (com a linha junto) desliza até ficar centralizada
+      a(deslize, [{ transform: `translateX(${centrar}px)` }, { transform: 'translateX(0px)' }], { duration: 700, delay: CHEGA + 30, easing: suave });
+      a(trilho, [{ transform: 'translateX(0px)' }, { transform: `translateX(${-centrar}px)` }], { duration: 700, delay: CHEGA + 30, easing: suave });
 
-      // 5. "norte" inteiro sobe ao cabeçalho, fica um instante e se recolhe ao "o" com a seta
-      const T = CHEGA + 1900; // "Norte" fica pronto no centro por ~0,6 s antes de subir
+      // 4. "Norte" inteiro sobe ao cabeçalho e lá se recolhe ao símbolo
+      const T = CHEGA + 1500; // "Norte" fica pronto e centralizado por ~0,7 s antes de subir
       const para = alvo ? alvo.getBoundingClientRect() : { left: 20, top: 16, width: 24, height: 34 };
-      const kFim = para.height / altura;
+      const kFim = para.height / (G.oLado * k); // o "o" fica do tamanho do símbolo do cabeçalho
       a(palavra, [
         { transform: `translate(${x0}px, ${y0}px)` },
-        { transform: `translate(${Math.round(para.left)}px, ${Math.round(para.top)}px) scale(${kFim})` },
+        { transform: `translate(${Math.round(para.left)}px, ${Math.round(para.top - G.oTopo * k * kFim)}px) scale(${kFim})` },
       ], { duration: 1000, delay: T, easing: saida, fill: 'forwards' });
       a(fundo, [{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: T, easing: suave, fill: 'forwards' });
-      a(rota, [{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: T, easing: suave, fill: 'forwards' });
+      a(trilho, [{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: T, easing: suave, fill: 'forwards' });
       a(veu, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: T + 300, easing: suave, fill: 'forwards' });
-      const R = T + 1000 + 500; // lá em cima, "norte" fica legível por ~0,55 s e então se recolhe ao "o"
+      const R = T + 1000 + 500; // lá em cima, "Norte" fica legível por ~0,5 s e então se recolhe ao símbolo
       a(deslize, [{ transform: 'none' }, { transform: `translateX(${-G.oX * k}px)` }], { duration: 950, delay: R + 150, easing: suave, fill: 'forwards' });
       a(letras.n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30%)' }], { duration: 800, delay: R, easing: suave, fill: 'forwards' });
       ['r', 't', 'e'].forEach((n, i) => {
