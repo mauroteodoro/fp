@@ -1,0 +1,100 @@
+/* Extrato do Norte: visual de app de banco (referência Itaú/Inter, sem copiar
+   marca). Fundo com respiro, um só acento (a tinta do tema), título grande,
+   listas com divisória fina e valor à direita, saldo com olho. Nenhum cartão
+   em volta de cada item. Cor só onde é dinheiro: verde entra, vermelho atrasado. */
+
+.norte[hidden] { display: none; }
+.norte .login { min-height: calc(100dvh - 90px); }
+.menu-ajustes__sair[hidden] { display: none; }
+.menu-ajustes__sair { border-top: 1px solid var(--borda); border-radius: 0 0 var(--raio-p) var(--raio-p); margin-top: 6px; padding-top: 14px; color: var(--texto-2); }
+
+.norte-carregando { min-height: 60dvh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
+.norte-carregando h2 { font-size: 20px; font-weight: 500; }
+.norte-carregando .giro { width: 28px; height: 28px; }
+
+.extrato { max-width: 720px; margin: 0 auto; padding: 6px 20px calc(120px + env(safe-area-inset-bottom)); }
+
+/* Topo: título grande e o mês */
+.extrato__topo { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 6px 16px; margin: 8px 0 18px; }
+.extrato__titulo { font-size: 34px; font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+.extrato__topo .seletor-mes { margin: 0; gap: 6px; }
+.extrato__topo .seletor-mes__nome { min-width: 0; font-size: 16px; padding: 0 4px; }
+.extrato__topo .botao-ic { box-shadow: none; background: transparent; border-color: var(--borda-forte); }
+.extrato__topo .pilula { height: 36px; }
+
+/* Saldo do mês, sem cartão: número grande e três partes abaixo */
+.ext-saldo { padding: 4px 0 20px; border-bottom: 1px solid var(--borda-forte); }
+.ext-saldo__topo { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--texto-2); }
+.ext-olho { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--texto-2); }
+.ext-olho:hover { color: var(--texto); background: var(--sutil); }
+.ext-saldo__valor { font-size: 40px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; margin: 0 0 14px; }
+.ext-saldo__valor .centavos { font-size: 20px; color: var(--texto-2); margin-left: 1px; }
+.ext-saldo__valor.negativo { color: var(--perda); }
+.ext-saldo__partes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ext-saldo__partes div { display: grid; gap: 4px; min-width: 0; }
+.ext-saldo__partes dt { display: flex; align-items: center; gap: 5px; height: 16px; font-size: 12.5px; color: var(--texto-2); white-space: nowrap; }
+.ext-saldo__partes dt .ic { color: var(--texto-3); }
+.ext-saldo__partes dd { font-size: 15.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Abas sublinhadas: Saídas | Entradas */
+.ext-abas { display: flex; gap: 26px; border-bottom: 1px solid var(--borda-forte); margin-top: 6px; }
+.ext-aba { position: relative; height: 50px; display: inline-flex; align-items: center; gap: 8px; font-size: 16px; color: var(--texto-2); transition: color .2s; }
+.ext-aba::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 2.5px; border-radius: 2px; background: var(--tinta); transform: scaleX(0); transition: transform .3s var(--suave); }
+.ext-aba[aria-selected="true"] { color: var(--texto); font-weight: 500; }
+.ext-aba[aria-selected="true"]::after { transform: none; }
+.ext-aba__qtd { min-width: 22px; height: 22px; padding: 0 7px; border-radius: var(--pilula); display: inline-grid; place-items: center; font-size: 12px; font-weight: 500; background: var(--sutil-forte); color: var(--texto); }
+.ext-aba[aria-selected="true"] .ext-aba__qtd { background: var(--tinta); color: var(--sobre-tinta); }
+
+/* Aviso de atrasadas */
+.ext-alerta { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; padding: 12px 14px; border-radius: var(--raio-p); font-size: 14px; color: var(--perda); background: rgba(var(--perda-rgb), .08); }
+.ext-alerta .valor { font-weight: 500; }
+
+/* Grupos: "A pagar" e "Já pago" */
+.ext-grupo { margin-top: 22px; }
+.ext-grupo__topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
+.ext-grupo__topo h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.ext-grupo__qtd { font-size: 13px; font-weight: 400; color: var(--texto-2); }
+.ext-grupo__topo > span { font-size: 15px; color: var(--texto-2); }
+.ext-grupo__vazio { padding: 18px 0; color: var(--texto-2); font-size: 14px; }
+.ext-lista { list-style: none; }
+.ext-lista li { border-bottom: 1px solid var(--borda); }
+
+/* Linha: data | descrição e detalhes | valor e situação */
+.ext-linha { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 2px; text-align: left; border-radius: 10px; transition: background .2s; }
+.ext-linha:hover { background: var(--sutil); }
+.ext-linha:active { background: var(--sutil-forte); }
+.ext-linha__data { flex: none; width: 38px; display: grid; justify-items: center; line-height: 1.05; }
+.ext-linha__data b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
+.ext-linha__data small { font-size: 11.5px; color: var(--texto-2); text-transform: uppercase; letter-spacing: .04em; }
+.ext-linha__data.atrasado b, .ext-linha__data.atrasado small { color: var(--perda); }
+.ext-linha__texto { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ext-linha__texto b { font-size: 15.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ext-linha__texto small { font-size: 13px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ext-linha__fim { flex: none; display: grid; justify-items: end; gap: 4px; text-align: right; }
+.ext-linha__fim > b { font-size: 15.5px; font-weight: 500; white-space: nowrap; }
+.ext-linha__status { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; color: var(--texto-2); white-space: nowrap; }
+.ext-linha__status--perto { color: var(--atencao); }
+.ext-linha__status--atrasado { color: var(--perda); font-weight: 500; }
+/* Pago: marca verde com visto, bem visível */
+.ext-linha__status--ok { height: 22px; padding: 0 8px 0 6px; border-radius: var(--pilula); color: var(--ganho); background: rgba(var(--ganho-rgb), .12); font-weight: 500; }
+.ext-linha__status--ok .ic { stroke-width: 2.6; }
+
+/* Botão "Novo": pílula da tinta, fixa no canto, acima de tudo */
+.botao-novo {
+  position: fixed; z-index: 30; right: max(20px, calc((100vw - 720px) / 2 + 20px)); bottom: calc(22px + env(safe-area-inset-bottom));
+  height: 56px; padding: 0 24px 0 20px; border-radius: var(--pilula); display: inline-flex; align-items: center; gap: 8px;
+  background: var(--tinta); color: var(--sobre-tinta); font-size: 16px; font-weight: 500;
+  box-shadow: 0 14px 30px -12px var(--sombra), 0 2px 6px rgba(0,0,0,.12);
+  transition: transform .2s var(--mola), box-shadow .2s;
+}
+.botao-novo .ic { stroke-width: 2.2; }
+.botao-novo:hover { transform: translateY(-2px); }
+.botao-novo:active { transform: scale(.95); }
+body.com-folha .botao-novo { visibility: hidden; }
+#avisos { bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 900px) {
+  .extrato { padding-top: 18px; }
+  .extrato__titulo { font-size: 40px; }
+  .ext-saldo__valor { font-size: 48px; }
+}

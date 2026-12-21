@@ -1,23 +1,17 @@
 // Movimentos (Fase 2): extrato do mês agrupado por dia, com busca, filtros,
-// detalhe do lançamento e o botão de pago. É a primeira tela que grava:
+// detalhe do lançamento (telas/detalhe.js) e o botão de pago. É a primeira tela que grava:
 // marcar/desmarcar pago passa por dados/gravacao.js (backup antes).
-import { html, montar, $, avisar } from '../ui/dom.js';
-import { abrirFolha, fecharFolha } from '../ui/folha.js';
-import { abrirLancamento } from './lancamento.js';
-import { galeria, ligarGaleria } from '../ui/comprovantes.js';
-import { anexosDoDoc, comAnexos } from '../dados/anexos.js';
+import { html, montar, $ } from '../ui/dom.js';
+import { criarDetalhe } from './detalhe.js';
 import { icone } from '../ui/icones.js';
-import { valor, valorGrande } from '../ui/valores.js';
+import { valor } from '../ui/valores.js';
 import { estado, filtrosMov, focoMov } from '../ui/estado.js';
 import { seletorMes } from '../ui/seletor-mes.js';
 import { lancamentosDoMes } from '../motor/mes.js';
 import { estaPagoNoMes, ehReceita } from '../motor/saldos.js';
-import { lerDataBR, nomeMes, nomeMesCurto, chaveMesCompacta } from '../motor/datas.js';
+import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { paraNumero } from '../motor/dinheiro.js';
-import { origemDoLancamento } from '../motor/calendario.js';
-import { alternarPago, podeAlternarPago } from '../motor/acoes.js';
-import { gravarLancamentos, gravarMudancas, aplicarNaMemoria } from '../dados/gravacao.js';
-import { apagarLancamento, encerrarFixa, reativarFixa } from '../motor/lancamentos.js';
+import { podeAlternarPago } from '../motor/acoes.js';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const STATUS = [['todos', 'Todos'], ['apagar', 'A pagar'], ['pagos', 'Pagos'], ['entradas', 'Entradas'], ['saidas', 'Saídas']];
@@ -152,78 +146,6 @@ export function telaMovimentos(dados, hoje = new Date()) {
   </section>`;
 }
 
-// ---------- Detalhe ----------
-
-/** encerradoEm é o 1º mês sem a fixa (AAAAMM); mostra o último mês com ela. */
-function ultimoMesDaFixa(encerradoEm) {
-  const d = new Date(Math.floor(encerradoEm / 100), (encerradoEm % 100) - 2, 1);
-  return `${nomeMes(d.getMonth())} de ${d.getFullYear()}`;
-}
-
-function detalhe(l, dados) {
-  const conta = dados.contas.find((c) => c.id === l.contaId)?.nome;
-  const origem = l.isAjuste ? null : (l.origem || origemDoLancamento(l.vencimento, dados.perfil, l.natureza || l.tipo));
-  const pagoEm = l.isRecorrente ? l.pagamentos?.[chaveMesCompacta(estado.ano, estado.mes)] : l.dataPagamento;
-  const campos = [
-    ['Vencimento', l.vencimento],
-    ['Conta', conta],
-    ['Categoria', [l.categoria, l.subcategoria].filter(Boolean).join(' › ')],
-    ['Sai de', l._receita ? null : origem],
-    ['Parcela', l.totalParcelas ? `${l.parcelaAtual} de ${l.totalParcelas}` : null],
-    ['Repete', l.isRecorrente ? (l.encerradoEm ? `Até ${ultimoMesDaFixa(l.encerradoEm)}` : 'Todo mês') : null],
-    ['Pago em', l._pago && typeof pagoEm === 'string' ? pagoEm : null],
-    ['Observação', l.observacao],
-  ].filter(([, v]) => v);
-  const pode = podeAlternarPago(l);
-  const editavel = !l.isAjuste && !l.isTransferencia && dados.brutos.despesas.has(String(l.id));
-  return html`
-  <header class="folha__topo">
-    <span class="etiqueta etiqueta--${l.isAjuste ? 'neutro' : l._pago ? 'ok' : l._atrasado ? 'perigo' : 'atencao'}">${l.isAjuste ? 'Ajuste de saldo' : l._pago ? (l._receita ? 'Recebido' : 'Pago') : l._atrasado ? 'Atrasado' : (l._receita ? 'A receber' : 'A pagar')}</span>
-    <button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button>
-  </header>
-  <h2 class="folha__titulo">${l.descricao || 'Sem descrição'}</h2>
-  <div class="folha__valor ${l._receita ? 'entra' : ''}">${valorGrande(l._receita ? l._valor : -l._valor)}</div>
-  <dl class="folha__campos">${campos.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
-  ${l._anexos?.length || dados.brutos.despesas.has(String(l.id)) ? html`
-  <div class="folha__anexos">
-    <span class="suave pequeno">Comprovantes${l._anexos?.length ? ` (${l._anexos.length})` : ''}</span>
-    <div data-galeria>${galeria(l._anexos || [], { editavel: dados.brutos.despesas.has(String(l.id)) })}</div>
-  </div>` : ''}
-  <div class="folha__acoes">
-    ${pode ? html`<button type="button" class="botao ${l._pago ? 'botao--vidro' : 'botao--branco'}" data-pagar="${l.id}">${icone('pagar', 18)}<span class="rot">${l._pago ? 'Desmarcar pagamento' : (l._receita ? 'Marcar como recebido' : 'Marcar como pago')}</span></button>` : ''}
-    <div class="acoes-linha">
-      ${editavel ? html`<button type="button" class="botao botao--vidro" data-editar="${l.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>` : ''}
-      ${l.isAjuste ? '' : html`<button type="button" class="botao botao--vidro botao--perigo" data-apagar="${l.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>`}
-    </div>
-    ${l.isRecorrente && !l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-encerrar="${l.id}">Encerrar esta fixa depois de ${nomeMes(estado.mes)}</button>` : ''}
-    ${l.isRecorrente && l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-reativar="${l.id}">Reativar esta fixa</button>` : ''}
-    ${l.isTransferencia ? html`<p class="dica suave pequeno">Para mudar uma transferência, apague e faça de novo.</p>` : ''}
-  </div>`;
-}
-
-function confirmarApagar(l) {
-  const opcoes = l.isRecorrente ? [['unica', `Só em ${nomeMes(estado.mes)}`], ['todas', 'Todos os meses']]
-    : l.totalParcelas > 1 ? [['unica', 'Só esta parcela'], ['todas', 'A compra inteira']] : null;
-  const texto = l.isTransferencia
-    ? (l.isTerceiro ? 'Esta transferência com outra pessoa será apagada.' : 'A saída e a entrada desta transferência serão apagadas juntas.')
-    : l.isRecorrente ? 'Apagar a fixa inteira tira ela de todos os meses, passados e futuros. Para só parar daqui para frente, use "Encerrar".'
-      : 'Esta ação não pode ser desfeita aqui. Um backup é feito antes.';
-  return html`
-  <header class="folha__topo">
-    <span class="etiqueta etiqueta--perigo">Apagar</span>
-    <button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button>
-  </header>
-  <h2 class="folha__titulo">Apagar "${l.descricao || 'lançamento'}"?</h2>
-  <p class="suave">${texto}</p>
-  ${opcoes ? html`<div class="segmento segmento--coluna" role="radiogroup">
-    ${opcoes.map(([v, t], i) => html`<label class="segmento__op"><input type="radio" name="escopoApagar" value="${v}" ${i === 0 ? 'checked' : ''}><span>${t}</span></label>`)}
-  </div>` : ''}
-  <div class="folha__acoes">
-    <button type="button" class="botao botao--perigo-cheio" data-confirmar-apagar="${l.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
-    <button type="button" class="botao botao--vidro" data-voltar="${l.id}">Voltar</button>
-  </div>`;
-}
-
 // ---------- Interação ----------
 
 /** Liga os eventos da tela. `renderizar` redesenha a tela inteira. */
@@ -235,89 +157,9 @@ export function ligarMovimentos(tela, dados, renderizar, signal) {
     montar($('[data-resumo]', tela), resumo(dados, hoje()));
   };
   const itemPorId = (id) => itensDoMes(dados, hoje()).find((x) => String(x.id) === String(id));
-
-  let folha = null;
-  let idAberto = null;
-  const abrirDetalhe = (id) => {
-    const l = itemPorId(id);
-    if (!l) { folha?.fechar(); return; }
-    idAberto = id;
-    if (folha && document.body.contains(folha.el)) { folha.trocar(detalhe(l, dados)); return; }
-    folha = abrirFolha(detalhe(l, dados), { rotulo: l.descricao || 'Lançamento', aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
-    ligarGaleria(folha.corpo, {
-      uid: dados.uid,
-      obter: () => anexosDoDoc(bruto(idAberto)),
-      definir: async (lista) => {
-        const antes = anexosDoDoc(bruto(idAberto)).length;
-        const ok = await mudar({ docs: [comAnexos(bruto(idAberto), lista)] }, lista.length > antes ? 'Comprovante salvo.' : 'Comprovante removido da lista.');
-        if (!ok) throw new Error('não salvou');
-        atualizarTudo();
-        const n = lista.length;
-        const rotulo = folha?.corpo.querySelector('.folha__anexos > span');
-        if (rotulo) rotulo.textContent = `Comprovantes${n ? ` (${n})` : ''}`;
-      },
-    });
-  };
-
-  async function mudar(mudancas, mensagem) {
-    try {
-      await gravarMudancas(dados, mudancas);
-      avisar(mensagem, 'sucesso');
-      return true;
-    } catch (erro) {
-      console.error('Norte: falha ao gravar', erro);
-      avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro');
-      return false;
-    }
-  }
-  const bruto = (id) => dados.brutos.despesas.get(String(id));
-  const todos = () => [...dados.brutos.despesas.values()];
-
-  async function aoClicarFolha(e, fl) {
-    const b = e.target.closest('button');
-    if (!b) return;
-    const d = b.dataset;
-    if (d.pagar) { await pagar(d.pagar); if (folha) abrirDetalhe(d.pagar); }
-    else if (d.editar) {
-      const l = itemPorId(d.editar);
-      fl.fechar();
-      abrirLancamento(dados, { modo: 'editar', item: { ...bruto(d.editar), vencimento: l.vencimento }, aoSalvar: renderizar });
-    } else if (d.apagar) fl.trocar(confirmarApagar(itemPorId(d.apagar)));
-    else if (d.voltar) abrirDetalhe(d.voltar);
-    else if (d.confirmarApagar) {
-      const escopo = fl.corpo.querySelector('[name="escopoApagar"]:checked')?.value || 'todas';
-      const r = apagarLancamento(bruto(d.confirmarApagar), todos(), { escopo, ano: estado.ano, mes: estado.mes });
-      b.disabled = true;
-      if (await mudar(r, 'Lançamento apagado.')) { fl.fechar(); renderizar(); } else b.disabled = false;
-    } else if (d.encerrar) {
-      if (await mudar({ docs: encerrarFixa(bruto(d.encerrar), todos(), { ano: estado.ano, mes: estado.mes }) }, `Fixa encerrada. Ela some a partir do mês que vem.`)) { atualizarTudo(); abrirDetalhe(d.encerrar); }
-    } else if (d.reativar) {
-      if (await mudar({ docs: reativarFixa(bruto(d.reativar), todos()) }, 'Fixa reativada.')) { atualizarTudo(); abrirDetalhe(d.reativar); }
-    }
-  }
-
-  let gravando = false;
-  async function pagar(id) {
-    if (gravando) return;
-    const doc = bruto(id);
-    if (!doc) { avisar('Este lançamento não pode ser alterado aqui.', 'erro'); return; }
-    const novos = alternarPago(doc, todos(), chaveMesCompacta(estado.ano, estado.mes));
-    if (!novos.length) return;
-    const antes = novos.map((n) => bruto(n.id));
-    gravando = true;
-    aplicarNaMemoria(dados, novos); // mostra na hora; desfaz se a gravação falhar
-    atualizarTudo();
-    try {
-      await gravarLancamentos(dados, novos);
-      const l = itemPorId(id);
-      if (l) avisar(l._pago ? `${l.descricao || 'Lançamento'} marcado como ${l._receita ? 'recebido' : 'pago'}.` : 'Pagamento desmarcado.', 'sucesso');
-    } catch (erro) {
-      console.error('Norte: falha ao gravar', erro);
-      aplicarNaMemoria(dados, antes);
-      atualizarTudo();
-      avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro');
-    } finally { gravando = false; }
-  }
+  const det = criarDetalhe(dados, { itemPorId, atualizar: atualizarTudo, renderizar });
+  const abrirDetalhe = det.abrir;
+  const pagar = det.pagar;
 
   tela.addEventListener('input', (e) => {
     if (e.target.matches('[data-busca]')) { filtrosMov.busca = e.target.value; atualizarLista(); }
@@ -342,7 +184,7 @@ export function ligarMovimentos(tela, dados, renderizar, signal) {
       renderizar();
     }
   }, { signal });
-  signal.addEventListener('abort', () => { if (folha) fecharFolha(true); });
+  signal.addEventListener('abort', det.fechar);
 
   // Veio do Início (Próximos 7 dias): rola até o lançamento, destaca e abre o detalhe.
   if (focoMov.id) {

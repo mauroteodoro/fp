@@ -1,8 +1,7 @@
-// Norte recomeçado do zero (dez/2026): por enquanto a interface é o cabeçalho,
-// com o símbolo, "Finanças pessoais", o botão de tema e o de ajustes (que alterna
-// entre o Norte e a versão antiga do app). As telas antigas (inicio.js,
-// movimentos.js, carteira.js, planejar.js, ajustes.js, login.js, casca.js) e o
-// motor de dados (js/motor, js/dados) continuam no repositório, fora da interface.
+// Cabeçalho do Norte: símbolo, "Finanças pessoais", o botão de tema e o de
+// ajustes (que alterna entre o Norte e a versão antiga do app e tem "Sair").
+// Abaixo dele, #norte recebe o conteúdo do Norte (login ou extrato, ver main.js);
+// na versão antiga, #norte fica escondido e o app clássico ocupa a tela.
 import { html, montar } from '../ui/dom.js';
 import { logo } from '../ui/marca.js';
 import { icone } from '../ui/icones.js';
@@ -25,11 +24,14 @@ export function montarCabecalho(raiz) {
               <span><b>${nome}</b><small>${v === 'norte' ? 'O app novo' : 'O app de finanças de antes, com tudo o que você já lançou'}</small></span>
               <i aria-hidden="true"></i>
             </button>`)}
+          <button type="button" class="menu-ajustes__opcao menu-ajustes__sair" role="menuitem" data-sair hidden>
+            <span><b>Sair da conta</b><small data-sair-email></small></span>${icone('sair', 18)}
+          </button>
         </div>
       </div>
     </div>
   </header>
-  <main id="tela" tabindex="-1"></main>`);
+  <main id="tela" tabindex="-1"><div class="norte" id="norte"></div></main>`);
   ligarBotaoTema(raiz);
   ligarAjustes(raiz);
   mostrarVersao(raiz, versaoAtual());
@@ -38,11 +40,20 @@ export function montarCabecalho(raiz) {
   }
 }
 
-/** Mostra a versão escolhida: o Norte (por enquanto só o cabeçalho) ou o app clássico embutido. */
+/** Mostra "Sair da conta" no menu quando há alguém conectado. `aoSair` desconecta. */
+export function definirConta(raiz, usuario, aoSair) {
+  const b = raiz.querySelector('[data-sair]');
+  b.hidden = !usuario;
+  b.querySelector('[data-sair-email]').textContent = usuario?.email || '';
+  b.onclick = usuario ? () => { raiz.querySelector('.menu-ajustes').hidden = true; aoSair(); } : null;
+}
+
+/** Mostra a versão escolhida: o Norte ou o app clássico embutido. */
 function mostrarVersao(raiz, v) {
   document.documentElement.dataset.versao = v;
-  raiz.querySelectorAll('.menu-ajustes__opcao').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.versao === v)));
+  raiz.querySelectorAll('[data-versao]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.versao === v)));
   const tela = raiz.querySelector('#tela');
+  raiz.querySelector('#norte').hidden = v === 'classico';
   const atual = tela.querySelector('.classico');
   if (v === 'classico' && !atual) {
     const quadro = document.createElement('iframe');

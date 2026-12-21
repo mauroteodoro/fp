@@ -1,0 +1,133 @@
+// Prints e conferência do Extrato do Norte (login → extrato → marcar pago → novo lançamento),
+// com o Firebase falso (nada toca nos dados reais). Data fixa: 21/12/2026.
+// Uso: node tests/navegador/prints-extrato.cjs <pasta-de-saida>
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const raiz = path.resolve(__dirname, '../..');
+const saida = path.resolve(process.argv[2] || 'prints');
+fs.mkdirSync(saida, { recursive: true });
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const servidor = http.createServer((req, res) => {
+  let arq = path.join(raiz, decodeURIComponent(req.url.split('?')[0]));
+  if (arq.startsWith(raiz) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
+  if (!arq.startsWith(raiz) || !fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+  fs.createReadStream(arq).pipe(res);
+}).listen(0);
+const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
+
+(async () => {
+  const navegador = await chromium.launch();
+  const erros = [];
+  const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
+  const url = `http://localhost:${servidor.address().port}/app/`;
+
+  async function abrir(tema, vp) {
+    const ctx = await navegador.newContext({ viewport: vp, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+    await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+    await ctx.route(/cdn\.tailwindcss\.com|cdn\.jsdelivr\.net/, (r) => r.fulfill({ contentType: 'text/javascript', body: '' }));
+    await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); sessionStorage.setItem('norte:abertura-vista', '1'); }, tema);
+    const pg = await ctx.newPage();
+    await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });
+    await pg.clock.resume();
+    pg.on('pageerror', (e) => erros.push(e.message));
+    pg.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+    await pg.goto(url); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
+    return { ctx, pg };
+  }
+  const entrar = async (pg) => {
+    await pg.fill('input[name=email]', 'mauro@exemplo.com');
+    await pg.fill('input[name=senha]', 'certa');
+    await pg.click('.login [type=submit]');
+    await pg.waitForSelector('.extrato'); await pg.mouse.move(0, 0); await pg.waitForTimeout(300);
+  };
+  const textos = (pg, sel) => pg.$$eval(sel, (els) => els.map((e) => e.textContent.trim()));
+
+  for (const tema of ['claro', 'escuro']) {
+    // ---------- Celular ----------
+    const { ctx, pg } = await abrir(tema, { width: 390, height: 844 });
+    await pg.waitForSelector('.login');
+    await pg.screenshot({ path: `${saida}/celular-${tema}-login.png` });
+    await entrar(pg);
+    await pg.screenshot({ path: `${saida}/celular-${tema}-extrato.png` });
+    await pg.screenshot({ path: `${saida}/celular-${tema}-extrato-inteiro.png`, fullPage: true });
+
+    // Ordem: a pagar com o vencimento mais próximo primeiro; já pago do mais recente para o mais antigo.
+    const pend = await textos(pg, '.ext-grupo--pendente .ext-linha__texto b');
+    const pagos = await textos(pg, '.ext-grupo--feito .ext-linha__texto b');
+    conferir(JSON.stringify(pend) === JSON.stringify(['Notebook', 'Aluguel', 'Academia', 'Internet']), 'ordem do a pagar: ' + pend);
+    conferir(pagos[0] === 'Padaria' || pagos[0] === 'Uber', 'já pago não começa pelo mais recente: ' + pagos);
+    conferir(!pend.includes('Salário') && !pagos.includes('Salário'), 'entrada apareceu nas saídas');
+    conferir((await pg.$$('.ext-grupo--feito .ext-linha__status--ok')).length === pagos.length, 'nem todo pago tem a marca');
+
+    // Olho esconde os valores
+    await pg.click('[data-olho]'); await pg.waitForTimeout(300);
+    conferir(await pg.evaluate(() => document.documentElement.classList.contains('ocultar-valores')), 'o olho não escondeu');
+    await pg.screenshot({ path: `${saida}/celular-${tema}-oculto.png` });
+    await pg.click('[data-olho]'); await pg.waitForTimeout(300);
+
+    // Entradas
+    await pg.click('[data-aba="entradas"]'); await pg.waitForTimeout(200);
+    conferir((await textos(pg, '.ext-grupo--pendente .ext-linha__texto b')).join() === 'Freela site', 'a receber errado');
+    await pg.screenshot({ path: `${saida}/celular-${tema}-entradas.png` });
+    await pg.click('[data-aba="saidas"]'); await pg.waitForTimeout(200);
+
+    // Detalhe e marcar como pago: Academia sai de "A pagar" e vai para "Já pago" com a marca.
+    const academia = pg.locator('.ext-grupo--pendente .ext-linha', { hasText: 'Academia' });
+    await academia.click(); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
+    await pg.screenshot({ path: `${saida}/celular-${tema}-detalhe.png` });
+    await pg.click('.folha [data-pagar]'); await pg.waitForTimeout(400);
+    await pg.click('.folha [data-fechar]'); await pg.waitForTimeout(400);
+    conferir(!(await textos(pg, '.ext-grupo--pendente .ext-linha__texto b')).includes('Academia'), 'Academia continuou em A pagar');
+    conferir((await textos(pg, '.ext-grupo--feito .ext-linha__texto b')).includes('Academia'), 'Academia não foi para Já pago');
+    const grav = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/despesas/10')));
+    conferir(grav.length === 1 && grav[0][2].pago === true, 'gravação de pago errada: ' + JSON.stringify(grav));
+    await pg.screenshot({ path: `${saida}/celular-${tema}-depois-de-pagar.png` });
+
+    // Novo lançamento
+    await pg.click('[data-novo]'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
+    await pg.screenshot({ path: `${saida}/celular-${tema}-novo.png` });
+    await pg.fill('[data-moeda]', '8590');
+    await pg.fill('input[name=descricao]', 'Farmácia');
+    await pg.selectOption('select[name=categoria]', { index: 1 });
+    await pg.fill('input[name=vencimento]', '23/12/2026'.split('/').reverse().join('-'));
+    await pg.screenshot({ path: `${saida}/celular-${tema}-novo-preenchido.png` });
+    await pg.click('.form-lanc [type=submit]'); await pg.waitForTimeout(700);
+    const pend2 = await textos(pg, '.ext-grupo--pendente .ext-linha__texto b');
+    conferir(pend2.includes('Farmácia'), 'o novo lançamento não apareceu em A pagar: ' + pend2);
+    conferir(pend2.indexOf('Farmácia') > pend2.indexOf('Aluguel'), 'o novo lançamento ficou fora da ordem de data: ' + pend2);
+    const novo = await pg.evaluate(() => window.__gravacoes.find((g) => g[0] === 'setDoc' && g[2]?.descricao === 'Farmácia'));
+    conferir(novo && novo[2].valor !== undefined && novo[2].vencimento === '23/12/2026', 'gravação do novo errada: ' + JSON.stringify(novo));
+    const backup = await pg.evaluate(() => window.__gravacoes.some((g) => g[1].includes('/backups/')));
+    conferir(backup, 'não fez backup antes de gravar');
+    await pg.screenshot({ path: `${saida}/celular-${tema}-depois-de-salvar.png` });
+
+    // Outro mês
+    await pg.click('[data-mes="1"]'); await pg.waitForTimeout(300);
+    await pg.screenshot({ path: `${saida}/celular-${tema}-janeiro.png` });
+
+    // Menu: versão antiga continua lá, e "Sair" aparece
+    await pg.click('.botao-ajustes'); await pg.waitForTimeout(300);
+    conferir(await pg.isVisible('[data-sair]'), 'Sair não aparece no menu');
+    await pg.screenshot({ path: `${saida}/celular-${tema}-menu.png` });
+    await pg.click('[data-versao="classico"]'); await pg.waitForSelector('iframe.classico');
+    conferir(!(await pg.isVisible('.extrato')), 'o extrato ficou visível na versão antiga');
+    conferir(!(await pg.isVisible('[data-novo]')), 'o botão Novo ficou visível na versão antiga');
+    await pg.click('.botao-ajustes'); await pg.click('[data-versao="norte"]'); await pg.waitForTimeout(200);
+    conferir(await pg.isVisible('.extrato'), 'o extrato não voltou');
+    await pg.click('.botao-ajustes'); await pg.click('[data-sair]'); await pg.waitForSelector('.login');
+    await ctx.close();
+
+    // ---------- Computador ----------
+    const c = await abrir(tema, { width: 1536, height: 864 });
+    await entrar(c.pg);
+    await c.pg.screenshot({ path: `${saida}/computador-${tema}-extrato.png` });
+    await c.ctx.close();
+  }
+  await navegador.close(); servidor.close();
+  if (erros.length) { console.error(erros); process.exit(1); }
+  console.log('ok');
+})();
