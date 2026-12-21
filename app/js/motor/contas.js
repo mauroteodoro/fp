@@ -17,7 +17,8 @@ export const ehCofrinho = (c) => !!c?.cofrinho;
  * indefinidos mantêm o que estava. O app antigo vê o cofrinho como mais uma
  * conta do banco, com o nome dele.
  */
-export function salvarConta({ id, nome, banco, saldoInicial, cofrinho }, contas, { agora = Date.now() } = {}) {
+export function salvarConta({ id, nome, banco, saldoInicial, cofrinho, tipo }, contas, { agora = Date.now() } = {}) {
+  if (tipo) cofrinho = tipo === 'cofrinho';
   const bancoId = banco || 'carteira';
   const nomeLimpo = (nome || '').trim();
   if (cofrinho && !nomeLimpo) return { erro: 'Dê um nome ao cofrinho (o mesmo que aparece no banco).' };
@@ -25,6 +26,7 @@ export function salvarConta({ id, nome, banco, saldoInicial, cofrinho }, contas,
   const saldo = Number.isNaN(Number(saldoInicial)) ? 0 : Number(saldoInicial) || 0;
   const marcar = (doc) => {
     if (cofrinho) doc.cofrinho = true; else delete doc.cofrinho;
+    if (tipo === 'poupanca' || tipo === 'corrente') doc.tipo = tipo; else if (tipo) delete doc.tipo;
     return doc;
   };
   if (id) {
@@ -32,13 +34,17 @@ export function salvarConta({ id, nome, banco, saldoInicial, cofrinho }, contas,
     if (!orig) return { erro: 'Esta conta não existe mais.' };
     const doc = { ...structuredClone(orig), nome: nomeFinal, banco: bancoId };
     if (saldoInicial !== undefined) doc.saldoInicial = saldo;
-    if (cofrinho !== undefined) marcar(doc);
+    if (cofrinho !== undefined || tipo) marcar(doc);
     return { doc };
   }
   let maxOrdem = -1;
   contas.forEach((c) => { if ((c.ordem ?? -1) > maxOrdem) maxOrdem = c.ordem; });
   return { doc: marcar({ id: `conta_${agora}`, nome: nomeFinal, saldoInicial: saldo, banco: bancoId, ordem: maxOrdem + 1 }) };
 }
+
+/** Tipo da conta: 'cofrinho', 'poupanca' ou 'corrente' (padrão). Campo `tipo` novo, que o app antigo ignora. */
+export const tipoDaConta = (c) => (ehCofrinho(c) ? 'cofrinho' : c?.tipo === 'poupanca' ? 'poupanca' : 'corrente');
+export const TIPOS_CONTA = { corrente: 'Conta corrente', poupanca: 'Poupança', cofrinho: 'Cofrinho' };
 
 /** Banco da conta, como o app atual decide (sem banco: Carteira Física para a padrão, "outros" para o resto). */
 export const bancoDaConta = (c) => c.banco || (c.id === 'c_padrao' ? 'carteira' : 'outros');

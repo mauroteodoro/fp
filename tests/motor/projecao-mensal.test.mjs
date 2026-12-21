@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { projecaoMensal, explicarMes, saldosDeHoje } from '../../app/js/motor/projecao.js';
-import { salvarConta, contasPorBanco, ehCofrinho } from '../../app/js/motor/contas.js';
+import { salvarConta, contasPorBanco, ehCofrinho, tipoDaConta } from '../../app/js/motor/contas.js';
 
 const HOJE = new Date(2026, 11, 21); // 21/12/2026 (salário e vale de dezembro já caíram)
 const texto = (partes) => partes.map((p) => (typeof p === 'string' ? p : `[${p.v}]`)).join('');
@@ -125,6 +125,18 @@ test('cofrinho: precisa de nome, grava a marca e mantém o saldo inicial na edi�
   assert.equal(mantem.cofrinho, true);
 });
 
+test('tipo da conta: corrente, poupança ou cofrinho', () => {
+  const contas = base().contas;
+  const poup = salvarConta({ nome: 'Poupança', banco: 'itau', tipo: 'poupanca' }, contas, { agora: 9 }).doc;
+  assert.equal(poup.tipo, 'poupanca');
+  assert.equal(tipoDaConta(poup), 'poupanca');
+  const virouCofre = salvarConta({ id: 'itau', nome: 'Itaú', banco: 'itau', tipo: 'cofrinho' }, contas).doc;
+  assert.equal(virouCofre.cofrinho, true);
+  assert.equal('tipo' in virouCofre, false);
+  assert.equal(tipoDaConta({ id: 'x' }), 'corrente');
+  assert.ok(salvarConta({ nome: '', banco: 'itau', tipo: 'cofrinho' }, contas).erro);
+});
+
 test('contas agrupadas por banco, cofrinhos depois das contas', () => {
   const contas = base().contas;
   const g = contasPorBanco(contas, new Map([['itau', 100], ['itau_viagem', 2000], ['inter', 50]]));
@@ -142,7 +154,7 @@ test('meta: o guardado sai do disponível e o que falta vira saída no mês dela
   // Documentação da casa em março: 3000, já tenho 1000 separados numa conta comum.
   d.metas = [{ id: 'm1', nome: 'Documentação da casa', valor: 3000, mes: '2027-03', guardado: 1000 }];
   const p = projecaoMensal(d, HOJE, { meses: 6 });
-  assert.equal(p.hoje.separadoMetas, 1000);
+  assert.equal(p.hoje.paraMetas, 1000);
   assert.equal(p.hoje.livre, 3600);
   const [dez, jan, fev, mar] = p.meses;
   assert.equal(dez.inicio, 3600);
@@ -166,7 +178,9 @@ test('meta ligada a cofrinho: o saldo dele é o guardado e transferências para 
   const p = projecaoMensal(d, HOJE, { meses: 4 });
   const m = p.metas[0];
   assert.equal(m.guardado, 2000);
-  assert.equal(m.separado, 0); // já estava fora, no cofrinho
+  assert.equal(p.hoje.livre, 4600); // já estava fora, no cofrinho
+  assert.equal(p.hoje.paraMetas, 2000);
+  assert.equal(p.hoje.cofrinhosLivres, 0);
   assert.equal(m.falta, 500);
   // Fevereiro: "Guardar 100" no cofrinho da meta não sai de novo; sai a falta (500).
   const fev = p.meses[2];
@@ -185,14 +199,35 @@ test('reserva pessoal: sai todo mês; no mês atual só a parte dos dias que fal
   assert.equal(p.meses[1].fim, 358.06);
 });
 
+test('meta separando de várias contas: comprometido por conta, sem passar do saldo', () => {
+  const d = base();
+  d.contas[0].saldoInicial = 12000; // Itaú 4100, Inter 500, Viagem 2000
+  d.metas = [
+    { id: 'm1', nome: 'Viagem', valor: 3000, mes: '2027-03', separacoes: [{ contaId: 'itau', valor: 1000 }, { contaId: 'itau_viagem', valor: 500 }] },
+    // Pede 800 do Inter, mas ele só tem 500: conta 500.
+    { id: 'm2', nome: 'Carro', valor: 10000, mes: '2027-12', separacoes: [{ contaId: 'inter', valor: 800 }] },
+  ];
+  const p = projecaoMensal(d, HOJE, { meses: 3 });
+  assert.equal(p.metas[0].guardado, 1500);
+  assert.equal(p.metas[0].falta, 1500);
+  assert.equal(p.metas[1].guardado, 500);
+  assert.equal(p.hoje.comprometido.get('itau'), 1000);
+  assert.equal(p.hoje.comprometido.get('inter'), 500);
+  assert.equal(p.hoje.paraMetas, 2000);
+  assert.equal(p.hoje.livre, 4600 - 1500);
+  assert.equal(p.hoje.cofrinhosLivres, 1500);
+  assert.equal(p.hoje.livre + p.hoje.paraMetas + p.hoje.cofrinhosLivres, p.hoje.total);
+  assert.equal(p.meses.length, 13); // a meta de dezembro de 2027 estende a projeção
+});
+
 test('salvar, editar e apagar meta; reserva', () => {
   assert.ok(salvarMeta({ nome: '', valor: 1, mes: '2027-03' }).erro);
   assert.ok(salvarMeta({ nome: 'Casa', valor: 0, mes: '2027-03' }).erro);
   assert.ok(salvarMeta({ nome: 'Casa', valor: 10, mes: '' }).erro);
   let { metas } = salvarMeta({ nome: ' Casa ', valor: 3000, mes: '2027-03', guardado: 500 }, [], { agora: 1 });
   assert.deepEqual(metas, [{ id: 'meta_1', nome: 'Casa', valor: 3000, mes: '2027-03', guardado: 500 }]);
-  ({ metas } = salvarMeta({ id: 'meta_1', nome: 'Casa', valor: 3500, mes: '2027-04', contaId: 'c1' }, metas));
-  assert.deepEqual(metas, [{ id: 'meta_1', nome: 'Casa', valor: 3500, mes: '2027-04', contaId: 'c1' }]);
+  ({ metas } = salvarMeta({ id: 'meta_1', nome: 'Casa', valor: 3500, mes: '2027-04', separacoes: [{ contaId: 'c1', valor: 200 }, { contaId: 'c2', valor: 0 }] }, metas));
+  assert.deepEqual(metas, [{ id: 'meta_1', nome: 'Casa', valor: 3500, mes: '2027-04', separacoes: [{ contaId: 'c1', valor: 200 }] }]);
   assert.deepEqual(apagarMeta('meta_1', metas), []);
   assert.deepEqual(salvarReserva('350'), { valor: 350 });
 });

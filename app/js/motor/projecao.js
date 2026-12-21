@@ -21,9 +21,9 @@
 // - "Pode gastar agora" é a menor sobra acumulada entre hoje e o último mês com
 //   entrada lançada (ou o mês da última meta): gastar um real hoje tira um real
 //   de todos os meses seguintes.
-// - Metas (dez/2026): o que já está guardado para uma meta sai do disponível
-//   (se estiver num cofrinho, já estava fora); o que falta juntar vira uma saída
-//   no mês da meta. Assim as sobras até lá "pagam" a meta, e o pode gastar já
+// - Metas (dez/2026): o que foi separado de cada conta para uma meta sai do
+//   livre (se veio de um cofrinho, já estava fora); o que falta juntar vira uma
+//   saída no mês da meta. Assim as sobras até lá "pagam" a meta, e o pode gastar já
 //   vem descontado. Transferências agendadas para a conta da meta não contam
 //   de novo como saída até o mês dela.
 // - Reserva pessoal: o valor que a pessoa separa por mês para si (lanche,
@@ -98,26 +98,50 @@ const indiceDe = (txt) => { const [a, m] = String(txt || '').split('-').map(Numb
 
 /**
  * Situação de cada meta hoje: quanto já tem, quanto falta, em quantos meses.
- * `guardado` vem do saldo da conta ligada ou, sem conta, do valor informado.
- * `separado` é a parte que está em conta comum e por isso sai do disponível.
+ * O "já tenho" vem das separações: valores tirados do saldo de cada conta ou
+ * cofrinho (`separacoes: [{ contaId, valor }]`). Uma conta não separa mais do
+ * que tem: o que passar do saldo (menos o que outras metas já separaram dela)
+ * não conta. Metas antigas: `contaId` (o saldo inteiro da conta) ou
+ * `guardado` (valor informado, tratado como dinheiro das contas comuns).
+ * Devolve { metas, comprometido: Map contaId → total separado, foraDeConta }.
  */
 export function avaliarMetas(metas, contas, saldos, hoje = new Date()) {
   const atual = hoje.getFullYear() * 12 + hoje.getMonth();
-  return (metas || []).map((m) => {
+  const comprometido = new Map();
+  const restante = (id) => Math.max(0, (saldos.get(id) ?? 0) - (comprometido.get(id) ?? 0));
+  const separar = (id, v) => {
+    const efetivo = arredondar(Math.min(Math.max(0, v), restante(id)));
+    if (efetivo > 0) comprometido.set(id, arredondar((comprometido.get(id) ?? 0) + efetivo));
+    return efetivo;
+  };
+  let foraDeConta = 0;
+  const lista = (metas || []).map((m) => {
     const valor = paraNumero(m.valor);
-    const conta = m.contaId ? contas.find((c) => c.id === m.contaId) : null;
-    const guardado = arredondar(conta ? Math.max(0, saldos.get(conta.id) ?? 0) : paraNumero(m.guardado));
+    const partes = [];
+    for (const sep of m.separacoes || []) {
+      const conta = contas.find((c) => c.id === sep.contaId);
+      if (!conta) continue;
+      const pedido = paraNumero(sep.valor);
+      partes.push({ contaId: conta.id, conta, pedido, valor: separar(conta.id, pedido) });
+    }
+    if (m.contaId && !(m.separacoes || []).length) {
+      const conta = contas.find((c) => c.id === m.contaId);
+      if (conta) partes.push({ contaId: conta.id, conta, pedido: null, valor: separar(conta.id, Math.min(valor, saldos.get(conta.id) ?? 0)) });
+    }
+    const avulso = !(m.separacoes || []).length && !m.contaId ? paraNumero(m.guardado) : 0;
+    foraDeConta += avulso;
+    const guardado = arredondar(partes.reduce((s, x) => s + x.valor, 0) + avulso);
     const alvo = indiceDe(m.mes) ?? atual;
     return {
-      ...m, valor, guardado, conta: conta || null,
+      ...m, valor, guardado, partes, avulso,
       falta: arredondar(Math.max(0, valor - guardado)),
-      separado: conta && ehCofrinho(conta) ? 0 : arredondar(Math.min(guardado, valor)),
       alvoIdx: Math.max(0, alvo - atual),
       vencida: alvo < atual,
       ano: Math.floor(alvo / 12), mesAlvo: alvo % 12,
       pct: valor > 0 ? Math.min(100, (guardado / valor) * 100) : 0,
     };
   });
+  return { metas: lista, comprometido, foraDeConta: arredondar(foraDeConta) };
 }
 
 export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
@@ -127,13 +151,18 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
   const porId = new Map(lancamentos.map((l) => [String(l.id), l]));
   const dia0 = meiaNoite(hoje);
   const lista = [];
-  const metas = avaliarMetas(dados.metas, contas, agora.saldos, hoje);
-  const separadoMetas = arredondar(metas.reduce((s, m) => s + m.separado, 0));
-  agora.separadoMetas = separadoMetas;
-  agora.livre = arredondar(agora.disponivel - separadoMetas);
-  // Conta ligada a meta → último mês (índice) em que ela ainda está juntando.
+  const { metas, comprometido, foraDeConta } = avaliarMetas(dados.metas, contas, agora.saldos, hoje);
+  // Hoje dividido em três: livre (contas comuns menos o separado delas),
+  // para metas (tudo o que foi separado, de qualquer conta) e cofrinhos (o resto deles).
+  let deComuns = foraDeConta, deCofrinhos = 0;
+  for (const [id, v] of comprometido) if (cofres.has(id)) deCofrinhos += v; else deComuns += v;
+  agora.comprometido = comprometido;
+  agora.paraMetas = arredondar(deComuns + deCofrinhos);
+  agora.livre = arredondar(agora.disponivel - deComuns);
+  agora.cofrinhosLivres = arredondar(agora.guardado - deCofrinhos);
+  // Conta de onde uma meta separa → último mês (índice) em que ela ainda está juntando.
   const contaDeMeta = new Map();
-  for (const m of metas) if (m.contaId) contaDeMeta.set(m.contaId, Math.max(contaDeMeta.get(m.contaId) ?? -1, m.alvoIdx));
+  for (const m of metas) for (const x of m.partes) contaDeMeta.set(x.contaId, Math.max(contaDeMeta.get(x.contaId) ?? -1, m.alvoIdx));
   const reserva = paraNumero(dados.reservaPessoal?.valor);
   meses = Math.min(36, Math.max(meses, ...metas.map((m) => m.alvoIdx + 1)));
   let saldo = agora.livre;

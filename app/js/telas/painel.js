@@ -14,9 +14,9 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { estado } from '../ui/estado.js';
-import { projecaoMensal, explicarMes } from '../motor/projecao.js';
-import { salvarConta, podeApagarConta, ajusteDeConta, contasPorBanco, ehCofrinho, bancoDaConta } from '../motor/contas.js';
-import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
+import { projecaoMensal, explicarMes, avaliarMetas } from '../motor/projecao.js';
+import { salvarConta, podeApagarConta, ajusteDeConta, contasPorBanco, ehCofrinho, bancoDaConta, tipoDaConta, TIPOS_CONTA } from '../motor/contas.js';
+import { paraNumero, formatarNumero, formatarMoeda } from '../motor/dinheiro.js';
 import { nomeMes, lerDataBR } from '../motor/datas.js';
 import { BANCOS, BANCOS_ORDEM, logoDoBanco } from '../dados/bancos.js';
 import { gravarContas, gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
@@ -37,6 +37,7 @@ function selo(bancoId) {
 }
 
 /** Frase com valores: os números viram .valor (o olho esconde). */
+const arredondarTela = (n) => Math.round(n * 100) / 100;
 const frase = (partes) => partes.map((p) => (typeof p === 'string' ? p : valor(p.v)));
 
 // ---------- Blocos da tela ----------
@@ -51,10 +52,10 @@ function blocoHoje(p) {
       <button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>
     </div>
     <div class="ini-hoje__valor ${h.total < 0 ? 'negativo' : ''}">${valorGrande(h.total)}</div>
-    <dl class="ini-hoje__partes ${h.separadoMetas > 0 ? 'ini-hoje__partes--3' : ''}">
+    <dl class="ini-hoje__partes ${h.paraMetas > 0 ? 'ini-hoje__partes--3' : ''}">
       <div><dt>Livre</dt><dd class="${h.livre < 0 ? 'sai' : ''}">${valor(h.livre)}</dd></div>
-      ${h.separadoMetas > 0 ? html`<div><dt>Para metas</dt><dd>${valor(h.separadoMetas)}</dd></div>` : ''}
-      <div><dt>Em cofrinhos</dt><dd>${valor(h.guardado)}</dd></div>
+      ${h.paraMetas > 0 ? html`<div><dt>Para metas</dt><dd>${valor(h.paraMetas)}</dd></div>` : ''}
+      <div><dt>Em cofrinhos</dt><dd>${valor(h.cofrinhosLivres)}</dd></div>
     </dl>
   </div>`;
 }
@@ -71,7 +72,7 @@ function blocoPodeGastar(p) {
     : html`Não dá para gastar nada além do que já está lançado. ${m.fim < 0
       ? html`${nomeDoMes(m)} fecha em ${valor(m.fim)}: para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
       : html`${nomeDoMes(m)} fecha no zero.`}`;
-  const metas = p.metas.reduce((s, x) => s + x.falta + x.separado, 0);
+  const metas = arredondarTela(p.metas.reduce((s, x) => s + x.falta, 0) + p.hoje.paraMetas);
   const descontos = [
     metas > 0 ? html`${valor(metas)} das metas` : null,
     p.reserva > 0 ? html`${valor(p.reserva)} por mês da reserva pessoal` : null,
@@ -124,17 +125,19 @@ function blocoMetas(p) {
         </button>
       </li>
     </ul>
-    ${p.metas.length ? '' : html`<p class="ini-nota">Crie uma meta para juntar um valor até um mês (ex.: documentação da casa em março). O que ela precisa sai do “pode gastar”.</p>`}
+    ${p.metas.length ? '' : html`<p class="ini-nota">Crie uma meta para juntar um valor até um mês (ex.: uma viagem em julho). O que ela precisa sai do “pode gastar”.</p>`}
   </section>`;
 }
 
-function linhaConta(c, dentro = false) {
+function linhaConta(c, p, dentro = false) {
   const cofre = ehCofrinho(c);
+  const metas = p.hoje.comprometido.get(c.id) || 0;
+  const tipo = TIPOS_CONTA[tipoDaConta(c)];
   return html`
   <li>
     <button type="button" class="ini-conta ${dentro ? 'ini-conta--dentro' : ''}" data-conta="${c.id}">
       ${dentro ? html`<span class="ini-conta__marca ${cofre ? 'cofre' : ''}" aria-hidden="true">${cofre ? icone('dinheiro', 14) : ''}</span>` : selo(bancoValido(c))}
-      <span class="ini-conta__texto"><b>${c.nome}</b>${dentro ? html`<small>${cofre ? 'Cofrinho' : 'Conta'}</small>` : ''}</span>
+      <span class="ini-conta__texto"><b>${c.nome}</b><small>${tipo}${metas > 0 ? html` · ${valor(metas)} para metas` : ''}</small></span>
       <span class="ini-conta__valor ${c.saldo < 0 ? 'sai' : ''}">${valor(c.saldo)}</span>
     </button>
   </li>`;
@@ -146,43 +149,39 @@ function blocoContas(dados, p) {
   <section class="ini-secao" aria-labelledby="ini-contas-titulo">
     <header class="ini-secao__topo">
       <h2 id="ini-contas-titulo">Contas e cofrinhos</h2>
-      <button type="button" class="ini-mais" data-nova-conta>${icone('mais', 16)}<span class="rot">Conta ou cofrinho</span></button>
+      <button type="button" class="ini-mais" data-nova-conta>${icone('mais', 16)}<span class="rot">Conta</span></button>
     </header>
     <ul class="ini-bancos">
       ${grupos.map((g) => {
         const todas = [...g.contas, ...g.cofrinhos];
         const nome = BANCOS[g.banco]?.nome || 'Outras contas';
-        if (todas.length === 1 && !ehCofrinho(todas[0])) {
-          return html`<li class="ini-banco"><ul class="ini-lista">${linhaConta(todas[0])}</ul></li>`;
-        }
+        if (todas.length === 1) return html`<li class="ini-banco"><ul class="ini-lista">${linhaConta(todas[0], p)}</ul></li>`;
+        const resumo = [
+          g.contas.length ? `${g.contas.length} ${g.contas.length === 1 ? 'conta' : 'contas'}` : null,
+          g.cofrinhos.length ? `${g.cofrinhos.length} ${g.cofrinhos.length === 1 ? 'cofrinho' : 'cofrinhos'}` : null,
+        ].filter(Boolean).join(' · ');
         return html`
         <li class="ini-banco">
-          <div class="ini-banco__topo">${selo(g.banco)}<span class="ini-conta__texto"><b>${nome}</b><small>${g.cofrinhos.length ? `${g.cofrinhos.length} ${g.cofrinhos.length === 1 ? 'cofrinho' : 'cofrinhos'}` : `${g.contas.length} contas`}</small></span><span class="ini-conta__valor">${valor(g.total)}</span></div>
-          <ul class="ini-lista ini-lista--dentro">${todas.map((c) => linhaConta(c, true))}</ul>
-          <button type="button" class="ini-novo-cofre" data-novo-cofre="${g.banco}">${icone('mais', 14)}<span class="rot">Cofrinho no ${nome}</span></button>
+          <button type="button" class="ini-conta ini-banco__topo" data-banco="${g.banco}">${selo(g.banco)}<span class="ini-conta__texto"><b>${nome}</b><small>${resumo}</small></span><span class="ini-conta__valor">${valor(g.total)}</span></button>
+          <ul class="ini-lista ini-lista--dentro">${todas.map((c) => linhaConta(c, p, true))}</ul>
         </li>`;
       })}
     </ul>
-    <p class="ini-nota">Os saldos são um espelho do que você vê no app de cada banco. Se algum estiver diferente, toque nele e atualize.</p>
+    <p class="ini-nota">Os saldos são um espelho do que você vê no app de cada banco. Toque num banco ou numa conta para conferir, atualizar ou criar um cofrinho.</p>
   </section>`;
 }
 
 function linhaMes(m, i, p) {
   const fora = !m.considerado;
-  const apertado = m === p.mesMaisApertado;
+  const apertado = m === p.mesMaisApertado && !m.atual && m.fim >= 0;
   return html`
   <li>
     <button type="button" class="ini-mes ${fora ? 'ini-mes--fora' : ''}" data-mes-proj="${i}">
       <span class="ini-mes__nome"><b>${nomeDoMes(m)}${m.ano !== p.meses[0].ano || m.mes === 0 ? html` <small>${m.ano}</small>` : ''}</b>
-        ${m.atual ? html`<em class="ini-mes__etq">Agora</em>` : apertado && p.mesMaisApertado.fim >= 0 && !m.atual ? html`<em class="ini-mes__etq ini-mes__etq--aviso">Mais apertado</em>` : ''}</span>
+        ${m.atual ? html`<em class="ini-mes__etq">Agora</em>` : apertado ? html`<em class="ini-mes__etq ini-mes__etq--aviso">Mais apertado</em>` : ''}</span>
       <span class="ini-mes__fim ${m.fim < 0 ? 'sai' : ''}">${valor(m.fim)}</span>
-      <span class="ini-mes__conta">
-        ${m.atual
-          ? html`Hoje ${valor(m.inicio)} · mês ${comSinal(m.resultado)}`
-          : html`Do mês ${comSinal(m.resultado)} · veio de ${nomeMes((m.mes + 11) % 12)} ${comSinal(m.inicio)}`}
-      </span>
-      ${fora ? html`<span class="ini-mes__frase">Sem entradas lançadas para este mês: só aparecem as saídas.</span>`
-        : html`<span class="ini-mes__frase">${frase(explicarMes(m))}</span>`}
+      <span class="ini-mes__conta">${fora ? 'Sem entradas lançadas' : html`${m.resultado >= 0 ? 'Sobra' : 'Falta'} ${valor(Math.abs(m.resultado))} no mês`}</span>
+      <span class="ini-mes__seta" aria-hidden="true">${icone('seta', 16)}</span>
     </button>
   </li>`;
 }
@@ -198,7 +197,7 @@ function blocoMeses(p) {
   return html`
   <section class="ini-secao" id="mes-a-mes" aria-labelledby="ini-meses-titulo">
     <header class="ini-secao__topo"><h2 id="ini-meses-titulo">Mês a mês</h2></header>
-    <p class="ini-nota ini-nota--topo">Quanto sobra no fim de cada mês com o que já está lançado. O que sobra num mês passa para o seguinte; o que falta também.</p>
+    <p class="ini-nota ini-nota--topo">Quanto você terá no fim de cada mês. A sobra de um mês passa para o seguinte. Toque no mês para ver a conta.</p>
     <ul class="ini-meses">${visiveis.map((m, i) => linhaMes(m, i, p))}</ul>
     ${escondidos > 0 ? html`<button type="button" class="ini-mais ini-mais--meses" data-todos-meses>${icone('baixo', 16)}<span class="rot">Ver mais ${escondidos} ${escondidos === 1 ? 'mês' : 'meses'} (sem entradas lançadas)</span></button>` : ''}
   </section>`;
@@ -249,14 +248,21 @@ function detalheMes(m, p) {
   <div class="folha__acoes"><button type="button" class="botao botao--vidro" data-ver-extrato="${m.ano * 12 + m.mes}">${icone('movimentos', 18)}<span class="rot">Ver ${nomeMes(m.mes)} no extrato</span></button></div>`;
 }
 
-function detalheConta(c) {
+function detalheConta(c, p) {
   const cofre = ehCofrinho(c);
   const banco = BANCOS[bancoValido(c)]?.nome || 'Outra conta';
+  const metas = p.hoje.comprometido.get(c.id) || 0;
+  const quais = p.metas.filter((m) => m.partes.some((x) => x.contaId === c.id && x.valor > 0));
   return html`
   <header class="folha__topo">${selo(bancoValido(c))}<button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-  <p class="suave pequeno ini-folha-banco">${banco}${cofre ? ' · Cofrinho' : ''}</p>
+  <p class="suave pequeno ini-folha-banco">${banco} · ${TIPOS_CONTA[tipoDaConta(c)]}</p>
   <h2 class="folha__titulo">${c.nome}</h2>
   <div class="folha__valor ${c.saldo < 0 ? 'sai' : ''}">${valorGrande(c.saldo)}</div>
+  ${metas > 0 ? html`<dl class="ini-conta-mes">
+    <div><dt>Separado para metas</dt><dd>${valor(metas)}</dd></div>
+    ${quais.map((m) => html`<div class="ini-conta-mes__sub"><dt>${m.nome}</dt><dd>${valor(m.partes.filter((x) => x.contaId === c.id).reduce((s2, x) => s2 + x.valor, 0))}</dd></div>`)}
+    <div class="ini-conta-mes__total"><dt>${cofre ? 'Resto no cofrinho' : 'Livre nesta conta'}</dt><dd>${valor(c.saldo - metas)}</dd></div>
+  </dl>` : ''}
   <p class="ini-explica">${cofre ? 'Dinheiro guardado: conta em “Você tem hoje”, mas fica fora do que pode gastar.' : 'Confira com o saldo no app do banco. Se estiver diferente, atualize aqui.'}</p>
   <div class="folha__acoes">
     <button type="button" class="botao botao--branco" data-atualizar="${c.id}">${icone('ajuste', 18)}<span class="rot">Atualizar saldo</span></button>
@@ -264,13 +270,29 @@ function detalheConta(c) {
       <button type="button" class="botao botao--vidro" data-editar="${c.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>
       <button type="button" class="botao botao--vidro botao--perigo" data-apagar="${c.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
     </div>
-    ${!cofre && logoDoBanco(bancoValido(c)) ? html`<button type="button" class="botao botao--fantasma" data-novo-cofre="${bancoValido(c)}">${icone('mais', 16)}<span class="rot">Criar cofrinho no ${banco}</span></button>` : ''}
+    ${logoDoBanco(bancoValido(c)) ? html`<button type="button" class="botao botao--fantasma" data-novo-cofre="${bancoValido(c)}">${icone('mais', 16)}<span class="rot">Criar cofrinho no ${banco}</span></button>` : ''}
+  </div>`;
+}
+
+function detalheBanco(bancoId, dados, p) {
+  const g = contasPorBanco(dados.contas, p.hoje.saldos).find((x) => x.banco === bancoId);
+  const nome = BANCOS[bancoId]?.nome || 'Outras contas';
+  const todas = g ? [...g.contas, ...g.cofrinhos] : [];
+  return html`
+  <header class="folha__topo">${selo(bancoId)}<button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
+  <h2 class="folha__titulo">${nome}</h2>
+  <div class="folha__valor">${valorGrande(g?.total || 0)}</div>
+  <ul class="ini-lista">${todas.map((c) => linhaConta(c, p, true))}</ul>
+  <div class="folha__acoes">
+    <button type="button" class="botao botao--vidro" data-novo-cofre="${bancoId}">${icone('mais', 18)}<span class="rot">Novo cofrinho no ${nome}</span></button>
+    <button type="button" class="botao botao--fantasma" data-nova-conta-banco="${bancoId}">${icone('mais', 16)}<span class="rot">Outra conta no ${nome}</span></button>
   </div>`;
 }
 
 function formConta(c, { banco, cofrinho } = {}) {
   const bancoAtual = c ? bancoValido(c) : banco || BANCOS_ORDEM[0];
   const cofre = c ? ehCofrinho(c) : !!cofrinho;
+  const tipo = c ? tipoDaConta(c) : cofre ? 'cofrinho' : 'corrente';
   return html`
   <form class="form-lanc" data-form-conta="${c?.id || ''}" novalidate>
     <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${c ? 'Editar' : cofre ? 'Novo cofrinho' : 'Nova conta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
@@ -279,7 +301,11 @@ function formConta(c, { banco, cofrinho } = {}) {
         <label class="ini-banco-op"><input type="radio" name="banco" value="${id}" ${id === bancoAtual ? 'checked' : ''}>${selo(id)}<small>${BANCOS[id].nome}</small></label>`)}
       </div>
     </div>
-    <label class="interruptor"><span><b>É um cofrinho</b><small>Dinheiro guardado dentro do banco, com nome próprio</small></span><input type="checkbox" name="cofrinho" ${cofre ? 'checked' : ''}><i></i></label>
+    <div class="campo"><span>Tipo</span>
+      <div class="segmento" role="radiogroup" aria-label="Tipo">${Object.entries(TIPOS_CONTA).map(([id, rot]) => html`
+        <label class="segmento__op"><input type="radio" name="tipo" value="${id}" ${id === tipo ? 'checked' : ''}><span>${rot}</span></label>`)}
+      </div>
+    </div>
     <label class="campo"><span data-rotulo-nome>${cofre ? 'Nome do cofrinho (igual ao do banco)' : 'Nome (opcional)'}</span><input name="nome" value="${c?.nome || ''}" placeholder="${cofre ? 'Ex.: Reserva, Viagem' : 'Usa o nome do banco'}" autocomplete="off"></label>
     ${c ? '' : html`<label class="campo"><span>Saldo de hoje no banco</span><div class="valor-campo valor-campo--p"><span>R$</span><input name="saldo" inputmode="numeric" data-moeda placeholder="0,00"></div></label>`}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${c ? 'Salvar' : cofre ? 'Criar cofrinho' : 'Criar conta'}</button></div>
@@ -308,22 +334,40 @@ function confirmarApagar(c) {
   </div>`;
 }
 
-function opcoesConta(contas, atual) {
-  return html`<option value="">Não está numa conta específica</option>${contas.map((c) => html`<option value="${c.id}" ${c.id === atual ? 'selected' : ''}>${ehCofrinho(c) ? `Cofrinho ${c.nome} (${BANCOS[bancoValido(c)]?.nome || ''})` : c.nome}</option>`)}`;
+/** Quanto cada conta ainda pode separar para a meta `idMeta` (saldo menos o que as outras metas já separaram). */
+function livreParaMeta(dados, p, idMeta) {
+  const outras = (dados.metas || []).filter((m) => m.id !== idMeta);
+  const { comprometido } = avaliarMetas(outras, dados.contas, p.hoje.saldos);
+  return new Map(dados.contas.map((c) => [c.id, Math.max(0, (p.hoje.saldos.get(c.id) ?? 0) - (comprometido.get(c.id) ?? 0))]));
 }
 
-function formMeta(m, contas, hoje) {
+function formMeta(m, dados, p, hoje) {
   const mesPadrao = (() => { const d = new Date(hoje.getFullYear(), hoje.getMonth() + 3, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; })();
   const minimo = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}`;
+  const livre = livreParaMeta(dados, p, m?.id);
+  const atual = new Map();
+  const avaliada = m ? p.metas.find((x) => x.id === m.id) : null;
+  for (const x of avaliada?.partes || []) atual.set(x.contaId, (atual.get(x.contaId) || 0) + x.valor);
+  const contas = dados.contas.filter((c) => (livre.get(c.id) || 0) > 0.005 || atual.has(c.id));
+  const avulso = avaliada?.avulso || 0;
   return html`
   <form class="form-lanc" data-form-meta="${m?.id || ''}" novalidate>
     <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${m ? 'Editar meta' : 'Nova meta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-    <label class="campo"><span>Para quê</span><input name="nome" value="${m?.nome || ''}" placeholder="Ex.: Documentação da casa" autocomplete="off"></label>
-    <label class="campo"><span>Quanto precisa juntar</span><div class="valor-campo valor-campo--p"><span>R$</span><input name="valor" inputmode="numeric" data-moeda value="${m ? formatarNumero(m.valor) : ''}" placeholder="0,00"></div></label>
+    <label class="campo"><span>Para quê</span><input name="nome" value="${m?.nome || ''}" placeholder="Ex.: Viagem" autocomplete="off"></label>
+    <label class="campo"><span>Quanto precisa juntar</span><div class="valor-campo valor-campo--p"><span>R$</span><input name="valor" inputmode="numeric" data-moeda value="${m ? formatarNumero(paraNumero(m.valor)) : ''}" placeholder="0,00"></div></label>
     <label class="campo"><span>Até quando</span><input type="month" name="mes" value="${m?.mes || mesPadrao}" min="${minimo}"></label>
-    <label class="campo"><span>Onde está o dinheiro dela</span><select name="contaId">${opcoesConta(contas, m?.contaId)}</select></label>
-    <label class="campo" data-campo-guardado ${m?.contaId ? 'hidden' : ''}><span>Quanto já tem separado</span><div class="valor-campo valor-campo--p"><span>R$</span><input name="guardado" inputmode="numeric" data-moeda value="${m && !m.contaId ? formatarNumero(m.guardado || 0) : ''}" placeholder="0,00"></div></label>
-    <p class="dica suave pequeno">Com um cofrinho, o que já tem é o saldo dele. O que já está separado e o que falta juntar saem do “pode gastar”.</p>
+    <div class="campo"><span>Quanto já tem: separe do saldo das suas contas</span>
+      <ul class="ini-separar">${contas.map((c) => html`
+        <li>
+          ${selo(bancoValido(c))}
+          <span class="ini-conta__texto"><b>${c.nome}</b><small>${TIPOS_CONTA[tipoDaConta(c)]} · pode separar ${valor(livre.get(c.id) || 0)}</small></span>
+          <span class="ini-separar__campo"><span>R$</span><input data-separar="${c.id}" data-max="${livre.get(c.id) || 0}" inputmode="numeric" data-moeda value="${atual.get(c.id) ? formatarNumero(atual.get(c.id)) : ''}" placeholder="0,00" aria-label="Separar de ${c.nome}"></span>
+        </li>`)}
+      </ul>
+      ${avulso > 0 ? html`<input type="hidden" name="avulso" value="${avulso}">` : ''}
+    </div>
+    <p class="ini-separar__total" data-total-separado></p>
+    <p class="dica suave pequeno">O que você separar fica comprometido com a meta: sai do livre da conta e do “pode gastar”. O que faltar juntar sai das sobras dos meses até o prazo.</p>
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${m ? 'Salvar meta' : 'Criar meta'}</button></div>
   </form>`;
 }
@@ -346,7 +390,8 @@ function detalheMeta(m, p) {
     <div><dt>Meta</dt><dd>${valor(m.valor)}</dd></div>
     <div><dt>Já tem</dt><dd>${valor(m.guardado)}</dd></div>
     <div><dt>Prazo</dt><dd>${prazoMeta(m)}</dd></div>
-    <div><dt>Onde está</dt><dd>${m.conta ? (ehCofrinho(m.conta) ? `Cofrinho ${m.conta.nome}` : m.conta.nome) : 'Separado (sem conta)'}</dd></div>
+    ${m.partes.filter((x) => x.valor > 0).map((x) => html`<div class="ini-conta-mes__sub"><dt>Separado de ${x.conta.nome}</dt><dd>${valor(x.valor)}</dd></div>`)}
+    ${m.avulso > 0 ? html`<div class="ini-conta-mes__sub"><dt>Separado (sem conta)</dt><dd>${valor(m.avulso)}</dd></div>` : ''}
     ${m.falta > 0.005 ? html`<div><dt>Guardar por mês</dt><dd>${valor(m.porMes)}</dd></div>` : ''}
   </dl>
   <div class="folha__acoes">
@@ -376,6 +421,15 @@ const mascara = (input) => {
   input.value = d ? formatarNumero(parseInt(d, 10) / 100) : '';
 };
 
+/** Mostra quanto a meta já tem com o que foi digitado em cada conta. */
+function totalSeparado(corpo) {
+  const alvo = corpo.querySelector('[data-total-separado]');
+  if (!alvo) return;
+  const soma = [...corpo.querySelectorAll('[data-separar]')].reduce((s, i) => s + paraNumero(i.value || '0'), 0) + paraNumero(corpo.querySelector('[name=avulso]')?.value || '0');
+  const meta = paraNumero(corpo.querySelector('[name=valor]')?.value || '0');
+  montar(alvo, html`Já tem ${valor(soma)}${meta > 0 ? html` · falta ${valor(Math.max(0, meta - soma))}` : ''}`);
+}
+
 /** Monta o Início em `alvo`. `irParaExtrato()` troca para o extrato (no mês de `estado`). */
 export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
   const raiz = document.createElement('div');
@@ -390,6 +444,7 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     const c = dados.contas.find((x) => x.id === id);
     return c && { ...c, saldo: p.hoje.saldos.get(id) ?? 0 };
   };
+  const proj = () => projecaoMensal(dados, hoje(), { meses: 12 });
   const bruta = (id) => dados.brutos.contas.find((c) => c.id === id) || dados.contas.find((c) => c.id === id);
   const limpar = ({ _saldoInicial, _ordem, ...resto }) => resto;
 
@@ -404,15 +459,17 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
   const abrir = (conteudo, rotulo) => {
     if (folha && document.body.contains(folha.el)) { folha.trocar(conteudo); return; }
     folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
-    folha.corpo.addEventListener('input', (e) => { if (e.target.matches('[data-moeda]')) mascara(e.target); });
-    folha.corpo.addEventListener('change', (e) => {
-      if (e.target.name === 'contaId') { folha.corpo.querySelector('[data-campo-guardado]').hidden = !!e.target.value; return; }
-      if (e.target.name !== 'cofrinho') return;
-      const rot = folha.corpo.querySelector('[data-rotulo-nome]');
-      const inp = folha.corpo.querySelector('[name=nome]');
-      rot.textContent = e.target.checked ? 'Nome do cofrinho (igual ao do banco)' : 'Nome (opcional)';
-      inp.placeholder = e.target.checked ? 'Ex.: Reserva, Viagem' : 'Usa o nome do banco';
+    folha.corpo.addEventListener('input', (e) => {
+      if (e.target.matches('[data-moeda]')) mascara(e.target);
+      if (e.target.matches('[data-separar], [name=valor]')) totalSeparado(folha.corpo);
     });
+    folha.corpo.addEventListener('change', (e) => {
+      if (e.target.name !== 'tipo') return;
+      const cofre = e.target.value === 'cofrinho';
+      folha.corpo.querySelector('[data-rotulo-nome]').textContent = cofre ? 'Nome do cofrinho (igual ao do banco)' : 'Nome (opcional)';
+      folha.corpo.querySelector('[name=nome]').placeholder = cofre ? 'Ex.: Reserva, Viagem' : 'Usa o nome do banco';
+    });
+    totalSeparado(folha.corpo);
     folha.corpo.addEventListener('submit', aoEnviar);
   };
 
@@ -422,10 +479,11 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     const botao = form.querySelector('[type=submit]');
     if (form.dataset.formConta !== undefined) {
       const id = form.dataset.formConta || null;
-      const cofrinho = form.cofrinho.checked;
+      const tipo = form.querySelector('[name=tipo]:checked')?.value || 'corrente';
+      const cofrinho = tipo === 'cofrinho';
       const fontes = dados.brutos.contas.length ? dados.brutos.contas : dados.contas.map(limpar);
       const r = salvarConta({
-        id, nome: form.nome.value, cofrinho,
+        id, nome: form.nome.value, tipo,
         banco: form.querySelector('[name=banco]:checked')?.value || bruta(id)?.banco || 'outros',
         saldoInicial: id ? undefined : paraNumero(form.saldo?.value || '0'),
       }, fontes);
@@ -435,11 +493,21 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
       if (await salvar(() => gravarContas(dados, { docs: [limpar(r.doc)] }), msg)) { folha?.fechar(); renderizar(); } else botao.disabled = false;
     } else if (form.dataset.formMeta !== undefined) {
       const id = form.dataset.formMeta || null;
-      const r = salvarMeta({
-        id, nome: form.nome.value, valor: paraNumero(form.valor.value), mes: form.mes.value,
-        contaId: form.contaId.value || null, guardado: paraNumero(form.guardado.value || '0'),
-      }, dados.metas || []);
+      const campos = [...form.querySelectorAll('[data-separar]')];
+      const demais = campos.find((i) => paraNumero(i.value || '0') > Number(i.dataset.max) + 0.005);
+      if (demais) {
+        const c = dados.contas.find((x) => x.id === demais.dataset.separar);
+        avisar(`${c?.nome || 'Essa conta'} só tem ${formatarMoeda(Number(demais.dataset.max))} para separar.`, 'erro');
+        demais.focus(); return;
+      }
+      const separacoes = campos.map((i) => ({ contaId: i.dataset.separar, valor: paraNumero(i.value || '0') }));
+      const avulso = paraNumero(form.avulso?.value || '0');
+      const r = salvarMeta({ id, nome: form.nome.value, valor: paraNumero(form.valor.value), mes: form.mes.value, separacoes }, dados.metas || []);
       if (r.erro) { avisar(r.erro, 'erro'); return; }
+      if (avulso > 0 && !separacoes.some((x) => x.valor > 0)) {
+        const m = r.metas.find((x) => x.nome === form.nome.value.trim() && x.mes === form.mes.value);
+        if (m) { delete m.separacoes; m.guardado = avulso; }
+      }
       botao.disabled = true;
       if (await salvar(() => gravarRaiz(dados, { metas: r.metas }), id ? 'Meta salva.' : 'Meta criada.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;
     } else if (form.hasAttribute('data-form-reserva')) {
@@ -462,11 +530,12 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.conta) abrir(detalheConta(contaComSaldo(d.conta)), 'Conta');
+    if (d.conta) abrir(detalheConta(contaComSaldo(d.conta), proj()), 'Conta');
+    else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');
     else if (d.atualizar) abrir(formAtualizar(contaComSaldo(d.atualizar)), 'Atualizar saldo');
     else if (d.editar) abrir(formConta(bruta(d.editar)), 'Editar');
     else if (d.novoCofre) abrir(formConta(null, { banco: d.novoCofre, cofrinho: true }), 'Novo cofrinho');
-    else if (d.editarMeta) abrir(formMeta((dados.metas || []).find((m) => m.id === d.editarMeta), dados.contas, hoje()), 'Editar meta');
+    else if (d.editarMeta) abrir(formMeta((dados.metas || []).find((m) => m.id === d.editarMeta), dados, proj(), hoje()), 'Editar meta');
     else if (d.apagarMeta) {
       b.disabled = true;
       if (await salvar(() => gravarRaiz(dados, { metas: apagarMeta(d.apagarMeta, dados.metas || []) }), 'Meta apagada.')) { fl.fechar(); renderizar(); } else b.disabled = false;
@@ -486,10 +555,11 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
   }
 
   raiz.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-conta],[data-nova-conta],[data-novo-cofre],[data-mes-proj],[data-olho],[data-rolar],[data-todos-meses],[data-meta],[data-nova-meta],[data-reserva]');
+    const b = e.target.closest('[data-conta],[data-banco],[data-nova-conta],[data-novo-cofre],[data-mes-proj],[data-olho],[data-rolar],[data-todos-meses],[data-meta],[data-nova-meta],[data-reserva]');
     if (!b) return;
     const d = b.dataset;
-    if (d.conta) abrir(detalheConta(contaComSaldo(d.conta)), 'Conta');
+    if (d.conta) abrir(detalheConta(contaComSaldo(d.conta), proj()), 'Conta');
+    else if (d.banco) abrir(detalheBanco(d.banco, dados, proj()), 'Banco');
     else if (b.hasAttribute('data-nova-conta')) abrir(formConta(null), 'Nova conta');
     else if (d.novoCofre) abrir(formConta(null, { banco: d.novoCofre, cofrinho: true }), 'Novo cofrinho');
     else if (d.mesProj) {
@@ -499,7 +569,7 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     else if (d.meta) {
       const p = projecaoMensal(dados, hoje(), { meses: 12 });
       abrir(detalheMeta(p.metas.find((m) => m.id === d.meta), p), 'Meta');
-    } else if (b.hasAttribute('data-nova-meta')) abrir(formMeta(null, dados.contas, hoje()), 'Nova meta');
+    } else if (b.hasAttribute('data-nova-meta')) abrir(formMeta(null, dados, proj(), hoje()), 'Nova meta');
     else if (b.hasAttribute('data-reserva')) abrir(formReserva(paraNumero(dados.reservaPessoal?.valor)), 'Reserva pessoal');
     else if (b.hasAttribute('data-todos-meses')) { todosOsMeses = true; renderizar(); }
     else if (d.rolar) document.getElementById(d.rolar)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
