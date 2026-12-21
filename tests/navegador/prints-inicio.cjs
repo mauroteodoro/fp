@@ -55,7 +55,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       
       // Itaú tem a conta e os dois cofrinhos dentro.
       const itau = await texto(pg, '.ini-banco:has(.ini-conta--dentro)');
-      conferir(/Itaú/.test(itau) && /Reserva/.test(itau) && /Viagem/.test(itau) && /2 cofrinhos/.test(itau), 'cofrinhos fora do Itaú: ' + itau);
+      conferir(/Itaú/.test(itau) && /Reserva/.test(itau) && /Conta corrente/.test(itau) && /2 cofrinhos/.test(itau) && /para metas/.test(itau), 'Itaú errado: ' + itau);
       conferir((await textos(pg, '.ini-mes')).length === 5, 'mês a mês deveria mostrar dez→abr');
       await pg.click('[data-todos-meses]'); await pg.waitForTimeout(200);
       conferir((await textos(pg, '.ini-mes')).length === 12, 'ver mais não mostrou os 12 meses');
@@ -63,7 +63,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       // Metas e reserva: a meta da casa (cofrinho Reserva) e a reserva pessoal de 400.
       const metas = await texto(pg, '#ini-metas-titulo + *, .ini-secao:has(#ini-metas-titulo)');
       console.log('metas:', metas);
-      conferir(/Documentação da casa/.test(metas) && /R\$ 400,00/.test(metas), 'metas/reserva não aparecem');
+      conferir(/Viagem/.test(metas) && /R\$ 400,00/.test(metas), 'metas/reserva não aparecem');
       conferir(/descontados/.test(await texto(pg, '.ini-gastar')), 'pode gastar não diz o que foi descontado');
       await pg.click('[data-meta="meta_1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       console.log('meta:', await texto(pg, '.folha'));
@@ -75,11 +75,19 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.fill('.folha [name=nome]', 'Notebook novo');
       await pg.fill('.folha [name=valor]', '300000');
       await pg.fill('.folha [name=mes]', '2027-06');
-      await pg.fill('.folha [name=guardado]', '50000');
+      conferir(await pg.getAttribute('.folha [name=nome]', 'placeholder') === 'Ex.: Viagem', 'exemplo da meta não é genérico');
+      // Itaú tem 9.300,70 e já separou 1.000 para a Viagem: pode separar 8.300,70.
+      conferir(/pode separar R\$ 8\.300,70/.test(await texto(pg, '.ini-separar li:has([data-separar="conta_1"])')), 'livre para separar do Itaú errado');
+      await pg.fill('.folha [data-separar="conta_3"]', '99999'); // Inter só tem 905,50
+      await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
+      conferir(await pg.$('.folha form'), 'aceitou separar mais do que a conta tem');
+      await pg.fill('.folha [data-separar="conta_3"]', '50000');
+      await pg.fill('.folha [data-separar="conta_5"]', '10000');
+      conferir(/Já tem R\$ 600,00 · falta R\$ 2\.400,00/.test(await texto(pg, '[data-total-separado]')), 'total separado não atualiza: ' + await texto(pg, '[data-total-separado]'));
       await pg.screenshot({ path: `${saida}/celular-${tema}-nova-meta.png` });
       await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
       const gm = await pg.evaluate(() => window.__gravacoes.filter((g) => g[3]?.mergeFields?.includes('metas')).map((g) => g[2].metas).pop());
-      conferir(gm && gm.length === 2 && gm[1].nome === 'Notebook novo' && gm[1].valor === 3000 && gm[1].guardado === 500 && gm[1].mes === '2027-06', 'meta gravada errada: ' + JSON.stringify(gm));
+      conferir(gm && gm.length === 2 && gm[1].nome === 'Notebook novo' && gm[1].valor === 3000 && JSON.stringify(gm[1].separacoes) === '[{"contaId":"conta_3","valor":500},{"contaId":"conta_5","valor":100}]' && gm[1].mes === '2027-06', 'meta gravada errada: ' + JSON.stringify(gm));
       conferir(/Para metas/.test(await texto(pg, '.ini-hoje')), 'separado para metas não aparece');
 
       // Reserva pessoal: muda para 350.
@@ -100,7 +108,10 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
 
       // Novo cofrinho no Itaú: grava a conta com cofrinho: true e o banco certo.
-      await pg.click('.ini-banco:has(.ini-conta--dentro) [data-novo-cofre]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(450);
+      conferir(!(await pg.$('.inicio [data-novo-cofre]')), 'ainda tem "+ cofrinho" solto no Início');
+      await pg.click('[data-banco="itau"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      await pg.screenshot({ path: `${saida}/celular-${tema}-banco.png` });
+      await pg.click('.folha [data-novo-cofre]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(300);
       await pg.screenshot({ path: `${saida}/celular-${tema}-novo-cofrinho.png` });
       await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
       conferir(await pg.$('.folha form'), 'cofrinho sem nome foi aceito');

@@ -47,6 +47,21 @@
 .ini-por-mes { font-size: 12.5px; font-weight: 400; color: var(--texto-2); margin-left: 2px; }
 .ini-definir { font-size: 13.5px; padding: 6px 12px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); }
 
+/* Separar o "já tenho" de cada conta */
+.ini-separar { list-style: none; display: grid; }
+.ini-separar li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--borda); }
+.ini-separar .ini-conta__texto b { font-size: 14.5px; }
+.ini-separar .ini-conta__texto small { font-size: 12px; }
+.ini-separar__campo { flex: none; display: flex; align-items: center; gap: 4px; width: 118px; height: 42px; padding: 0 10px; border-radius: 12px; background: var(--campo); border: 1px solid var(--borda); font-size: 13px; color: var(--texto-2); }
+.ini-separar__campo:focus-within { border-color: var(--tinta); }
+.ini-separar__campo input { width: 100%; min-width: 0; height: 100% !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: inherit; font-size: 15px; color: var(--texto); text-align: right; font-variant-numeric: tabular-nums; outline: none; }
+.ini-separar__total { font-size: 14px; color: var(--texto-2); margin-top: -4px; }
+.ini-separar__total .valor { color: var(--texto); font-weight: 500; }
+.ini-conta-mes__sub dt { padding-left: 12px; font-size: 13.5px; }
+.ini-conta-mes__sub dd { font-size: 13.5px; color: var(--texto-2); }
+.ini-mes__seta { grid-column: 2; grid-row: 2; justify-self: end; color: var(--texto-3); }
+.ini-banco__topo { padding: 14px 2px 6px; }
+
 /* Seções */
 .ini-secao { margin-top: 30px; scroll-margin-top: 16px; }
 .ini-secao__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
@@ -60,7 +75,6 @@
 /* Contas por banco */
 .ini-bancos, .ini-lista, .ini-meses, .ini-itens { list-style: none; }
 .ini-banco { border-bottom: 1px solid var(--borda); padding-bottom: 6px; }
-.ini-banco__topo { display: flex; align-items: center; gap: 12px; padding: 14px 2px 6px; }
 .ini-conta { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 2px 8px; text-align: left; border-radius: 10px; transition: background .2s; }
 .ini-conta:hover { background: var(--sutil); }
 .ini-conta--dentro { padding: 9px 2px 9px 0; }
@@ -86,7 +100,7 @@
 .ini-mes__etq { font-style: normal; font-size: 11.5px; height: 20px; padding: 0 8px; border-radius: var(--pilula); display: inline-grid; place-items: center; background: var(--sutil-forte); color: var(--texto); }
 .ini-mes__etq--aviso { background: rgba(var(--atencao-rgb), .14); color: var(--atencao); }
 .ini-mes__fim { font-size: 16px; font-weight: 500; white-space: nowrap; text-align: right; }
-.ini-mes__conta { grid-column: 1 / -1; font-size: 13px; color: var(--texto-2); }
+.ini-mes__conta { grid-column: 1; font-size: 13px; color: var(--texto-2); }
 .ini-mes__frase { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; color: var(--texto); opacity: .82; }
 .ini-mes--fora { opacity: .55; }
 
