@@ -1,5 +1,5 @@
 import { html, montar, $ } from '../ui/dom.js';
-import { logo } from '../ui/marca.js';
+import { logotipo } from '../ui/marca.js';
 import { icone } from '../ui/icones.js';
 import { entrar, recuperarSenha } from '../firebase.js';
 
@@ -17,7 +17,7 @@ export function telaLogin(raiz) {
   <main class="login">
     <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
     <form class="login__caixa vidro" novalidate>
-      <div class="login__marca">${logo(64)}<span>Norte</span></div>
+      <div class="login__marca">${logotipo(46)}</div>
       <h1 class="titulo">Entrar</h1>
       <p class="suave">Suas finanças, no rumo certo.</p>
       <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="username" required placeholder="voce@email.com"></label>
