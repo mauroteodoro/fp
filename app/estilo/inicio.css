@@ -1,0 +1,131 @@
+/* Início do Norte (dez/2026): sóbrio, no mesmo desenho do Extrato. Número
+   grande do que você tem, um bloco com "pode gastar agora", contas por banco
+   com os cofrinhos dentro, e o mês a mês. Cor só onde é dinheiro: verde entra,
+   vermelho sai ou falta. */
+
+.sai { color: var(--perda); }
+.inicio { max-width: 720px; margin: 0 auto; padding: 6px 20px calc(120px + env(safe-area-inset-bottom)); }
+
+/* Você tem hoje */
+.ini-hoje { padding: 4px 0 20px; }
+.ini-hoje__topo { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--texto-2); }
+.ini-hoje__valor { font-size: 40px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; margin: 0 0 14px; }
+.ini-hoje__valor .centavos { font-size: 20px; color: var(--texto-2); margin-left: 1px; }
+.ini-hoje__valor.negativo { color: var(--perda); }
+.ini-hoje__partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ini-hoje__partes div { display: grid; gap: 4px; min-width: 0; }
+.ini-hoje__partes dt { font-size: 12.5px; color: var(--texto-2); }
+.ini-hoje__partes dd { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Pode gastar agora: o único bloco com fundo, porque é a resposta principal */
+.ini-gastar { padding: 18px 18px 14px; border-radius: var(--raio); background: var(--cartao); border: 1px solid var(--borda); }
+.ini-gastar h2 { font-size: 14px; font-weight: 500; color: var(--texto-2); }
+.ini-gastar__valor { font-size: 32px; font-weight: 500; letter-spacing: -.035em; line-height: 1.15; margin: 2px 0 8px; color: var(--ganho); }
+.ini-gastar__valor .centavos { font-size: 17px; opacity: .7; }
+.ini-gastar--falta .ini-gastar__valor { color: var(--perda); }
+.ini-gastar p { font-size: 14px; line-height: 1.45; color: var(--texto-2); }
+.ini-gastar p .valor { color: var(--texto); font-weight: 500; }
+.ini-gastar__link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; height: 34px; padding: 0 12px 0 10px; border-radius: var(--pilula); font-size: 13.5px; color: var(--texto); border: 1px solid var(--borda-forte); transition: background .2s; }
+.ini-gastar__link:hover { background: var(--sutil); }
+
+/* Seções */
+.ini-secao { margin-top: 30px; scroll-margin-top: 16px; }
+.ini-secao__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
+.ini-secao__topo h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.ini-mais { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 9px; border-radius: var(--pilula); font-size: 13.5px; border: 1px solid var(--borda-forte); transition: background .2s; }
+.ini-mais:hover { background: var(--sutil); }
+.ini-mais--meses { margin-top: 14px; }
+.ini-nota { margin-top: 12px; font-size: 13px; line-height: 1.45; color: var(--texto-2); }
+.ini-nota--topo { margin: 10px 0 4px; }
+
+/* Contas por banco */
+.ini-bancos, .ini-lista, .ini-meses, .ini-itens { list-style: none; }
+.ini-banco { border-bottom: 1px solid var(--borda); padding-bottom: 6px; }
+.ini-banco__topo { display: flex; align-items: center; gap: 12px; padding: 14px 2px 6px; }
+.ini-conta { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px 2px 8px; text-align: left; border-radius: 10px; transition: background .2s; }
+.ini-conta:hover { background: var(--sutil); }
+.ini-conta--dentro { padding: 9px 2px 9px 0; }
+.ini-conta__marca { flex: none; width: 34px; display: grid; place-items: center; color: var(--texto-3); }
+.ini-conta__marca::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--borda-forte); }
+.ini-conta__marca.cofre::before { display: none; }
+.ini-conta__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ini-conta__texto b { font-size: 15.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ini-conta--dentro .ini-conta__texto b { font-size: 15px; font-weight: 400; }
+.ini-conta__texto small { font-size: 12.5px; color: var(--texto-2); }
+.ini-conta__valor { flex: none; font-size: 15.5px; font-weight: 500; white-space: nowrap; }
+.ini-conta--dentro .ini-conta__valor { font-weight: 400; }
+.ini-novo-cofre { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0 0 6px 46px; padding: 0 10px 0 6px; border-radius: var(--pilula); font-size: 13px; color: var(--texto-2); transition: color .2s, background .2s; }
+.ini-novo-cofre:hover { color: var(--texto); background: var(--sutil); }
+
+/* Mês a mês */
+.ini-meses li { border-bottom: 1px solid var(--borda); }
+.ini-mes { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding: 15px 2px; text-align: left; border-radius: 10px; transition: background .2s; }
+.ini-mes:hover { background: var(--sutil); }
+.ini-mes__nome { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ini-mes__nome b { font-size: 16px; font-weight: 500; }
+.ini-mes__nome b small { font-size: 13px; font-weight: 400; color: var(--texto-2); }
+.ini-mes__etq { font-style: normal; font-size: 11.5px; height: 20px; padding: 0 8px; border-radius: var(--pilula); display: inline-grid; place-items: center; background: var(--sutil-forte); color: var(--texto); }
+.ini-mes__etq--aviso { background: rgba(var(--atencao-rgb), .14); color: var(--atencao); }
+.ini-mes__fim { font-size: 16px; font-weight: 500; white-space: nowrap; text-align: right; }
+.ini-mes__conta { grid-column: 1 / -1; font-size: 13px; color: var(--texto-2); }
+.ini-mes__frase { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; color: var(--texto); opacity: .82; }
+.ini-mes--fora { opacity: .55; }
+
+/* Folhas do Início */
+.ini-folha-banco { margin-top: 12px; }
+.ini-folha-banco + .folha__titulo { margin-top: 2px; }
+.ini-explica { font-size: 14.5px; line-height: 1.5; color: var(--texto); margin-bottom: 8px; }
+.ini-conta-mes { display: grid; margin-top: 6px; }
+.ini-conta-mes div { display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--borda); font-size: 14.5px; }
+.ini-conta-mes dt { color: var(--texto-2); }
+.ini-conta-mes__total { border-bottom: 0 !important; font-weight: 500; }
+.ini-conta-mes__total dt { color: var(--texto); }
+.ini-sub { font-size: 14px; font-weight: 600; margin: 18px 0 4px; }
+.ini-itens li { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--borda); font-size: 14px; }
+.ini-item__data { flex: none; width: 42px; font-size: 12.5px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.ini-item__texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-item__texto small { font-size: 11.5px; color: var(--texto-2); }
+.ini-itens li > span:last-child { white-space: nowrap; }
+
+/* Escolha do banco no formulário */
+.ini-bancos-op { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.ini-banco-op { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 16px; border: 1px solid var(--borda); background: var(--campo); cursor: pointer; transition: border-color .2s, background .2s; }
+.ini-banco-op input { position: absolute; opacity: 0; pointer-events: none; }
+.ini-banco-op small { font-size: 12px; color: var(--texto-2); text-align: center; }
+.ini-banco-op:has(input:checked) { border-color: var(--tinta); background: var(--sutil-forte); }
+.ini-banco-op:has(input:checked) small { color: var(--texto); }
+.ini-banco-op:has(input:focus-visible) { outline: 2px solid var(--gelo); outline-offset: 2px; }
+.valor-campo .sinal { font-size: 26px; width: 36px; color: var(--texto-2); }
+
+/* Barra de telas: embaixo no celular, pílula flutuante no computador */
+.barra-telas {
+  position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  background: var(--vidro-solido); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--borda-forte);
+}
+.barra-telas__item { height: 52px; display: grid; place-items: center; align-content: center; gap: 3px; font-size: 12px; color: var(--texto-2); border-radius: 14px; transition: color .2s; }
+.barra-telas__item .rot { line-height: 1; }
+.barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 500; }
+.barra-telas__item[aria-current="page"] .ic { stroke-width: 2.2; }
+body.com-folha .barra-telas { visibility: hidden; }
+.com-barra .botao-novo { bottom: calc(86px + env(safe-area-inset-bottom)); }
+.com-barra #avisos { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.com-barra .inicio, .com-barra .extrato { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
+
+@media (min-width: 900px) {
+  .inicio { padding-top: 18px; }
+  .inicio .extrato__titulo { font-size: 40px; }
+  .ini-hoje__valor { font-size: 48px; }
+  .barra-telas {
+    left: 50%; right: auto; bottom: 22px; transform: translateX(-50%);
+    grid-template-columns: repeat(2, auto); gap: 4px; padding: 5px;
+    border: 1px solid var(--borda-forte); border-radius: var(--pilula);
+    box-shadow: 0 14px 30px -14px var(--sombra);
+  }
+  .barra-telas__item { height: 42px; padding: 0 20px; grid-auto-flow: column; gap: 8px; font-size: 14.5px; border-radius: var(--pilula); }
+  .barra-telas__item[aria-current="page"] { background: var(--tinta); color: var(--sobre-tinta); }
+  .com-barra .botao-novo { bottom: 22px; }
+  .com-barra #avisos { bottom: 96px; }
+}

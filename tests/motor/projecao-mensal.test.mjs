@@ -1,0 +1,135 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { projecaoMensal, explicarMes, saldosDeHoje } from '../../app/js/motor/projecao.js';
+import { salvarConta, contasPorBanco, ehCofrinho } from '../../app/js/motor/contas.js';
+
+const HOJE = new Date(2026, 11, 21); // 21/12/2026 (salário e vale de dezembro já caíram)
+const texto = (partes) => partes.map((p) => (typeof p === 'string' ? p : `[${p.v}]`)).join('');
+
+const base = () => ({
+  perfil: { regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP' },
+  configHolerite: {
+    '12/2026': { salarioLiquido: 4000, valeAdiantamento: 2000, valor13: 0 },
+    '01/2027': { salarioLiquido: 1500, valeAdiantamento: 500, valor13: 0 }, // volta de férias: menos
+    '02/2027': { salarioLiquido: 2500, valeAdiantamento: 1000, valor13: 0 },
+    '03/2027': { salarioLiquido: 4000, valeAdiantamento: 2000, valor13: 0 },
+  },
+  saldoBaseMensal: {},
+  contas: [
+    { id: 'itau', nome: 'Itaú', banco: 'itau', saldoInicial: 3000, ordem: 0 },
+    { id: 'itau_viagem', nome: 'Viagem', banco: 'itau', saldoInicial: 2000, cofrinho: true, ordem: 1 },
+    { id: 'inter', nome: 'Inter', banco: 'inter', saldoInicial: 500, ordem: 2 },
+  ],
+  lancamentos: [
+    { id: 1, descricao: 'Aluguel', valor: '2500', tipo: 'Despesa', isRecorrente: true, vencimentoOriginal: '10/10/2026', pagamentos: { 202610: 'x', 202611: 'x', 202612: 'x' }, contaId: 'itau' },
+    { id: 2, descricao: 'Luz', valor: '200', tipo: 'Despesa', vencimento: '28/12/2026', pago: false, contaId: 'itau' },
+    { id: 3, descricao: 'Cartão', valor: '3000', tipo: 'Despesa', vencimento: '10/01/2027', pago: false, contaId: 'inter' },
+    { id: 4, descricao: 'Mercado', valor: '400', tipo: 'Despesa', vencimento: '15/12/2026', pago: true, contaId: 'itau' },
+    // Receita sem "conta no resumo" num mês com holerite: é o salário lançado na conta, não soma de novo.
+    { id: 5, descricao: 'Salário jan', valor: '1500', tipo: 'Receita', vencimento: '07/01/2027', pago: false, contaId: 'itau' },
+    // Receita extra marcada para o resumo: soma.
+    { id: 6, descricao: 'Freela', valor: '300', tipo: 'Receita', vencimento: '20/02/2027', pago: false, compoeResumo: true, contaId: 'inter' },
+    // Guardar no cofrinho em fevereiro (sai do disponível) e tirar em março (volta).
+    { id: 7, descricao: 'Guardar', valor: '100', tipo: 'Despesa', isTransferencia: true, isTerceiro: false, transferenciaParId: 8, vencimento: '05/02/2027', pago: false, contaId: 'itau' },
+    { id: 8, descricao: 'Guardar', valor: '100', tipo: 'Receita', isTransferencia: true, isTerceiro: false, transferenciaParId: 7, vencimento: '05/02/2027', pago: false, contaId: 'itau_viagem' },
+    { id: 9, descricao: 'Resgate', valor: '1000', tipo: 'Despesa', isTransferencia: true, isTerceiro: false, transferenciaParId: 10, vencimento: '05/03/2027', pago: false, contaId: 'itau_viagem' },
+    { id: 10, descricao: 'Resgate', valor: '1000', tipo: 'Receita', isTransferencia: true, isTerceiro: false, transferenciaParId: 9, vencimento: '05/03/2027', pago: false, contaId: 'itau' },
+    // Transferência entre contas comuns: não muda o disponível.
+    { id: 11, descricao: 'Itaú → Inter', valor: '700', tipo: 'Despesa', isTransferencia: true, isTerceiro: false, transferenciaParId: 12, vencimento: '22/12/2026', pago: false, contaId: 'itau' },
+    { id: 12, descricao: 'Itaú → Inter', valor: '700', tipo: 'Receita', isTransferencia: true, isTerceiro: false, transferenciaParId: 11, vencimento: '22/12/2026', pago: false, contaId: 'inter' },
+    // Despesa lançada dentro do cofrinho fica fora do disponível.
+    { id: 13, descricao: 'Passagem', valor: '900', tipo: 'Despesa', vencimento: '15/01/2027', pago: false, contaId: 'itau_viagem' },
+  ],
+});
+
+test('saldo de hoje separa disponível e cofrinhos', () => {
+  const d = base();
+  const s = saldosDeHoje(d.contas, d.lancamentos);
+  // Itaú: 3000 − 2500×3 (aluguel pago out/nov/dez) − 400 = −4900; Inter 500; Viagem 2000.
+  assert.equal(s.disponivel, -4400);
+  assert.equal(s.guardado, 2000);
+  assert.equal(s.total, -2400);
+});
+
+test('projeção acumula a sobra de um mês para o outro', () => {
+  const d = base();
+  d.contas[0].saldoInicial = 12000; // disponível hoje = 12000 − 7900 + 500 = 4600
+  const p = projecaoMensal(d, HOJE, { meses: 6 });
+  const [dez, jan, fev, mar, abr] = p.meses;
+  assert.equal(dez.inicio, 4600);
+  assert.deepEqual(dez.holerite, []); // salário e vale de dezembro já caíram
+  assert.equal(dez.saidas, 200); // só a luz; transferência entre contas comuns fica fora
+  assert.equal(dez.fim, 4400);
+  // Janeiro: holerite 2000; "Salário jan" sem resumo não soma de novo; aluguel 2500 + cartão 3000; passagem no cofrinho fica fora.
+  assert.equal(jan.entradas, 2000);
+  assert.equal(jan.receitasForaDoResumo, 1500);
+  assert.equal(jan.saidas, 5500);
+  assert.equal(jan.inicio, 4400);
+  assert.equal(jan.fim, 900);
+  // Fevereiro: 3500 + freela 300 − aluguel 2500 − guardar 100.
+  assert.equal(fev.entradas, 3800);
+  assert.equal(fev.saidas, 2600);
+  assert.equal(fev.fim, 2100);
+  // Março: 6000 + resgate 1000 − 2500.
+  assert.equal(mar.entradas, 7000);
+  assert.equal(mar.fim, 6600);
+  // Abril: sem holerite e sem receitas: não conta para "pode gastar".
+  assert.equal(abr.temEntrada, false);
+  assert.equal(abr.considerado, false);
+  assert.equal(mar.considerado, true);
+  // Mês mais apertado: janeiro.
+  assert.equal(p.mesMaisApertado.mes, 0);
+  assert.equal(p.podeGastar, 900);
+});
+
+test('sem holerite, toda receita lançada soma', () => {
+  const d = base();
+  d.configHolerite = {};
+  d.contas[0].saldoInicial = 12000;
+  const p = projecaoMensal(d, HOJE, { meses: 3 });
+  assert.equal(p.meses[1].entradas, 1500);
+  assert.equal(p.meses[1].receitasForaDoResumo, 0);
+});
+
+test('no mês atual só entra a parte do holerite que ainda vai cair', () => {
+  const d = base();
+  const p = projecaoMensal(d, new Date(2026, 11, 3), { meses: 1 });
+  assert.deepEqual(p.meses[0].holerite.map((h) => h.nome), ['Salário', 'Vale']);
+  const p2 = projecaoMensal(d, new Date(2026, 11, 15), { meses: 1 });
+  assert.deepEqual(p2.meses[0].holerite.map((h) => h.nome), ['Vale']);
+});
+
+test('explicação do exemplo do Mauro: +300 em março, −100 em abril, ficam 200', () => {
+  const abril = { ano: 2027, mes: 3, atual: false, inicio: 300, resultado: -100, fim: 200 };
+  assert.equal(texto(explicarMes(abril)), 'Abril sozinho fecharia em [-100], mas a sobra de [300] que veio de março cobre a diferença e ainda ficam [200].');
+  const ruim = { ano: 2027, mes: 3, atual: false, inicio: 300, resultado: -500, fim: -200 };
+  assert.match(texto(explicarMes(ruim)), /ajuda, mas ainda faltam \[200\]/);
+  const sobra = { ano: 2027, mes: 2, atual: false, inicio: 100, resultado: 300, fim: 400 };
+  assert.match(texto(explicarMes(sobra)), /\[400\] passam para abril/);
+  const devendo = { ano: 2027, mes: 1, atual: false, inicio: -200, resultado: 500, fim: 300 };
+  assert.match(texto(explicarMes(devendo)), /começa com \[-200\] de janeiro/);
+  const hoje = { ano: 2026, mes: 11, atual: true, inicio: 1000, entradas: 0, saidas: 200, fim: 800 };
+  assert.equal(texto(explicarMes(hoje)), 'Você tem [1000] disponíveis hoje. Até o fim do mês ainda saem [200]. Sobram [800] para janeiro.');
+});
+
+test('cofrinho: precisa de nome, grava a marca e mantém o saldo inicial na edição', () => {
+  const contas = base().contas;
+  assert.ok(salvarConta({ nome: '  ', banco: 'itau', cofrinho: true }, contas).erro);
+  const novo = salvarConta({ nome: 'Reserva', banco: 'itau', cofrinho: true, saldoInicial: 50 }, contas, { agora: 7 }).doc;
+  assert.deepEqual(novo, { id: 'conta_7', nome: 'Reserva', saldoInicial: 50, banco: 'itau', ordem: 3, cofrinho: true });
+  const edit = salvarConta({ id: 'itau_viagem', nome: 'Viagem 2027', banco: 'itau', cofrinho: false }, contas).doc;
+  assert.equal(edit.saldoInicial, 2000);
+  assert.equal(ehCofrinho(edit), false);
+  assert.equal('cofrinho' in edit, false);
+  const mantem = salvarConta({ id: 'itau_viagem', nome: 'Viagem', banco: 'itau' }, contas).doc;
+  assert.equal(mantem.cofrinho, true);
+});
+
+test('contas agrupadas por banco, cofrinhos depois das contas', () => {
+  const contas = base().contas;
+  const g = contasPorBanco(contas, new Map([['itau', 100], ['itau_viagem', 2000], ['inter', 50]]));
+  assert.deepEqual(g.map((x) => x.banco), ['itau', 'inter']);
+  assert.equal(g[0].total, 2100);
+  assert.equal(g[0].guardado, 2000);
+  assert.deepEqual(g[0].cofrinhos.map((c) => c.nome), ['Viagem']);
+});
