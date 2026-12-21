@@ -223,7 +223,7 @@ export function telaInicio(dados, hoje = new Date()) {
 function itemLista(l, sinal) {
   const d = lerDataBR(l.vencimento || '');
   return html`<li><span class="ini-item__data">${d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : ''}</span>
-    <span class="ini-item__texto">${l.descricao}${l.fixa ? html` <small>fixa</small>` : ''}${l.cofrinho ? html` <small>cofrinho</small>` : ''}${l.parcial ? html` <small>dias que faltam</small>` : ''}</span>
+    <span class="ini-item__texto">${l.descricao}${l.fixa ? html` <small>fixa</small>` : ''}${l.cofrinho ? html` <small>cofrinho</small>` : ''}</span>
     <span class="${sinal > 0 ? 'entra' : 'sai'}">${sinal > 0 ? '+' : '−'}${valor(l.valor)}</span></li>`;
 }
 
@@ -231,7 +231,7 @@ function detalheMes(m, p) {
   const ant = nomeMes((m.mes + 11) % 12);
   const holerite = m.holerite.map((h) => ({ descricao: `${h.nome} (holerite)`, valor: h.valor }));
   const entradas = [...holerite, ...m.receitas];
-  const despesas = [...m.despesas].sort((a, b) => (lerDataBR(a.vencimento || '') || 0) - (lerDataBR(b.vencimento || '') || 0));
+  const despesas = m.despesas.filter((x) => !x.reserva && !x.meta).sort((a, b) => (lerDataBR(a.vencimento || '') || 0) - (lerDataBR(b.vencimento || '') || 0));
   return html`
   <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${m.atual ? 'Este mês' : 'Projeção'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
   <h2 class="folha__titulo">${nomeDoMes(m)} de ${m.ano}</h2>
@@ -241,9 +241,12 @@ function detalheMes(m, p) {
   <dl class="ini-conta-mes">
     <div><dt>${m.atual ? 'Livre hoje' : `Veio de ${ant}`}</dt><dd>${m.atual ? valor(m.inicio) : comSinal(m.inicio)}</dd></div>
     <div><dt>${m.atual ? 'Ainda entra' : 'Entradas do mês'}</dt><dd>${comSinal(m.entradas)}</dd></div>
-    <div><dt>${m.atual ? 'Ainda sai' : 'Saídas do mês'}</dt><dd>${comSinal(-m.saidas)}</dd></div>
-    <div class="ini-conta-mes__total"><dt>${m.fim >= 0 ? `Fica para ${proximoMes(m)}` : 'Falta'}</dt><dd class="${m.fim < 0 ? 'sai' : ''}">${valor(m.fim)}</dd></div>
+    <div><dt>${m.atual ? 'Ainda sai (contas)' : 'Contas do mês'}</dt><dd>${comSinal(-m.saidasContas)}</dd></div>
+    ${m.metasMes > 0 ? html`<div><dt>Para metas</dt><dd>${valor(m.metasMes)}</dd></div>` : ''}
+    ${m.reservaMes > 0 ? html`<div class="ini-conta-mes__estimativa"><dt>Reserva pessoal <em>estimativa</em><small>${m.reservaDias} ${m.reservaDias === 1 ? 'dia restante' : 'dias restantes'}${m.atual ? '' : ' (mês inteiro)'}</small></dt><dd>${valor(m.reservaMes)}</dd></div>` : ''}
+    <div class="ini-conta-mes__total"><dt>${m.fim >= 0 ? `Fica para ${proximoMes(m)}` : 'Falta'}${m.reservaMes > 0 || m.metasMes > 0 ? html`<small>já descontad${m.reservaMes > 0 && m.metasMes > 0 ? 'as a reserva e as metas' : m.reservaMes > 0 ? 'a a reserva estimada' : 'as as metas'}</small>` : ''}</dt><dd class="${m.fim < 0 ? 'sai' : ''}">${valor(m.fim)}</dd></div>
   </dl>
+  ${m.reservaMes > 0 ? html`<p class="ini-nota">A reserva pessoal não é uma conta: é o valor guardado para seus gastos do dia a dia (lanche, combustível) até o fim do mês. Você pode gastar mais ou menos; ela só não entra no “pode gastar”.</p>` : ''}
   ${entradas.length ? html`<h3 class="ini-sub">Entradas</h3><ul class="ini-itens">${entradas.map((l) => itemLista(l, 1))}</ul>` : ''}
   ${m.receitasForaDoResumo > 0 ? html`<p class="ini-nota">${valor(m.receitasForaDoResumo)} em receitas lançadas sem “conta no resumo do mês” ficaram fora, porque o holerite do mês já soma o salário. Se alguma for dinheiro extra, marque essa opção nela.</p>` : ''}
   ${despesas.length ? html`<h3 class="ini-sub">Saídas</h3><ul class="ini-itens">${despesas.map((l) => itemLista(l, -1))}</ul>` : ''}

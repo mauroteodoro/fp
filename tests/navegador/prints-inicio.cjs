@@ -104,8 +104,17 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.click('[data-mes-proj="1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       const det = await texto(pg, '.folha');
       console.log('janeiro:', det);
-      conferir(/Veio de dezembro/.test(det) && /Salário \(holerite\)/.test(det) && /Fatura do cartão/.test(det) && /Reserva pessoal/.test(det), 'detalhe de janeiro incompleto');
+      conferir(/Veio de dezembro/.test(det) && /Salário \(holerite\)/.test(det) && /Fatura do cartão/.test(det) && /Reserva pessoal/.test(det) && /estimativa/.test(det), 'detalhe de janeiro incompleto');
       await pg.screenshot({ path: `${saida}/celular-${tema}-mes-janeiro.png` });
+      await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
+
+      // Dezembro: a reserva aparece como estimativa, fora de "Ainda sai (contas)".
+      await pg.click('[data-mes-proj="0"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      const dez = await texto(pg, '.folha');
+      console.log('dezembro:', dez);
+      conferir(/Reserva pessoal estimativa/.test(dez) && /11 dias restantes/.test(dez) && /já descontad/.test(dez) && /não é uma conta/.test(dez), 'reserva de dezembro não está clara');
+      conferir(!/Reserva pessoal/.test(await texto(pg, '.folha .ini-itens:last-of-type').catch(() => '')), 'reserva apareceu na lista de saídas');
+      await pg.screenshot({ path: `${saida}/celular-${tema}-mes-dezembro.png` });
       await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
 
       // Novo cofrinho no Itaú: grava a conta com cofrinho: true e o banco certo.
