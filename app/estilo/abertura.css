@@ -1,7 +1,15 @@
-/* Abertura: camada por cima de tudo enquanto os anéis de guilhochê se desenham e o "norte" se constrói (ver js/ui/abertura.js). */
-.abertura { position: fixed; inset: 0; z-index: 50; background: var(--noite); cursor: pointer; overflow: hidden; }
-.abertura__tela { position: absolute; inset: 0; display: block; overflow: visible; color: var(--tinta); }
-.abertura__fundo path { fill: none; stroke: var(--tinta); stroke-width: .75; stroke-opacity: .14; }
-.abertura__traco { fill: none; stroke: var(--tinta); stroke-width: 5; stroke-linejoin: round; }
-.abertura__cheio { fill: var(--tinta); opacity: 0; }
-.abertura__agulha { fill: var(--tinta); }
+/* Abertura (ver js/ui/abertura.js): cada parte que se mexe é uma camada própria,
+   e só transform e opacity são animados, para o navegador compor sem redesenhar. */
+.abertura { position: fixed; inset: 0; z-index: 50; cursor: pointer; overflow: hidden; contain: strict; color: var(--tinta); }
+.abertura > div { position: absolute; will-change: transform, opacity; }
+.abertura__veu { inset: 0; background: var(--noite); }
+.abertura__aneis { inset: 0; opacity: 0; }
+.abertura__aneis svg { display: block; fill: none; stroke: var(--tinta); stroke-width: .75; }
+.abertura__palavra { transform-origin: 0 0; }
+.abertura__deslize, .abertura__letra { position: absolute; inset: 0; will-change: transform, opacity; }
+.abertura__letra { opacity: 0; }
+.abertura svg { overflow: visible; }
+.abertura__letra > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.abertura__janela { position: absolute; overflow: hidden; }
+.abertura__agulha { position: absolute; inset: 0; transform: translateY(100%); will-change: transform; }
+.abertura__agulha svg { display: block; width: 100%; height: 100%; }
