@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const raiz = path.resolve(__dirname, '../..');
+const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
 const saida = path.resolve(process.argv[2] || 'prints');
 fs.mkdirSync(saida, { recursive: true });
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -26,13 +27,14 @@ const servidor = http.createServer((req, res) => {
     for (const [nome, vp] of [['celular', { width: 390, height: 844 }], ['computador', { width: 1536, height: 864 }]]) {
       const dirVideo = path.join(saida, `video-${nome}-${tema}`);
       const ctx = await navegador.newContext({ viewport: vp, deviceScaleFactor: 1, recordVideo: { dir: dirVideo, size: vp } });
+      await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
       await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
       const pg = await ctx.newPage();
       pg.on('pageerror', (e) => erros.push(e.message));
       await pg.goto(url);
-      // quadros: mapa se desenhando, palavra traçada, preenchida, subindo e se recolhendo no "o"
+      // quadros: anéis se desenhando, palavra traçada e preenchida, agulha subindo, palavra indo ao cabeçalho e se recolhendo
       let ant = 0;
-      for (const ms of [500, 1100, 1900, 2700, 3500, 4000, 4500]) {
+      for (const ms of [500, 1100, 1700, 2300, 2900, 3300, 3700, 4200]) {
         await pg.waitForTimeout(ms - ant); ant = ms;
         await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-${ms}ms.png` });
       }
