@@ -1,5 +1,6 @@
 // Início do Norte (pedido do Mauro, 21/dez/2026): sóbrio e direto.
-// 1) Quanto você tem hoje: total, disponível e guardado em cofrinhos.
+// 1) Quanto você tem hoje: total, disponível e guardado em cofrinhos, e logo
+//    abaixo as contas por banco (pedido do Mauro: o panorama vem primeiro).
 // 2) Quanto pode gastar agora sem deixar nenhum mês à frente no vermelho, já
 //    descontadas as metas e a reserva pessoal do mês.
 // 2b) Metas (juntar um valor até um mês) e a reserva pessoal (quanto separar
@@ -120,7 +121,7 @@ function blocoMetas(p) {
       <li>
         <button type="button" class="ini-conta ini-reserva" data-reserva>
           <span class="selo selo--icone">${icone('dinheiro', 18)}</span>
-          <span class="ini-conta__texto"><b>Reserva pessoal</b><small>${p.reserva > 0 ? 'Separado todo mês para você: lanche, combustível, um churrasco' : 'Quanto separar por mês para você (lanche, combustível)'}</small></span>
+          <span class="ini-conta__texto"><b>Reserva pessoal</b><small>${p.reserva > 0 ? 'Separado todo mês para você' : 'Quanto separar por mês para você'}</small></span>
           <span class="ini-conta__valor">${p.reserva > 0 ? html`${valor(p.reserva)}<small class="ini-por-mes">/mês</small>` : html`<span class="ini-definir">Definir</span>`}</span>
         </button>
       </li>
@@ -209,9 +210,9 @@ export function telaInicio(dados, hoje = new Date()) {
   <section class="inicio">
     <header class="extrato__topo"><h1 class="extrato__titulo">Início</h1></header>
     ${blocoHoje(p)}
+    ${blocoContas(dados, p)}
     ${blocoPodeGastar(p)}
     ${blocoMetas(p)}
-    ${blocoContas(dados, p)}
     ${blocoMeses(p)}
   </section>`;
 }
