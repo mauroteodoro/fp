@@ -74,6 +74,14 @@
 .ini-conta, .ini-meta, .ini-mes { border-radius: 14px; -webkit-tap-highlight-color: transparent; }
 .ini-conta__texto small { overflow-wrap: anywhere; }
 
+/* Separar mais do que a conta tem: corta e avisa na linha */
+.ini-separar li { flex-wrap: wrap; }
+.ini-separar__erro { flex-basis: 100%; padding-left: 48px; font-size: 12.5px; color: var(--perda); }
+.ini-separar__erro[hidden] { display: none; }
+.ini-aviso { margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.45; color: var(--atencao); background: rgba(var(--atencao-rgb), .1); }
+.ini-meta__alerta { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--perda); }
+.ini-conta-mes__alerta dt, .ini-conta-mes__alerta dd { color: var(--perda) !important; }
+
 /* Seções */
 .ini-secao + .ini-gastar { margin-top: 28px; }
 .ini-secao { margin-top: 30px; scroll-margin-top: 16px; }

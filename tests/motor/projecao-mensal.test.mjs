@@ -231,3 +231,30 @@ test('salvar, editar e apagar meta; reserva', () => {
   assert.deepEqual(apagarMeta('meta_1', metas), []);
   assert.deepEqual(salvarReserva('350'), { valor: 350 });
 });
+
+test('não dá para separar mais do que a conta tem', () => {
+  const limites = new Map([['mp', 5000], ['itau', 0]]);
+  const nomes = new Map([['mp', 'Mercado Pago']]);
+  const r = salvarMeta({ nome: 'Viagem', valor: 9000, mes: '2027-07', separacoes: [{ contaId: 'mp', valor: 5000.01 }] }, [], { limites, nomes });
+  assert.match(r.erro, /Mercado Pago só tem R\$\s?5\.000,00/);
+  assert.equal(r.contaId, 'mp');
+  assert.ok(salvarMeta({ nome: 'Viagem', valor: 9000, mes: '2027-07', separacoes: [{ contaId: 'itau', valor: 1 }] }, [], { limites }).erro);
+  assert.ok(salvarMeta({ nome: 'Viagem', valor: 9000, mes: '2027-07', separacoes: [{ contaId: 'mp', valor: 5000 }] }, [], { limites }).metas);
+});
+
+test('meta já salva que passa do saldo: conta só o que existe e avisa o excedente', () => {
+  const d = base();
+  d.contas[0].saldoInicial = 12000; // Itaú 4100, Inter 500
+  d.metas = [
+    { id: 'm1', nome: 'A', valor: 9000, mes: '2027-03', separacoes: [{ contaId: 'inter', valor: 800 }] },
+    // Antiga, sem conta: pediu 9000, mas o livre das contas comuns é 4100 + 0 (Inter já separado) = 4100.
+    { id: 'm2', nome: 'B', valor: 20000, mes: '2027-05', guardado: 9000 },
+  ];
+  const p = projecaoMensal(d, HOJE, { meses: 3 });
+  assert.equal(p.metas[0].guardado, 500);
+  assert.equal(p.metas[0].excedente, 300);
+  assert.equal(p.metas[1].avulso, 4100);
+  assert.equal(p.metas[1].excedente, 4900);
+  assert.equal(p.hoje.livre, 0);
+  assert.equal(p.hoje.livre + p.hoje.paraMetas + p.hoje.cofrinhosLivres, p.hoje.total);
+});

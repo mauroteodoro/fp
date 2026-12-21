@@ -79,8 +79,9 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       // Itaú tem 9.300,70 e já separou 1.000 para a Viagem: pode separar 8.300,70.
       conferir(/pode separar R\$ 8\.300,70/.test(await texto(pg, '.ini-separar li:has([data-separar="conta_1"])')), 'livre para separar do Itaú errado');
       await pg.fill('.folha [data-separar="conta_3"]', '99999'); // Inter só tem 905,50
-      await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
-      conferir(await pg.$('.folha form'), 'aceitou separar mais do que a conta tem');
+      conferir(await pg.inputValue('.folha [data-separar="conta_3"]') === '905,50', 'campo não parou no saldo do Inter: ' + await pg.inputValue('.folha [data-separar="conta_3"]'));
+      conferir(/Inter só tem R\$\s?905,50 livre/.test(await texto(pg, '#sep-conta_3')), 'sem aviso de limite no Inter');
+      await pg.screenshot({ path: `${saida}/celular-${tema}-meta-limite.png` });
       await pg.fill('.folha [data-separar="conta_3"]', '50000');
       await pg.fill('.folha [data-separar="conta_5"]', '10000');
       conferir(/Já tem R\$ 600,00 · falta R\$ 2\.400,00/.test(await texto(pg, '[data-total-separado]')), 'total separado não atualiza: ' + await texto(pg, '[data-total-separado]'));
