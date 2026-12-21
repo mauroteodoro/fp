@@ -9,4 +9,4 @@ export const BANCOS = {
 /** Ordem em que os bancos aparecem para escolher. */
 export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'carteira', 'outros'];
 
-export const logoDoBanco = (id) => (BANCOS[id] && !BANCOS[id].icone ? `../assets/bancos/${id}.png` : null);
+export const logoDoBanco = (id) => (BANCOS[id] && !BANCOS[id].icone ? `../assets/bancos/transparente/${id}.png` : null);

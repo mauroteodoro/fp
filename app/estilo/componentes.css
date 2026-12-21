@@ -28,8 +28,11 @@
 .campo__acao { position: absolute; right: 6px; top: 6px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--texto-2); }
 
 /* Selo de banco */
-.selo { width: 34px; height: 34px; border-radius: 10px; background: #fff; overflow: hidden; display: grid; place-items: center; flex: none; }
-.selo img { width: 100%; height: 100%; object-fit: cover; }
+.selo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+/* Logos dos bancos: PNG com fundo transparente (assets/bancos/transparente), sem quadrado atrás. */
+.selo img { width: 100%; height: 100%; object-fit: contain; }
+/* Revolut é letra preta: no escuro vira clara para não sumir no fundo. */
+:root:not([data-tema="claro"]) .selo img[src$="/revolut.png"] { filter: invert(1); }
 .selo--icone { background: var(--sutil); border: 1px solid var(--borda); color: var(--texto-2); }
 
 /* Títulos e seções */
