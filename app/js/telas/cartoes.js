@@ -121,6 +121,11 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
   };
   let bandeiraMexida = !!cartao;
   const centro = (el) => el.offsetLeft - (trilho.clientWidth - el.offsetWidth) / 2;
+  /** Tamanho de cada cartão conforme a distância até o meio, a cada quadro da rolagem. */
+  const inflar = () => {
+    const meio = trilho.scrollLeft + trilho.clientWidth / 2;
+    for (const el of trilho.children) el.style.setProperty('--longe', Math.min(1, Math.abs(el.offsetLeft + el.offsetWidth / 2 - meio) / (el.offsetWidth || 1)).toFixed(3));
+  };
   const previa = () => {
     const f = ler();
     form.querySelector('[data-resto]').hidden = !f.contaId;
@@ -141,11 +146,13 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
     const i = indice();
     marcar(i);
     trilho.scrollLeft = centro(trilho.children[i]);
+    inflar();
   };
   let quadro = 0;
   trilho.addEventListener('scroll', () => {
     cancelAnimationFrame(quadro);
     quadro = requestAnimationFrame(() => {
+      inflar();
       const meio = trilho.scrollLeft + trilho.clientWidth / 2;
       const longe = [...trilho.children].map((el) => Math.abs(el.offsetLeft + el.offsetWidth / 2 - meio));
       marcar(longe.indexOf(Math.min(...longe)));

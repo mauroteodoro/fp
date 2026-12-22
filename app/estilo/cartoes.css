@@ -46,8 +46,8 @@
 .cc--pagbank .cc-chip { left: 50%; top: 11%; width: 16.2cqw; }
 .cc--pagbank .cc-onda { left: 68%; top: 14.5%; width: 10cqw; }
 .cc--pagbank .cc-dono { left: 8%; right: 8%; bottom: 23.6%; overflow: hidden; text-overflow: ellipsis; font-size: 5.8cqw; font-weight: 600; text-transform: uppercase; letter-spacing: .01em; }
-.cc--pagbank .cc-pagbank { left: 6.2%; bottom: 7.6%; display: flex; align-items: center; gap: 3cqw; font-size: 10.6cqw; font-style: italic; }
-.cc--pagbank .cc-pagbank img { width: 16cqw; }
+/* símbolo e letras traçados da foto do cartão, no lugar exato */
+.cc--pagbank .cc-pagbank { position: absolute; left: 5.6%; top: 81.4%; width: 57.4%; height: auto; }
 .cc--pagbank .cc-final { right: 8cqw; top: 6.5%; font-size: 5.6cqw; }
 
 /* Revolut (deitado): roxo para azul */
@@ -108,7 +108,7 @@
 .cc-lista, .cc-fila { list-style: none; margin: 0; padding: 0; }
 .cc-lista { display: grid; gap: 18px; }
 .cc-item { width: 100%; display: grid; gap: 10px; text-align: left; transition: transform .2s var(--suave); }
-.cc-item:active, .cc-botao:active { transform: scale(.975); }
+.cc-item:active { transform: scale(.975); }
 .cc-item__linha { display: flex; justify-content: space-between; gap: 10px; padding: 0 6px; font-size: 14.5px; }
 .cc-item__linha b { font-weight: 500; white-space: nowrap; }
 .cc-item__linha--2 { margin-top: -6px; font-size: 12.5px; color: var(--texto-2); }
@@ -225,8 +225,8 @@
 /* Carrossel de aparências no cadastro: arrastar para o lado */
 .cc-carrossel { display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }
 .cc-carrossel::-webkit-scrollbar { display: none; }
-.cc-slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(.9); opacity: .55; transition: transform .25s var(--suave), opacity .25s; }
-.cc-slide.ativo { transform: none; opacity: 1; }
+/* o cartão infla na medida em que chega ao meio (--longe: 0 no meio, 1 ao lado), sem troca brusca */
+.cc-slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(calc(1 - var(--longe, 1) * .1)); opacity: calc(1 - var(--longe, 1) * .45); will-change: transform; }
 .cc-carrossel--em-pe { padding-inline: 23%; scroll-padding-inline: 23%; }
 .cc-slide .cc--em-pe { width: 100%; }
 .cc-escolha { margin: 0 0 6px; }
@@ -240,7 +240,7 @@
 .reflexo-vivo .cc__face { transform: perspective(900px) rotateY(calc(var(--gx, 0) * 5deg)) rotateX(calc(var(--gy, 0) * -4deg)); }
 /* com o celular na mão, a luz é uma mancha larga e fraca que anda pouco, como num cartão de verdade */
 .reflexo-vivo .cc__brilho { animation: none; top: -50%; bottom: -50%; left: -50%; width: 200%; background: radial-gradient(closest-side, rgba(255,255,255,.13), rgba(255,255,255,.06) 45%, rgba(255,255,255,.02) 70%, transparent); transform: translate(calc(var(--gx, 0) * 24%), calc(var(--gy, 0) * 22% - 8%)) rotate(-24deg) scaleY(.72); }
-@media (prefers-reduced-motion: reduce) { .cc-slide { transition: none; } .reflexo-vivo .cc__face { transform: none; } .cc__brilho { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-slide { transform: none; } .reflexo-vivo .cc__face { transform: none; } .cc__brilho { display: none; } }
 .cc-carrossel { position: relative; }
 
 /* Cadastro: primeiro o banco, em logos grandes (só os que já têm conta) */
