@@ -39,6 +39,17 @@ const { preparar } = require('./comum.cjs');
     await salvar(pg);
     conferir(await pg.locator('.cc-item').count() === 3, `${n}: deveria ter 3 cartões`);
 
+    // cartão é só de banco; Caixa sem conta ganha a conta ao salvar
+    await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
+    const bancos = await pg.$$eval('.folha [name=contaId] option', (o) => o.map((x) => x.textContent));
+    conferir(!bancos.some((b) => /Reserva|Viagem|Carteira/.test(b)), `${n}: só bancos (${bancos})`);
+    conferir(bancos.includes('Caixa (criar conta)') && bancos.includes('PagBank (criar conta)'), `${n}: Caixa e PagBank (${bancos})`);
+    await pg.selectOption('.folha [name=contaId]', 'novo:caixa');
+    await pg.click('.folha label:has([name=tipo][value=debito])');
+    await pg.fill('.folha [name=final]', '2222');
+    await salvar(pg);
+    conferir(await pg.locator('.cc-item .cc--caixa').count() === 1, `${n}: cartão da Caixa`);
+
     // compra no crédito: entra na fatura e não pede vencimento nem "pago"
     await pg.click('.barra-telas [data-mais]'); await folha(pg);
     await print(pg, `${n}-2-mais`);
@@ -85,6 +96,11 @@ const { preparar } = require('./comum.cjs');
     await pg.click('.folha .cc-botao >> nth=1'); await folha(pg);
     conferir((await texto(pg, '.folha')).includes('9876'), `${n}: abre o cartão da conta`);
     await print(pg, `${n}-8-debito`);
+    await fecharFolha(pg);
+    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio [data-nova-conta]');
+    await pg.click('.inicio [data-nova-conta]'); await folha(pg);
+    conferir((await pg.locator('.folha .ini-banco-op').count()) === 8, `${n}: 8 opções em Nova conta`);
+    await print(pg, `${n}-9-nova-conta`);
     await fecharFolha(pg);
     await ctx.close();
   }

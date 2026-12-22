@@ -21,7 +21,12 @@ const chip = (metal, emPe) => {
   return `<svg class="cc-chip" viewBox="${emPe ? '0 0 30 40' : '0 0 40 30'}" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset=".6" stop-color="${b}"/><stop offset="1" stop-color="${a}"/></linearGradient></defs><g${emPe ? ' transform="translate(30 0) rotate(90)"' : ''}><rect width="40" height="30" rx="5" fill="url(#${id})"/><path d="M0 10h11l3 3v4l-3 3H0M40 10H29l-3 3v4l3 3h11M14 0l6 7 6-7M14 30l6-7 6 7M20 7v16" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".8"/></g></svg>`;
 };
 
-const AGUA_MP = `<svg class="cc-agua" viewBox="0 0 100 158.6" preserveAspectRatio="none" aria-hidden="true"><g font-family="Outfit, sans-serif" font-weight="800" font-size="34" fill="#000" fill-opacity=".62"><text x="1" y="42" textLength="80" lengthAdjust="spacingAndGlyphs">MER</text><text x="1" y="73" textLength="97" lengthAdjust="spacingAndGlyphs">CADO</text><text x="1" y="104" textLength="97" lengthAdjust="spacingAndGlyphs">PAGO</text></g></svg>`;
+// "MERCADO PAGO" em verniz, traçado letra por letra sobre a foto do cartão dele
+// já sem perspectiva (cartão = 1000 x 1586; as linhas 2 e 3 em escala 1/2).
+const AGUA_MP = `<svg class="cc-agua" viewBox="0 0 1000 1586" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="mp-verniz" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#020203"/><stop offset=".55" stop-color="#08080a"/><stop offset="1" stop-color="#17181a"/></linearGradient></defs><g fill="url(#mp-verniz)" fill-rule="evenodd">
+<path d="M0 117H69L130 268L190 118H297V404H219V222L152 404H108L42 225V404H0Z"/><path d="M335 118H550V184H412V226H535V292H412V340H550V404H335Z"/><path d="M583 118H700C780 118 829 160 829 222C829 262 808 290 775 302L828 404H742L697 320H660V404H583ZM660 183V246H712C738 246 752 233 752 214C752 195 738 183 712 183Z"/>
+<g transform="translate(0 430) scale(.5)"><path d="M445 185C400 90 310 30 200 30C60 30-30 150-30 320C-30 490 60 615 210 615C320 615 400 560 445 470L320 408C295 455 260 485 205 485C105 485 38 415 38 320C38 230 105 162 205 162C255 162 292 190 315 243Z"/><path d="M620 44H815L1018 610H850L810 530H600L578 608H405ZM715 207L652 400H780Z"/><path d="M1032 45H1230C1450 45 1590 170 1590 325C1590 500 1440 612 1230 612H1026ZM1185 178V485H1260C1360 485 1433 420 1433 322C1433 240 1360 178 1270 178Z"/><path d="M1598 334a292 292 0 1 0 584 0a292 292 0 1 0-584 0ZM1753 333a135 163 0 1 0 270 0a135 163 0 1 0-270 0Z"/></g>
+<g transform="translate(0 770) scale(.5)"><path d="M-20 22H250C360 30 425 100 425 205C425 320 340 390 210 390H92V572H-20ZM92 150V262H205C245 262 270 240 270 207C270 175 245 150 205 150Z"/><path d="M545 27H735L940 578H782L747 498H515L495 575H333ZM638 192L574 377H702Z"/><path d="M1447 160C1390 70 1300 22 1190 22C1020 22 892 150 892 312C892 480 1020 592 1195 592C1310 592 1400 540 1457 485V268H1180V390H1327V435C1290 455 1245 465 1195 465C1100 465 1040 395 1040 312C1040 222 1105 155 1195 155C1250 155 1295 180 1322 220Z"/><path d="M1475 315a295 290 0 1 0 590 0a295 290 0 1 0-590 0ZM1628 315a155 160 0 1 0 310 0a155 160 0 1 0-310 0Z"/></g></g></svg>`;
 const AGUA_PAGBANK = '<svg class="cc-agua" viewBox="0 0 100 158.6" aria-hidden="true"><g fill="none" stroke="#000" stroke-opacity=".55"><circle cx="66" cy="66" r="23.500" stroke-width="3.400"/><path d="M-4 66C6 24 46 6 76 24c24 15 34 56 16 96" stroke-width="7"/><path d="M42 57C24 66 18 92 30 118c4 8 9 13 15 18" stroke-width="4"/></g></svg>';
 
 const numero = (c) => `<span class="cc-final">•••• ${String(c.final).replace(/[^0-9•]/g, '')}</span>`;
@@ -38,7 +43,7 @@ function miolo(banco, c, conta, dono) {
   }
   if (banco === 'mp') {
     return html`${seguro(AGUA_MP)}${seguro(chip('prata', true))}${seguro(ONDA)}
-      <img class="cc-mao" src="${ARTE}/mp.svg" alt="Mercado Pago">${seguro(marca)}${seguro(numero(c))}<small class="cc-tipo">${c.nome || tipo}</small>`;
+      <img class="cc-mao" src="${ARTE}/mp.png" alt="Mercado Pago">${seguro(marca)}${seguro(numero(c))}<small class="cc-tipo">${c.nome || tipo}</small>`;
   }
   if (banco === 'pagbank') {
     return html`${seguro(AGUA_PAGBANK)}${seguro(marca)}${seguro(chip('prata', true))}${seguro(ONDA)}

@@ -33,10 +33,10 @@
 
 /* Mercado Pago (em pé): preto, nome gigante em verniz */
 .cc--mp .cc__face { --c1: #232426; --c2: #111113; }
-.cc--mp .cc-chip { left: 45%; top: 12%; width: 17cqw; }
-.cc--mp .cc-onda { left: 78%; top: 14%; width: 12cqw; transform: rotate(-90deg); }
+.cc--mp .cc-chip { left: 51%; top: 10.8%; width: 16.6cqw; }
+.cc--mp .cc-onda { left: 81%; top: 12.5%; width: 15cqw; }
 .cc--mp .cc-mao { left: 9%; bottom: 6%; width: 24cqw; }
-.cc--mp .cc-visa { right: 8cqw; bottom: 7.5%; width: 33cqw; }
+.cc--mp .cc-visa { right: 8cqw; bottom: 6.8%; width: 35cqw; }
 .cc--mp .cc-final { left: 10%; bottom: 20%; font-size: 5.6cqw; }
 .cc--mp .cc-tipo { right: 8cqw; bottom: 20.5%; font-size: 5cqw; }
 
@@ -44,7 +44,7 @@
 .cc--pagbank .cc__face { --c1: #2a2b2e; --c2: #18191b; }
 .cc--pagbank .cc-visa { left: 7cqw; top: 6%; width: 33cqw; }
 .cc--pagbank .cc-chip { left: 45%; top: 13%; width: 17cqw; }
-.cc--pagbank .cc-onda { left: 68%; top: 15%; width: 9cqw; transform: rotate(-90deg); }
+.cc--pagbank .cc-onda { left: 69%; top: 14.5%; width: 10cqw; }
 .cc--pagbank .cc-dono { left: 13%; right: 8%; bottom: 22%; overflow: hidden; text-overflow: ellipsis; font-size: 5.4cqw; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
 .cc--pagbank .cc-pagbank { left: 13%; bottom: 8%; display: flex; align-items: center; gap: 3cqw; font-size: 9.6cqw; font-style: italic; }
 .cc--pagbank .cc-pagbank img { width: 14cqw; }

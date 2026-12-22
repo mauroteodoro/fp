@@ -9,21 +9,37 @@ import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, folhaForm, campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido } from '../ui/selo.js';
 import { cartaoVisual, MODELOS, bandeiraPadrao } from '../ui/cartao-visual.js';
-import { BANCOS } from '../dados/bancos.js';
+import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS, CORES } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { nomeMes, dataBR } from '../motor/datas.js';
-import { gravarRaiz, gravarMudancas } from '../dados/gravacao.js';
+import { salvarConta, ehCofrinho } from '../motor/contas.js';
+import { gravarRaiz, gravarMudancas, gravarContas } from '../dados/gravacao.js';
 
 const SITUACAO = { vazia: 'Sem compras', aberta: 'Aberta', fechada: 'Fechada', atrasada: 'Atrasada', paga: 'Paga' };
 
-const contaDe = (dados, c) => dados.contas.find((x) => x.id === c.contaId);
+// cartão é só de banco: cofrinho e carteira física não entram
+const ehDeBanco = (conta) => !!conta && !ehCofrinho(conta) && bancoValido(conta) !== 'carteira';
+const NOVO = 'novo:';
+/** Conta do cartão; "novo:caixa" é o banco que ainda vai ganhar conta ao salvar. */
+const contaDe = (dados, c) => (String(c.contaId).startsWith(NOVO)
+  ? { id: c.contaId, banco: c.contaId.slice(NOVO.length), nome: BANCOS[c.contaId.slice(NOVO.length)].nome }
+  : dados.contas.find((x) => x.id === c.contaId));
+/** Contas de banco e, depois, os bancos ainda sem conta. */
+function opcoesDeBanco(dados) {
+  const contas = dados.contas.filter(ehDeBanco);
+  const tem = new Set(contas.map((c) => bancoValido(c)));
+  return [...contas.map((c) => [c.id, c.nome]),
+    ...BANCOS_ORDEM.filter((b) => !BANCOS[b].icone && !tem.has(b)).map((b) => [NOVO + b, `${BANCOS[b].nome} (criar conta)`])];
+}
 const bancoDe = (dados, c) => bancoValido(contaDe(dados, c) || {});
 const donoDe = (dados) => dados.perfil?.nome || dados.conta?.nome || '';
 const nomeDoBanco = (conta) => (conta ? BANCOS[bancoValido(conta)]?.nome || conta.nome : 'Conta');
 
 /** Cartões das contas dadas, para a folha do banco no Painel. */
 export function cartoesDasContas(dados, ids) {
+  ids = ids.filter((id) => ehDeBanco(dados.contas.find((c) => c.id === id)));
+  if (!ids.length) return '';
   const meus = (dados.cartoes || []).filter((c) => ids.includes(c.contaId));
   return html`<section class="cc-da-conta"><header class="ini-secao__topo"><h3>Cartões</h3>
       <button type="button" class="ini-mais" data-novo-cartao="${ids[0]}">${icone('mais', 14)}<span class="rot">Cartão</span></button></header>
@@ -34,14 +50,14 @@ export function cartoesDasContas(dados, ids) {
 // ---------- Cadastro ----------
 
 export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {}) {
-  const c = cartao || { tipo: 'credito', contaId: contaId || dados.contas[0]?.id, final: '', nome: '', bandeira: '', fechamento: '', vencimento: '', limite: 0 };
+  const c = cartao || { tipo: 'credito', contaId: contaId || opcoesDeBanco(dados)[0][0], final: '', nome: '', bandeira: '', fechamento: '', vencimento: '', limite: 0 };
   if (!c.bandeira) c.bandeira = bandeiraPadrao(bancoDe(dados, c), c.tipo);
   const corInicial = c.cor || corDoBanco(bancoValido(contaDe(dados, c) || {}));
   const dias = [['', 'Escolha'], ...Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`])];
   const folha = abrirFolha(folhaForm('cartao', cartao ? 'Editar cartão' : 'Novo cartão', html`
     <div class="cc-previa" data-previa-cartao></div>
     ${campoSegmento('Tipo', 'tipo', [['credito', 'Crédito'], ['debito', 'Débito']], c.tipo)}
-    ${campoLista('contaId', 'Conta', dados.contas.map((x) => [x.id, x.nome]), c.contaId)}
+    ${campoLista('contaId', 'Banco', opcoesDeBanco(dados), c.contaId)}
     <div class="duas">
       ${campoNumero('final', '4 últimos números', '', '', { exemplo: '1234' })}
       ${campoTexto('nome', 'Nome (opcional)', c.nome, 'Ex.: Platinum')}
@@ -94,6 +110,13 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
     const botao = form.querySelector('[type=submit]');
     botao.disabled = true;
     try {
+      if (r.cartao.contaId.startsWith(NOVO)) {
+        const { doc } = salvarConta({ banco: r.cartao.contaId.slice(NOVO.length), saldoInicial: 0, tipo: 'corrente' }, dados.contas);
+        await gravarContas(dados, { docs: [doc] });
+        r.lista.find((x) => x.id === r.cartao.id).contaId = doc.id;
+        // se o cartão falhar depois, tentar de novo usa a conta já criada
+        form.elements.contaId.selectedOptions[0].value = doc.id;
+      }
       await gravarRaiz(dados, { cartoes: r.lista });
       avisar('Cartão salvo.', 'sucesso');
       folha.fechar();
@@ -132,7 +155,7 @@ function corpoCartao(dados, c, ref, confirmando) {
         <p class="suave pequeno">Fecha em ${dataBR(f.fechamento)} · vence em ${dataBR(f.vencimento)}${c.debitoAutomatico ? ' · débito automático' : ''}</p>
       </div>
       ${f.aberto > 0 ? (confirmando ? html`<div class="cc-pagar">
-          <label class="campo"><span>Pagar ${valor(f.aberto)} com a conta</span><select name="contaPagar">${dados.contas.map((x) => html`<option value="${x.id}" ${x.id === c.contaId ? 'selected' : ''}>${x.nome}</option>`)}</select></label>
+          <label class="campo"><span>Pagar ${valor(f.aberto)} com a conta</span><select name="contaPagar">${dados.contas.filter((x) => !ehCofrinho(x)).map((x) => html`<option value="${x.id}" ${x.id === c.contaId ? 'selected' : ''}>${x.nome}</option>`)}</select></label>
           <button type="button" class="botao botao--branco" data-confirmar-fatura>Confirmar pagamento</button></div>`
       : html`<button type="button" class="botao botao--branco" data-pagar-fatura>${icone('pagar', 18)}<span class="rot">Pagar fatura</span></button>`) : ''}
       ${f.itens.length ? html`<ul class="ana-itens">${f.itens.map((l) => html`<li><span><b>${l.descricao || 'Sem descrição'}</b><small>${l._compra ? dataBR(l._compra).slice(0, 5) : ''}${l.totalParcelas ? ` · parcela ${l.parcelaAtual} de ${l.totalParcelas}` : l.isRecorrente ? ' · todo mês' : ''}</small></span>${valor(l._valor)}</li>`)}</ul>`
