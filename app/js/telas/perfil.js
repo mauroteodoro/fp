@@ -81,7 +81,7 @@ export function telaPerfil(dados, hoje = new Date()) {
       <span><b>${nomeDaPessoa(dados)}</b><small>${c.email}</small></span>${icone('seta', 18)}
     </button>
     ${dados.perfil.norte?.guia ? '' : html`
-    <div class="per-guia"><p>${salarioVigente(dados.perfil, hoje.getFullYear(), hoje.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Norte calcula o que cai em cada mês.'}</p>
+    <div class="per-guia"><p>${salarioVigente(dados.perfil, hoje.getFullYear(), hoje.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o norte calcula o que cai em cada mês.'}</p>
       <button type="button" class="botao botao--branco botao--p" data-guia><span class="rot">Começar</span></button></div>`}
     <section class="per-bloco">
       <header class="ini-secao__topo"><h2>Trabalho</h2></header>
@@ -282,7 +282,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (ultimo) f.guia = true;
     const { norte: _n, ...perfilBruto } = dados.perfil;
     const campos = salvarTrabalho({ ...f, nome: nomeDaPessoa(dados) }, { ...dados, perfilBruto }, desde);
-    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? 'Pronto. O Norte já calculou os seus meses.' : '');
+    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? 'Pronto. O norte já calculou os seus meses.' : '');
   }
 
   async function salvarDesconto(form, encerrar) {

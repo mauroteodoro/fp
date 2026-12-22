@@ -4,7 +4,8 @@
 .abertura img { display: block; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 .abertura__veu { position: absolute; inset: 0; background: var(--noite); will-change: opacity; }
 .abertura__mapa { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
-.abertura__rota { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
+.abertura__rota { position: absolute; left: 0; top: 0; opacity: .5; }
+.abertura__ponta { position: absolute; left: -3px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: 0; will-change: transform, opacity; }
 .abertura__palavra { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
 .abertura__deslize { position: absolute; inset: 0; will-change: transform; }
 .abertura__letra { position: absolute; top: 0; opacity: 0; will-change: transform, opacity; }

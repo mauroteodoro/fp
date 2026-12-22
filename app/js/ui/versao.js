@@ -1,8 +1,8 @@
 // Versão do app: o Norte (atual) ou o app clássico (o app de finanças de antes,
-// em /classico/), para consultar as informações antigas sem sair do Norte.
+// em /classico/), para consultar as informações antigas sem sair do norte.
 // A escolha fica salva neste aparelho (localStorage norte:versao).
 const CHAVE = 'norte:versao';
-export const VERSOES = { norte: 'Norte', classico: 'Versão antiga' };
+export const VERSOES = { norte: 'norte', classico: 'Versão antiga' };
 
 export function versaoAtual() {
   let v = null;
