@@ -26,6 +26,7 @@ function aoInclinar(e) {
   pedirQuadro();
 }
 
+const DESLIZA = '.cc-carrossel, .cc-fila';
 const emFoco = () => document.querySelector('.cc');
 const pedirQuadro = () => { if (!quadro && emFoco()) quadro = requestAnimationFrame(pintar); };
 
@@ -34,14 +35,15 @@ const pedirQuadro = () => { if (!quadro && emFoco()) quadro = requestAnimationFr
 function peloToque(e) {
   if (chegou) return;
   const cartao = e.target.closest?.('.cc');
-  if (!cartao) return;
+  // onde se desliza de um cartão para outro, o dedo não inclina (dava um tranco)
+  if (!cartao || cartao.closest(DESLIZA)) return;
   const r = cartao.getBoundingClientRect();
   x = limitar(((e.clientX - r.left) / r.width) * 2 - 1);
   y = limitar(((e.clientY - r.top) / r.height) * 2 - 1);
   pedirQuadro();
 }
-function pelaRolagem() {
-  if (chegou) return;
+function pelaRolagem(e) {
+  if (chegou || e.target.matches?.(DESLIZA)) return;
   const cartao = emFoco();
   if (!cartao) return;
   const r = cartao.getBoundingClientRect();
