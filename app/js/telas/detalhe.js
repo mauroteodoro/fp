@@ -7,12 +7,13 @@ import { abrirLancamento } from './lancamento.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc, comAnexos } from '../dados/anexos.js';
 import { icone } from '../ui/icones.js';
-import { valorGrande } from '../ui/valores.js';
+import { valor, valorGrande } from '../ui/valores.js';
 import { estado } from '../ui/estado.js';
 import { nomeMes, chaveMesCompacta } from '../motor/datas.js';
 import { origemDoLancamento } from '../motor/calendario.js';
 import { alternarPago, podeAlternarPago } from '../motor/acoes.js';
 import { gravarLancamentos, gravarMudancas, aplicarNaMemoria } from '../dados/gravacao.js';
+import { entradasDoTrabalho } from '../motor/recebimentos.js';
 import { apagarLancamento, encerrarFixa, reativarFixa } from '../motor/lancamentos.js';
 
 /** encerradoEm é o 1º mês sem a fixa (AAAAMM); mostra o último mês com ela. */
@@ -35,6 +36,7 @@ function detalhe(l, dados) {
     ['Pago em', l._pago && typeof pagoEm === 'string' && pagoEm.includes('/') ? pagoEm : null],
     ['Observação', l.observacao],
   ].filter(([, v]) => v);
+  const doTrabalho = l._receita ? entradasDoTrabalho(dados, estado.ano, estado.mes).lista.find((r) => r.lancados.some((x) => String(x.id) === String(l.id))) : null;
   const pode = podeAlternarPago(l);
   const temDoc = dados.brutos.despesas.has(String(l.id));
   const editavel = !l.isAjuste && !l.isTransferencia && temDoc;
@@ -46,6 +48,7 @@ function detalhe(l, dados) {
   <h2 class="folha__titulo">${l.descricao || 'Sem descrição'}</h2>
   <div class="folha__valor ${l.isAjuste || (l.isTransferencia && !l.isTerceiro) ? '' : l._receita ? 'entra' : 'sai'}">${valorGrande(l._receita ? l._valor : -l._valor)}</div>
   <dl class="folha__campos">${campos.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
+  ${doTrabalho ? html`<p class="sal-previa">Conta como ${doTrabalho.nome.toLowerCase()} de ${nomeMes(estado.mes)}${Math.abs(doTrabalho.previsto - doTrabalho.valor) > 0.01 ? html`; o simulador calcula ${valor(doTrabalho.previsto)}` : ''}.${temDoc && !l.isRecorrente ? html` <button type="button" class="sal-link" data-nao-e="${l.id}">Não é o meu ${doTrabalho.nome.toLowerCase()}</button>` : ''}</p>` : ''}
   ${l._anexos?.length || temDoc ? html`
   <div class="folha__anexos">
     <span class="suave pequeno">Comprovantes${l._anexos?.length ? ` (${l._anexos.length})` : ''}</span>
@@ -136,7 +139,9 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
     if (!b) return;
     const d = b.dataset;
     if (d.pagar) { await pagar(d.pagar); if (folha) abrir(d.pagar); }
-    else if (d.editar) {
+    else if (d.naoE) {
+      if (await mudar({ docs: [{ ...bruto(d.naoE), recebimento: 'outro' }] }, 'Certo: ele conta como outra entrada.')) { atualizar(); abrir(d.naoE); }
+    } else if (d.editar) {
       const l = itemPorId(d.editar);
       fl.fechar();
       abrirLancamento(dados, { modo: 'editar', item: { ...bruto(d.editar), vencimento: l.vencimento }, aoSalvar: renderizar });

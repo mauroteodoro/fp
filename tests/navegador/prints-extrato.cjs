@@ -39,7 +39,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     return { ctx, pg };
   }
   const entrar = async (pg) => {
-    await pg.fill('input[name=email]', 'mauro@exemplo.com');
+    await pg.click('[data-email]'); await pg.fill('input[name=email]', 'mauro@exemplo.com');
     await pg.fill('input[name=senha]', 'certa');
     await pg.click('.login [type=submit]');
     await pg.waitForSelector('.inicio'); await pg.click('.barra-telas a[href="#/extrato"]'); await pg.waitForSelector('.extrato'); await pg.mouse.move(0, 0); await pg.waitForTimeout(300);
@@ -99,7 +99,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
     // Entradas
     await pg.click('[data-aba="entradas"]'); await pg.waitForTimeout(200);
-    conferir((await textos(pg, '.ext-grupo--pendente .ext-linha__texto b')).join() === 'Freela site', 'a receber errado');
+    conferir((await textos(pg, '.ext-grupo--pendente .ext-linha__texto b')).sort().join() === '13º, 2ª parcela,Freela site,Vale', 'a receber errado');
     await pg.screenshot({ path: `${saida}/celular-${tema}-entradas.png` });
     await pg.click('[data-aba="saidas"]'); await pg.waitForTimeout(200);
 

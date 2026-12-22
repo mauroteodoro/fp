@@ -22,17 +22,31 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 // Cada folha: como abrir (a partir da tela indicada) e um nome para o print.
 const SO = process.env.SO;
 const FOLHAS = [
-  ['inicio', 'meta', async (pg) => pg.click('[data-meta]')],
-  ['inicio', 'editar-meta', async (pg) => { await pg.click('[data-meta]'); await pg.waitForSelector('[data-editar-meta]'); await pg.click('[data-editar-meta]'); }],
-  ['inicio', 'nova-meta', async (pg) => pg.click('[data-nova-meta]')],
-  ['inicio', 'reserva', async (pg) => pg.click('[data-reserva]')],
+  ['metas', 'meta', async (pg) => pg.click('[data-meta]')],
+  ['metas', 'editar-meta', async (pg) => { await pg.click('[data-meta]'); await pg.waitForSelector('[data-editar-meta]'); await pg.click('[data-editar-meta]'); }],
+  ['metas', 'nova-meta', async (pg) => pg.click('[data-nova-meta]')],
+  ['metas', 'reserva', async (pg) => pg.click('[data-reserva]')],
   ['inicio', 'banco-itau', async (pg) => pg.click('[data-banco="itau"]')],
-  ['inicio', 'conta-mp', async (pg) => pg.click('.ini-conta:has-text("Mercado Pago")', { timeout: 5000 })],
-  ['inicio', 'conta-revolut', async (pg) => pg.click('.ini-conta:has-text("Revolut")', { timeout: 5000 })],
-  ['inicio', 'conta-inter', async (pg) => pg.click('.ini-conta:has-text("Inter")', { timeout: 5000 })],
+  ['inicio', 'conta-mp', async (pg) => pg.click('.ini-tile:has-text("Mercado Pago")')],
+  ['inicio', 'conta-revolut', async (pg) => pg.click('.ini-tile:has-text("Revolut")')],
+  ['inicio', 'conta-inter', async (pg) => pg.click('.ini-tile:has-text("Inter")')],
+  ['inicio', 'nova-conta', async (pg) => pg.click('[data-nova-conta]')],
+  ['inicio', 'saldo-salario', async (pg) => pg.click('[data-saldo="salario"]')],
+  ['inicio', 'recebimento', async (pg) => pg.click('.ini-pergunta')],
+  ['inicio', 'pode-gastar', async (pg) => pg.click('[data-gastar]')],
   ['inicio', 'mes', async (pg) => { if (await pg.$('[data-todos-meses]')) await pg.click('[data-todos-meses]'); await pg.click('[data-mes-proj="1"]'); }],
   ['extrato', 'detalhe', async (pg) => pg.locator('.ext-linha').first().click()],
   ['extrato', 'novo', async (pg) => pg.click('[data-novo]')],
+  ...['horas', 'bonus', 'ferias', 'descontos', 'salario'].map((id) => ['salario', `salario-${id}`, async (pg) => pg.click(`[data-editar="${id}"]`)]),
+  ['salario', 'conta-inss', async (pg) => pg.click('[data-linha="inss"]')],
+  ['salario', 'conta-irrf', async (pg) => pg.click('[data-linha="irrf"]')],
+  ['salario', 'conta-cai', async (pg) => pg.click('[data-cai="salario"]')],
+  ...['salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes'].map((id) => ['perfil', `perfil-${id}`, async (pg) => pg.click(`[data-folha="${id}"]`)]),
+  ['perfil', 'perfil-noturno', async (pg) => { await pg.click('[data-folha="adicionais"]'); await pg.click('.folha .interruptor:has([name=noturno])'); }],
+  ['perfil', 'perfil-desconto', async (pg) => pg.click('[data-desconto=""]')],
+  ['perfil', 'perfil-fretado', async (pg) => pg.click('.per-linha:has-text("Fretado")')],
+  ['perfil', 'perfil-pessoa', async (pg) => pg.click('[data-pessoa]')],
+  ['perfil', 'perfil-guia', async (pg) => pg.click('[data-guia]')],
 ];
 
 (async () => {
@@ -45,19 +59,19 @@ const FOLHAS = [
       const ctx = await navegador.newContext({ viewport: { width: largura, height: 780 }, deviceScaleFactor: 2, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
       await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
       await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); sessionStorage.setItem('norte:abertura-vista', '1'); }, tema);
-      const pg = await ctx.newPage();
+      const pg = await ctx.newPage(); pg.setDefaultTimeout(6000);
       await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });
       await pg.clock.resume();
       pg.on('pageerror', (e) => erros.push(`${tag}: ${e.message}`));
       await pg.goto(url); await pg.evaluate(() => document.fonts.ready);
-      await pg.fill('input[name=email]', 'mauro@exemplo.com');
+      await pg.click('[data-email]'); await pg.fill('input[name=email]', 'mauro@exemplo.com');
       await pg.fill('input[name=senha]', 'certa');
       await pg.click('.login [type=submit]');
       await pg.waitForSelector('.inicio'); await pg.waitForTimeout(300);
       for (const [tela, nome, abrir] of FOLHAS) {
         if (SO && nome !== SO) continue;
         await pg.evaluate((t) => { location.hash = `#/${t}`; }, tela);
-        await pg.waitForSelector(tela === 'inicio' ? '.inicio' : '.extrato'); await pg.waitForTimeout(200);
+        await pg.waitForSelector({ inicio: '.inicio', extrato: '.extrato:not(.salario, .perfil, .metas)' }[tela] || `.${tela}`); await pg.waitForTimeout(200);
         try { await abrir(pg); await pg.waitForSelector('.folha'); } catch (e) { erros.push(`${tag} ${nome}: não abriu (${e.message.split('\n')[0]})`); continue; }
         await pg.waitForTimeout(500);
         const r = await pg.evaluate(() => {
@@ -86,7 +100,7 @@ const FOLHAS = [
         });
         if (r.length) erros.push(`${tag} ${nome}: ${r.join('; ')}`);
         const caixa = await pg.locator('.folha').boundingBox();
-        await pg.screenshot({ path: `${saida}/${tag}-${nome}.png`, clip: { x: 0, y: Math.max(0, caixa.y - 10), width: largura, height: Math.min(260, 780 - Math.max(0, caixa.y - 10)) } });
+        await pg.screenshot({ path: `${saida}/${tag}-${nome}.png`, clip: { x: 0, y: Math.max(0, caixa.y - 10), width: largura, height: Math.min(process.env.INTEIRA ? 780 : 260, 780 - Math.max(0, caixa.y - 10)) } });
         await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
       }
       await ctx.close();

@@ -38,16 +38,24 @@ function item(l, ano, mes, hoje) {
 const porData = (dir) => (a, b) => dir * ((a._data || 0) - (b._data || 0)) || String(a.descricao || '').localeCompare(String(b.descricao || ''), 'pt-BR');
 const soma = (lista) => lista.filter((l) => !l.isAjuste && !l._transferencia).reduce((s, l) => s + l._valor, 0);
 
+/** Entrada calculada pelo simulador, ainda sem lançamento, como item do extrato. */
+const itemCalculado = (r, hoje) => ({
+  id: `trabalho-${r.tipo}`, descricao: r.nome, _calculado: true, _tipo: r.tipo, _data: r.data, _pago: r.recebido, _receita: true,
+  _valor: r.valor, _dias: r.recebido ? null : diasAte(r.data, hoje), _atrasado: false, _editado: r.editado,
+});
+
 /**
- * Extrato do mês (`mes` 0–11): { saidas, entradas, totais }.
+ * Extrato do mês (`mes` 0–11): { saidas, entradas, totais }. `previstas` são as
+ * entradas do simulador que ainda não têm lançamento (motor/recebimentos.js).
  * saidas = { pendentes, feitos }, entradas = { pendentes, feitos }.
  * Transferências entre as próprias contas aparecem (com a marca), mas ficam
  * fora dos totais, como no resumo do app.
  */
-export function extratoDoMes(lancamentos, ano, mes, hoje = new Date()) {
+export function extratoDoMes(lancamentos, ano, mes, hoje = new Date(), previstas = []) {
   const itens = lancamentosDoMes(lancamentos, ano, mes)
     .filter((l) => !l.ocultoExtrato)
-    .map((l) => item(l, ano, mes, hoje));
+    .map((l) => item(l, ano, mes, hoje))
+    .concat(previstas.map((r) => itemCalculado(r, hoje)));
   const lado = (receita) => {
     const doLado = itens.filter((l) => l._receita === receita);
     return {

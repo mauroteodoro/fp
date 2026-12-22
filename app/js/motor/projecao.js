@@ -11,12 +11,11 @@
 //   guardar num cofrinho conta como saída.
 // - Só entra o que ainda não aconteceu: o que já foi pago ou recebido já está
 //   no saldo de hoje. Atrasados do mês atual contam como saída.
-// - Entradas do mês: salário e vale do holerite salvo para o mês (como o
-//   resumo do app antigo), mais as receitas lançadas. Com holerite salvo, só as
-//   receitas marcadas "conta no resumo" somam (as outras costumam ser o próprio
-//   salário lançado na conta, e somariam duas vezes), igual ao app antigo; sem
-//   holerite, todas as receitas lançadas somam. No mês atual, só a parte do
-//   holerite que ainda vai cair (5º dia útil e dia do vale) entra.
+// - Entradas do mês: o que o simulador de salário calcula (salário, vale, férias,
+//   13º e bônus, cada um na sua data), mais as receitas lançadas. Receita que é uma
+//   dessas entradas vale no lugar dela (motor/recebimentos.js). Das outras, com
+//   salário calculado só somam as marcadas "conta no resumo", igual ao app
+//   antigo; sem ele, todas somam. No mês atual, só entra o que ainda vai cair.
 // - Transferências entre as próprias contas comuns e ajustes de saldo ficam fora.
 // - "Pode gastar agora" é a menor sobra acumulada entre hoje e o último mês com
 //   entrada lançada (ou o mês da última meta): gastar um real hoje tira um real
@@ -31,9 +30,9 @@
 //   dos dias que faltam.
 
 import { paraNumero, arredondar } from './dinheiro.js';
-import { nomeMes, chaveMesBarra, diasNoMes } from './datas.js';
-import { lancamentosDoMes, baseDoHolerite } from './mes.js';
-import { quintoDiaUtil, diaDoVale } from './calendario.js';
+import { nomeMes, diasNoMes } from './datas.js';
+import { lancamentosDoMes } from './mes.js';
+import { entradasDoTrabalho } from './recebimentos.js';
 import { ehReceita, estaPagoNoMes, saldoDaConta, CONTA_PADRAO } from './saldos.js';
 import { ehCofrinho } from './contas.js';
 
@@ -65,24 +64,6 @@ function papel(l, cofres, porId) {
   }
   if (cofres.has(naConta)) return null;
   return ehReceita(l) ? 'entrada' : 'saida';
-}
-
-/** Partes do holerite que entram no mês (salário e vale), com a data de cada uma. */
-function holeriteDoMes(dados, ano, mes) {
-  const perfil = dados.perfil || {};
-  const cfg = dados.configHolerite || {};
-  if (perfil.regime === 'PJ') {
-    const c = cfg[chaveMesBarra(ano, mes)];
-    if (!c) return { tem: false, partes: [] };
-    const valor = parseFloat(c.bruto || 0) + parseFloat(c.bonusVal || 0) - parseFloat(c.despesasPJ || 0);
-    return { tem: true, partes: [{ nome: 'Faturamento (PJ)', valor, data: quintoDiaUtil(ano, mes, perfil.cidade) }] };
-  }
-  const base = baseDoHolerite(cfg, dados.saldoBaseMensal || {}, ano, mes);
-  if (!base.origem) return { tem: false, partes: [] };
-  const semVale = perfil.temVale === 'Não';
-  const partes = [{ nome: 'Salário', valor: base.salario, data: quintoDiaUtil(ano, mes, perfil.cidade) }];
-  if (!semVale) partes.push({ nome: 'Vale', valor: base.vale, data: diaDoVale(ano, mes, perfil.cidade) });
-  return { tem: true, partes: partes.filter((p) => p.valor > 0.005) };
 }
 
 /**
@@ -178,8 +159,9 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     const ref = new Date(hoje.getFullYear(), hoje.getMonth() + k, 1);
     const ano = ref.getFullYear(), mes = ref.getMonth();
     const atual = k === 0;
-    const hol = holeriteDoMes(dados, ano, mes);
-    const holerite = hol.partes.filter((p) => !atual || p.data >= dia0).map(({ nome, valor }) => ({ nome, valor: arredondar(valor) }));
+    const trabalho = entradasDoTrabalho(dados, ano, mes);
+    const temTrabalho = trabalho.lista.length > 0;
+    const holerite = trabalho.lista.filter((r) => !r.lancados.length && !r.recebido && (!atual || r.data >= dia0)).map(({ tipo, nome, valor, data }) => ({ tipo, nome, valor, data }));
 
     const receitas = [], despesas = [];
     let receitasForaDoResumo = 0;
@@ -193,7 +175,7 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
       if (!p) continue;
       const item = { id: l.id, descricao: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), vencimento: l.vencimento || l.dataLancamento, categoria: l.categoria, fixa: !!l.isRecorrente, cofrinho: !!l.isTransferencia };
       if (p === 'saida') despesas.push(item);
-      else if (hol.tem && !l.compoeResumo && !l.isTransferencia) receitasForaDoResumo += item.valor;
+      else if (temTrabalho && !l.compoeResumo && !l.isTransferencia && !trabalho.ids.has(String(l.id))) receitasForaDoResumo += item.valor;
       else receitas.push(item);
     }
     if (reserva > 0.005) {

@@ -13,6 +13,8 @@ const MAX_AUTOMATICOS = 3;
 const UM_DIA = 24 * 60 * 60 * 1000;
 export const NOME_BACKUP_NORTE = 'Antes do Norte';
 
+const CAMPOS_NORTE = ['metas', 'reservaPessoal', 'decimoTerceiro', 'perfilNorte', 'recebimentos'];
+
 let backupGarantido = null;
 
 /** Mesmo formato de capturarSnapshot() do app atual. */
@@ -22,10 +24,12 @@ export function montarSnapshot(dados) {
     bancoDeDados: [...b.despesas.values()].map(normalizarRecorrenteLegado),
     categoriasGlobais: b.categorias,
     contasGlobais: b.contas,
-    meuPerfil: b.raiz.perfil || dados.perfil,
+    meuPerfil: b.raiz.perfil || (({ norte: _norte, ...p }) => p)(dados.perfil),
     configHoleriteGlobal: b.raiz.configHolerite || {},
     saldoBaseMensalGlobal: b.raiz.saldoBaseMensal || {},
     orcamentosGlobais: b.raiz.orcamentos || {},
+    // Campos só do Norte; o app antigo ignora ao restaurar.
+    norte: Object.fromEntries(CAMPOS_NORTE.filter((k) => b.raiz[k] !== undefined).map((k) => [k, b.raiz[k]])),
   };
 }
 
@@ -138,8 +142,8 @@ export async function gravarContas(dados, { docs = [], apagar = [] }) {
 }
 
 /** Campos do documento principal que o Norte pode gravar (mesmos do syncToFirebase do app atual). */
-// `metas`, `reservaPessoal` e `decimoTerceiro` são do Norte (dez/2026); o app antigo grava com merge e não os apaga.
-const CAMPOS_RAIZ = ['configHolerite', 'saldoBaseMensal', 'orcamentos', 'perfil', 'metas', 'reservaPessoal', 'decimoTerceiro'];
+// Os CAMPOS_NORTE são só do Norte (dez/2026); o app antigo grava com merge e não os apaga.
+const CAMPOS_RAIZ = ['configHolerite', 'saldoBaseMensal', 'orcamentos', 'perfil', ...CAMPOS_NORTE];
 
 /**
  * Grava campos do documento principal (userData/{uid}), cada um inteiro, com
@@ -155,6 +159,7 @@ export async function gravarRaiz(dados, campos) {
     dados.brutos.raiz[k] = campos[k];
     dados[k] = k === 'perfil' ? { ...dados.perfil, ...campos[k] } : campos[k];
   }
+  if (campos.perfilNorte) dados.perfil = { ...dados.perfil, norte: campos.perfilNorte };
 }
 
 // ---------- Ajustes: categorias e backups ----------
@@ -221,6 +226,7 @@ export async function restaurarBackup(dados, id) {
     saldoBaseMensal: s.saldoBaseMensalGlobal || {},
   };
   if (s.orcamentosGlobais) campos.orcamentos = s.orcamentosGlobais;
+  if (s.norte) Object.assign(campos, s.norte);
   await escrever.campos(['userData', dados.uid], campos);
   await limparAntigos(dados.uid, String(id));
 }

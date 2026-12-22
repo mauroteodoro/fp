@@ -245,7 +245,7 @@ export function criarTransferencia(f, { contas, perfil = {}, idBase = Date.now()
     vencimento: dataVenc, observacao: (f.observacao || '').trim(), pago, dataPagamento: pago ? carimbo : null,
     dataEfetivacao: pago ? (f.dataEfetivacao || dataVenc) : null, anexo: null,
   });
-  const origemSaida = f.origemManual === 'Vale' || f.origemManual === 'Salário'
+  const origemSaida = f.origemManual && f.origemManual !== 'Auto'
     ? f.origemManual : origemDoLancamento(dataVenc, perfil, 'Despesa', null);
 
   if (deTerceiro) {
