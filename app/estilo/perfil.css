@@ -1,0 +1,60 @@
+/* Perfil: linhas de ajuste (rótulo à esquerda, valor à direita), foto e o passo a
+   passo do primeiro acesso. Mesmo desenho do Extrato e do Início. */
+.avatar { position: relative; flex: none; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: inline-grid; place-items: center; background: var(--sutil-forte); color: var(--texto); font-size: 10px; font-weight: 500; line-height: 1; }
+.avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.avatar--g { width: 60px; height: 60px; font-size: 21px; }
+.avatar--gg { width: 96px; height: 96px; font-size: 32px; }
+
+.per-pessoa { width: calc(100% + 24px); margin: 0 -12px; padding: 10px 12px; display: flex; align-items: center; gap: 16px; text-align: left; border-radius: 16px; -webkit-tap-highlight-color: transparent; }
+.per-pessoa > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.per-pessoa b { font-size: 19px; font-weight: 500; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.per-pessoa small { font-size: 13.5px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; }
+.per-pessoa > .ic, .per-linha > .ic:last-child { flex: none; color: var(--texto-3); }
+
+.per-guia { margin-top: 16px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-radius: var(--raio-p); background: var(--cartao); border: 1px solid var(--borda); }
+.per-guia p { min-width: 0; font-size: 14.5px; line-height: 1.4; }
+.per-guia .botao { flex: none; }
+
+.per-bloco { margin-top: 30px; }
+.per-lista { list-style: none; }
+.per-lista li { border-bottom: 1px solid var(--borda); }
+.per-linha { width: calc(100% + 24px); margin: 0 -12px; min-height: 54px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15.5px; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.per-lista li.per-linha { border-radius: 0; width: 100%; margin: 0; padding: 10px 0; }
+.per-linha > svg:first-child { flex: none; }
+.per-linha > span { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.per-linha small { font-size: 12.5px; color: var(--texto-2); }
+.per-linha > b { flex: 0 1 auto; min-width: 0; text-align: right; font-size: 14.5px; font-weight: 400; color: var(--texto-2); }
+.per-linha--fim { opacity: .55; }
+.per-ok { display: inline-flex; align-items: center; gap: 5px; }
+.per-falta { font-style: normal; color: var(--atencao); font-weight: 500; }
+.per-vazio { padding: 14px 0 0; font-size: 14px; color: var(--texto-2); }
+.per-tema { margin-top: 14px; }
+.per-sair { margin: 26px 0 0 -8px; padding: 0 8px; }
+@media (hover: hover) { button.per-linha:hover, .per-pessoa:hover { background: var(--sutil); } }
+button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
+
+/* Folhas */
+.per-foto { display: grid; justify-items: center; gap: 12px; padding: 6px 0; }
+.per-sub { padding-left: 14px; border-left: 2px solid var(--borda-forte); }
+.per-historia { list-style: none; font-size: 13.5px; color: var(--texto-2); }
+.per-historia li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
+.per-historia b { font-weight: 400; }
+.form-lanc [hidden] { display: none !important; }
+.per-passos { display: flex; gap: 6px; }
+.per-passos i { flex: 1; height: 4px; border-radius: 4px; background: var(--sutil-forte); }
+.per-passos i.ok { background: var(--tinta); }
+.campo small.suave { line-height: 1.4; }
+
+/* Login: Google e Apple primeiro, e-mail por último */
+.login__provs { display: grid; gap: 10px; margin-top: 4px; }
+.login__provs[hidden], .login__email[hidden], .login__prov[hidden] { display: none; }
+.login__prov { width: 100%; gap: 10px; background: var(--cartao); color: var(--texto); border: 1px solid var(--borda-forte); }
+.login__prov:hover { background: var(--sutil); }
+.login__prov:disabled { opacity: .55; }
+.login__prov--email { border-color: transparent; background: none; color: var(--texto-2); }
+.login__email { display: grid; gap: 16px; }
+.escolha { max-width: 420px; margin: 0 auto; padding: 48px 20px; display: grid; gap: 14px; }
+.escolha h1 { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+
+/* Celular bem estreito: o botão de login fica numa linha só */
+@media (max-width: 359px) { .login__prov { padding-inline: 10px; font-size: 14px; white-space: nowrap; } }

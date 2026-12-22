@@ -31,7 +31,7 @@ const servidor = http.createServer((req, res) => {
       pg.on('pageerror', (e) => erros.push(e.message));
       await pg.goto(url); await pg.waitForTimeout(1200);
       await pg.screenshot({ path: `${saida}/${nome}-${tema}-login.png` });
-      await pg.fill('input[name=email]', 'mauro@exemplo.com'); await pg.fill('input[name=senha]', 'certa');
+      await pg.click('[data-email]'); await pg.fill('input[name=email]', 'mauro@exemplo.com'); await pg.fill('input[name=senha]', 'certa');
       await pg.click('button[type=submit]'); await pg.waitForTimeout(1800);
       await pg.screenshot({ path: `${saida}/${nome}-${tema}-inicio.png` });
       await ctx.close();

@@ -9,6 +9,7 @@ import { lerDataBR, dataBR, dataISO, diasNoMes, nomeMes } from '../motor/datas.j
 import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
 import { criarLancamento, editarLancamento, criarTransferencia, TIPOS, PERIODICIDADES, TERCEIRO } from '../motor/lancamentos.js';
 import { gravarMudancas } from '../dados/gravacao.js';
+import { origensDoMes, SALDOS } from '../motor/recebimentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
@@ -60,10 +61,18 @@ function opcoesSub(dados, categoria, atual) {
   return html`<option value="">Nenhuma</option>${lista.map((s) => html`<option ${s === atual ? 'selected' : ''}>${s}</option>`)}`;
 }
 
-function blocoOrigem(dados, atual) {
-  if (dados.perfil.regime === 'PJ' || dados.perfil.temVale === 'Não') return '';
-  return campo('Sai de', segmento('origemManual', [['Auto', 'Automático'], ['Salário', 'Salário'], ['Vale', 'Vale']], ['Salário', 'Vale'].includes(atual) ? atual : 'Auto'));
+/** De qual dinheiro sai: os que existem no mês do vencimento (salário, vale, férias, 13º, bônus). */
+function blocoOrigem(dados, atual, data) {
+  const d = lerDataBR(data) || new Date(estado.ano, estado.mes, 1);
+  const origens = origensDoMes(dados, d.getFullYear(), d.getMonth());
+  if (atual && atual !== 'Auto' && ORIGENS.has(atual) && !origens.includes(atual)) origens.push(atual);
+  if (origens.length < 2) return html`<div data-origem></div>`;
+  const marcada = origens.includes(atual) ? atual : 'Auto';
+  const opcoes = [['Auto', 'Automático'], ...origens.map((o) => [o, o])];
+  return html`<div data-origem>${opcoes.length <= 3 ? campo('Sai de', segmento('origemManual', opcoes, marcada))
+    : campo('Sai de', html`<select name="origemManual">${opcoes.map(([v, t]) => html`<option value="${v}" ${v === marcada ? 'selected' : ''}>${v === 'Auto' ? 'Automático (pela data)' : t}</option>`)}</select>`)}</div>`;
 }
+const ORIGENS = new Set(Object.values(SALDOS));
 
 // ---------- Formulário de lançamento (novo ou edição) ----------
 
@@ -106,7 +115,7 @@ function formLancamento(dados, { natureza, item, anexos = [] }) {
       ? campo('Aplicar em', segmento('escopo', [['unica', 'Só esta parcela'], ['seguintes', 'Esta e as próximas']], 'unica')) : ''}
     ${editando ? '' : interruptor('pago', receita ? 'Já recebi' : 'Já paguei', false, tipo === TIPOS.parcelado ? 'Vale para a 1ª parcela' : '')}
     ${editando && (item.pago || item.dataEfetivacao) ? campo('Data do pagamento', html`<input name="dataEfetivacao" type="date" value="${brParaISO(item.dataEfetivacao)}">`) : ''}
-    ${receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem)}
+    ${receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem, venc)}
     ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional">${item?.observacao || ''}</textarea>`)}
     <div class="campo"><span>Comprovantes</span><div data-galeria>${galeria(anexos)}</div></div>
     ${editando ? html`<p class="dica suave pequeno">${icone('calendario', 14)} O vencimento fica em ${nomeMes(estado.mes)} de ${estado.ano}, o mês que você está vendo.</p>` : ''}
@@ -137,7 +146,7 @@ function formTransferencia(dados) {
     ${campo('Nome da outra pessoa', html`<input name="terceiroNome" placeholder="Ex.: João" autocomplete="off">`, 'campo-terceiro')}
     ${campo('Data', html`<input name="data" type="date" value="${dataISO(dia)}">`)}
     ${interruptor('pago', 'Já foi feita', true)}
-    ${blocoOrigem(dados, 'Auto')}
+    ${blocoOrigem(dados, 'Auto', dataBR(dia))}
     ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional"></textarea>`)}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">Transferir</button></div>
   </form>`;
@@ -209,7 +218,15 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       if (e.target.matches('[data-moeda]')) mascaraMoeda(e.target);
       atualizarVisiveis(form, dados);
     });
-    form.addEventListener('change', () => atualizarVisiveis(form, dados));
+    form.addEventListener('change', (e) => {
+      if (['vencimento', 'data'].includes(e.target.name)) {
+        // Mudou o mês: as opções de "Sai de" são as do mês novo.
+        const caixa = form.querySelector('[data-origem]');
+        const atual = form.querySelector('[name=origemManual]:checked')?.value ?? form.elements.origemManual?.value;
+        if (caixa) caixa.outerHTML = blocoOrigem(dados, atual, isoParaBR(e.target.value)).__html;
+      }
+      atualizarVisiveis(form, dados);
+    });
     form.addEventListener('submit', (e) => { e.preventDefault(); salvar(form, folha); });
     atualizarVisiveis(form, dados);
     if (modo !== 'editar') setTimeout(() => form.querySelector('[data-moeda]')?.focus({ preventScroll: true }), 320);

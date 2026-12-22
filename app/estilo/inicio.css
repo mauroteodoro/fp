@@ -1,6 +1,6 @@
 /* Início do Norte (dez/2026): sóbrio, no mesmo desenho do Extrato. Número
-   grande do que você tem, um bloco com "pode gastar agora", contas por banco
-   com os cofrinhos dentro, e o mês a mês. Cor só onde é dinheiro: verde entra,
+   grande do que você tem, os bancos, quanto sobra do salário e do vale, o "pode
+   gastar" e os próximos meses. Cor só onde é dinheiro: verde entra,
    vermelho sai ou falta. */
 
 .sai { color: var(--perda); }
@@ -12,24 +12,53 @@
 .ini-hoje__valor { font-size: 40px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; margin: 0 0 14px; }
 .ini-hoje__valor .centavos { font-size: 20px; color: var(--texto-2); margin-left: 1px; }
 .ini-hoje__valor.negativo { color: var(--perda); }
-.ini-hoje__partes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.ini-hoje__partes--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.ini-hoje__partes div { display: grid; gap: 4px; min-width: 0; }
-.ini-hoje__partes dt { font-size: 12.5px; color: var(--texto-2); }
-.ini-hoje__partes dd { font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* Pode gastar agora: o único bloco com fundo, porque é a resposta principal */
-.ini-gastar { padding: 18px 18px 14px; border-radius: var(--raio); background: var(--cartao); border: 1px solid var(--borda); }
-.ini-gastar h2 { font-size: 14px; font-weight: 500; color: var(--texto-2); }
-.ini-gastar__valor { font-size: 32px; font-weight: 500; letter-spacing: -.035em; line-height: 1.15; margin: 2px 0 8px; color: var(--ganho); }
-.ini-gastar__valor .centavos { font-size: 17px; opacity: .7; }
+.ini-hoje__guardado { margin: -8px 0 16px; font-size: 14px; color: var(--texto-2); }
+
+/* Bancos: um quadro por banco; tocar abre as contas e os cofrinhos dele */
+.ini-tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ini-tile { width: 100%; height: 100%; min-height: 58px; padding: 10px; display: flex; align-items: center; gap: 9px; text-align: left; border-radius: 16px; background: var(--cartao); border: 1px solid var(--borda); transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.ini-tile .selo { flex: none; width: 30px; height: 30px; }
+.ini-tiles__longo { grid-column: 1 / -1; }
+.ini-tile > span:last-child { min-width: 0; display: grid; gap: 2px; }
+.ini-tile small { font-size: 12.5px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-tile b { font-size: 15px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 385px) { .ini-tile { gap: 7px; } .ini-tile .selo { width: 26px; height: 26px; } .ini-tile b { font-size: 14px; } }
+@media (max-width: 359px) { .ini-tile { padding: 10px 8px; gap: 6px; } .ini-tile .selo { width: 22px; height: 22px; } .ini-tile b { font-size: 13px; } }
+
+/* Salário, vale e os outros dinheiros do mês */
+.ini-secao__topo.ini-secao__topo--mes { padding-bottom: 4px; border-bottom: 0; }
+.ini-secao__topo h2 small { font-size: 14px; font-weight: 400; color: var(--texto-2); }
+.ini-setas { display: flex; margin-right: -10px; }
+.ini-setas .ext-mes__seta { width: 40px; height: 40px; }
+.ini-saldos { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ini-saldos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ini-saldo { width: 100%; height: 100%; display: grid; gap: 8px; align-content: start; padding: 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.ini-saldo > * { min-width: 0; }
+.ini-saldo__topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
+.ini-saldo__topo b { font-size: 15px; font-weight: 500; }
+.ini-saldo small { font-size: 12.5px; color: var(--texto-2); }
+.ini-saldo__valor { display: grid; }
+.ini-saldo__valor b { font-size: 21px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
+.ini-saldo .ini-meta__barra { height: 4px; }
+.ini-meta__barra--falta i { background: var(--perda); }
+.ini-saldo__conta .valor { white-space: nowrap; }
+@media (max-width: 359px) { .ini-saldo { padding: 12px; } .ini-saldo__valor b { font-size: 18px; } }
+.ini-pergunta { width: 100%; min-height: 48px; margin-top: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; text-align: left; font-size: 14.5px; border-radius: 16px; background: rgba(var(--atencao-rgb), .1); }
+.ini-pergunta span { flex: 1; min-width: 0; }
+.ini-pergunta .ic { flex: none; }
+
+/* Pode gastar: uma linha; a explicação abre ao tocar */
+.ini-gastar { width: 100%; margin-top: 8px; padding: 16px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.ini-gastar__texto { flex: 1 1 150px; min-width: 0; display: grid; gap: 3px; }
+.ini-gastar__texto b { font-size: 15px; font-weight: 500; }
+.ini-gastar__texto small { font-size: 12.5px; line-height: 1.35; color: var(--texto-2); }
+.ini-gastar__valor { font-size: 21px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; color: var(--ganho); }
+.ini-gastar--zero .ini-gastar__valor { color: var(--texto); }
 .ini-gastar--falta .ini-gastar__valor { color: var(--perda); }
-.ini-gastar p { font-size: 14px; line-height: 1.45; color: var(--texto-2); }
-.ini-gastar p .valor { color: var(--texto); font-weight: 500; }
-.ini-gastar__link { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; height: 34px; padding: 0 12px 0 10px; border-radius: var(--pilula); font-size: 13.5px; color: var(--texto); border: 1px solid var(--borda-forte); transition: background .2s; }
-.ini-gastar__link:hover { background: var(--sutil); }
-
-.ini-gastar__descontos { margin-top: 6px; font-size: 13px !important; }
+@media (hover: hover) { .ini-tile:hover, .ini-saldo:hover, .ini-gastar:hover { background: var(--sutil-forte); } }
+.ini-tile:active, .ini-saldo:active, .ini-gastar:active { background: var(--sutil-forte); }
+.ini-mais--so { padding: 0 12px; }
 
 /* Metas: barra fina de progresso, prazo e se as sobras cobrem */
 .ini-meta { width: calc(100% + 24px); margin: 0 -12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 12px; text-align: left; transition: background .2s; }
@@ -63,7 +92,6 @@
 .ini-conta-mes__sub dt { padding-left: 12px; font-size: 13.5px; }
 .ini-conta-mes__sub dd { font-size: 13.5px; color: var(--texto-2); }
 .ini-mes__seta { grid-column: 2; grid-row: 2; justify-self: end; color: var(--texto-3); }
-.ini-banco__topo { padding-top: 16px; padding-bottom: 10px; }
 
 /* Toque e passar o mouse: o fundo cinza ganha respiro (as linhas saem 12px
    para os lados) e só aparece com mouse; no celular, só enquanto o dedo aperta. */
@@ -91,15 +119,12 @@
 .ini-conta-mes__total dt { display: grid; gap: 2px; }
 
 /* Seções */
-.ini-secao + .ini-gastar { margin-top: 28px; }
 .ini-secao { margin-top: 30px; scroll-margin-top: 16px; }
 .ini-secao__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
 .ini-secao__topo h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
 .ini-mais { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 9px; border-radius: var(--pilula); font-size: 13.5px; border: 1px solid var(--borda-forte); transition: background .2s; }
 .ini-mais:hover { background: var(--sutil); }
-.ini-mais--meses { margin-top: 14px; }
 .ini-nota { margin-top: 12px; font-size: 13px; line-height: 1.45; color: var(--texto-2); }
-.ini-nota--topo { margin: 10px 0 4px; }
 
 /* Contas por banco */
 .ini-bancos, .ini-lista, .ini-meses, .ini-itens { list-style: none; }
@@ -116,8 +141,6 @@
 .ini-conta__texto small { font-size: 12.5px; color: var(--texto-2); }
 .ini-conta__valor { flex: none; font-size: 15.5px; font-weight: 500; white-space: nowrap; }
 .ini-conta--dentro .ini-conta__valor { font-weight: 400; }
-.ini-novo-cofre { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin: 0 0 6px 46px; padding: 0 10px 0 6px; border-radius: var(--pilula); font-size: 13px; color: var(--texto-2); transition: color .2s, background .2s; }
-.ini-novo-cofre:hover { color: var(--texto); background: var(--sutil); }
 
 /* Mês a mês */
 .ini-meses li { border-bottom: 1px solid var(--borda); }
@@ -126,11 +149,10 @@
 .ini-mes__nome { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .ini-mes__nome b { font-size: 16px; font-weight: 500; }
 .ini-mes__nome b small { font-size: 13px; font-weight: 400; color: var(--texto-2); }
-.ini-mes__etq { font-style: normal; font-size: 11.5px; height: 20px; padding: 0 8px; border-radius: var(--pilula); display: inline-grid; place-items: center; background: var(--sutil-forte); color: var(--texto); }
+.ini-mes__etq { white-space: nowrap; font-style: normal; font-size: 11.5px; height: 20px; padding: 0 8px; border-radius: var(--pilula); display: inline-grid; place-items: center; background: var(--sutil-forte); color: var(--texto); }
 .ini-mes__etq--aviso { background: rgba(var(--atencao-rgb), .14); color: var(--atencao); }
 .ini-mes__fim { font-size: 16px; font-weight: 500; white-space: nowrap; text-align: right; }
 .ini-mes__conta { grid-column: 1; font-size: 13px; color: var(--texto-2); }
-.ini-mes__frase { grid-column: 1 / -1; font-size: 13.5px; line-height: 1.45; color: var(--texto); opacity: .82; }
 .ini-mes--fora { opacity: .55; }
 
 /* Folhas do Início */
@@ -164,3 +186,5 @@
   .inicio .extrato__titulo { font-size: 40px; }
   .ini-hoje__valor { font-size: 48px; }
 }
+
+.ini-hoje__topo .ini-mais--so { margin-left: auto; padding: 0 12px; }

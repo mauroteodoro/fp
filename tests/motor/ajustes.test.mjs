@@ -42,7 +42,7 @@ function legado(campos, { perfil, configHolerite, saldoBaseMensal, ano, mes }) {
 const PERFIL = { nome: 'Mauro', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP', salario: '7800', horas: '220', dependentes: '0', email: 'x@y', foto: 'f' };
 const CFG = {
   '10/2026': { bruto: 7600, salarioLiquido: 3000, valeAdiantamento: 2900, valeDescontado: 2900 },
-  '11/2026': { bruto: 7800, salarioLiquido: 3100, valeAdiantamento: 3040, valeDescontado: 3040, temFerias: true, diasFerias: 20, diaInicioFerias: 20 },
+  '11/2026': { bruto: 7800, salarioLiquido: 3100, valeAdiantamento: 3040, valeDescontado: 3040, temFerias: true, diasFerias: 20, diaInicioFerias: 20, diasTrabalhadosNoMes: 19 },
   '12/2026': { bruto: 7800, salarioLiquido: 4250.4, valeAdiantamento: 2400, valor13: 3100 },
   '01/2027': { bruto: 7800, salarioLiquido: 4250.4, valeAdiantamento: 2400 },
 };

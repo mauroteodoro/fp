@@ -1,6 +1,7 @@
 // Carrega os dados do usuário do Firestore (mesma estrutura do app atual):
 //   userData/{uid}                → perfil, configHolerite, saldoBaseMensal, orcamentos, tema,
-//                                    metas, reservaPessoal e decimoTerceiro (só do Norte)
+//                                    metas, reservaPessoal, decimoTerceiro, perfilNorte e
+//                                    recebimentos (só do Norte)
 //   userData/{uid}/despesas       → lançamentos
 //   userData/{uid}/contas         → contas
 //   userData/{uid}/categorias     → categorias
@@ -34,7 +35,9 @@ export async function carregarDados(uid) {
 
   return {
     existe: docUsuario.exists(),
-    perfil: { ...PERFIL_PADRAO, ...(raiz.perfil || {}) },
+    perfil: { ...PERFIL_PADRAO, ...(raiz.perfil || {}), norte: raiz.perfilNorte || {} },
+    perfilNorte: raiz.perfilNorte || {},
+    recebimentos: raiz.recebimentos || {},
     configHolerite: raiz.configHolerite || {},
     saldoBaseMensal: raiz.saldoBaseMensal || {},
     orcamentos: raiz.orcamentos || {},

@@ -1,5 +1,5 @@
 /* Salário: mesmo desenho do Extrato (extrato.css) e das listas do Início
-   (inicio.css). Aqui só o recibo em blocos, o aviso de não salvo e a impressão. */
+   (inicio.css). Aqui só o recibo em blocos, a conta de cada linha e a impressão. */
 .sal-abas { margin: -6px 0 14px; }
 .sal-partes--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
@@ -8,30 +8,45 @@
 .sal-aviso li b { font-weight: 500; white-space: nowrap; }
 .sal-link { min-height: 32px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 
+/* O que cai na conta no mês e o que dá para acrescentar */
+.sal-saldo { padding-bottom: 4px; }
+.sal-saldo .ext-saldo__valor { margin-bottom: 6px; }
+.sal-por { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.sal-por .ini-mais { height: 36px; }
+.sal-comece { display: grid; justify-items: start; gap: 10px; padding: 24px 0; }
+.sal-comece h2 { font-size: 20px; font-weight: 500; }
+.etq-editado { flex: none; justify-self: start; font-style: normal; font-size: 11.5px; padding: 1px 8px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); color: var(--texto-2); }
+
+/* Linha do recibo: toca e abre a conta dela */
+.sal-linhas li:has(> .sal-linha) { padding: 0; }
+.sal-linha { width: calc(100% + 24px); margin: 0 -12px; padding: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; text-align: left; border-radius: 14px; transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.sal-linha > span { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; overflow-wrap: anywhere; }
+.sal-linha > b { flex: none; font-weight: 500; white-space: nowrap; }
+@media (hover: hover) { .sal-linha:not(:disabled):hover { background: var(--sutil); } }
+.sal-linha:not(:disabled):active { background: var(--sutil-forte); }
+
+/* A conta passo a passo, como no papel */
+.conta { list-style: none; margin-top: 4px; }
+.conta__resumo { margin: 2px 0 8px; font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
+.conta li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--borda); font-size: 14.5px; }
+.conta li > span { min-width: 0; color: var(--texto-2); }
+.conta li > b { flex: none; font-weight: 400; white-space: nowrap; }
+.conta .conta__subtotal > span, .conta .conta__subtotal > b { color: var(--texto); font-weight: 500; }
+.conta .conta__total { border-bottom: 0; border-top: 1px solid var(--borda-forte); margin-top: -1px; font-size: 15.5px; }
+.conta .conta__total > span, .conta .conta__total > b { color: var(--texto); font-weight: 500; }
+
 /* Blocos do recibo */
 .sal-bloco { margin-top: 28px; }
 .sal-bloco__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
 .sal-bloco__topo h2 { min-width: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
 .sal-editar { flex: none; }
 .sal-prazo { flex: none; font-size: 13.5px; color: var(--texto-2); }
-.sal-vazio { padding: 14px 0 0; font-size: 14px; color: var(--texto-2); }
 .sal-linhas { list-style: none; }
 .sal-linhas li { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--borda); font-size: 15px; }
 .sal-linhas li > span { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .sal-linhas li small { font-size: 12.5px; color: var(--texto-2); }
 .sal-linhas li > b { flex: none; font-weight: 500; white-space: nowrap; }
 .sal-linhas .sal-linhas__total { border-bottom: 0; font-weight: 500; }
-.sal-cai { display: flex; align-items: center; gap: 14px; padding: 13px 0; }
-.sal-cai > b { flex: none; font-size: 15.5px; font-weight: 500; white-space: nowrap; }
-.sal-cai .ext-linha__texto small { white-space: normal; }
-
-.sal-fecho { margin-top: 28px; padding: 6px 18px; border-radius: var(--raio); background: var(--cartao); border: 1px solid var(--borda); }
-.sal-fecho div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; font-size: 15px; }
-.sal-fecho div + div { border-top: 1px solid var(--borda); }
-.sal-fecho dt { color: var(--texto-2); }
-.sal-fecho dd { font-weight: 500; white-space: nowrap; }
-.sal-fecho__liquido dt { color: var(--texto); font-weight: 500; }
-.sal-fecho__liquido dd { font-size: 20px; letter-spacing: -.02em; }
 .sal-acoes { display: grid; gap: 10px; margin-top: 24px; }
 /* Tela estreita: valores de cinco dígitos não cabem em três colunas. */
 @media (max-width: 380px) { .salario .ext-saldo__partes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -39,15 +54,15 @@
 /* Folhas */
 .sal-folha-titulo { font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
 .sal-grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
-.sal-grupo[hidden], .duas[hidden] { display: none; }
+.sal-grupo[hidden], .duas[hidden], .form-lanc > [hidden] { display: none; }
 .form-lanc .ini-sub { margin: 6px 0 -4px; }
 .sal-previa { padding: 12px 14px; border-radius: var(--raio-p); background: var(--sutil); font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
 .sal-previa b { color: var(--texto); font-weight: 500; white-space: nowrap; }
-[data-form-sal] .botao--p { height: auto; min-height: 42px; padding: 8px 14px; }
-[data-form-sal] .campo__caixa { display: flex; align-items: center; gap: 8px; height: 52px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; transition: border-color .2s; }
-[data-form-sal] .campo__caixa:focus-within { border-color: var(--tinta); }
-[data-form-sal] .campo__caixa input { height: auto; flex: 1; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; font-variant-numeric: tabular-nums; }
-[data-form-sal] .campo__caixa small { flex: none; font-size: 13.5px; }
+.form-lanc .botao--p { height: auto; min-height: 42px; padding: 8px 14px; }
+.campo__caixa { display: flex; align-items: center; gap: 8px; height: 52px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; transition: border-color .2s; }
+.campo__caixa:focus-within { border-color: var(--tinta); }
+.campo__caixa input { height: auto; flex: 1; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; font-variant-numeric: tabular-nums; }
+.campo__caixa small { flex: none; font-size: 13.5px; }
 
 /* Recibo: só aparece no papel (ou no PDF) */
 #impressao { display: none; }

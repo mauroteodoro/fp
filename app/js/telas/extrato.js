@@ -10,6 +10,8 @@ import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valor
 import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
 import { extratoDoMes, prazo } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
+import { previstasDoMes } from '../motor/recebimentos.js';
+import { abrirRecebimento } from './recebimento.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirLancamento } from './lancamento.js';
 
@@ -20,9 +22,12 @@ const ABAS = {
 };
 let aba = 'saidas';
 
+/** O mês com o que está lançado e as entradas que o simulador calcula. */
+const doMes = (dados, hoje) => extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
+
 function linha(l, contas, ab) {
   const conta = contas.find((c) => c.id === l.contaId)?.nome;
-  const extras = [
+  const extras = l._calculado ? (l._editado ? 'Valor editado por você' : 'Do seu simulador') : [
     l.categoria,
     conta,
     l.isRecorrente ? 'Fixa' : null,
@@ -36,7 +41,7 @@ function linha(l, contas, ab) {
     : html`<small class="ext-linha__status ${l._atrasado ? 'ext-linha__status--atrasado' : l._dias <= 3 ? 'ext-linha__status--perto' : ''}">${prazo(l._dias, l._receita)}</small>`;
   return html`
   <li>
-    <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" data-abrir="${l.id}">
+    <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" ${l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
       <span class="ext-linha__data ${l._atrasado ? 'atrasado' : ''}" aria-hidden="true"><b>${d ? d.getDate() : '–'}</b><small>${d ? SEMANA[d.getDay()] : ''}</small></span>
       <span class="ext-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
       <span class="ext-linha__fim"><b class="${l._transferencia || l.isAjuste ? '' : l._receita ? 'entra' : 'sai'}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${status}</span>
@@ -58,7 +63,7 @@ function grupo(titulo, total, itens, vazio, contas, ab, classe = '') {
 }
 
 function listas(dados, hoje) {
-  const ex = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje);
+  const ex = doMes(dados, hoje);
   const ab = ABAS[aba];
   const lado = ex[aba];
   const t = ex.totais;
@@ -73,7 +78,7 @@ function listas(dados, hoje) {
 }
 
 function resumo(dados, hoje) {
-  const { totais: t } = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje);
+  const { totais: t } = doMes(dados, hoje);
   const oculto = valoresOcultos();
   return html`
   <div class="ext-saldo">
@@ -91,7 +96,7 @@ function resumo(dados, hoje) {
 }
 
 function abas(dados, hoje) {
-  const ex = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje);
+  const ex = doMes(dados, hoje);
   return html`
   <div class="ext-abas" role="tablist" aria-label="Tipo">
     ${Object.entries(ABAS).map(([id, a]) => {
@@ -151,13 +156,13 @@ export function montarExtrato(alvo, dados) {
     montar($('[data-lista]', raiz), listas(dados, hoje()));
   };
   const itemPorId = (id) => {
-    const ex = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje());
+    const ex = doMes(dados, hoje());
     return [...ex.saidas.pendentes, ...ex.saidas.feitos, ...ex.entradas.pendentes, ...ex.entradas.feitos].find((x) => String(x.id) === String(id));
   };
   const det = criarDetalhe(dados, { itemPorId, atualizar, renderizar: atualizar });
 
   raiz.addEventListener('click', (e) => {
-    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-novo],[data-olho]');
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-novo],[data-olho]');
     if (!alvo) return;
     const d = alvo.dataset;
     if (d.mes) {
@@ -168,6 +173,7 @@ export function montarExtrato(alvo, dados) {
       montar($('[data-abas]', raiz), abas(dados, hoje()));
       montar($('[data-lista]', raiz), listas(dados, hoje()));
     } else if (d.abrir) det.abrir(d.abrir);
+    else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: atualizar });
     else if (alvo.hasAttribute('data-novo')) {
       abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', aoSalvar: atualizar });
     } else if (alvo.hasAttribute('data-olho')) {

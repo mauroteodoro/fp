@@ -1,181 +1,141 @@
-// Salário (dez/2026): o simulador de holerite do app antigo, no desenho do Norte.
-// Três abas: o mês (recibo em blocos: salário, horas extras, 13º, férias e
-// descontos, cada um com seu "Editar"), o 13º do ano (1ª e 2ª parcelas e a média
-// de horas extras) e o ano mês a mês. Mudar um valor só simula; "Salvar" grava a
-// projeção do mês, que o Início usa. Contas em motor/holerite.js e motor/decimo.js.
+// Salário: o simulador de holerite do Norte. Três abas: o mês (o que cai na conta
+// e o recibo), o 13º do ano e o ano mês a mês. Todo mês já vem calculado com o
+// Perfil e entra sozinho no Início e no Extrato; o que a pessoa muda num mês é
+// gravado na hora, só naquele mês ou dele em diante. Tocar numa linha mostra a
+// conta dela e deixa trocar o valor. Contas em motor/holerite.js, decimo.js e
+// explicacoes.js.
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
-import { calcularFolha, entradaDoMes, salvarProjecao, zerarProjecao, salvarDecimo, QTD_DESCONTOS } from '../motor/holerite.js';
-import { calcularDecimo, mediaDoAno, mediaDasFerias, avosDe } from '../motor/decimo.js';
-import { salvarPerfil } from '../motor/ajustes.js';
-import { paraNumero, formatarNumero, formatarMoeda, arredondar } from '../motor/dinheiro.js';
-import { chaveMesBarra, dataBR, nomeMes, nomeMesCurto } from '../motor/datas.js';
+import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, topoFolha, passosDaConta, formatarDigitacao, nHoras } from '../ui/campos.js';
+import { calcularFolha, entradaDoMes, salvarProjecao, zerarProjecao, salvarDecimo, recalcularSalvos, feriasNoAno, QTD_DESCONTOS } from '../motor/holerite.js';
+import { explicarLinha } from '../motor/explicacoes.js';
+import { calcularDecimo, mediaDoAno, mediaDasFerias } from '../motor/decimo.js';
+import { aplicarEmDiante, descontosDoPerfil, comDesconto, chaveISO, TIPOS_DESCONTO, FRETADO_MAXIMO } from '../motor/trabalho.js';
+import { paraNumero, formatarMoeda } from '../motor/dinheiro.js';
+import { chaveMesBarra, dataBR, dataISO, diasNoMes, nomeMes, nomeMesCurto } from '../motor/datas.js';
 import { gravarRaiz } from '../dados/gravacao.js';
 
 const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
-const CIDADES = ['Iperó - SP', 'Sorocaba - SP'];
 const ABAS = { mes: 'Mês', decimo: '13º', ano: 'Ano' };
 const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const dataCurta = (d) => `${d.getDate()} de ${nomeMesCurto(d.getMonth())}`;
-const nHoras = (n) => String(arredondar(n)).replace('.', ',');
 
 let aba = 'mes';
-/** Valores mudados e ainda não salvos, por mês ("MM/AAAA" → entrada). */
-let rascunhos = new Map();
 
-const entradaDe = (dados, ano, mes) => rascunhos.get(chaveMesBarra(ano, mes)) || entradaDoMes(dados, ano, mes);
-const calcular = (dados, ano, mes) => calcularFolha(entradaDe(dados, ano, mes), dados, ano, mes);
-/** Tem algo a salvar: mexeu, nunca salvou ou o cálculo de hoje difere do salvo. */
-const pendente = (dados, calc, ano, mes) => calc.clt && (rascunhos.has(chaveMesBarra(ano, mes)) || !calc.salvo || calc.diferencas.length > 0);
+const calcular = (dados, ano, mes) => calcularFolha(entradaDoMes(dados, ano, mes), dados, ano, mes);
+
+/** Folha que edita cada linha do recibo; sem ela, a linha só aceita outro valor. */
+const FORM_DA_LINHA = {
+  salario: 'salario', ext50: 'horas', ext100: 'horas', dsr: 'horas', bonus: 'bonus', custos: 'descontos',
+  ferias: 'ferias', feriasMedia: 'ferias', feriasTerco: 'ferias', abono: 'ferias', abonoTerco: 'ferias',
+  convMed: 'descontos', convOdo: 'descontos', pensao: 'descontos', fretado: 'descontos',
+};
+const formDaLinha = (id) => FORM_DA_LINHA[id] || (/^desc\d/.test(id) ? 'descontos' : null);
+/** Linhas calculadas em que a pessoa pode pôr o valor que veio no holerite. */
+const TROCAVEIS = new Set(['periculosidade', 'insalubridade', 'noturno', 'ext50', 'ext100', 'dsr', 'inss', 'irrf', 'irrfPLR', 'inssFerias', 'irrfFerias', 'inss13', 'irrf13', 'vale', 'fretado']);
+const editado = () => html`<em class="etq-editado">Editado</em>`;
 
 // ---------- Peças ----------
 
-const linhaValor = (rotulo, v, sinal, nota) => html`
-  <li><span>${rotulo}${nota ? html`<small>${nota}</small>` : ''}</span><b class="${sinal > 0 ? 'entra' : sinal < 0 ? 'sai' : ''}">${sinal > 0 ? '+' : sinal < 0 ? '−' : ''}${valor(v)}</b></li>`;
+const olho = () => {
+  const oculto = valoresOcultos();
+  return html`<button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>`;
+};
 
-const linhas = (lista, notas = {}) => lista.map((l) => linhaValor(l.rotulo, l.valor, l.tipo === 'provento' ? 1 : -1, notas[l.rotulo]));
+const linhaRecibo = (l) => html`
+  <li><button type="button" class="sal-linha" data-linha="${l.id}" ${l.id.startsWith('dif-') ? 'disabled' : ''}>
+    <span>${l.rotulo}${l.editado && !l.id.startsWith('dif-') ? editado() : ''}</span>
+    <b class="${l.tipo === 'provento' ? 'entra' : 'sai'}">${l.tipo === 'provento' ? '+' : '−'}${valor(l.valor)}</b>
+  </button></li>`;
 
-/** Bloco do recibo: título, total, linhas e o botão de editar. */
-function bloco({ id, titulo, total, corpo, vazio, editar = 'Editar' }) {
+const soma = (xs) => xs.reduce((s, l) => s + (l.tipo === 'provento' ? l.valor : -l.valor), 0);
+
+function bloco(id, titulo, lista, { editar, rotulo = 'Editar' } = {}) {
+  if (!lista.length) return '';
+  const t = soma(lista);
   return html`
   <section class="sal-bloco" data-bloco="${id}">
-    <header class="sal-bloco__topo">
-      <h2>${titulo}</h2>
-      <button type="button" class="ini-mais sal-editar" data-editar="${id}" aria-label="${vazio ? 'Adicionar' : editar}: ${titulo}">${icone(vazio ? 'mais' : editar === 'Editar' ? 'editar' : 'seta', 14)}<span class="rot">${vazio ? 'Adicionar' : editar}</span></button>
+    <header class="sal-bloco__topo"><h2>${titulo}</h2>
+      ${editar ? html`<button type="button" class="ini-mais sal-editar" data-editar="${editar}" aria-label="${rotulo}: ${titulo}">${icone(rotulo === 'Editar' ? 'editar' : 'seta', 14)}<span class="rot">${rotulo}</span></button>` : ''}
     </header>
-    ${vazio ? html`<p class="sal-vazio">${vazio}</p>` : html`<ul class="sal-linhas">${corpo}${total === undefined ? '' : html`<li class="sal-linhas__total"><span>Total</span><b class="${total < 0 ? 'sai' : 'entra'}">${valor(total)}</b></li>`}</ul>`}
+    <ul class="sal-linhas">${lista.map(linhaRecibo)}
+      ${lista.length > 1 ? html`<li class="sal-linhas__total"><span>Total</span><b class="${t < 0 ? 'sai' : 'entra'}">${valor(t)}</b></li>` : ''}</ul>
   </section>`;
 }
 
 // ---------- Aba Mês ----------
 
 function resumoMes(calc) {
-  const oculto = valoresOcultos();
+  const total = calc.recebimentos.reduce((s, r) => s + r.valor, 0);
   return html`
-  <div class="ext-saldo">
-    <div class="ext-saldo__topo">
-      <span>${calc.clt ? 'Líquido' : 'Sobra'} de ${nomeMes(estado.mes)}</span>
-      <button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>
-    </div>
-    <div class="ext-saldo__valor ${calc.liquido < 0 ? 'negativo' : ''}">${valorGrande(calc.liquido)}</div>
-    <dl class="ext-saldo__partes ${calc.vale > 0 ? '' : 'sal-partes--2'}">
-      <div class="entra"><dt>${icone('entrada', 14)}<span class="rot">Proventos</span></dt><dd>${valor(calc.proventos)}</dd></div>
-      <div class="sai"><dt>${icone('saida', 14)}<span class="rot">Descontos</span></dt><dd>${valor(calc.descontos)}</dd></div>
-      ${calc.vale > 0 ? html`<div><dt>Vale no dia ${calc.datas.vale.getDate()}</dt><dd>${valor(calc.vale)}</dd></div>` : ''}
-    </dl>
-  </div>`;
+  <div class="ext-saldo sal-saldo">
+    <div class="ext-saldo__topo"><span>${calc.clt ? `Você recebe em ${nomeMes(estado.mes)}` : `Sobra de ${nomeMes(estado.mes)}`}</span>${olho()}</div>
+    <div class="ext-saldo__valor ${total < 0 ? 'negativo' : ''}">${valorGrande(total)}</div>
+  </div>
+  <ul class="ext-lista sal-recebe">${calc.recebimentos.map((r) => html`
+    <li><button type="button" class="ext-linha" data-cai="${r.tipo}">
+      <span class="ext-linha__data" aria-hidden="true"><b>${r.data.getDate()}</b><small>${nomeMesCurto(r.data.getMonth())}</small></span>
+      <span class="ext-linha__texto"><b>${r.nome}</b><small>${r.editado ? 'Valor editado' : maiuscula(SEMANA[r.data.getDay()])}</small></span>
+      <span class="ext-linha__fim"><b class="entra">${valor(r.valor)}</b></span>
+    </button></li>`)}</ul>`;
 }
 
-function avisoSalvar(dados, calc) {
-  if (!pendente(dados, calc, estado.ano, estado.mes)) return '';
-  const mexeu = rascunhos.has(chaveMesBarra(estado.ano, estado.mes));
-  const texto = mexeu && calc.salvo ? 'Você mudou valores. O Início só usa depois de salvar.'
-    : calc.salvo ? 'O cálculo de hoje dá um valor diferente do que está salvo.'
-      : `${maiuscula(nomeMes(estado.mes))} ainda não está salvo. Salve para o Início usar estes valores.`;
-  return html`
-  <div class="sal-aviso" role="status">
-    <p>${texto}</p>
-    ${calc.diferencas.length ? html`<ul>${calc.diferencas.map((d) => html`<li>${d.rotulo} <b class="${d.valor > 0 ? 'entra' : 'sai'}">${d.valor > 0 ? '+' : '−'}${valor(Math.abs(d.valor))}</b></li>`)}</ul>` : ''}
-    ${mexeu ? html`<button type="button" class="sal-link" data-descartar>Desfazer mudanças</button>` : ''}
-  </div>`;
-}
-
-/** Quando cada parte do dinheiro do mês cai na conta. */
-function quandoCai(calc, entrada) {
-  if (!calc.clt) return '';
-  const { decimo, datas } = calc;
-  const itens = [{ d: datas.salario, nome: 'Salário', nota: '5º dia útil', v: calc.liquido - calc.liquido13 - calc.liquidoFerias }];
-  if (calc.vale > 0.005) itens.push({ d: datas.vale, nome: 'Vale', nota: datas.motivoVale ? maiuscula(datas.motivoVale) : 'Dia 20', v: calc.vale });
-  if (calc.tem13) {
-    const primeira = estado.mes === 10;
-    itens.push({ d: primeira ? decimo.datas.parcela1 : decimo.datas.parcela2, ate: true, nome: `13º, ${primeira ? '1ª' : '2ª'} parcela`, nota: primeira ? 'Sem descontos' : 'Já com INSS e IRRF', v: calc.liquido13 });
-  }
-  if (entrada.ferias.ativa) {
-    itens.push({ d: new Date(estado.ano, estado.mes, (parseInt(entrada.ferias.inicio, 10) || 1) - 2), ate: true, nome: 'Férias', nota: '2 dias antes de começar', v: calc.liquidoFerias });
-  }
-  itens.sort((a, b) => a.d - b.d);
-  return html`
-  <section class="sal-bloco">
-    <header class="sal-bloco__topo"><h2>Quando cai</h2></header>
-    <ul class="ext-lista">${itens.map((i) => html`
-      <li class="sal-cai">
-        <span class="ext-linha__data" aria-hidden="true"><b>${i.d.getDate()}</b><small>${nomeMesCurto(i.d.getMonth())}</small></span>
-        <span class="ext-linha__texto"><b>${i.nome}</b><small>${i.ate ? 'Até ' : ''}${SEMANA[i.d.getDay()]} · ${i.nota}</small></span>
-        <b class="${i.v < 0 ? 'sai' : 'entra'}">${valor(i.v)}</b>
-      </li>`)}
-    </ul>
-  </section>`;
-}
-
-function reciboMes(dados, calc, e) {
-  const de = (...g) => calc.linhas.filter((l) => g.includes(l.grupo));
-  const soma = (xs) => xs.reduce((s, l) => s + (l.tipo === 'provento' ? l.valor : -l.valor), 0);
-  if (!calc.clt) {
-    return html`
-    ${bloco({ id: 'salario', titulo: 'Faturamento', corpo: linhas(de('salario', 'extras')), total: soma(de('salario', 'extras')) })}
-    ${bloco({ id: 'descontos', titulo: 'Custos e despesas', corpo: linhas(de('outros')), vazio: de('outros').length ? '' : 'Nenhum custo informado neste mês.' })}
-    <p class="ini-nota">No PJ a tela só simula, como no app antigo: nada é salvo.</p>`;
-  }
-  const ehHora = (l) => l.rotulo.startsWith('Horas extras') || l.rotulo.startsWith('DSR');
-  const bonus = de('extras').filter((l) => !ehHora(l));
-  const horas = de('extras').filter(ehHora);
-  const ap = e.apurado;
-  const feriados = ap.feriados.filter((f) => !f.noSabado);
-  const salario = [...de('salario'), ...bonus];
-  const descontos = de('impostos', 'vale', 'beneficios', 'outros');
-  return html`
-  ${bloco({ id: 'salario', titulo: 'Salário', corpo: linhas(salario, { 'Salário base': `Trabalho de ${nomeMes(ap.mes)}` }), total: bonus.length ? soma(salario) : undefined })}
-  ${bloco({ id: 'horas', titulo: 'Horas extras', vazio: horas.length ? '' : `Nenhuma hora extra de ${nomeMes(ap.mes)}.`, total: soma(horas),
-    corpo: linhas(horas, { 'Horas extras 50%': `${nHoras(paraNumero(e.ext50))} h`, 'Horas extras 100%': `${nHoras(paraNumero(e.ext100))} h`, 'DSR sobre extras': `${ap.dsr} dias de descanso em ${nomeMes(ap.mes)}` }) })}
-  ${calc.tem13 ? bloco({ id: 'decimo', titulo: `13º salário · ${estado.mes === 10 ? '1ª' : '2ª'} parcela`, editar: 'Ver o 13º', corpo: linhas(de('decimo')), total: calc.liquido13 }) : ''}
-  ${bloco({ id: 'ferias', titulo: 'Férias', corpo: linhas(de('ferias')), total: calc.liquidoFerias, vazio: de('ferias').length ? '' : `Sem férias em ${nomeMes(estado.mes)}.` })}
-  ${bloco({ id: 'descontos', titulo: 'Descontos', corpo: linhas(descontos, { 'Vale (adiantamento)': 'Já recebido no mês anterior' }), total: soma(descontos) })}
-  <dl class="sal-fecho">
-    <div><dt>Proventos</dt><dd class="entra">${valor(calc.proventos)}</dd></div>
-    <div><dt>Descontos</dt><dd class="sai">−${valor(calc.descontos)}</dd></div>
-    <div class="sal-fecho__liquido"><dt>Líquido a receber</dt><dd class="${calc.liquido < 0 ? 'sai' : 'entra'}">${valor(calc.liquido)}</dd></div>
-  </dl>
-  <p class="ini-nota">Mês trabalhado: ${nomeMes(ap.mes)}, com ${ap.uteis} dias úteis e ${ap.dsr} de descanso${feriados.length ? ` (feriados: ${feriados.map((f) => `${f.dia}, ${f.nome}`).join('; ')})` : ''}.</p>`;
-}
-
-function acoesMes(calc) {
-  return html`
-  <div class="sal-acoes">
-    <button type="button" class="botao botao--vidro" data-editar="perfil">${icone('ajuste', 18)}<span class="rot">Dados do trabalho</span></button>
-    <button type="button" class="botao botao--vidro" data-recibo>${icone('documento', 18)}<span class="rot">Recibo em PDF</span></button>
-    ${calc.clt && calc.salvo ? html`<button type="button" class="botao botao--fantasma" data-zerar>${icone('lixeira', 16)}<span class="rot">Zerar ${nomeMes(estado.mes)}</span></button>` : ''}
-  </div>`;
+/** O que ainda não tem no mês e dá para pôr. */
+function acrescentar(calc, e) {
+  const falta = calc.clt ? [
+    !(e.ext50 || e.ext100) && ['horas', 'Hora extra'],
+    !e.bonusVal && ['bonus', 'Bônus'],
+    !e.ferias.ativa && ['ferias', 'Férias'],
+    ['descontos', 'Desconto'],
+  ].filter(Boolean) : [!e.bonusVal && ['bonus', 'Receita extra'], !e.despesasPJ && ['descontos', 'Custos']].filter(Boolean);
+  return html`<div class="sal-por" role="group" aria-label="Acrescentar em ${nomeMes(estado.mes)}">${falta.map(([id, t]) => html`
+    <button type="button" class="ini-mais" data-editar="${id}">${icone('mais', 14)}<span class="rot">${t}</span></button>`)}</div>`;
 }
 
 function abaMes(dados) {
-  const e = entradaDe(dados, estado.ano, estado.mes);
-  const calc = calcular(dados, estado.ano, estado.mes);
-  return html`${resumoMes(calc)}${avisoSalvar(dados, calc)}${quandoCai(calc, e)}${reciboMes(dados, calc, e)}${acoesMes(calc)}`;
+  const e = entradaDoMes(dados, estado.ano, estado.mes);
+  if (!(e.bruto > 0)) {
+    return html`<div class="sal-comece"><h2>Comece pelo seu salário</h2>
+      <p class="suave">Com ele no Perfil, o Norte calcula sozinho o que cai em cada mês.</p>
+      <a class="botao botao--branco" href="#/perfil"><span class="rot">Ir para o Perfil</span></a></div>`;
+  }
+  const calc = calcularFolha(e, dados, estado.ano, estado.mes);
+  const de = (...g) => calc.linhas.filter((l) => g.includes(l.grupo));
+  const ap = e.apurado;
+  const pj = !calc.clt;
+  return html`
+  ${resumoMes(calc)}
+  ${acrescentar(calc, e)}
+  ${bloco('salario', pj ? 'Faturamento' : 'Ganhos', [...de('salario', 'extras', 'bonus')], { editar: 'salario' })}
+  ${bloco('descontos', pj ? 'Custos' : 'Descontos', de('impostos', 'vale', 'beneficios', 'outros'), { editar: 'descontos' })}
+  ${bloco('ferias', 'Férias', de('ferias'), { editar: 'ferias' })}
+  ${bloco('decimo', '13º salário', de('decimo'), { editar: 'decimo', rotulo: 'Ver o 13º' })}
+  <p class="ini-nota">${pj ? '' : html`Paga o trabalho de ${nomeMes(ap.mes)}, com a hora calculada por ${nHoras(e.horas)} h. A empresa ainda deposita ${valor(calc.fgts)} no seu FGTS. `}Toque em qualquer linha para ver a conta ou trocar o valor.${calc.det.provisoria ? ` INSS e IRRF de ${estado.ano} ainda não saíram: o cálculo usa os de 2026.` : ''}</p>
+  <div class="sal-acoes">
+    <button type="button" class="botao botao--vidro" data-recibo>${icone('documento', 18)}<span class="rot">Recibo em PDF</span></button>
+    ${calc.salvo ? html`<button type="button" class="botao botao--fantasma" data-zerar>${icone('repetir', 16)}<span class="rot">Voltar ${nomeMes(estado.mes)} ao padrão do Perfil</span></button>` : ''}
+  </div>`;
 }
 
 // ---------- Aba 13º ----------
 
-const frasesParcela1 = {
-  informada: 'Valor que você informou',
-  novembro: 'Valor salvo em novembro',
-  metade: 'Metade do 13º, sem descontos',
-};
+const FRASE_PARCELA1 = { informada: 'Valor que você informou', novembro: 'Valor de novembro', ferias: 'Paga junto com as férias', metade: 'Metade, sem descontos' };
+const linhaValor = (rotulo, v, sinal, nota) => html`
+  <li><span>${rotulo}${nota ? html`<small>${nota}</small>` : ''}</span><b class="${sinal > 0 ? 'entra' : sinal < 0 ? 'sai' : ''}">${sinal > 0 ? '+' : sinal < 0 ? '−' : ''}${valor(v)}</b></li>`;
 
 function abaDecimo(dados) {
   const { ano } = estado;
   const d = calcular(dados, ano, 11).decimo;
   const params = dados.decimoTerceiro?.[ano] || {};
   const auto = mediaDoAno(dados.configHolerite, ano, d.avos);
-  const oculto = valoresOcultos();
   const m = d.media;
   const sugerir = auto.comHoras > 0 && !m.total;
   return html`
   <div class="ext-saldo">
-    <div class="ext-saldo__topo"><span>13º líquido de ${ano}</span>
-      <button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button></div>
+    <div class="ext-saldo__topo"><span>13º líquido de ${ano}</span>${olho()}</div>
     <div class="ext-saldo__valor">${valorGrande(d.liquido)}</div>
     <dl class="ext-saldo__partes sal-partes--2">
       <div class="entra"><dt>${icone('entrada', 14)}<span class="rot">Bruto</span></dt><dd>${valor(d.total)}</dd></div>
@@ -183,11 +143,11 @@ function abaDecimo(dados) {
     </dl>
   </div>
   ${sugerir ? html`
-  <div class="sal-aviso"><p>Você salvou horas extras em ${auto.comHoras} ${auto.comHoras === 1 ? 'mês' : 'meses'} de ${ano}. A média delas também entra no 13º.</p>
-    <button type="button" class="sal-link" data-editar="decimo-media">Usar a média</button></div>` : ''}
+  <div class="sal-aviso"><p>Você tem horas extras em ${auto.comHoras} ${auto.comHoras === 1 ? 'mês' : 'meses'} de ${ano}. A média delas também entra no 13º.</p>
+    <button type="button" class="sal-link" data-editar="decimo-form">Usar a média</button></div>` : ''}
   <section class="sal-bloco">
-    <header class="sal-bloco__topo"><h2>1ª parcela</h2><span class="sal-prazo">Até ${dataCurta(d.datas.parcela1)}</span></header>
-    <ul class="sal-linhas">${linhaValor('Valor a receber', d.parcela1, 1, frasesParcela1[d.origemParcela1])}</ul>
+    <header class="sal-bloco__topo"><h2>1ª parcela</h2><span class="sal-prazo">${d.origemParcela1 === 'ferias' ? 'Com as férias' : `Até ${dataCurta(d.datas.parcela1)}`}</span></header>
+    <ul class="sal-linhas">${linhaValor('Valor a receber', d.parcela1, 1, FRASE_PARCELA1[d.origemParcela1])}</ul>
   </section>
   <section class="sal-bloco">
     <header class="sal-bloco__topo"><h2>2ª parcela</h2><span class="sal-prazo">Até ${dataCurta(d.datas.parcela2)}</span></header>
@@ -198,38 +158,35 @@ function abaDecimo(dados) {
       <li class="sal-linhas__total"><span>Valor a receber</span><b class="${d.parcela2Liquida < 0 ? 'sai' : 'entra'}">${valor(d.parcela2Liquida)}</b></li>
     </ul>
   </section>
-  ${bloco({ id: 'decimo-media', titulo: 'Média de horas extras', total: m.total, vazio: m.total ? '' : 'Sem média no 13º. Coloque se você fez hora extra no ano.',
-    corpo: m.direto ? linhaValor('Média do holerite', m.total, 1, 'Valor que você informou') : [
-      linhaValor('Horas extras', m.horas, 1, [params.media50 ? `${nHoras(params.media50)} h a 50%` : '', params.media100 ? `${nHoras(params.media100)} h a 100%` : ''].filter(Boolean).join(' + ') + ' por mês'),
-      linhaValor('Descanso (DSR)', m.dsr, 1),
-    ] })}
-  ${bloco({ id: 'decimo', titulo: 'Como chega no bruto', corpo: [
-    linhaValor('Salário', d.salario, 1, d.avos === 12 ? 'Ano inteiro' : `${d.avos} de 12 meses`),
-    m.total ? linhaValor('Média de horas extras', d.mediaNoTotal, 1, d.avos === 12 ? '' : `${d.avos} de 12 meses`) : '',
-  ], total: d.total })}
-  <p class="ini-nota">O 13º entra no mês em que é pago: a 1ª parcela em novembro e a 2ª em dezembro.</p>`;
+  <section class="sal-bloco" data-bloco="decimo-bruto">
+    <header class="sal-bloco__topo"><h2>Como chega no bruto</h2>
+      <button type="button" class="ini-mais sal-editar" data-editar="decimo-form" aria-label="Editar o 13º">${icone('editar', 14)}<span class="rot">Editar</span></button></header>
+    <ul class="sal-linhas">
+      ${linhaValor('Salário', d.salario, 1, d.avos === 12 ? 'Ano inteiro' : `${d.avos} de 12 meses`)}
+      ${m.total ? linhaValor('Média de horas extras', d.mediaNoTotal, 1, m.direto ? 'Valor que você informou' : html`${[params.media50 ? `${nHoras(params.media50)} h a 50%` : '', params.media100 ? `${nHoras(params.media100)} h a 100%` : ''].filter(Boolean).join(' + ')} por mês, com descanso`) : ''}
+    </ul>
+  </section>`;
 }
 
 // ---------- Aba Ano ----------
 
 function abaAno(dados, hoje) {
   const { ano } = estado;
-  const meses = Array.from({ length: 12 }, (_, mes) => ({ mes, calc: calcular(dados, ano, mes), mexeu: rascunhos.has(chaveMesBarra(ano, mes)) }));
-  const total = meses.reduce((s, m) => s + m.calc.liquido + m.calc.vale, 0);
-  const salvos = meses.filter((m) => m.calc.salvo).length;
+  const meses = Array.from({ length: 12 }, (_, mes) => ({ mes, calc: calcular(dados, ano, mes) }));
+  const doMes = (c) => c.recebimentos.reduce((s, r) => s + r.valor, 0);
+  const NOMES = { ferias: 'férias', decimo: '13º', bonus: 'bônus' };
   return html`
   <div class="ext-saldo">
-    <div class="ext-saldo__topo"><span>Recebido e previsto em ${ano}</span></div>
-    <div class="ext-saldo__valor">${valorGrande(total)}</div>
-    <p class="suave pequeno">${meses[0].calc.clt ? `Salário, vale, férias e 13º. ${salvos} de 12 meses salvos; os outros usam o salário dos dados do trabalho.` : 'Faturamento menos custos.'}</p>
+    <div class="ext-saldo__topo"><span>Seu ano de ${ano}</span>${olho()}</div>
+    <div class="ext-saldo__valor">${valorGrande(meses.reduce((s, m) => s + doMes(m.calc), 0))}</div>
   </div>
-  <ul class="ini-meses">${meses.map(({ mes, calc, mexeu }) => {
-    const partes = [calc.vale > 0.005 ? 'com vale' : '', calc.tem13 ? `${mes === 10 ? '1ª' : '2ª'} parcela do 13º` : '', calc.liquidoFerias > 0.005 ? 'férias' : ''].filter(Boolean).join(', ');
+  <ul class="ini-meses">${meses.map(({ mes, calc }) => {
+    const extras = calc.recebimentos.map((r) => NOMES[r.tipo]).filter(Boolean).join(', ');
     return html`
     <li><button type="button" class="ini-mes" data-ir-mes="${mes}">
-      <span class="ini-mes__nome"><b>${maiuscula(nomeMes(mes))}</b>${ano === hoje.getFullYear() && mes === hoje.getMonth() ? html`<em class="ini-mes__etq">Agora</em>` : ''}${mexeu ? html`<em class="ini-mes__etq ini-mes__etq--aviso">Não salvo</em>` : ''}</span>
-      <span class="ini-mes__fim ${calc.liquido + calc.vale < 0 ? 'sai' : ''}">${valor(calc.liquido + calc.vale)}</span>
-      <span class="ini-mes__conta">${!calc.clt ? 'Simulação' : calc.salvo ? 'Salvo' : 'Estimativa'}${partes ? ` · ${partes}` : ''}</span>
+      <span class="ini-mes__nome"><b>${maiuscula(nomeMes(mes))}</b>${ano === hoje.getFullYear() && mes === hoje.getMonth() ? html`<em class="ini-mes__etq">Agora</em>` : ''}</span>
+      <span class="ini-mes__fim">${valor(doMes(calc))}</span>
+      <span class="ini-mes__conta">${extras ? `Com ${extras}` : calc.salvo ? 'Ajustado por você' : 'Padrão do Perfil'}</span>
       <span class="ini-mes__seta" aria-hidden="true">${icone('seta', 16)}</span>
     </button></li>`;
   })}</ul>`;
@@ -242,7 +199,6 @@ export function telaSalario(dados, hoje = new Date()) {
   if (pj && aba === 'decimo') aba = 'mes';
   const porAno = aba !== 'mes';
   const atual = estado.ano === hoje.getFullYear() && (porAno || estado.mes === hoje.getMonth());
-  const calc = aba === 'mes' ? calcular(dados, estado.ano, estado.mes) : null;
   return html`
   <section class="extrato salario">
     <header class="extrato__topo">
@@ -258,132 +214,152 @@ export function telaSalario(dados, hoje = new Date()) {
       <button type="button" class="ext-mes__seta" data-mes="1" aria-label="${porAno ? 'Próximo ano' : 'Próximo mês'}">${icone('seta', 20)}</button>
     </div>
     ${aba === 'mes' ? abaMes(dados) : aba === 'decimo' ? abaDecimo(dados) : abaAno(dados, hoje)}
-  </section>
-  ${calc && pendente(dados, calc, estado.ano, estado.mes) ? html`<button type="button" class="botao-novo" data-salvar>${icone('pagar', 20)}<span class="rot">Salvar ${nomeMes(estado.mes)}</span></button>` : ''}`;
+  </section>`;
 }
 
 // ---------- Folhas ----------
 
-const campoMoeda = (nome, rotulo, v, { dica, exemplo = '0,00' } = {}) => html`
-  <label class="campo"><span>${rotulo}</span><div class="campo__caixa"><small>R$</small><input name="${nome}" inputmode="numeric" data-moeda value="${v ? formatarNumero(v) : ''}" placeholder="${exemplo}" autocomplete="off"></div>${dica ? html`<small class="suave">${dica}</small>` : ''}</label>`;
-const campoNumero = (nome, rotulo, v, sufixo) => html`
-  <label class="campo"><span>${rotulo}</span><div class="campo__caixa"><input name="${nome}" inputmode="decimal" data-numero value="${v ? nHoras(v) : ''}" placeholder="0" autocomplete="off"><small>${sufixo}</small></div></label>`;
-const campoTexto = (nome, rotulo, v, exemplo) => html`
-  <label class="campo"><span>${rotulo}</span><input name="${nome}" value="${v || ''}" placeholder="${exemplo}" autocomplete="off"></label>`;
-const segmento = (nome, opcoes, atual) => html`
-  <div class="segmento" role="radiogroup">${opcoes.map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="${nome}" value="${v}" ${v === atual ? 'checked' : ''}><span>${t}</span></label>`)}</div>`;
-
-const folhaForm = (id, titulo, corpo, botao, { previa = true, intro } = {}) => html`
-  <form class="form-lanc" data-form-sal="${id}" novalidate>
-    <header class="folha__topo"><h2 class="sal-folha-titulo">${titulo}</h2><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-    ${intro ? html`<p class="suave pequeno">${intro}</p>` : ''}
-    ${corpo}
-    ${previa ? html`<p class="sal-previa" data-previa role="status"></p>` : ''}
-    <div class="folha__acoes"><button type="submit" class="botao botao--branco">${botao}</button></div>
-  </form>`;
-
-/** Horas da média, com o botão que preenche a partir das projeções salvas. */
-function camposMedia(m, auto, explica) {
+/** A conta de uma linha (ou do que cai na conta), com os jeitos de mudar. */
+function folhaConta({ id, titulo, valorFinal, ehEditado, provento, explicacao, form, trocavel }) {
   return html`
-    <div class="duas">
-      ${campoNumero('media50', 'Média a 50%', m.media50, 'h/mês')}
-      ${campoNumero('media100', 'Média a 100%', m.media100, 'h/mês')}
-    </div>
-    ${auto.comHoras ? html`<button type="button" class="botao botao--vidro botao--p" data-usar-media data-m50="${auto.media50}" data-m100="${auto.media100}">Usar a média dos meses salvos: ${nHoras(auto.media50 + auto.media100)} h</button>
-    <p class="suave pequeno">${explica} Mês sem projeção salva conta como zero hora.</p>` : ''}
-    ${campoMoeda('mediaValor', 'Ou o valor em reais que veio no holerite', m.mediaValor, { dica: 'Se preencher, ele vale no lugar das horas.' })}`;
+  ${topoFolha(titulo)}
+  <div class="folha__valor ${provento ? 'entra' : 'sai'}">${provento ? '' : '−'}${valorGrande(valorFinal)}</div>
+  ${ehEditado ? html`<p class="sal-previa">Você trocou este valor. ${explicacao ? 'O cálculo seria este:' : ''}</p>` : ''}
+  ${explicacao ? passosDaConta(explicacao) : ''}
+  <div class="folha__acoes">
+    ${form ? html`<button type="button" class="botao botao--branco" data-editar="${form}">${icone('editar', 18)}<span class="rot">Editar</span></button>` : ''}
+    ${trocavel ? html`<button type="button" class="botao ${form ? 'botao--vidro' : 'botao--branco'}" data-trocar="${id}">${icone('editar', 18)}<span class="rot">${ehEditado ? 'Mudar o valor' : 'Usar outro valor'}</span></button>` : ''}
+    ${ehEditado ? html`<button type="button" class="botao botao--vidro" data-voltar-calculo="${id}">${icone('repetir', 18)}<span class="rot">Voltar ao cálculo</span></button>` : ''}
+  </div>`;
+}
+
+const formTrocar = (id, titulo, atual) => folhaForm('trocar', titulo, html`
+  <input type="hidden" name="id" value="${id}">
+  ${campoMoeda('valor', `Valor em ${nomeMes(estado.mes)}`, atual)}`, { intro: 'Vale só neste mês. Use quando o holerite ou o banco mostrar um valor diferente.' });
+
+/** Só neste mês ou deste mês em diante (o padrão é só neste). */
+const escopo = () => campoSegmento('Vale para', 'escopo', [['mes', 'Só este mês'], ['diante', 'Daqui em diante']], 'mes');
+
+/** Horas da média, com o botão que preenche a partir dos meses. */
+function camposMedia(m, auto) {
+  return html`
+    <h3 class="ini-sub">Média de horas extras</h3>
+    ${auto.comHoras ? html`<button type="button" class="botao botao--vidro botao--p" data-usar-media data-m50="${auto.media50}" data-m100="${auto.media100}">Usar a média dos seus meses: ${nHoras(auto.media50 + auto.media100)} h</button>` : ''}
+    <div class="duas">${campoNumero('media50', 'A 50%', m.media50, 'h/mês')}${campoNumero('media100', 'A 100%', m.media100, 'h/mês')}</div>
+    ${campoMoeda('mediaValor', 'Ou o valor do holerite', m.mediaValor, { dica: 'Se preencher, vale no lugar das horas.' })}`;
+}
+
+const campoData = (nome, rotulo, v, min, max) => html`
+  <label class="campo"><span>${rotulo}</span><input type="date" name="${nome}" value="${v}" min="${min}" ${max ? html`max="${max}"` : ''}></label>`;
+const isoDoMes = (dia) => dataISO(new Date(estado.ano, estado.mes, dia));
+const voltaCalculada = (inicio, dias) => dataISO(new Date(estado.ano, estado.mes, inicio + Number(dias)));
+
+/** Convênio, fretado e pensão só aparecem para quem usa. */
+function camposDeSempre(e) {
+  const usa = ['convMed', 'convOdo', 'fretadoPct', 'pensao'].filter((k) => e[k] > 0);
+  if (!usa.length) return html`<p class="suave pequeno">Convênio, fretado e pensão ficam em Perfil, Descontos de todo mês.</p>`;
+  return html`<div class="duas">${usa.map((k) => (k === 'fretadoPct' ? campoNumero(k, 'Fretado', e[k], '%', { dica: `Até ${FRETADO_MAXIMO}% do salário` }) : campoMoeda(k, k === 'convOdo' ? 'Odontológico' : TIPOS_DESCONTO[k], e[k])))}</div>`;
 }
 
 const FORMS = {
-  salario: (e, dados) => (dados.perfil.regime === 'PJ'
-    ? folhaForm('salario', 'Faturamento', html`${campoMoeda('bruto', 'Faturamento bruto', e.bruto)}<div class="duas">${campoTexto('bonusNome', 'Receita extra', e.bonusNome, 'Nome')}${campoMoeda('bonusVal', 'Valor', e.bonusVal)}</div>`, 'Aplicar')
-    : folhaForm('salario', 'Salário', html`
-      ${campoMoeda('bruto', `Salário bruto de ${nomeMes(e.apurado.mes)}`, e.bruto)}
-      ${campoNumero('horas', 'Jornada', e.horas, 'h/mês')}
-      <div class="duas">${campoTexto('bonusNome', 'Bônus', e.bonusNome, 'PLR, prêmio…')}${campoMoeda('bonusVal', 'Valor', e.bonusVal)}</div>`, 'Aplicar')),
+  salario: (e, pj) => folhaForm('salario', pj ? 'Faturamento' : 'Salário bruto', html`
+    ${campoMoeda('bruto', pj ? 'Faturamento do mês' : `Pago em ${nomeMes(estado.mes)}`, e.bruto)}${escopo()}`, { previa: true }),
   horas: (e) => folhaForm('horas', 'Horas extras', html`
-    <div class="duas">${campoNumero('ext50', 'A 50%', e.ext50, 'horas')}${campoNumero('ext100', 'A 100%', e.ext100, 'horas')}</div>`, 'Aplicar', { intro: `Feitas em ${nomeMes(e.apurado.mes)}. O descanso (DSR) é calculado sozinho.` }),
-  ferias: (e, dados) => folhaForm('ferias', 'Férias', html`
-    <label class="interruptor"><span><b>Férias em ${nomeMes(estado.mes)}</b><small>Soma férias e 1/3; os dias que passam para o mês seguinte saem do salário</small></span><input type="checkbox" name="ferias" ${e.ferias.ativa ? 'checked' : ''}><i></i></label>
+    <div class="duas">${campoNumero('ext50', 'A 50%', e.ext50, 'horas')}${campoNumero('ext100', 'A 100%', e.ext100, 'horas')}</div>`,
+  { previa: true, intro: `As que você fez em ${nomeMes(e.apurado.mes)}. O descanso (DSR) é somado sozinho.` }),
+  bonus: (e, pj) => folhaForm('bonus', pj ? 'Receita extra' : 'Bônus', html`
+    ${campoMoeda('bonusVal', pj ? 'Valor' : 'Valor bruto', e.bonusVal)}
+    ${campoTexto('bonusNome', 'Nome (opcional)', e.bonusNome, pj ? 'Projeto' : 'Prêmio')}
+    ${pj ? '' : html`
+    <label class="campo"><span>Imposto</span><select name="bonusTipo">${[['salario', 'INSS e IRRF, como o salário'], ['plr', 'PLR, com tabela própria'], ['livre', 'Sem imposto']].map(([v, t]) => html`<option value="${v}" ${v === e.bonusTipo ? 'selected' : ''}>${t}</option>`)}</select></label>
+    ${campoSegmento('Quando cai', 'bonusQuando', [['junto', 'Com o salário'], ['data', 'Em outro dia']], e.bonusDia ? 'data' : 'junto')}
+    <div data-se-bonus-dia ${e.bonusDia ? '' : 'hidden'}>${campoNumero('bonusDia', 'Dia', e.bonusDia, `de ${nomeMes(estado.mes)}`, { exemplo: '15', dica: 'Em outro dia, ele ganha um saldo só dele no Início.' })}</div>`}`,
+  { previa: true, intro: e.bonusVal ? 'Apague o valor para tirar.' : '' }),
+  ferias: (e, _pj, dados) => folhaForm('ferias', 'Férias', html`
+    ${interruptor('ferias', `Férias em ${nomeMes(estado.mes)}`, e.ferias.ativa)}
     <div class="sal-grupo" data-se-ferias ${e.ferias.ativa ? '' : 'hidden'}>
-      <div class="duas">${campoNumero('feriasDias', 'Dias', e.ferias.dias, 'dias')}${campoNumero('feriasInicio', 'Começam no dia', e.ferias.inicio, `/${String(estado.mes + 1).padStart(2, '0')}`)}</div>
-      <h3 class="ini-sub">Média de horas extras nas férias</h3>
-      ${camposMedia(e.ferias, mediaDasFerias(dados.configHolerite, estado.ano, estado.mes), 'Soma das horas dos 12 holerites anteriores, dividida por 12.')}
-    </div>`, 'Aplicar'),
-  descontos: (e, dados) => (dados.perfil.regime === 'PJ'
-    ? folhaForm('descontos', 'Custos e despesas', campoMoeda('despesasPJ', 'Total do mês', e.despesasPJ), 'Aplicar')
-    : folhaForm('descontos', 'Descontos', html`
-      <div class="duas">${campoMoeda('convMed', 'Convênio médico', e.convMed)}${campoMoeda('convOdo', 'Odontológico', e.convOdo)}</div>
-      ${campoNumero('fretadoPct', 'Fretado', e.fretadoPct, '% do salário')}
-      <h3 class="ini-sub">Outros descontos</h3>
-      ${Array.from({ length: QTD_DESCONTOS }, (_, i) => html`<div class="duas">${campoTexto(`descNome${i + 1}`, `Desconto ${i + 1}`, e.descontos[i].nome, 'Falta, farmácia…')}${campoMoeda(`descVal${i + 1}`, 'Valor', e.descontos[i].valor)}</div>`)}`,
-    'Aplicar', { intro: 'INSS, IRRF e vale são calculados sozinhos.' })),
+      <div class="duas">${campoData('feriasInicio', 'Saída', isoDoMes(e.ferias.inicio), isoDoMes(1), isoDoMes(diasNoMes(estado.ano, estado.mes)))}${campoLista('feriasDias', 'Descanso', Array.from({ length: 30 }, (_, i) => [30 - i, `${30 - i} ${i === 29 ? 'dia' : 'dias'}`]), e.ferias.dias)}</div>
+      ${campoData('feriasVolta', 'Volta ao trabalho', e.ferias.volta || voltaCalculada(e.ferias.inicio, e.ferias.dias), voltaCalculada(e.ferias.inicio, e.ferias.dias))}
+      <p class="suave pequeno" data-nota-volta></p>
+      ${interruptor('vender', 'Vender 10 dias', e.ferias.vendidos > 0, 'Você descansa até 20 e recebe os outros 10')}
+      ${estado.mes < 10 ? interruptor('adiantar13', 'Receber a 1ª parcela do 13º junto', e.ferias.adiantar13) : ''}
+      ${camposMedia(e.ferias, mediaDasFerias(dados.configHolerite, estado.ano, estado.mes))}
+    </div>`, { previa: true }),
+  descontos: (e, pj) => {
+    if (pj) return folhaForm('descontos', 'Custos', campoMoeda('despesasPJ', 'Total do mês', e.despesasPJ), { previa: true });
+    const usados = e.descontos.filter((d) => d.nome || d.valor).length;
+    return folhaForm('descontos', 'Descontos', html`
+      ${camposDeSempre(e)}
+      <h3 class="ini-sub">Outros</h3>
+      ${Array.from({ length: QTD_DESCONTOS }, (_, i) => html`<div class="duas" data-desconto ${i > usados ? 'hidden' : ''}>${campoTexto(`descNome${i + 1}`, 'Nome', e.descontos[i].nome, 'Farmácia')}${campoMoeda(`descVal${i + 1}`, 'Valor', e.descontos[i].valor)}</div>`)}
+      ${usados < QTD_DESCONTOS - 1 ? html`<button type="button" class="botao botao--fantasma" data-mais-desconto>${icone('mais', 16)}<span class="rot">Outro desconto</span></button>` : ''}
+      ${escopo()}`, { previa: true, intro: 'INSS, IRRF e vale são calculados sozinhos.' });
+  },
 };
 
-function formDecimo(dados, soMedia) {
+const dias = (n, mes) => Array.from({ length: n }, (_, i) => [i + 1, `${i + 1} de ${mes}`]);
+function formDecimo(dados) {
   const { ano } = estado;
   const p = dados.decimoTerceiro?.[ano] || {};
-  const media = html`
-    <h3 class="ini-sub">Média de horas extras</h3>
-    ${camposMedia(p, mediaDoAno(dados.configHolerite, ano, avosDe(p.avos)), `Horas feitas de janeiro a novembro de ${ano}, divididas pelos meses trabalhados até novembro.`)}`;
-  const resto = html`
-    ${campoNumero('avos', `Meses trabalhados em ${ano}`, avosDe(p.avos), 'de 12')}
-    ${campoMoeda('parcela1', '1ª parcela que você já recebeu (opcional)', p.parcela1, { exemplo: 'Metade do 13º', dica: 'A 2ª parcela é o 13º inteiro menos este valor.' })}`;
-  return folhaForm('decimo', `13º de ${ano}`, soMedia ? html`${media}${resto}` : html`${resto}${media}`, 'Salvar 13º', { intro: 'Ao salvar, novembro e dezembro já salvos são recalculados, menos os meses que já passaram.' });
-}
-
-function formTrabalho(p) {
-  const pj = p.regime === 'PJ';
-  return folhaForm('perfil', 'Dados do trabalho', html`
-    <div class="campo"><span>Regime</span>${segmento('regime', [['CLT', 'CLT'], ['PJ', 'Autônomo (PJ)']], pj ? 'PJ' : 'CLT')}</div>
-    <div class="campo" data-so-clt ${pj ? 'hidden' : ''}><span>Recebe vale (40% do salário)?</span>${segmento('temVale', [['Sim', 'Sim, dia 20'], ['Não', 'Não']], p.temVale === 'Não' ? 'Não' : 'Sim')}</div>
-    ${campoMoeda('salario', pj ? 'Faturamento mensal' : 'Salário bruto', paraNumero(p.salario))}
-    <div class="duas" data-so-clt ${pj ? 'hidden' : ''}>${campoNumero('horas', 'Jornada', paraNumero(p.horas) || 220, 'h/mês')}${campoNumero('dependentes', 'Dependentes', paraNumero(p.dependentes), '')}</div>
-    <label class="campo"><span>Cidade (para os feriados)</span><select name="cidade">${CIDADES.map((c) => html`<option ${c === (p.cidade || CIDADES[0]) ? 'selected' : ''}>${c}</option>`)}</select></label>`,
-  'Salvar', { previa: false, intro: 'Valem para os meses sem projeção salva. Se o salário mudar, os meses já salvos depois do que você está vendo recebem o novo bruto; confira e salve cada um.' });
+  const d = calcular(dados, ano, 11).decimo;
+  return folhaForm('decimo', `13º de ${ano}`, html`
+    ${camposMedia(p, mediaDoAno(dados.configHolerite, ano, d.avos))}
+    <h3 class="ini-sub">Outros ajustes</h3>
+    ${campoNumero('avos', `Meses trabalhados em ${ano}`, d.avos, 'de 12')}
+    <div class="duas">${campoLista('dia1', '1ª parcela cai em', [[0, 'Último prazo'], ...dias(30, 'nov')], p.dia1 || 0)}${campoLista('dia2', '2ª parcela cai em', [[0, 'Último prazo'], ...dias(31, 'dez')], p.dia2 || 0)}</div>
+    ${campoMoeda('parcela1', '1ª parcela que você já recebeu', p.parcela1, { exemplo: 'Metade do 13º', dica: 'A 2ª parcela é o 13º inteiro menos este valor.' })}`, { previa: true });
 }
 
 const confirmarZerar = () => html`
-  <header class="folha__topo"><span class="etiqueta etiqueta--perigo">Zerar</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-  <h2 class="folha__titulo">Zerar ${nomeMes(estado.mes)}?</h2>
-  <p class="suave">A projeção salva deste mês é apagada e o Início passa a contar só o que está lançado no Extrato.</p>
-  <div class="folha__acoes"><button type="button" class="botao botao--perigo-cheio" data-confirmar-zerar>${icone('lixeira', 18)}<span class="rot">Zerar</span></button></div>`;
+  ${topoFolha(`Voltar ${nomeMes(estado.mes)} ao padrão?`)}
+  <p class="suave">Saem as horas extras, férias, bônus, descontos e valores que você mudou só em ${nomeMes(estado.mes)}. O mês volta a usar os dados do Perfil.</p>
+  <div class="folha__acoes"><button type="button" class="botao botao--branco" data-confirmar-zerar><span class="rot">Voltar ao padrão</span></button></div>`;
 
 /** Lê só os campos que a folha tem; o resto da entrada fica como está. */
 function lerForm(form, e) {
   const el = form.elements;
   const v = (n) => el[n]?.value ?? '';
-  const nova = { ...e };
-  for (const n of ['bruto', 'horas', 'bonusVal', 'ext50', 'ext100', 'convMed', 'convOdo', 'fretadoPct', 'despesasPJ']) if (el[n]) nova[n] = paraNumero(v(n));
+  const nova = { ...e, manual: { ...e.manual } };
+  for (const n of ['bruto', 'bonusVal', 'ext50', 'ext100', 'convMed', 'convOdo', 'fretadoPct', 'pensao', 'despesasPJ']) if (el[n]) nova[n] = paraNumero(v(n));
+  if (el.fretadoPct) nova.fretadoPct = Math.min(FRETADO_MAXIMO, nova.fretadoPct);
+  // Mudou o que gera a linha: o valor trocado à mão nela deixa de valer.
+  const mudou = (n) => el[n] && Math.abs(nova[n] - paraNumero(e[n])) > 0.004;
+  if (mudou('ext50')) { delete nova.manual.ext50; delete nova.manual.dsr; }
+  if (mudou('ext100')) { delete nova.manual.ext100; delete nova.manual.dsr; }
+  if (mudou('fretadoPct')) delete nova.manual.fretado;
   if (el.bonusNome) nova.bonusNome = v('bonusNome').trim();
+  if (el.bonusTipo) {
+    nova.bonusTipo = v('bonusTipo');
+    nova.bonusDia = form.querySelector('[name=bonusQuando]:checked')?.value === 'data' ? Math.min(diasNoMes(estado.ano, estado.mes), parseInt(v('bonusDia'), 10) || 15) : 0;
+    if (!nova.bonusVal) { delete nova.manual.irrfPLR; delete nova.manual.liqBonus; }
+  }
   if (el.descVal1) nova.descontos = e.descontos.map((_, i) => ({ nome: v(`descNome${i + 1}`).trim(), valor: paraNumero(v(`descVal${i + 1}`)) }));
   if (el.ferias) {
+    const vende = el.vender.checked;
+    const descanso = Math.min(vende ? 20 : 30, parseInt(v('feriasDias'), 10) || 30);
+    const inicio = Number(v('feriasInicio').slice(8)) || 1;
+    const calculada = voltaCalculada(inicio, descanso);
     nova.ferias = {
-      ativa: el.ferias.checked,
-      dias: Math.min(30, Math.max(1, parseInt(v('feriasDias'), 10) || 30)),
-      inicio: Math.min(new Date(estado.ano, estado.mes + 1, 0).getDate(), Math.max(1, parseInt(v('feriasInicio'), 10) || 1)),
+      ativa: el.ferias.checked, dias: descanso, inicio, vendidos: vende ? 10 : 0,
+      volta: v('feriasVolta') > calculada ? v('feriasVolta') : undefined,
+      adiantar13: !!el.adiantar13?.checked,
       media50: paraNumero(v('media50')), media100: paraNumero(v('media100')), mediaValor: paraNumero(v('mediaValor')),
     };
+    if (!nova.ferias.ativa) for (const k of ['inssFerias', 'irrfFerias', 'liqFerias']) delete nova.manual[k];
   }
   return nova;
 }
-const lerDecimo = (form) => Object.fromEntries(['avos', 'media50', 'media100', 'mediaValor', 'parcela1'].map((n) => [n, paraNumero(form.elements[n].value)]));
-
-const mascara = (input) => {
-  const d = input.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 12);
-  input.value = d ? formatarNumero(parseInt(d, 10) / 100) : '';
-};
+const lerDecimo = (form) => Object.fromEntries(['avos', 'media50', 'media100', 'mediaValor', 'parcela1', 'dia1', 'dia2'].map((n) => [n, paraNumero(form.elements[n].value)]));
 
 // ---------- Recibo para imprimir ou salvar em PDF ----------
 
 function imprimirRecibo(dados) {
   const calc = calcular(dados, estado.ano, estado.mes);
-  const pendencia = pendente(dados, calc, estado.ano, estado.mes);
   let folha = document.getElementById('impressao');
   if (!folha) { folha = document.createElement('div'); folha.id = 'impressao'; document.body.append(folha); }
   montar(folha, html`
     <h1>Recibo de pagamento</h1>
-    <p>${dados.perfil.nome || ''}${dados.perfil.nome ? ' · ' : ''}${maiuscula(nomeMes(estado.mes))} de ${estado.ano}${pendencia ? ' · simulação não salva' : ''}</p>
+    <p>${dados.perfil.nome || ''}${dados.perfil.nome ? ' · ' : ''}${maiuscula(nomeMes(estado.mes))} de ${estado.ano}</p>
     <table>${calc.linhas.map((l) => html`<tr><td>${l.rotulo}</td><td>${l.tipo === 'provento' ? '+' : '−'} ${formatarMoeda(l.valor)}</td></tr>`)}
       <tr class="total"><td>Proventos</td><td>${formatarMoeda(calc.proventos)}</td></tr>
       <tr class="total"><td>Descontos</td><td>${formatarMoeda(calc.descontos)}</td></tr>
@@ -398,16 +374,9 @@ export function montarSalario(alvo, dados) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
   let folha = null;
-  // Rascunhos são da pessoa que está dentro: outra conta começa do zero.
-  if (rascunhos.dono !== dados.uid) { rascunhos = new Map(); rascunhos.dono = dados.uid; }
   const renderizar = () => montar(raiz, telaSalario(dados, new Date()));
-  const chave = () => chaveMesBarra(estado.ano, estado.mes);
-  const brutos = () => ({
-    perfil: dados.perfil,
-    configHolerite: dados.brutos.raiz.configHolerite || {},
-    saldoBaseMensal: dados.brutos.raiz.saldoBaseMensal || {},
-    decimoTerceiro: dados.brutos.raiz.decimoTerceiro || {},
-  });
+  const entrada = () => entradaDoMes(dados, estado.ano, estado.mes);
+  const nome = () => maiuscula(nomeMes(estado.mes));
 
   async function gravar(campos, mensagem) {
     try { await gravarRaiz(dados, campos); avisar(mensagem, 'sucesso'); return true; } catch (erro) {
@@ -416,90 +385,149 @@ export function montarSalario(alvo, dados) {
       return false;
     }
   }
+  /** Grava e fecha a folha; se falhar, devolve o botão. */
+  async function concluir(botao, campos, mensagem) {
+    if (botao) botao.disabled = true;
+    if (await gravar(campos, mensagem)) { folha?.fechar(); renderizar(); } else if (botao) botao.disabled = false;
+  }
+  const camposDoMes = (e, ctx = dados) => salvarProjecao(calcularFolha(e, ctx, estado.ano, estado.mes), e, ctx, estado.ano, estado.mes);
+
+  /** Troca ou devolve ao cálculo o valor de uma linha do mês. */
+  function comManual(id, v) {
+    const e = entrada();
+    const manual = { ...e.manual };
+    if (v === null) delete manual[id]; else manual[id] = v;
+    return { ...e, manual };
+  }
 
   function previa(form) {
-    const alvoPrevia = form.querySelector('[data-previa]');
+    const alvoPrevia = form?.querySelector('[data-previa]');
     if (!alvoPrevia) return;
-    if (form.dataset.formSal === 'decimo') {
-      const e = entradaDe(dados, estado.ano, 11);
-      const d = calcularDecimo({ bruto: paraNumero(e.bruto), horas: e.horas }, lerDecimo(form), { perfil: dados.perfil, parcela1Salva: dados.configHolerite[chaveMesBarra(estado.ano, 10)]?.valor13 }, estado.ano);
+    if (form.dataset.formFolha === 'decimo') {
+      const e = entradaDoMes(dados, estado.ano, 11);
+      const d = calcularDecimo({ bruto: e.bruto, horas: e.horas }, lerDecimo(form), { perfil: dados.perfil, manual: e.manual, parcela1Salva: dados.configHolerite[chaveMesBarra(estado.ano, 10)]?.valor13 }, estado.ano);
       montar(alvoPrevia, html`1ª parcela <b>${valor(d.parcela1)}</b> · 2ª líquida <b>${valor(d.parcela2Liquida)}</b>`);
       return;
     }
-    const calc = calcularFolha(lerForm(form, entradaDe(dados, estado.ano, estado.mes)), dados, estado.ano, estado.mes);
-    montar(alvoPrevia, html`${calc.clt ? 'Líquido' : 'Sobra'} de ${nomeMes(estado.mes)}: <b>${valor(calc.liquido)}</b>`);
+    const total = (e) => calcularFolha(e, dados, estado.ano, estado.mes).recebimentos.reduce((s, r) => s + r.valor, 0);
+    const antes = total(entrada()), depois = total(lerForm(form, entrada()));
+    const dif = depois - antes;
+    montar(alvoPrevia, html`Você recebe em ${nomeMes(estado.mes)}: <b>${valor(depois)}</b>${Math.abs(dif) > 0.004 ? html` <span class="${dif > 0 ? 'entra' : 'sai'}">(${dif > 0 ? '+' : '−'}${valor(Math.abs(dif))})</span>` : ''}`);
   }
 
   function abrir(conteudo, rotulo) {
-    folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
-    const { corpo } = folha;
-    corpo.addEventListener('input', (e) => {
-      const el = e.target;
-      if (el.matches('[data-moeda]')) mascara(el);
-      if (el.matches('[data-numero]')) el.value = el.value.replace(/[^\d.,]/g, '').replace('.', ',').slice(0, 6);
-      if (el.name === 'ferias') corpo.querySelector('[data-se-ferias]').hidden = !el.checked;
-      if (el.name === 'regime') corpo.querySelectorAll('[data-so-clt]').forEach((x) => { x.hidden = el.value === 'PJ'; });
-      previa(el.form);
-    });
-    corpo.addEventListener('submit', aoEnviar);
-    const form = corpo.querySelector('form');
-    if (form) previa(form);
+    if (folha && document.body.contains(folha.el)) folha.trocar(conteudo);
+    else {
+      folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
+      folha.corpo.addEventListener('input', (e) => {
+        const el = e.target, { corpo } = folha;
+        formatarDigitacao(el);
+        if (el.name === 'ferias') corpo.querySelector('[data-se-ferias]').hidden = !el.checked;
+        if (['feriasInicio', 'feriasDias', 'vender', 'feriasVolta'].includes(el.name)) acertarVolta(el.form, el.name !== 'feriasVolta');
+        if (el.name === 'bonusQuando') corpo.querySelector('[data-se-bonus-dia]').hidden = el.value !== 'data';
+        previa(el.form);
+      });
+      folha.corpo.addEventListener('submit', aoEnviar);
+    }
+    previa(folha.corpo.querySelector('form'));
+  }
+
+  /** A volta acompanha a saída; dias a mais (banco de horas) são do salário, não das férias. */
+  function acertarVolta(form, recalcular) {
+    const el = form.elements;
+    if (el.vender.checked && Number(el.feriasDias.value) > 20) el.feriasDias.value = '20';
+    const calculada = voltaCalculada(Number(el.feriasInicio.value.slice(8)) || 1, el.feriasDias.value);
+    if (recalcular) { el.feriasVolta.min = calculada; el.feriasVolta.value = calculada; }
+    const amais = Math.round((new Date(el.feriasVolta.value) - new Date(calculada)) / 864e5);
+    form.querySelector('[data-nota-volta]').textContent = amais > 0 ? `${amais} ${amais === 1 ? 'dia' : 'dias'} além das férias (banco de horas): contam como trabalhados.` : '';
   }
 
   function editar(id) {
-    if (id === 'decimo' && aba === 'mes') { aba = 'decimo'; renderizar(); scrollTo(0, 0); return; }
-    if (id.startsWith('decimo')) abrir(formDecimo(dados, id === 'decimo-media'), '13º salário');
-    else if (id === 'perfil') abrir(formTrabalho(dados.perfil), 'Dados do trabalho');
-    else abrir(FORMS[id](entradaDe(dados, estado.ano, estado.mes), dados), 'Editar');
+    if (id === 'decimo') { folha?.fechar(); aba = 'decimo'; renderizar(); scrollTo(0, 0); return; }
+    if (id === 'decimo-form') abrir(formDecimo(dados), '13º salário');
+    else abrir(FORMS[id](entrada(), dados.perfil.regime === 'PJ', dados), 'Editar');
   }
 
-  async function aoEnviar(ev) {
+  function abrirLinha(id) {
+    const calc = calcular(dados, estado.ano, estado.mes);
+    const l = calc.linhas.find((x) => x.id === id);
+    if (!l) return;
+    const form = formDaLinha(id);
+    const explicacao = explicarLinha(id, calc);
+    if (!explicacao && form && !l.editado) { editar(form); return; }
+    abrir(folhaConta({ id, titulo: l.rotulo, valorFinal: l.valor, ehEditado: l.editado, provento: l.tipo === 'provento', explicacao, form, trocavel: TROCAVEIS.has(id) }), l.rotulo);
+  }
+  function abrirRecebimento(tipo) {
+    const calc = calcular(dados, estado.ano, estado.mes);
+    const r = calc.recebimentos.find((x) => x.tipo === tipo);
+    abrir(folhaConta({ id: r.campo || '', titulo: r.nome, valorFinal: r.valor, ehEditado: r.editado, provento: true, explicacao: explicarLinha(`cai-${tipo}`, calc), trocavel: !!r.campo }), r.nome);
+  }
+
+  /** Lista de descontos do Perfil com o que mudou nesta folha, a partir do mês. */
+  function descontosEmDiante(antes, e) {
+    const desde = chaveISO(estado.ano, estado.mes);
+    let lista = descontosDoPerfil(dados.perfil, dados.configHolerite, estado.ano, estado.mes);
+    for (const t of ['convMed', 'convOdo', 'fretadoPct', 'pensao']) if (e[t] !== antes[t]) lista = comDesconto(lista, { id: t, tipo: t, nome: TIPOS_DESCONTO[t] }, e[t], desde);
+    const dele = (nome) => lista.find((d) => d.tipo === 'outro' && d.nome === nome) || { id: `d${Date.now()}${lista.length}`, tipo: 'outro', nome };
+    for (const d of antes.descontos) if (d.nome && !e.descontos.some((x) => x.nome === d.nome && x.valor > 0)) lista = comDesconto(lista, dele(d.nome), 0, desde);
+    for (const d of e.descontos) if (d.valor > 0) lista = comDesconto(lista, dele(d.nome || 'Desconto'), d.valor, desde);
+    return lista;
+  }
+
+  function aoEnviar(ev) {
     ev.preventDefault();
     const form = ev.target;
     const botao = form.querySelector('[type=submit]');
-    const id = form.dataset.formSal;
+    const id = form.dataset.formFolha;
     if (id === 'decimo') {
-      const { campos, meses } = salvarDecimo(lerDecimo(form), brutos(), estado.ano, new Date());
-      botao.disabled = true;
-      if (await gravar(campos, meses.length ? `13º salvo; ${meses.map(nomeMes).join(' e ')} ${meses.length > 1 ? 'recalculados' : 'recalculado'}.` : '13º salvo.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;
-    } else if (id === 'perfil') {
-      const v = (n) => form.querySelector(`[name=${n}]:checked`)?.value ?? form.elements[n].value;
-      const antes = dados.brutos.raiz.perfil || dados.perfil;
-      const r = salvarPerfil({ nome: antes.nome, regime: v('regime'), temVale: v('regime') === 'PJ' ? (antes.temVale || 'Sim') : v('temVale'), cidade: v('cidade'), salario: v('salario'), horas: v('horas') || '220', dependentes: String(parseInt(v('dependentes'), 10) || 0) },
-        { ...brutos(), perfil: antes }, estado.ano, estado.mes);
-      const campos = { perfil: { ...antes, ...r.perfil, email: antes.email ?? '', foto: antes.foto ?? '' } };
-      if (r.mesesVale || r.mesesSalario) { campos.configHolerite = r.configHolerite; campos.saldoBaseMensal = r.saldoBaseMensal; }
-      botao.disabled = true;
-      if (await gravar(campos, 'Dados do trabalho salvos.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;
-    } else {
-      rascunhos.set(chave(), lerForm(form, entradaDe(dados, estado.ano, estado.mes)));
-      folha?.fechar();
-      renderizar();
+      concluir(botao, salvarDecimo(lerDecimo(form), dados, estado.ano, new Date()).campos, '13º salvo.');
+      return;
     }
+    if (id === 'trocar') {
+      concluir(botao, camposDoMes(comManual(form.elements.id.value, paraNumero(form.elements.valor.value))), `Valor de ${nomeMes(estado.mes)} salvo.`);
+      return;
+    }
+    const e = lerForm(form, entrada());
+    if (id === 'ferias' && e.ferias.ativa) {
+      const usados = feriasNoAno(dados.configHolerite, estado.ano, estado.mes);
+      if (usados + e.ferias.dias + e.ferias.vendidos > 30) {
+        avisar(usados ? `São no máximo 30 dias de férias por ano. Em ${estado.ano} você já marcou ${usados}: ${usados < 30 ? `restam ${30 - usados}` : 'não resta nenhum'}.` : 'São no máximo 30 dias de férias por ano, com os vendidos.', 'erro');
+        return;
+      }
+    }
+    if (form.querySelector('[name=escopo]:checked')?.value === 'diante') {
+      const mudancas = id === 'salario' ? { bruto: e.bruto } : { descontos: descontosEmDiante(entrada(), e) };
+      const campos = aplicarEmDiante({ perfil: dados.perfil, perfilNorte: dados.perfilNorte, configHolerite: dados.configHolerite }, mudancas, estado.ano, estado.mes);
+      let ctx = { ...dados, ...campos, perfil: { ...dados.perfil, norte: campos.perfilNorte } };
+      // O próprio mês, se já tinha ajustes, também guarda o valor novo.
+      if (dados.configHolerite[chaveMesBarra(estado.ano, estado.mes)]) ctx = { ...ctx, ...camposDoMes(e, ctx) };
+      concluir(botao, { perfilNorte: campos.perfilNorte, ...recalcularSalvos(ctx, estado.ano, estado.mes) }, `Vale de ${nomeMes(estado.mes)} em diante.`);
+      return;
+    }
+    concluir(botao, camposDoMes(e), `${nome()} atualizado.`);
   }
 
-  async function aoClicarFolha(e, fl) {
+  function aoClicarFolha(e) {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.hasAttribute('data-usar-media')) {
-      const form = b.form;
-      form.elements.media50.value = Number(b.dataset.m50) ? nHoras(Number(b.dataset.m50)) : '';
-      form.elements.media100.value = Number(b.dataset.m100) ? nHoras(Number(b.dataset.m100)) : '';
-      form.elements.mediaValor.value = '';
-      previa(form);
-    } else if (b.hasAttribute('data-confirmar-zerar')) {
-      b.disabled = true;
-      if (await gravar(zerarProjecao(brutos(), estado.ano, estado.mes), `${maiuscula(nomeMes(estado.mes))} zerado.`)) { rascunhos.delete(chave()); fl.fechar(); renderizar(); } else b.disabled = false;
-    }
-  }
-
-  async function salvarMes(botao) {
-    const e = entradaDe(dados, estado.ano, estado.mes);
-    const ctx = brutos();
-    const novo = salvarProjecao(calcularFolha(e, ctx, estado.ano, estado.mes), e, ctx, estado.ano, estado.mes);
-    const k = chave();
-    botao.disabled = true;
-    if (await gravar(novo, `${maiuscula(nomeMes(estado.mes))} salvo. O Início já usa estes valores.`)) { rascunhos.delete(k); renderizar(); } else botao.disabled = false;
+    const d = b.dataset;
+    if (d.editar) editar(d.editar);
+    else if (d.trocar) {
+      const calc = calcular(dados, estado.ano, estado.mes);
+      const x = calc.linhas.find((l) => l.id === d.trocar) || calc.recebimentos.find((r) => r.campo === d.trocar);
+      abrir(formTrocar(d.trocar, x.rotulo || x.nome, x.valor), 'Usar outro valor');
+    } else if (d.voltarCalculo) concluir(b, camposDoMes(comManual(d.voltarCalculo, null)), 'Voltou ao cálculo.');
+    else if (b.hasAttribute('data-usar-media')) {
+      const el = b.form.elements;
+      el.media50.value = Number(d.m50) ? nHoras(Number(d.m50)) : '';
+      el.media100.value = Number(d.m100) ? nHoras(Number(d.m100)) : '';
+      el.mediaValor.value = '';
+      previa(b.form);
+    } else if (b.hasAttribute('data-mais-desconto')) {
+      const escondidos = b.form.querySelectorAll('[data-desconto][hidden]');
+      if (escondidos[0]) escondidos[0].hidden = false;
+      if (escondidos.length <= 1) b.hidden = true;
+    } else if (b.hasAttribute('data-confirmar-zerar')) concluir(b, zerarProjecao(dados, estado.ano, estado.mes), `${nome()} voltou ao padrão.`);
   }
 
   raiz.addEventListener('click', (e) => {
@@ -512,11 +540,14 @@ export function montarSalario(alvo, dados) {
     } else if (d.aba) { aba = d.aba; renderizar(); }
     else if (d.irMes) { estado.mes = Number(d.irMes); aba = 'mes'; renderizar(); scrollTo(0, 0); }
     else if (d.editar) editar(d.editar);
+    else if (d.linha) abrirLinha(d.linha);
+    else if (d.cai) abrirRecebimento(d.cai);
     else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }
-    else if (b.hasAttribute('data-descartar')) { rascunhos.delete(chave()); renderizar(); }
-    else if (b.hasAttribute('data-salvar')) salvarMes(b);
     else if (b.hasAttribute('data-recibo')) imprimirRecibo(dados);
-    else if (b.hasAttribute('data-zerar')) abrir(confirmarZerar(), 'Zerar');
+    else if (b.hasAttribute('data-zerar')) abrir(confirmarZerar(), 'Voltar ao padrão');
   });
   renderizar();
 }
+
+/** Abre o Salário já na aba do mês (vindo do Início ou do Extrato). */
+export const verMesNoSalario = () => { aba = 'mes'; };

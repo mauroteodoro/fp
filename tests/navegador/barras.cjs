@@ -52,7 +52,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       };
 
       await pg.goto(url); await pg.evaluate(() => document.fonts.ready);
-      await pg.fill('input[name=email]', 'mauro@exemplo.com');
+      await pg.click('[data-email]'); await pg.fill('input[name=email]', 'mauro@exemplo.com');
       await pg.fill('input[name=senha]', 'certa');
       await pg.click('.login [type=submit]');
       await pg.waitForSelector('.inicio'); await pg.waitForTimeout(400);
@@ -81,7 +81,8 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await toque([largura / 2, 300, largura / 2, 380], 8, 200); await pg.waitForTimeout(600);
       b = await barra();
       conferir(!b.recolhida && !b.escondida && !b.alca, `${tag}: barra não voltou ao rolar para cima ${JSON.stringify(b)}`);
-      // Some de novo e volta ao tocar na alça.
+      // Some de novo (do topo, para não chegar no fim da tela) e volta ao tocar na alça.
+      await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(300);
       await toque([largura / 2, 600, largura / 2, 250], 14, 300); await pg.waitForTimeout(1500);
       await pg.tap('.barra-telas__alca'); await pg.waitForTimeout(600);
       b = await barra();

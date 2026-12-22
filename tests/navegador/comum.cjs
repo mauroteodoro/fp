@@ -1,0 +1,83 @@
+// O que os testes de tela dividem: servidor local, Firebase falso, data fixa
+// (21/12/2026) e a conferência de que nada passa da largura da tela.
+const { chromium } = require('playwright');
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+const raiz = path.resolve(__dirname, '../..');
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+
+async function preparar(pasta) {
+  const saida = path.resolve(pasta || 'prints');
+  fs.mkdirSync(saida, { recursive: true });
+  const servidor = http.createServer((req, res) => {
+    let arq = path.join(raiz, decodeURIComponent(req.url.split('?')[0]));
+    if (arq.startsWith(raiz) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
+    if (!arq.startsWith(raiz) || !fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+    fs.createReadStream(arq).pipe(res);
+  }).listen(0);
+  const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
+  const navegador = await chromium.launch();
+  const erros = [];
+  const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
+
+  /** Abre o app. `popup` escolhe o que a janela do Google faz; `entrar: false` para no login. */
+  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso } = {}) {
+    const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 2, hasTouch: largura < 800, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+    await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: dados }));
+    await ctx.addInitScript(([t, p]) => {
+      localStorage.setItem('norte:tema', t);
+      sessionStorage.setItem('norte:abertura-vista', '1');
+      if (p) sessionStorage.setItem('falso:popup', p);
+    }, [tema, popup]);
+    const pg = await ctx.newPage(); pg.setDefaultTimeout(8000);
+    await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });
+    await pg.clock.resume();
+    pg.on('pageerror', (e) => erros.push(`${tela} ${largura}: ${e.stack}`));
+    pg.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+    await pg.goto(`http://localhost:${servidor.address().port}/app/#/${tela}`);
+    await pg.evaluate(() => document.fonts.ready);
+    await pg.waitForSelector('.login');
+    if (entrar) {
+      await pg.click('[data-email]');
+      await pg.fill('input[name=email]', 'mauro@exemplo.com');
+      await pg.fill('input[name=senha]', 'certa');
+      await pg.click('.login [type=submit]');
+      await pg.waitForSelector('.barra-telas');
+      await pg.mouse.move(0, 0);
+    }
+    await pg.waitForTimeout(400);
+    return { ctx, pg };
+  }
+
+  const texto = (pg, sel) => pg.$eval(sel, (e) => e.textContent.replace(/\s+/g, ' ').trim());
+  const textos = (pg, sel) => pg.$$eval(sel, (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+
+  /** Nada de `sel` passa da tela nem corta texto por dentro. */
+  async function semVazar(pg, sel, onde) {
+    const fora = await pg.evaluate((s) => {
+      const larg = document.documentElement.clientWidth;
+      const lista = document.documentElement.scrollWidth > larg ? [`página com ${document.documentElement.scrollWidth}`] : [];
+      document.querySelectorAll(`${s} *`).forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (el.closest('.sr, .so-leitor')) return;
+        if (r.width && (r.right > larg + 0.5 || r.left < -0.5)) lista.push(`${el.tagName}.${el.getAttribute('class') || ''}`);
+      });
+      return lista.slice(0, 5);
+    }, sel);
+    conferir(!fora.length, `vazou em ${onde}: ${fora.join(', ')}`);
+  }
+  const fecharFolha = async (pg) => { await pg.keyboard.press('Escape'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(150); };
+  const print = (pg, nome, inteiro) => pg.screenshot({ path: `${saida}/${nome}.png`, fullPage: !!inteiro });
+
+  async function terminar() {
+    await navegador.close();
+    servidor.close();
+    if (erros.length) { console.error('PROBLEMAS:\n- ' + erros.join('\n- ')); process.exit(1); }
+    console.log('ok');
+  }
+  return { abrir, conferir, texto, textos, semVazar, fecharFolha, print, terminar, falso };
+}
+module.exports = { preparar };

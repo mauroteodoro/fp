@@ -25,7 +25,7 @@ const base = () => ({
     { id: 2, descricao: 'Luz', valor: '200', tipo: 'Despesa', vencimento: '28/12/2026', pago: false, contaId: 'itau' },
     { id: 3, descricao: 'Cartão', valor: '3000', tipo: 'Despesa', vencimento: '10/01/2027', pago: false, contaId: 'inter' },
     { id: 4, descricao: 'Mercado', valor: '400', tipo: 'Despesa', vencimento: '15/12/2026', pago: true, contaId: 'itau' },
-    // Receita sem "conta no resumo" num mês com holerite: é o salário lançado na conta, não soma de novo.
+    // O salário de janeiro lançado à mão vale no lugar do calculado: não soma de novo.
     { id: 5, descricao: 'Salário jan', valor: '1500', tipo: 'Receita', vencimento: '07/01/2027', pago: false, contaId: 'itau' },
     // Receita extra marcada para o resumo: soma.
     { id: 6, descricao: 'Freela', valor: '300', tipo: 'Receita', vencimento: '20/02/2027', pago: false, compoeResumo: true, contaId: 'inter' },
@@ -60,9 +60,10 @@ test('projeção acumula a sobra de um mês para o outro', () => {
   assert.deepEqual(dez.holerite, []); // salário e vale de dezembro já caíram
   assert.equal(dez.saidas, 200); // só a luz; transferência entre contas comuns fica fora
   assert.equal(dez.fim, 4400);
-  // Janeiro: holerite 2000; "Salário jan" sem resumo não soma de novo; aluguel 2500 + cartão 3000; passagem no cofrinho fica fora.
+  // Janeiro: vale 500 + "Salário jan" 1500, que é o salário calculado; aluguel 2500 + cartão 3000; passagem no cofrinho fica fora.
   assert.equal(jan.entradas, 2000);
-  assert.equal(jan.receitasForaDoResumo, 1500);
+  assert.equal(jan.receitasForaDoResumo, 0);
+  assert.deepEqual(jan.holerite.map((h) => h.nome), ['Vale']);
   assert.equal(jan.saidas, 5500);
   assert.equal(jan.inicio, 4400);
   assert.equal(jan.fim, 900);

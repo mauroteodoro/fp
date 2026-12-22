@@ -29,13 +29,13 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     const ctx = await navegador.newContext({ viewport: vp, deviceScaleFactor: 2, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
     await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); sessionStorage.setItem('norte:abertura-vista', '1'); }, tema);
-    const pg = await ctx.newPage();
+    const pg = await ctx.newPage(); pg.setDefaultTimeout(8000);
     await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });
     await pg.clock.resume();
     pg.on('pageerror', (e) => erros.push(e.message));
     pg.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
     await pg.goto(url); await pg.evaluate(() => document.fonts.ready); await pg.waitForTimeout(300);
-    await pg.fill('input[name=email]', 'mauro@exemplo.com');
+    await pg.click('[data-email]'); await pg.fill('input[name=email]', 'mauro@exemplo.com');
     await pg.fill('input[name=senha]', 'certa');
     await pg.click('.login [type=submit]');
     await pg.waitForSelector('.inicio'); await pg.mouse.move(0, 0); await pg.waitForTimeout(400);
@@ -51,20 +51,28 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     if (tema === 'claro') {
       console.log('hoje:', await texto(pg, '.ini-hoje'));
       console.log('gastar:', await texto(pg, '.ini-gastar'));
-      console.log('bancos:', (await textos(pg, '.ini-banco')).join(' | '));
-      
-      // Itaú tem a conta e os dois cofrinhos dentro.
-      const itau = await texto(pg, '.ini-banco:has(.ini-conta--dentro)');
-      conferir(/Itaú/.test(itau) && /Reserva/.test(itau) && /Conta corrente/.test(itau) && /2 cofrinhos/.test(itau) && /para metas/.test(itau), 'Itaú errado: ' + itau);
-      conferir((await textos(pg, '.ini-mes')).length === 5, 'mês a mês deveria mostrar dez→abr');
+      console.log('bancos:', (await textos(pg, '.ini-tile')).join(' | '));
+      // Um quadro por banco; o Itaú abre a conta e os dois cofrinhos dele.
+      conferir((await textos(pg, '.ini-tile')).length === 6 && /Itaú.*16\.100,70/.test(await texto(pg, '[data-banco="itau"]')), 'bancos errados');
+      // Dezembro: salário, vale e 13º, nessa ordem.
+      conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale,13º', 'saldos do mês: ' + await textos(pg, '.ini-saldo__topo b'));
+      await pg.click('[data-saldos="1"]');
+      conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale,13º' && /Janeiro 2027/.test(await texto(pg, '#ini-saldos-titulo')), 'janeiro deveria trazer a sobra do 13º');
+      await pg.click('[data-saldos="1"]');
+      conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale', 'fevereiro deveria ter só salário e vale');
+      await pg.click('[data-saldos="-1"]'); await pg.click('[data-saldos="-1"]');
+      conferir((await textos(pg, '.ini-mes')).length === 3, 'deveria mostrar os 3 próximos meses');
       await pg.click('[data-todos-meses]'); await pg.waitForTimeout(200);
       conferir((await textos(pg, '.ini-mes')).length === 12, 'ver mais não mostrou os 12 meses');
 
-      // Metas e reserva: a meta da casa (cofrinho Reserva) e a reserva pessoal de 400.
-      const metas = await texto(pg, '#ini-metas-titulo + *, .ini-secao:has(#ini-metas-titulo)');
-      console.log('metas:', metas);
+      await pg.click('[data-gastar]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      conferir(/Metas, já fora da conta/.test(await texto(pg, '.folha')), 'pode gastar não diz o que foi descontado');
+      await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
+
+      // Metas em tela própria: a viagem (cofrinho Reserva) e a reserva pessoal de 400.
+      await pg.evaluate(() => { location.hash = '#/metas'; }); await pg.waitForSelector('.metas'); await pg.waitForTimeout(250);
+      const metas = await texto(pg, '.metas');
       conferir(/Viagem de fim de ano/.test(metas) && /R\$ 400,00/.test(metas), 'metas/reserva não aparecem');
-      conferir(/descontados/.test(await texto(pg, '.ini-gastar')), 'pode gastar não diz o que foi descontado');
       await pg.click('[data-meta="meta_1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       console.log('meta:', await texto(pg, '.folha'));
       await pg.screenshot({ path: `${saida}/celular-${tema}-meta.png` });
@@ -89,7 +97,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
       const gm = await pg.evaluate(() => window.__gravacoes.filter((g) => g[3]?.mergeFields?.includes('metas')).map((g) => g[2].metas).pop());
       conferir(gm && gm.length === 2 && gm[1].nome === 'Notebook novo' && gm[1].valor === 3000 && JSON.stringify(gm[1].separacoes) === '[{"contaId":"conta_3","valor":500},{"contaId":"conta_5","valor":100}]' && gm[1].mes === '2027-06', 'meta gravada errada: ' + JSON.stringify(gm));
-      conferir(/Para metas/.test(await texto(pg, '.ini-hoje')), 'separado para metas não aparece');
+      conferir(/Notebook novo/.test(await texto(pg, '.metas')), 'meta nova não apareceu');
 
       // Reserva pessoal: muda para 350.
       await pg.click('[data-reserva]'); await pg.waitForSelector('[data-form-reserva]'); await pg.waitForTimeout(450);
@@ -100,14 +108,18 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       conferir(gr && gr.valor === 350, 'reserva gravada errada: ' + JSON.stringify(gr));
       await pg.screenshot({ path: `${saida}/celular-${tema}-com-metas.png`, fullPage: true });
 
+      await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await pg.waitForTimeout(250);
+      conferir(/guardados/.test(await texto(pg, '.ini-hoje')), 'separado para metas não aparece');
+
       // Detalhe de janeiro: explica a sobra que veio de dezembro.
       await pg.click('[data-mes-proj="1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       const det = await texto(pg, '.folha');
       console.log('janeiro:', det);
-      conferir(/Veio de dezembro/.test(det) && /Salário \(holerite\)/.test(det) && /Fatura do cartão/.test(det) && /Reserva pessoal/.test(det) && /estimativa/.test(det), 'detalhe de janeiro incompleto');
+      conferir(/Veio de dezembro/.test(det) && /Salário/.test(det) && /Fatura do cartão/.test(det) && /Reserva pessoal/.test(det) && /estimativa/.test(det), 'detalhe de janeiro incompleto');
       await pg.screenshot({ path: `${saida}/celular-${tema}-mes-janeiro.png` });
       await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
 
+      if (!(await pg.$('[data-mes-proj="0"]'))) { await pg.click('[data-todos-meses]'); await pg.waitForTimeout(150); }
       // Dezembro: a reserva aparece como estimativa, fora de "Ainda sai (contas)".
       await pg.click('[data-mes-proj="0"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       const dez = await texto(pg, '.folha');
@@ -131,17 +143,18 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       const grav = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/contas/')).map((g) => g[2]));
       const novo = grav.find((c) => c.nome === 'Carro');
       conferir(novo && novo.cofrinho === true && novo.banco === 'itau' && novo.saldoInicial === 350, 'cofrinho gravado errado: ' + JSON.stringify(novo));
-      conferir(/Carro/.test(await texto(pg, '.ini-banco:has(.ini-conta--dentro)')), 'cofrinho novo não apareceu no Itaú');
+      await pg.click('[data-banco="itau"]'); await pg.waitForSelector('.folha .ini-conta--dentro'); await pg.waitForTimeout(400);
+      conferir(/Carro/.test(await texto(pg, '.folha')), 'cofrinho novo não apareceu no Itaú');
 
       // Atualizar o saldo da Reserva (espelho do banco): vira ajuste oculto do extrato.
-      await pg.click('.ini-conta--dentro:has-text("Reserva")'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      await pg.click('.ini-conta--dentro:has-text("Reserva")'); await pg.waitForSelector('[data-atualizar]'); await pg.waitForTimeout(300);
       await pg.screenshot({ path: `${saida}/celular-${tema}-cofrinho.png` });
       await pg.click('[data-atualizar]'); await pg.waitForSelector('[data-form-atualizar]'); await pg.waitForTimeout(300);
       await pg.fill('.folha [name=novoSaldo]', '520000');
       await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
       const aj = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/despesas/')).map((g) => g[2]).pop());
       conferir(aj && aj.isAjuste && aj.ocultoExtrato && aj.contaId === 'conta_6' && aj.valor === '200.00' && aj.tipo === 'Receita', 'ajuste errado: ' + JSON.stringify(aj));
-      conferir(/R\$ 5\.200,00/.test(await texto(pg, '.ini-conta--dentro:has-text("Reserva")')), 'saldo da Reserva não mudou');
+      conferir(/16\.650,70/.test(await texto(pg, '[data-banco="itau"]')), 'saldo do Itaú não mudou: ' + await texto(pg, '[data-banco="itau"]'));
       await pg.screenshot({ path: `${saida}/celular-${tema}-depois.png`, fullPage: true });
 
       // Ver no extrato a partir do mês.
@@ -166,12 +179,11 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
         const r = el.getBoundingClientRect();
         if (r.width && (r.right > larg + 0.5 || r.left < -0.5)) fora.push(el.className || el.tagName);
       });
+      document.querySelectorAll('.ini-tile b, .ini-saldo__valor b, .ini-gastar__valor').forEach((el) => { if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') fora.push('valor cortado: ' + el.textContent); });
       return fora.slice(0, 5);
     });
     conferir(!vaza.length, `vazou em ${largura}px: ${vaza.join(', ')}`);
-    await pg.evaluate(() => document.querySelector('#ini-metas-titulo').scrollIntoView());
-    await pg.waitForTimeout(200);
-    await pg.screenshot({ path: `${saida}/celular-${largura}-metas.png` });
+    await pg.screenshot({ path: `${saida}/celular-${largura}-inicio.png`, fullPage: true });
     await ctx.close();
   }
 

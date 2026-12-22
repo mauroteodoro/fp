@@ -53,19 +53,45 @@ const DADOS = {
 
 window.__gravacoes = [];
 const ouvintes = [];
-let usuario = sessionStorage.getItem('falso:logado') ? { uid: 'teste', email: 'mauro@exemplo.com' } : null;
+// Foto da conta: um desenho, para não depender de rede.
+const FOTO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#7a8f7a"/><circle cx="48" cy="38" r="18" fill="#e8d5c0"/><path d="M12 96a36 34 0 0 1 72 0z" fill="#2f3b46"/></svg>')}`;
+const PROVS = {
+  password: { providerId: 'password', email: 'mauro@exemplo.com', photoURL: null },
+  'google.com': { providerId: 'google.com', email: 'mauro@exemplo.com', displayName: 'Mauro Teodoro', photoURL: FOTO },
+  'apple.com': { providerId: 'apple.com', email: 'mauro@exemplo.com', photoURL: null },
+};
+const criar = (uid, provs) => ({ uid, email: 'mauro@exemplo.com', providerData: provs.map((p) => PROVS[p]), metadata: { creationTime: new Date().toUTCString() } });
+const auth = { currentUser: null };
+const entrarComo = (u) => { auth.currentUser = u; if (u) sessionStorage.setItem('falso:logado', u.uid); else sessionStorage.removeItem('falso:logado'); ouvintes.forEach((f) => f(u)); };
+if (sessionStorage.getItem('falso:logado')) auth.currentUser = criar('teste', ['password']);
 
 // firebase-app
 export const initializeApp = () => ({});
 // firebase-auth
-export const getAuth = () => ({});
-export const onAuthStateChanged = (_a, fn) => { ouvintes.push(fn); setTimeout(() => fn(usuario), 50); return () => {}; };
-export async function signInWithEmailAndPassword(_a, email, senha) {
-  if (senha !== 'certa') throw Object.assign(new Error('x'), { code: 'auth/invalid-credential' });
-  usuario = { uid: 'teste', email }; sessionStorage.setItem('falso:logado', '1');
-  ouvintes.forEach((f) => f(usuario));
+export const getAuth = () => auth;
+export const onAuthStateChanged = (_a, fn) => { ouvintes.push(fn); setTimeout(() => fn(auth.currentUser), 50); return () => {}; };
+const erro = (code, mais = {}) => Object.assign(new Error(code), { code, ...mais });
+export async function signInWithEmailAndPassword(_a, _email, senha) {
+  if (senha !== 'certa') throw erro('auth/invalid-credential');
+  const u = criar('teste', ['password']);
+  entrarComo(u);
+  return { user: u };
 }
-export async function signOut() { usuario = null; sessionStorage.removeItem('falso:logado'); ouvintes.forEach((f) => f(null)); }
+class Provedor { constructor(id = 'google.com') { this.providerId = id; } setCustomParameters() {} addScope() {} static credentialFromResult(r) { return { id: r.providerId }; } static credentialFromError(e) { return { id: e.prov }; } }
+export { Provedor as GoogleAuthProvider, Provedor as OAuthProvider };
+// 'falso:popup' escolhe o que a janela faz: 'nova' (conta sem dados), 'existe' (e-mail com senha), 'desligado' ou a conta de sempre.
+export async function signInWithPopup(_a, prov) {
+  const modo = sessionStorage.getItem('falso:popup');
+  if (modo === 'desligado') throw erro('auth/operation-not-allowed');
+  if (modo === 'existe') throw erro('auth/account-exists-with-different-credential', { prov: prov.providerId, customData: { email: 'mauro@exemplo.com' } });
+  const u = criar(modo === 'nova' ? 'novo' : 'teste', [prov.providerId]);
+  entrarComo(u);
+  return { user: u, providerId: prov.providerId };
+}
+export async function linkWithPopup(u, prov) { if (sessionStorage.getItem('falso:popup') === 'desligado') throw erro('auth/operation-not-allowed'); u.providerData.push(PROVS[prov.providerId]); return { user: u }; }
+export async function linkWithCredential(u, cred) { window.__conectou = cred.id; u.providerData.push(PROVS[cred.id]); return { user: u }; }
+export async function deleteUser(u) { window.__apagouAcesso = u.uid; entrarComo(null); }
+export async function signOut() { entrarComo(null); }
 export async function sendPasswordResetEmail() {}
 // firebase-firestore
 export const getFirestore = () => ({});

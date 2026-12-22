@@ -26,8 +26,8 @@
 @media (max-width: 899px) { .com-barra.barra-recolhida { --barra-telas-h: 0px; } }
 .barra-telas {
   position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
-  display: grid; grid-template-columns: repeat(3, 1fr);
-  padding: 4px 12px var(--barra-telas-folga);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: 4px 6px var(--barra-telas-folga);
   background: var(--vidro-fume);
   -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
   border-top: 1px solid var(--borda-forte);
@@ -40,6 +40,8 @@
   font-size: 11.5px; color: var(--texto-2); border-radius: 14px;
   transition: color .2s, height .3s var(--suave);
 }
+.barra-telas .avatar--barra { width: 22px; height: 22px; }
+.barra-telas__item[aria-current="page"] .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
 .barra-telas__item .ic { transition: transform .3s var(--suave); }
 .barra-telas__item .rot { line-height: 1; transition: opacity .2s var(--suave), transform .3s var(--suave); }
 .barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 500; }
@@ -68,13 +70,13 @@ body.com-folha .barra-telas { visibility: hidden; }
 @media (min-width: 900px) {
   .barra-telas {
     left: 50%; right: auto; bottom: 22px; transform: translateX(-50%);
-    grid-template-columns: repeat(3, auto); gap: 4px; padding: 5px;
+    grid-template-columns: repeat(5, auto); gap: 4px; padding: 5px;
     border: 1px solid var(--borda-forte); border-radius: var(--pilula);
     box-shadow: 0 14px 30px -14px var(--sombra);
   }
   .barra-telas__item { height: 42px; padding: 0 20px; grid-auto-flow: column; gap: 8px; font-size: 14.5px; border-radius: var(--pilula); }
   .barra-telas__item[aria-current="page"] { background: var(--tinta); color: var(--sobre-tinta); }
-  /* Acima da barra: com três telas ela chega perto da borda do conteúdo. */
+  /* Acima da barra: com cinco telas ela chega perto da borda do conteúdo. */
   .com-barra .botao-novo { bottom: 88px; }
   .com-barra #avisos { bottom: 160px; }
 }

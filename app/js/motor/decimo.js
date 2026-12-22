@@ -6,12 +6,13 @@
 //   salário variável no 13º), pagas pelo valor da hora de agora, mais o DSR; ou o
 //   valor em reais que vem no holerite;
 // - meses trabalhados no ano (avos);
+// - dia em que cada parcela cai (`dia1`, `dia2`), se não for o último prazo;
 // - valor que já veio na 1ª parcela: a 2ª é o total menos ele.
 
-import { calcularINSS, calcularIRRF } from './impostos.js';
-import { calendarioDoMes, feriados, CIDADE_PADRAO } from './calendario.js';
-import { chaveMesBarra, dataISO } from './datas.js';
-import { paraNumero } from './dinheiro.js';
+import { detalharINSS, detalharIRRF } from './impostos.js';
+import { calendarioDoMes, ultimoDiaDeBanco, CIDADE_PADRAO } from './calendario.js';
+import { chaveMesBarra } from './datas.js';
+import { paraNumero, arredondar } from './dinheiro.js';
 
 /** Horas extras das projeções salvas; o holerite de um mês paga as horas do mês anterior. */
 function horasSalvas(configHolerite, ano, mes) {
@@ -64,46 +65,41 @@ export function valorDaMedia(m, { bruto, horas }, meses, cidade = CIDADE_PADRAO)
   return { horas: valor, dsr, total: valor + dsr, direto: false };
 }
 
-/** Último dia de banco até `dia` (prazo que cai em sábado, domingo ou feriado é antecipado). */
-function prazo(ano, mes, dia, cidade) {
-  const lista = feriados(ano, cidade).map((f) => f.data);
-  let d = new Date(ano, mes, dia);
-  while (d.getDay() === 0 || d.getDay() === 6 || lista.includes(dataISO(d))) d = new Date(ano, mes, d.getDate() - 1);
-  return d;
-}
-
 /**
- * O 13º do ano a partir do bruto e da jornada. `parcela1Salva` é o que a
- * projeção de novembro já registrou (só interessa em dezembro).
+ * O 13º do ano a partir do bruto e da jornada. `parcela1Salva` é a 1ª parcela
+ * que já foi registrada (novembro ou férias); `brutoParcela1` é o salário do
+ * mês dela, se for outro; `avosPadrao` vem da data de admissão. `manual` troca o
+ * INSS ou o IRRF calculado pelo valor do holerite.
  */
-export function calcularDecimo({ bruto, horas }, params, { perfil = {}, parcela1Salva = 0 }, ano) {
+export function calcularDecimo({ bruto, horas }, params, { perfil = {}, parcela1Salva = 0, brutoParcela1 = bruto, avosPadrao = 12, comFerias = false, manual = {} }, ano) {
   const cidade = perfil.cidade || CIDADE_PADRAO;
   const p = params || {};
-  const avos = avosDe(p.avos);
-  const prop = (v) => (avos === 12 ? v : (v * avos) / 12);
+  const avos = p.avos ? avosDe(p.avos) : avosPadrao;
+  const prop = (v) => arredondar(avos === 12 ? v : (v * avos) / 12);
   const media = valorDaMedia(p, { bruto, horas }, Array.from({ length: 11 }, (_, mes) => ({ ano, mes })), cidade);
-  const total = prop(bruto + media.total);
+  const salario = prop(bruto), mediaNoTotal = prop(media.total);
+  const total = arredondar(salario + mediaNoTotal);
   const informada = paraNumero(p.parcela1);
   const jaPaga = informada > 0 ? informada : paraNumero(parcela1Salva);
-  const parcela1 = jaPaga > 0 ? Math.min(jaPaga, total) : total / 2;
-  const parcela2 = total - parcela1;
-  const inss = calcularINSS(total);
-  const irrf = calcularIRRF(total, perfil.dependentes);
+  const parcela1 = arredondar(Math.min(total, jaPaga > 0 ? jaPaga : prop(brutoParcela1 + media.total) / 2));
+  const parcela2 = arredondar(total - parcela1);
+  const detINSS = detalharINSS(total, { ano, mes: 11 });
+  const inss = manual.inss13 ?? detINSS.valor;
+  const detIRRF = detalharIRRF({ rendimento: total, inss, dependentes: perfil.dependentes }, { ano, mes: 11 });
+  const irrf = manual.irrf13 ?? detIRRF.valor;
   return {
-    ano, avos, media,
-    salario: prop(bruto), mediaNoTotal: prop(media.total),
-    total, parcela1, parcela2, inss, irrf,
-    parcela2Liquida: parcela2 - inss - irrf,
-    liquido: total - inss - irrf,
-    origemParcela1: informada > 0 ? 'informada' : jaPaga > 0 ? 'novembro' : 'metade',
-    datas: { parcela1: prazo(ano, 10, 30, cidade), parcela2: prazo(ano, 11, 20, cidade) },
+    ano, avos, media, salario, mediaNoTotal, total, parcela1, parcela2, inss, irrf, detINSS, detIRRF,
+    parcela2Liquida: arredondar(parcela2 - inss - irrf),
+    liquido: arredondar(total - inss - irrf),
+    origemParcela1: informada > 0 ? 'informada' : comFerias ? 'ferias' : jaPaga > 0 ? 'novembro' : 'metade',
+    datas: { parcela1: p.dia1 ? new Date(ano, 10, Math.min(30, p.dia1)) : ultimoDiaDeBanco(new Date(ano, 10, 30), cidade), parcela2: p.dia2 ? new Date(ano, 11, Math.min(31, p.dia2)) : ultimoDiaDeBanco(new Date(ano, 11, 20), cidade) },
   };
 }
 
 /** Limpa o que a tela digitou. Tudo no padrão devolve null (volta ao cálculo simples). */
-export function limparParametros({ avos, media50, media100, mediaValor, parcela1 }) {
+export function limparParametros({ avos, media50, media100, mediaValor, parcela1, dia1, dia2 }) {
   const r = {};
   if (avosDe(avos) !== 12) r.avos = avosDe(avos);
-  for (const [k, v] of Object.entries({ media50, media100, mediaValor, parcela1 })) if (paraNumero(v) > 0) r[k] = paraNumero(v);
+  for (const [k, v] of Object.entries({ media50, media100, mediaValor, parcela1, dia1, dia2 })) if (paraNumero(v) > 0) r[k] = paraNumero(v);
   return Object.keys(r).length ? r : null;
 }

@@ -6,6 +6,16 @@
 import { dataISO, diasNoMes, lerDataBR } from './datas.js';
 
 export const CIDADE_PADRAO = 'Iperó - SP';
+export const CIDADES = [CIDADE_PADRAO, 'Sorocaba - SP', 'Itu - SP', 'Votorantim - SP', 'Salto de Pirapora - SP', 'Outra cidade de SP', 'Outro estado'];
+
+/** Feriados de cada cidade (aviso do TJSP para 2026; Paixão e Corpus Christi valem em todas). */
+const MUNICIPAIS = {
+  'Iperó - SP': [['03-21', 'Aniversário de Iperó'], ['06-13', 'Santo Antônio']],
+  'Sorocaba - SP': [['08-15', 'Aniversário de Sorocaba']],
+  'Itu - SP': [['02-02', 'Aniversário de Itu']],
+  'Votorantim - SP': [['12-08', 'Imaculada Conceição']],
+  'Salto de Pirapora - SP': [['06-24', 'Aniversário de Salto de Pirapora'], ['12-30', 'Feriado municipal']],
+};
 
 /** Domingo de Páscoa (algoritmo de Meeus/Jones/Butcher). */
 export function pascoa(ano) {
@@ -37,12 +47,8 @@ export function feriados(ano, cidade = CIDADE_PADRAO) {
     { data: `${ano}-11-20`, nome: 'Consciência Negra' },
     { data: `${ano}-12-25`, nome: 'Natal' },
   ];
-  if (cidade === 'Iperó - SP') {
-    lista.push({ data: `${ano}-03-21`, nome: 'Aniversário de Iperó' });
-    lista.push({ data: `${ano}-06-13`, nome: 'Santo Antônio' });
-  } else if (cidade === 'Sorocaba - SP') {
-    lista.push({ data: `${ano}-08-15`, nome: 'Aniversário de Sorocaba' });
-  }
+  if (cidade === 'Outro estado') return lista.filter((f) => !f.nome.endsWith('(SP)'));
+  for (const [data, nome] of MUNICIPAIS[cidade] || []) lista.push({ data: `${ano}-${data}`, nome });
   return lista;
 }
 
@@ -65,6 +71,17 @@ export function calendarioDoMes(ano, mes, cidade = CIDADE_PADRAO) {
   return { uteis: total - (domingos + feriadosUteis), dsr: domingos + feriadosUteis, feriados: feriadosNoMes };
 }
 
+/** Dias de segunda a sexta que não são feriado: os que se trabalha na escala 5x2. */
+export function diasDeSegundaASexta(ano, mes, cidade = CIDADE_PADRAO) {
+  const fora = feriados(ano, cidade).map((f) => f.data);
+  let n = 0;
+  for (let dia = 1; dia <= diasNoMes(ano, mes); dia++) {
+    const d = new Date(ano, mes, dia);
+    if (d.getDay() % 6 && !fora.includes(dataISO(d))) n++;
+  }
+  return n;
+}
+
 /** 5º dia útil do mês (sábado conta, domingo e feriado não): dia do salário. */
 export function quintoDiaUtil(ano, mes, cidade = CIDADE_PADRAO) {
   const lista = feriados(ano, cidade).map((f) => f.data);
@@ -77,15 +94,33 @@ export function quintoDiaUtil(ano, mes, cidade = CIDADE_PADRAO) {
   return new Date(ano, mes, dia);
 }
 
-/** Dia do vale: dia 20, antecipado se cair em domingo ou feriado. */
-export function diaDoVale(ano, mes, cidade = CIDADE_PADRAO) {
+/** Dia do vale (20, se não disser outro), antecipado se cair em domingo ou feriado. */
+export function diaDoVale(ano, mes, cidade = CIDADE_PADRAO, diaMarcado = 20) {
   const lista = feriados(ano, cidade).map((f) => f.data);
-  for (let dia = 20; dia >= 1; dia--) {
+  const alvo = Math.min(diaMarcado, diasNoMes(ano, mes));
+  for (let dia = alvo; dia >= 1; dia--) {
     const d = new Date(ano, mes, dia);
     if (d.getDay() !== 0 && !lista.includes(dataISO(d))) return d;
   }
-  return new Date(ano, mes, 20);
+  return new Date(ano, mes, alvo);
 }
+
+/** Último dia de banco até `data` (sábado, domingo e feriado antecipam). */
+export function ultimoDiaDeBanco(data, cidade = CIDADE_PADRAO) {
+  let d = new Date(data.getFullYear(), data.getMonth(), data.getDate());
+  while (d.getDay() === 0 || d.getDay() === 6 || feriados(d.getFullYear(), cidade).some((f) => f.data === dataISO(d))) d = somarDias(d, -1);
+  return d;
+}
+
+// Dias de pagamento conforme o Perfil (`perfil.norte`): sem nada escolhido,
+// salário no 5º dia útil e vale no dia 20.
+export function dataDoSalario(perfil, ano, mes) {
+  const cidade = perfil?.cidade || CIDADE_PADRAO;
+  const dia = parseInt(perfil?.norte?.diaSalario, 10);
+  return dia > 0 ? diaDoVale(ano, mes, cidade, dia) : quintoDiaUtil(ano, mes, cidade);
+}
+export const diaMarcadoDoVale = (perfil) => parseInt(perfil?.norte?.diaVale, 10) || 20;
+export const dataDoVale = (perfil, ano, mes) => diaDoVale(ano, mes, perfil?.cidade || CIDADE_PADRAO, diaMarcadoDoVale(perfil));
 
 /**
  * De qual dinheiro sai (ou para qual entra) um lançamento: "Salário" ou "Vale"
@@ -98,8 +133,9 @@ export function origemDoLancamento(dataStr, perfil = {}, natureza = 'Despesa', o
   if (perfil.temVale === 'Não') return 'Salário';
   const d = lerDataBR(dataStr);
   if (!d) return 'Salário';
-  const cidade = perfil.cidade || CIDADE_PADRAO;
-  const quinto = quintoDiaUtil(d.getFullYear(), d.getMonth(), cidade);
-  const vale = diaDoVale(d.getFullYear(), d.getMonth(), cidade).getDate();
-  return d.getDate() >= vale || d < quinto ? 'Vale' : 'Salário';
+  const salario = dataDoSalario(perfil, d.getFullYear(), d.getMonth());
+  const vale = dataDoVale(perfil, d.getFullYear(), d.getMonth());
+  // O vale vai do dia dele até o próximo salário (e o contrário, se o salário vier depois).
+  if (salario < vale) return d >= vale || d < salario ? 'Vale' : 'Salário';
+  return d >= salario || d < vale ? 'Salário' : 'Vale';
 }

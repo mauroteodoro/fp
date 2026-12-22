@@ -1,0 +1,166 @@
+// Percorre o que as telas gravam: login (Google, Apple e e-mail), passo a passo
+// do Perfil, valores do mês, férias, saldos do Início e lançamento por saldo.
+// Firebase falso; data fixa: 21/12/2026.
+// Uso: node tests/navegador/fluxos.cjs <pasta-de-saida>
+const { preparar } = require('./comum.cjs');
+
+(async () => {
+  const t = await preparar(process.argv[2]);
+  const { abrir, conferir, texto, textos, semVazar, fecharFolha, print } = t;
+  const ultima = (pg, campo) => pg.evaluate((c) => window.__gravacoes.filter((g) => g[3]?.mergeFields?.includes(c)).map((g) => g[2][c]).pop(), campo);
+  const abrirFolha = async (pg, sel) => { await pg.click(sel); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400); };
+  const salvar = async (pg) => { await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(200); };
+  const ir = async (pg, tela) => { await pg.evaluate((x) => { location.hash = `#/${x}`; }, tela); await pg.waitForSelector(`.${tela}`); await pg.waitForTimeout(250); };
+
+  // ---------- Login ----------
+  for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
+    const { ctx, pg } = await abrir({ tema, largura, entrar: false });
+    conferir((await textos(pg, '.login__provs button')).join('|') === 'Continuar com Google|Continuar com Apple|Continuar com e-mail', 'ordem do login errada');
+    await semVazar(pg, '.login__caixa', `login ${largura}`);
+    await print(pg, `login-${tema}`);
+    await ctx.close();
+  }
+  { // Google numa conta que já tem dados: entra e usa a foto.
+    const { ctx, pg } = await abrir({ entrar: false });
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('.inicio');
+    conferir(await pg.$('.barra-telas img.avatar, .barra-telas .avatar img'), 'foto do Google não aparece na barra');
+    await ir(pg, 'perfil'); await print(pg, 'perfil-com-foto', true);
+    await ctx.close();
+  }
+  { // Google desligado no Firebase: aviso claro.
+    const { ctx, pg } = await abrir({ entrar: false, popup: 'desligado' });
+    await pg.click('[data-prov=apple]'); await pg.waitForSelector('.login__erro:not([hidden])');
+    console.log('desligado:', await texto(pg, '.login__erro'));
+    await ctx.close();
+  }
+  { // E-mail que já tem senha: pede a senha uma vez e conecta.
+    const { ctx, pg } = await abrir({ entrar: false, popup: 'existe' });
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('#login-email:not([hidden])');
+    await pg.fill('input[name=senha]', 'certa'); await pg.click('.login [type=submit]'); await pg.waitForSelector('.inicio');
+    conferir(await pg.evaluate(() => window.__conectou) === 'google.com', 'não conectou o Google à conta de e-mail');
+    await ctx.close();
+  }
+  { // Conta nova do Google: já uso com e-mail → volta ao login para conectar.
+    const { ctx, pg } = await abrir({ entrar: false, popup: 'nova' });
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('.escolha');
+    await print(pg, 'conta-nova'); await semVazar(pg, '.escolha', 'escolha');
+    await pg.click('[data-antiga]'); await pg.waitForSelector('#login-email:not([hidden])');
+    await print(pg, 'conectar-conta-antiga');
+    await ctx.close();
+  }
+
+  // ---------- Primeira vez: passo a passo ----------
+  {
+    const { ctx, pg } = await abrir({ entrar: false, popup: 'nova' });
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('.escolha');
+    await pg.click('[data-nova]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
+    await print(pg, 'guia-1');
+    await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
+    conferir(await pg.$('[data-form-folha=salario]'), 'passou sem salário');
+    await pg.fill('.folha [name=salario]', '400000');
+    const continuar = async (id) => { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(150); };
+    await continuar('contrato'); await continuar('pagamento'); await continuar('vale');
+    await print(pg, 'guia-4');
+    await continuar('adicionais'); await continuar('dependentes'); await salvar(pg);
+    const pn = await ultima(pg, 'perfilNorte');
+    conferir(pn.guia === true && pn.pctVale === 40, 'guia gravou errado: ' + JSON.stringify(pn));
+    conferir(!(await pg.$('.per-guia')), 'convite do guia ficou na tela');
+    await ir(pg, 'inicio');
+    conferir((await textos(pg, '.ini-saldo__topo b')).slice(0, 2).join() === 'Salário,Vale', 'saldos de quem começou: ' + await textos(pg, '.ini-saldo__topo b'));
+    await print(pg, 'inicio-novo', true); await semVazar(pg, '.inicio', 'início novo');
+    await ctx.close();
+  }
+
+  // ---------- Perfil → meses ----------
+  {
+    const { ctx, pg } = await abrir({ tela: 'perfil' });
+    await abrirFolha(pg, '[data-folha=salario]');
+    await pg.fill('.folha [name=salario]', '900000'); await pg.selectOption('.folha [name=desde]', '2027-06'); await salvar(pg);
+    const n = await ultima(pg, 'perfilNorte');
+    conferir(JSON.stringify(n.reajustes).includes('"2027-06"'), 'reajuste não gravou: ' + JSON.stringify(n.reajustes));
+    conferir(/7\.800,00/.test(await texto(pg, '[data-folha=salario]')), 'reajuste futuro mudou o salário de hoje');
+    // Encerrar o fretado a partir de fevereiro, sem perder o passado.
+    await abrirFolha(pg, '.per-linha:has-text("Fretado")');
+    await pg.selectOption('.folha [name=desde]', '2027-02'); await pg.click('[data-encerrar]'); await pg.waitForSelector('.folha', { state: 'detached' });
+    conferir(/Termina em fevereiro de 2027/.test(await texto(pg, '.per-linha:has-text("Fretado")')), 'fretado sem o fim');
+    // Fretado acima do limite não passa.
+    await abrirFolha(pg, '.per-linha:has-text("Fretado")'); await pg.fill('.folha [name=pct]', '9'); await pg.click('.folha [type=submit]'); await pg.waitForTimeout(150);
+    conferir(await pg.$('.folha'), 'fretado de 9% foi aceito'); await fecharFolha(pg);
+
+    await ir(pg, 'salario');
+    for (let i = 0; i < 6; i++) await pg.click('[data-mes="1"]');
+    conferir(/9\.000,00/.test(await texto(pg, '[data-linha=salario]')) && !(await pg.$('[data-linha=fretado]')), 'junho não usou o reajuste ou manteve o fretado');
+    // Trocar um valor só em junho.
+    await abrirFolha(pg, '[data-cai=salario]'); await pg.click('[data-trocar]'); await pg.waitForSelector('[data-form-folha=trocar]');
+    await pg.fill('.folha [name=valor]', '333333'); await salvar(pg);
+    conferir(/3\.333,33/.test(await texto(pg, '[data-cai=salario]')) && /Valor editado/.test(await texto(pg, '[data-cai=salario]')), 'valor de junho não ficou');
+    await print(pg, 'junho-editado', true);
+    await ir(pg, 'extrato'); await pg.click('[data-aba=entradas]');
+    conferir(/3\.333,33/.test(await texto(pg, '[data-receber=salario]')), 'extrato de junho não usa o valor editado');
+    await print(pg, 'extrato-junho', true);
+    await ctx.close();
+  }
+
+  // ---------- Férias e bônus: saldos extras no Início ----------
+  {
+    const { ctx, pg } = await abrir({ tela: 'salario' });
+    for (let i = 0; i < 5; i++) await pg.click('[data-mes="1"]'); // maio
+    await abrirFolha(pg, '.sal-por [data-editar=ferias]'); await pg.click('.folha .interruptor:has([name=ferias])');
+    await pg.fill('.folha [name=feriasInicio]', '2027-05-17'); await pg.waitForTimeout(100);
+    conferir(await pg.inputValue('.folha [name=feriasVolta]') === '2027-06-16', 'volta das férias errada: ' + await pg.inputValue('.folha [name=feriasVolta]'));
+    await pg.fill('.folha [name=feriasVolta]', '2027-06-18'); await pg.waitForTimeout(100);
+    conferir(/2 dias além/.test(await texto(pg, '[data-nota-volta]')), 'banco de horas sem aviso');
+    await print(pg, 'folha-ferias'); await salvar(pg);
+    await print(pg, 'maio-ferias', true);
+    await abrirFolha(pg, '.sal-por [data-editar=bonus]'); await pg.fill('.folha [name=bonusVal]', '200000');
+    await pg.click('.folha .segmento__op:has-text("Em outro dia")'); await pg.fill('.folha [name=bonusDia]', '25'); await salvar(pg);
+    conferir(await pg.$('[data-cai=bonus]') && await pg.$('[data-cai=ferias]'), 'maio sem férias ou bônus');
+    // Mais 30 dias no mesmo ano: bloqueado com aviso.
+    for (let i = 0; i < 3; i++) await pg.click('[data-mes="1"]');
+    await abrirFolha(pg, '.sal-por [data-editar=ferias]'); await pg.click('.folha .interruptor:has([name=ferias])'); await pg.click('.folha [type=submit]'); await pg.waitForTimeout(250);
+    conferir(await pg.$('.folha'), 'deixou marcar mais de 30 dias de férias'); console.log('férias demais:', await texto(pg, '#avisos'));
+    await fecharFolha(pg);
+
+    await ir(pg, 'inicio');
+    for (let i = 0; i < 5; i++) await pg.click('[data-saldos="1"]');
+    const nomes = await textos(pg, '.ini-saldo__topo b');
+    console.log('maio:', await textos(pg, '.ini-saldo'));
+    conferir(nomes.includes('Férias') && nomes.includes('Bônus') && nomes.includes('Salário'), 'saldos de maio: ' + nomes);
+    await pg.evaluate(() => document.querySelector('#ini-saldos-titulo').scrollIntoView({ block: 'center' })); await pg.waitForTimeout(500);
+    await print(pg, 'inicio-maio');
+
+    // Gasto que sai das férias.
+    await ir(pg, 'extrato'); await pg.click('[data-novo]'); await pg.waitForSelector('.form-lanc');
+    await pg.fill('.folha [name=descricao]', 'Passagem'); await pg.fill('.folha [name=valor]', '80000');
+    await pg.selectOption('.folha [name=categoria]', { index: 1 });
+    for (const n of ['dataLancamento', 'vencimento']) await pg.fill(`.folha [name=${n}]`, '2027-05-20');
+    await pg.waitForTimeout(150);
+    const ops = await textos(pg, '.folha [name=origemManual] option');
+    conferir(ops.some((o) => /Férias/.test(o)) && ops.some((o) => /Bônus/.test(o)), 'Sai de sem férias/bônus: ' + ops);
+    await pg.selectOption('.folha [name=origemManual]', 'Férias'); await print(pg, 'lancar-das-ferias');
+    await salvar(pg);
+    await ir(pg, 'inicio'); for (let i = 0; i < 5; i++) await pg.click('[data-saldos="1"]');
+    conferir(/Gastos R\$ 800,00/.test(await texto(pg, '[data-saldo=ferias]')), 'gasto não saiu das férias: ' + await texto(pg, '[data-saldo=ferias]'));
+    await abrirFolha(pg, '[data-saldo=ferias]'); await print(pg, 'saldo-ferias'); await fecharFolha(pg);
+    await ctx.close();
+  }
+
+  // ---------- "Vale já caiu na conta?" ----------
+  {
+    const { ctx, pg } = await abrir();
+    const total = await texto(pg, '.ini-hoje__valor');
+    await abrirFolha(pg, '.ini-pergunta'); await pg.click('[data-lancar]'); await pg.waitForSelector('[data-form-folha=receber]');
+    await print(pg, 'recebi'); await salvar(pg);
+    const doc = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/despesas/')).map((g) => g[2]).pop());
+    conferir(doc?.recebimento === 'vale' && doc.pago && Number(doc.valor) === 3120, 'vale lançado errado: ' + JSON.stringify(doc));
+    conferir(await texto(pg, '.ini-hoje__valor') !== total, 'saldo não somou o vale');
+    await abrirFolha(pg, '.ini-pergunta'); await pg.click('[data-incluso]'); await pg.waitForSelector('.folha', { state: 'detached' });
+    conferir((await ultima(pg, 'recebimentos'))['12/2026'], 'não marcou o recebido');
+    conferir(!(await pg.$('.ini-pergunta')), 'pergunta não sumiu');
+    // No extrato, o vale lançado não pode aparecer duas vezes.
+    await ir(pg, 'extrato'); await pg.click('[data-aba=entradas]');
+    conferir((await textos(pg, '.ext-linha__texto b')).filter((x) => x === 'Vale').length === 1, 'vale em dobro no extrato');
+    await ctx.close();
+  }
+  await t.terminar();
+})().catch((e) => { console.error(e); process.exit(1); });
