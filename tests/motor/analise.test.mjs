@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { porCategoria, habitos, variacao, resumoDoMes } from '../../app/js/motor/analise.js';
+import { porCategoria, porTipo, habitos, variacao, resumoDoMes } from '../../app/js/motor/analise.js';
 
 const gasto = (descricao, v, categoria, subcategoria) => ({ descricao, _valor: v, categoria, subcategoria });
 
@@ -24,4 +24,16 @@ test('análise: variação sem base é nula; mês sem transferências nem ajuste
     { id: 3, descricao: 'Ajuste', valor: '9', natureza: 'Despesa', isAjuste: true, vencimento: '05/12/2026' },
   ] };
   assert.equal(resumoDoMes(dados, 2026, 11, new Date(2026, 11, 21)).gasto, 100);
+});
+
+test('análise: vale o que foi marcado; o nome só conta sem marca e dentro da categoria', () => {
+  const h = habitos([
+    gasto('Refeições Lu - 99 Food', 30, 'Alimentação', 'Delivery'),
+    gasto('99 Food', 20, 'Alimentação'),
+    gasto('99 Pop', 15, 'Transporte'),
+    gasto('Uber para o mercado', 12, 'Transporte', 'Aplicativo'),
+    gasto('Uber', 8, 'Lazer'),
+  ]);
+  assert.deepEqual(h.map((x) => [x.id, x.valor]), [['delivery', 50], ['aplicativo', 27]]);
+  assert.deepEqual(porTipo([gasto('Gasolina', 100, 'Transporte'), gasto('Ônibus', 5, 'Transporte'), gasto('Uber', 20, 'Transporte', 'Aplicativo')]).map((t) => t.nome), ['Combustível', 'Aplicativo', 'Transporte público']);
 });

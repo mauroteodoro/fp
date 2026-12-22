@@ -7,14 +7,39 @@ import { previstasDoMes } from './recebimentos.js';
 const centavos = (n) => Math.round(n * 100) / 100;
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
-/** Gastos que merecem um olhar à parte, reconhecidos pela subcategoria ou descrição. */
+/**
+ * Gastos que merecem um olhar à parte. Vale primeiro o que a pessoa marcou
+ * (`marca`, na subcategoria ou categoria). Só sem marca o nome é interpretado, e
+ * ainda assim dentro da categoria escolhida (`categorias`).
+ */
 export const HABITOS = [
-  { id: 'delivery', nome: 'Delivery e lanches', icone: 'entrega', regra: /delivery|ifood|i-food|rappi|lanche|pizza|hamburg/ },
-  { id: 'combustivel', nome: 'Combustível', icone: 'posto', regra: /combust|gasolina|etanol|alcool|diesel|posto\b|abastec/ },
-  { id: 'aplicativo', nome: 'Carro por aplicativo', icone: 'carro', regra: /\buber\b|\b99\b|aplicativo/ },
-  { id: 'mercado', nome: 'Mercado', icone: 'sacola', regra: /mercado(?! pago)|supermerc|atacad|feira/ },
-  { id: 'assinaturas', nome: 'Assinaturas', icone: 'repetir', regra: /assinatura|netflix|spotify|prime video|amazon prime|disney|hbo|youtube|icloud|google one/ },
+  { id: 'delivery', nome: 'Delivery e lanches', icone: 'entrega', marca: /delivery|lanche/, categorias: /aliment|comida|refeic/, pista: /delivery|ifood|i-food|rappi|99 ?food|uber ?eats|lanche|pizza|hamburg/ },
+  { id: 'combustivel', nome: 'Combustível', icone: 'posto', marca: /combust/, categorias: /transport|carro|veicul/, pista: /combust|gasolina|etanol|alcool|diesel|posto\b|abastec/ },
+  { id: 'aplicativo', nome: 'Carro por aplicativo', icone: 'carroApp', marca: /aplicativo/, categorias: /transport/, pista: /\buber\b(?! ?eats)|\b99\b(?! ?food)|\bindrive\b/ },
+  { id: 'mercado', nome: 'Mercado', icone: 'sacola', marca: /mercado|supermerc/, categorias: /aliment|comida/, pista: /mercado(?! pago)|supermerc|atacad|feira/ },
+  { id: 'assinaturas', nome: 'Assinaturas', icone: 'repetir', marca: /assinat/, categorias: /lazer|outros|servic/, pista: /assinatura|netflix|spotify|prime video|amazon prime|disney|hbo|youtube|icloud|google one/ },
 ];
+
+/** A que hábito o gasto pertence (um só), ou undefined. */
+export function habitoDe(l) {
+  const sub = semAcento(l.subcategoria), cat = semAcento(l.categoria);
+  if (sub) return HABITOS.find((h) => h.marca.test(sub));
+  const marcado = HABITOS.find((h) => h.marca.test(cat));
+  if (marcado) return marcado;
+  const semCategoria = !cat || cat === 'outros';
+  const nome = semAcento(l.descricao);
+  return HABITOS.find((h) => (semCategoria || h.categorias.test(cat)) && h.pista.test(nome));
+}
+
+/** Dentro de uma categoria, quanto foi de cada tipo (a subcategoria, ou o que o nome indica). */
+export function porTipo(itens) {
+  const grupos = new Map();
+  for (const l of itens) {
+    const nome = l.subcategoria || habitoDe(l)?.nome || (/onibus|metro\b|passagem|bilhete/.test(semAcento(l.descricao)) ? 'Transporte público' : 'Sem tipo');
+    grupos.set(nome, centavos((grupos.get(nome) || 0) + l._valor));
+  }
+  return [...grupos].map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor);
+}
 
 /** Entradas e saídas de um mês (0–11). */
 export function resumoDoMes(dados, ano, mes, hoje = new Date()) {
@@ -45,7 +70,7 @@ export function porCategoria(saidas) {
 /** Quanto foi em cada hábito (só os que aparecem), do maior para o menor. */
 export function habitos(saidas) {
   return HABITOS.map((h) => {
-    const itens = saidas.filter((l) => h.regra.test(semAcento(`${l.subcategoria || ''} ${l.descricao || ''}`))).sort((a, b) => b._valor - a._valor);
+    const itens = saidas.filter((l) => habitoDe(l)?.id === h.id).sort((a, b) => b._valor - a._valor);
     return { ...h, itens, valor: centavos(itens.reduce((s, l) => s + l._valor, 0)) };
   }).filter((h) => h.valor > 0).sort((a, b) => b.valor - a.valor);
 }

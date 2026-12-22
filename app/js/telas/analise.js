@@ -6,7 +6,7 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande, animarContagens } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
-import { resumoDoMes, resumoDoAno, porCategoria, habitos, variacao } from '../motor/analise.js';
+import { resumoDoMes, resumoDoAno, porCategoria, porTipo, habitos, variacao } from '../motor/analise.js';
 import { projecaoMensal } from '../motor/projecao.js';
 import { nomeMes, nomeMesCurto } from '../motor/datas.js';
 
@@ -15,6 +15,7 @@ const visao = { modo: 'mes', ano: null, mes: null, colunaDoAno: null };
 
 const CORES = ['#E8664A', '#F0A12B', '#4FB36A', '#D65F8E', '#2FA68A', '#9C6BB3', '#D9BE22', '#B08660', '#8C8A83'];
 const ICONE_DA_CATEGORIA = [
+  [/celular|telefon/, 'aparelho'], [/assinat/, 'repetir'],
   [/morad|casa|alug/, 'casa'], [/aliment|comida|mercado/, 'garfo'], [/transp|carro|veic/, 'carro'], [/saud/, 'coracao'],
   [/educ|escol|curso/, 'livro'], [/lazer|divers|viag/, 'filme'], [/divida|cartao|emprest|financ/, 'carteira'], [/compra|roupa/, 'sacola'], [/pet/, 'pata'], [/present/, 'presente'],
 ];
@@ -137,8 +138,8 @@ export function telaAnalise(dados, hoje = new Date()) {
 }
 
 /** Folha com os gastos de uma categoria ou hábito. */
-function detalhar(nome, itens) {
-  abrirFolha(html`${topoFolha(nome)}<ul class="ana-itens">${itens.map((l) => html`
+function detalhar(nome, itens, tipos = []) {
+  abrirFolha(html`${topoFolha(nome)}${tipos.length > 1 ? html`<ul class="ana-tipos">${tipos.map((t) => html`<li><span>${t.nome}</span>${valor(t.valor)}</li>`)}</ul>` : ''}<ul class="ana-itens">${itens.map((l) => html`
     <li><span><b>${l.descricao || 'Sem descrição'}</b><small>${l._data ? `${String(l._data.getDate()).padStart(2, '0')}/${String(l._data.getMonth() + 1).padStart(2, '0')}` : ''}${l.subcategoria ? ` · ${l.subcategoria}` : ''}</small></span>${valor(l._valor)}</li>`)}</ul>`, { rotulo: nome });
 }
 
@@ -160,7 +161,7 @@ export function montarAnalise(alvo, dados) {
     else {
       const saidas = visao.modo === 'ano' ? resumoDoAno(dados, visao.ano).saidas : resumoDoMes(dados, visao.ano, visao.mes).saidas;
       const grupo = cat ? porCategoria(saidas).find((c) => c.nome === cat) : habitos(saidas).find((h) => h.id === habito);
-      if (grupo) detalhar(grupo.nome, grupo.itens);
+      if (grupo) detalhar(grupo.nome, grupo.itens, cat ? porTipo(grupo.itens) : []);
       return;
     }
     // trocar de coluna não refaz as animações
