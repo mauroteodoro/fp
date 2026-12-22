@@ -14,6 +14,8 @@ import { montarAnalise } from './telas/analise.js';
 import { montarCartoes } from './telas/cartoes.js';
 import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas } from './dados/gravacao.js';
+import { ligarReflexo } from './ui/reflexo.js';
+import { abrirBusca } from './telas/busca.js';
 import { montarPerfil } from './telas/perfil.js';
 import { avatar, fotoDaPessoa } from './ui/avatar.js';
 import { icone } from './ui/icones.js';
@@ -153,6 +155,16 @@ async function debitar(dados) {
   }
 }
 
+ligarReflexo();
+app.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-buscar]') || !dadosAtuais) return;
+  abrirBusca(dadosAtuais, {
+    irParaExtrato: () => {
+      if (telaDoEndereco() !== 'extrato') history.pushState(null, '', '#/extrato');
+      mostrarTela();
+    },
+  });
+});
 carregando();
 aoMudarSessao(async (usuario) => {
   definirConta(app, usuario, () => sair());

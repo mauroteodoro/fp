@@ -1,0 +1,18 @@
+/* Lupa (js/telas/busca.js) */
+body:not(.com-barra) .botao-busca, html[data-versao="classico"] .botao-busca { display: none; }
+.busca { min-height: 55dvh; }
+.busca__campo { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 52px; border-radius: var(--pilula); background: var(--campo); border: 1px solid var(--borda); position: sticky; top: 0; z-index: 2; margin-top: 8px; }
+.busca__campo input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--texto); font: inherit; font-size: 16px; outline: none; }
+.busca__campo:focus-within { border-color: var(--tinta); }
+.busca__vazio { text-align: center; padding: 28px 10px; }
+.busca__qtd { margin: 14px 4px 4px; }
+.busca__lista { list-style: none; margin: 0; padding: 0; }
+.busca__lista li { border-bottom: 1px solid var(--borda); }
+.busca__lista button { width: 100%; display: flex; align-items: flex-start; gap: 12px; text-align: left; padding: 13px 4px; }
+.busca__texto { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.busca__texto b { font-weight: 500; overflow-wrap: anywhere; }
+.busca__texto small, .busca__fim small { font-size: 12.5px; color: var(--texto-2); }
+.busca__marca { display: flex; align-items: center; gap: 5px; }
+.busca__obs { overflow-wrap: anywhere; font-style: italic; }
+.busca__fim { display: grid; justify-items: end; gap: 3px; white-space: nowrap; }
+.busca__fim b { font-weight: 500; }

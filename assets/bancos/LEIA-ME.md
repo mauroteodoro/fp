@@ -14,7 +14,7 @@ Imagens servidas pelo próprio app (sem depender de sites externos), usadas pelo
 Para incluir outro banco: coloque o PNG quadrado nesta pasta com o novo id e adicione a
 entrada nos dois `BANCOS` (no app atual: `logo`, `cor` e `cheio: true`).
 
-Caixa e PagBank (22/dez/2026) vêm da arte que as próprias instituições publicam no Open
+Caixa, PagBank, Bradesco e Santander (22/dez/2026) vêm da arte que as próprias instituições publicam no Open
 Finance Brasil (pacote npm `logos-bancos-br`). As artes usadas nos cartões ficam em
 `assets/cartoes/` (Open Finance e, para os símbolos brancos, `simple-icons`).
 

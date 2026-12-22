@@ -7,7 +7,7 @@
 import { html, montar, $ } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
-import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
+import { estado, mudarMes, voltarParaHoje, focoExtrato } from '../ui/estado.js';
 import { extratoDoMes, prazo } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
 import { previstasDoMes } from '../motor/recebimentos.js';
@@ -181,5 +181,15 @@ export function montarExtrato(alvo, dados) {
       montar($('[data-resumo]', raiz), resumo(dados, hoje()));
     }
   });
+  if (focoExtrato.aba) aba = focoExtrato.aba;
   renderizar();
+  if (focoExtrato.id != null) {
+    const id = focoExtrato.id;
+    focoExtrato.id = focoExtrato.aba = null;
+    const linhaDele = [...raiz.querySelectorAll('[data-abrir]')].find((b) => b.dataset.abrir === String(id));
+    if (linhaDele) {
+      linhaDele.scrollIntoView({ block: 'center' });
+      det.abrir(id);
+    }
+  }
 }

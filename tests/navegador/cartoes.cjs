@@ -39,6 +39,22 @@ const { preparar } = require('./comum.cjs');
     await salvar(pg);
     conferir(await pg.locator('.cc-item').count() === 3, `${n}: deveria ter 3 cartões`);
 
+    // aparência: passa para o lado e salva
+    await pg.click('.cc-item >> nth=2'); await folha(pg);
+    await pg.click('.folha [data-editar-cartao]'); await folha(pg);
+    await pg.click('.folha [data-passo="1"]'); await pg.waitForTimeout(900);
+    conferir(await pg.inputValue('.folha [name=estilo]') === 'dourado', `${n}: seta troca a aparência`);
+    await pg.$eval('.folha [data-carrossel]', (e) => e.scrollTo({ left: e.scrollWidth })); await pg.waitForTimeout(900);
+    conferir(await pg.inputValue('.folha [name=estilo]') === 'win', `${n}: arrastar escolhe a aparência`);
+    await print(pg, `${n}-10-carrossel`);
+    await semVazar(pg, '.folha', `${n} carrossel`);
+    await salvar(pg);
+    conferir(await pg.locator('.cc-item .cc-e--win').count() === 1, `${n}: aparência salva`);
+    // inclinar o celular mexe o reflexo
+    await pg.evaluate(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta: 40, gamma: 20 })));
+    await pg.waitForTimeout(200);
+    conferir(await pg.$eval('.cc', (e) => e.style.getPropertyValue('--gx')) === '0.800', `${n}: reflexo`);
+
     // cartão é só de banco; Caixa sem conta ganha a conta ao salvar
     await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
     const bancos = await pg.$$eval('.folha [name=contaId] option', (o) => o.map((x) => x.textContent));
@@ -99,7 +115,7 @@ const { preparar } = require('./comum.cjs');
     await fecharFolha(pg);
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio [data-nova-conta]');
     await pg.click('.inicio [data-nova-conta]'); await folha(pg);
-    conferir((await pg.locator('.folha .ini-banco-op').count()) === 8, `${n}: 8 opções em Nova conta`);
+    conferir((await pg.locator('.folha .ini-banco-op').count()) === 10, `${n}: 10 opções em Nova conta`);
     await print(pg, `${n}-9-nova-conta`);
     await fecharFolha(pg);
     await ctx.close();
