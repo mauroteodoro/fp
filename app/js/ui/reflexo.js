@@ -18,7 +18,7 @@ function pintar() {
     el.style.setProperty('--gx', x.toFixed(3));
     el.style.setProperty('--gy', y.toFixed(3));
   }
-  for (const g of document.querySelectorAll('[data-verniz]')) g.setAttribute('gradientTransform', `translate(${(x * 600).toFixed(0)} ${(y * 450).toFixed(0)})`);
+  for (const g of document.querySelectorAll('[data-verniz]')) g.setAttribute('gradientTransform', `translate(${(x * 350).toFixed(0)} ${(y * 260).toFixed(0)})`);
 }
 
 function aoInclinar(e) {
@@ -26,8 +26,9 @@ function aoInclinar(e) {
   if (!chegou) { chegou = true; sozinho(false); }
   // o "parado" é o jeito que a pessoa está segurando; acompanha bem devagar
   base = base == null ? e.beta : base + (e.beta - base) * 0.004;
-  x = limitar(e.gamma / 22);
-  y = limitar((e.beta - base) / 18);
+  // suaviza o tremor da mão: a luz desliza até a posição em vez de pular
+  x += (limitar(e.gamma / 30) - x) * 0.25;
+  y += (limitar((e.beta - base) / 25) - y) * 0.25;
   if (!quadro && document.querySelector('.cc')) quadro = requestAnimationFrame(pintar);
 }
 

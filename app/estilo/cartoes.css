@@ -238,8 +238,9 @@
 .cc-escolha__dica b { display: block; font-size: 15px; font-weight: 500; color: var(--texto); }
 
 /* Reflexo que acompanha a inclinação do celular (js/ui/reflexo.js põe --gx e --gy) */
-.reflexo-vivo .cc__face { transform: perspective(900px) rotateY(calc(var(--gx, 0) * 7deg)) rotateX(calc(var(--gy, 0) * -6deg)); }
-.reflexo-vivo .cc__brilho { animation: none; width: 55%; transform: translateX(calc(40% + var(--gx, 0) * 150% + var(--gy, 0) * 70%)) skewX(-12deg); }
+.reflexo-vivo .cc__face { transform: perspective(900px) rotateY(calc(var(--gx, 0) * 5deg)) rotateX(calc(var(--gy, 0) * -4deg)); }
+/* com o celular na mão, a luz é uma mancha larga e fraca que anda pouco, como num cartão de verdade */
+.reflexo-vivo .cc__brilho { animation: none; top: -50%; bottom: -50%; left: -50%; width: 200%; background: radial-gradient(closest-side, rgba(255,255,255,.13), rgba(255,255,255,.06) 45%, rgba(255,255,255,.02) 70%, transparent); transform: translate(calc(var(--gx, 0) * 24%), calc(var(--gy, 0) * 22% - 8%)) rotate(-24deg) scaleY(.72); }
 .cc-reflexo { display: block; margin: 0 auto 14px; }
 @media (prefers-reduced-motion: reduce) { .cc-slide { transition: none; } .reflexo-vivo .cc__face { transform: none; } .cc__brilho { display: none; } }
 .cc-carrossel { position: relative; }
@@ -254,3 +255,6 @@
 /* O brilho só passa sozinho onde não há sensor (js/ui/reflexo.js põe .reflexo-auto) */
 .cc__brilho { animation: none; }
 .reflexo-auto .cc__brilho { animation: cc-brilho 4.6s ease-in-out calc(var(--atraso) + .5s) infinite; }
+
+[data-so-credito]:not([hidden]) { display: grid; gap: 16px; }
+[data-so-credito] .interruptor { margin-top: 6px; }

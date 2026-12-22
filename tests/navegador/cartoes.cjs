@@ -8,12 +8,11 @@ const { preparar } = require('./comum.cjs');
   const { abrir, conferir, texto, semVazar, fecharFolha, print, terminar } = t;
 
   const folha = async (pg) => { await pg.waitForSelector('.folha'); await pg.waitForTimeout(900); };
-  const cadastrar = async (pg, { conta, tipo = 'credito', final, nome = '', limite, debito }) => {
+  const cadastrar = async (pg, { conta, tipo = 'credito', final, limite, debito }) => {
     await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
     await pg.click(`.folha label:has([name=contaId][value=${conta}])`);
     if (tipo === 'debito') await pg.click('.folha label:has([name=tipo][value=debito])');
     await pg.fill('.folha [name=final]', final);
-    await pg.fill('.folha [name=nome]', nome);
     if (tipo === 'credito') {
       await pg.selectOption('.folha [name=fechamento]', '15');
       await pg.selectOption('.folha [name=vencimento]', '22');
@@ -29,7 +28,7 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForSelector('.cartoes');
     await print(pg, `${n}-0-vazio`);
 
-    await cadastrar(pg, { conta: 'conta_1', final: '4321', nome: 'Platinum', limite: '800000' });
+    await cadastrar(pg, { conta: 'conta_1', final: '4321', limite: '800000' });
     await semVazar(pg, '.folha', `${n} cadastro`);
     await print(pg, `${n}-1-cadastro`);
     await salvar(pg);
@@ -51,9 +50,9 @@ const { preparar } = require('./comum.cjs');
     await salvar(pg);
     conferir(await pg.locator('.cc-item .cc-e--win').count() === 1, `${n}: aparência salva`);
     // inclinar o celular mexe o reflexo
-    await pg.evaluate(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta: 40, gamma: 20 })));
+    await pg.evaluate(() => { for (let i = 0; i < 30; i++) dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta: 40, gamma: 20 })); });
     await pg.waitForTimeout(200);
-    conferir(await pg.$eval('.cc', (e) => e.style.getPropertyValue('--gx')) === '0.909', `${n}: reflexo`);
+    conferir(await pg.$eval('.cc', (e) => e.style.getPropertyValue('--gx')) === '0.667', `${n}: reflexo`);
 
     // só aparecem os bancos em que já há conta; a Caixa só depois de ganhar uma
     const bancosDoCadastro = async () => {

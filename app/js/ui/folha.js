@@ -46,7 +46,7 @@ export function fecharFolha(imediato = false) {
   document.documentElement.classList.remove('com-folha');
   if (imediato) { f.el.remove(); return; }
   f.el.classList.add('saindo');
-  setTimeout(() => f.el.remove(), 220);
+  setTimeout(() => f.el.remove(), 150);
 }
 
 export const folhaAberta = () => atual;
@@ -67,20 +67,22 @@ function ligarArraste(fundo, folha) {
     fundo.style.setProperty('--folha-esmaece', String(Math.max(0, 1 - y / (folha.offsetHeight || 1))));
   };
   const soltar = (fechar) => {
-    folha.style.transition = `transform ${fechar ? 220 : 320}ms var(--suave)`;
-    fundo.style.transition = 'background-color 220ms';
+    folha.style.transition = `transform ${fechar ? 160 : 260}ms var(--suave)`;
+    fundo.style.transition = 'background-color 160ms';
     if (fechar) {
       mover(folha.offsetHeight + 24);
       fecharFolha();
     } else {
       folha.style.transform = '';
       fundo.style.removeProperty('--folha-esmaece');
-      setTimeout(() => { if (!ini) folha.style.transition = ''; }, 330);
+      setTimeout(() => { if (!ini) folha.style.transition = ''; }, 270);
     }
   };
 
   fundo.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || fundo.classList.contains('saindo')) { ini = null; return; }
+    // no X o toque é só toque: o dedo pode escorregar um pouco sem virar arraste
+    if (e.target.closest('button[data-fechar]')) { ini = { modo: 'toque' }; return; }
     const t = e.touches[0];
     ini = { x: t.clientX, y: t.clientY, t: e.timeStamp, modo: null };
     dy = 0;
@@ -89,6 +91,7 @@ function ligarArraste(fundo, folha) {
 
   fundo.addEventListener('touchmove', (e) => {
     if (!ini) { if (e.cancelable) e.preventDefault(); return; }
+    if (ini.modo === 'toque') return;
     const t = e.touches[0];
     const mx = t.clientX - ini.x;
     const my = t.clientY - ini.y;
