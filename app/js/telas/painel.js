@@ -84,14 +84,15 @@ const rotuloSaldo = (s) => (valoresOcultos() ? 'Saldo' : s.saldo < -0.005 ? `Gas
 
 function cartaoSaldo(s, hoje) {
   const total = arredondarTela(s.valor + s.extras);
-  const usado = s.gasto + s.guardado;
-  const uso = total > 0 ? Math.min(100, (usado / total) * 100) : usado > 0 ? 100 : 0;
+  // a barra mostra o que resta, como uma bateria: a cor avisa quando está acabando
+  const resta = total > 0 ? Math.max(0, Math.min(1, (total - s.gasto - s.guardado) / total)) : 0;
+  const nivel = s.saldo < 0.005 ? 'fim' : resta > 0.6 ? 'cheio' : resta > 0.35 ? 'meio' : resta > 0.15 ? 'baixo' : 'fim';
   const falta = s.saldo < -0.005 && !valoresOcultos();
   return html`
   <li><button type="button" class="ini-saldo" data-saldo="${s.tipo}">
     <span class="ini-saldo__topo"><b>${s.nome}</b><small>${quando(s, hoje)}</small></span>
     <span class="ini-saldo__valor"><small>${rotuloSaldo(s)}</small><b class="${falta ? 'sai' : 'entra'}">${valor(Math.abs(s.saldo))}</b></span>
-    <span class="ini-meta__barra ${falta ? 'ini-meta__barra--falta' : ''}" aria-hidden="true"><i style="width:${uso.toFixed(1)}%"></i></span>
+    <span class="ini-meta__barra ${valoresOcultos() ? '' : `ini-resta ini-resta--${nivel}`}" aria-hidden="true"><i style="width:${valoresOcultos() ? 0 : nivel === 'fim' && s.saldo < 0.005 ? 100 : (resta * 100).toFixed(1)}%"></i></span>
     <small class="ini-saldo__conta">Gastos ${valor(s.gasto)}</small>
   </button></li>`;
 }

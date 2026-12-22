@@ -27,20 +27,18 @@
   box-shadow: 0 16px 34px -18px var(--sombra);
 }
 .barra-telas__item {
-  position: relative; height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px;
-  font-size: 11.5px; color: var(--texto-2); border-radius: 16px; transition: color .2s, transform .15s var(--suave);
+  position: relative; height: 50px; display: grid; justify-items: center; align-content: center; grid-template-rows: 24px 12px; gap: 3px;
+  font-size: 11.5px; line-height: 12px; color: var(--texto-2); border-radius: 25px; transition: color .2s, background-color .2s, transform .15s var(--suave);
   -webkit-tap-highlight-color: transparent;
 }
 .barra-telas__item:active { transform: scale(.94); }
+.barra-telas__ic { width: 24px; height: 24px; display: grid; place-items: center; }
+.barra-telas__ic > * { display: block; }
 .barra-telas .avatar--barra { width: 22px; height: 22px; }
-.barra-telas__item .rot { line-height: 1; }
-.barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 500; }
-.barra-telas__item[aria-current="page"] > .ic { stroke-width: 2.3; }
-.barra-telas__item[aria-current="page"] > .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
-/* O centro: o "o" do norte num disco que sobe um pouco da barra. */
-.barra-telas__centro { align-self: end; height: 62px; margin-bottom: 0; align-content: end; padding-bottom: 7px; }
-.barra-telas__disco { position: absolute; left: 50%; top: -16px; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; display: grid; place-items: center; background: var(--tinta); color: var(--sobre-tinta); box-shadow: 0 10px 22px -10px var(--sombra), 0 0 0 5px var(--noite); transition: transform .3s var(--mola); }
-.barra-telas__centro[aria-current="page"] .barra-telas__disco { transform: translateY(-2px); }
+.barra-telas__item .rot { line-height: 12px; }
+.barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 500; background: var(--sutil-forte); }
+.barra-telas__item[aria-current="page"] > .barra-telas__ic > .ic { stroke-width: 2.3; }
+.barra-telas__item[aria-current="page"] .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
 body.com-folha .barra-telas { visibility: hidden; }
 
 .com-barra .botao-novo { bottom: calc(var(--barra-telas-h) + 20px); }
@@ -48,7 +46,7 @@ body.com-folha .barra-telas { visibility: hidden; }
 .com-barra .inicio, .com-barra .extrato { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 
 /* "Mais": quadros grandes, com lugar para crescer */
-.mais { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mais { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mais__item { min-height: 96px; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 14px 8px; border-radius: 22px; background: var(--cartao); border: 1px solid var(--borda); font-size: 14.5px; text-align: center; transition: background .2s, transform .15s var(--suave); }
 .mais__item:active { transform: scale(.97); background: var(--sutil-forte); }
 .mais__item .avatar--g { width: 30px; height: 30px; font-size: 12px; }

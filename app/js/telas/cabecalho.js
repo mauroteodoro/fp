@@ -1,4 +1,4 @@
-// Cabeçalho do Norte: símbolo, "Finanças pessoais", o botão de tema e o de
+// Cabeçalho do Norte: símbolo, "Olá, [nome]!", o botão de tema e o de
 // ajustes (que alterna entre o Norte e a versão antiga do app e tem "Sair").
 // Abaixo dele, #norte recebe o conteúdo do Norte (login ou extrato, ver main.js);
 // na versão antiga, #norte fica escondido e o app clássico ocupa a tela.
@@ -9,10 +9,22 @@ import { botaoTema, ligarBotaoTema } from '../ui/botao-tema.js';
 import { VERSOES, versaoAtual, salvarVersao } from '../ui/versao.js';
 import { deveTocarAbertura, tocarAbertura } from '../ui/abertura.js';
 
+const CHAVE_NOME = 'norte:nome';
+const nomeGuardado = () => { try { return localStorage.getItem(CHAVE_NOME) || ''; } catch { return ''; } };
+const saudacao = (nome) => (nome ? `Olá, ${nome}!` : 'Finanças pessoais');
+
+/** "Olá, [primeiro nome]!" no topo; sem nome (saiu da conta), o nome do app. */
+export function definirNome(raiz, completo) {
+  const primeiro = String(completo || '').trim().split(/\s+/)[0] || '';
+  const nome = primeiro.charAt(0).toLocaleUpperCase('pt-BR') + primeiro.slice(1);
+  try { nome ? localStorage.setItem(CHAVE_NOME, nome) : localStorage.removeItem(CHAVE_NOME); } catch { /* sem armazenamento */ }
+  raiz.querySelector('[data-saudacao]').textContent = saudacao(nome);
+}
+
 export function montarCabecalho(raiz) {
   montar(raiz, html`
   <header class="cabecalho">
-    <a class="cabecalho__marca" href="./" aria-label="norte · Finanças pessoais">${logo(30)}<span>Finanças pessoais</span></a>
+    <a class="cabecalho__marca" href="#/inicio" aria-label="norte · Painel">${logo(30)}<span data-saudacao>${saudacao(nomeGuardado())}</span></a>
     <div class="cabecalho__acoes">
       ${botaoTema()}
       <div class="ajustes-rapidos">

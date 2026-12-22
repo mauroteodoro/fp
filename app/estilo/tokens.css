@@ -6,45 +6,48 @@
 :root {
   color-scheme: dark;
   /* Paleta */
-  --noite: #0B0C0B;      /* fundo */
-  --azul: #ECECE7;       /* "ação": no monocromático é a própria tinta */
-  --azul-claro: #ECECE7;
-  --azul-escuro: #ECECE7;
-  --gelo: #D9DAD4;       /* acentos de traço (ícones, links) */
+  --noite: #181715;      /* fundo */
+  --azul: #F4F1EA;       /* "ação": no monocromático é a própria tinta */
+  --azul-claro: #F4F1EA;
+  --azul-escuro: #F4F1EA;
+  --gelo: #E2DED4;       /* acentos de traço (ícones, links) */
   --acento-rgb: 236,236,231;
-  --ganho: #5DD39E;      /* entradas de dinheiro */
+  --ganho: #63DCA2;      /* entradas de dinheiro */
   --perda: #FF7B72;      /* saídas e alertas */
   --atencao: #E9B45C;    /* a vencer */
   --ganho-rgb: 93,211,158;
   --perda-rgb: 255,123,114;
   --atencao-rgb: 233,180,92;
 
+  --chave-on: #30D158;
+  --chave-off: #46433F;
+
   /* Texto */
-  --texto: #EFEFEA;
-  --texto-2: #8D8E88;
-  --texto-3: #5F605B;
+  --texto: #F6F3EC;
+  --texto-2: #AAA69C;
+  --texto-3: #79756D;
 
   /* Superfícies */
-  --cartao: #151513;
-  --vidro: linear-gradient(180deg, #181816, #141412);
-  --vidro-solido: rgba(24,24,22,.86);
-  --vidro-fume: rgba(10,11,10,.9);     /* cabeçalho e barra: vidro escurecido e desfocado */
+  --cartao: #242220;
+  --vidro: linear-gradient(180deg, #282624, #222120);
+  --vidro-solido: rgba(38,36,34,.86);
+  --vidro-fume: rgba(30,29,27,.86);     /* cabeçalho e barra: vidro escurecido e desfocado */
   --borda: rgba(255,255,255,.06);
   --borda-forte: rgba(255,255,255,.12);
   --sutil: rgba(255,255,255,.05);
   --sutil-forte: rgba(255,255,255,.1);
-  --campo: rgba(255,255,255,.04);       /* fundo de campos e controles */
-  --folha: #141412;                     /* folhas e menus sólidos */
+  --campo: rgba(255,255,255,.055);       /* fundo de campos e controles */
+  --folha: #211F1D;                     /* folhas e menus sólidos */
   --forte: #fff;                        /* texto em destaque máximo */
-  --tinta: #ECECE7;                     /* pílulas e botões principais */
-  --sobre-tinta: #0B0C0B;
+  --tinta: #F4F1EA;                     /* pílulas e botões principais */
+  --sobre-tinta: #1B1A18;
   --sombra: rgba(0,0,0,.55);
   --sombra-cartao: 0 1px 0 rgba(255,255,255,.035) inset, 0 18px 40px -22px rgba(0,0,0,.8);
   --realce: rgba(255,255,255,.04);      /* luz fina no alto dos cartões */
 
   /* Cartão de destaque (saldo): invertido em relação ao fundo */
-  --destaque: #ECECE7;
-  --sobre-destaque: #0B0C0B;
+  --destaque: #F4F1EA;
+  --sobre-destaque: #1B1A18;
   --sobre-destaque-2: rgba(11,12,11,.58);
   --destaque-sutil: rgba(11,12,11,.07);
   --destaque-borda: rgba(11,12,11,.1);
@@ -67,4 +70,4 @@
   --barra-altura: 64px;
   --largura-conteudo: 1240px; /* largura máxima do conteúdo no computador */
 }
-[data-tema="escuro"] { --aviso: #232321; }
+[data-tema="escuro"] { --aviso: #34312E; }

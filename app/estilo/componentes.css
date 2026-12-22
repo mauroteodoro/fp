@@ -44,7 +44,7 @@
 
 /* Avisos (toast) */
 #avisos { position: fixed; left: 50%; bottom: calc(var(--barra-altura) + 40px + env(safe-area-inset-bottom)); transform: translateX(-50%); display: grid; gap: 8px; z-index: 50; width: min(92vw, 420px); }
-.aviso { justify-self: center; display: flex; align-items: center; background: var(--aviso, #0A0A0A); color: #F4F4F0; border: 1px solid rgba(255,255,255,.08); padding: 11px 18px 11px 14px; border-radius: var(--pilula); font-size: 14px; box-shadow: 0 18px 40px -14px rgba(0,0,0,.55); animation: subir .45s var(--mola); }
+.aviso { justify-self: center; display: flex; align-items: center; background: var(--aviso, #2A2622); color: #F4F4F0; border: 1px solid rgba(255,255,255,.08); padding: 11px 18px 11px 14px; border-radius: var(--pilula); font-size: 14px; box-shadow: 0 18px 40px -14px rgba(0,0,0,.55); animation: subir .45s var(--mola); }
 .aviso::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,.5); margin-right: 10px; }
 .aviso--sucesso::before { background: #5DD39E; }
 .aviso--erro::before { background: #FF7B72; }

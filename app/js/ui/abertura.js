@@ -1,14 +1,12 @@
 // Abertura do norte (dez/2026, pedida pelo Mauro):
-//   1. aparece um mapa sóbrio (grade fina, curvas de nível); o "o" ainda não;
-//   2. uma linha fina nasce no pé da tela e vai se desenhando até o meio, com um
-//      ponto na frente, como um carro andando. Nada nela se move depois de desenhado;
-//   3. quando ela toca, surge o "o" com a agulha girando e, no mesmo instante, n, r,
-//      t, e completam "norte" no centro da tela;
-//   4. o mapa e a linha se desfazem e "norte" sobe inteiro ao cabeçalho; lá as
-//      outras letras se recolhem e fica só o "o".
-// Para ficar lisa no iPhone: letras e mapa são imagens prontas animadas só por
-// transform e opacity; a linha é um canvas em que cada quadro acrescenta apenas o
-// trecho novo (nada é redesenhado).
+//   1. o "o" (o símbolo, com a agulha torta) já está no lugar; atrás, um mapa sóbrio;
+//   2. uma linha fina nasce no pé da tela e se desenha até tocar o "o";
+//   3. no toque, a agulha gira até o norte e, no mesmo instante, n, r, t, e
+//      completam "norte" no meio da tela;
+//   4. "norte" sobe inteiro ao cabeçalho, se recolhe ao "o" e a página aparece.
+// Tudo é desenhado por nós num único canvas, com um relógio só. No iPhone do Mauro,
+// o canvas da linha aparecia e as camadas com imagens SVG animadas (mapa e letras)
+// não; por isso nada aqui depende de imagem, camada ou animação do navegador.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 // Logotipo "norte": n, r, t, e da Syne 700 (OFL) e, no lugar do "o", o símbolo do app
 // (o disco com a agulha no meio). Unidades da fonte, y para baixo.
@@ -23,9 +21,30 @@ const G = { larg: 2650, alt: 659, oX: 657, oLado: 520, oTopo: 139, centroO: [917
 const CAIXAS = { n: [0, 575], o: [657, 1177], r: [1261, 1582], t: [1618, 2004], e: [2044, 2650] };
 const CHAVE = 'norte:abertura-vista';
 
-const suave = 'cubic-bezier(.45,0,.2,1)';
-const saida = 'cubic-bezier(.65,.05,.25,1)';
-const chegada = 'cubic-bezier(.16,1,.3,1)';
+/** Curva de Bézier de tempo, como o cubic-bezier do CSS. */
+function curva(x1, y1, x2, y2) {
+  const eixo = (a, b, t) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 24; i++) {
+      const m = (lo + hi) / 2;
+      if (eixo(x1, x2, m) < x) lo = m; else hi = m;
+    }
+    return eixo(y1, y2, (lo + hi) / 2);
+  };
+}
+
+const suave = curva(0.45, 0, 0.2, 1);
+const saida = curva(0.65, 0.05, 0.25, 1);
+const chegada = curva(0.16, 1, 0.3, 1);
+const mola = curva(0.34, 1.4, 0.5, 1);
+/** Arranca devagar, segue e freia na chegada. */
+const freio = (t) => (t < 0.5 ? 2 * t * t : 1 - ((2 - 2 * t) ** 2) / 2);
+
+/** Quanto já andou um trecho que começa em `de` e dura `dur` (0 a 1). */
+const trecho = (agora, de, dur) => Math.min(1, Math.max(0, (agora - de) / dur));
 
 /** Deve tocar? (uma vez por sessão, e nunca com movimento reduzido) */
 export function deveTocarAbertura() {
@@ -33,43 +52,52 @@ export function deveTocarAbertura() {
   try { return !sessionStorage.getItem(CHAVE); } catch { return true; }
 }
 
-const f1 = (n) => n.toFixed(1);
-
 /** Curva de nível: laço fechado e irregular em volta de (x, y). */
-function nivel(x, y, r, fases) {
-  let d = '';
+function nivel(g, x, y, r, fases) {
+  g.beginPath();
   for (let i = 0; i <= 96; i++) {
     const t = (i / 96) * Math.PI * 2;
     const m = 1 + 0.16 * Math.sin(2 * t + fases[0]) + 0.08 * Math.sin(3 * t + fases[1]) + 0.04 * Math.sin(5 * t + fases[2]);
-    d += `${i ? 'L' : 'M'}${f1(x + r * m * Math.cos(t))} ${f1(y + r * m * 0.82 * Math.sin(t))}`;
+    g[i ? 'lineTo' : 'moveTo'](x + r * m * Math.cos(t), y + r * m * 0.82 * Math.sin(t));
   }
-  return d + 'Z';
+  g.closePath();
+  g.stroke();
 }
 
-/** O mapa: grade fina, curvas de nível e o meridiano que passa pelo "o". */
-function mapa(vw, vh, cx, cy, topoO, livre, cor) {
-  const linhas = [];
+/** O mapa (grade fina e curvas de nível), desenhado uma vez numa folha à parte. */
+function mapa(vw, vh, cx, cy, livre, cor, dpr) {
+  const folha = document.createElement('canvas');
+  folha.width = Math.round(vw * dpr);
+  folha.height = Math.round(vh * dpr);
+  const g = folha.getContext('2d');
+  g.scale(dpr, dpr);
+  g.strokeStyle = cor;
+  g.globalAlpha = 0.08;
+  g.lineWidth = 0.6;
   const passo = 44;
-  for (let x = cx % passo; x < vw; x += passo) linhas.push(`<path d="M${f1(x)} 0V${vh}"/>`);
-  for (let y = cy % passo; y < vh; y += passo) linhas.push(`<path d="M0 ${f1(y)}H${vw}"/>`);
-  const curvas = [];
+  g.beginPath();
+  for (let x = cx % passo; x < vw; x += passo) { g.moveTo(x, 0); g.lineTo(x, vh); }
+  for (let y = cy % passo; y < vh; y += passo) { g.moveTo(0, y); g.lineTo(vw, y); }
+  g.stroke();
+  g.globalAlpha = 0.16;
+  g.lineWidth = 0.8;
   const m = Math.min(vw, vh);
   for (const [hx, hy, n, fases] of [
     [vw * 0.12, vh * 0.82, 8, [0.3, 1.2, 2.1]],
     [vw * 0.9, vh * 0.16, 7, [1.9, 0.4, 0.8]],
     [vw * 0.82, vh * 0.95, 5, [2.6, 2.2, 0.1]],
   ]) {
-    for (let j = 1; j <= n; j++) curvas.push(`<path d="${nivel(hx, hy, m * 0.06 * j, fases.map((f) => f + j * 0.12))}"/>`);
+    for (let j = 1; j <= n; j++) nivel(g, hx, hy, m * 0.06 * j, fases.map((f) => f + j * 0.12));
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}" viewBox="0 0 ${vw} ${vh}">
-<defs><radialGradient id="v" gradientUnits="userSpaceOnUse" cx="${f1(vw / 2)}" cy="${f1(cy)}" r="${f1(Math.hypot(vw, vh) * 0.6)}">
-<stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="${Math.min(0.9, livre / (Math.hypot(vw, vh) * 0.6)).toFixed(3)}" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></radialGradient>
-<mask id="m"><rect width="${vw}" height="${vh}" fill="url(#v)"/></mask></defs>
-<g mask="url(#m)" fill="none" stroke="${cor}">
-<g stroke-width=".6" stroke-opacity=".08">${linhas.join('')}</g>
-<g stroke-width=".8" stroke-opacity=".16">${curvas.join('')}</g>
-</g>
-</svg>`;
+  // limpa o miolo, onde fica a palavra
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'destination-out';
+  const veu = g.createRadialGradient(vw / 2, cy, 0, vw / 2, cy, livre);
+  veu.addColorStop(0, 'rgba(0,0,0,1)');
+  veu.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = veu;
+  g.fillRect(0, 0, vw, vh);
+  return folha;
 }
 
 const bezier = (p0, p1, p2, p3, t) => {
@@ -97,55 +125,9 @@ function rotaAte(vw, vh, fimX, fimY) {
   return { pontos: finos, ate, total: ate.at(-1) };
 }
 
-/** Desenha a rota num canvas, um trecho novo por quadro; `ponta` anda na frente. */
-function desenhista(tela, ponta, rota, cor, dpr) {
-  const g = tela.getContext('2d');
-  g.scale(dpr, dpr);
-  Object.assign(g, { strokeStyle: cor, lineWidth: 1.4, lineCap: 'round', lineJoin: 'round' });
-  let feito = 0, i = 1, fim = rota.pontos[0];
-  return (parte) => {
-    const alvo = rota.total * parte;
-    if (alvo <= feito) return;
-    g.beginPath();
-    g.moveTo(fim[0], fim[1]);
-    while (i < rota.pontos.length && rota.ate[i] <= alvo) g.lineTo(...rota.pontos[i++]);
-    if (i < rota.pontos.length) {
-      const a = rota.pontos[i - 1], b = rota.pontos[i];
-      const f = (alvo - rota.ate[i - 1]) / (rota.ate[i] - rota.ate[i - 1] || 1);
-      fim = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-      g.lineTo(fim[0], fim[1]);
-    } else fim = rota.pontos.at(-1);
-    g.stroke();
-    feito = alvo;
-    ponta.style.transform = `translate3d(${fim[0]}px, ${fim[1]}px, 0)`;
-  };
-}
-
-/** Arranca devagar, segue e freia na chegada. */
-const freio = (t) => (t < 0.5 ? 2 * t * t : 1 - ((2 - 2 * t) ** 2) / 2);
-
-function imagem(svg, classe, pai, estilo = {}) {
-  const img = new Image();
-  img.decoding = 'async';
-  img.alt = '';
-  img.className = classe;
-  Object.assign(img.style, estilo);
-  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-  pai.append(img);
-  return img;
-}
-
-function div(classe, pai, estilo = {}) {
-  const e = document.createElement('div');
-  e.className = classe;
-  Object.assign(e.style, estilo);
-  pai.append(e);
-  return e;
-}
-
 /**
  * Toca a abertura por cima da página. `alvo` é o símbolo do cabeçalho (onde o "o"
- * com a agulha pousa no fim); `revelar` são os elementos que aparecem depois.
+ * pousa no fim); `revelar` são os elementos que aparecem depois.
  * Devolve uma Promise que resolve quando a abertura termina (ou é pulada).
  */
 export function tocarAbertura(alvo, revelar = []) {
@@ -153,126 +135,159 @@ export function tocarAbertura(alvo, revelar = []) {
   const camada = document.createElement('div');
   camada.className = 'abertura';
   camada.setAttribute('aria-hidden', 'true');
-  document.body.append(camada);
-  const cor = getComputedStyle(camada).color || '#0A0A0A';
-  const vw = innerWidth, vh = innerHeight;
-  const largura = Math.min(vw * 0.72, 520);
-  const k = largura / G.larg;
-  const altura = G.alt * k;
-  const x0 = Math.round((vw - largura) / 2); // posições inteiras: nada treme por subpixel
-  const y0 = Math.round(vh / 2 - altura / 2);
-  const [ox] = G.centroO;
-  const cx = x0 + ox * k, cy = y0 + G.centroO[1] * k;
-  const px = (u) => `${u * k}px`;
-
-  const veu = div('abertura__veu', camada);
-  const fundo = imagem(mapa(vw, vh, cx, cy, y0 + G.oTopo * k - 4, largura * 0.62, cor), 'abertura__mapa', camada, { transformOrigin: `${cx}px ${cy}px` });
-  // a linha nasce no pé da tela e termina no pé do "o", que já está no lugar final
-  const trilho = div('abertura__trilho', camada);
-  const dpr = Math.min(3, devicePixelRatio || 1);
   const tela = document.createElement('canvas');
-  tela.className = 'abertura__rota';
+  camada.append(tela);
+  document.body.append(camada);
+  const estilo = getComputedStyle(camada);
+  const cor = estilo.color || '#1F1D1A';
+  const fundo = getComputedStyle(document.documentElement).getPropertyValue('--noite').trim() || '#F2EFE9';
+  const vw = innerWidth, vh = innerHeight;
+  const dpr = Math.min(3, devicePixelRatio || 1);
   tela.width = Math.round(vw * dpr);
   tela.height = Math.round(vh * dpr);
   tela.style.width = `${vw}px`;
   tela.style.height = `${vh}px`;
-  trilho.append(tela);
-  const ponta = div('abertura__ponta', trilho);
-  const desenhar = desenhista(tela, ponta, rotaAte(vw, vh, cx, y0 + G.alt * k + 3), cor, dpr);
+  const g = tela.getContext('2d');
 
-  // a palavra: palavra (sobe ao cabeçalho) > deslize (recolhe à esquerda) > letras
-  const palavra = div('abertura__palavra', camada, { width: `${largura}px`, height: `${altura}px`, transform: `translate(${x0}px, ${y0}px)` });
-  const deslize = div('abertura__deslize', palavra);
-  const letras = {};
-  const caixas = CAIXAS;
-  for (const nome of ['n', 'r', 't', 'e', 'o']) { // o "o" por último: as outras passam por baixo dele
-    const [a0, a1] = caixas[nome];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${(a1 - a0) * k}" height="${altura}" viewBox="${a0} 0 ${a1 - a0} ${G.alt}"><path fill="${cor}" fill-rule="evenodd" d="${LETRAS[nome]}"/></svg>`;
-    letras[nome] = div('abertura__letra', deslize, { left: px(a0), width: px(a1 - a0), height: `${altura}px` });
-    imagem(svg, '', letras[nome]);
+  const largura = Math.min(vw * 0.72, 520);
+  const k = largura / G.larg; // px por unidade da fonte, no centro
+  const x0 = (vw - largura) / 2;
+  const y0 = vh / 2 - (G.alt * k) / 2;
+  const [ox, oy] = G.centroO;
+  const cx = x0 + ox * k, cy = y0 + oy * k;
+  const folha = mapa(vw, vh, cx, cy, largura * 0.62, cor, dpr);
+  const rota = rotaAte(vw, vh, cx, y0 + G.alt * k + 3);
+  const formas = Object.fromEntries(Object.entries(LETRAS).map(([n, d]) => [n, new Path2D(d)]));
+
+  // tempos (ms)
+  const ANDA = 1500, INICIO = 350;
+  const TOQUE = INICIO + ANDA;           // a linha encosta no "o"
+  const SOBE = TOQUE + 1500;             // "norte" fica legível no centro e sobe
+  const RECOLHE = SOBE + 1000 + 500;     // lá em cima, um instante, e recolhe
+  const MOSTRA = RECOLHE + 700;          // a saudação e os botões entram
+  const FIM = RECOLHE + 1300;
+
+  let destino = null; // medido na hora de subir, com a página já montada
+  const medir = () => {
+    const r = alvo ? alvo.getBoundingClientRect() : null;
+    return r && r.width ? r : { left: 20, top: 16, height: 30 };
+  };
+
+  function linha(parte) {
+    const ate = rota.total * parte;
+    if (ate <= 0) return;
+    g.beginPath();
+    g.moveTo(...rota.pontos[0]);
+    let i = 1;
+    while (i < rota.pontos.length && rota.ate[i] <= ate) g.lineTo(...rota.pontos[i++]);
+    let fim = rota.pontos.at(-1);
+    if (i < rota.pontos.length) {
+      const a = rota.pontos[i - 1], b = rota.pontos[i];
+      const f = (ate - rota.ate[i - 1]) / (rota.ate[i] - rota.ate[i - 1] || 1);
+      fim = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      g.lineTo(...fim);
+    }
+    g.lineWidth = 1.4;
+    g.stroke();
+    if (parte < 1) {
+      g.globalAlpha *= 2;
+      g.beginPath();
+      g.arc(fim[0], fim[1], 3, 0, Math.PI * 2);
+      g.fill();
+    }
   }
-  // o "o" não existe antes de a linha chegar: surge já com a agulha, girando até o norte
-  // (o disco é redondo: só a agulha parece girar)
-  const simbolo = letras.o.querySelector('img');
-  simbolo.classList.add('abertura__simbolo');
-  simbolo.style.transformOrigin = `50% ${G.centroO[1] * k}px`;
-  letras.o.style.opacity = '1';
 
-  const anims = [];
-  const a = (alvoEl, quadros, opcoes) => { const an = alvoEl.animate(quadros, { fill: 'both', ...opcoes }); anims.push(an); return an; };
-  revelar.forEach((r) => { r.style.opacity = '0'; });
+  function desenhar(t) {
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, vw, vh);
+    g.lineCap = g.lineJoin = 'round';
+    g.fillStyle = g.strokeStyle = cor;
+
+    // fundo, mapa e linha se desfazem quando a palavra sobe
+    const some = suave(trecho(t, SOBE + 250, 700));
+    g.globalAlpha = 1 - some;
+    g.fillStyle = fundo;
+    g.fillRect(0, 0, vw, vh);
+    g.fillStyle = cor;
+    g.globalAlpha = suave(trecho(t, 0, 900)) * (1 - suave(trecho(t, SOBE, 700)));
+    g.drawImage(folha, 0, 0, vw, vh);
+    g.globalAlpha = 0.5 * (1 - suave(trecho(t, SOBE - 100, 400)));
+    if (g.globalAlpha > 0) linha(freio(trecho(t, INICIO, ANDA)));
+
+    // a palavra: posição e escala entre o centro e o cabeçalho
+    const sobe = saida(trecho(t, SOBE, 1000));
+    if (sobe > 0 && !destino) destino = medir();
+    const para = destino || { left: 0, top: 0, height: 0 };
+    const sFim = para.height / G.oLado;
+    const s = k + (sFim - k) * sobe;
+    const px = x0 + (para.left - x0) * sobe;
+    const py = y0 + (para.top - G.oTopo * sFim - y0) * sobe;
+    const recolhe = suave(trecho(t, RECOLHE + 150, 950));
+    const desliza = G.oX * recolhe;
+
+    const peca = (nome, alfa, dx) => {
+      if (alfa <= 0) return;
+      g.setTransform(dpr * s, 0, 0, dpr * s, dpr * (px + s * (dx - desliza)), dpr * py);
+      g.globalAlpha = alfa;
+      g.fillStyle = cor;
+      g.fill(formas[nome], 'evenodd');
+    };
+
+    const entra = chegada(trecho(t, TOQUE, 380));
+    ['n', 'r', 't', 'e'].forEach((nome, i) => {
+      const [a0, a1] = CAIXAS[nome];
+      const largo = a1 - a0;
+      const atraso = nome === 'n' ? 0 : (2 - (i - 1)) * 60;
+      const sai = suave(trecho(t, RECOLHE + atraso, nome === 'n' ? 800 : 850 + (i - 1) * 60));
+      const dx = (1 - entra) * (nome === 'n' ? 0.12 : -0.12) * largo
+        + sai * (nome === 'n' ? -0.3 * largo : (ox - (a0 + a1) / 2) * 0.6);
+      peca(nome, entra * (1 - sai), dx);
+    });
+
+    // o "o": já está lá com a agulha torta; no toque ela gira até o norte
+    const gira = mola(trecho(t, TOQUE, 800));
+    const angulo = (-140 * Math.PI) / 180 * (1 - gira);
+    const sx = px + s * (ox - desliza), sy = py + s * oy;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.translate(sx, sy);
+    g.rotate(angulo);
+    g.scale(s, s);
+    g.translate(-ox, -oy);
+    g.globalAlpha = suave(trecho(t, 0, 300));
+    g.fillStyle = cor;
+    g.fill(formas.o, 'evenodd');
+    g.globalAlpha = 1;
+  }
+
+  revelar.forEach((r) => { r.style.opacity = '0'; r.style.transition = 'none'; });
   if (alvo) alvo.style.visibility = 'hidden';
 
-  const imagens = [...camada.querySelectorAll('img')];
-  const prontas = Promise.race([
-    Promise.all(imagens.map((i) => i.decode().catch(() => {}))),
-    new Promise((ok) => setTimeout(ok, 1200)), // se algo demorar, toca assim mesmo
-  ]);
-
-  let pular = () => {};
   let quadro = 0;
+  let pular = () => {};
   const fim = new Promise((ok) => {
-    let relogio = 0;
-    pular = () => { clearTimeout(relogio); ok(); };
-    // Um relógio só: o da própria linha. O que acontece na chegada é disparado quando
-    // ela toca o "o", e não por tempo marcado; no iPhone, o desenho (na thread
-    // principal) atrasa quando o app está carregando e as animações prontas, não.
-    const ANDA = 1500;
-    function chegar() {
-      ponta.style.opacity = '0';
-      // no mesmo instante: a agulha gira no meio do "o" e n, r, t, e completam "norte"
-      a(simbolo, [{ opacity: 0, transform: 'rotate(-200deg)' }, { opacity: 1, offset: .2 }, { opacity: 1, transform: 'none' }], { duration: 700, easing: chegada });
-      ['n', 'r', 't', 'e'].forEach((n) => a(letras[n], [
-        { opacity: 0, transform: `translateX(${n === 'n' ? 10 : -10}%)` },
-        { opacity: 1, transform: 'none' },
-      ], { duration: 320, easing: chegada }));
-
-      // "norte" inteiro sobe ao cabeçalho e lá se recolhe ao símbolo
-      const T = 1500; // pronto e centralizado por ~0,8 s antes de subir
-      const para = alvo ? alvo.getBoundingClientRect() : { left: 20, top: 16, width: 24, height: 34 };
-      const kFim = para.height / (G.oLado * k); // o "o" fica do tamanho do símbolo do cabeçalho
-      a(palavra, [
-        { transform: `translate(${x0}px, ${y0}px)` },
-        { transform: `translate(${Math.round(para.left)}px, ${Math.round(para.top - G.oTopo * k * kFim)}px) scale(${kFim})` },
-      ], { duration: 1000, delay: T, easing: saida, fill: 'forwards' });
-      a(fundo, [{ opacity: 1 }, { opacity: 0 }], { duration: 800, delay: T, easing: suave, fill: 'forwards' });
-      a(trilho, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: T - 100, easing: suave, fill: 'forwards' });
-      a(veu, [{ opacity: 1 }, { opacity: 0 }], { duration: 700, delay: T + 300, easing: suave, fill: 'forwards' });
-      const R = T + 1000 + 500; // lá em cima, "norte" fica legível por ~0,5 s e então se recolhe
-      a(deslize, [{ transform: 'none' }, { transform: `translateX(${-G.oX * k}px)` }], { duration: 950, delay: R + 150, easing: suave, fill: 'forwards' });
-      a(letras.n, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-30%)' }], { duration: 800, delay: R, easing: suave, fill: 'forwards' });
-      ['r', 't', 'e'].forEach((n, i) => {
-        const [a0, a1] = caixas[n];
-        a(letras[n], [
-          { opacity: 1, transform: 'none' },
-          { opacity: 0, transform: `translateX(${(ox - (a0 + a1) / 2) * k * 0.6}px)` },
-        ], { duration: 850 + i * 60, delay: R + (2 - i) * 60, easing: suave, fill: 'forwards' });
-      });
-      revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: R + 800 + i * 80, easing: suave }));
-      relogio = setTimeout(ok, R + 1400);
-    }
-
-    // o relógio só começa com as imagens prontas e dois quadros depois
-    prontas.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-      a(fundo, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: suave });
-      let antes = 0, tempo = 0;
-      const andar = (agora) => {
-        // se o aparelho engasgar, a linha espera: nunca salta um pedaço
-        tempo += antes ? Math.min(34, agora - antes) : 0;
-        antes = agora;
-        const t = Math.min(1, tempo / ANDA);
-        desenhar(freio(t));
-        ponta.style.opacity = t > 0 && t < 1 ? '1' : '0';
-        if (t < 1) quadro = requestAnimationFrame(andar); else chegar();
-      };
-      quadro = requestAnimationFrame(andar);
-    })));
+    let antes = 0, tempo = 0, mostrou = false;
+    pular = ok;
+    const andar = (agora) => {
+      // se o aparelho engasgar, a cena espera: nunca salta um pedaço
+      tempo += antes ? Math.min(34, agora - antes) : 0;
+      antes = agora;
+      desenhar(tempo);
+      if (!mostrou && tempo >= MOSTRA) {
+        mostrou = true;
+        revelar.forEach((r, i) => {
+          r.style.transition = `opacity .5s ease ${i * 90}ms`;
+          r.style.opacity = '1';
+        });
+      }
+      if (tempo < FIM) quadro = requestAnimationFrame(andar); else ok();
+    };
+    desenhar(0); // o primeiro quadro já cobre a página
+    quadro = requestAnimationFrame(andar);
   });
   camada.addEventListener('pointerdown', () => pular());
   return fim.then(() => {
     cancelAnimationFrame(quadro);
-    anims.forEach((an) => an.cancel());
-    revelar.forEach((r) => { r.style.opacity = ''; });
+    revelar.forEach((r) => { r.style.opacity = ''; r.style.transition = ''; });
     if (alvo) alvo.style.visibility = '';
     camada.remove();
   });

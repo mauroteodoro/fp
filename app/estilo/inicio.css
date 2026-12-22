@@ -44,7 +44,7 @@
 .ini-saldo small { font-size: 12.5px; color: var(--texto-2); }
 .ini-saldo__valor { display: grid; }
 .ini-saldo__valor b { font-size: 21px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
-.ini-saldo .ini-meta__barra { height: 4px; }
+.ini-saldo .ini-meta__barra { height: 7px; }
 .ini-meta__barra--falta i { background: var(--perda); }
 .ini-saldo__conta .valor { white-space: nowrap; }
 @media (max-width: 359px) { .ini-saldo { padding: 12px; } .ini-saldo__valor b { font-size: 18px; } }
@@ -75,6 +75,10 @@
 .ini-meta__topo small { font-size: 12.5px; font-weight: 400; color: var(--texto-2); }
 .ini-meta__barra { display: block; width: 100%; max-width: 100%; height: 6px; border-radius: 6px; background: var(--sutil-forte); overflow: hidden; }
 .ini-meta__barra i { display: block; height: 100%; border-radius: inherit; background: var(--tinta); }
+.ini-resta--cheio i { background: var(--ganho); }
+.ini-resta--meio i { background: #E8B70C; }
+.ini-resta--baixo i { background: #F27E1F; }
+.ini-resta--fim i { background: var(--perda); }
 .ini-meta__barra--g { height: 8px; margin: 0 0 14px; }
 .ini-meta__info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; min-width: 0; font-size: 13px; color: var(--texto-2); }
 .ini-meta__situacao { font-size: 13px; line-height: 1.45; color: var(--texto-2); min-width: 0; }
