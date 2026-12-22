@@ -59,6 +59,8 @@ const { preparar } = require('./comum.cjs');
     await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
     const bancos = await pg.$$eval('.folha [name=contaId] option', (o) => o.map((x) => x.textContent));
     conferir(!bancos.some((b) => /Reserva|Viagem|Carteira/.test(b)), `${n}: só bancos (${bancos})`);
+    conferir(!bancos.some((b) => /ISA|Nubank/.test(b)), `${n}: conta que não é banco (${bancos})`);
+    conferir(new Set(bancos).size === bancos.length, `${n}: banco repetido (${bancos})`);
     conferir(bancos.includes('Caixa (criar conta)') && bancos.includes('PagBank (criar conta)'), `${n}: Caixa e PagBank (${bancos})`);
     await pg.selectOption('.folha [name=contaId]', 'novo:caixa');
     await pg.click('.folha label:has([name=tipo][value=debito])');
