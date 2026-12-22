@@ -96,7 +96,9 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 .campo input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(.6); }
 .duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .duas .campo, .campo input[type=date] { min-width: 0; }
-.campo input[type=date] { display: block; -webkit-appearance: none; appearance: none; text-align: left; }
+.campo input[type=date] { display: flex; align-items: center; -webkit-appearance: none; appearance: none; text-align: left; line-height: 1.2; }
+/* no iPhone o texto da data fica numa caixa própria, que por padrão encosta no alto */
+.campo input[type=date]::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .campo[hidden], .parcelas[hidden] { display: none; }
 .parcelas { display: grid; gap: 12px; padding: 14px; border-radius: 18px; background: rgba(var(--acento-rgb),.06); border: 1px solid rgba(var(--acento-rgb),.2); }
 .dica { display: flex; gap: 6px; align-items: center; }
@@ -110,13 +112,13 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 .segmento--coluna { flex-direction: column; border-radius: 20px; margin: 8px 0 4px; }
 .segmento--coluna .segmento__op > span { border-radius: 16px; height: 46px; }
 .interruptor { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); cursor: pointer; }
-.interruptor span { display: grid; }
+.interruptor span { display: grid; flex: 1; min-width: 0; white-space: normal; }
 .interruptor b { font-weight: 400; font-size: 15px; }
 .interruptor small { color: var(--texto-2); font-size: 12.5px; }
 .interruptor input { position: absolute; opacity: 0; pointer-events: none; }
-.interruptor i { flex: none; width: 48px; height: 28px; border-radius: 28px; background: var(--sutil-forte); position: relative; transition: background .2s; }
+.interruptor i { flex: none; width: 48px; height: 28px; border-radius: 28px; background: var(--chave-off); position: relative; transition: background .2s; }
 .interruptor i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s var(--mola); }
-.interruptor input:checked + i { background: var(--tinta); }
+.interruptor input:checked + i { background: var(--chave-on); }
 .interruptor input:checked + i::after { transform: translateX(20px); }
 .interruptor input:focus-visible + i { outline: 2px solid var(--gelo); outline-offset: 2px; }
 .acoes-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }

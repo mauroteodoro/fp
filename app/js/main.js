@@ -4,7 +4,7 @@
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
 import { aoMudarSessao, sair, dadosDaConta, trocarPelaContaDeEmail } from './firebase.js';
 import { carregarDados } from './dados/repositorio.js';
-import { montarCabecalho, definirConta } from './telas/cabecalho.js';
+import { montarCabecalho, definirConta, definirNome } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
 import { montarExtrato } from './telas/extrato.js';
 import { montarInicio } from './telas/painel.js';
@@ -48,11 +48,12 @@ const NA_BARRA = [['extrato', 'movimentos'], ['salario', 'dinheiro'], ['inicio',
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
 
-/** Barra flutuante, fixa: o Painel é o "o" do norte, no centro; "Mais" guarda o resto. */
+/** Barra flutuante, fixa: cinco abas iguais, com o Painel no meio; "Mais" guarda o resto. */
 function barra(atual) {
-  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item ${id === 'inicio' ? 'barra-telas__centro' : ''}" ${id === atual ? html`aria-current="page"` : ''}>${id === 'inicio' ? html`<span class="barra-telas__disco">${logo(26)}</span>` : icone(ic, 22)}<span class="rot">${TELAS[id]}</span></a>`;
+  const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
+  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item ${id === 'inicio' ? 'barra-telas__centro' : ''}" ${id === atual ? html`aria-current="page"` : ''}>${aba(id === 'inicio' ? logo(22) : icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">${NA_BARRA.map(item)}
-    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' ? html`aria-current="page"` : ''}>${fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22)}<span class="rot">Mais</span></button></nav>`;
+    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' ? html`aria-current="page"` : ''}>${aba(fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22), 'Mais')}</button></nav>`;
 }
 
 /** As outras telas e atalhos, num quadro que cresce junto com o app. */
@@ -99,9 +100,10 @@ function mostrarTela() {
   document.body.classList.add('com-barra');
   scrollTo(0, 0);
 }
-/** A foto da barra acompanha a troca feita no Perfil. */
+/** A saudação e a foto da barra acompanham a troca feita no Perfil. */
 function atualizarBarra() {
-  const item = norte.querySelector('.barra-telas [data-mais]');
+  definirNome(app, dadosAtuais.perfil?.nome || dadosAtuais.conta?.nome);
+  const item = norte.querySelector('.barra-telas [data-mais] .barra-telas__ic');
   if (item) item.firstElementChild.outerHTML = (fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22)).__html;
 }
 norte.addEventListener('click', (e) => {
@@ -133,12 +135,14 @@ function perguntarContaAntiga() {
 carregando();
 aoMudarSessao(async (usuario) => {
   definirConta(app, usuario, () => sair());
-  if (!usuario) { dadosAtuais = null; document.body.classList.remove('com-barra'); telaLogin(norte); return; }
+  if (!usuario) { dadosAtuais = null; definirNome(app, ''); document.body.classList.remove('com-barra'); telaLogin(norte); return; }
   carregando();
   try {
     const dados = await carregarDados(usuario.uid);
     dados.conta = dadosDaConta(usuario);
     dadosAtuais = dados;
+    // sem nome cadastrado, não usa o começo do e-mail como nome
+    definirNome(app, dados.perfil?.nome || dados.conta.nome);
     if (semDados(dados) && !dados.conta.senha) { perguntarContaAntiga(); return; }
     mostrarTela();
   } catch (e) { falha(e); }

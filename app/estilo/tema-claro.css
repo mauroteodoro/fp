@@ -3,41 +3,43 @@
    botão de sol/lua e aplicado em <html data-tema> antes da pintura. */
 :root[data-tema="claro"] {
   color-scheme: light;
-  --noite: #E5E7E2;
-  --azul: #0A0A0A;
-  --azul-claro: #0A0A0A;
-  --azul-escuro: #0A0A0A;
-  --gelo: #2A2B28;
+  --noite: #F2EFE8;
+  --azul: #24211D;
+  --azul-claro: #24211D;
+  --azul-escuro: #24211D;
+  --gelo: #3A3630;
   --acento-rgb: 10,10,10;
-  --ganho: #1F8F5F;
-  --perda: #D2453D;
+  --ganho: #1C9A62;
+  --perda: #DE4B3C;
   --atencao: #A86F0C;
   --ganho-rgb: 31,143,95;
   --perda-rgb: 210,69,61;
   --atencao-rgb: 168,111,12;
 
-  --texto: #0A0A0A;
-  --texto-2: #6B6D67;
-  --texto-3: #9FA19B;
+  --texto: #24211D;
+  --texto-2: #77726A;
+  --texto-3: #ABA69D;
 
-  --cartao: #F1F3F0;
-  --vidro: linear-gradient(180deg, #F6F7F5, #EEF0EC);
-  --vidro-solido: rgba(244,245,242,.86);
-  --vidro-fume: rgba(214,217,211,.9);
+  --cartao: #FCFAF6;
+  --vidro: linear-gradient(180deg, #FFFDFA, #F9F6F0);
+  --vidro-solido: rgba(250,248,243,.86);
+  --vidro-fume: rgba(232,228,219,.86);
   --borda: rgba(10,10,10,.06);
   --borda-forte: rgba(10,10,10,.12);
   --sutil: rgba(10,10,10,.045);
   --sutil-forte: rgba(10,10,10,.08);
-  --campo: #F7F8F6;
-  --folha: #F3F4F1;
-  --forte: #000;
-  --tinta: #0A0A0A;
+  --campo: #FFFEFC;
+  --folha: #F8F6F1;
+  --forte: #171512;
+  --tinta: #2A2622;
   --sobre-tinta: #fff;
   --sombra: rgba(30,32,26,.16);
   --sombra-cartao: 0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(20,22,18,.04), 0 14px 32px -18px rgba(20,22,18,.28);
   --realce: rgba(255,255,255,.9);
 
-  --destaque: #0A0A0A;
+  --destaque: #2A2622;
+  --chave-on: #34C759;
+  --chave-off: #DEDAD2;
   --sobre-destaque: #F4F4F0;
   --sobre-destaque-2: rgba(244,244,240,.6);
   --destaque-sutil: rgba(255,255,255,.1);
