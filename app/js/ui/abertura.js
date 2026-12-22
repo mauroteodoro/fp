@@ -28,7 +28,6 @@ function curva(x1, y1, x2, y2) {
 }
 
 const suave = curva(0.45, 0, 0.2, 1);
-const saida = curva(0.65, 0.05, 0.25, 1);
 const chegada = curva(0.16, 1, 0.3, 1);
 const mola = curva(0.34, 1.4, 0.5, 1);
 /** Arranca devagar, segue e freia na chegada. */
@@ -166,12 +165,12 @@ export function tocarAbertura(alvo, revelar = []) {
   const formas = Object.fromEntries(Object.entries(LETRAS).map(([n, d]) => [n, new Path2D(d)]));
 
   // tempos (ms)
-  const ANDA = 1500, INICIO = 350;
+  const ANDA = 1100, INICIO = 150;
   const TOQUE = INICIO + ANDA;           // a linha encosta no "o"
-  const SOBE = TOQUE + 1500;             // "norte" fica legível no centro e sobe
-  const RECOLHE = SOBE + 1000 + 500;     // lá em cima, um instante, e recolhe
-  const MOSTRA = RECOLHE + 700;          // a saudação e os botões entram
-  const FIM = RECOLHE + 1300;
+  const SOBE = TOQUE + 850;              // "norte" fica legível no centro e sobe
+  const RECOLHE = SOBE + 800 + 200;      // lá em cima, um instante, e recolhe
+  const MOSTRA = RECOLHE + 350;          // a saudação e os botões entram
+  const FIM = RECOLHE + 950;
 
   let destino = null; // medido na hora de subir, com a página já montada
   const medir = () => {
@@ -217,7 +216,7 @@ export function tocarAbertura(alvo, revelar = []) {
     g.fillStyle = g.strokeStyle = cor;
 
     // fundo, mapa e linha se desfazem quando a palavra sobe
-    const some = suave(trecho(t, SOBE + 250, 700));
+    const some = suave(trecho(t, SOBE + 150, 650));
     g.globalAlpha = 1 - some;
     g.fillStyle = fundo;
     g.fillRect(0, 0, vw, vh);
@@ -228,14 +227,14 @@ export function tocarAbertura(alvo, revelar = []) {
     if (g.globalAlpha > 0) linha(freio(trecho(t, INICIO, ANDA)));
 
     // a palavra: posição e escala entre o centro e o cabeçalho
-    const sobe = saida(trecho(t, SOBE, 1000));
+    const sobe = suave(trecho(t, SOBE, 850));
     if (sobe > 0 && !destino) destino = medir();
     const para = destino || { left: 0, top: 0, height: 0 };
     const sFim = para.height / O.lado;
     const s = k + (sFim - k) * sobe;
     const px = x0 + (para.left - x0) * sobe;
     const py = y0 + (para.top - O.topo * sFim - y0) * sobe;
-    const recolhe = suave(trecho(t, RECOLHE + 150, 950));
+    const recolhe = suave(trecho(t, RECOLHE + 60, 750));
     const desliza = O.x * recolhe;
 
     const peca = (nome, alfa, dx) => {
@@ -251,7 +250,7 @@ export function tocarAbertura(alvo, revelar = []) {
       const [a0, a1] = CAIXAS[nome];
       const largo = a1 - a0;
       const atraso = nome === 'n' ? 0 : (2 - (i - 1)) * 60;
-      const sai = suave(trecho(t, RECOLHE + atraso, nome === 'n' ? 800 : 850 + (i - 1) * 60));
+      const sai = suave(trecho(t, RECOLHE + atraso * 0.6, nome === 'n' ? 620 : 660 + (i - 1) * 40));
       const dx = (1 - entra) * (nome === 'n' ? 0.12 : -0.12) * largo
         + sai * (nome === 'n' ? -0.3 * largo : (ox - (a0 + a1) / 2) * 0.6);
       peca(nome, entra * (1 - sai), dx);

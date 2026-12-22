@@ -11,7 +11,7 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
-import { estado } from '../ui/estado.js';
+import { estado, pedidoDeConta } from '../ui/estado.js';
 import { projecaoMensal, explicarMes } from '../motor/projecao.js';
 import { salvarConta, podeApagarConta, ajusteDeConta, contasPorBanco, ehCofrinho, tipoDaConta, TIPOS_CONTA } from '../motor/contas.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
@@ -488,7 +488,11 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
       if (r.erro) { avisar(r.erro, 'erro'); form.nome.focus(); return; }
       botao.disabled = true;
       const msg = id ? 'Salvo.' : cofrinho ? 'Cofrinho criado.' : 'Conta criada.';
-      if (await salvar(() => gravarContas(dados, { docs: [limpar(r.doc)] }), msg)) { folha?.fechar(); renderizar(); } else botao.disabled = false;
+      if (await salvar(() => gravarContas(dados, { docs: [limpar(r.doc)] }), msg)) {
+        folha?.fechar(); renderizar();
+        // veio do cadastro de cartão: volta a ele, já na conta nova
+        if (!id && form.dataset.paraCartao) abrirFormCartao(dados, { contaId: r.doc.id, aoMudar: renderizar });
+      } else botao.disabled = false;
     } else if (form.dataset.formAtualizar) {
       const c = contaComSaldo(form.dataset.formAtualizar);
       const negativo = form.querySelector('[data-sinal]').textContent === '−';
@@ -561,6 +565,12 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }
   });
   renderizar();
+  const pedido = pedidoDeConta.banco;
+  if (pedido && tela === telaContas) {
+    pedidoDeConta.banco = null;
+    abrir(formConta(null, { banco: pedido }), 'Nova conta');
+    folha.corpo.querySelector('[data-form-conta]').dataset.paraCartao = '1';
+  }
 }
 
 /** A tela "Contas": mesmas folhas do Painel, para criar, editar e apagar. */

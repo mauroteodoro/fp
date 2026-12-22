@@ -1,15 +1,9 @@
-// O reflexo dos cartões acompanha o movimento do celular, para qualquer lado. O
-// brilho que passa sozinho (.reflexo-auto) fica só onde não dá para ler o sensor:
-// aparelho sem ele ou permissão negada. No iPhone o Safari só entrega o sensor
-// depois de "Permitir", pedido no primeiro toque que leva a um cartão.
-const CHAVE = 'norte:reflexo';
-const GATILHOS = '.cc, [data-cartao], [data-novo-cartao], [data-ir="cartoes"], [data-banco], [data-conta], [data-reflexo]';
-let ligado = false, negado = false, pedindo = false, chegou = false, base = null, x = 0, y = 0, quadro = 0;
+// A luz dos cartões. Onde o aparelho entrega o sensor sem perguntar nada, ela
+// segue o movimento do celular; no iPhone, segue o dedo e a rolagem. O app
+// nunca mostra o pedido de permissão do sistema.
+let chegou = false, base = null, x = 0, y = 0, quadro = 0;
 
-const Sensor = () => globalThis.DeviceOrientationEvent;
-const pedePermissao = () => typeof Sensor()?.requestPermission === 'function';
 const limitar = (v) => Math.max(-1, Math.min(1, v));
-const sozinho = (sim) => document.documentElement.classList.toggle('reflexo-auto', sim);
 
 function pintar() {
   quadro = 0;
@@ -23,46 +17,44 @@ function pintar() {
 
 function aoInclinar(e) {
   if (e.gamma == null || e.beta == null) return;
-  if (!chegou) { chegou = true; sozinho(false); }
+  chegou = true;
   // o "parado" é o jeito que a pessoa está segurando; acompanha bem devagar
   base = base == null ? e.beta : base + (e.beta - base) * 0.004;
   // suaviza o tremor da mão: a luz desliza até a posição em vez de pular
   x += (limitar(e.gamma / 30) - x) * 0.25;
   y += (limitar((e.beta - base) / 25) - y) * 0.25;
-  if (!quadro && document.querySelector('.cc')) quadro = requestAnimationFrame(pintar);
+  pedirQuadro();
 }
 
-function ouvir() {
-  if (ligado) return;
-  ligado = true;
-  addEventListener('deviceorientation', aoInclinar);
+const emFoco = () => document.querySelector('.cc');
+const pedirQuadro = () => { if (!quadro && emFoco()) quadro = requestAnimationFrame(pintar); };
+
+// Sem o sensor (no iPhone ele exige um aviso de permissão a cada abertura, e o
+// Mauro quer silêncio), a luz segue o dedo sobre o cartão e a rolagem.
+function peloToque(e) {
+  if (chegou) return;
+  const cartao = e.target.closest?.('.cc');
+  if (!cartao) return;
+  const r = cartao.getBoundingClientRect();
+  x = limitar(((e.clientX - r.left) / r.width) * 2 - 1);
+  y = limitar(((e.clientY - r.top) / r.height) * 2 - 1);
+  pedirQuadro();
 }
-
-/** Mostrar o botão de ligar? Só onde o aparelho exige permissão e ela ainda não veio. */
-export const precisaPedirReflexo = () => pedePermissao() && !chegou && !negado;
-
-/** Só funciona chamado dentro de um toque. */
-export async function pedirReflexo() {
-  if (pedindo || chegou) return;
-  pedindo = true;
-  try {
-    if (await Sensor().requestPermission() === 'granted') { localStorage.setItem(CHAVE, '1'); ouvir(); } else { negado = true; sozinho(true); }
-  } catch { /* fora de um toque: tenta de novo no próximo */ }
-  pedindo = false;
+function pelaRolagem() {
+  if (chegou) return;
+  const cartao = emFoco();
+  if (!cartao) return;
+  const r = cartao.getBoundingClientRect();
+  y = limitar(((r.top + r.height / 2) / innerHeight - 0.5) * 2);
+  x = limitar(-y * 0.6);
+  pedirQuadro();
 }
 
 export function ligarReflexo() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!Sensor()) { sozinho(true); return; }
-  // onde não precisa de permissão os eventos já chegam; no iPhone, só depois dela
-  ouvir();
-  if (!pedePermissao()) {
-    setTimeout(() => { if (!chegou) sozinho(true); }, 1500); // computador sem sensor
-    return;
-  }
-  const noToque = (e) => {
-    if (chegou || negado) { document.removeEventListener('click', noToque, true); return; }
-    if (e.target.closest?.(GATILHOS)) pedirReflexo();
-  };
-  document.addEventListener('click', noToque, true);
+  // nunca pede permissão: onde os eventos chegam sozinhos, segue o movimento
+  addEventListener('deviceorientation', aoInclinar);
+  addEventListener('pointermove', peloToque, { passive: true });
+  addEventListener('pointerdown', peloToque, { passive: true });
+  addEventListener('scroll', pelaRolagem, { passive: true, capture: true });
 }
