@@ -62,31 +62,20 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
       const barra = () => pg.evaluate(() => {
         const b = document.querySelector('.barra-telas').getBoundingClientRect();
-        const i = document.querySelector('.barra-telas__item .ic').getBoundingClientRect();
-        const a = document.querySelector('.barra-telas__alca'); return { altura: Math.round(b.height), escondida: b.top >= innerHeight - 1, alca: getComputedStyle(a).opacity === '1' && getComputedStyle(a).pointerEvents !== 'none', folgaIcone: Math.round(b.bottom - i.bottom), recolhida: document.body.classList.contains('barra-recolhida'), rolou: document.body.classList.contains('rolou'),
+        const c = document.querySelector('.barra-telas__centro').getBoundingClientRect();
+        return { folga: Math.round(innerHeight - b.bottom), lados: Math.round(b.left), inteira: b.bottom <= innerHeight && b.top > 0, meio: Math.round(c.left + c.width / 2 - (b.left + b.right) / 2), rolou: document.body.classList.contains('rolou'),
           vidro: getComputedStyle(document.querySelector('.cabecalho'), '::before').opacity, filtro: getComputedStyle(document.querySelector('.barra-telas')).backdropFilter };
       });
       let b = await barra();
-      conferir(b.altura <= 54 && !b.escondida && !b.recolhida && !b.rolou, `${tag}: barra aberta errada ${JSON.stringify(b)}`);
+      conferir(b.inteira && b.folga >= 8 && b.lados >= 8 && Math.abs(b.meio) <= 1 && !b.rolou, `${tag}: barra errada ${JSON.stringify(b)}`);
       conferir(/blur/.test(b.filtro), `${tag}: barra sem vidro`);
       await pg.screenshot({ path: `${saida}/celular-${tag}-inicio.png` });
 
-      // Rola para baixo com o dedo: barra encolhe, cabeçalho ganha o vidro.
+      // Rola para baixo com o dedo: a barra fica; o cabeçalho ganha o vidro.
       await toque([largura / 2, 600, largura / 2, 250], 14, 300); await pg.waitForTimeout(700);
       b = await barra();
-      conferir(b.recolhida && b.rolou && b.vidro === '1', `${tag}: ao rolar para baixo ${JSON.stringify(b)}`);
-      conferir(b.escondida && b.alca, `${tag}: barra não sumiu ou ficou sem alça ${JSON.stringify(b)}`);
+      conferir(b.inteira && b.rolou && b.vidro === '1' && b.folga >= 8, `${tag}: ao rolar para baixo ${JSON.stringify(b)}`);
       await pg.screenshot({ path: `${saida}/celular-${tag}-inicio-rolado.png` });
-      // Rola um pouco para cima: barra volta.
-      await toque([largura / 2, 300, largura / 2, 380], 8, 200); await pg.waitForTimeout(600);
-      b = await barra();
-      conferir(!b.recolhida && !b.escondida && !b.alca, `${tag}: barra não voltou ao rolar para cima ${JSON.stringify(b)}`);
-      // Some de novo (do topo, para não chegar no fim da tela) e volta ao tocar na alça.
-      await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(300);
-      await toque([largura / 2, 600, largura / 2, 250], 14, 300); await pg.waitForTimeout(1500);
-      await pg.tap('.barra-telas__alca'); await pg.waitForTimeout(600);
-      b = await barra();
-      conferir(!b.recolhida && !b.escondida && !(await pg.$('.folha')), `${tag}: tocar na alça não trouxe a barra (ou abriu o que estava atrás) ${JSON.stringify(b)}`);
 
       // Extrato e folha de detalhe.
       await pg.tap('.barra-telas a[href="#/extrato"]'); await pg.waitForSelector('.extrato'); await pg.waitForTimeout(300);

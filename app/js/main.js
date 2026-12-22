@@ -1,4 +1,4 @@
-// Início do Norte: o cabeçalho e, abaixo dele, o login ou as telas (Início,
+// Início do Norte: o cabeçalho e, abaixo dele, o login ou as telas (Painel,
 // Extrato, Salário, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
@@ -13,10 +13,14 @@ import { montarMetas } from './telas/metas.js';
 import { montarPerfil } from './telas/perfil.js';
 import { avatar, fotoDaPessoa } from './ui/avatar.js';
 import { icone } from './ui/icones.js';
-import { html, montar, avisar } from './ui/dom.js';
+import { logo } from './ui/marca.js';
+import { abrirFolha } from './ui/folha.js';
+import { topoFolha } from './ui/campos.js';
+import { escolherTema } from './ui/tema.js';
+import { aplicarOcultos, alternarOcultos, valoresOcultos } from './ui/valores.js';
+import { html, montar, avisar, seguro } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
-import { aplicarOcultos } from './ui/valores.js';
-import { ligarBarras, recolherBarra } from './ui/barras.js';
+import { ligarBarras } from './ui/barras.js';
 import { travarZoom } from './ui/app-nativo.js';
 
 aplicarTema();
@@ -38,16 +42,44 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Início', extrato: 'Extrato', salario: 'Salário', metas: 'Metas', perfil: 'Perfil' };
-const ICONES = { inicio: 'inicio', extrato: 'movimentos', salario: 'dinheiro', metas: 'alvo', perfil: 'pessoa' };
+const TELAS = { inicio: 'Painel', extrato: 'Extrato', salario: 'Salário', metas: 'Metas', perfil: 'Perfil' };
+/** Na barra, o Painel fica no meio; o resto entra em "Mais". */
+const NA_BARRA = [['extrato', 'movimentos'], ['salario', 'dinheiro'], ['inicio', ''], ['metas', 'alvo']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
 
-/** Barra de telas: embaixo no celular, no alto no computador. */
+/** Barra flutuante, fixa: o Painel é o "o" do norte, no centro; "Mais" guarda o resto. */
 function barra(atual) {
-  return html`<nav class="barra-telas" aria-label="Telas">${Object.entries(TELAS).map(([id, nome]) => html`
-    <a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${id === 'perfil' && fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone(ICONES[id], 22)}<span class="rot">${nome}</span></a>`)}</nav>
-    <button type="button" class="barra-telas__alca" aria-label="Mostrar menu"><i></i></button>`;
+  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item ${id === 'inicio' ? 'barra-telas__centro' : ''}" ${id === atual ? html`aria-current="page"` : ''}>${id === 'inicio' ? html`<span class="barra-telas__disco">${logo(26)}</span>` : icone(ic, 22)}<span class="rot">${TELAS[id]}</span></a>`;
+  return html`<nav class="barra-telas" aria-label="Telas">${NA_BARRA.map(item)}
+    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' ? html`aria-current="page"` : ''}>${fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22)}<span class="rot">Mais</span></button></nav>`;
+}
+
+/** As outras telas e atalhos, num quadro que cresce junto com o app. */
+function abrirMais(botao) {
+  const escuro = document.documentElement.dataset.tema === 'escuro';
+  const tile = (attr, ic, nome) => html`<button type="button" class="mais__item" ${seguro(attr)}>${ic}<span>${nome}</span></button>`;
+  const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
+    ${tile('data-ir="perfil"', fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--g') : icone('pessoa', 24), 'Perfil')}
+    ${tile('data-novo-lancamento', icone('mais', 24), 'Lançar')}
+    ${tile('data-ocultar', icone(valoresOcultos() ? 'olho' : 'olhoFechado', 24), valoresOcultos() ? 'Mostrar valores' : 'Esconder valores')}
+    ${tile('data-tema-mais', icone(escuro ? 'sol' : 'lua', 24), escuro ? 'Tema claro' : 'Tema escuro')}
+  </div>`, {
+    rotulo: 'Mais',
+    aoClicar: (e) => {
+      const b = e.target.closest('.mais__item');
+      if (!b) return;
+      folha.fechar();
+      if (b.dataset.ir) location.hash = `#/${b.dataset.ir}`;
+      else if (b.hasAttribute('data-novo-lancamento')) {
+        if (telaDoEndereco() !== 'extrato') { history.pushState(null, '', '#/extrato'); mostrarTela(); }
+        norte.querySelector('[data-novo]')?.click();
+      } else if (b.hasAttribute('data-ocultar')) { alternarOcultos(); mostrarTela(); } else {
+        const r = botao.getBoundingClientRect();
+        escolherTema(escuro ? 'claro' : 'escuro', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      }
+    },
+  });
 }
 
 function mostrarTela() {
@@ -65,14 +97,17 @@ function mostrarTela() {
   } else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
   norte.insertAdjacentHTML('beforeend', barra(atual).__html);
   document.body.classList.add('com-barra');
-  recolherBarra(false);
   scrollTo(0, 0);
 }
 /** A foto da barra acompanha a troca feita no Perfil. */
 function atualizarBarra() {
-  const item = norte.querySelector('.barra-telas [href="#/perfil"]');
-  if (item) item.firstElementChild.outerHTML = (fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone(ICONES.perfil, 22)).__html;
+  const item = norte.querySelector('.barra-telas [data-mais]');
+  if (item) item.firstElementChild.outerHTML = (fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22)).__html;
 }
+norte.addEventListener('click', (e) => {
+  const b = e.target.closest('.barra-telas [data-mais]');
+  if (b) abrirMais(b);
+});
 addEventListener('hashchange', mostrarTela);
 
 const semDados = (d) => !d.existe && !d.brutos.despesas.size && !d.brutos.contas.length;

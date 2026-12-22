@@ -156,7 +156,7 @@ const { preparar } = require('./comum.cjs');
     conferir(await texto(pg, '.ini-hoje__valor') !== total, 'saldo não somou o vale');
     await abrirFolha(pg, '.ini-pergunta'); await pg.click('[data-incluso]'); await pg.waitForSelector('.folha', { state: 'detached' });
     conferir((await ultima(pg, 'recebimentos'))['12/2026'], 'não marcou o recebido');
-    conferir(!(await pg.$('.ini-pergunta')), 'pergunta não sumiu');
+    conferir(!(await pg.$('.ini-pergunta[data-recebeu]')), 'pergunta não sumiu');
     // No extrato, o vale lançado não pode aparecer duas vezes.
     await ir(pg, 'extrato'); await pg.click('[data-aba=entradas]');
     conferir((await textos(pg, '.ext-linha__texto b')).filter((x) => x === 'Vale').length === 1, 'vale em dobro no extrato');

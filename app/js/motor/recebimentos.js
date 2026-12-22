@@ -18,7 +18,7 @@ import { percentualDoVale } from './trabalho.js';
 
 /** Nome de cada saldo; é o que fica no campo `origem` dos gastos. */
 export const SALDOS = { salario: 'Salário', vale: 'Vale', ferias: 'Férias', decimo: '13º', bonus: 'Bônus' };
-const EXTRAS = ['ferias', 'decimo', 'bonus'];
+export const EXTRAS = ['ferias', 'decimo', 'bonus'];
 
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -96,18 +96,19 @@ export function marcarRecebido(recebimentos = {}, ano, mes, tipo, dataTexto) {
 
 /**
  * Quanto sobra ou falta em cada dinheiro do mês. Salário e vale aparecem sempre
- * (vale só para quem recebe); férias, 13º e bônus, no mês em que caem e no
- * seguinte, com o que sobrou, porque costumam cair no fim do mês.
- * Cada um: { tipo, nome, data, valor, veio, extras, gasto, pago, aPagar, saldo, itens, entrada }.
+ * (vale só para quem recebe); férias, 13º e bônus só no mês em que o dinheiro cai.
+ * `guardado` é o que a pessoa disse que já separou deste dinheiro (metas e
+ * cofrinhos), então não é sobra para gastar.
+ * Cada um: { tipo, nome, data, valor, extras, guardado, gasto, pago, aPagar, saldo, itens, entradas }.
  */
-export function saldosDoMes(dados, ano, mes, nivel = 0) {
+export function saldosDoMes(dados, ano, mes) {
   const { perfil = {} } = dados;
   const { lista, ids } = entradasDoTrabalho(dados, ano, mes);
   const comVale = percentualDoVale(perfil) > 0;
   const doMes = lancamentosDoMes(dados.lancamentos || [], ano, mes);
   const saldos = new Map();
   const abrir = (tipo, r) => {
-    if (!saldos.has(tipo)) saldos.set(tipo, { tipo, nome: SALDOS[tipo], data: r?.data || null, valor: 0, veio: 0, extras: 0, gasto: 0, pago: 0, itens: [], entradas: [] });
+    if (!saldos.has(tipo)) saldos.set(tipo, { tipo, nome: SALDOS[tipo], data: r?.data || null, valor: 0, extras: 0, guardado: 0, gasto: 0, pago: 0, itens: [], entradas: [] });
     return saldos.get(tipo);
   };
   if (lista.length) { abrir('salario'); if (comVale) abrir('vale'); }
@@ -119,12 +120,8 @@ export function saldosDoMes(dados, ano, mes, nivel = 0) {
   }
   if (!saldos.size) return [];
 
-  if (nivel < 3) {
-    const ant = new Date(ano, mes - 1, 1);
-    for (const p of saldosDoMes(dados, ant.getFullYear(), ant.getMonth(), nivel + 1)) {
-      if (EXTRAS.includes(p.tipo) && p.valor > 0 && p.saldo > 0.005) abrir(p.tipo).veio = p.saldo;
-    }
-  }
+  const guardados = dados.recebimentos?.[chaveMesBarra(ano, mes)]?.guardado || {};
+  for (const s of saldos.values()) s.guardado = paraNumero(guardados[s.tipo]);
 
   const tipoDaOrigem = (l) => {
     const achado = Object.keys(SALDOS).find((t) => SALDOS[t] === l.origem);
@@ -154,11 +151,23 @@ export function saldosDoMes(dados, ano, mes, nivel = 0) {
   return [...saldos.values()].sort((a, b) => ordem.indexOf(a.tipo) - ordem.indexOf(b.tipo)).map((s) => ({
     ...s,
     nome: s.tipo === 'salario' && perfil.regime === 'PJ' ? 'Faturamento' : s.nome,
-    valor: arredondar(s.valor), veio: arredondar(s.veio), extras: arredondar(s.extras), gasto: arredondar(s.gasto), pago: arredondar(s.pago),
+    valor: arredondar(s.valor), guardado: arredondar(s.guardado), extras: arredondar(s.extras), gasto: arredondar(s.gasto), pago: arredondar(s.pago),
     aPagar: arredondar(s.gasto - s.pago),
-    saldo: arredondar(s.valor + s.veio + s.extras - s.gasto),
+    saldo: arredondar(s.valor + s.extras - s.guardado - s.gasto),
     itens: s.itens.sort((a, b) => (lerDataBR(a.vencimento) || 0) - (lerDataBR(b.vencimento) || 0)),
   }));
+}
+
+/** Guarda (ou tira, com 0) quanto deste dinheiro já foi separado. Devolve o campo inteiro. */
+export function marcarGuardado(recebimentos = {}, ano, mes, tipo, valor) {
+  const chave = chaveMesBarra(ano, mes);
+  const doMes = { ...(recebimentos[chave] || {}) };
+  const guardado = { ...(doMes.guardado || {}) };
+  if (valor > 0) guardado[tipo] = arredondar(valor); else delete guardado[tipo];
+  if (Object.keys(guardado).length) doMes.guardado = guardado; else delete doMes.guardado;
+  const novo = { ...recebimentos, [chave]: doMes };
+  if (!Object.keys(doMes).length) delete novo[chave];
+  return novo;
 }
 
 /** De onde um gasto que vence no mês pode sair: ['Salário', 'Vale', '13º'…]. */

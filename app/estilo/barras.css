@@ -1,7 +1,6 @@
 /* Barras do Norte: cabeçalho no alto e barra de telas embaixo, em vidro fumê
    (escurecido, fosco e desfocado) para o conteúdo que passa por trás não se
-   misturar com os rótulos. A barra de baixo encolhe ao rolar para baixo e volta
-   ao rolar para cima, no topo e no fim da página (ver js/ui/barras.js). */
+   misturar com os rótulos. A barra de baixo é flutuante e fixa. */
 
 /* Vidro do cabeçalho: ocupa a largura toda da tela (o cabeçalho é centrado) e só
    aparece quando há conteúdo passando por trás. */
@@ -16,70 +15,43 @@
 .rolou .cabecalho::before { opacity: 1; }
 [data-versao="classico"] .cabecalho::before { display: none; }
 
-/* Barra de telas: embaixo no celular, pílula flutuante no computador.
-   No celular fica rente à borda: o fundo cobre a faixa do indicador de início
-   do iPhone, mas os ícones só guardam um respiro mínimo dela. */
-.com-barra {
-  --barra-telas-folga: max(4px, calc(env(safe-area-inset-bottom) - 20px));
-  --barra-telas-h: calc(53px + var(--barra-telas-folga));
-}
-@media (max-width: 899px) { .com-barra.barra-recolhida { --barra-telas-h: 0px; } }
+/* Barra de telas: pílula flutuante, fixa (não some ao rolar). O Painel é o
+   disco no centro. Mais opções entram em "Mais". */
+.com-barra { --barra-telas-folga: max(10px, calc(env(safe-area-inset-bottom) - 14px)); --barra-telas-h: calc(64px + var(--barra-telas-folga)); }
 .barra-telas {
-  position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
-  padding: 4px 6px var(--barra-telas-folga);
+  position: fixed; z-index: 25; left: 12px; right: 12px; bottom: var(--barra-telas-folga); margin: 0 auto; max-width: 460px; height: 62px;
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px;
   background: var(--vidro-fume);
   -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
-  border-top: 1px solid var(--borda-forte);
-  transition: transform .34s var(--suave), opacity .25s var(--suave);
+  border: 1px solid var(--borda-forte); border-radius: 31px;
+  box-shadow: 0 16px 34px -18px var(--sombra);
 }
-/* Alça que sobra quando a barra some: tocar nela traz a barra de volta. */
-.barra-telas__alca { display: none; }
 .barra-telas__item {
-  position: relative; height: 44px; display: grid; place-items: center; align-content: center; gap: 3px;
-  font-size: 11.5px; color: var(--texto-2); border-radius: 14px;
-  transition: color .2s, height .3s var(--suave);
+  position: relative; height: 50px; display: grid; justify-items: center; align-content: center; gap: 4px;
+  font-size: 11.5px; color: var(--texto-2); border-radius: 16px; transition: color .2s, transform .15s var(--suave);
+  -webkit-tap-highlight-color: transparent;
 }
+.barra-telas__item:active { transform: scale(.94); }
 .barra-telas .avatar--barra { width: 22px; height: 22px; }
-.barra-telas__item[aria-current="page"] .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
-.barra-telas__item .ic { transition: transform .3s var(--suave); }
-.barra-telas__item .rot { line-height: 1; transition: opacity .2s var(--suave), transform .3s var(--suave); }
+.barra-telas__item .rot { line-height: 1; }
 .barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 500; }
-.barra-telas__item[aria-current="page"] .ic { stroke-width: 2.2; }
+.barra-telas__item[aria-current="page"] > .ic { stroke-width: 2.3; }
+.barra-telas__item[aria-current="page"] > .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
+/* O centro: o "o" do norte num disco que sobe um pouco da barra. */
+.barra-telas__centro { align-self: end; height: 62px; margin-bottom: 0; align-content: end; padding-bottom: 7px; }
+.barra-telas__disco { position: absolute; left: 50%; top: -16px; width: 52px; height: 52px; margin-left: -26px; border-radius: 50%; display: grid; place-items: center; background: var(--tinta); color: var(--sobre-tinta); box-shadow: 0 10px 22px -10px var(--sombra), 0 0 0 5px var(--noite); transition: transform .3s var(--mola); }
+.barra-telas__centro[aria-current="page"] .barra-telas__disco { transform: translateY(-2px); }
 body.com-folha .barra-telas { visibility: hidden; }
 
-/* Recolhida: a barra desce e some; fica só uma alça fina de vidro, centrada,
-   que traz a barra de volta ao toque. */
-@media (max-width: 899px) {
-  .barra-recolhida .barra-telas { transform: translateY(calc(100% + 2px)); opacity: 0; pointer-events: none; }
-  .barra-telas__alca {
-    display: grid; place-items: center; position: fixed; z-index: 24; left: 50%; bottom: 0;
-    width: 96px; height: calc(18px + var(--barra-telas-folga)); padding-bottom: var(--barra-telas-folga);
-    transform: translate(-50%, 100%); opacity: 0; pointer-events: none;
-    transition: transform .34s var(--suave), opacity .25s var(--suave);
-  }
-  .barra-telas__alca i { width: 44px; height: 5px; border-radius: 5px; background: var(--texto-3); opacity: .7; }
-  .barra-recolhida .barra-telas__alca { transform: translateX(-50%); opacity: 1; pointer-events: auto; }
-  body.com-folha .barra-telas__alca { visibility: hidden; }
-}
+.com-barra .botao-novo { bottom: calc(var(--barra-telas-h) + 20px); }
+.com-barra #avisos { bottom: calc(var(--barra-telas-h) + 80px); }
+.com-barra .inicio, .com-barra .extrato { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 
-.com-barra .botao-novo { bottom: max(calc(var(--barra-telas-h) + 14px), calc(14px + env(safe-area-inset-bottom))); transition: transform .2s var(--mola), box-shadow .2s, bottom .3s var(--suave); }
-.com-barra #avisos { bottom: calc(var(--barra-telas-h) + 80px); transition: bottom .3s var(--suave); }
-.com-barra .inicio, .com-barra .extrato { padding-bottom: calc(170px + env(safe-area-inset-bottom)); }
-
-@media (min-width: 900px) {
-  .barra-telas {
-    left: 50%; right: auto; bottom: 22px; transform: translateX(-50%);
-    grid-template-columns: repeat(5, auto); gap: 4px; padding: 5px;
-    border: 1px solid var(--borda-forte); border-radius: var(--pilula);
-    box-shadow: 0 14px 30px -14px var(--sombra);
-  }
-  .barra-telas__item { height: 42px; padding: 0 20px; grid-auto-flow: column; gap: 8px; font-size: 14.5px; border-radius: var(--pilula); }
-  .barra-telas__item[aria-current="page"] { background: var(--tinta); color: var(--sobre-tinta); }
-  /* Acima da barra: com cinco telas ela chega perto da borda do conteúdo. */
-  .com-barra .botao-novo { bottom: 88px; }
-  .com-barra #avisos { bottom: 160px; }
-}
+/* "Mais": quadros grandes, com lugar para crescer */
+.mais { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mais__item { min-height: 96px; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 14px 8px; border-radius: 22px; background: var(--cartao); border: 1px solid var(--borda); font-size: 14.5px; text-align: center; transition: background .2s, transform .15s var(--suave); }
+.mais__item:active { transform: scale(.97); background: var(--sutil-forte); }
+.mais__item .avatar--g { width: 30px; height: 30px; font-size: 12px; }
 
 @media (prefers-reduced-transparency: reduce) {
   .cabecalho::before, .barra-telas { background: var(--folha); -webkit-backdrop-filter: none; backdrop-filter: none; }

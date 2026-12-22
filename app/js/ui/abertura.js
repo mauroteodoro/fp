@@ -1,10 +1,9 @@
 // Abertura do norte (dez/2026, pedida pelo Mauro):
-//   1. aparece o "o", já no lugar que terá na palavra centralizada, e atrás um
-//      mapa sóbrio (grade fina, curvas de nível);
-//   2. uma linha fina nasce no pé da tela e vai se desenhando até o "o", com um
+//   1. aparece um mapa sóbrio (grade fina, curvas de nível); o "o" ainda não;
+//   2. uma linha fina nasce no pé da tela e vai se desenhando até o meio, com um
 //      ponto na frente, como um carro andando. Nada nela se move depois de desenhado;
-//   3. quando chega, a agulha gira no meio do "o" e, no mesmo instante, n, r, t, e
-//      completam "norte" no centro da tela;
+//   3. quando ela toca, surge o "o" com a agulha girando e, no mesmo instante, n, r,
+//      t, e completam "norte" no centro da tela;
 //   4. o mapa e a linha se desfazem e "norte" sobe inteiro ao cabeçalho; lá as
 //      outras letras se recolhem e fica só o "o".
 // Para ficar lisa no iPhone: letras e mapa são imagens prontas animadas só por
@@ -12,8 +11,7 @@
 // trecho novo (nada é redesenhado).
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 // Logotipo "norte": n, r, t, e da Syne 700 (OFL) e, no lugar do "o", o símbolo do app
-// (o disco com a agulha no meio). Unidades da fonte, y para baixo. ANEL é o "o" sem a
-// agulha, como ele aparece no começo da abertura.
+// (o disco com a agulha no meio). Unidades da fonte, y para baixo.
 const LETRAS = {
   n: 'M0 150H130V647H0ZM361 139Q407 139 446 151Q485 163 514 188Q543 213 559 252Q575 290 575 343V647H445V366Q445 303 414 274Q384 244 315 244Q263 244 221 264Q179 284 153 314Q127 345 123 378L122 327Q127 292 145 259Q163 226 194 198Q224 171 266 155Q308 139 361 139Z',
   o: 'M1177 397L1176 372L1172 348L1166 325L1157 301L1148 279L1135 257L1120 237L1105 218L1087 202L1067 186L1047 173L1024 161L1000 153L977 146L952 141L927 139L962 354L1064 399L962 444L917 546L872 444L770 399L872 354L907 139L882 141L857 146L832 153L810 161L787 173L766 187L746 203L728 219L713 238L698 258L685 281L676 302L668 327L661 351L658 375L657 400L658 425L662 451L669 476L678 500L688 523L702 545L717 565L734 584L754 600L774 616L796 629L819 639L843 648L868 654L894 658L919 659L944 657L969 653L994 647L1018 638L1041 628L1063 614L1083 598L1102 582L1119 562L1134 542L1147 520L1157 497L1166 472L1172 448L1176 422Z',
@@ -21,7 +19,6 @@ const LETRAS = {
   t: 'M1746 150L1618 150L1618 251L1746 251L1746 647L1876 647L1876 251L2004 251L2004 150L1876 150L1876 14L1746 14Z',
   e: 'M2521 482L2516 493L2510 503L2502 513L2492 522L2481 530L2467 538L2445 547L2421 554L2403 557L2384 558L2364 559L2346 558L2328 557L2312 554L2289 549L2274 544L2261 538L2248 531L2237 524L2226 516L2216 507L2203 492L2196 481L2190 471L2185 459L2180 448L2177 435L2175 423L2649 423L2650 407L2649 377L2647 348L2645 335L2639 309L2636 297L2632 285L2623 264L2617 253L2605 234L2590 217L2583 209L2566 194L2556 187L2537 175L2515 165L2503 161L2479 153L2453 147L2425 142L2395 140L2379 139L2347 139L2332 140L2302 142L2273 147L2246 153L2233 156L2208 165L2195 170L2173 181L2162 187L2141 201L2123 216L2106 232L2091 250L2084 260L2072 280L2062 301L2054 324L2048 348L2045 373L2044 400L2045 427L2049 452L2054 476L2062 499L2072 520L2085 540L2100 559L2116 576L2134 591L2154 605L2176 618L2199 628L2211 633L2237 642L2264 649L2277 651L2292 654L2321 657L2336 658L2367 659L2408 658L2445 653L2480 646L2501 640L2521 632L2548 619L2571 603L2586 592L2599 580L2605 573L2620 552L2632 530L2641 507L2647 482ZM2369 238L2380 239L2402 241L2422 245L2441 251L2449 255L2457 258L2473 268L2486 278L2491 284L2501 296L2506 302L2513 316L2515 323L2519 339L2520 347L2182 347L2187 332L2194 318L2198 311L2208 298L2219 286L2226 280L2240 270L2248 264L2256 260L2273 252L2292 246L2302 243L2312 241L2334 239L2345 238Z',
 };
-const ANEL = 'M1177 396L1175 370L1171 345L1165 320L1156 297L1145 274L1131 252L1116 232L1099 213L1079 196L1059 181L1037 168L1014 158L989 149L965 143L939 140L914 139L888 141L863 145L838 151L815 160L792 171L770 185L750 200L731 217L714 237L699 257L686 279L676 302L667 327L661 351L658 377L657 402L659 428L663 453L669 478L678 501L689 524L703 546L718 566L735 585L755 602L775 617L797 630L820 640L845 649L869 655L895 658L920 659L946 657L971 653L996 647L1019 638L1042 627L1064 613L1084 598L1103 581L1120 561L1135 541L1148 519L1158 496L1167 471L1173 447L1176 421ZM1029 400L1028 411L1026 422L1024 433L1020 443L1015 453L1009 462L1003 471L995 479L987 486L978 493L968 498L959 503L948 506L937 509L927 510L916 511L905 510L894 508L883 506L873 502L863 497L854 491L845 485L837 477L830 469L823 460L818 450L813 441L810 430L807 419L806 409L805 398L806 387L808 376L810 365L814 355L819 345L825 336L831 327L839 319L847 312L856 305L866 300L875 295L886 292L897 289L907 288L918 287L929 288L940 290L951 292L961 296L971 301L980 307L989 313L997 321L1004 329L1011 338L1016 348L1021 357L1024 368L1027 379L1028 389Z';
 const G = { larg: 2650, alt: 659, oX: 657, oLado: 520, oTopo: 139, centroO: [917, 399] };
 const CAIXAS = { n: [0, 575], o: [657, 1177], r: [1261, 1582], t: [1618, 2004], e: [2044, 2650] };
 const CHAVE = 'norte:abertura-vista';
@@ -194,12 +191,12 @@ export function tocarAbertura(alvo, revelar = []) {
     letras[nome] = div('abertura__letra', deslize, { left: px(a0), width: px(a1 - a0), height: `${altura}px` });
     imagem(svg, '', letras[nome]);
   }
-  // o "o" começa como anel; a agulha surge girando até o norte (o disco é redondo: só a agulha parece girar)
-  const [o0, o1] = caixas.o;
-  const anel = imagem(`<svg xmlns="http://www.w3.org/2000/svg" width="${(o1 - o0) * k}" height="${altura}" viewBox="${o0} 0 ${o1 - o0} ${G.alt}"><path fill="${cor}" fill-rule="evenodd" d="${ANEL}"/></svg>`, 'abertura__anel', letras.o);
+  // o "o" não existe antes de a linha chegar: surge já com a agulha, girando até o norte
+  // (o disco é redondo: só a agulha parece girar)
   const simbolo = letras.o.querySelector('img');
   simbolo.classList.add('abertura__simbolo');
   simbolo.style.transformOrigin = `50% ${G.centroO[1] * k}px`;
+  letras.o.style.opacity = '1';
 
   const anims = [];
   const a = (alvoEl, quadros, opcoes) => { const an = alvoEl.animate(quadros, { fill: 'both', ...opcoes }); anims.push(an); return an; };
@@ -217,32 +214,21 @@ export function tocarAbertura(alvo, revelar = []) {
   const fim = new Promise((ok) => {
     let relogio = 0;
     pular = () => { clearTimeout(relogio); ok(); };
-    // o relógio só começa com as imagens prontas e dois quadros depois: nada engasga nem é pulado
-    prontas.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
-      // 1. primeiro só o "o"; o mapa aparece atrás (só transparência)
-      a(letras.o, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 80, easing: chegada });
-      a(fundo, [{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: 150, easing: suave });
-      // 2. a linha se desenha do pé da tela até o "o", com o ponto na frente
-      const PARTE = 400, ANDA = 1300, CHEGA = PARTE + ANDA;
-      let inicio = 0;
-      const andar = (agora) => {
-        inicio ||= agora;
-        const t = Math.min(1, Math.max(0, (agora - inicio - PARTE) / ANDA));
-        desenhar(freio(t));
-        if (t < 1) quadro = requestAnimationFrame(andar);
-      };
-      quadro = requestAnimationFrame(andar);
-      a(ponta, [{ opacity: 0 }, { opacity: 1, offset: .1 }, { opacity: 1, offset: .9 }, { opacity: 0 }], { duration: ANDA + 200, delay: PARTE, easing: 'linear' });
-      // 3. chegou: a agulha gira no meio do "o" e n, r, t, e completam "norte"
-      a(simbolo, [{ opacity: 0, transform: 'rotate(-200deg)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: CHEGA, easing: chegada });
-      a(anel, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: CHEGA, easing: suave });
-      ['n', 'r', 't', 'e'].forEach((n, i) => a(letras[n], [
-        { opacity: 0, transform: `translateX(${n === 'n' ? 8 : -8}%)` },
+    // Um relógio só: o da própria linha. O que acontece na chegada é disparado quando
+    // ela toca o "o", e não por tempo marcado; no iPhone, o desenho (na thread
+    // principal) atrasa quando o app está carregando e as animações prontas, não.
+    const ANDA = 1500;
+    function chegar() {
+      ponta.style.opacity = '0';
+      // no mesmo instante: a agulha gira no meio do "o" e n, r, t, e completam "norte"
+      a(simbolo, [{ opacity: 0, transform: 'rotate(-200deg)' }, { opacity: 1, offset: .2 }, { opacity: 1, transform: 'none' }], { duration: 700, easing: chegada });
+      ['n', 'r', 't', 'e'].forEach((n) => a(letras[n], [
+        { opacity: 0, transform: `translateX(${n === 'n' ? 10 : -10}%)` },
         { opacity: 1, transform: 'none' },
-      ], { duration: 520, delay: CHEGA + i * 55, easing: chegada }));
+      ], { duration: 320, easing: chegada }));
 
-      // 4. "norte" inteiro sobe ao cabeçalho e lá se recolhe ao símbolo
-      const T = CHEGA + 1400; // pronto e centralizado por ~0,7 s antes de subir
+      // "norte" inteiro sobe ao cabeçalho e lá se recolhe ao símbolo
+      const T = 1500; // pronto e centralizado por ~0,8 s antes de subir
       const para = alvo ? alvo.getBoundingClientRect() : { left: 20, top: 16, width: 24, height: 34 };
       const kFim = para.height / (G.oLado * k); // o "o" fica do tamanho do símbolo do cabeçalho
       a(palavra, [
@@ -264,6 +250,22 @@ export function tocarAbertura(alvo, revelar = []) {
       });
       revelar.forEach((r, i) => a(r, [{ opacity: 0, transform: 'translateX(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: R + 800 + i * 80, easing: suave }));
       relogio = setTimeout(ok, R + 1400);
+    }
+
+    // o relógio só começa com as imagens prontas e dois quadros depois
+    prontas.then(() => requestAnimationFrame(() => requestAnimationFrame(() => {
+      a(fundo, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: suave });
+      let antes = 0, tempo = 0;
+      const andar = (agora) => {
+        // se o aparelho engasgar, a linha espera: nunca salta um pedaço
+        tempo += antes ? Math.min(34, agora - antes) : 0;
+        antes = agora;
+        const t = Math.min(1, tempo / ANDA);
+        desenhar(freio(t));
+        ponta.style.opacity = t > 0 && t < 1 ? '1' : '0';
+        if (t < 1) quadro = requestAnimationFrame(andar); else chegar();
+      };
+      quadro = requestAnimationFrame(andar);
     })));
   });
   camada.addEventListener('pointerdown', () => pular());

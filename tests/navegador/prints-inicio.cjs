@@ -41,6 +41,12 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     await pg.waitForSelector('.inicio'); await pg.mouse.move(0, 0); await pg.waitForTimeout(400);
     return { ctx, pg };
   }
+  /** Abre os próximos meses e, dentro, o mês `i` (0 = este mês, só em "Ver todos"). */
+  const abrirMes = async (pg, i) => {
+    await pg.click('[data-meses]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(350);
+    if (!(await pg.$(`[data-mes-proj="${i}"]`))) { await pg.click('.folha [data-todos-meses]'); await pg.waitForTimeout(150); }
+    await pg.click(`[data-mes-proj="${i}"]`); await pg.waitForTimeout(450);
+  };
   const texto = (pg, sel) => pg.$eval(sel, (e) => e.textContent.replace(/\s+/g, ' ').trim());
   const textos = (pg, sel) => pg.$$eval(sel, (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
 
@@ -53,17 +59,17 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       console.log('gastar:', await texto(pg, '.ini-gastar'));
       console.log('bancos:', (await textos(pg, '.ini-tile')).join(' | '));
       // Um quadro por banco; o Itaú abre a conta e os dois cofrinhos dele.
-      conferir((await textos(pg, '.ini-tile')).length === 6 && /Itaú.*16\.100,70/.test(await texto(pg, '[data-banco="itau"]')), 'bancos errados');
+      conferir((await textos(pg, '.ini-tile:not(.ini-tile--novo)')).length === 6 && /Itaú.*16\.100,70/.test(await texto(pg, '[data-banco="itau"]')), 'bancos errados');
       // Dezembro: salário, vale e 13º, nessa ordem.
       conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale,13º', 'saldos do mês: ' + await textos(pg, '.ini-saldo__topo b'));
       await pg.click('[data-saldos="1"]');
-      conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale,13º' && /Janeiro 2027/.test(await texto(pg, '#ini-saldos-titulo')), 'janeiro deveria trazer a sobra do 13º');
-      await pg.click('[data-saldos="1"]');
-      conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale', 'fevereiro deveria ter só salário e vale');
-      await pg.click('[data-saldos="-1"]'); await pg.click('[data-saldos="-1"]');
+      conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale' && /Janeiro 2027/.test(await texto(pg, '#ini-saldos-titulo')), 'janeiro deveria ter só salário e vale');
+      await pg.click('[data-saldos="-1"]');
+      await pg.click('[data-meses]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(350);
       conferir((await textos(pg, '.ini-mes')).length === 3, 'deveria mostrar os 3 próximos meses');
-      await pg.click('[data-todos-meses]'); await pg.waitForTimeout(200);
-      conferir((await textos(pg, '.ini-mes')).length === 12, 'ver mais não mostrou os 12 meses');
+      await pg.click('.folha [data-todos-meses]'); await pg.waitForTimeout(200);
+      conferir((await textos(pg, '.ini-mes')).length === 12, 'ver todos não mostrou os 12 meses');
+      await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
 
       await pg.click('[data-gastar]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       conferir(/Metas, já fora da conta/.test(await texto(pg, '.folha')), 'pode gastar não diz o que foi descontado');
@@ -112,16 +118,15 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       conferir(/guardados/.test(await texto(pg, '.ini-hoje')), 'separado para metas não aparece');
 
       // Detalhe de janeiro: explica a sobra que veio de dezembro.
-      await pg.click('[data-mes-proj="1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      await abrirMes(pg, 1);
       const det = await texto(pg, '.folha');
       console.log('janeiro:', det);
       conferir(/Veio de dezembro/.test(det) && /Salário/.test(det) && /Fatura do cartão/.test(det) && /Reserva pessoal/.test(det) && /estimativa/.test(det), 'detalhe de janeiro incompleto');
       await pg.screenshot({ path: `${saida}/celular-${tema}-mes-janeiro.png` });
       await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
 
-      if (!(await pg.$('[data-mes-proj="0"]'))) { await pg.click('[data-todos-meses]'); await pg.waitForTimeout(150); }
       // Dezembro: a reserva aparece como estimativa, fora de "Ainda sai (contas)".
-      await pg.click('[data-mes-proj="0"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      await abrirMes(pg, 0);
       const dez = await texto(pg, '.folha');
       console.log('dezembro:', dez);
       conferir(/Reserva pessoal estimativa/.test(dez) && /11 dias restantes/.test(dez) && /já descontad/.test(dez) && /não é uma conta/.test(dez), 'reserva de dezembro não está clara');
@@ -158,12 +163,12 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.screenshot({ path: `${saida}/celular-${tema}-depois.png`, fullPage: true });
 
       // Ver no extrato a partir do mês.
-      await pg.click('[data-mes-proj="2"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
+      await abrirMes(pg, 2);
       await pg.click('[data-ver-extrato]'); await pg.waitForSelector('.extrato'); await pg.waitForTimeout(300);
       conferir(/Fevereiro/.test(await texto(pg, '.ext-mes__nome, .seletor-mes__nome')), 'não abriu fevereiro no extrato');
       await pg.screenshot({ path: `${saida}/celular-${tema}-extrato-com-barra.png` });
     } else {
-      await pg.click('[data-mes-proj="1"]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+      await abrirMes(pg, 1);
       await pg.screenshot({ path: `${saida}/celular-${tema}-mes-janeiro.png` });
     }
     await ctx.close();

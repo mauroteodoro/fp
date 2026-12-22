@@ -109,7 +109,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.screenshot({ path: nome('recibo') }); await pg.emulateMedia({ media: 'screen' });
 
       // Autônomo: sem INSS nem 13º.
-      await pg.click('.barra-telas a[href="#/perfil"]'); await abrirFolha(pg, '[data-folha=contrato]');
+      await pg.evaluate(() => { location.hash = '#/perfil'; }); await abrirFolha(pg, '[data-folha=contrato]');
       await pg.click('.folha .segmento__op:has-text("PJ")'); await enviar(pg);
       await pg.click('.barra-telas a[href="#/salario"]'); await pg.waitForSelector('.salario'); await pg.waitForTimeout(200);
       conferir(/Faturamento/.test(await texto(pg, '.salario')) && !(await pg.$('[data-aba=decimo]')) && !(await pg.$('[data-linha=inss]')), 'PJ errado');
