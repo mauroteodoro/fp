@@ -137,12 +137,17 @@ export function tocarAbertura(alvo, revelar = []) {
   const tela = document.createElement('canvas');
   camada.append(tela);
   document.body.append(camada);
+  document.body.classList.add('com-abertura');
   const estilo = getComputedStyle(camada);
   const cor = estilo.color || '#1F1D1A';
   const fundo = getComputedStyle(document.documentElement).getPropertyValue('--noite').trim() || '#F2EFE9';
   // o tamanho da própria camada: é nela que a palavra fica centralizada
   const caixa = camada.getBoundingClientRect();
-  const vw = caixa.width || innerWidth, vh = caixa.height || innerHeight;
+  const vw = caixa.width || innerWidth;
+  // instalado no iPhone, a janela ainda pode vir menor que a tela: cobre a tela toda
+  const inteira = navigator.standalone && innerHeight > innerWidth ? screen.height : 0;
+  const vh = Math.max(caixa.height || innerHeight, inteira);
+  camada.style.minHeight = `${vh}px`;
   const dpr = Math.min(3, devicePixelRatio || 1);
   tela.width = Math.round(vw * dpr);
   tela.height = Math.round(vh * dpr);
@@ -280,6 +285,7 @@ export function tocarAbertura(alvo, revelar = []) {
       tempo += antes ? Math.min(34, agora - antes) : 0;
       antes = agora;
       desenhar(tempo);
+      if (tempo >= SOBE) document.body.classList.remove('com-abertura');
       if (!mostrou && tempo >= MOSTRA) {
         mostrou = true;
         revelar.forEach((r, i) => {
@@ -295,6 +301,7 @@ export function tocarAbertura(alvo, revelar = []) {
   camada.addEventListener('pointerdown', () => pular());
   return fim.then(() => {
     cancelAnimationFrame(quadro);
+    document.body.classList.remove('com-abertura');
     revelar.forEach((r) => { r.style.opacity = ''; r.style.transition = ''; });
     if (alvo) alvo.style.visibility = '';
     camada.remove();

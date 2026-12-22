@@ -26,3 +26,10 @@ o Itaú fica com o próprio quadrado laranja (é a marca dele), só com cantos a
 o Mercado Pago ficou só com o símbolo (sem o texto). No tema escuro o Revolut (letra preta)
 aparece invertido pelo CSS (`app/estilo/componentes.css`). O app clássico continua com as
 imagens quadradas desta pasta.
+
+## Ícones das listas do Norte (`icones/`, 22/dez/2026)
+
+Pedido do Mauro: todos do mesmo tamanho. Revolut ("R") e Inter viraram o ícone quadrado que
+os próprios bancos publicam no Open Finance (pacote `logos-bancos-br`); Bradesco ganhou o
+quadrado inteiro; Mercado Pago e PagBank preenchem o espaço. Caixa, Itaú e Santander seguem
+os PNG de `transparente/`. Nos cartões, "inter" e "Revolut" são vetor (`assets/cartoes/`).
