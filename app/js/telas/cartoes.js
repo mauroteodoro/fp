@@ -7,38 +7,33 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, folhaForm, campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
-import { bancoValido } from '../ui/selo.js';
+import { bancoValido, selo } from '../ui/selo.js';
 import { precisaPedirReflexo, pedirReflexo } from '../ui/reflexo.js';
 import { cartaoVisual, MODELOS, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco } from '../ui/cartao-visual.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { nomeMes, dataBR } from '../motor/datas.js';
-import { salvarConta, ehCofrinho } from '../motor/contas.js';
+import { ehCofrinho } from '../motor/contas.js';
 import { semAcento } from '../motor/busca.js';
-import { gravarRaiz, gravarMudancas, gravarContas } from '../dados/gravacao.js';
+import { gravarRaiz, gravarMudancas } from '../dados/gravacao.js';
 
 const SITUACAO = { vazia: 'Sem compras', aberta: 'Aberta', fechada: 'Fechada', atrasada: 'Atrasada', paga: 'Paga' };
 
 // cartão é só de banco: cofrinho, carteira física e "outra conta" (dinheiro com
 // alguém, por exemplo) não têm cartão
 const ehDeBanco = (conta) => !!conta && !ehCofrinho(conta) && !['carteira', 'outros'].includes(bancoValido(conta));
-const NOVO = 'novo:';
-/** Conta do cartão; "novo:caixa" é o banco que ainda vai ganhar conta ao salvar. */
-const contaDe = (dados, c) => (String(c.contaId).startsWith(NOVO)
-  ? { id: c.contaId, banco: c.contaId.slice(NOVO.length), nome: BANCOS[c.contaId.slice(NOVO.length)].nome }
-  : dados.contas.find((x) => x.id === c.contaId));
+const contaDe = (dados, c) => dados.contas.find((x) => x.id === c.contaId);
 /**
- * A lista mostra bancos, nunca nomes de conta: cada banco uma vez. A conta por
- * trás é a do cartão (`atual`), senão a que leva o nome do banco, senão a
- * primeira; banco sem conta ganha uma ao salvar.
+ * Só os bancos em que a pessoa já tem conta, cada um uma vez. A conta por trás é
+ * a do cartão (`atual`), senão a que leva o nome do banco, senão a primeira.
  */
 function opcoesDeBanco(dados, atual) {
-  return BANCOS_ORDEM.filter((b) => !BANCOS[b].icone).map((b) => {
+  return BANCOS_ORDEM.filter((b) => !BANCOS[b].icone).flatMap((b) => {
     const contas = dados.contas.filter((c) => ehDeBanco(c) && bancoValido(c) === b);
     const conta = contas.find((c) => c.id === atual) || contas.find((c) => semAcento(c.nome).includes(semAcento(BANCOS[b].nome))) || contas[0];
-    return conta ? [conta.id, BANCOS[b].nome] : [NOVO + b, `${BANCOS[b].nome} (criar conta)`];
-  }).sort((a, b) => a[0].startsWith(NOVO) - b[0].startsWith(NOVO));
+    return conta ? [[conta.id, b]] : [];
+  });
 }
 const bancoDe = (dados, c) => bancoValido(contaDe(dados, c) || {});
 const donoDe = (dados) => dados.perfil?.nome || dados.conta?.nome || '';
@@ -58,10 +53,26 @@ export function cartoesDasContas(dados, ids) {
 // ---------- Cadastro ----------
 
 export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {}) {
-  const c = cartao || { tipo: 'credito', contaId: contaId || opcoesDeBanco(dados)[0][0], final: '', nome: '', bandeira: '', fechamento: '', vencimento: '', limite: 0 };
+  const bancos = opcoesDeBanco(dados, cartao?.contaId || contaId);
+  if (!bancos.length) {
+    const aviso = abrirFolha(html`${topoFolha('Novo cartão')}
+      <p class="suave">Cartão é de um banco em que você já tem conta. Adicione a conta primeiro.</p>
+      <div class="folha__acoes"><a class="botao botao--branco" href="#/contas" data-ir-contas><span class="rot">Ir para Contas</span></a></div>`, { rotulo: 'Cartão' });
+    aviso.corpo.querySelector('[data-ir-contas]').addEventListener('click', () => aviso.fechar());
+    return;
+  }
+  // começa pelo banco: só vem escolhido se veio de dentro de um, ou se há um só
+  const inicial = bancos.find(([id]) => id === contaId)?.[0] || (bancos.length === 1 ? bancos[0][0] : '');
+  const c = cartao || { tipo: 'credito', contaId: inicial, final: '', nome: '', bandeira: '', fechamento: '', vencimento: '', limite: 0 };
   if (!c.bandeira) c.bandeira = bandeiraPadrao(bancoDe(dados, c), c.tipo);
   const dias = [['', 'Escolha'], ...Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`])];
   const folha = abrirFolha(folhaForm('cartao', cartao ? 'Editar cartão' : 'Novo cartão', html`
+    <div class="campo"><span>Banco</span>
+      <div class="cc-bancos" role="radiogroup" aria-label="Banco">${bancos.map(([id, b]) => html`
+        <label class="ini-banco-op"><input type="radio" name="contaId" value="${id}" ${id === c.contaId ? 'checked' : ''}>${selo(b)}<small>${BANCOS[b].nome}</small></label>`)}
+      </div>
+    </div>
+    <div class="cc-resto" data-resto ${c.contaId ? '' : 'hidden'}>
     <div class="cc-escolha">
       <div class="cc-carrossel" data-carrossel></div>
       <div class="cc-escolha__dica">
@@ -72,7 +83,6 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
       <input type="hidden" name="estilo" value="${c.estilo || ''}">
     </div>
     ${campoSegmento('Tipo', 'tipo', [['credito', 'Crédito'], ['debito', 'Débito']], c.tipo)}
-    ${campoLista('contaId', 'Banco', opcoesDeBanco(dados, c.contaId), c.contaId)}
     <div class="duas">
       ${campoNumero('final', '4 últimos números', '', '', { exemplo: '1234' })}
       ${campoTexto('nome', 'Nome (opcional)', c.nome, 'Ex.: Platinum')}
@@ -85,6 +95,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
       </div>
       ${campoMoeda('limite', 'Limite', c.limite)}
       ${interruptor('debitoAutomatico', 'Débito automático', c.debitoAutomatico, 'No vencimento, a fatura sai da conta sozinha')}
+    </div>
     </div>`), { rotulo: 'Cartão', aoFechar: () => {} });
   const form = folha.corpo.querySelector('form');
   const final = form.elements.final;
@@ -112,11 +123,15 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
   const centro = (el) => el.offsetLeft - (trilho.clientWidth - el.offsetWidth) / 2;
   const previa = () => {
     const f = ler();
+    form.querySelector('[data-resto]').hidden = !f.contaId;
+    form.querySelector('[type=submit]').hidden = !f.contaId;
+    if (!f.contaId) return;
     const banco = bancoDe(dados, f);
     form.querySelector('[data-so-credito]').hidden = f.tipo === 'debito';
     if (!estilosDoBanco(banco).some(([id]) => id === f.estilo)) form.elements.estilo.value = '';
     const cor = cartao?.contaId === f.contaId ? cartao.cor : corDoBanco(banco);
     trilho.classList.toggle('cc-carrossel--em-pe', MODELOS[banco] === 'em-pe');
+    form.querySelector('.cc-escolha__dica').hidden = estilosDoBanco(banco).length < 2;
     montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide">${cartaoVisual(
       { ...f, cor, estilo, bandeira: bandeiraMexida ? f.bandeira : bandeiraDoEstilo(banco, f.tipo, estilo), final: String(f.final).padStart(4, '•').slice(-4) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
     const i = indice();
@@ -156,13 +171,6 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
     const botao = form.querySelector('[type=submit]');
     botao.disabled = true;
     try {
-      if (r.cartao.contaId.startsWith(NOVO)) {
-        const { doc } = salvarConta({ banco: r.cartao.contaId.slice(NOVO.length), saldoInicial: 0, tipo: 'corrente' }, dados.contas);
-        await gravarContas(dados, { docs: [doc] });
-        r.lista.find((x) => x.id === r.cartao.id).contaId = doc.id;
-        // se o cartão falhar depois, tentar de novo usa a conta já criada
-        form.elements.contaId.selectedOptions[0].value = doc.id;
-      }
       await gravarRaiz(dados, { cartoes: r.lista });
       avisar('Cartão salvo.', 'sucesso');
       folha.fechar();

@@ -1,12 +1,15 @@
-// O reflexo dos cartões acompanha a inclinação do celular. Sem sensor (ou sem
-// permissão) fica o brilho que passa sozinho. No iPhone o Safari só entrega o
-// sensor depois de um toque em "Permitir"; a escolha fica guardada no aparelho.
+// O reflexo dos cartões acompanha o movimento do celular, para qualquer lado. O
+// brilho que passa sozinho (.reflexo-auto) fica só onde não dá para ler o sensor:
+// aparelho sem ele ou permissão negada. No iPhone o Safari só entrega o sensor
+// depois de "Permitir", pedido no primeiro toque que leva a um cartão.
 const CHAVE = 'norte:reflexo';
-let ligado = false, negado = false, chegou = false, base = null, x = 0, y = 0, quadro = 0;
+const GATILHOS = '.cc, [data-cartao], [data-novo-cartao], [data-ir="cartoes"], [data-banco], [data-conta], [data-reflexo]';
+let ligado = false, negado = false, pedindo = false, chegou = false, base = null, x = 0, y = 0, quadro = 0;
 
 const Sensor = () => globalThis.DeviceOrientationEvent;
 const pedePermissao = () => typeof Sensor()?.requestPermission === 'function';
 const limitar = (v) => Math.max(-1, Math.min(1, v));
+const sozinho = (sim) => document.documentElement.classList.toggle('reflexo-auto', sim);
 
 function pintar() {
   quadro = 0;
@@ -20,11 +23,11 @@ function pintar() {
 
 function aoInclinar(e) {
   if (e.gamma == null || e.beta == null) return;
-  chegou = true;
-  // o "parado" é o jeito que a pessoa está segurando; acompanha devagar
-  base = base == null ? e.beta : base + (e.beta - base) * 0.01;
-  x = limitar(e.gamma / 25);
-  y = limitar((e.beta - base) / 20);
+  if (!chegou) { chegou = true; sozinho(false); }
+  // o "parado" é o jeito que a pessoa está segurando; acompanha bem devagar
+  base = base == null ? e.beta : base + (e.beta - base) * 0.004;
+  x = limitar(e.gamma / 22);
+  y = limitar((e.beta - base) / 18);
   if (!quadro && document.querySelector('.cc')) quadro = requestAnimationFrame(pintar);
 }
 
@@ -39,21 +42,26 @@ export const precisaPedirReflexo = () => pedePermissao() && !chegou && !negado;
 
 /** Só funciona chamado dentro de um toque. */
 export async function pedirReflexo() {
+  if (pedindo || chegou) return;
+  pedindo = true;
   try {
-    if (await Sensor().requestPermission() === 'granted') { localStorage.setItem(CHAVE, '1'); ouvir(); } else negado = true;
-  } catch { negado = true; }
+    if (await Sensor().requestPermission() === 'granted') { localStorage.setItem(CHAVE, '1'); ouvir(); } else { negado = true; sozinho(true); }
+  } catch { /* fora de um toque: tenta de novo no próximo */ }
+  pedindo = false;
 }
 
 export function ligarReflexo() {
-  if (!Sensor() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!Sensor()) { sozinho(true); return; }
   // onde não precisa de permissão os eventos já chegam; no iPhone, só depois dela
   ouvir();
-  if (!pedePermissao() || !localStorage.getItem(CHAVE)) return;
-  // já permitiu antes: retoma no primeiro toque num cartão
-  const retomar = (e) => {
-    if (!e.target.closest?.('.cc, [data-cartao]')) return;
-    document.removeEventListener('click', retomar, true);
-    pedirReflexo();
+  if (!pedePermissao()) {
+    setTimeout(() => { if (!chegou) sozinho(true); }, 1500); // computador sem sensor
+    return;
+  }
+  const noToque = (e) => {
+    if (chegou || negado) { document.removeEventListener('click', noToque, true); return; }
+    if (e.target.closest?.(GATILHOS)) pedirReflexo();
   };
-  document.addEventListener('click', retomar, true);
+  document.addEventListener('click', noToque, true);
 }

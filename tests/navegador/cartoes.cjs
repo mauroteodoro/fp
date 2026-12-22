@@ -10,8 +10,8 @@ const { preparar } = require('./comum.cjs');
   const folha = async (pg) => { await pg.waitForSelector('.folha'); await pg.waitForTimeout(900); };
   const cadastrar = async (pg, { conta, tipo = 'credito', final, nome = '', limite, debito }) => {
     await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
+    await pg.click(`.folha label:has([name=contaId][value=${conta}])`);
     if (tipo === 'debito') await pg.click('.folha label:has([name=tipo][value=debito])');
-    await pg.selectOption('.folha [name=contaId]', conta);
     await pg.fill('.folha [name=final]', final);
     await pg.fill('.folha [name=nome]', nome);
     if (tipo === 'credito') {
@@ -53,16 +53,29 @@ const { preparar } = require('./comum.cjs');
     // inclinar o celular mexe o reflexo
     await pg.evaluate(() => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta: 40, gamma: 20 })));
     await pg.waitForTimeout(200);
-    conferir(await pg.$eval('.cc', (e) => e.style.getPropertyValue('--gx')) === '0.800', `${n}: reflexo`);
+    conferir(await pg.$eval('.cc', (e) => e.style.getPropertyValue('--gx')) === '0.909', `${n}: reflexo`);
 
-    // cartão é só de banco; Caixa sem conta ganha a conta ao salvar
-    await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
-    const bancos = await pg.$$eval('.folha [name=contaId] option', (o) => o.map((x) => x.textContent));
-    conferir(!bancos.some((b) => /Reserva|Viagem|Carteira/.test(b)), `${n}: só bancos (${bancos})`);
-    conferir(!bancos.some((b) => /ISA|Nubank/.test(b)), `${n}: conta que não é banco (${bancos})`);
+    // só aparecem os bancos em que já há conta; a Caixa só depois de ganhar uma
+    const bancosDoCadastro = async () => {
+      await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
+      return pg.$$eval('.folha .cc-bancos small', (o) => o.map((x) => x.textContent));
+    };
+    const bancos = await bancosDoCadastro();
+    conferir(!bancos.some((b) => /Reserva|Viagem|Carteira|ISA|Nubank|Caixa/.test(b)), `${n}: só bancos com conta (${bancos})`);
     conferir(new Set(bancos).size === bancos.length, `${n}: banco repetido (${bancos})`);
-    conferir(bancos.includes('Caixa (criar conta)') && bancos.includes('PagBank (criar conta)'), `${n}: Caixa e PagBank (${bancos})`);
-    await pg.selectOption('.folha [name=contaId]', 'novo:caixa');
+    conferir(!(await pg.isVisible('.folha [name=final]')), `${n}: o resto só aparece depois do banco`);
+    await print(pg, `${n}-1b-bancos`);
+    await fecharFolha(pg);
+    await pg.evaluate(() => { location.hash = '#/contas'; }); await pg.waitForSelector('.contas [data-nova-conta]'); await pg.waitForTimeout(600);
+    await semVazar(pg, '.contas', `${n} contas`);
+    await print(pg, `${n}-9-contas`, true);
+    await pg.click('.contas [data-nova-conta]'); await folha(pg);
+    conferir((await pg.locator('.folha .ini-banco-op').count()) === 10, `${n}: 10 opções em Nova conta`);
+    await pg.click('.folha label:has([name=banco][value=caixa])');
+    await salvar(pg);
+    await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item');
+    conferir((await bancosDoCadastro()).includes('Caixa'), `${n}: Caixa com conta aparece`);
+    await pg.click('.folha .cc-bancos label:has-text("Caixa")');
     await pg.click('.folha label:has([name=tipo][value=debito])');
     await pg.fill('.folha [name=final]', '2222');
     await salvar(pg);
@@ -115,11 +128,8 @@ const { preparar } = require('./comum.cjs');
     conferir((await texto(pg, '.folha')).includes('9876'), `${n}: abre o cartão da conta`);
     await print(pg, `${n}-8-debito`);
     await fecharFolha(pg);
-    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio [data-nova-conta]');
-    await pg.click('.inicio [data-nova-conta]'); await folha(pg);
-    conferir((await pg.locator('.folha .ini-banco-op').count()) === 10, `${n}: 10 opções em Nova conta`);
-    await print(pg, `${n}-9-nova-conta`);
-    await fecharFolha(pg);
+    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio .ini-tile');
+    conferir(await pg.locator('.inicio [data-nova-conta]').count() === 0, `${n}: Painel sem "Nova conta"`);
     await ctx.close();
   }
   await terminar();

@@ -30,7 +30,7 @@ const FOLHAS = [
   ['inicio', 'conta-mp', async (pg) => pg.click('.ini-tile:has-text("Mercado Pago")')],
   ['inicio', 'conta-revolut', async (pg) => pg.click('.ini-tile:has-text("Revolut")')],
   ['inicio', 'conta-inter', async (pg) => pg.click('.ini-tile:has-text("Inter")')],
-  ['inicio', 'nova-conta', async (pg) => pg.click('[data-nova-conta]')],
+  ['contas', 'nova-conta', async (pg) => pg.click('[data-nova-conta]')],
   ['inicio', 'saldo-salario', async (pg) => pg.click('[data-saldo="salario"]')],
   ['inicio', 'recebimento', async (pg) => pg.click('.ini-pergunta')],
   ['inicio', 'pode-gastar', async (pg) => pg.click('[data-gastar]')],
