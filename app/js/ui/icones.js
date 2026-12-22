@@ -2,6 +2,7 @@
 import { seguro } from './dom.js';
 
 const P = {
+  cartao: '<rect x="2.500" y="5" width="19" height="14" rx="3"/><path d="M2.500 10h19M6 15h4"/>',
   pizza: '<path d="M11 3.2a9 9 0 1 0 9.8 9.8H11z"/><path d="M15 2.8a8 8 0 0 1 6.2 6.2H15z"/>',
   casa: '<path d="m3 10.5 9-7.5 9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/>',
   garfo: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1.5-3.5 4.5-3.5 9H17"/>',

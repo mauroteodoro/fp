@@ -55,7 +55,7 @@ export function periodicidadeDoGrupo(item, todos) {
  * subcategoria, contaId, tipo ('À Vista' | 'A Prazo' | 'Recorrente'),
  * dataLancamento, vencimento, parcelas, parcelaAtual, periodicidade,
  * tipoValor ('total' | 'parcela'), pago, dataEfetivacao, observacao,
- * origemManual, compoeResumo }.
+ * origemManual, compoeResumo, forma, cartaoId }.
  * Devolve { erro } ou { docs }.
  */
 export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo = carimboAgora() } = {}) {
@@ -76,6 +76,8 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
     tipo, natureza: nat, compoeResumo: nat === 'Receita' ? !!f.compoeResumo : false,
     observacao: f.observacao || '', anexo: f.anexo ?? null,
   };
+  // Como foi pago (campos só do Norte).
+  if (nat !== 'Receita' && f.forma) Object.assign(comum, { forma: f.forma, cartaoId: f.cartaoId || '' });
   // Comprovantes do Norte: lista em `anexos`, e o 1º em `anexo` para o app atual.
   if (f.anexos?.length) Object.assign(comum, { anexos: f.anexos, anexo: f.anexos[0].url });
   const origem = (data) => origemDoLancamento(data, perfil, nat, f.origemManual || 'Auto');
@@ -152,6 +154,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
       dataEfetivacao: efet, contaId, anexo: d.anexo ?? null,
     });
     if (receita(d)) d.compoeResumo = !!f.compoeResumo;
+    else if (f.forma) Object.assign(d, { forma: f.forma, cartaoId: f.cartaoId || '' });
     if (f.anexos) Object.assign(d, { anexos: f.anexos, anexo: f.anexos[0]?.url ?? null });
     if (d.isRecorrente && d.vencimentoOriginal) {
       const o = d.vencimentoOriginal.split('/');
@@ -173,6 +176,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
     });
     if (valorMudou) d.valor = nv.toFixed(2);
     if (receita(d)) d.compoeResumo = !!f.compoeResumo;
+    else if (f.forma) Object.assign(d, { forma: f.forma, cartaoId: f.cartaoId || '' });
     d.vencimento = dataDaParcela(dBase, mBase - 1, aBase, d.parcelaAtual - item.parcelaAtual, periodicidade);
     d.periodicidade = periodicidade;
     if (f.anexos) Object.assign(d, { anexos: f.anexos, anexo: f.anexos[0]?.url ?? null });

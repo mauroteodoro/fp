@@ -1,0 +1,125 @@
+/* Cartões (js/telas/cartoes.js). O desenho usa a largura do próprio cartão (cqw). */
+.cc { display: block; position: relative; width: 100%; aspect-ratio: 1.586; container-type: inline-size; animation: cc-entra .7s var(--suave) var(--atraso) both; transform-origin: 50% 100%; }
+.cc--em-pe { aspect-ratio: 1 / 1.586; width: 62%; max-width: 230px; margin-inline: auto; }
+.cc__face {
+  --c1: #3a3a3d; --c2: #141416; --cor-texto: #f4f4f2;
+  position: absolute; inset: 0; overflow: hidden; display: block; text-align: left; color: var(--cor-texto); border-radius: 5cqw;
+  background: linear-gradient(160deg, var(--c1), var(--c2));
+  box-shadow: 0 18px 34px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1) inset;
+}
+.cc--em-pe .cc__face { border-radius: 7.6cqw; }
+.cc__face > * { position: absolute; margin: 0; line-height: 1; white-space: nowrap; }
+.cc__face small { font-weight: 400; }
+.cc__brilho { top: -20%; bottom: -20%; width: 34%; left: 0; z-index: 2; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,255,255,.2), transparent); transform: translateX(-140%) skewX(-12deg); animation: cc-brilho 4.6s ease-in-out calc(var(--atraso) + .5s) infinite; }
+.cc-agua { inset: 0; width: 100%; height: 100%; }
+.cc-visa { fill: currentColor; height: auto; }
+.cc-master { height: auto; }
+.cc-onda { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.cc-chip { height: auto; }
+.cc-final { font-size: 4.6cqw; letter-spacing: .08em; opacity: .9; }
+.cc-tipo { font-size: 3.8cqw; opacity: .8; }
+.cc-elo { font-size: 7cqw; }
+
+/* Itaú (em pé): laranja, bandeira no alto à esquerda, chip ao lado, logo embaixo */
+.cc--itau .cc__face { --c1: #e8691f; --c2: #c9540e; }
+.cc--itau .cc-marca { left: 7cqw; top: 9%; display: grid; justify-items: end; gap: 2.4cqw; }
+.cc--itau .cc-visa { width: 36cqw; }
+.cc--itau .cc-master { width: 34cqw; }
+.cc--itau .cc-marca small { font-size: 6cqw; }
+.cc--itau .cc-master + small { justify-self: center; }
+.cc--itau .cc-chip { left: 51%; top: 11%; width: 17cqw; }
+.cc--itau .cc-itau { left: 19%; top: 70%; width: 27cqw; }
+.cc--itau .cc-final { right: 7cqw; bottom: 9%; font-size: 5.6cqw; }
+
+/* Mercado Pago (em pé): preto, nome gigante em verniz */
+.cc--mp .cc__face { --c1: #232426; --c2: #111113; }
+.cc--mp .cc-chip { left: 45%; top: 12%; width: 17cqw; }
+.cc--mp .cc-onda { left: 78%; top: 14%; width: 12cqw; transform: rotate(-90deg); }
+.cc--mp .cc-mao { left: 9%; bottom: 6%; width: 24cqw; }
+.cc--mp .cc-visa { right: 8cqw; bottom: 7.5%; width: 33cqw; }
+.cc--mp .cc-final { left: 10%; bottom: 20%; font-size: 5.6cqw; }
+.cc--mp .cc-tipo { right: 8cqw; bottom: 20.5%; font-size: 5cqw; }
+
+/* PagBank (em pé): preto, círculos, nome sobre o logo */
+.cc--pagbank .cc__face { --c1: #2a2b2e; --c2: #18191b; }
+.cc--pagbank .cc-visa { left: 7cqw; top: 6%; width: 33cqw; }
+.cc--pagbank .cc-chip { left: 45%; top: 13%; width: 17cqw; }
+.cc--pagbank .cc-onda { left: 68%; top: 15%; width: 9cqw; transform: rotate(-90deg); }
+.cc--pagbank .cc-dono { left: 13%; right: 8%; bottom: 22%; overflow: hidden; text-overflow: ellipsis; font-size: 5.4cqw; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
+.cc--pagbank .cc-pagbank { left: 13%; bottom: 8%; display: flex; align-items: center; gap: 3cqw; font-size: 9.6cqw; font-style: italic; }
+.cc--pagbank .cc-pagbank img { width: 14cqw; }
+.cc--pagbank .cc-final { right: 8cqw; top: 6.5%; font-size: 5.6cqw; }
+.cc--pagbank .cc-tipo { right: 8cqw; top: 11.5%; font-size: 4.6cqw; }
+
+/* Revolut (deitado): roxo para azul */
+.cc--revolut .cc__face { background: radial-gradient(90% 120% at 0 100%, rgba(92,20,62,.9), transparent 60%), radial-gradient(60% 70% at 50% 85%, rgba(38,12,70,.9), transparent 70%), linear-gradient(100deg, #8c2c88 0, #4b2780 38%, #2a2474 68%, #1f2260); }
+.cc--revolut .cc-revolut { left: 6%; top: 7%; width: 30cqw; height: 16cqw; object-fit: cover; filter: brightness(0) invert(1); }
+.cc--revolut .cc-chip { right: 12%; top: 49%; width: 12.5cqw; }
+.cc--revolut .cc-visa { right: 5cqw; bottom: 8%; width: 21cqw; }
+.cc--revolut .cc-final { left: 7cqw; bottom: 10%; }
+.cc--revolut .cc-tipo { right: 6cqw; top: 11%; }
+
+/* Caixa (deitado): azul, X no alto, chip dourado à esquerda */
+.cc--caixa .cc__face { --c1: #1555ad; --c2: #0c3f8e; }
+.cc--caixa .cc-rotulo { left: 7%; top: 10%; font-size: 4.6cqw; text-transform: uppercase; }
+.cc--caixa .cc-x { right: 8%; top: 9%; width: 19cqw; }
+.cc--caixa .cc-chip { left: 13%; top: 37%; width: 13.5cqw; }
+.cc--caixa .cc-marca { right: 5cqw; bottom: 8%; display: grid; justify-items: end; gap: 1.4cqw; }
+.cc--caixa .cc-visa { width: 22cqw; }
+.cc--caixa .cc-marca small { font-size: 4.2cqw; }
+.cc--caixa .cc-final { left: 7%; bottom: 10%; }
+
+/* Demais bancos */
+.cc--generico .cc__face { background: radial-gradient(120% 90% at 0 0, rgba(255,255,255,.16), transparent 55%), linear-gradient(135deg, var(--c1), var(--c2)); }
+.cc--preto .cc__face { --c1: #232325; --c2: #050506; }
+.cc--laranja .cc__face { --c1: #ff8a1f; --c2: #e45a00; --cor-texto: #fff; }
+.cc--azul .cc__face { --c1: #27b5ee; --c2: #0f6fbf; --cor-texto: #fff; }
+.cc--roxo .cc__face { --c1: #9b3fd1; --c2: #5a1789; --cor-texto: #fff; }
+.cc--verde .cc__face { --c1: #2f9e6e; --c2: #12503a; }
+.cc--prata .cc__face { --c1: #e9e9ea; --c2: #a9abae; --cor-texto: #1d1d1f; }
+.cc--dourado .cc__face { --c1: #f0d79a; --c2: #a67c35; --cor-texto: #2a1f08; }
+.cc--generico .cc-logo { left: 6cqw; top: 6cqw; height: 10cqw; max-width: 30cqw; object-fit: contain; }
+.cc--generico .cc-logo--inter { filter: brightness(0) invert(1); }
+.cc--generico.cc--prata .cc-logo--inter { filter: brightness(0); }
+.cc--generico .cc-banco { left: 6cqw; top: 8cqw; font-size: 5.5cqw; }
+.cc--generico .cc-tipo { right: 6cqw; top: 9cqw; font-size: 4.2cqw; }
+.cc--generico .cc-chip { left: 6cqw; top: 36%; width: 13cqw; }
+.cc--generico .cc-onda { left: 22cqw; top: 39%; width: 8cqw; }
+.cc--generico .cc-final { left: 6cqw; bottom: 25%; font-size: 5.6cqw; }
+.cc--generico .cc-dono { left: 6cqw; bottom: 9%; max-width: 60%; overflow: hidden; text-overflow: ellipsis; font-size: 4.4cqw; text-transform: uppercase; letter-spacing: .1em; }
+.cc--generico .cc-visa { right: 6cqw; bottom: 9%; width: 20cqw; }
+.cc--generico .cc-master { right: 6cqw; bottom: 8%; width: 17cqw; }
+.cc--generico .cc-elo { right: 6cqw; bottom: 9%; }
+
+@keyframes cc-entra { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(18px) scale(.96); } }
+@keyframes cc-brilho { 0%, 55% { transform: translateX(-140%) skewX(-12deg); } 85%, 100% { transform: translateX(420%) skewX(-12deg); } }
+.cc--parado, .cc-parada .cc { animation: none; }
+
+.cc-lista, .cc-fila { list-style: none; margin: 0; padding: 0; }
+.cc-lista { display: grid; gap: 18px; }
+.cc-item { width: 100%; display: grid; gap: 10px; text-align: left; transition: transform .2s var(--suave); }
+.cc-item:active, .cc-botao:active { transform: scale(.975); }
+.cc-item__linha { display: flex; justify-content: space-between; gap: 10px; padding: 0 6px; font-size: 14.5px; }
+.cc-item__linha b { font-weight: 500; white-space: nowrap; }
+.cc-item__linha--2 { margin-top: -6px; font-size: 12.5px; color: var(--texto-2); }
+.cc-da-conta { margin-top: 18px; }
+.cc-da-conta h3 { font-size: 15px; font-weight: 500; }
+.cc-da-conta .ini-secao__topo { margin-bottom: 10px; }
+.cc-fila { display: flex; align-items: center; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 22px; }
+.cc-botao .cc--em-pe { width: 100%; }
+.cc-botao--em-pe { flex-basis: 48% !important; }
+.cc-botao { flex: 0 0 80%; scroll-snap-align: start; transition: transform .2s var(--suave); }
+.cc-fila .cc-botao:only-child { flex-basis: 100%; }
+.cc-fila .cc-botao--em-pe:only-child { flex-basis: 58% !important; margin-inline: auto; }
+.cc-previa { max-width: 340px; width: 100%; margin: 14px auto 18px; }
+.cc-limite { display: grid; gap: 8px; margin-bottom: 16px; }
+.cc-limite__linha { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--texto-2); }
+.cc-limite__linha b { display: block; font-size: 16px; font-weight: 500; color: var(--texto); }
+.cc-limite__linha span:last-child { text-align: right; }
+.cc-fatura { text-align: center; padding: 10px 0 6px; }
+.cc-pagar { display: grid; gap: 10px; }
+.cc-pagar .botao, .cc-fatura + .botao { width: 100%; }
+.cc-vazia { text-align: center; padding: 14px 0; }
+[data-forma] { display: grid; gap: 14px; }
+@media (prefers-reduced-motion: reduce) { .cc, .cc__brilho { animation: none !important; } }
+.interruptor[hidden], [data-so-credito][hidden] { display: none; }
