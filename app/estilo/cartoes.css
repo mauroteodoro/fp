@@ -10,7 +10,15 @@
 .cc--em-pe .cc__face { border-radius: 7.6cqw; }
 .cc__face > * { position: absolute; margin: 0; line-height: 1; white-space: nowrap; }
 .cc__face small { font-weight: 400; }
-.cc__brilho { top: -20%; bottom: -20%; width: 34%; left: 0; z-index: 2; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,255,255,.2), transparent); transform: translateX(-140%) skewX(-12deg); }
+.cc__brilho { z-index: 2; pointer-events: none; left: -60%; top: -60%; width: 220%; height: 220%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(255,255,255,.2), rgba(255,255,255,.09) 32%, rgba(255,255,255,.03) 60%, transparent);
+  animation: cc-luz 6.5s cubic-bezier(.45,0,.35,1) calc(1.2s + var(--atraso, 0ms) * 4) infinite; }
+@keyframes cc-luz {
+  0% { transform: translate(-32%, -20%); opacity: 0; }
+  14% { opacity: 1; }
+  34% { opacity: .85; }
+  48%, 100% { transform: translate(32%, 20%); opacity: 0; }
+}
 .cc-agua { inset: 0; width: 100%; height: 100%; }
 .cc-visa { fill: currentColor; height: auto; }
 .cc-master { height: auto; }
@@ -137,10 +145,9 @@
 
 .cc--inter:is(.cc-e--black, .cc-e--win) .cc-master { filter: grayscale(1) brightness(1.35); }
 
-/* Cartões com a arte do próprio cartão: só o nome e os dígitos por cima */
-.cc__face > .cc-foto { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.012); }
-.cc--foto .cc__brilho { z-index: 2; }
-.cc--foto { --cor-impresso: #f4f4f2; --sombra-impresso: 0 1px 2px rgba(0,0,0,.55); }
+/* Cartões com arte própria: só o nome e os dígitos por cima */
+.cc__face > .cc-arte { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+.cc--arte { --cor-impresso: #f4f4f2; --sombra-impresso: 0 1px 2px rgba(0,0,0,.55); }
 .cc--claro { --cor-impresso: #20232b; --sombra-impresso: 0 1px 1px rgba(255,255,255,.4); }
 .cc__face > .cc-impresso { display: grid; gap: 1.8cqw; max-width: 62%; color: var(--cor-impresso); text-shadow: var(--sombra-impresso); }
 .cc-impresso b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4.2cqw; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
@@ -155,7 +162,7 @@
 .cc-carrossel { display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }
 .cc-carrossel::-webkit-scrollbar { display: none; }
 /* o cartão infla na medida em que chega ao meio (--longe: 0 no meio, 1 ao lado), sem troca brusca */
-.cc-slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(calc(1 - var(--longe, 1) * .1)); opacity: calc(1 - var(--longe, 1) * .45); will-change: transform; }
+.cc-slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(calc(1 - var(--longe, 1) * .1)); opacity: calc(1 - var(--longe, 1) * .45); }
 /* um banco pode ter cartões em pé e deitados: cada um ocupa o seu tanto */
 .cc-slide--em-pe { flex-basis: 70%; }
 .cc-slide--em-pe:first-child { margin-left: 15%; }
@@ -168,11 +175,7 @@
 .cc-escolha__dica p { margin: 0; text-align: center; font-size: 12.5px; color: var(--texto-2); }
 .cc-escolha__dica b { display: block; font-size: 15px; font-weight: 500; color: var(--texto); }
 
-/* Reflexo que acompanha a inclinação do celular (js/ui/reflexo.js põe --gx e --gy) */
-.reflexo-vivo .cc__face { transform: perspective(900px) rotateY(calc(var(--gx, 0) * 5deg)) rotateX(calc(var(--gy, 0) * -4deg)); }
-/* com o celular na mão, a luz é uma mancha larga e fraca que anda pouco, como num cartão de verdade */
-.reflexo-vivo .cc__brilho { animation: none; top: -50%; bottom: -50%; left: -50%; width: 200%; background: radial-gradient(closest-side, rgba(255,255,255,.13), rgba(255,255,255,.06) 45%, rgba(255,255,255,.02) 70%, transparent); transform: translate(calc(var(--gx, 0) * 24%), calc(var(--gy, 0) * 22% - 8%)) rotate(-24deg) scaleY(.72); }
-@media (prefers-reduced-motion: reduce) { .cc-slide { transform: none; } .reflexo-vivo .cc__face { transform: none; } .cc__brilho { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-slide { transform: none; } .cc__brilho { display: none; } }
 .cc-carrossel { position: relative; }
 
 /* Cadastro: primeiro o banco, em logos grandes (só os que já têm conta) */

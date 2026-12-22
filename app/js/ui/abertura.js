@@ -4,7 +4,10 @@
 //   3. no toque, a agulha gira até o norte e, no mesmo instante, n, r, t, e
 //      completam "norte" no meio da tela;
 //   4. "norte" sobe inteiro ao cabeçalho, se recolhe ao "o" e a página aparece.
-// Tudo é desenhado por nós num único canvas, com um relógio só. No iPhone do Mauro,
+// Tudo é desenhado por nós em canvas, com um relógio só: o fundo (cor e mapa)
+// é pintado uma vez numa folha própria, que só muda de opacidade; a cada quadro
+// se redesenham apenas a linha e a palavra (no iPhone, repintar a tela inteira
+// a cada quadro engasgava). No iPhone do Mauro,
 // o canvas da linha aparecia e as camadas com imagens SVG animadas (mapa e letras)
 // não; por isso nada aqui depende de imagem, camada ou animação do navegador.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
@@ -30,8 +33,8 @@ function curva(x1, y1, x2, y2) {
 const suave = curva(0.45, 0, 0.2, 1);
 const chegada = curva(0.16, 1, 0.3, 1);
 const mola = curva(0.34, 1.4, 0.5, 1);
-/** Arranca devagar, segue e freia na chegada. */
-const freio = (t) => (t < 0.5 ? 2 * t * t : 1 - ((2 - 2 * t) ** 2) / 2);
+/** Arranca devagar, segue e freia na chegada, sem mudança brusca de ritmo. */
+const freio = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
 /** Quanto já andou um trecho que começa em `de` e dura `dur` (0 a 1). */
 const trecho = (agora, de, dur) => Math.min(1, Math.max(0, (agora - de) / dur));
@@ -42,6 +45,15 @@ function cortar([p0, p1, p2, p3], t) {
   const a = meio(p0, p1, t), b = meio(p1, p2, t), c = meio(p2, p3, t);
   const d = meio(a, b, t), e = meio(b, c, t);
   return [p0, a, d, meio(d, e, t)];
+}
+
+// a linha só parte quando a página de trás já foi montada: montar no meio do
+// desenho fazia a linha engasgar
+let liberar = () => {};
+const pagina = new Promise((ok) => { liberar = ok; });
+/** A página (ou o login) terminou de montar. */
+export function paginaPronta() {
+  requestAnimationFrame(() => requestAnimationFrame(liberar));
 }
 
 /** Deve tocar? (uma vez por sessão, e nunca com movimento reduzido) */
@@ -70,15 +82,17 @@ function mapa(vw, vh, cx, cy, livre, cor, dpr) {
   const g = folha.getContext('2d');
   g.scale(dpr, dpr);
   g.strokeStyle = cor;
-  g.globalAlpha = 0.08;
-  g.lineWidth = 0.6;
+  g.globalAlpha = 0.07;
+  g.lineWidth = 1;
   const passo = 44;
   g.beginPath();
-  for (let x = cx % passo; x < vw; x += passo) { g.moveTo(x, 0); g.lineTo(x, vh); }
-  for (let y = cy % passo; y < vh; y += passo) { g.moveTo(0, y); g.lineTo(vw, y); }
+  // no meio do pixel, para a linha de 1 px não se espalhar em dois
+  const alinhar = (v) => (Math.round(v * dpr) + 0.5) / dpr;
+  for (let x = cx % passo; x < vw; x += passo) { g.moveTo(alinhar(x), 0); g.lineTo(alinhar(x), vh); }
+  for (let y = cy % passo; y < vh; y += passo) { g.moveTo(0, alinhar(y)); g.lineTo(vw, alinhar(y)); }
   g.stroke();
-  g.globalAlpha = 0.16;
-  g.lineWidth = 0.8;
+  g.globalAlpha = 0.13;
+  g.lineWidth = 1;
   const m = Math.min(vw, vh);
   for (const [hx, hy, n, fases] of [
     [vw * 0.12, vh * 0.82, 8, [0.3, 1.2, 2.1]],
@@ -133,8 +147,9 @@ export function tocarAbertura(alvo, revelar = []) {
   const camada = document.createElement('div');
   camada.className = 'abertura';
   camada.setAttribute('aria-hidden', 'true');
+  const atras = document.createElement('canvas');
   const tela = document.createElement('canvas');
-  camada.append(tela);
+  camada.append(atras, tela);
   document.body.append(camada);
   document.body.classList.add('com-abertura');
   const estilo = getComputedStyle(camada);
@@ -153,6 +168,10 @@ export function tocarAbertura(alvo, revelar = []) {
   tela.style.width = `${vw}px`;
   tela.style.height = `${vh}px`;
   const g = tela.getContext('2d');
+  atras.width = tela.width;
+  atras.height = tela.height;
+  atras.style.width = tela.style.width;
+  atras.style.height = tela.style.height;
 
   const largura = Math.min(vw * 0.72, 520);
   const k = largura / LOGOTIPO.largura; // px por unidade da fonte, no centro
@@ -163,14 +182,19 @@ export function tocarAbertura(alvo, revelar = []) {
   const folha = mapa(vw, vh, cx, cy, largura * 0.62, cor, dpr);
   const rota = rotaAte(vw, vh, cx, y0 + LOGOTIPO.altura * k + 3);
   const formas = Object.fromEntries(Object.entries(LETRAS).map(([n, d]) => [n, new Path2D(d)]));
+  // o fundo, pintado uma vez só
+  const gf = atras.getContext('2d');
+  gf.fillStyle = fundo;
+  gf.fillRect(0, 0, atras.width, atras.height);
+  gf.drawImage(folha, 0, 0);
 
   // tempos (ms)
-  const ANDA = 1100, INICIO = 150;
+  const ANDA = 1200, INICIO = 150;
   const TOQUE = INICIO + ANDA;           // a linha encosta no "o"
-  const SOBE = TOQUE + 850;              // "norte" fica legível no centro e sobe
-  const RECOLHE = SOBE + 800 + 200;      // lá em cima, um instante, e recolhe
+  const SOBE = TOQUE + 650;              // "norte" fica legível no centro e sobe
+  const RECOLHE = SOBE + 800 + 100;      // lá em cima, um instante, e recolhe
   const MOSTRA = RECOLHE + 350;          // a saudação e os botões entram
-  const FIM = RECOLHE + 950;
+  const FIM = RECOLHE + 900;
 
   let destino = null; // medido na hora de subir, com a página já montada
   const medir = () => {
@@ -197,7 +221,7 @@ export function tocarAbertura(alvo, revelar = []) {
       g.bezierCurveTo(...p1, ...p2, ...p3);
       fim = p3;
     });
-    g.lineWidth = 1.4;
+    g.lineWidth = 1.6;
     g.stroke();
     // só a bolinha da frente, guiando; some ao encostar no "o"
     const raio = 3.5 * Math.min(1, (1 - parte) / 0.04);
@@ -216,14 +240,8 @@ export function tocarAbertura(alvo, revelar = []) {
     g.fillStyle = g.strokeStyle = cor;
 
     // fundo, mapa e linha se desfazem quando a palavra sobe
-    const some = suave(trecho(t, SOBE + 150, 650));
-    g.globalAlpha = 1 - some;
-    g.fillStyle = fundo;
-    g.fillRect(0, 0, vw, vh);
-    g.fillStyle = cor;
-    g.globalAlpha = suave(trecho(t, 0, 900)) * (1 - suave(trecho(t, SOBE, 700)));
-    g.drawImage(folha, 0, 0, vw, vh);
-    g.globalAlpha = 0.5 * (1 - suave(trecho(t, SOBE - 100, 400)));
+    atras.style.opacity = String(1 - suave(trecho(t, SOBE + 100, 700)));
+    g.globalAlpha = 0.55 * (1 - suave(trecho(t, SOBE - 100, 400)));
     if (g.globalAlpha > 0) linha(freio(trecho(t, INICIO, ANDA)));
 
     // a palavra: posição e escala entre o centro e o cabeçalho
@@ -277,14 +295,18 @@ export function tocarAbertura(alvo, revelar = []) {
   let quadro = 0;
   let pular = () => {};
   const fim = new Promise((ok) => {
-    let antes = 0, tempo = 0, mostrou = false;
+    let antes = 0, tempo = 0, mostrou = false, pronta = false;
+    // sem rede, não fica esperando para sempre
+    Promise.race([pagina, new Promise((r) => setTimeout(r, 1500))]).then(() => { pronta = true; });
     pular = ok;
     const andar = (agora) => {
       // se o aparelho engasgar, a cena espera: nunca salta um pedaço
       tempo += antes ? Math.min(34, agora - antes) : 0;
       antes = agora;
+      if (!pronta) tempo = Math.min(tempo, INICIO);
       desenhar(tempo);
-      if (tempo >= SOBE) document.body.classList.remove('com-abertura');
+      // o menu de baixo só entra com o fundo já transparente (antes ele piscava)
+      if (tempo >= MOSTRA) document.body.classList.remove('com-abertura');
       if (!mostrou && tempo >= MOSTRA) {
         mostrou = true;
         revelar.forEach((r, i) => {

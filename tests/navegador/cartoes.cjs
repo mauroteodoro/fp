@@ -67,7 +67,7 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.locator('.folha .cc--nubank').count() === 2, `${n}: prévia do Nubank`);
     await print(pg, `${n}-1c-nubank`);
     await pg.click('.folha .cc-bancos label:has-text("Original")'); await pg.waitForTimeout(700);
-    conferir(await pg.locator('.folha .cc--original').count() === 4 && (await pg.getAttribute('.folha .cc--original img', 'src')).endsWith('original-verde.webp') && !(await pg.isVisible('.folha [name=final]')), `${n}: prévia sem conta`);
+    conferir(await pg.locator('.folha .cc--original').count() === 4 && (await pg.getAttribute('.folha .cc--original img', 'src')).endsWith('original-verde.svg') && !(await pg.isVisible('.folha [name=final]')), `${n}: prévia sem conta`);
     conferir((await pg.textContent('.folha [type=submit]')).includes('Criar conta Original'), `${n}: botão criar conta`);
     await print(pg, `${n}-1d-original`);
     // cada banco: percorre as aparências e confere que todas as artes carregam

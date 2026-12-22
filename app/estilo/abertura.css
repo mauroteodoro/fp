@@ -1,7 +1,8 @@
-/* Abertura (ver js/ui/abertura.js): um único canvas em tela cheia. */
-/* No iPhone (app na tela de início) a altura fixa nasce sem a faixa do relógio e
-   deixava o menu aparecer no pé: por isso a camada passa da tela, e o menu só
-   entra quando o fundo começa a sumir (body.com-abertura). */
-body.com-abertura .barra-telas { visibility: hidden; }
+/* Abertura (ver js/ui/abertura.js): dois canvas em tela cheia (fundo e desenho). */
+/* No iPhone (app na tela de início) a altura fixa pode nascer sem a faixa do
+   relógio: a camada passa da tela, e o menu só sobe quando ela já está
+   transparente (body.com-abertura), deslizando em vez de piscar. */
+.barra-telas { transition: transform .5s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+body.com-abertura .barra-telas { visibility: hidden; transform: translateY(calc(100% + 40px)); }
 .abertura { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + env(safe-area-inset-top, 0px)); z-index: 50; cursor: pointer; overflow: hidden; color: var(--tinta); }
-.abertura canvas { display: block; }
+.abertura canvas { position: absolute; top: 0; left: 0; display: block; }
