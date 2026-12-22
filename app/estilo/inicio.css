@@ -210,3 +210,10 @@
 .ini-escolher__texto b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-escolher__texto small { font-size: 12px; color: var(--texto-2); }
 @media (max-width: 345px) { .ini-saldo__conta { font-size: 11.5px !important; } .ini-saldo { padding: 12px 10px; } }
+
+/* Tela Contas */
+.contas__banco { display: grid; gap: 10px; margin-top: 14px; padding: 16px; border-radius: 22px; background: var(--cartao); border: 1px solid var(--borda); }
+.contas__topo { display: flex; align-items: center; gap: 12px; }
+.contas__topo h2 { flex: 1; font-size: 16px; font-weight: 500; }
+.contas__topo b { font-weight: 500; white-space: nowrap; }
+.contas__acoes { display: flex; gap: 8px; flex-wrap: wrap; }

@@ -57,7 +57,7 @@ function blocoHoje(dados, p) {
         return html`<li class="${Math.abs(g.total) >= 1e6 ? 'ini-tiles__longo' : ''}"><button type="button" class="ini-tile" ${todas.length === 1 ? html`data-conta="${todas[0].id}"` : html`data-banco="${g.banco}"`}>
           ${selo(g.banco)}<small>${nome}</small><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></button></li>`;
       })}
-      <li class="ini-tiles__novo"><button type="button" class="ini-tile ini-tile--novo" data-nova-conta>${icone('mais', 22)}<small>Nova conta</small></button></li>
+      ${grupos.length ? '' : html`<li class="ini-tiles__novo ini-tiles__longo"><a class="ini-tile ini-tile--novo" href="#/contas">${icone('mais', 22)}<small>Adicionar uma conta</small></a></li>`}
     </ul>
   </div>`;
 }
@@ -384,16 +384,42 @@ function confirmarApagar(c) {
   </div>`;
 }
 
+// ---------- Contas (tela própria, em "Mais") ----------
+
+export function telaContas(dados, hoje = new Date()) {
+  const p = projecaoMensal(dados, hoje, { meses: 1 });
+  const grupos = contasPorBanco(dados.contas, p.hoje.saldos);
+  return html`
+  <section class="inicio contas">
+    <header class="extrato__topo"><h1 class="extrato__titulo">Contas</h1>
+      <button type="button" class="ini-mais" data-nova-conta>${icone('mais', 16)}<span class="rot">Conta</span></button></header>
+    ${grupos.map((g) => {
+      const todas = [...g.contas, ...g.cofrinhos];
+      const nome = BANCOS[g.banco]?.nome || 'Outras contas';
+      return html`<section class="contas__banco">
+        <header class="contas__topo">${selo(g.banco)}<h2>${nome}</h2><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></header>
+        <ul class="ini-lista">${todas.map((c) => linhaConta(c, p, true))}</ul>
+        ${logoDoBanco(g.banco) ? html`<div class="contas__acoes">
+          <button type="button" class="ini-mais" data-novo-cofre="${g.banco}">${icone('mais', 14)}<span class="rot">Cofrinho</span></button>
+          <button type="button" class="ini-mais" data-nova-conta-banco="${g.banco}">${icone('mais', 14)}<span class="rot">Outra conta</span></button></div>` : ''}
+      </section>`;
+    })}
+    ${grupos.length ? '' : html`<div class="sal-comece"><h2>Suas contas aqui</h2>
+      <p class="suave">Adicione os bancos que você usa. Depois dá para criar cofrinhos e cadastrar cartões.</p>
+      <button type="button" class="botao botao--branco" data-nova-conta><span class="rot">Adicionar conta</span></button></div>`}
+  </section>`;
+}
+
 // ---------- Interação ----------
 
 /** Monta o Início em `alvo`. `irParaExtrato()` troca para o extrato (no mês de `estado`). */
-export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
+export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } = {}) {
   deslocamento = 0;
   const raiz = document.createElement('div');
   raiz.className = 'inicio-raiz';
   alvo.replaceChildren(raiz);
   const hoje = () => new Date();
-  const renderizar = () => montar(raiz, telaInicio(dados, hoje()));
+  const renderizar = () => montar(raiz, tela(dados, hoje()));
   let folha = null;
 
   const contaComSaldo = (id) => {
@@ -521,6 +547,8 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     const d = b.dataset;
     if (d.conta) abrir(html`${detalheConta(contaComSaldo(d.conta), proj())}${cartoesDasContas(dados, [d.conta])}`, 'Conta');
     else if (d.banco) abrir(detalheBanco(d.banco, dados, proj()), 'Banco');
+    else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');
+    else if (d.novoCofre) abrir(formConta(null, { banco: d.novoCofre, cofrinho: true }), 'Novo cofrinho');
     else if (b.hasAttribute('data-nova-conta')) abrir(formConta(null), 'Nova conta');
     else if (d.saldos) { deslocamento += Number(d.saldos); renderizar(); }
     else if (d.saldo) {
@@ -534,3 +562,6 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
   });
   renderizar();
 }
+
+/** A tela "Contas": mesmas folhas do Painel, para criar, editar e apagar. */
+export const montarContas = (alvo, dados) => montarInicio(alvo, dados, { tela: telaContas });

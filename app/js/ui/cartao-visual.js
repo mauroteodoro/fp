@@ -9,11 +9,9 @@ import { corDoBanco } from '../motor/cartoes.js';
 /** Bancos com desenho fiel; os "em pé" são impressos na vertical. */
 export const MODELOS = { itau: 'em-pe', mp: 'em-pe', pagbank: 'em-pe', inter: 'em-pe', revolut: 'deitado', caixa: 'deitado', bradesco: 'deitado', santander: 'deitado' };
 /**
- * Aparências de cada banco: [id, nome, detalhes]. A primeira é o padrão ('' no
- * cartão gravado). Itaú, Inter, Santander, Bradesco e Caixa seguem cartões reais
- * de cada banco (desenho próprio, conferido em 22/dez/2026); Mercado Pago,
- * PagBank e Revolut têm o da foto e variações de cor. Detalhes: `bandeira`
- * (sugerida), `nivel` (o que vem escrito junto) e `selo` (nome do produto).
+ * Aparências de cada banco: [id, nome, detalhes]. Só entram cartões que existem
+ * (conferidos em 22/dez/2026); a primeira é o padrão ('' no cartão gravado).
+ * Detalhes: `bandeira` (sugerida), `nivel` (o que vem escrito junto) e `selo`.
  */
 export const ESTILOS = {
   itau: [['', 'Platinum laranja'],
@@ -26,9 +24,14 @@ export const ESTILOS = {
     ['latamblack', 'LATAM Pass Black', { bandeira: 'master', nivel: 'black', selo: 'LATAM PASS' }],
     ['pda', 'Pão de Açúcar', { bandeira: 'master', nivel: 'Platinum', selo: 'Pão de Açúcar' }],
     ['theone', 'The One', { bandeira: 'master', nivel: 'black', selo: 'the one' }]],
-  mp: [['', 'Preto'], ['grafite', 'Grafite'], ['marinho', 'Azul-marinho'], ['azul', 'Azul'], ['dourado', 'Dourado']],
-  pagbank: [['', 'Preto'], ['amarelo', 'Amarelo'], ['verde', 'Verde'], ['grafite', 'Grafite']],
-  revolut: [['', 'Roxo'], ['preto', 'Preto metálico'], ['grafite', 'Cinza espacial'], ['prata', 'Prata'], ['dourado', 'Dourado'], ['rose', 'Ouro rosé'], ['branco', 'Branco'], ['lavanda', 'Lavanda'], ['marinho', 'Azul-marinho']],
+  mp: [['', 'Mercado Pago']],
+  pagbank: [['', 'PagBank']],
+  revolut: [['', 'Standard roxo'],
+    ['metalpreto', 'Metal preto'],
+    ['metalprata', 'Metal prata'],
+    ['metaldourado', 'Metal dourado'],
+    ['metalbronze', 'Metal bronze'],
+    ['ultra', 'Ultra platinado']],
   caixa: [['', 'Azul'],
     ['gold', 'Gold', { nivel: 'Gold' }],
     ['platinum', 'Platinum', { nivel: 'Platinum' }],
@@ -36,7 +39,7 @@ export const ESTILOS = {
     ['diners', 'Diners Club', { bandeira: 'elo', nivel: 'Diners Club' }]],
   inter: [['', 'Gold', { bandeira: 'master' }],
     ['platinum', 'Platinum', { bandeira: 'master' }],
-    ['black', 'Black', { bandeira: 'master' }],
+    ['black', 'Prime', { bandeira: 'master' }],
     ['win', 'Win', { bandeira: 'master' }]],
   bradesco: [['', 'Platinum', { bandeira: 'visa', nivel: 'Platinum' }],
     ['nanquim', 'Elo Nanquim', { bandeira: 'elo', nivel: 'Nanquim' }],
@@ -54,9 +57,8 @@ export const ESTILOS = {
     ['smilesplatinum', 'GOL Smiles Platinum', { bandeira: 'visa', nivel: 'Platinum', selo: 'GOL Smiles' }],
     ['smilesinfinite', 'GOL Smiles Infinite', { bandeira: 'visa', nivel: 'Infinite', selo: 'GOL Smiles' }],
     ['aadvantage', 'AAdvantage', { bandeira: 'master', selo: 'AAdvantage' }]],
-  outros: [['', 'Cor do banco'], ['preto', 'Preto'], ['grafite', 'Grafite'], ['prata', 'Prata'], ['dourado', 'Dourado'], ['azul', 'Azul'], ['verde', 'Verde'], ['roxo', 'Roxo'], ['vinho', 'Vinho']],
 };
-export const estilosDoBanco = (banco) => ESTILOS[banco] || ESTILOS.outros;
+export const estilosDoBanco = (banco) => ESTILOS[banco] || [['', 'Cor do banco']];
 /** Bandeira de uma aparência: a do cartão real que ela copia, ou a do banco. */
 export const bandeiraDoEstilo = (banco, tipo, estilo) => (tipo === 'credito' && estilosDoBanco(banco).find(([id]) => id === estilo)?.[2]?.bandeira) || bandeiraPadrao(banco, tipo);
 const classeDoEstilo = (c, banco) => (c.estilo && estilosDoBanco(banco).some(([id]) => id === c.estilo) ? `cc-e cc-e--${c.estilo}` : '');
