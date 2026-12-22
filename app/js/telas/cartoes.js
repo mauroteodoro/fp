@@ -15,23 +15,30 @@ import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDo
 import { paraNumero } from '../motor/dinheiro.js';
 import { nomeMes, dataBR } from '../motor/datas.js';
 import { salvarConta, ehCofrinho } from '../motor/contas.js';
+import { semAcento } from '../motor/busca.js';
 import { gravarRaiz, gravarMudancas, gravarContas } from '../dados/gravacao.js';
 
 const SITUACAO = { vazia: 'Sem compras', aberta: 'Aberta', fechada: 'Fechada', atrasada: 'Atrasada', paga: 'Paga' };
 
-// cartão é só de banco: cofrinho e carteira física não entram
-const ehDeBanco = (conta) => !!conta && !ehCofrinho(conta) && bancoValido(conta) !== 'carteira';
+// cartão é só de banco: cofrinho, carteira física e "outra conta" (dinheiro com
+// alguém, por exemplo) não têm cartão
+const ehDeBanco = (conta) => !!conta && !ehCofrinho(conta) && !['carteira', 'outros'].includes(bancoValido(conta));
 const NOVO = 'novo:';
 /** Conta do cartão; "novo:caixa" é o banco que ainda vai ganhar conta ao salvar. */
 const contaDe = (dados, c) => (String(c.contaId).startsWith(NOVO)
   ? { id: c.contaId, banco: c.contaId.slice(NOVO.length), nome: BANCOS[c.contaId.slice(NOVO.length)].nome }
   : dados.contas.find((x) => x.id === c.contaId));
-/** Contas de banco e, depois, os bancos ainda sem conta. */
-function opcoesDeBanco(dados) {
-  const contas = dados.contas.filter(ehDeBanco);
-  const tem = new Set(contas.map((c) => bancoValido(c)));
-  return [...contas.map((c) => [c.id, c.nome]),
-    ...BANCOS_ORDEM.filter((b) => !BANCOS[b].icone && !tem.has(b)).map((b) => [NOVO + b, `${BANCOS[b].nome} (criar conta)`])];
+/**
+ * A lista mostra bancos, nunca nomes de conta: cada banco uma vez. A conta por
+ * trás é a do cartão (`atual`), senão a que leva o nome do banco, senão a
+ * primeira; banco sem conta ganha uma ao salvar.
+ */
+function opcoesDeBanco(dados, atual) {
+  return BANCOS_ORDEM.filter((b) => !BANCOS[b].icone).map((b) => {
+    const contas = dados.contas.filter((c) => ehDeBanco(c) && bancoValido(c) === b);
+    const conta = contas.find((c) => c.id === atual) || contas.find((c) => semAcento(c.nome).includes(semAcento(BANCOS[b].nome))) || contas[0];
+    return conta ? [conta.id, BANCOS[b].nome] : [NOVO + b, `${BANCOS[b].nome} (criar conta)`];
+  }).sort((a, b) => a[0].startsWith(NOVO) - b[0].startsWith(NOVO));
 }
 const bancoDe = (dados, c) => bancoValido(contaDe(dados, c) || {});
 const donoDe = (dados) => dados.perfil?.nome || dados.conta?.nome || '';
@@ -65,7 +72,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
       <input type="hidden" name="estilo" value="${c.estilo || ''}">
     </div>
     ${campoSegmento('Tipo', 'tipo', [['credito', 'Crédito'], ['debito', 'Débito']], c.tipo)}
-    ${campoLista('contaId', 'Banco', opcoesDeBanco(dados), c.contaId)}
+    ${campoLista('contaId', 'Banco', opcoesDeBanco(dados, c.contaId), c.contaId)}
     <div class="duas">
       ${campoNumero('final', '4 últimos números', '', '', { exemplo: '1234' })}
       ${campoTexto('nome', 'Nome (opcional)', c.nome, 'Ex.: Platinum')}
