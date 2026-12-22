@@ -11,7 +11,7 @@ import { carimboAgora } from './acoes.js';
 export const FORMAS = { pix: 'Pix', debito: 'Débito', credito: 'Crédito', dinheiro: 'Dinheiro' };
 export const BANDEIRAS = { visa: 'Visa', master: 'Mastercard', elo: 'Elo', outra: 'Outra' };
 export const CORES = { grafite: 'Grafite', preto: 'Preto', laranja: 'Laranja', azul: 'Azul', roxo: 'Roxo', verde: 'Verde', prata: 'Prata', dourado: 'Dourado' };
-const COR_DO_BANCO = { itau: 'grafite', inter: 'laranja', mp: 'azul', revolut: 'preto', nubank: 'roxo', caixa: 'azul', pagbank: 'preto' };
+const COR_DO_BANCO = { itau: 'grafite', inter: 'laranja', mp: 'azul', revolut: 'preto', nubank: 'roxo', caixa: 'azul', pagbank: 'preto', bradesco: 'vinho', santander: 'vinho' };
 export const corDoBanco = (banco) => COR_DO_BANCO[banco] || 'grafite';
 
 const diaValido = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= 31 ? n : null; };
@@ -25,6 +25,7 @@ export function salvarCartao(f, cartoes = [], { agora = Date.now() } = {}) {
   const cartao = {
     id: f.id || `cartao_${agora}`, tipo, contaId: f.contaId, final,
     nome: String(f.nome || '').trim(), bandeira: BANDEIRAS[f.bandeira] ? f.bandeira : 'outra', cor: CORES[f.cor] ? f.cor : 'grafite',
+    estilo: /^[a-z]{0,20}$/.test(f.estilo || '') ? f.estilo || '' : '',
   };
   if (tipo === 'credito') {
     cartao.fechamento = diaValido(f.fechamento);

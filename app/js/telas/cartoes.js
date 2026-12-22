@@ -8,9 +8,10 @@ import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, folhaForm, campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido } from '../ui/selo.js';
-import { cartaoVisual, MODELOS, bandeiraPadrao } from '../ui/cartao-visual.js';
+import { precisaPedirReflexo, pedirReflexo } from '../ui/reflexo.js';
+import { cartaoVisual, MODELOS, bandeiraPadrao, estilosDoBanco } from '../ui/cartao-visual.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
-import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS, CORES } from '../motor/cartoes.js';
+import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { nomeMes, dataBR } from '../motor/datas.js';
 import { salvarConta, ehCofrinho } from '../motor/contas.js';
@@ -52,20 +53,24 @@ export function cartoesDasContas(dados, ids) {
 export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {}) {
   const c = cartao || { tipo: 'credito', contaId: contaId || opcoesDeBanco(dados)[0][0], final: '', nome: '', bandeira: '', fechamento: '', vencimento: '', limite: 0 };
   if (!c.bandeira) c.bandeira = bandeiraPadrao(bancoDe(dados, c), c.tipo);
-  const corInicial = c.cor || corDoBanco(bancoValido(contaDe(dados, c) || {}));
   const dias = [['', 'Escolha'], ...Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`])];
   const folha = abrirFolha(folhaForm('cartao', cartao ? 'Editar cartão' : 'Novo cartão', html`
-    <div class="cc-previa" data-previa-cartao></div>
+    <div class="cc-escolha">
+      <div class="cc-carrossel" data-carrossel></div>
+      <div class="cc-escolha__dica">
+        <button type="button" data-passo="-1" aria-label="Aparência anterior">${icone('voltar', 18)}</button>
+        <p aria-live="polite"><b data-nome-estilo></b>Arraste o cartão para os lados</p>
+        <button type="button" data-passo="1" aria-label="Próxima aparência">${icone('seta', 18)}</button>
+      </div>
+      <input type="hidden" name="estilo" value="${c.estilo || ''}">
+    </div>
     ${campoSegmento('Tipo', 'tipo', [['credito', 'Crédito'], ['debito', 'Débito']], c.tipo)}
     ${campoLista('contaId', 'Banco', opcoesDeBanco(dados), c.contaId)}
     <div class="duas">
       ${campoNumero('final', '4 últimos números', '', '', { exemplo: '1234' })}
       ${campoTexto('nome', 'Nome (opcional)', c.nome, 'Ex.: Platinum')}
     </div>
-    <div class="duas">
-      ${campoLista('bandeira', 'Bandeira', Object.entries(BANDEIRAS), c.bandeira)}
-      <div data-cor>${campoLista('cor', 'Cor do cartão', Object.entries(CORES), corInicial)}</div>
-    </div>
+    ${campoLista('bandeira', 'Bandeira', Object.entries(BANDEIRAS), c.bandeira)}
     <div data-so-credito>
       <div class="duas">
         ${campoLista('fechamento', 'Fatura fecha', dias, c.fechamento)}
@@ -83,29 +88,61 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
     ...Object.fromEntries(new FormData(form)), id: cartao?.id,
     limite: paraNumero(form.elements.limite.value || '0'), debitoAutomatico: form.elements.debitoAutomatico.checked,
   });
+  const trilho = form.querySelector('[data-carrossel]');
+  const estilos = () => estilosDoBanco(bancoDe(dados, ler()));
+  const indice = () => Math.max(0, estilos().findIndex(([id]) => id === form.elements.estilo.value));
+  /** Marca a aparência `i` como a escolhida (sem rolar). */
+  const marcar = (i) => {
+    const [id, nome] = estilos()[i];
+    form.elements.estilo.value = id;
+    [...trilho.children].forEach((el, k) => el.classList.toggle('ativo', k === i));
+    form.querySelector('[data-nome-estilo]').textContent = `${nome} · ${i + 1} de ${estilos().length}`;
+    form.querySelectorAll('[data-passo]').forEach((b) => { b.disabled = !estilos()[i + Number(b.dataset.passo)]; });
+  };
+  const centro = (el) => el.offsetLeft - (trilho.clientWidth - el.offsetWidth) / 2;
   const previa = () => {
     const f = ler();
+    const banco = bancoDe(dados, f);
     form.querySelector('[data-so-credito]').hidden = f.tipo === 'debito';
-    form.querySelector('[data-cor]').hidden = bancoDe(dados, f) in MODELOS;
-    montar(form.querySelector('[data-previa-cartao]'), cartaoVisual({ ...f, final: String(f.final).padStart(4, '•').slice(-4) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) }));
+    if (!estilosDoBanco(banco).some(([id]) => id === f.estilo)) form.elements.estilo.value = '';
+    const cor = cartao?.contaId === f.contaId ? cartao.cor : corDoBanco(banco);
+    trilho.classList.toggle('cc-carrossel--em-pe', MODELOS[banco] === 'em-pe');
+    montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide">${cartaoVisual(
+      { ...f, cor, estilo, final: String(f.final).padStart(4, '•').slice(-4) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
+    const i = indice();
+    marcar(i);
+    trilho.scrollLeft = centro(trilho.children[i]);
   };
-  let corMexida = !!cartao, bandeiraMexida = !!cartao;
+  let quadro = 0;
+  trilho.addEventListener('scroll', () => {
+    cancelAnimationFrame(quadro);
+    quadro = requestAnimationFrame(() => {
+      const meio = trilho.scrollLeft + trilho.clientWidth / 2;
+      const longe = [...trilho.children].map((el) => Math.abs(el.offsetLeft + el.offsetWidth / 2 - meio));
+      marcar(longe.indexOf(Math.min(...longe)));
+    });
+  }, { passive: true });
+  form.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-passo]');
+    if (!b) return;
+    const el = trilho.children[indice() + Number(b.dataset.passo)];
+    if (el) trilho.scrollTo({ left: centro(el), behavior: 'smooth' });
+  });
+  let bandeiraMexida = !!cartao;
   form.addEventListener('input', (e) => {
     if (e.target === final) final.value = final.value.replace(/\D/g, '').slice(0, 4);
     if (e.target.matches('[data-moeda]')) mascara(e.target);
-    previa();
+    if (['final', 'nome'].includes(e.target.name)) previa();
   });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'bandeira') bandeiraMexida = true;
     // a bandeira acompanha o banco e o tipo, até a pessoa escolher outra
     if (['contaId', 'tipo'].includes(e.target.name) && !bandeiraMexida) form.elements.bandeira.value = bandeiraPadrao(bancoDe(dados, ler()), ler().tipo);
-    if (e.target.name === 'cor') corMexida = true;
-    if (e.target.name === 'contaId' && !corMexida) form.elements.cor.value = corDoBanco(bancoValido(contaDe(dados, ler()) || {}));
-    previa();
+    if (['contaId', 'tipo', 'bandeira'].includes(e.target.name)) previa();
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const r = salvarCartao(ler(), dados.cartoes);
+    const r = salvarCartao({ ...ler(), cor: cartao?.contaId === ler().contaId ? cartao.cor : corDoBanco(bancoDe(dados, ler())) }, dados.cartoes);
     if (r.erro) { avisar(r.erro, 'erro'); return; }
     const botao = form.querySelector('[type=submit]');
     botao.disabled = true;
@@ -245,6 +282,7 @@ export function telaCartoes(dados) {
   return html`<section class="extrato cartoes">
     <header class="extrato__topo"><h1 class="extrato__titulo">Cartões</h1>
       <button type="button" class="ini-mais" data-novo-cartao="">${icone('mais', 16)}<span class="rot">Cartão</span></button></header>
+    ${cartoes.length && precisaPedirReflexo() ? html`<button type="button" class="ini-mais cc-reflexo" data-reflexo><span class="rot">Ligar reflexo ao inclinar o celular</span></button>` : ''}
     ${cartoes.length ? html`<ul class="cc-lista">${cartoes.map((c, i) => html`<li><button type="button" class="cc-item" data-cartao="${c.id}" aria-label="Cartão final ${c.final}">
         ${cartaoVisual(c, contaDe(dados, c), { atraso: i * 110, dono: donoDe(dados) })}${resumoDoCartao(dados, c)}</button></li>`)}</ul>`
     : html`<div class="sal-comece"><h2>Seus cartões aqui</h2>
@@ -258,6 +296,7 @@ export function montarCartoes(alvo, dados) {
   alvo.replaceChildren(raiz);
   const renderizar = () => montar(raiz, telaCartoes(dados));
   raiz.addEventListener('click', (e) => {
+    if (e.target.closest('[data-reflexo]')) { pedirReflexo().then(renderizar); return; }
     const b = e.target.closest('[data-cartao],[data-novo-cartao]');
     if (!b) return;
     if (b.dataset.cartao) abrirCartao(dados, b.dataset.cartao, { aoMudar: renderizar });

@@ -42,12 +42,12 @@
 
 /* PagBank (em pé): preto, círculos, nome sobre o logo */
 .cc--pagbank .cc__face { --c1: #2a2b2e; --c2: #18191b; }
-.cc--pagbank .cc-visa { left: 7cqw; top: 6%; width: 33cqw; }
-.cc--pagbank .cc-chip { left: 45%; top: 13%; width: 17cqw; }
-.cc--pagbank .cc-onda { left: 69%; top: 14.5%; width: 10cqw; }
-.cc--pagbank .cc-dono { left: 13%; right: 8%; bottom: 22%; overflow: hidden; text-overflow: ellipsis; font-size: 5.4cqw; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; }
-.cc--pagbank .cc-pagbank { left: 13%; bottom: 8%; display: flex; align-items: center; gap: 3cqw; font-size: 9.6cqw; font-style: italic; }
-.cc--pagbank .cc-pagbank img { width: 14cqw; }
+.cc--pagbank .cc-visa { left: 5.2cqw; top: 3.6%; width: 35cqw; }
+.cc--pagbank .cc-chip { left: 50.5%; top: 11.5%; width: 15.4cqw; }
+.cc--pagbank .cc-onda { left: 68%; top: 14.5%; width: 10cqw; }
+.cc--pagbank .cc-dono { left: 8%; right: 8%; bottom: 23.6%; overflow: hidden; text-overflow: ellipsis; font-size: 5.8cqw; font-weight: 600; text-transform: uppercase; letter-spacing: .01em; }
+.cc--pagbank .cc-pagbank { left: 6.2%; bottom: 7.6%; display: flex; align-items: center; gap: 3cqw; font-size: 10.6cqw; font-style: italic; }
+.cc--pagbank .cc-pagbank img { width: 16cqw; }
 .cc--pagbank .cc-final { right: 8cqw; top: 6.5%; font-size: 5.6cqw; }
 .cc--pagbank .cc-tipo { right: 8cqw; top: 11.5%; font-size: 4.6cqw; }
 
@@ -69,6 +69,19 @@
 .cc--caixa .cc-marca small { font-size: 4.2cqw; }
 .cc--caixa .cc-final { left: 7%; bottom: 10%; }
 
+/* Bradesco e Santander (deitados): marca no alto, chip à esquerda */
+.cc--bradesco .cc__face { --c1: #d9144a; --c2: #9d1668; }
+.cc--santander .cc__face { --c1: #ee1010; --c2: #b80000; }
+.cc:is(.cc--bradesco, .cc--santander) .cc-casa { left: 6cqw; top: 8%; display: flex; align-items: center; gap: 2.4cqw; font-size: 7cqw; }
+.cc:is(.cc--bradesco, .cc--santander) .cc-casa img { width: 10cqw; }
+.cc:is(.cc--bradesco, .cc--santander) .cc-tipo { right: 6cqw; top: 11%; font-size: 4.2cqw; }
+.cc:is(.cc--bradesco, .cc--santander) .cc-chip { left: 8%; top: 37%; width: 13cqw; }
+.cc:is(.cc--bradesco, .cc--santander) .cc-onda { left: 24%; top: 40%; width: 8cqw; }
+.cc:is(.cc--bradesco, .cc--santander) .cc-visa { right: 5cqw; bottom: 9%; width: 21cqw; }
+.cc:is(.cc--bradesco, .cc--santander) .cc-master { right: 5cqw; bottom: 8%; width: 18cqw; }
+.cc:is(.cc--bradesco, .cc--santander) .cc-final { left: 7%; bottom: 11%; }
+.cc:is(.cc--bradesco, .cc--santander):is(.cc-e--prata, .cc-e--dourado) .cc-casa img { filter: brightness(0); }
+
 /* Demais bancos */
 .cc--generico .cc__face { background: radial-gradient(120% 90% at 0 0, rgba(255,255,255,.16), transparent 55%), linear-gradient(135deg, var(--c1), var(--c2)); }
 .cc--preto .cc__face { --c1: #232325; --c2: #050506; }
@@ -78,7 +91,7 @@
 .cc--verde .cc__face { --c1: #2f9e6e; --c2: #12503a; }
 .cc--prata .cc__face { --c1: #e9e9ea; --c2: #a9abae; --cor-texto: #1d1d1f; }
 .cc--dourado .cc__face { --c1: #f0d79a; --c2: #a67c35; --cor-texto: #2a1f08; }
-.cc--generico .cc-logo { left: 6cqw; top: 6cqw; height: 10cqw; max-width: 30cqw; object-fit: contain; }
+.cc--generico .cc-logo { left: 5cqw; top: 4cqw; width: 34cqw; height: 14cqw; object-fit: cover; }
 .cc--generico .cc-logo--inter { filter: brightness(0) invert(1); }
 .cc--generico.cc--prata .cc-logo--inter { filter: brightness(0); }
 .cc--generico .cc-banco { left: 6cqw; top: 8cqw; font-size: 5.5cqw; }
@@ -123,3 +136,47 @@
 [data-forma] { display: grid; gap: 14px; }
 @media (prefers-reduced-motion: reduce) { .cc, .cc__brilho { animation: none !important; } }
 .interruptor[hidden], [data-so-credito][hidden] { display: none; }
+
+/* Aparências: mesma disposição do cartão do banco, outra cor e acabamento */
+.cc.cc-e .cc__face { background: radial-gradient(120% 90% at 0 0, rgba(255,255,255,.14), transparent 55%), linear-gradient(155deg, var(--c1), var(--c2)); }
+.cc.cc-e--preto .cc__face { --c1: #252527; --c2: #070708; --cor-texto: #f4f4f2; }
+.cc.cc-e--marinho .cc__face { --c1: #1d2f63; --c2: #0a1230; --cor-texto: #f4f4f2; }
+.cc.cc-e--azul .cc__face { --c1: #1e9fe0; --c2: #0b5aa8; --cor-texto: #fff; }
+.cc.cc-e--vinho .cc__face { --c1: #7a1f4a; --c2: #350c24; --cor-texto: #fff; }
+.cc.cc-e--verde .cc__face { --c1: #1f7a55; --c2: #0b3a29; --cor-texto: #fff; }
+.cc.cc-e--roxo .cc__face { --c1: #9b3fd1; --c2: #4a1273; --cor-texto: #fff; }
+.cc.cc-e--amarelo .cc__face { --c1: #ffd32b; --c2: #f0ac00; --cor-texto: #1c1a14; }
+.cc.cc-e--win .cc__face { --c1: #232325; --c2: #070708; --cor-texto: #f4f4f2; box-shadow: 0 0 0 1.6cqw #ff7a00 inset, 0 18px 34px -18px rgba(0,0,0,.6); }
+.cc.cc-e--branco .cc__face { --c1: #fdfdfc; --c2: #dededb; --cor-texto: #1b1b1d; }
+.cc.cc-e--lavanda .cc__face { --c1: #cfc3f2; --c2: #9a87d6; --cor-texto: #1d1636; }
+/* metais: riscos finos de escovado */
+.cc.cc-e--grafite .cc__face, .cc.cc-e--prata .cc__face, .cc.cc-e--dourado .cc__face, .cc.cc-e--rose .cc__face { background: repeating-linear-gradient(100deg, rgba(255,255,255,.06) 0 1px, transparent 1px 3px), linear-gradient(120deg, var(--c2), var(--c1) 42%, var(--c2) 70%, var(--c1)); }
+.cc.cc-e--grafite .cc__face { --c1: #74767b; --c2: #35373b; --cor-texto: #fff; }
+.cc.cc-e--prata .cc__face { --c1: #f1f2f3; --c2: #a8abb0; --cor-texto: #1d1d1f; }
+.cc.cc-e--dourado .cc__face { --c1: #f3dd9f; --c2: #ab8238; --cor-texto: #2a1f08; }
+.cc.cc-e--rose .cc__face { --c1: #f4cdbd; --c2: #b97f6c; --cor-texto: #2d150e; }
+/* fundo claro: as artes brancas ficam escuras */
+.cc:is(.cc-e--prata, .cc-e--branco, .cc-e--lavanda, .cc-e--dourado, .cc-e--rose, .cc-e--amarelo) :is(.cc-revolut, .cc-mao, .cc-pagbank img, .cc-logo--inter) { filter: brightness(0) !important; }
+.cc:is(.cc-e--preto, .cc-e--win, .cc-e--grafite, .cc-e--marinho, .cc-e--azul, .cc-e--vinho, .cc-e--verde, .cc-e--roxo) .cc-logo { filter: brightness(0) invert(1); }
+.cc:is(.cc-e--prata, .cc-e--branco, .cc-e--lavanda, .cc-e--dourado, .cc-e--rose, .cc-e--amarelo, .cc-e--azul) .cc-agua { opacity: .2; }
+
+/* Carrossel de aparências no cadastro: arrastar para o lado */
+.cc-carrossel { display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }
+.cc-carrossel::-webkit-scrollbar { display: none; }
+.cc-slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(.9); opacity: .55; transition: transform .25s var(--suave), opacity .25s; }
+.cc-slide.ativo { transform: none; opacity: 1; }
+.cc-carrossel--em-pe { padding-inline: 23%; scroll-padding-inline: 23%; }
+.cc-slide .cc--em-pe { width: 100%; }
+.cc-escolha { margin: 0 0 6px; }
+.cc-escolha__dica { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cc-escolha__dica button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--borda); }
+.cc-escolha__dica button:disabled { opacity: .3; }
+.cc-escolha__dica p { margin: 0; text-align: center; font-size: 12.5px; color: var(--texto-2); }
+.cc-escolha__dica b { display: block; font-size: 15px; font-weight: 500; color: var(--texto); }
+
+/* Reflexo que acompanha a inclinação do celular (js/ui/reflexo.js põe --gx e --gy) */
+.reflexo-vivo .cc__face { transform: perspective(900px) rotateY(calc(var(--gx, 0) * 7deg)) rotateX(calc(var(--gy, 0) * -6deg)); }
+.reflexo-vivo .cc__brilho { animation: none; width: 55%; transform: translateX(calc(40% + var(--gx, 0) * 150% + var(--gy, 0) * 70%)) skewX(-12deg); }
+.cc-reflexo { display: block; margin: 0 auto 14px; }
+@media (prefers-reduced-motion: reduce) { .cc-slide { transition: none; } .reflexo-vivo .cc__face { transform: none; } .cc__brilho { display: none; } }
+.cc-carrossel { position: relative; }

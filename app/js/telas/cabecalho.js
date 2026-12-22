@@ -26,6 +26,7 @@ export function montarCabecalho(raiz) {
   <header class="cabecalho">
     <a class="cabecalho__marca" href="#/inicio" aria-label="norte · Painel">${logo(30)}<span data-saudacao>${saudacao(nomeGuardado())}</span></a>
     <div class="cabecalho__acoes">
+      <button type="button" class="botao-redondo botao-busca" data-buscar aria-label="Buscar lançamentos" title="Buscar">${icone('busca', 20)}</button>
       ${botaoTema()}
       <div class="ajustes-rapidos">
         <button type="button" class="botao-redondo botao-ajustes" aria-label="Configurações" title="Configurações" aria-haspopup="true" aria-expanded="false" aria-controls="menu-ajustes">${icone('ajustes', 20)}</button>

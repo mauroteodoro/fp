@@ -18,5 +18,8 @@ export function voltarParaHoje() {
 /** Lançamento que Movimentos deve mostrar e abrir ao entrar (vindo do Início). */
 export const focoMov = { id: null };
 
+/** Lançamento que o Extrato deve abrir ao entrar (vindo da lupa). */
+export const focoExtrato = { id: null, aba: null };
+
 /** Filtros da tela Movimentos (ficam enquanto o app está aberto). */
 export const filtrosMov = { busca: '', status: 'todos', conta: '' };
