@@ -28,6 +28,7 @@ import { html, montar, avisar, seguro } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
 import { travarZoom } from './ui/app-nativo.js';
+import { paginaPronta } from './ui/abertura.js';
 
 aplicarTema();
 aplicarOcultos();
@@ -187,7 +188,7 @@ app.addEventListener('click', (e) => {
 carregando();
 aoMudarSessao(async (usuario) => {
   definirConta(app, usuario, () => sair());
-  if (!usuario) { dadosAtuais = null; definirNome(app, ''); document.body.classList.remove('com-barra'); telaLogin(norte); return; }
+  if (!usuario) { dadosAtuais = null; definirNome(app, ''); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {
     const dados = await carregarDados(usuario.uid);
@@ -195,8 +196,9 @@ aoMudarSessao(async (usuario) => {
     dadosAtuais = dados;
     // sem nome cadastrado, não usa o começo do e-mail como nome
     definirNome(app, dados.perfil?.nome || dados.conta.nome);
-    if (semDados(dados) && !dados.conta.senha) { perguntarContaAntiga(); return; }
+    if (semDados(dados) && !dados.conta.senha) { perguntarContaAntiga(); paginaPronta(); return; }
     mostrarTela();
+    paginaPronta();
     await debitar(dados);
-  } catch (e) { falha(e); }
+  } catch (e) { falha(e); paginaPronta(); }
 });
