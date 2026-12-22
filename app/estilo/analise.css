@@ -16,7 +16,7 @@
 .ana-bloco__topo { display: flex; justify-content: space-between; align-items: center; }
 .ana-ic { flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--cor, var(--tinta)); background: color-mix(in srgb, var(--cor, var(--tinta)) 16%, transparent); }
 .ana-rosca { position: relative; width: min(240px, 100%); margin: 4px auto 18px; aspect-ratio: 1; }
-.ana-rosca svg { width: 100%; height: 100%; display: block; }
+.ana-rosca > svg { width: 100%; height: 100%; display: block; }
 .ana-arco { fill: none; stroke-width: 17; stroke-dasharray: var(--tam) var(--c); animation: ana-arco .9s var(--suave) var(--atraso) both; }
 @keyframes ana-arco { from { stroke-dasharray: 0 var(--c); } }
 .ana-rosca__meio { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2px; text-align: center; padding: 0 52px; }
@@ -51,7 +51,10 @@
 .ana-anel { fill: none; stroke: var(--sutil-forte); stroke-width: 5; }
 .ana-arco--meta { stroke: var(--ganho); stroke-width: 5; stroke-linecap: round; }
 .ana-metas em { font-style: normal; color: var(--texto-2); font-size: 13px; }
-.analise .ana-duplas { margin-bottom: 14px; }
+.analise .analise ul.ana-tipos, ul.ana-tipos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 6px; padding: 0; }
+.ana-tipos li { display: flex; gap: 8px; padding: 7px 12px; border-radius: var(--pilula); background: var(--sutil-forte); font-size: 13px; }
+.ana-tipos .valor { font-weight: 500; white-space: nowrap; }
+.ana-duplas { margin-bottom: 14px; }
 .ana-duplas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 .ana-duplas li { display: grid; gap: 3px; padding: 14px; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); min-width: 0; }
 .ana-duplas small { color: var(--texto-2); font-size: 12.5px; }

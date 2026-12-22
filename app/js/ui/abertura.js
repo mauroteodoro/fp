@@ -37,6 +37,14 @@ const freio = (t) => (t < 0.5 ? 2 * t * t : 1 - ((2 - 2 * t) ** 2) / 2);
 /** Quanto já andou um trecho que começa em `de` e dura `dur` (0 a 1). */
 const trecho = (agora, de, dur) => Math.min(1, Math.max(0, (agora - de) / dur));
 
+const meio = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+/** O começo de uma curva de Bézier até a fração `t` (de Casteljau). */
+function cortar([p0, p1, p2, p3], t) {
+  const a = meio(p0, p1, t), b = meio(p1, p2, t), c = meio(p2, p3, t);
+  const d = meio(a, b, t), e = meio(b, c, t);
+  return [p0, a, d, meio(d, e, t)];
+}
+
 /** Deve tocar? (uma vez por sessão, e nunca com movimento reduzido) */
 export function deveTocarAbertura() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -113,7 +121,7 @@ function rotaAte(vw, vh, fimX, fimY) {
   }
   const ate = [0];
   for (let i = 1; i < finos.length; i++) ate.push(ate[i - 1] + Math.hypot(finos[i][0] - finos[i - 1][0], finos[i][1] - finos[i - 1][1]));
-  return { pontos: finos, ate, total: ate.at(-1) };
+  return { trechos, pontos: finos, ate, total: ate.at(-1) };
 }
 
 /**
@@ -132,7 +140,9 @@ export function tocarAbertura(alvo, revelar = []) {
   const estilo = getComputedStyle(camada);
   const cor = estilo.color || '#1F1D1A';
   const fundo = getComputedStyle(document.documentElement).getPropertyValue('--noite').trim() || '#F2EFE9';
-  const vw = innerWidth, vh = innerHeight;
+  // o tamanho da própria camada: é nela que a palavra fica centralizada
+  const caixa = camada.getBoundingClientRect();
+  const vw = caixa.width || innerWidth, vh = caixa.height || innerHeight;
   const dpr = Math.min(3, devicePixelRatio || 1);
   tela.width = Math.round(vw * dpr);
   tela.height = Math.round(vh * dpr);
@@ -143,7 +153,7 @@ export function tocarAbertura(alvo, revelar = []) {
   const largura = Math.min(vw * 0.72, 520);
   const k = largura / LOGOTIPO.largura; // px por unidade da fonte, no centro
   const x0 = (vw - largura) / 2;
-  const y0 = vh / 2 - (LOGOTIPO.altura * k) / 2;
+  const y0 = vh / 2 - O.centro[1] * k; // o meio do "o" no meio da tela
   const [ox, oy] = O.centro;
   const cx = x0 + ox * k, cy = y0 + oy * k;
   const folha = mapa(vw, vh, cx, cy, largura * 0.62, cor, dpr);
@@ -164,20 +174,25 @@ export function tocarAbertura(alvo, revelar = []) {
     return r && r.width ? r : { left: 20, top: 16, height: 30 };
   };
 
+  // a parte já andada: curvas de verdade, cortadas no ponto certo, num traço só
+  // (sem emendas entre pedacinhos, que no iPhone podiam aparecer como pontos)
   function linha(parte) {
     const ate = rota.total * parte;
     if (ate <= 0) return;
-    g.beginPath();
-    g.moveTo(...rota.pontos[0]);
     let i = 1;
-    while (i < rota.pontos.length && rota.ate[i] <= ate) g.lineTo(...rota.pontos[i++]);
-    let fim = rota.pontos.at(-1);
-    if (i < rota.pontos.length) {
-      const a = rota.pontos[i - 1], b = rota.pontos[i];
-      const f = (ate - rota.ate[i - 1]) / (rota.ate[i] - rota.ate[i - 1] || 1);
-      fim = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-      g.lineTo(...fim);
-    }
+    while (i < rota.pontos.length - 1 && rota.ate[i] < ate) i++;
+    const f = Math.min(1, Math.max(0, (ate - rota.ate[i - 1]) / (rota.ate[i] - rota.ate[i - 1] || 1)));
+    const onde = i - 1 + f; // em passos de 1/200 de trecho
+    g.beginPath();
+    g.moveTo(...rota.trechos[0][0]);
+    let fim = rota.trechos[0][0];
+    rota.trechos.forEach((t, n) => {
+      const quanto = Math.min(1, onde / 200 - n);
+      if (quanto <= 0) return;
+      const [p0, p1, p2, p3] = cortar(t, quanto);
+      g.bezierCurveTo(...p1, ...p2, ...p3);
+      fim = p3;
+    });
     g.lineWidth = 1.4;
     g.stroke();
     // só a bolinha da frente, guiando; some ao encostar no "o"

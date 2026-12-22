@@ -5,7 +5,10 @@ const P = {
   pizza: '<path d="M11 3.2a9 9 0 1 0 9.8 9.8H11z"/><path d="M15 2.8a8 8 0 0 1 6.2 6.2H15z"/>',
   casa: '<path d="m3 10.5 9-7.5 9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/>',
   garfo: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1.5-3.5 4.5-3.5 9H17"/>',
-  carro: '<path d="M5 16h14M3.5 16v-4l2.2-5a2 2 0 0 1 1.8-1.2h9a2 2 0 0 1 1.8 1.2l2.2 5v4zM3.5 12h17M6 16v3M18 16v3"/>',
+  // de lado: capô, vidros e as duas rodas
+  carro: '<path d="M4.7 17H3a1 1 0 0 1-1-1v-3.2c0-.8.6-1.5 1.4-1.7L6 10.5l2.300-3a2 2 0 0 1 1.6-.8h4a2 2 0 0 1 1.6.8l2.6 3.3 2.7.7c.9.2 1.500 1 1.500 1.9V16a1 1 0 0 1-1 1h-1.7M9.3 17h5.400M6 10.5h12M11.500 6.700v3.800"/><circle cx="7" cy="17" r="2.300"/><circle cx="17" cy="17" r="2.300"/>',
+  // de frente: o carro chegando, para corridas por aplicativo
+  carroApp: '<path d="M4.500 11 6.300 6.200A2 2 0 0 1 8.200 5h7.600a2 2 0 0 1 1.900 1.200L19.500 11"/><rect x="3" y="11" width="18" height="7" rx="2.500"/><path d="M6 18v1.500M18 18v1.500M6.500 14.500h1.500M16 14.500h1.500M10 14.500h4M2 9.500h2M20 9.500h2"/>',
   coracao: '<path d="M12 20.5 4.2 13a5 5 0 0 1 7.1-7.1l.7.7.7-.7A5 5 0 0 1 19.8 13z"/>',
   livro: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/>',
   filme: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>',
