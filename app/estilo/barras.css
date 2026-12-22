@@ -43,11 +43,12 @@ body.com-folha .barra-telas { visibility: hidden; }
 
 .com-barra .botao-novo { bottom: calc(var(--barra-telas-h) + 20px); }
 .com-barra #avisos { bottom: calc(var(--barra-telas-h) + 80px); }
-.com-barra .inicio, .com-barra .extrato { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+.com-barra .inicio, .com-barra .extrato, .com-barra .analise { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 
 /* "Mais": quadros grandes, com lugar para crescer */
 .mais { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mais__item { min-height: 96px; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 14px 8px; border-radius: 22px; background: var(--cartao); border: 1px solid var(--borda); font-size: 14.5px; text-align: center; transition: background .2s, transform .15s var(--suave); }
+.mais__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .mais__item:active { transform: scale(.97); background: var(--sutil-forte); }
 .mais__item .avatar--g { width: 30px; height: 30px; font-size: 12px; }
 

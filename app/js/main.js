@@ -10,6 +10,7 @@ import { montarExtrato } from './telas/extrato.js';
 import { montarInicio } from './telas/painel.js';
 import { montarSalario } from './telas/salario.js';
 import { montarMetas } from './telas/metas.js';
+import { montarAnalise } from './telas/analise.js';
 import { montarPerfil } from './telas/perfil.js';
 import { avatar, fotoDaPessoa } from './ui/avatar.js';
 import { icone } from './ui/icones.js';
@@ -42,9 +43,9 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Painel', extrato: 'Extrato', salario: 'Salário', metas: 'Metas', perfil: 'Perfil' };
+const TELAS = { inicio: 'Painel', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', perfil: 'Perfil' };
 /** Na barra, o Painel fica no meio; o resto entra em "Mais". */
-const NA_BARRA = [['extrato', 'movimentos'], ['salario', 'dinheiro'], ['inicio', ''], ['metas', 'alvo']];
+const NA_BARRA = [['extrato', 'movimentos'], ['salario', 'dinheiro'], ['inicio', ''], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
 
@@ -53,7 +54,7 @@ function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
   const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item ${id === 'inicio' ? 'barra-telas__centro' : ''}" ${id === atual ? html`aria-current="page"` : ''}>${aba(id === 'inicio' ? logo(22) : icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">${NA_BARRA.map(item)}
-    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' ? html`aria-current="page"` : ''}>${aba(fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22), 'Mais')}</button></nav>`;
+    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' || atual === 'metas' ? html`aria-current="page"` : ''}>${aba(fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22), 'Mais')}</button></nav>`;
 }
 
 /** As outras telas e atalhos, num quadro que cresce junto com o app. */
@@ -62,6 +63,7 @@ function abrirMais(botao) {
   const tile = (attr, ic, nome) => html`<button type="button" class="mais__item" ${seguro(attr)}>${ic}<span>${nome}</span></button>`;
   const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
     ${tile('data-ir="perfil"', fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--g') : icone('pessoa', 24), 'Perfil')}
+    ${tile('data-ir="metas"', icone('alvo', 24), 'Metas')}
     ${tile('data-novo-lancamento', icone('mais', 24), 'Lançar')}
     ${tile('data-ocultar', icone(valoresOcultos() ? 'olho' : 'olhoFechado', 24), valoresOcultos() ? 'Mostrar valores' : 'Esconder valores')}
     ${tile('data-tema-mais', icone(escuro ? 'sol' : 'lua', 24), escuro ? 'Tema claro' : 'Tema escuro')}
@@ -91,6 +93,7 @@ function mostrarTela() {
   if (atual === 'extrato') montarExtrato(caixa, dadosAtuais);
   else if (atual === 'salario') montarSalario(caixa, dadosAtuais);
   else if (atual === 'metas') montarMetas(caixa, dadosAtuais);
+  else if (atual === 'analise') montarAnalise(caixa, dadosAtuais);
   else if (atual === 'perfil') {
     const guia = location.hash === '#/perfil/guia';
     if (guia) history.replaceState(null, '', '#/perfil');
