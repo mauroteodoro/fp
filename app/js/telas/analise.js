@@ -1,0 +1,171 @@
+// Análise: visual do mês e do ano. Rosca e barras por categoria (cada uma com seu
+// ícone), hábitos que pesam (delivery, combustível…), maiores gastos, colunas do
+// ano e o andamento das metas. Toque numa categoria para ver os gastos dela.
+import { html, montar, seguro } from '../ui/dom.js';
+import { icone } from '../ui/icones.js';
+import { valor, valorGrande, animarContagens } from '../ui/valores.js';
+import { abrirFolha } from '../ui/folha.js';
+import { topoFolha } from '../ui/campos.js';
+import { resumoDoMes, resumoDoAno, porCategoria, habitos, variacao } from '../motor/analise.js';
+import { projecaoMensal } from '../motor/projecao.js';
+import { nomeMes, nomeMesCurto } from '../motor/datas.js';
+
+/** Onde a pessoa estava na Análise (vale enquanto o app está aberto). */
+const visao = { modo: 'mes', ano: null, mes: null, colunaDoAno: null };
+
+const CORES = ['#E8664A', '#F0A12B', '#4FB36A', '#D65F8E', '#2FA68A', '#9C6BB3', '#D9BE22', '#B08660', '#8C8A83'];
+const ICONE_DA_CATEGORIA = [
+  [/morad|casa|alug/, 'casa'], [/aliment|comida|mercado/, 'garfo'], [/transp|carro|veic/, 'carro'], [/saud/, 'coracao'],
+  [/educ|escol|curso/, 'livro'], [/lazer|divers|viag/, 'filme'], [/divida|cartao|emprest|financ/, 'carteira'], [/compra|roupa/, 'sacola'], [/pet/, 'pata'], [/present/, 'presente'],
+];
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+export const iconeDaCategoria = (nome) => ICONE_DA_CATEGORIA.find(([r]) => r.test(semAcento(nome)))?.[1] || 'etiqueta';
+
+const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const pct = (p) => (p > 0 && p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
+
+function comparacao(agora, antes, nomeAntes) {
+  const v = variacao(agora, antes);
+  if (v === null) return '';
+  if (Math.abs(v) < 0.005) return html`<span class="ana-selo">Igual a ${nomeAntes}</span>`;
+  return html`<span class="ana-selo ${v > 0 ? 'ana-selo--mais' : 'ana-selo--menos'}">${icone(v > 0 ? 'cima' : 'baixo', 14)}<span class="rot">${Math.round(Math.abs(v) * 100)}% ${v > 0 ? 'a mais' : 'a menos'} que ${nomeAntes}</span></span>`;
+}
+
+/** Rosca: um arco por categoria, que se desenha ao entrar. */
+function rosca(cats) {
+  const R = 52, C = 2 * Math.PI * R;
+  let antes = 0;
+  const arcos = cats.map((c, i) => {
+    const tam = c.parte * C;
+    const vao = cats.length > 1 ? Math.min(2.5, tam * 0.4) : 0;
+    const arco = `<circle class="ana-arco" r="${R}" cx="64" cy="64" stroke="${CORES[i % CORES.length]}" style="--tam:${(tam - vao).toFixed(2)};--c:${C.toFixed(2)};--atraso:${i * 70}ms" stroke-dashoffset="${(-antes).toFixed(2)}"/>`;
+    antes += tam;
+    return arco;
+  }).join('');
+  return html`<div class="ana-rosca">
+    ${seguro(`<svg viewBox="0 0 128 128" aria-hidden="true"><g transform="rotate(-90 64 64)">${arcos}</g></svg>`)}
+    <div class="ana-rosca__meio"><span class="ana-ic" style="--cor:${CORES[0]}">${icone(iconeDaCategoria(cats[0].nome), 22)}</span><b>${pct(cats[0].parte)}</b><small>${cats[0].nome}</small></div>
+  </div>`;
+}
+
+const listaCategorias = (cats) => html`<ul class="ana-cats">${cats.map((c, i) => html`
+  <li><button type="button" class="ana-cat" data-cat="${c.nome}" style="--cor:${CORES[i % CORES.length]};--atraso:${i * 60}ms">
+    <span class="ana-ic">${icone(iconeDaCategoria(c.nome), 20)}</span>
+    <span class="ana-cat__corpo"><span class="ana-cat__linha"><b>${c.nome}</b>${valor(c.valor)}</span>
+      <span class="ana-cat__barra" aria-hidden="true"><i style="width:${Math.max(2, c.parte * 100).toFixed(1)}%"></i></span></span>
+    <small>${pct(c.parte)}</small>
+  </button></li>`)}</ul>`;
+
+const cartoesDeHabito = (lista, anterior, nomeAntes) => (lista.length ? html`
+  <section class="ana-bloco"><h2>Onde vale olhar</h2><ul class="ana-habitos">${lista.map((h, i) => {
+    const antes = anterior?.find((a) => a.id === h.id)?.valor || 0;
+    return html`<li><button type="button" class="ana-habito" data-habito="${h.id}" style="--cor:${CORES[(i + 1) % CORES.length]};--atraso:${i * 70}ms">
+      <span class="ana-ic">${icone(h.icone, 22)}</span><span>${h.nome}</span><b>${valor(h.valor)}</b>
+      <small>${h.itens.length} ${h.itens.length === 1 ? 'vez' : 'vezes'}</small>${comparacao(h.valor, antes, nomeAntes)}</button></li>`;
+  })}</ul></section>` : '');
+
+const maiores = (saidas) => {
+  const tres = [...saidas].sort((a, b) => b._valor - a._valor).slice(0, 3);
+  return html`<section class="ana-bloco"><h2>Maiores gastos</h2><ol class="ana-maiores">${tres.map((l, i) => html`
+    <li><i>${i + 1}</i><span><b>${l.descricao || 'Sem descrição'}</b><small>${l.categoria || 'Outros'}</small></span>${valor(l._valor)}</li>`)}</ol></section>`;
+};
+
+function blocoMetas(dados, hoje) {
+  const { metas } = projecaoMensal(dados, hoje, { meses: 12 });
+  const feitas = metas.filter((m) => m.falta <= 0.005).length;
+  const R = 20, C = 2 * Math.PI * R;
+  return html`<section class="ana-bloco"><header class="ana-bloco__topo"><h2>Metas</h2><a href="#/metas" class="ini-mais">${metas.length ? 'Ver todas' : 'Criar meta'}</a></header>
+    ${metas.length ? html`<p class="suave pequeno">${feitas} de ${metas.length} ${metas.length === 1 ? 'alcançada' : 'alcançadas'}</p>
+    <ul class="ana-metas">${metas.map((m, i) => html`<li>
+      ${seguro(`<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="${R}" class="ana-anel"/><g transform="rotate(-90 24 24)"><circle cx="24" cy="24" r="${R}" class="ana-arco ana-arco--meta" style="--tam:${((m.pct / 100) * C).toFixed(2)};--c:${C.toFixed(2)};--atraso:${i * 80}ms"/></g></svg>`)}
+      <span><b>${m.nome}</b><small>${m.falta <= 0.005 ? 'Alcançada' : html`Falta ${valor(m.falta)}`}</small></span><em>${Math.floor(m.pct)}%</em></li>`)}</ul>`
+    : html`<p class="suave pequeno">Nenhuma meta ainda.</p>`}</section>`;
+}
+
+const navegar = (rotulo) => html`<div class="ext-mes" role="group" aria-label="Período">
+  <button type="button" class="ext-mes__seta" data-passo="-1" aria-label="Anterior">${icone('voltar', 20)}</button>
+  <span class="ext-mes__nome" aria-live="polite">${rotulo}</span>
+  <button type="button" class="ext-mes__seta" data-passo="1" aria-label="Próximo">${icone('seta', 20)}</button></div>`;
+
+const vazio = (texto) => html`<div class="ana-vazio"><span class="ana-ic">${icone('pizza', 26)}</span><p>${texto}</p></div>`;
+
+function telaDoMes(dados, hoje) {
+  const r = resumoDoMes(dados, visao.ano, visao.mes, hoje);
+  const d = new Date(visao.ano, visao.mes - 1, 1);
+  const ant = resumoDoMes(dados, d.getFullYear(), d.getMonth(), hoje);
+  const cats = porCategoria(r.saidas);
+  const nomeAntes = nomeMes(d.getMonth());
+  return html`${navegar(html`${maiuscula(nomeMes(visao.mes))} <span class="suave">${visao.ano}</span>`)}
+  <div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto, { contar: true })}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}</div>
+  ${cats.length ? html`
+    <section class="ana-bloco ana-bloco--graf">${rosca(cats)}${listaCategorias(cats)}</section>
+    ${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
+    ${maiores(r.saidas)}` : vazio('Nenhum gasto lançado neste mês.')}`;
+}
+
+function telaDoAno(dados, hoje) {
+  const a = resumoDoAno(dados, visao.ano, hoje);
+  const teto = Math.max(1, ...a.meses.flatMap((m) => [m.entradas, m.gasto]));
+  const atual = visao.ano === hoje.getFullYear() ? hoje.getMonth() : visao.ano < hoje.getFullYear() ? 11 : -1;
+  const sel = visao.colunaDoAno ?? Math.max(0, atual);
+  const m = a.meses[sel];
+  const cats = porCategoria(a.saidas);
+  const sobra = a.entradas - a.gasto;
+  return html`${navegar(String(visao.ano))}
+  <div class="ana-total"><span>${atual < 0 ? 'Gastos previstos no ano' : atual < 11 ? `Gastos até ${nomeMes(atual)}` : 'Gastos no ano'}</span><div class="ext-saldo__valor">${valorGrande(a.gasto, { contar: true })}</div></div>
+  <ul class="ana-duplas">
+    <li><small>Entradas</small><b class="entra">${valor(a.entradas)}</b></li>
+    <li><small>${sobra < 0 ? 'Faltou' : 'Sobra'}</small><b class="${sobra < 0 ? 'sai' : 'entra'}">${valor(Math.abs(sobra))}</b></li>
+  </ul>
+  <section class="ana-bloco">
+    <div class="ana-colunas">${a.meses.map((x, i) => html`
+      <button type="button" class="ana-col ${i === sel ? 'ana-col--sel' : ''} ${i > atual ? 'ana-col--previsto' : ''}" data-coluna="${i}" aria-pressed="${String(i === sel)}" aria-label="${nomeMes(i)}" style="--atraso:${i * 35}ms">
+        <span class="ana-col__barras"><i class="ana-col__entra" style="height:${((x.entradas / teto) * 100).toFixed(1)}%"></i><i class="ana-col__sai" style="height:${((x.gasto / teto) * 100).toFixed(1)}%"></i></span>
+        <small>${nomeMesCurto(i).charAt(0).toUpperCase()}</small></button>`)}</div>
+    <p class="ana-col__info"><b>${maiuscula(nomeMes(sel))}${sel > atual ? ' (previsto)' : ''}</b><span class="entra">${valor(m.entradas)}</span><span class="sai">${valor(m.gasto)}</span></p>
+  </section>
+  ${cats.length ? html`<section class="ana-bloco ana-bloco--graf"><h2>Onde foi no ano</h2>${listaCategorias(cats)}</section>${cartoesDeHabito(habitos(a.saidas), null, '')}` : vazio('Nenhum gasto lançado neste ano.')}`;
+}
+
+export function telaAnalise(dados, hoje = new Date()) {
+  return html`<section class="extrato analise">
+    <header class="extrato__topo"><h1 class="extrato__titulo">Análise</h1></header>
+    <div class="ana-modo" role="group" aria-label="Período">${[['mes', 'Mês'], ['ano', 'Ano']].map(([v, n]) => html`<button type="button" data-modo="${v}" aria-pressed="${String(visao.modo === v)}">${n}</button>`)}</div>
+    ${visao.modo === 'mes' ? telaDoMes(dados, hoje) : telaDoAno(dados, hoje)}
+    ${blocoMetas(dados, hoje)}
+  </section>`;
+}
+
+/** Folha com os gastos de uma categoria ou hábito. */
+function detalhar(nome, itens) {
+  abrirFolha(html`${topoFolha(nome)}<ul class="ana-itens">${itens.map((l) => html`
+    <li><span><b>${l.descricao || 'Sem descrição'}</b><small>${l._data ? `${String(l._data.getDate()).padStart(2, '0')}/${String(l._data.getMonth() + 1).padStart(2, '0')}` : ''}${l.subcategoria ? ` · ${l.subcategoria}` : ''}</small></span>${valor(l._valor)}</li>`)}</ul>`, { rotulo: nome });
+}
+
+export function montarAnalise(alvo, dados) {
+  const hoje = new Date();
+  if (visao.ano === null) { visao.ano = hoje.getFullYear(); visao.mes = hoje.getMonth(); }
+  const raiz = document.createElement('div');
+  alvo.replaceChildren(raiz);
+  const renderizar = () => { montar(raiz, telaAnalise(dados, new Date())); animarContagens(raiz); };
+  raiz.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-modo],[data-passo],[data-coluna],[data-cat],[data-habito]');
+    if (!b) return;
+    const { modo, passo, coluna, cat, habito } = b.dataset;
+    if (modo) visao.modo = modo;
+    else if (passo) {
+      if (visao.modo === 'ano') { visao.ano += Number(passo); visao.colunaDoAno = null; }
+      else { const d = new Date(visao.ano, visao.mes + Number(passo), 1); visao.ano = d.getFullYear(); visao.mes = d.getMonth(); }
+    } else if (coluna) visao.colunaDoAno = Number(coluna);
+    else {
+      const saidas = visao.modo === 'ano' ? resumoDoAno(dados, visao.ano).saidas : resumoDoMes(dados, visao.ano, visao.mes).saidas;
+      const grupo = cat ? porCategoria(saidas).find((c) => c.nome === cat) : habitos(saidas).find((h) => h.id === habito);
+      if (grupo) detalhar(grupo.nome, grupo.itens);
+      return;
+    }
+    // trocar de coluna não refaz as animações
+    raiz.classList.toggle('ana-parada', !!coluna);
+    renderizar();
+  });
+  renderizar();
+}

@@ -8,17 +8,8 @@
 // o canvas da linha aparecia e as camadas com imagens SVG animadas (mapa e letras)
 // não; por isso nada aqui depende de imagem, camada ou animação do navegador.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
-// Logotipo "norte": n, r, t, e da Syne 700 (OFL) e, no lugar do "o", o símbolo do app
-// (o disco com a agulha no meio). Unidades da fonte, y para baixo.
-const LETRAS = {
-  n: 'M0 150H130V647H0ZM361 139Q407 139 446 151Q485 163 514 188Q543 213 559 252Q575 290 575 343V647H445V366Q445 303 414 274Q384 244 315 244Q263 244 221 264Q179 284 153 314Q127 345 123 378L122 327Q127 292 145 259Q163 226 194 198Q224 171 266 155Q308 139 361 139Z',
-  o: 'M1177 397L1176 372L1172 348L1166 325L1157 301L1148 279L1135 257L1120 237L1105 218L1087 202L1067 186L1047 173L1024 161L1000 153L977 146L952 141L927 139L962 354L1064 399L962 444L917 546L872 444L770 399L872 354L907 139L882 141L857 146L832 153L810 161L787 173L766 187L746 203L728 219L713 238L698 258L685 281L676 302L668 327L661 351L658 375L657 400L658 425L662 451L669 476L678 500L688 523L702 545L717 565L734 584L754 600L774 616L796 629L819 639L843 648L868 654L894 658L919 659L944 657L969 653L994 647L1018 638L1041 628L1063 614L1083 598L1102 582L1119 562L1134 542L1147 520L1157 497L1166 472L1172 448L1176 422Z',
-  r: 'M1261 647L1391 647L1391 374L1398 362L1407 346L1419 331L1428 321L1437 311L1448 302L1459 294L1472 286L1485 278L1499 272L1522 264L1546 259L1564 258L1582 257L1582 139L1568 139L1554 141L1541 143L1522 148L1511 152L1494 161L1479 170L1465 181L1453 192L1442 205L1431 218L1422 231L1414 245L1403 267L1396 284L1391 300L1391 150L1261 150Z',
-  t: 'M1746 150L1618 150L1618 251L1746 251L1746 647L1876 647L1876 251L2004 251L2004 150L1876 150L1876 14L1746 14Z',
-  e: 'M2521 482L2516 493L2510 503L2502 513L2492 522L2481 530L2467 538L2445 547L2421 554L2403 557L2384 558L2364 559L2346 558L2328 557L2312 554L2289 549L2274 544L2261 538L2248 531L2237 524L2226 516L2216 507L2203 492L2196 481L2190 471L2185 459L2180 448L2177 435L2175 423L2649 423L2650 407L2649 377L2647 348L2645 335L2639 309L2636 297L2632 285L2623 264L2617 253L2605 234L2590 217L2583 209L2566 194L2556 187L2537 175L2515 165L2503 161L2479 153L2453 147L2425 142L2395 140L2379 139L2347 139L2332 140L2302 142L2273 147L2246 153L2233 156L2208 165L2195 170L2173 181L2162 187L2141 201L2123 216L2106 232L2091 250L2084 260L2072 280L2062 301L2054 324L2048 348L2045 373L2044 400L2045 427L2049 452L2054 476L2062 499L2072 520L2085 540L2100 559L2116 576L2134 591L2154 605L2176 618L2199 628L2211 633L2237 642L2264 649L2277 651L2292 654L2321 657L2336 658L2367 659L2408 658L2445 653L2480 646L2501 640L2521 632L2548 619L2571 603L2586 592L2599 580L2605 573L2620 552L2632 530L2641 507L2647 482ZM2369 238L2380 239L2402 241L2422 245L2441 251L2449 255L2457 258L2473 268L2486 278L2491 284L2501 296L2506 302L2513 316L2515 323L2519 339L2520 347L2182 347L2187 332L2194 318L2198 311L2208 298L2219 286L2226 280L2240 270L2248 264L2256 260L2273 252L2292 246L2302 243L2312 241L2334 239L2345 238Z',
-};
-const G = { larg: 2650, alt: 659, oX: 657, oLado: 520, oTopo: 139, centroO: [917, 399] };
-const CAIXAS = { n: [0, 575], o: [657, 1177], r: [1261, 1582], t: [1618, 2004], e: [2044, 2650] };
+import { LETRAS, CAIXAS, O, LOGOTIPO } from './marca.js';
+
 const CHAVE = 'norte:abertura-vista';
 
 /** Curva de Bézier de tempo, como o cubic-bezier do CSS. */
@@ -150,13 +141,13 @@ export function tocarAbertura(alvo, revelar = []) {
   const g = tela.getContext('2d');
 
   const largura = Math.min(vw * 0.72, 520);
-  const k = largura / G.larg; // px por unidade da fonte, no centro
+  const k = largura / LOGOTIPO.largura; // px por unidade da fonte, no centro
   const x0 = (vw - largura) / 2;
-  const y0 = vh / 2 - (G.alt * k) / 2;
-  const [ox, oy] = G.centroO;
+  const y0 = vh / 2 - (LOGOTIPO.altura * k) / 2;
+  const [ox, oy] = O.centro;
   const cx = x0 + ox * k, cy = y0 + oy * k;
   const folha = mapa(vw, vh, cx, cy, largura * 0.62, cor, dpr);
-  const rota = rotaAte(vw, vh, cx, y0 + G.alt * k + 3);
+  const rota = rotaAte(vw, vh, cx, y0 + LOGOTIPO.altura * k + 3);
   const formas = Object.fromEntries(Object.entries(LETRAS).map(([n, d]) => [n, new Path2D(d)]));
 
   // tempos (ms)
@@ -189,10 +180,12 @@ export function tocarAbertura(alvo, revelar = []) {
     }
     g.lineWidth = 1.4;
     g.stroke();
-    if (parte < 1) {
-      g.globalAlpha *= 2;
+    // só a bolinha da frente, guiando; some ao encostar no "o"
+    const raio = 3.5 * Math.min(1, (1 - parte) / 0.04);
+    if (raio > 0) {
+      g.globalAlpha = 1;
       g.beginPath();
-      g.arc(fim[0], fim[1], 3, 0, Math.PI * 2);
+      g.arc(fim[0], fim[1], raio, 0, Math.PI * 2);
       g.fill();
     }
   }
@@ -218,12 +211,12 @@ export function tocarAbertura(alvo, revelar = []) {
     const sobe = saida(trecho(t, SOBE, 1000));
     if (sobe > 0 && !destino) destino = medir();
     const para = destino || { left: 0, top: 0, height: 0 };
-    const sFim = para.height / G.oLado;
+    const sFim = para.height / O.lado;
     const s = k + (sFim - k) * sobe;
     const px = x0 + (para.left - x0) * sobe;
-    const py = y0 + (para.top - G.oTopo * sFim - y0) * sobe;
+    const py = y0 + (para.top - O.topo * sFim - y0) * sobe;
     const recolhe = suave(trecho(t, RECOLHE + 150, 950));
-    const desliza = G.oX * recolhe;
+    const desliza = O.x * recolhe;
 
     const peca = (nome, alfa, dx) => {
       if (alfa <= 0) return;

@@ -2,6 +2,19 @@
 import { seguro } from './dom.js';
 
 const P = {
+  pizza: '<path d="M11 3.2a9 9 0 1 0 9.8 9.8H11z"/><path d="M15 2.8a8 8 0 0 1 6.2 6.2H15z"/>',
+  casa: '<path d="m3 10.5 9-7.5 9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/>',
+  garfo: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-2.5 1.5-3.5 4.5-3.5 9H17"/>',
+  carro: '<path d="M5 16h14M3.5 16v-4l2.2-5a2 2 0 0 1 1.8-1.2h9a2 2 0 0 1 1.8 1.2l2.2 5v4zM3.5 12h17M6 16v3M18 16v3"/>',
+  coracao: '<path d="M12 20.5 4.2 13a5 5 0 0 1 7.1-7.1l.7.7.7-.7A5 5 0 0 1 19.8 13z"/>',
+  livro: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 21H20v-3"/>',
+  filme: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5M3 15h5M16 9h5M16 15h5"/>',
+  sacola: '<path d="M5 8h14l-1 13H6zM8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',
+  etiqueta: '<path d="M3 11.5V4a1 1 0 0 1 1-1h7.500L21 12.5 12.500 21z"/><path d="M7.500 7.500h.01"/>',
+  pata: '<circle cx="6" cy="10" r="2"/><circle cx="10" cy="5.500" r="2"/><circle cx="14" cy="5.500" r="2"/><circle cx="18" cy="10" r="2"/><path d="M12 11c-3 0-5.500 4-5.500 6.500 0 3 3 3 5.500 2 2.500 1 5.500 1 5.500-2C17.500 15 15 11 12 11z"/>',
+  presente: '<path d="M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C10 2 5 4 8 7M12 7c2-5 7-3 4 0"/>',
+  entrega: '<path d="M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.500 1-1.500 1-3M12 7c0-1.500 1-1.500 1-3M16 7c0-1.500 1-1.500 1-3"/>',
+  posto: '<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M2.500 21h13M4 10h10M14 8h2a2 2 0 0 1 2 2v6.500a1.500 1.500 0 0 0 3 0V8l-3-3"/>',
   grade: '<rect x="4" y="4" width="6" height="6" rx="1.8"/><rect x="14" y="4" width="6" height="6" rx="1.8"/><rect x="4" y="14" width="6" height="6" rx="1.8"/><rect x="14" y="14" width="6" height="6" rx="1.8"/>',
   inicio: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   movimentos: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',

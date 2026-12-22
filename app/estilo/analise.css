@@ -1,0 +1,73 @@
+/* Análise (js/telas/analise.js) */
+.analise { padding-bottom: 40px; }
+.analise ul, .analise ol, ul.ana-itens { list-style: none; margin: 0; padding: 0; }
+.ana-cats { display: grid; }
+.ana-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--pilula); background: var(--sutil); margin-bottom: 14px; }
+.ana-modo button { height: 40px; border-radius: var(--pilula); color: var(--texto-2); transition: background-color .25s, color .25s; }
+.ana-modo button[aria-pressed="true"] { background: var(--tinta); color: var(--sobre-tinta); font-weight: 500; }
+.analise .ext-mes { margin-bottom: 8px; }
+.ana-total { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 8px 0 18px; }
+.ana-total > span:first-child { color: var(--texto-2); font-size: 14px; }
+.ana-selo { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; padding: 5px 10px; border-radius: var(--pilula); background: var(--sutil); color: var(--texto-2); }
+.ana-selo--mais { color: var(--perda); background: rgba(var(--perda-rgb), .12); }
+.ana-selo--menos { color: var(--ganho); background: rgba(var(--ganho-rgb), .12); }
+.ana-bloco { background: var(--cartao); border: 1px solid var(--borda); border-radius: 26px; padding: 18px 16px; margin-bottom: 14px; box-shadow: var(--sombra-cartao); }
+.ana-bloco h2 { font-size: 17px; font-weight: 500; margin-bottom: 12px; }
+.ana-bloco__topo { display: flex; justify-content: space-between; align-items: center; }
+.ana-ic { flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--cor, var(--tinta)); background: color-mix(in srgb, var(--cor, var(--tinta)) 16%, transparent); }
+.ana-rosca { position: relative; width: min(240px, 100%); margin: 4px auto 18px; aspect-ratio: 1; }
+.ana-rosca svg { width: 100%; height: 100%; display: block; }
+.ana-arco { fill: none; stroke-width: 17; stroke-dasharray: var(--tam) var(--c); animation: ana-arco .9s var(--suave) var(--atraso) both; }
+@keyframes ana-arco { from { stroke-dasharray: 0 var(--c); } }
+.ana-rosca__meio { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2px; text-align: center; padding: 0 52px; }
+.ana-rosca__meio b { font-size: 26px; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; }
+.ana-rosca__meio small { color: var(--texto-2); font-size: 12.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ana-cats { display: grid; gap: 2px; }
+.ana-cat { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 0; text-align: left; animation: ana-sobe .45s var(--suave) var(--atraso) both; }
+.ana-cat__corpo { flex: 1; min-width: 0; display: grid; gap: 7px; }
+.ana-cat__linha { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; }
+.ana-cat__linha b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ana-cat__linha .valor { white-space: nowrap; }
+.ana-cat__barra { display: block; height: 7px; border-radius: 7px; background: var(--sutil-forte); overflow: hidden; }
+.ana-cat__barra i { display: block; height: 100%; border-radius: inherit; background: var(--cor); transform-origin: left; animation: ana-cresce-x .8s var(--suave) var(--atraso) both; }
+.ana-cat > small { flex: none; width: 34px; text-align: right; color: var(--texto-2); font-size: 12px; }
+@keyframes ana-cresce-x { from { transform: scaleX(0); } }
+@keyframes ana-sobe { from { opacity: 0; transform: translateY(8px); } }
+.ana-habitos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ana-habitos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ana-habito { width: 100%; height: 100%; display: grid; justify-items: start; align-content: start; gap: 5px; text-align: left; padding: 14px; border-radius: 20px; background: color-mix(in srgb, var(--cor) 11%, transparent); font-size: 13.5px; animation: ana-sobe .5s var(--suave) var(--atraso) both; }
+.ana-habito .ana-ic { background: var(--cor); color: #fff; margin-bottom: 4px; }
+.ana-habito b { font-size: 18px; font-weight: 500; letter-spacing: -.02em; }
+.ana-habito small { color: var(--texto-2); font-size: 12px; }
+.ana-habito .ana-selo { background: none; padding: 0; justify-content: flex-start; font-size: 11.5px; }
+.ana-maiores li, .ana-itens li, .ana-metas li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.ana-maiores li + li, .ana-itens li + li, .ana-metas li + li { border-top: 1px solid var(--borda); }
+.ana-maiores li > span, .ana-itens li > span, .ana-metas li > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ana-maiores b, .ana-itens b, .ana-metas b { font-weight: 500; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ana-maiores small, .ana-itens small, .ana-metas small { color: var(--texto-2); font-size: 12.5px; }
+.ana-maiores i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); display: grid; place-items: center; font-style: normal; font-size: 12.5px; }
+.ana-maiores .valor, .ana-itens .valor { white-space: nowrap; }
+.ana-metas svg { flex: none; width: 44px; height: 44px; }
+.ana-anel { fill: none; stroke: var(--sutil-forte); stroke-width: 5; }
+.ana-arco--meta { stroke: var(--ganho); stroke-width: 5; stroke-linecap: round; }
+.ana-metas em { font-style: normal; color: var(--texto-2); font-size: 13px; }
+.analise .ana-duplas { margin-bottom: 14px; }
+.ana-duplas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.ana-duplas li { display: grid; gap: 3px; padding: 14px; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); min-width: 0; }
+.ana-duplas small { color: var(--texto-2); font-size: 12.5px; }
+.ana-duplas b { font-weight: 500; font-size: 16px; white-space: nowrap; }
+.ana-colunas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; height: 170px; }
+.ana-col { display: grid; grid-template-rows: 1fr 18px; justify-items: center; gap: 6px; padding: 6px 0 4px; border-radius: 10px; min-width: 0; }
+.ana-col--sel { background: var(--sutil-forte); }
+.ana-col__barras { display: flex; align-items: flex-end; gap: 2px; height: 100%; min-height: 0; }
+.ana-col__barras i { width: 7px; border-radius: 4px 4px 2px 2px; transform-origin: bottom; animation: ana-cresce-y .8s var(--suave) var(--atraso) both; }
+.ana-col__entra { background: var(--ganho); }
+.ana-col__sai { background: var(--perda); }
+.ana-col--previsto i { opacity: .45; }
+.ana-col small { font-size: 11px; color: var(--texto-2); }
+@keyframes ana-cresce-y { from { transform: scaleY(0); } }
+.ana-col__info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 12px; font-size: 13.5px; }
+.ana-col__info b { font-weight: 500; margin-right: auto; }
+.ana-vazio { display: grid; justify-items: center; gap: 10px; padding: 34px 10px; color: var(--texto-2); text-align: center; }
+.ana-parada *, .ana-parada .ana-arco { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .analise * { animation: none !important; } }
