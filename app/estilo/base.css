@@ -27,7 +27,13 @@ img { display: block; max-width: 100%; }
 
 /* Valores ocultos: borra em vez de trocar por asteriscos */
 .valor { transition: filter .25s var(--suave); }
-.ocultar-valores .valor { filter: blur(9px); user-select: none; }
+.ocultar-valores .valor { filter: blur(7px); user-select: none; color: var(--texto) !important; }
+.ocultar-valores .valor .centavos { color: var(--texto) !important; }
+/* Escondido, nada entrega se é positivo ou negativo. */
+.ocultar-valores .entra, .ocultar-valores .sai, .ocultar-valores .negativo { color: var(--texto) !important; }
+.ocultar-valores .ini-meta__barra i { background: var(--texto-3) !important; }
+/* Quem corta o texto cortaria o borrão num retângulo. */
+.ocultar-valores :has(> .valor) { overflow: visible !important; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

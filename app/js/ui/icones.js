@@ -2,6 +2,7 @@
 import { seguro } from './dom.js';
 
 const P = {
+  grade: '<rect x="4" y="4" width="6" height="6" rx="1.8"/><rect x="14" y="4" width="6" height="6" rx="1.8"/><rect x="4" y="14" width="6" height="6" rx="1.8"/><rect x="14" y="14" width="6" height="6" rx="1.8"/>',
   inicio: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   movimentos: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   carteira: '<rect x="2.5" y="5" width="19" height="15" rx="3"/><path d="M2.5 9.5h19M16 14.5h2"/>',
@@ -58,6 +59,11 @@ const OTICA = {
   clipe: [0, 0.3],
   editar: [0, -0.56],
   lua: [0.29, -0.29],
+  // Setas: o desenho é simétrico na grade, mas o olho pesa o lado aberto; vão 0,75 para a ponta.
+  voltar: [0.75, 0],
+  seta: [-0.75, 0],
+  cima: [0, 0.75],
+  baixo: [0, -0.75],
 };
 
 export const icone = (nome, tamanho = 20) => {

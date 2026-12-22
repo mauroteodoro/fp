@@ -1,7 +1,7 @@
 // Entradas calculadas do mês, sem contar duas vezes o que foi lançado à mão, e o saldo de cada uma.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { entradasDoTrabalho, tipoPeloTexto, marcarRecebido, saldosDoMes, previstasDoMes, origensDoMes } from '../../app/js/motor/recebimentos.js';
+import { entradasDoTrabalho, tipoPeloTexto, marcarRecebido, marcarGuardado, saldosDoMes, previstasDoMes, origensDoMes } from '../../app/js/motor/recebimentos.js';
 import { projecaoMensal } from '../../app/js/motor/projecao.js';
 import { extratoDoMes } from '../../app/js/motor/extrato.js';
 
@@ -60,7 +60,7 @@ test('extrato mostra as entradas calculadas e soma no saldo do mês', () => {
   assert.equal(Math.round(ex.totais.saldo * 100) / 100, SALARIO + 2000 - 500);
 });
 
-test('saldos do mês: gastos por data, por escolha, e 13º que sobra passa adiante', () => {
+test('saldos do mês: gastos por data, por escolha, e o 13º só aparece no mês em que cai', () => {
   const d = base([
     gasto(1, 1000, '10/11/2026'), gasto(2, 300, '25/11/2026'), gasto(3, 700, '26/11/2026', { origem: '13º' }),
     gasto(4, 900, '15/12/2026', { origem: '13º' }), gasto(5, 100, '10/02/2027', { origem: '13º' }),
@@ -71,12 +71,17 @@ test('saldos do mês: gastos por data, por escolha, e 13º que sobra passa adian
   assert.equal(nov.vale.saldo, 1700);
   assert.equal(nov.decimo.saldo, 1800);
   const dez = saldosDoMes(d, 2026, 11).find((s) => s.tipo === 'decimo');
-  assert.equal(dez.veio, 1800);
-  assert.equal(dez.saldo, Math.round((1800 + dez.valor - 900) * 100) / 100);
-  assert.deepEqual(origensDoMes(d, 2027, 0), ['Salário', 'Vale', '13º']);
+  // A 2ª parcela fica no mês dela; o que sobrou da 1ª não passa para dezembro.
+  assert.equal(dez.saldo, Math.round((dez.valor - 900) * 100) / 100);
+  assert.deepEqual(origensDoMes(d, 2027, 0), ['Salário', 'Vale']);
   // Dois meses depois o 13º não aparece mais; o gasto volta para a data.
   assert.deepEqual(origensDoMes(d, 2027, 1), ['Salário', 'Vale']);
   assert.equal(saldosDoMes(d, 2027, 1)[0].gasto, 100);
+  // O que já foi guardado sai da sobra.
+  const r = marcarGuardado({}, 2026, 10, 'decimo', 500);
+  const comGuardado = saldosDoMes({ ...d, recebimentos: r }, 2026, 10).find((x) => x.tipo === 'decimo');
+  assert.equal(comGuardado.saldo, 1300);
+  assert.deepEqual(marcarGuardado(r, 2026, 10, 'decimo', 0), {});
 });
 
 test('sem vale, só o salário; sem salário no perfil, nada', () => {

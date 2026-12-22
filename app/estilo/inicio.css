@@ -6,25 +6,28 @@
 .sai { color: var(--perda); }
 .inicio { max-width: 720px; margin: 0 auto; padding: 6px 20px calc(120px + env(safe-area-inset-bottom)); }
 
-/* Você tem hoje */
-.ini-hoje { padding: 4px 0 20px; }
-.ini-hoje__topo { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--texto-2); }
-.ini-hoje__valor { font-size: 40px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; margin: 0 0 14px; }
-.ini-hoje__valor .centavos { font-size: 20px; color: var(--texto-2); margin-left: 1px; }
+/* Você tem hoje: o bloco escuro (claro no tema escuro) com as linhas de rumo */
+.ini-hoje { padding: 4px 0 4px; }
+.ini-heroi { position: relative; overflow: hidden; border-radius: 28px; padding: 18px 20px 22px; background: var(--tinta); color: var(--sobre-tinta); margin-bottom: 14px; isolation: isolate; }
+.ini-heroi::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .16; background-image: linear-gradient(currentColor 1px, transparent 1px), linear-gradient(90deg, currentColor 1px, transparent 1px); background-size: 34px 34px; -webkit-mask-image: radial-gradient(120% 100% at 100% 0, #000, transparent 70%); mask-image: radial-gradient(120% 100% at 100% 0, #000, transparent 70%); }
+.ini-hoje__topo { display: flex; align-items: center; gap: 6px; font-size: 14px; opacity: .75; }
+.ini-hoje__topo .ext-olho { color: inherit; }
+.ini-hoje__valor { font-size: 42px; font-weight: 500; letter-spacing: -.045em; line-height: 1.1; margin-top: 4px; }
+.ini-hoje__valor .centavos { font-size: 20px; opacity: .65; margin-left: 1px; }
 .ini-hoje__valor.negativo { color: var(--perda); }
-
-.ini-hoje__guardado { margin: -8px 0 16px; font-size: 14px; color: var(--texto-2); }
+.ocultar-valores .ini-heroi .valor, .ocultar-valores .ini-heroi .centavos { color: var(--sobre-tinta) !important; }
+.ini-hoje__guardado { margin-top: 8px; font-size: 13.5px; opacity: .75; }
 
 /* Bancos: um quadro por banco; tocar abre as contas e os cofrinhos dele */
-.ini-tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ini-tile { width: 100%; height: 100%; min-height: 58px; padding: 10px; display: flex; align-items: center; gap: 9px; text-align: left; border-radius: 16px; background: var(--cartao); border: 1px solid var(--borda); transition: background .2s; -webkit-tap-highlight-color: transparent; }
-.ini-tile .selo { flex: none; width: 30px; height: 30px; }
+.ini-tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ini-tile { width: 100%; height: 100%; min-height: 112px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 34px auto auto; row-gap: 6px; justify-items: start; align-content: start; text-align: left; border-radius: 22px; background: var(--cartao); border: 1px solid var(--borda); transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.ini-tile .selo { width: 34px; height: 34px; margin-bottom: 4px; }
 .ini-tiles__longo { grid-column: 1 / -1; }
-.ini-tile > span:last-child { min-width: 0; display: grid; gap: 2px; }
-.ini-tile small { font-size: 12.5px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ini-tile b { font-size: 15px; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 385px) { .ini-tile { gap: 7px; } .ini-tile .selo { width: 26px; height: 26px; } .ini-tile b { font-size: 14px; } }
-@media (max-width: 359px) { .ini-tile { padding: 10px 8px; gap: 6px; } .ini-tile .selo { width: 22px; height: 22px; } .ini-tile b { font-size: 13px; } }
+.ini-tile small { font-size: 12.5px; color: var(--texto-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-tile b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ini-tile--novo { place-content: center; justify-items: center; grid-template-rows: auto auto; color: var(--texto-2); background: none; border-style: dashed; border-color: var(--borda-forte); }
+@media (max-width: 385px) { .ini-tile { padding: 14px; } .ini-tile b { font-size: 17px; } }
+@media (max-width: 345px) { .ini-tile { padding: 12px; } .ini-tile b { font-size: 15.5px; } }
 
 /* Salário, vale e os outros dinheiros do mês */
 .ini-secao__topo.ini-secao__topo--mes { padding-bottom: 4px; border-bottom: 0; }
@@ -33,10 +36,11 @@
 .ini-setas .ext-mes__seta { width: 40px; height: 40px; }
 .ini-saldos { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .ini-saldos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.ini-saldo { width: 100%; height: 100%; display: grid; gap: 8px; align-content: start; padding: 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.ini-saldo { width: 100%; height: 100%; display: grid; grid-template-rows: auto auto auto auto; gap: 10px; align-content: start; padding: 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); transition: background .2s; -webkit-tap-highlight-color: transparent; }
 .ini-saldo > * { min-width: 0; }
-.ini-saldo__topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; }
-.ini-saldo__topo b { font-size: 15px; font-weight: 500; }
+.ini-saldo__topo { display: grid; gap: 2px; }
+.ini-saldo__topo > *, .ini-saldo__valor small, .ini-saldo__conta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ini-saldo__topo b { font-size: 15.5px; font-weight: 500; }
 .ini-saldo small { font-size: 12.5px; color: var(--texto-2); }
 .ini-saldo__valor { display: grid; }
 .ini-saldo__valor b { font-size: 21px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
@@ -188,3 +192,17 @@
 }
 
 .ini-hoje__topo .ini-mais--so { margin-left: auto; padding: 0 12px; }
+
+/* Linha de atalho (próximos meses) */
+.ini-linha { width: 100%; min-height: 56px; margin-top: 8px; padding: 0 16px; display: flex; align-items: center; gap: 12px; text-align: left; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); font-size: 15px; -webkit-tap-highlight-color: transparent; }
+.ini-linha .rot { flex: 1; }
+.ini-linha:active { background: var(--sutil-forte); }
+/* Escolher gastos pagos com férias, 13º ou bônus */
+.ini-escolher { list-style: none; }
+.ini-escolher li { border-bottom: 1px solid var(--borda); }
+.ini-escolher label { display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 48px; font-size: 14.5px; cursor: pointer; }
+.ini-escolher input { width: 22px; height: 22px; flex: none; accent-color: var(--tinta); }
+.ini-escolher__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ini-escolher__texto b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-escolher__texto small { font-size: 12px; color: var(--texto-2); }
+@media (max-width: 345px) { .ini-saldo__conta { font-size: 11.5px !important; } .ini-saldo { padding: 12px 10px; } }
