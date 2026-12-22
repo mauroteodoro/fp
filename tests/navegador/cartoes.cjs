@@ -67,9 +67,23 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.locator('.folha .cc--nubank').count() === 2, `${n}: prévia do Nubank`);
     await print(pg, `${n}-1c-nubank`);
     await pg.click('.folha .cc-bancos label:has-text("Original")'); await pg.waitForTimeout(700);
-    conferir(await pg.locator('.folha .cc--original').count() === 1 && !(await pg.isVisible('.folha [name=final]')), `${n}: prévia sem conta`);
+    conferir(await pg.locator('.folha .cc--original').count() === 4 && (await pg.getAttribute('.folha .cc--original img', 'src')).endsWith('original-verde.webp') && !(await pg.isVisible('.folha [name=final]')), `${n}: prévia sem conta`);
     conferir((await pg.textContent('.folha [type=submit]')).includes('Criar conta Original'), `${n}: botão criar conta`);
     await print(pg, `${n}-1d-original`);
+    // cada banco: percorre as aparências e confere que todas as artes carregam
+    for (const banco of ['Santander', 'Bradesco', 'Itaú', 'Caixa', 'Revolut', 'Inter', 'Nubank', 'Original', 'Mercado Pago', 'PagBank']) {
+      await pg.click(`.folha .cc-bancos label:has-text("${banco}")`); await pg.waitForTimeout(500);
+      const slides = await pg.locator('.folha .cc-slide').count();
+      for (let i = 0; i < slides; i++) {
+        await pg.$eval('.folha [data-carrossel]', (t, k) => { const el = t.children[k]; t.scrollTo({ left: el.offsetLeft - (t.clientWidth - el.offsetWidth) / 2, behavior: 'instant' }); }, i);
+        await pg.waitForTimeout(250);
+        conferir(await pg.$$eval('.folha .cc-slide img', (im) => Promise.all(im.map((x) => x.decode().then(() => true, () => false))).then((r) => r.every(Boolean))), `${n}: artes do ${banco}`);
+        const desvio = await pg.$eval('.folha [data-carrossel]', (t, k) => { const a = t.getBoundingClientRect(), b = t.children[k].getBoundingClientRect(); return Math.abs(a.left + a.width / 2 - (b.left + b.width / 2)); }, i);
+        conferir(desvio < 3, `${n}: ${banco} ${i + 1} no meio (${desvio})`);
+        if (n === 'claro-390') await (await pg.$(`.folha .cc-slide >> nth=${i} >> .cc`)).screenshot({ path: `${process.argv[2]}/arte-${banco.replace(' ', '')}-${String(i).padStart(2, '0')}.png` });
+      }
+    }
+    await pg.click('.folha .cc-bancos label:has-text("Original")'); await pg.waitForTimeout(400);
     await fecharFolha(pg);
     await pg.evaluate(() => { location.hash = '#/contas'; }); await pg.waitForSelector('.contas [data-nova-conta]'); await pg.waitForTimeout(600);
     await semVazar(pg, '.contas', `${n} contas`);

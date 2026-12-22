@@ -11,59 +11,75 @@ export const MODELOS = { itau: 'em-pe', mp: 'em-pe', pagbank: 'em-pe', inter: 'e
 /**
  * Aparências de cada banco: [id, nome, detalhes]. Só entram cartões que existem
  * (conferidos em 22/dez/2026); a primeira é o padrão ('' no cartão gravado).
- * Detalhes: `bandeira` (sugerida), `nivel` (o que vem escrito junto) e `selo`.
+ * Detalhes: `bandeira` (sugerida); `foto` (a arte do próprio cartão, em
+ * assets/cartoes/fotos/<banco>-<foto>.webp) e, nela, `emPe`, `claro` (letra
+ * escura), `dono` (o cartão traz o nome impresso) e `pos` (onde vão os dígitos).
  */
+const foto = (arte, bandeira, extra) => ({ foto: arte, bandeira, ...extra });
+const EM_PE = { emPe: true };
 export const ESTILOS = {
   itau: [['', 'Platinum laranja', { nivel: 'Platinum' }],
-    ['personnalite', 'Personnalité', { bandeira: 'visa', nivel: 'Signature', selo: 'Personnalité' }],
-    ['personblack', 'Personnalité Black', { bandeira: 'master', nivel: 'black', selo: 'Personnalité' }],
-    ['uniclass', 'Uniclass', { bandeira: 'visa', nivel: 'Signature', selo: 'Uniclass' }],
-    ['azul', 'Azul', { bandeira: 'visa', nivel: 'Platinum', selo: 'Azul' }],
-    ['azulinfinite', 'Azul Infinite', { bandeira: 'visa', nivel: 'Infinite', selo: 'Azul' }],
-    ['latam', 'LATAM Pass Gold', { bandeira: 'master', nivel: 'gold', selo: 'LATAM PASS' }],
-    ['latamblack', 'LATAM Pass Black', { bandeira: 'master', nivel: 'black', selo: 'LATAM PASS' }],
-    ['pda', 'Pão de Açúcar', { bandeira: 'master', nivel: 'Platinum', selo: 'Pão de Açúcar' }],
-    ['theone', 'The One', { bandeira: 'master', nivel: 'black', selo: 'the one' }]],
+    ['personnalite', 'Personnalité Signature', foto('signature', 'visa', { emPe: true, dono: true })],
+    ['personblack', 'Personnalité Black', foto('personblack', 'master', EM_PE)],
+    ['theone', 'The One', foto('theone', 'master', { emPe: true, dono: true })],
+    ['worldlegend', 'World Legend', foto('worldlegend', 'master', { claro: true })],
+    ['uniclass', 'Uniclass Platinum', foto('uniclass', 'master', EM_PE)],
+    ['latam', 'LATAM Pass Platinum', foto('latam', 'master', EM_PE)],
+    ['latamblack', 'LATAM Pass Black', foto('latamblack', 'master', EM_PE)],
+    ['azul', 'Azul Skyline', foto('azul', 'master', { emPe: true, claro: true })],
+    ['pda', 'Pão de Açúcar Black', foto('pda', 'master', { emPe: true, dono: true })]],
   mp: [['', 'Mercado Pago']],
   pagbank: [['', 'PagBank']],
   revolut: [['', 'Standard roxo'],
-    ['metalpreto', 'Metal preto'],
-    ['metalprata', 'Metal prata'],
-    ['metaldourado', 'Metal dourado'],
-    ['metalbronze', 'Metal bronze'],
-    ['ultra', 'Ultra platinado']],
+    ['metalpreto', 'Metal preto', foto('metalpreto', 'visa')],
+    ['metalprata', 'Metal prata', foto('metalprata', 'visa', { claro: true })],
+    ['metaldourado', 'Metal dourado', foto('metaldourado', 'visa', { claro: true })],
+    ['metalbronze', 'Metal bronze', foto('metalbronze', 'visa')],
+    ['ultra', 'Ultra', foto('ultra', 'master')]],
   caixa: [['', 'Azul'],
-    ['gold', 'Gold', { nivel: 'Gold' }],
-    ['platinum', 'Platinum', { nivel: 'Platinum' }],
-    ['black', 'Black, Infinite ou Nanquim'],
-    ['diners', 'Diners Club', { bandeira: 'elo', nivel: 'Diners Club' }]],
+    ['black', 'Mastercard Black', foto('black', 'master')],
+    ['icone', 'Ícone Visa Infinite', foto('icone', 'visa')],
+    ['nanquim', 'Elo Nanquim', foto('nanquim', 'elo')],
+    ['diners', 'Elo Diners Club', foto('diners', 'elo')],
+    ['dinerscreme', 'Elo Diners Club claro', foto('dinerscreme', 'elo', { claro: true })]],
   inter: [['', 'Gold', { bandeira: 'master' }],
     ['platinum', 'Platinum', { bandeira: 'master' }],
     ['black', 'Prime', { bandeira: 'master' }],
+    ['mblack', 'Black', foto('mblack', 'master', { emPe: true, dono: true })],
     ['win', 'Win', { bandeira: 'master' }]],
-  bradesco: [['', 'Platinum', { bandeira: 'visa', nivel: 'Platinum' }],
-    ['nanquim', 'Elo Nanquim', { bandeira: 'elo', nivel: 'Nanquim' }],
-    ['elomais', 'Elo Mais', { bandeira: 'elo', nivel: 'Mais' }],
-    ['elografite', 'Elo Grafite', { bandeira: 'elo', nivel: 'Grafite' }],
-    ['black', 'Mastercard Black', { bandeira: 'master', nivel: 'black' }],
-    ['infinite', 'Visa Infinite', { bandeira: 'visa', nivel: 'Infinite' }],
-    ['aeternum', 'Aeternum', { bandeira: 'visa', nivel: 'Infinite', selo: 'ÆTERNUM' }],
-    ['prime', 'Prime', { bandeira: 'visa', nivel: 'Signature', selo: 'prime' }]],
-  nubank: [['', 'Roxinho', { bandeira: 'master' }], ['ultravioleta', 'Ultravioleta', { bandeira: 'master' }]],
-  original: [['', 'Black', { bandeira: 'master' }]],
-  santander: [['', 'Free'],
-    ['elite', 'Elite', { selo: 'ELITE' }],
-    ['unique', 'Unique', { selo: 'UNIQUE' }],
-    ['unlimited', 'Unlimited', { selo: 'UNLIMITED' }],
-    ['smilesgold', 'GOL Smiles Gold', { bandeira: 'visa', nivel: 'Gold', selo: 'GOL Smiles' }],
-    ['smilesplatinum', 'GOL Smiles Platinum', { bandeira: 'visa', nivel: 'Platinum', selo: 'GOL Smiles' }],
-    ['smilesinfinite', 'GOL Smiles Infinite', { bandeira: 'visa', nivel: 'Infinite', selo: 'GOL Smiles' }],
-    ['aadvantage', 'AAdvantage', { bandeira: 'master', selo: 'AAdvantage' }]],
+  bradesco: [['', 'Visa Infinite', foto('infinite', 'visa')],
+    ['black', 'Mastercard Black', foto('black', 'master')],
+    ['aeternum', 'Aeternum', foto('aeternum', 'visa')],
+    ['principal', 'Principal', foto('principal', 'visa', EM_PE)],
+    ['horizon', 'Horizon', foto('horizon', 'visa')],
+    ['marriott', 'Marriott Bonvoy', foto('marriott', 'visa')],
+    ['united', 'United MileagePlus', foto('united', 'visa')]],
+  nubank: [['', 'Roxinho', foto('roxinho', 'master', { emPe: true, dono: true })],
+    ['ultravioleta', 'Ultravioleta', foto('ultravioleta', 'master', { emPe: true, dono: true })]],
+  original: [['', 'Verde', foto('verde', 'master', { dono: true })],
+    ['gold', 'Gold', foto('gold', 'master', { dono: true, claro: true })],
+    ['platinum', 'Platinum', foto('platinum', 'master', { dono: true })],
+    ['black', 'Black', foto('black', 'master', { dono: true })]],
+  santander: [['', 'Free', foto('free', 'visa', { emPe: true, pos: 'base' })],
+    ['sx', 'SX', foto('sx', 'visa', { pos: 'recuo' })],
+    ['elite', 'Elite', foto('elite', 'master', { dono: true })],
+    ['unique', 'Unique', foto('unique', 'master', { dono: true, pos: 'recuo' })],
+    ['unlimited', 'Unlimited', foto('unlimited', 'master', { dono: true })],
+    ['aadvantage', 'AAdvantage', foto('aadvantage', 'master', { dono: true })],
+    ['smilesinfinite', 'GOL Smiles Infinite', foto('smilesinfinite', 'visa')]],
 };
 export const estilosDoBanco = (banco) => ESTILOS[banco] || [['', 'Cor do banco']];
 /** Bandeira de uma aparência: a do cartão real que ela copia, ou a do banco. */
 export const bandeiraDoEstilo = (banco, tipo, estilo) => (tipo === 'credito' && estilosDoBanco(banco).find(([id]) => id === estilo)?.[2]?.bandeira) || bandeiraPadrao(banco, tipo);
 const classeDoEstilo = (c, banco) => (c.estilo && estilosDoBanco(banco).some(([id]) => id === c.estilo) ? `cc-e cc-e--${c.estilo}` : '');
+
+const detalhesDe = (banco, estilo) => (estilosDoBanco(banco).find(([id]) => id === (estilo || '')) || estilosDoBanco(banco)[0])[2] || {};
+/** 'em-pe' ou 'deitado': vale o desenho do cartão escolhido, não só o do banco. */
+export const formatoDe = (banco, estilo) => {
+  const d = detalhesDe(banco, estilo);
+  if (d.foto) return d.emPe ? 'em-pe' : 'deitado';
+  return MODELOS[banco] || 'deitado';
+};
 
 /** Nome do modelo escolhido ("Prime", "Metal preto"); '' se o banco só tem um. */
 export const nomeDoModelo = (banco, estilo) => {
@@ -122,10 +138,7 @@ function miolo(banco, c, conta, dono) {
   const bandeira = c.bandeira || bandeiraPadrao(banco, c.tipo);
   const marca = bandeira === 'master' ? MASTER : bandeira === 'visa' ? VISA : bandeira === 'elo' ? '<b class="cc-elo">elo</b>' : '';
   const tipo = debito ? 'débito' : 'crédito';
-  const detalhes = estilosDoBanco(banco).find(([id]) => id === c.estilo)?.[2] || {};
-  const { selo } = detalhes;
-  const nivel = debito ? '' : detalhes.nivel; // "Black", "Infinite"… são de crédito
-  const nomeDoSelo = selo ? html`<b class="cc-selo">${selo}</b>` : '';
+  const nivel = debito ? '' : detalhesDe(banco, c.estilo).nivel; // "Platinum" é de crédito
   if (banco === 'inter') {
     return html`${seguro(marca)}${seguro(ONDA)}${seguro(chip('prata', true))}
       <span class="cc-dono">${dono || tipo}</span>${seguro(numero(c))}
@@ -133,7 +146,7 @@ function miolo(banco, c, conta, dono) {
   }
   if (banco === 'itau') {
     return html`<span class="cc-marca">${seguro(marca)}<small>${nivel || tipo}</small></span>${seguro(chip('prata', true))}
-      <img class="cc-itau" src="${ARTE}/itau.svg" alt="Itaú">${nomeDoSelo}${seguro(numero(c))}`;
+      <img class="cc-itau" src="${ARTE}/itau.svg" alt="Itaú">${seguro(numero(c))}`;
   }
   if (banco === 'mp') {
     return html`${seguro(relevo(LETRAS_MP))}${seguro(CHIP_MP)}${seguro(ONDA)}
@@ -148,31 +161,26 @@ function miolo(banco, c, conta, dono) {
     return html`<img class="cc-revolut" src="${ARTE}/revolut.svg" alt="Revolut">${seguro(chip('prata'))}
       ${seguro(marca)}${seguro(numero(c))}<small class="cc-tipo">${tipo}</small>`;
   }
-  if (banco === 'nubank') {
-    const violeta = c.estilo === 'ultravioleta';
-    return html`${seguro(chip('prata'))}${seguro(ONDA)}${violeta ? '' : seguro(marca)}
-      <span class="cc-nome"><img src="${ARTE}/${violeta ? 'nu-prata' : 'nu'}.svg" alt="Nubank">${violeta ? '' : html`<b>${dono}</b>`}</span>${seguro(numero(c))}`;
-  }
-  if (banco === 'original') {
-    return html`<i class="cc-hex"></i><i class="cc-hex"></i><img class="cc-original" src="${ARTE}/original.svg" alt="Original">
-      ${seguro(chip('prata'))}${seguro(ONDA)}${seguro(marca)}<span class="cc-nome"><b>${dono}</b>${seguro(numero(c))}</span>`;
-  }
-  if (banco === 'bradesco' || banco === 'santander') {
-    return html`<span class="cc-casa"><img src="${ARTE}/${banco}.svg" alt=""><b>${banco === 'bradesco' ? 'bradesco' : 'Santander'}</b></span>
-      <small class="cc-tipo">${nivel || tipo}</small>${nomeDoSelo}${seguro(chip(['elomais', 'smilesgold'].includes(c.estilo) ? 'ouro' : 'prata'))}${seguro(ONDA)}${seguro(marca)}${seguro(numero(c))}`;
-  }
   const rotulo = nivel || (conta?.tipo === 'poupanca' ? 'Poupança' : tipo);
-  return html`<small class="cc-rotulo">${rotulo}</small><img class="cc-x" src="${ARTE}/caixa-x.svg" alt="Caixa">${seguro(chip(['platinum', 'black'].includes(c.estilo) ? 'prata' : 'ouro'))}
+  return html`<small class="cc-rotulo">${rotulo}</small><img class="cc-x" src="${ARTE}/caixa-x.svg" alt="Caixa">${seguro(chip('ouro'))}
     <span class="cc-marca">${seguro(marca)}${debito && bandeira === 'visa' ? html`<small>Electron</small>` : ''}</span>${seguro(numero(c))}`;
+}
+
+/** A arte do próprio cartão; por cima, só o nome (onde há) e os 4 últimos dígitos. */
+function fotografia(banco, c, d, dono) {
+  const nome = BANCOS[banco]?.nome || banco;
+  return html`<img class="cc-foto" src="${ARTE}/fotos/${banco}-${d.foto}.webp" alt="${nome}" draggable="false" decoding="async">
+    <span class="cc-impresso cc-impresso--${d.pos || (d.emPe ? 'meio' : 'canto')}">${seguro(numero(c))}${d.dono && dono ? html`<b>${dono}</b>` : ''}</span>`;
 }
 
 /** O cartão desenhado. */
 export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = {}) {
   const banco = conta ? bancoValido(conta) : 'outros';
-  const formato = MODELOS[banco];
-  if (formato) {
-    return html`<span class="cc cc--${formato} cc--${banco} ${classeDoEstilo(c, banco)} ${classe}" style="--atraso:${atraso}ms"><span class="cc__face">
-      <span class="cc__brilho" aria-hidden="true"></span>${miolo(banco, c, conta, dono)}</span></span>`;
+  if (MODELOS[banco]) {
+    const d = detalhesDe(banco, c.estilo);
+    const extra = d.foto ? `cc--foto ${d.claro ? 'cc--claro' : ''}` : '';
+    return html`<span class="cc cc--${formatoDe(banco, c.estilo)} cc--${banco} ${extra} ${classeDoEstilo(c, banco)} ${classe}" style="--atraso:${atraso}ms"><span class="cc__face">
+      <span class="cc__brilho" aria-hidden="true"></span>${d.foto ? fotografia(banco, c, d, dono) : miolo(banco, c, conta, dono)}</span></span>`;
   }
   const nome = conta ? BANCOS[banco]?.nome || conta.nome : 'Conta';
   const logo = logoDoBanco(banco);

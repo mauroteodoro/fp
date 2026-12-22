@@ -9,7 +9,7 @@ import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, folhaForm, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido, selo } from '../ui/selo.js';
 import { pedidoDeConta } from '../ui/estado.js';
-import { cartaoVisual, MODELOS, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo } from '../ui/cartao-visual.js';
+import { cartaoVisual, formatoDe, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo } from '../ui/cartao-visual.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
@@ -50,7 +50,7 @@ export function cartoesDasContas(dados, ids) {
   const meus = (dados.cartoes || []).filter((c) => ids.includes(c.contaId));
   return html`<section class="cc-da-conta"><header class="ini-secao__topo"><h3>Cartões</h3>
       <button type="button" class="ini-mais" data-novo-cartao="${ids[0]}">${icone('mais', 14)}<span class="rot">Cartão</span></button></header>
-    ${meus.length ? html`<div class="cc-fila">${meus.map((c, i) => html`<button type="button" class="cc-botao ${MODELOS[bancoDe(dados, c)] === 'em-pe' ? 'cc-botao--em-pe' : ''}" data-cartao="${c.id}" aria-label="Cartão final ${c.final}">${cartaoVisual(c, contaDe(dados, c), { atraso: i * 90, dono: donoDe(dados) })}</button>`)}</div>`
+    ${meus.length ? html`<div class="cc-fila">${meus.map((c, i) => html`<button type="button" class="cc-botao ${formatoDe(bancoDe(dados, c), c.estilo) === 'em-pe' ? 'cc-botao--em-pe' : ''}" data-cartao="${c.id}" aria-label="Cartão final ${c.final}">${cartaoVisual(c, contaDe(dados, c), { atraso: i * 90, dono: donoDe(dados) })}</button>`)}</div>`
     : html`<p class="suave pequeno">Nenhum cartão nesta conta ainda.</p>`}</section>`;
 }
 
@@ -139,9 +139,8 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
     form.querySelector('[data-so-credito]').hidden = f.tipo === 'debito';
     if (!estilosDoBanco(banco).some(([id]) => id === f.estilo)) form.elements.estilo.value = '';
     const cor = cartao?.contaId === f.contaId ? cartao.cor : corDoBanco(banco);
-    trilho.classList.toggle('cc-carrossel--em-pe', MODELOS[banco] === 'em-pe');
     form.querySelector('.cc-escolha__dica').hidden = estilosDoBanco(banco).length < 2;
-    montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide">${cartaoVisual(
+    montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide ${formatoDe(banco, estilo) === 'em-pe' ? 'cc-slide--em-pe' : ''}">${cartaoVisual(
       { ...f, cor, estilo, bandeira: bandeiraMexida ? f.bandeira : bandeiraDoEstilo(banco, f.tipo, estilo), final: String(f.final).padStart(4, '•').slice(-4) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
     const i = indice();
     marcar(i);
