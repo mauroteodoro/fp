@@ -68,20 +68,6 @@
 .cc--caixa .cc-marca small { font-size: 4.2cqw; }
 .cc--caixa .cc-final { left: 7%; bottom: 10%; }
 
-/* Bradesco e Santander (deitados): marca no alto, chip à esquerda */
-.cc--bradesco .cc__face { background: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.6px) 0 0 / 6px 6px, linear-gradient(125deg, #8d9094, #6c6f73 55%, #484b4f); }
-.cc--santander .cc__face { background: url('../../assets/cartoes/santander-free.svg') center / cover, #0b0708; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-casa { left: 6cqw; top: 8%; display: flex; align-items: center; gap: 2.4cqw; font-size: 7cqw; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-casa img { width: 10cqw; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-tipo { right: 6cqw; top: 11%; font-size: 4.2cqw; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-chip { left: 8%; top: 37%; width: 13cqw; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-onda { left: 24%; top: 40%; width: 8cqw; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-visa { right: 5cqw; bottom: 9%; width: 21cqw; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-master { right: 5cqw; bottom: 8%; width: 18cqw; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-final { left: 7%; bottom: 11%; }
-.cc:is(.cc--bradesco, .cc--santander) .cc-elo { right: 5cqw; bottom: 9%; }
-.cc--bradesco.cc-e--aeternum .cc-onda { left: auto; right: 5cqw; }
-
 /* Demais bancos */
 .cc--generico .cc__face { background: radial-gradient(120% 90% at 0 0, rgba(255,255,255,.16), transparent 55%), linear-gradient(135deg, var(--c1), var(--c2)); }
 .cc--preto .cc__face { --c1: #232325; --c2: #050506; }
@@ -134,14 +120,6 @@
 @media (prefers-reduced-motion: reduce) { .cc, .cc__brilho { animation: none !important; } }
 .interruptor[hidden], [data-so-credito][hidden] { display: none; }
 
-/* Revolut: Metal e Ultra */
-.cc--revolut.cc-e--metalpreto .cc__face { background: linear-gradient(115deg, #0c0c0e, #2c2c31 45%, #070709 75%); }
-.cc--revolut.cc-e--metalprata .cc__face { background: linear-gradient(115deg, #dcdee1, #92959b 50%, #c3c5c9); }
-.cc--revolut.cc-e--metaldourado .cc__face { background: linear-gradient(115deg, #efdcb8, #d8bc8e 55%, #e9d3ab); }
-.cc--revolut.cc-e--metalbronze .cc__face { background: linear-gradient(115deg, #c9a08a, #8b6553 55%, #b48b76); }
-.cc--revolut.cc-e--ultra .cc__face { background: linear-gradient(118deg, #eceef2 0, #8b8e97 30%, #1a1a1f 68%, #08080a); }
-.cc--revolut:is(.cc-e--metalprata, .cc-e--metaldourado) .cc-revolut { filter: brightness(0) invert(1) drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
-
 /* Inter (em pé): chip no alto, nome no meio, "inter" embaixo */
 .cc--inter .cc__face { --c1: #ff8a0a; --c2: #ff6b00; }
 .cc--inter .cc-chip { left: 45%; top: 11%; width: 17cqw; }
@@ -157,77 +135,31 @@
 .cc--inter.cc-e--win .cc-master { top: 6%; bottom: auto; right: auto; left: 7cqw; }
 .cc--inter .cc-win { right: 8cqw; bottom: 7%; font-size: 17cqw; font-style: italic; color: #ff7a00; }
 
-/* Itaú: os cartões de cada linha (mesma disposição, outro fundo e nome) */
-.cc--itau .cc-selo { font-weight: 600; font-size: 7cqw; }
-.cc--itau.cc-e .cc-final { top: 46%; bottom: auto; }
-.cc--itau:is(.cc-e--personnalite, .cc-e--personblack) .cc__face { background: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 5px), linear-gradient(160deg, #14205a, #0a1033); }
-.cc--itau.cc-e--personblack .cc__face { background: repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, transparent 1px 5px), linear-gradient(160deg, #161616, #050505); }
-.cc--itau:is(.cc-e--personnalite, .cc-e--personblack) .cc-itau { left: 36%; top: 68%; width: 28cqw; filter: grayscale(1) invert(1) brightness(.92); }
-.cc--itau:is(.cc-e--personnalite, .cc-e--personblack) .cc-selo { left: 18%; right: 18%; bottom: 5%; padding-top: 3cqw; border-top: 1px solid #d96a28; text-align: center; font-weight: 400; font-size: 6.4cqw; }
-.cc--itau.cc-e--uniclass .cc__face { background: #0432a0; }
-.cc--itau.cc-e--uniclass .cc-itau { left: 36%; top: 72%; width: 28cqw; filter: grayscale(1) invert(1); }
-.cc--itau.cc-e--uniclass .cc-selo { right: 5cqw; top: 6%; writing-mode: vertical-rl; font-weight: 400; font-size: 8cqw; }
-.cc--itau.cc-e--uniclass .cc-selo::before { content: 'Itaú '; font-weight: 700; }
-.cc--itau.cc-e--azul .cc__face { background: radial-gradient(90% 60% at 0 0, #1b4aa0, transparent 70%), linear-gradient(165deg, #062060, #05083a); }
-.cc--itau.cc-e--azulinfinite .cc__face { --cor-texto: #0c1f55; background: linear-gradient(160deg, #fbfbf9, #dfe2ee 65%, #c3d2ee); }
-.cc--itau:is(.cc-e--azul, .cc-e--azulinfinite) .cc-itau { display: none; }
-.cc--itau:is(.cc-e--azul, .cc-e--azulinfinite) .cc-selo { left: 0; right: 0; bottom: 7%; text-align: center; font-size: 22cqw; font-weight: 700; }
-.cc--itau.cc-e--latam .cc__face { background: repeating-linear-gradient(68deg, transparent 0 14%, rgba(255,255,255,.08) 14% 22%) bottom / 100% 40% no-repeat, linear-gradient(0deg, #12030a, #6d0428 55%, #c2003f); }
-.cc--itau.cc-e--latamblack .cc__face { background: repeating-linear-gradient(68deg, transparent 0 14%, rgba(255,255,255,.07) 14% 22%) bottom / 100% 40% no-repeat, linear-gradient(160deg, #222, #050505); }
-.cc--itau:is(.cc-e--latam, .cc-e--latamblack) .cc-itau { left: auto; right: 7cqw; top: auto; bottom: 7%; width: 20cqw; filter: grayscale(1) invert(1); }
-.cc--itau:is(.cc-e--latam, .cc-e--latamblack) .cc-selo { left: 7cqw; bottom: 8%; font-size: 9cqw; }
-.cc--itau.cc-e--pda .cc__face { background: #052508; }
-.cc--itau.cc-e--pda .cc-itau { left: auto; right: 7cqw; top: auto; bottom: 7%; width: 18cqw; filter: grayscale(1) invert(1); }
-.cc--itau.cc-e--pda .cc-selo { left: 7cqw; bottom: 9%; font-size: 7cqw; }
-.cc--itau.cc-e--theone .cc__face { background: repeating-radial-gradient(circle at 0 100%, transparent 0 13px, rgba(199,165,90,.16) 13px 14px), linear-gradient(160deg, #141414, #030303); }
-.cc--itau.cc-e--theone .cc-itau { left: auto; right: 7cqw; top: auto; bottom: 7%; width: 20cqw; filter: grayscale(1) invert(1) brightness(.92); }
-.cc--itau.cc-e--theone .cc-selo { left: 8cqw; bottom: 9%; color: #c7a55a; font-size: 10cqw; }
+.cc--inter:is(.cc-e--black, .cc-e--win) .cc-master { filter: grayscale(1) brightness(1.35); }
 
-/* Santander: Elite, Unique, Unlimited e os de companhias aéreas */
-.cc--santander .cc-selo { left: 0; right: 0; top: 43%; text-align: center; font-size: 4.6cqw; font-weight: 500; letter-spacing: .5em; text-indent: .5em; }
-.cc--santander.cc-e:is(.cc-e--elite, .cc-e--unique, .cc-e--unlimited) .cc-onda { left: auto; right: 5cqw; }
-.cc--santander.cc-e--elite .cc__face { background: repeating-linear-gradient(2deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px), linear-gradient(120deg, #56575a, #2c2d2f); }
-.cc--santander.cc-e--unique .cc__face { background: repeating-linear-gradient(2deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px), linear-gradient(120deg, #35302b, #171412); }
-.cc--santander.cc-e--unlimited .cc__face { background: #030303; }
-.cc--santander.cc-e--unlimited :is(.cc-casa, .cc-selo) { opacity: .6; }
-.cc--santander:is(.cc-e--smilesgold, .cc-e--smilesplatinum, .cc-e--smilesinfinite, .cc-e--aadvantage) .cc-casa { left: auto; right: 5cqw; font-size: 5.6cqw; }
-.cc--santander:is(.cc-e--smilesgold, .cc-e--smilesplatinum, .cc-e--smilesinfinite, .cc-e--aadvantage) .cc-casa img { width: 7cqw; }
-.cc--santander:is(.cc-e--smilesgold, .cc-e--smilesplatinum, .cc-e--smilesinfinite, .cc-e--aadvantage) .cc-selo { left: 6cqw; right: auto; top: 10%; letter-spacing: 0; text-indent: 0; font-size: 5.6cqw; font-weight: 700; }
-.cc--santander:is(.cc-e--smilesgold, .cc-e--smilesplatinum, .cc-e--smilesinfinite, .cc-e--aadvantage) .cc-tipo { top: auto; bottom: 26%; }
-.cc--santander.cc-e--smilesgold .cc__face { background: radial-gradient(60% 90% at 72% 45%, transparent 58%, rgba(240,205,120,.55) 59% 59.8%, transparent 61%), linear-gradient(125deg, #7a2b0c, #b86a20); }
-.cc--santander.cc-e--smilesplatinum .cc__face { background: radial-gradient(60% 90% at 72% 45%, transparent 58%, rgba(255,255,255,.45) 59% 59.8%, transparent 61%), linear-gradient(125deg, #1f4a5e, #3f7590); }
-.cc--santander.cc-e--smilesinfinite .cc__face { background: radial-gradient(60% 90% at 72% 45%, transparent 58%, rgba(255,255,255,.3) 59% 59.8%, transparent 61%), #1d1b1c; }
-.cc--santander.cc-e--aadvantage .cc__face { background: radial-gradient(90% 130% at 100% 100%, #16151a 0 52%, rgba(255,255,255,.28) 53%, transparent 70%), linear-gradient(125deg, #222026, #565258); }
-
-/* Bradesco: cada bandeira e categoria */
-.cc--bradesco .cc-selo { left: 0; right: 0; top: 46%; text-align: center; font-size: 5cqw; font-weight: 400; letter-spacing: .4em; text-indent: .4em; }
-.cc--bradesco.cc-e--prime .cc-selo { left: 15.6cqw; right: auto; top: 18%; letter-spacing: 0; text-indent: 0; font-size: 4.6cqw; }
-.cc--bradesco:is(.cc-e--nanquim, .cc-e--black, .cc-e--aeternum) .cc__face { background: #050505; }
-.cc--bradesco.cc-e--elomais .cc__face { background: radial-gradient(55% 60% at 45% 30%, rgba(255,240,190,.55), transparent 70%), radial-gradient(50% 55% at 85% 75%, rgba(120,85,30,.6), transparent 70%), linear-gradient(120deg, #9c7b3c, #cdb26f 50%, #8d6c30); }
-.cc--bradesco.cc-e--elografite .cc__face { background: repeating-linear-gradient(1deg, rgba(0,0,0,.35) 0 2px, transparent 2px 5px, rgba(255,255,255,.1) 5px 6px, transparent 6px 11px), linear-gradient(180deg, #6e7072, #35373a); }
-.cc--bradesco.cc-e--infinite .cc__face { background: radial-gradient(rgba(255,255,255,.2) 1px, transparent 1.6px) 0 0 / 7px 7px, linear-gradient(110deg, rgba(5,5,5,.1), #050505 62%), #222; }
-.cc--bradesco.cc-e--prime .cc__face { background: linear-gradient(150deg, #606267, #45474c); }
-
-/* Caixa: Gold, Platinum, Black e Diners */
-.cc--caixa.cc-e--gold .cc__face { background: linear-gradient(32deg, #1d5b80 0 52%, #0e4868 52.3%); }
-.cc--caixa.cc-e--platinum .cc__face { --cor-texto: #2b2d31; background: linear-gradient(180deg, #c7cacc 0 27%, transparent 27.3%), linear-gradient(115deg, #e9eaeb, #c9cccf); }
-.cc--caixa.cc-e--platinum .cc-x { filter: brightness(0) opacity(.75); }
-.cc--caixa.cc-e--black .cc__face { background: radial-gradient(65% 35% at 30% 105%, rgba(255,255,255,.35), transparent 70%), #040404; }
-.cc--caixa.cc-e--diners .cc__face { --cor-texto: #3d3a20; background: linear-gradient(153deg, transparent 0 62%, rgba(160,135,60,.4) 62.2% 62.8%, transparent 63%), linear-gradient(20deg, transparent 0 40%, rgba(160,135,60,.35) 40.2% 40.8%, transparent 41%), linear-gradient(130deg, #f6f7dc, #e6ecc9); }
-.cc--caixa.cc-e--diners .cc-x { filter: sepia(1) saturate(2) brightness(.6); }
-
-/* Cartões black: a bandeira vem em cinza */
-.cc--itau:is(.cc-e--personblack, .cc-e--latamblack, .cc-e--theone) .cc-master,
-.cc--inter:is(.cc-e--black, .cc-e--win) .cc-master,
-.cc--bradesco.cc-e--black .cc-master,
-.cc--santander:is(.cc-e--unique, .cc-e--unlimited) .cc-master { filter: grayscale(1) brightness(1.35); }
+/* Cartões com a arte do próprio cartão: só o nome e os dígitos por cima */
+.cc__face > .cc-foto { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.012); }
+.cc--foto .cc__brilho { z-index: 2; }
+.cc--foto { --cor-impresso: #f4f4f2; --sombra-impresso: 0 1px 2px rgba(0,0,0,.55); }
+.cc--claro { --cor-impresso: #20232b; --sombra-impresso: 0 1px 1px rgba(255,255,255,.4); }
+.cc__face > .cc-impresso { display: grid; gap: 1.8cqw; max-width: 62%; color: var(--cor-impresso); text-shadow: var(--sombra-impresso); }
+.cc-impresso b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4.2cqw; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.cc__face > .cc-impresso--canto { left: 8%; bottom: 9%; }
+.cc__face > .cc-impresso--recuo { left: 15%; bottom: 8%; }
+.cc__face > .cc-impresso--meio { left: 9%; top: 54%; max-width: 82%; }
+.cc__face > .cc-impresso--base { left: 9%; bottom: 6%; }
+.cc--em-pe .cc-impresso .cc-final { font-size: 6cqw; }
+.cc--em-pe .cc-impresso b { font-size: 5.6cqw; }
 
 /* Carrossel de aparências no cadastro: arrastar para o lado */
 .cc-carrossel { display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }
 .cc-carrossel::-webkit-scrollbar { display: none; }
 /* o cartão infla na medida em que chega ao meio (--longe: 0 no meio, 1 ao lado), sem troca brusca */
 .cc-slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(calc(1 - var(--longe, 1) * .1)); opacity: calc(1 - var(--longe, 1) * .45); will-change: transform; }
-.cc-carrossel--em-pe { padding-inline: 23%; scroll-padding-inline: 23%; }
+/* um banco pode ter cartões em pé e deitados: cada um ocupa o seu tanto */
+.cc-slide--em-pe { flex-basis: 70%; }
+.cc-slide--em-pe:first-child { margin-left: 15%; }
+.cc-slide--em-pe:last-child { margin-right: 15%; }
 .cc-slide .cc--em-pe { width: 100%; }
 .cc-escolha { margin: 0 0 6px; }
 .cc-escolha__dica { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -253,31 +185,6 @@
 
 [data-so-credito]:not([hidden]) { display: grid; gap: 16px; }
 [data-so-credito] .interruptor { margin-top: 6px; }
-
-/* Nubank: roxinho com o "nu" vazado; Ultravioleta com o "nu" prata em pé na direita */
-.cc--nubank .cc__face { background: linear-gradient(130deg, #a62bd8, #8a12c4 45%, #7409b0); }
-.cc--nubank .cc-chip { left: 10%; top: 40%; width: 13cqw; }
-.cc--nubank .cc-onda { left: 26%; top: 43%; width: 8cqw; }
-.cc--nubank .cc-master { right: 5cqw; top: 8%; width: 18cqw; }
-.cc--nubank .cc-nome { position: absolute; left: 9%; right: 36%; bottom: 10%; display: flex; align-items: flex-end; gap: 3cqw; }
-.cc--nubank .cc-nome img { width: 16cqw; flex: none; }
-.cc--nubank .cc-nome b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4cqw; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
-.cc--nubank .cc-final { right: 6cqw; bottom: 10%; }
-.cc--nubank.cc-e--ultravioleta .cc__face { background: radial-gradient(70% 100% at 68% 20%, #8a2bc4, transparent 70%), linear-gradient(105deg, #1c0536, #45107a 55%, #23063f); }
-.cc--nubank.cc-e--ultravioleta .cc-nome { left: auto; right: 2cqw; bottom: 17%; }
-.cc--nubank.cc-e--ultravioleta .cc-nome img { width: 18cqw; transform: rotate(-90deg); }
-.cc--nubank.cc-e--ultravioleta .cc-final { right: auto; left: 9%; }
-/* Original Black: grafite com a trama de hexágonos */
-.cc--original .cc__face { background: radial-gradient(circle, rgba(255,255,255,.09) 30%, transparent 34%) 0 0 / 1.6cqw 1.6cqw, linear-gradient(120deg, #3b3c3e, #222325 60%, #2e2f31); }
-.cc--original .cc-hex { position: absolute; width: 36cqw; aspect-ratio: 1 / 1.12; background: rgba(255,255,255,.055); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); right: 22%; top: -8%; }
-.cc--original .cc-hex + .cc-hex { right: 4%; top: 36%; }
-.cc--original .cc-original { position: absolute; right: 7%; top: 10%; width: 11cqw; }
-.cc--original .cc-chip { left: 9%; top: 38%; width: 13cqw; }
-.cc--original .cc-onda { left: 25%; top: 41%; width: 8cqw; }
-.cc--original .cc-master { right: 5cqw; bottom: 8%; width: 18cqw; }
-.cc--original .cc-nome { position: absolute; left: 9%; right: 34%; bottom: 9%; display: grid; gap: 1.5cqw; }
-.cc--original .cc-nome b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4.4cqw; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
-.cc--original .cc-nome .cc-final { position: static; }
 
 /* todos os bancos no cadastro; os sem conta dizem "criar conta" */
 .cc-bancos .ini-banco-op em { font-size: 11px; font-style: normal; color: var(--texto-2); opacity: .75; margin-top: -4px; }
