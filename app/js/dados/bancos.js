@@ -11,4 +11,6 @@ export const BANCOS = {
 /** Ordem em que os bancos aparecem para escolher. */
 export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'carteira', 'outros'];
 
-export const logoDoBanco = (id) => (BANCOS[id] && !BANCOS[id].icone ? `../assets/bancos/transparente/${id}.png` : null);
+/** Ícone do banco nas listas: todos do mesmo tamanho (os em SVG são vetor). */
+const ICONES_SVG = ['bradesco', 'inter', 'mp', 'pagbank', 'revolut'];
+export const logoDoBanco = (id) => (BANCOS[id] && !BANCOS[id].icone ? `../assets/bancos/${ICONES_SVG.includes(id) ? `icones/${id}.svg` : `transparente/${id}.png`}` : null);

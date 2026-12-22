@@ -43,7 +43,7 @@ const { preparar } = require('./comum.cjs');
     await pg.click('.cc-item >> nth=2'); await folha(pg);
     await pg.click('.folha [data-editar-cartao]'); await folha(pg);
     await pg.click('.folha [data-passo="1"]'); await pg.waitForTimeout(900);
-    conferir(await pg.inputValue('.folha [name=estilo]') === 'dourado', `${n}: seta troca a aparência`);
+    conferir(await pg.inputValue('.folha [name=estilo]') === 'platinum', `${n}: seta troca a aparência`);
     await pg.$eval('.folha [data-carrossel]', (e) => e.scrollTo({ left: e.scrollWidth })); await pg.waitForTimeout(900);
     conferir(await pg.inputValue('.folha [name=estilo]') === 'win', `${n}: arrastar escolhe a aparência`);
     await print(pg, `${n}-10-carrossel`);

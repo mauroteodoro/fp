@@ -42,18 +42,17 @@
 
 /* PagBank (em pé): preto, círculos, nome sobre o logo */
 .cc--pagbank .cc__face { --c1: #2a2b2e; --c2: #18191b; }
-.cc--pagbank .cc-visa { left: 5.2cqw; top: 3.6%; width: 35cqw; }
-.cc--pagbank .cc-chip { left: 50.5%; top: 11.5%; width: 15.4cqw; }
+.cc--pagbank .cc-visa { left: 8cqw; top: 3.6%; width: 32cqw; }
+.cc--pagbank .cc-chip { left: 50%; top: 11%; width: 16.2cqw; }
 .cc--pagbank .cc-onda { left: 68%; top: 14.5%; width: 10cqw; }
 .cc--pagbank .cc-dono { left: 8%; right: 8%; bottom: 23.6%; overflow: hidden; text-overflow: ellipsis; font-size: 5.8cqw; font-weight: 600; text-transform: uppercase; letter-spacing: .01em; }
 .cc--pagbank .cc-pagbank { left: 6.2%; bottom: 7.6%; display: flex; align-items: center; gap: 3cqw; font-size: 10.6cqw; font-style: italic; }
 .cc--pagbank .cc-pagbank img { width: 16cqw; }
 .cc--pagbank .cc-final { right: 8cqw; top: 6.5%; font-size: 5.6cqw; }
-.cc--pagbank .cc-tipo { right: 8cqw; top: 11.5%; font-size: 4.6cqw; }
 
 /* Revolut (deitado): roxo para azul */
 .cc--revolut .cc__face { background: radial-gradient(90% 120% at 0 100%, rgba(92,20,62,.9), transparent 60%), radial-gradient(60% 70% at 50% 85%, rgba(38,12,70,.9), transparent 70%), linear-gradient(100deg, #8c2c88 0, #4b2780 38%, #2a2474 68%, #1f2260); }
-.cc--revolut .cc-revolut { left: 6%; top: 7%; width: 30cqw; height: 16cqw; object-fit: cover; filter: brightness(0) invert(1); }
+.cc--revolut .cc-revolut { left: 6.5%; top: 9%; width: 35cqw; height: auto; filter: brightness(0) invert(1); }
 .cc--revolut .cc-chip { right: 12%; top: 49%; width: 12.5cqw; }
 .cc--revolut .cc-visa { right: 5cqw; bottom: 8%; width: 21cqw; }
 .cc--revolut .cc-final { left: 7cqw; bottom: 10%; }
@@ -70,8 +69,8 @@
 .cc--caixa .cc-final { left: 7%; bottom: 10%; }
 
 /* Bradesco e Santander (deitados): marca no alto, chip à esquerda */
-.cc--bradesco .cc__face { --c1: #d9144a; --c2: #9d1668; }
-.cc--santander .cc__face { --c1: #ee1010; --c2: #b80000; }
+.cc--bradesco .cc__face { background: radial-gradient(rgba(255,255,255,.14) 1px, transparent 1.6px) 0 0 / 6px 6px, linear-gradient(125deg, #8d9094, #6c6f73 55%, #484b4f); }
+.cc--santander .cc__face { background: url('../../assets/cartoes/santander-free.svg') center / cover, #0b0708; }
 .cc:is(.cc--bradesco, .cc--santander) .cc-casa { left: 6cqw; top: 8%; display: flex; align-items: center; gap: 2.4cqw; font-size: 7cqw; }
 .cc:is(.cc--bradesco, .cc--santander) .cc-casa img { width: 10cqw; }
 .cc:is(.cc--bradesco, .cc--santander) .cc-tipo { right: 6cqw; top: 11%; font-size: 4.2cqw; }
@@ -80,7 +79,8 @@
 .cc:is(.cc--bradesco, .cc--santander) .cc-visa { right: 5cqw; bottom: 9%; width: 21cqw; }
 .cc:is(.cc--bradesco, .cc--santander) .cc-master { right: 5cqw; bottom: 8%; width: 18cqw; }
 .cc:is(.cc--bradesco, .cc--santander) .cc-final { left: 7%; bottom: 11%; }
-.cc:is(.cc--bradesco, .cc--santander):is(.cc-e--prata, .cc-e--dourado) .cc-casa img { filter: brightness(0); }
+.cc:is(.cc--bradesco, .cc--santander) .cc-elo { right: 5cqw; bottom: 9%; }
+.cc--bradesco.cc-e--aeternum .cc-onda { left: auto; right: 5cqw; }
 
 /* Demais bancos */
 .cc--generico .cc__face { background: radial-gradient(120% 90% at 0 0, rgba(255,255,255,.16), transparent 55%), linear-gradient(135deg, var(--c1), var(--c2)); }
@@ -92,8 +92,6 @@
 .cc--prata .cc__face { --c1: #e9e9ea; --c2: #a9abae; --cor-texto: #1d1d1f; }
 .cc--dourado .cc__face { --c1: #f0d79a; --c2: #a67c35; --cor-texto: #2a1f08; }
 .cc--generico .cc-logo { left: 5cqw; top: 4cqw; width: 34cqw; height: 14cqw; object-fit: cover; }
-.cc--generico .cc-logo--inter { filter: brightness(0) invert(1); }
-.cc--generico.cc--prata .cc-logo--inter { filter: brightness(0); }
 .cc--generico .cc-banco { left: 6cqw; top: 8cqw; font-size: 5.5cqw; }
 .cc--generico .cc-tipo { right: 6cqw; top: 9cqw; font-size: 4.2cqw; }
 .cc--generico .cc-chip { left: 6cqw; top: 36%; width: 13cqw; }
@@ -146,7 +144,6 @@
 .cc.cc-e--verde .cc__face { --c1: #1f7a55; --c2: #0b3a29; --cor-texto: #fff; }
 .cc.cc-e--roxo .cc__face { --c1: #9b3fd1; --c2: #4a1273; --cor-texto: #fff; }
 .cc.cc-e--amarelo .cc__face { --c1: #ffd32b; --c2: #f0ac00; --cor-texto: #1c1a14; }
-.cc.cc-e--win .cc__face { --c1: #232325; --c2: #070708; --cor-texto: #f4f4f2; box-shadow: 0 0 0 1.6cqw #ff7a00 inset, 0 18px 34px -18px rgba(0,0,0,.6); }
 .cc.cc-e--branco .cc__face { --c1: #fdfdfc; --c2: #dededb; --cor-texto: #1b1b1d; }
 .cc.cc-e--lavanda .cc__face { --c1: #cfc3f2; --c2: #9a87d6; --cor-texto: #1d1636; }
 /* metais: riscos finos de escovado */
@@ -156,9 +153,89 @@
 .cc.cc-e--dourado .cc__face { --c1: #f3dd9f; --c2: #ab8238; --cor-texto: #2a1f08; }
 .cc.cc-e--rose .cc__face { --c1: #f4cdbd; --c2: #b97f6c; --cor-texto: #2d150e; }
 /* fundo claro: as artes brancas ficam escuras */
-.cc:is(.cc-e--prata, .cc-e--branco, .cc-e--lavanda, .cc-e--dourado, .cc-e--rose, .cc-e--amarelo) :is(.cc-revolut, .cc-mao, .cc-pagbank img, .cc-logo--inter) { filter: brightness(0) !important; }
-.cc:is(.cc-e--preto, .cc-e--win, .cc-e--grafite, .cc-e--marinho, .cc-e--azul, .cc-e--vinho, .cc-e--verde, .cc-e--roxo) .cc-logo { filter: brightness(0) invert(1); }
-.cc:is(.cc-e--prata, .cc-e--branco, .cc-e--lavanda, .cc-e--dourado, .cc-e--rose, .cc-e--amarelo, .cc-e--azul) .cc-agua { opacity: .2; }
+.cc:is(.cc-e--prata, .cc-e--branco, .cc-e--lavanda, .cc-e--dourado, .cc-e--rose, .cc-e--amarelo) :is(.cc-revolut, .cc-mao, .cc-pagbank img) { filter: brightness(0) !important; }
+.cc:is(.cc-e--preto, .cc-e--grafite, .cc-e--azul, .cc-e--vinho, .cc-e--verde, .cc-e--roxo).cc--generico .cc-logo { filter: brightness(0) invert(1); }
+.cc:is(.cc-e--prata, .cc-e--branco, .cc-e--lavanda, .cc-e--dourado, .cc-e--rose, .cc-e--amarelo, .cc-e--azul):is(.cc--mp, .cc--pagbank) .cc-agua { opacity: .2; }
+
+/* Inter (em pé): chip no alto, nome no meio, "inter" embaixo */
+.cc--inter .cc__face { --c1: #ff8a0a; --c2: #ff6b00; }
+.cc--inter .cc-chip { left: 45%; top: 11%; width: 17cqw; }
+.cc--inter .cc-onda { left: 70%; top: 13%; width: 11cqw; }
+.cc--inter .cc-dono { left: 8%; right: 8%; top: 50%; overflow: hidden; text-overflow: ellipsis; text-align: center; font-size: 5.4cqw; text-transform: uppercase; letter-spacing: .04em; }
+.cc--inter .cc-final { left: 0; right: 0; top: 60%; text-align: center; font-size: 5.6cqw; }
+.cc--inter .cc-inter { left: 7cqw; bottom: 5.5%; width: 48cqw; height: auto; filter: brightness(0) invert(1); }
+.cc--inter .cc-master { right: 7cqw; bottom: 6%; width: 28cqw; }
+.cc--inter.cc-e--platinum .cc__face { background: linear-gradient(155deg, #97979c, #737378); }
+.cc--inter.cc-e--black .cc__face { background: linear-gradient(155deg, #4c4b46, #2b2a27); }
+.cc--inter.cc-e--win .cc__face { background: #0e0e0f; }
+.cc--inter.cc-e--win .cc-inter { opacity: .25; }
+.cc--inter.cc-e--win .cc-master { top: 6%; bottom: auto; right: auto; left: 7cqw; }
+.cc--inter .cc-win { right: 8cqw; bottom: 7%; font-size: 17cqw; font-style: italic; color: #ff7a00; }
+
+/* Itaú: os cartões de cada linha (mesma disposição, outro fundo e nome) */
+.cc--itau .cc-selo { font-weight: 600; font-size: 7cqw; }
+.cc--itau.cc-e .cc-final { top: 46%; bottom: auto; }
+.cc--itau:is(.cc-e--personnalite, .cc-e--personblack) .cc__face { background: repeating-linear-gradient(90deg, rgba(255,255,255,.07) 0 1px, transparent 1px 5px), linear-gradient(160deg, #14205a, #0a1033); }
+.cc--itau.cc-e--personblack .cc__face { background: repeating-linear-gradient(90deg, rgba(255,255,255,.08) 0 1px, transparent 1px 5px), linear-gradient(160deg, #161616, #050505); }
+.cc--itau:is(.cc-e--personnalite, .cc-e--personblack) .cc-itau { left: 36%; top: 68%; width: 28cqw; filter: grayscale(1) invert(1) brightness(.92); }
+.cc--itau:is(.cc-e--personnalite, .cc-e--personblack) .cc-selo { left: 18%; right: 18%; bottom: 5%; padding-top: 3cqw; border-top: 1px solid #d96a28; text-align: center; font-weight: 400; font-size: 6.4cqw; }
+.cc--itau.cc-e--uniclass .cc__face { background: #0432a0; }
+.cc--itau.cc-e--uniclass .cc-itau { left: 36%; top: 72%; width: 28cqw; filter: grayscale(1) invert(1); }
+.cc--itau.cc-e--uniclass .cc-selo { right: 5cqw; top: 6%; writing-mode: vertical-rl; font-weight: 400; font-size: 8cqw; }
+.cc--itau.cc-e--uniclass .cc-selo::before { content: 'Itaú '; font-weight: 700; }
+.cc--itau.cc-e--azul .cc__face { background: radial-gradient(90% 60% at 0 0, #1b4aa0, transparent 70%), linear-gradient(165deg, #062060, #05083a); }
+.cc--itau.cc-e--azulinfinite .cc__face { --cor-texto: #0c1f55; background: linear-gradient(160deg, #fbfbf9, #dfe2ee 65%, #c3d2ee); }
+.cc--itau:is(.cc-e--azul, .cc-e--azulinfinite) .cc-itau { display: none; }
+.cc--itau:is(.cc-e--azul, .cc-e--azulinfinite) .cc-selo { left: 0; right: 0; bottom: 7%; text-align: center; font-size: 22cqw; font-weight: 700; }
+.cc--itau.cc-e--latam .cc__face { background: repeating-linear-gradient(68deg, transparent 0 14%, rgba(255,255,255,.08) 14% 22%) bottom / 100% 40% no-repeat, linear-gradient(0deg, #12030a, #6d0428 55%, #c2003f); }
+.cc--itau.cc-e--latamblack .cc__face { background: repeating-linear-gradient(68deg, transparent 0 14%, rgba(255,255,255,.07) 14% 22%) bottom / 100% 40% no-repeat, linear-gradient(160deg, #222, #050505); }
+.cc--itau:is(.cc-e--latam, .cc-e--latamblack) .cc-itau { left: auto; right: 7cqw; top: auto; bottom: 7%; width: 20cqw; filter: grayscale(1) invert(1); }
+.cc--itau:is(.cc-e--latam, .cc-e--latamblack) .cc-selo { left: 7cqw; bottom: 8%; font-size: 9cqw; }
+.cc--itau.cc-e--pda .cc__face { background: #052508; }
+.cc--itau.cc-e--pda .cc-itau { left: auto; right: 7cqw; top: auto; bottom: 7%; width: 18cqw; filter: grayscale(1) invert(1); }
+.cc--itau.cc-e--pda .cc-selo { left: 7cqw; bottom: 9%; font-size: 7cqw; }
+.cc--itau.cc-e--theone .cc__face { background: repeating-radial-gradient(circle at 0 100%, transparent 0 13px, rgba(199,165,90,.16) 13px 14px), linear-gradient(160deg, #141414, #030303); }
+.cc--itau.cc-e--theone .cc-itau { left: auto; right: 7cqw; top: auto; bottom: 7%; width: 20cqw; filter: grayscale(1) invert(1) brightness(.92); }
+.cc--itau.cc-e--theone .cc-selo { left: 8cqw; bottom: 9%; color: #c7a55a; font-size: 10cqw; }
+
+/* Santander: Elite, Unique, Unlimited e os de companhias aéreas */
+.cc--santander .cc-selo { left: 0; right: 0; top: 43%; text-align: center; font-size: 4.6cqw; font-weight: 500; letter-spacing: .5em; text-indent: .5em; }
+.cc--santander.cc-e:is(.cc-e--elite, .cc-e--unique, .cc-e--unlimited) .cc-onda { left: auto; right: 5cqw; }
+.cc--santander.cc-e--elite .cc__face { background: repeating-linear-gradient(2deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px), linear-gradient(120deg, #56575a, #2c2d2f); }
+.cc--santander.cc-e--unique .cc__face { background: repeating-linear-gradient(2deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px), linear-gradient(120deg, #35302b, #171412); }
+.cc--santander.cc-e--unlimited .cc__face { background: #030303; }
+.cc--santander.cc-e--unlimited :is(.cc-casa, .cc-selo) { opacity: .6; }
+.cc--santander:is(.cc-e--smilesgold, .cc-e--smilesplatinum, .cc-e--smilesinfinite, .cc-e--aadvantage) .cc-casa { left: auto; right: 5cqw; font-size: 5.6cqw; }
+.cc--santander:is(.cc-e--smilesgold, .cc-e--smilesplatinum, .cc-e--smilesinfinite, .cc-e--aadvantage) .cc-casa img { width: 7cqw; }
+.cc--santander:is(.cc-e--smilesgold, .cc-e--smilesplatinum, .cc-e--smilesinfinite, .cc-e--aadvantage) .cc-selo { left: 6cqw; right: auto; top: 10%; letter-spacing: 0; text-indent: 0; font-size: 5.6cqw; font-weight: 700; }
+.cc--santander:is(.cc-e--smilesgold, .cc-e--smilesplatinum, .cc-e--smilesinfinite, .cc-e--aadvantage) .cc-tipo { top: auto; bottom: 26%; }
+.cc--santander.cc-e--smilesgold .cc__face { background: radial-gradient(60% 90% at 72% 45%, transparent 58%, rgba(240,205,120,.55) 59% 59.8%, transparent 61%), linear-gradient(125deg, #7a2b0c, #b86a20); }
+.cc--santander.cc-e--smilesplatinum .cc__face { background: radial-gradient(60% 90% at 72% 45%, transparent 58%, rgba(255,255,255,.45) 59% 59.8%, transparent 61%), linear-gradient(125deg, #1f4a5e, #3f7590); }
+.cc--santander.cc-e--smilesinfinite .cc__face { background: radial-gradient(60% 90% at 72% 45%, transparent 58%, rgba(255,255,255,.3) 59% 59.8%, transparent 61%), #1d1b1c; }
+.cc--santander.cc-e--aadvantage .cc__face { background: radial-gradient(90% 130% at 100% 100%, #16151a 0 52%, rgba(255,255,255,.28) 53%, transparent 70%), linear-gradient(125deg, #222026, #565258); }
+
+/* Bradesco: cada bandeira e categoria */
+.cc--bradesco .cc-selo { left: 0; right: 0; top: 46%; text-align: center; font-size: 5cqw; font-weight: 400; letter-spacing: .4em; text-indent: .4em; }
+.cc--bradesco.cc-e--prime .cc-selo { left: 15.6cqw; right: auto; top: 18%; letter-spacing: 0; text-indent: 0; font-size: 4.6cqw; }
+.cc--bradesco:is(.cc-e--nanquim, .cc-e--black, .cc-e--aeternum) .cc__face { background: #050505; }
+.cc--bradesco.cc-e--elomais .cc__face { background: radial-gradient(55% 60% at 45% 30%, rgba(255,240,190,.55), transparent 70%), radial-gradient(50% 55% at 85% 75%, rgba(120,85,30,.6), transparent 70%), linear-gradient(120deg, #9c7b3c, #cdb26f 50%, #8d6c30); }
+.cc--bradesco.cc-e--elografite .cc__face { background: repeating-linear-gradient(1deg, rgba(0,0,0,.35) 0 2px, transparent 2px 5px, rgba(255,255,255,.1) 5px 6px, transparent 6px 11px), linear-gradient(180deg, #6e7072, #35373a); }
+.cc--bradesco.cc-e--infinite .cc__face { background: radial-gradient(rgba(255,255,255,.2) 1px, transparent 1.6px) 0 0 / 7px 7px, linear-gradient(110deg, rgba(5,5,5,.1), #050505 62%), #222; }
+.cc--bradesco.cc-e--prime .cc__face { background: linear-gradient(150deg, #606267, #45474c); }
+
+/* Caixa: Gold, Platinum, Black e Diners */
+.cc--caixa.cc-e--gold .cc__face { background: linear-gradient(32deg, #1d5b80 0 52%, #0e4868 52.3%); }
+.cc--caixa.cc-e--platinum .cc__face { --cor-texto: #2b2d31; background: linear-gradient(180deg, #c7cacc 0 27%, transparent 27.3%), linear-gradient(115deg, #e9eaeb, #c9cccf); }
+.cc--caixa.cc-e--platinum .cc-x { filter: brightness(0) opacity(.75); }
+.cc--caixa.cc-e--black .cc__face { background: radial-gradient(65% 35% at 30% 105%, rgba(255,255,255,.35), transparent 70%), #040404; }
+.cc--caixa.cc-e--diners .cc__face { --cor-texto: #3d3a20; background: linear-gradient(153deg, transparent 0 62%, rgba(160,135,60,.4) 62.2% 62.8%, transparent 63%), linear-gradient(20deg, transparent 0 40%, rgba(160,135,60,.35) 40.2% 40.8%, transparent 41%), linear-gradient(130deg, #f6f7dc, #e6ecc9); }
+.cc--caixa.cc-e--diners .cc-x { filter: sepia(1) saturate(2) brightness(.6); }
+
+/* Cartões black: a bandeira vem em cinza */
+.cc--itau:is(.cc-e--personblack, .cc-e--latamblack, .cc-e--theone) .cc-master,
+.cc--inter:is(.cc-e--black, .cc-e--win) .cc-master,
+.cc--bradesco.cc-e--black .cc-master,
+.cc--santander:is(.cc-e--unique, .cc-e--unlimited) .cc-master { filter: grayscale(1) brightness(1.35); }
 
 /* Carrossel de aparências no cadastro: arrastar para o lado */
 .cc-carrossel { display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }

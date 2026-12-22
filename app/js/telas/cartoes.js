@@ -9,7 +9,7 @@ import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, folhaForm, campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido } from '../ui/selo.js';
 import { precisaPedirReflexo, pedirReflexo } from '../ui/reflexo.js';
-import { cartaoVisual, MODELOS, bandeiraPadrao, estilosDoBanco } from '../ui/cartao-visual.js';
+import { cartaoVisual, MODELOS, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco } from '../ui/cartao-visual.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
@@ -102,10 +102,13 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
   const marcar = (i) => {
     const [id, nome] = estilos()[i];
     form.elements.estilo.value = id;
+    // cada aparência é um cartão de verdade: a bandeira vem junto, até a pessoa escolher outra
+    if (!bandeiraMexida) form.elements.bandeira.value = bandeiraDoEstilo(bancoDe(dados, ler()), ler().tipo, id);
     [...trilho.children].forEach((el, k) => el.classList.toggle('ativo', k === i));
     form.querySelector('[data-nome-estilo]').textContent = `${nome} · ${i + 1} de ${estilos().length}`;
     form.querySelectorAll('[data-passo]').forEach((b) => { b.disabled = !estilos()[i + Number(b.dataset.passo)]; });
   };
+  let bandeiraMexida = !!cartao;
   const centro = (el) => el.offsetLeft - (trilho.clientWidth - el.offsetWidth) / 2;
   const previa = () => {
     const f = ler();
@@ -115,7 +118,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
     const cor = cartao?.contaId === f.contaId ? cartao.cor : corDoBanco(banco);
     trilho.classList.toggle('cc-carrossel--em-pe', MODELOS[banco] === 'em-pe');
     montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide">${cartaoVisual(
-      { ...f, cor, estilo, final: String(f.final).padStart(4, '•').slice(-4) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
+      { ...f, cor, estilo, bandeira: bandeiraMexida ? f.bandeira : bandeiraDoEstilo(banco, f.tipo, estilo), final: String(f.final).padStart(4, '•').slice(-4) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
     const i = indice();
     marcar(i);
     trilho.scrollLeft = centro(trilho.children[i]);
@@ -135,7 +138,6 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
     const el = trilho.children[indice() + Number(b.dataset.passo)];
     if (el) trilho.scrollTo({ left: centro(el), behavior: 'smooth' });
   });
-  let bandeiraMexida = !!cartao;
   form.addEventListener('input', (e) => {
     if (e.target === final) final.value = final.value.replace(/\D/g, '').slice(0, 4);
     if (e.target.matches('[data-moeda]')) mascara(e.target);
@@ -144,7 +146,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
   form.addEventListener('change', (e) => {
     if (e.target.name === 'bandeira') bandeiraMexida = true;
     // a bandeira acompanha o banco e o tipo, até a pessoa escolher outra
-    if (['contaId', 'tipo'].includes(e.target.name) && !bandeiraMexida) form.elements.bandeira.value = bandeiraPadrao(bancoDe(dados, ler()), ler().tipo);
+    if (['contaId', 'tipo'].includes(e.target.name) && !bandeiraMexida) form.elements.bandeira.value = bandeiraDoEstilo(bancoDe(dados, ler()), ler().tipo, ler().estilo);
     if (['contaId', 'tipo', 'bandeira'].includes(e.target.name)) previa();
   });
   form.addEventListener('submit', async (e) => {
