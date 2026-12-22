@@ -28,7 +28,7 @@
 .check--fixo::before { background: var(--sutil-forte); border-color: transparent; }
 .check--fixo .ic { color: var(--texto-2); }
 /* Folha de detalhe (de baixo no celular, lateral no computador) */
-.folha-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.5); backdrop-filter: blur(6px); display: flex; align-items: flex-end; justify-content: center; animation: aparecer-fundo .2s ease; }
+.folha-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.56); display: flex; align-items: flex-end; justify-content: center; animation: aparecer-fundo .2s ease; }
 .folha { width: min(100%, 560px); max-height: 88dvh; overflow-y: auto; background: var(--folha); border: 1px solid var(--borda-forte); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 10px 22px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px var(--sombra), inset 0 1px 0 var(--realce); animation: subir-folha .32s var(--suave); }
 /* Com folha aberta, a tela de trás não rola (nem por arraste, nem por elástico). */
 html.com-folha, html.com-folha body { overflow: hidden; overscroll-behavior: none; }
@@ -51,8 +51,8 @@ html { scrollbar-gutter: stable; }
 .anexo { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--sutil); border: 1px solid var(--borda); color: var(--gelo); font-size: 14px; }
 .folha__acoes { display: grid; gap: 10px; margin-top: 20px; }
 body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)); }
-.folha-fundo.saindo { opacity: 0; transition: opacity .2s; }
-.folha-fundo.saindo .folha { transform: translateY(30px); transition: transform .2s; }
+.folha-fundo.saindo { opacity: 0; pointer-events: none; transition: opacity .14s ease-out; }
+.folha-fundo.saindo .folha { transform: translateY(36px); transition: transform .14s ease-in; }
 @keyframes subir-folha { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes aparecer-fundo { from { opacity: 0; } }
 

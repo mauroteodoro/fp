@@ -96,7 +96,8 @@ function mostrarTela() {
   if (!dadosAtuais) return;
   const atual = telaDoEndereco();
   const caixa = document.createElement('div');
-  norte.replaceChildren(caixa);
+  const antiga = norte.querySelector(':scope > .barra-telas');
+  if (antiga) { [...norte.children].forEach((el) => { if (el !== antiga) el.remove(); }); antiga.before(caixa); } else norte.replaceChildren(caixa);
   if (atual === 'extrato') montarExtrato(caixa, dadosAtuais);
   else if (atual === 'salario') montarSalario(caixa, dadosAtuais);
   else if (atual === 'metas') montarMetas(caixa, dadosAtuais);
@@ -108,9 +109,18 @@ function mostrarTela() {
     if (guia) history.replaceState(null, '', '#/perfil');
     montarPerfil(caixa, dadosAtuais, { abrirGuia: guia, aoMudar: atualizarBarra });
   } else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
-  norte.insertAdjacentHTML('beforeend', barra(atual).__html);
+  if (antiga) marcarAba(antiga, atual);
+  else norte.insertAdjacentHTML('beforeend', barra(atual).__html);
   document.body.classList.add('com-barra');
   scrollTo(0, 0);
+}
+/** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
+function marcarAba(nav, atual) {
+  const id = NA_BARRA.some(([x]) => x === atual) ? atual : 'mais';
+  for (const el of nav.querySelectorAll('.barra-telas__item')) {
+    const este = el.hasAttribute('data-mais') ? 'mais' : el.getAttribute('href').slice(2);
+    if (este === id) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+  }
 }
 /** A saudação e a foto da barra acompanham a troca feita no Perfil. */
 function atualizarBarra() {
@@ -123,6 +133,13 @@ norte.addEventListener('click', (e) => {
   if (b) abrirMais(b);
 });
 addEventListener('hashchange', mostrarTela);
+// o destaque muda no instante do toque, antes de a tela ser montada
+norte.addEventListener('click', (e) => {
+  const a = e.target.closest('.barra-telas a');
+  if (a) marcarAba(a.parentElement, a.getAttribute('href').slice(2));
+});
+// o Safari do iPhone só mostra o botão afundando se houver um ouvinte de toque
+document.addEventListener('touchstart', () => {}, { passive: true });
 
 const semDados = (d) => !d.existe && !d.brutos.despesas.size && !d.brutos.contas.length;
 

@@ -14,7 +14,7 @@ export const MODELOS = { itau: 'em-pe', mp: 'em-pe', pagbank: 'em-pe', inter: 'e
  * Detalhes: `bandeira` (sugerida), `nivel` (o que vem escrito junto) e `selo`.
  */
 export const ESTILOS = {
-  itau: [['', 'Platinum laranja'],
+  itau: [['', 'Platinum laranja', { nivel: 'Platinum' }],
     ['personnalite', 'Personnalité', { bandeira: 'visa', nivel: 'Signature', selo: 'Personnalité' }],
     ['personblack', 'Personnalité Black', { bandeira: 'master', nivel: 'black', selo: 'Personnalité' }],
     ['uniclass', 'Uniclass', { bandeira: 'visa', nivel: 'Signature', selo: 'Uniclass' }],
@@ -63,6 +63,12 @@ export const estilosDoBanco = (banco) => ESTILOS[banco] || [['', 'Cor do banco']
 export const bandeiraDoEstilo = (banco, tipo, estilo) => (tipo === 'credito' && estilosDoBanco(banco).find(([id]) => id === estilo)?.[2]?.bandeira) || bandeiraPadrao(banco, tipo);
 const classeDoEstilo = (c, banco) => (c.estilo && estilosDoBanco(banco).some(([id]) => id === c.estilo) ? `cc-e cc-e--${c.estilo}` : '');
 
+/** Nome do modelo escolhido ("Prime", "Metal preto"); '' se o banco só tem um. */
+export const nomeDoModelo = (banco, estilo) => {
+  const lista = estilosDoBanco(banco);
+  return lista.length > 1 ? (lista.find(([id]) => id === (estilo || '')) || lista[0])[1] : '';
+};
+
 export const bandeiraPadrao = (banco, tipo) => (banco === 'inter' || (banco === 'itau' && tipo === 'debito') ? 'master' : banco in MODELOS ? 'visa' : 'master');
 
 const ARTE = '../assets/cartoes';
@@ -91,7 +97,7 @@ const relevo = (formas) => {
   const id = `v${desenho += 1}`;
   return `<svg class="cc-agua" viewBox="0 0 1000 1586" preserveAspectRatio="none" aria-hidden="true"><defs>
 <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="1586" x2="1000" y2="0"><stop stop-color="#020203"/><stop offset=".55" stop-color="#08080a"/><stop offset="1" stop-color="#17181a"/></linearGradient>
-<linearGradient id="${id}b" data-verniz gradientUnits="userSpaceOnUse" x1="0" y1="1000" x2="1000" y2="300"><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".11"/><stop offset=".68" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="${id}b" data-verniz gradientUnits="userSpaceOnUse" x1="0" y1="1000" x2="1000" y2="300"><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset=".68" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <g id="${id}f" fill-rule="evenodd">${formas}</g></defs>
 <use href="#${id}f" x="-3" y="-4" fill="#fff" fill-opacity=".06"/><use href="#${id}f" x="3" y="5" fill="#000" fill-opacity=".75"/>
 <use href="#${id}f" fill="url(#${id})"/><use href="#${id}f" fill="url(#${id}b)"/></svg>`;
@@ -120,31 +126,31 @@ function miolo(banco, c, conta, dono) {
   const nomeDoSelo = selo ? html`<b class="cc-selo">${selo}</b>` : '';
   if (banco === 'inter') {
     return html`${seguro(marca)}${seguro(ONDA)}${seguro(chip('prata', true))}
-      <span class="cc-dono">${c.nome || dono || tipo}</span>${seguro(numero(c))}
+      <span class="cc-dono">${dono || tipo}</span>${seguro(numero(c))}
       <img class="cc-inter" src="${ARTE}/inter.svg" alt="Inter">${c.estilo === 'win' ? html`<b class="cc-win">W</b>` : ''}`;
   }
   if (banco === 'itau') {
-    return html`<span class="cc-marca">${seguro(marca)}<small>${c.nome || nivel || tipo}</small></span>${seguro(chip('prata', true))}
+    return html`<span class="cc-marca">${seguro(marca)}<small>${nivel || tipo}</small></span>${seguro(chip('prata', true))}
       <img class="cc-itau" src="${ARTE}/itau.svg" alt="Itaú">${nomeDoSelo}${seguro(numero(c))}`;
   }
   if (banco === 'mp') {
     return html`${seguro(relevo(LETRAS_MP))}${seguro(CHIP_MP)}${seguro(ONDA)}
-      <img class="cc-mao" src="${ARTE}/mp.png" alt="Mercado Pago">${seguro(marca)}${seguro(numero(c))}<small class="cc-tipo">${c.nome || tipo}</small>`;
+      <img class="cc-mao" src="${ARTE}/mp.png" alt="Mercado Pago">${seguro(marca)}${seguro(numero(c))}<small class="cc-tipo">${tipo}</small>`;
   }
   if (banco === 'pagbank') {
     return html`${seguro(relevo(SIMBOLO_PAGBANK))}${seguro(marca)}${seguro(CHIP_PAGBANK)}${seguro(ONDA)}
-      <span class="cc-dono">${c.nome || dono || ''}</span>
+      <span class="cc-dono">${dono}</span>
       <span class="cc-pagbank"><img src="${ARTE}/pagbank.svg" alt=""><b>PagBank</b></span>${seguro(numero(c))}`;
   }
   if (banco === 'revolut') {
     return html`<img class="cc-revolut" src="${ARTE}/revolut.svg" alt="Revolut">${seguro(chip('prata'))}
-      ${seguro(marca)}${seguro(numero(c))}<small class="cc-tipo">${c.nome || tipo}</small>`;
+      ${seguro(marca)}${seguro(numero(c))}<small class="cc-tipo">${tipo}</small>`;
   }
   if (banco === 'bradesco' || banco === 'santander') {
     return html`<span class="cc-casa"><img src="${ARTE}/${banco}.svg" alt=""><b>${banco === 'bradesco' ? 'bradesco' : 'Santander'}</b></span>
-      <small class="cc-tipo">${c.nome || nivel || tipo}</small>${nomeDoSelo}${seguro(chip(['elomais', 'smilesgold'].includes(c.estilo) ? 'ouro' : 'prata'))}${seguro(ONDA)}${seguro(marca)}${seguro(numero(c))}`;
+      <small class="cc-tipo">${nivel || tipo}</small>${nomeDoSelo}${seguro(chip(['elomais', 'smilesgold'].includes(c.estilo) ? 'ouro' : 'prata'))}${seguro(ONDA)}${seguro(marca)}${seguro(numero(c))}`;
   }
-  const rotulo = c.nome || nivel || (conta?.tipo === 'poupanca' ? 'Poupança' : tipo);
+  const rotulo = nivel || (conta?.tipo === 'poupanca' ? 'Poupança' : tipo);
   return html`<small class="cc-rotulo">${rotulo}</small><img class="cc-x" src="${ARTE}/caixa-x.svg" alt="Caixa">${seguro(chip(['platinum', 'black'].includes(c.estilo) ? 'prata' : 'ouro'))}
     <span class="cc-marca">${seguro(marca)}${debito && bandeira === 'visa' ? html`<small>Electron</small>` : ''}</span>${seguro(numero(c))}`;
 }
@@ -165,5 +171,5 @@ export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = 
     ${logo ? html`<img class="cc-logo cc-logo--${banco}" src="${logo}" alt="${nome}">` : html`<b class="cc-banco">${conta?.nome || nome}</b>`}
     <small class="cc-tipo">${c.tipo === 'debito' ? 'débito' : 'crédito'}</small>${seguro(chip('ouro'))}${seguro(ONDA)}
     ${seguro(bandeira === 'master' ? MASTER : bandeira === 'visa' ? VISA : bandeira === 'elo' ? '<b class="cc-elo">elo</b>' : '')}
-    ${seguro(numero(c))}<span class="cc-dono">${c.nome || ''}</span></span></span>`;
+    ${seguro(numero(c))}</span></span>`;
 }

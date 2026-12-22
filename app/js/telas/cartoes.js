@@ -6,10 +6,10 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
-import { topoFolha, folhaForm, campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
+import { topoFolha, folhaForm, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido, selo } from '../ui/selo.js';
 import { precisaPedirReflexo, pedirReflexo } from '../ui/reflexo.js';
-import { cartaoVisual, MODELOS, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco } from '../ui/cartao-visual.js';
+import { cartaoVisual, MODELOS, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo } from '../ui/cartao-visual.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
@@ -83,10 +83,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
       <input type="hidden" name="estilo" value="${c.estilo || ''}">
     </div>
     ${campoSegmento('Tipo', 'tipo', [['credito', 'Crédito'], ['debito', 'Débito']], c.tipo)}
-    <div class="duas">
-      ${campoNumero('final', '4 últimos números', '', '', { exemplo: '1234' })}
-      ${campoTexto('nome', 'Nome (opcional)', c.nome, 'Ex.: Platinum')}
-    </div>
+    ${campoNumero('final', '4 últimos números', '', '', { exemplo: '1234' })}
     ${campoLista('bandeira', 'Bandeira', Object.entries(BANDEIRAS), c.bandeira)}
     <div data-so-credito>
       <div class="duas">
@@ -156,7 +153,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
   form.addEventListener('input', (e) => {
     if (e.target === final) final.value = final.value.replace(/\D/g, '').slice(0, 4);
     if (e.target.matches('[data-moeda]')) mascara(e.target);
-    if (['final', 'nome'].includes(e.target.name)) previa();
+    if (e.target.name === 'final') previa();
   });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'bandeira') bandeiraMexida = true;
@@ -220,7 +217,7 @@ function corpoCartao(dados, c, ref, confirmando) {
     miolo = html`<p class="suave pequeno cc-vazia">O débito sai da conta ${conta?.nome || ''} na hora. ${meus.length ? 'Últimas compras:' : 'Nenhuma compra ainda.'}</p>
       <ul class="ana-itens">${meus.map((l) => html`<li><span><b>${l.descricao}</b><small>${l.dataLancamento || ''}</small></span>${valor(paraNumero(l.valor))}</li>`)}</ul>`;
   }
-  return html`${topoFolha(c.nome || nomeDoBanco(conta))}
+  return html`${topoFolha([nomeDoBanco(conta), nomeDoModelo(bancoDe(dados, c), c.estilo)].filter(Boolean).join(' '))}
     <div class="cc-previa">${cartaoVisual(c, conta, { dono: donoDe(dados) })}</div>
     ${miolo}
     <div class="folha__acoes"><div class="acoes-linha">

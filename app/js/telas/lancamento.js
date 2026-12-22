@@ -1,6 +1,8 @@
 // Formulário de lançamento (Fase 3): novo gasto, nova entrada, transferência
 // e edição. Monta os documentos com motor/lancamentos.js (mesmo formato do app
 // atual) e grava por dados/gravacao.js (backup antes).
+import { bancoValido } from '../ui/selo.js';
+import { nomeDoModelo } from '../ui/cartao-visual.js';
 import { html, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -77,7 +79,11 @@ const ORIGENS = new Set(Object.values(SALDOS));
 
 // ---------- Como foi pago ----------
 
-const rotuloCartao = (dados, c) => `${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}${c.nome ? ` ${c.nome}` : ''} •••• ${c.final}`;
+const modelo = (dados, c) => {
+  const nome = nomeDoModelo(bancoValido(dados.contas.find((x) => x.id === c.contaId) || {}), c.estilo);
+  return nome ? ` ${nome}` : '';
+};
+const rotuloCartao = (dados, c) => `${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}${modelo(dados, c)} •••• ${c.final}`;
 
 /** Pix, débito, crédito ou dinheiro; no débito e no crédito, qual cartão. */
 function blocoForma(dados, forma, cartaoId) {
