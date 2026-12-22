@@ -12,7 +12,7 @@ import { deveTocarAbertura, tocarAbertura } from '../ui/abertura.js';
 export function montarCabecalho(raiz) {
   montar(raiz, html`
   <header class="cabecalho">
-    <a class="cabecalho__marca" href="./" aria-label="Norte · Finanças pessoais">${logo(30)}<span>Finanças pessoais</span></a>
+    <a class="cabecalho__marca" href="./" aria-label="norte · Finanças pessoais">${logo(30)}<span>Finanças pessoais</span></a>
     <div class="cabecalho__acoes">
       ${botaoTema()}
       <div class="ajustes-rapidos">

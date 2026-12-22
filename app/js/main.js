@@ -80,7 +80,7 @@ const semDados = (d) => !d.existe && !d.brutos.despesas.size && !d.brutos.contas
 /** Entrou com Google ou Apple e não há nada salvo: talvez os dados estejam no e-mail. */
 function perguntarContaAntiga() {
   montar(norte, html`<section class="escolha">
-    <h1>Você já usava o Norte?</h1>
+    <h1>Você já usava o norte?</h1>
     <p class="suave">Esta conta ainda não tem nada salvo. Se seus dados estão num acesso com e-mail e senha, entre com ele uma vez e as duas contas ficam ligadas.</p>
     <button type="button" class="botao botao--branco" data-antiga>Já uso, com e-mail e senha</button>
     <button type="button" class="botao botao--vidro" data-nova>É a minha primeira vez</button></section>`);

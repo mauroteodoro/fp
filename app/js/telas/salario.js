@@ -1,4 +1,4 @@
-// Salário: o simulador de holerite do Norte. Três abas: o mês (o que cai na conta
+// Salário: o simulador de holerite do norte. Três abas: o mês (o que cai na conta
 // e o recibo), o 13º do ano e o ano mês a mês. Todo mês já vem calculado com o
 // Perfil e entra sozinho no Início e no Extrato; o que a pessoa muda num mês é
 // gravado na hora, só naquele mês ou dele em diante. Tocar numa linha mostra a
@@ -99,7 +99,7 @@ function abaMes(dados) {
   const e = entradaDoMes(dados, estado.ano, estado.mes);
   if (!(e.bruto > 0)) {
     return html`<div class="sal-comece"><h2>Comece pelo seu salário</h2>
-      <p class="suave">Com ele no Perfil, o Norte calcula sozinho o que cai em cada mês.</p>
+      <p class="suave">Com ele no Perfil, o norte calcula sozinho o que cai em cada mês.</p>
       <a class="botao botao--branco" href="#/perfil"><span class="rot">Ir para o Perfil</span></a></div>`;
   }
   const calc = calcularFolha(e, dados, estado.ano, estado.mes);
@@ -364,7 +364,7 @@ function imprimirRecibo(dados) {
       <tr class="total"><td>Proventos</td><td>${formatarMoeda(calc.proventos)}</td></tr>
       <tr class="total"><td>Descontos</td><td>${formatarMoeda(calc.descontos)}</td></tr>
       <tr class="liquido"><td>${calc.clt ? 'Líquido a receber' : 'Sobra do mês'}</td><td>${formatarMoeda(calc.liquido)}</td></tr></table>
-    <small>Gerado pelo Norte em ${dataBR(new Date())}. É uma simulação, não substitui o holerite da empresa.</small>`);
+    <small>Gerado pelo norte em ${dataBR(new Date())}. É uma simulação, não substitui o holerite da empresa.</small>`);
   window.print();
 }
 
