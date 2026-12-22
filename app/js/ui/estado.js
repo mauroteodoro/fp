@@ -23,3 +23,6 @@ export const focoExtrato = { id: null, aba: null };
 
 /** Filtros da tela Movimentos (ficam enquanto o app está aberto). */
 export const filtrosMov = { busca: '', status: 'todos', conta: '' };
+
+/** Banco que o cadastro de cartão pediu para virar conta: Contas abre o formulário nele. */
+export const pedidoDeConta = { banco: null };

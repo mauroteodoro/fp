@@ -54,31 +54,46 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForTimeout(200);
     conferir(await pg.$eval('.cc', (e) => e.style.getPropertyValue('--gx')) === '0.667', `${n}: reflexo`);
 
-    // só aparecem os bancos em que já há conta; a Caixa só depois de ganhar uma
+    // todos os bancos aparecem; os sem conta dizem "criar conta"
     const bancosDoCadastro = async () => {
       await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
-      return pg.$$eval('.folha .cc-bancos small', (o) => o.map((x) => x.textContent));
+      return pg.$$eval('.folha .cc-bancos label', (o) => o.map((x) => [x.querySelector('small').textContent, !!x.querySelector('em')]));
     };
     const bancos = await bancosDoCadastro();
-    conferir(!bancos.some((b) => /Reserva|Viagem|Carteira|ISA|Nubank|Caixa/.test(b)), `${n}: só bancos com conta (${bancos})`);
-    conferir(new Set(bancos).size === bancos.length, `${n}: banco repetido (${bancos})`);
+    conferir(bancos.length === 10 && ['Original', 'Santander', 'Caixa'].every((b) => bancos.some(([x, novo]) => x === b && novo)), `${n}: todos os bancos (${bancos})`);
     conferir(!(await pg.isVisible('.folha [name=final]')), `${n}: o resto só aparece depois do banco`);
     await print(pg, `${n}-1b-bancos`);
+    await pg.click('.folha .cc-bancos label:has-text("Nubank")'); await pg.waitForTimeout(700);
+    conferir(await pg.locator('.folha .cc--nubank').count() === 2, `${n}: prévia do Nubank`);
+    await print(pg, `${n}-1c-nubank`);
+    await pg.click('.folha .cc-bancos label:has-text("Original")'); await pg.waitForTimeout(700);
+    conferir(await pg.locator('.folha .cc--original').count() === 1 && !(await pg.isVisible('.folha [name=final]')), `${n}: prévia sem conta`);
+    conferir((await pg.textContent('.folha [type=submit]')).includes('Criar conta Original'), `${n}: botão criar conta`);
+    await print(pg, `${n}-1d-original`);
     await fecharFolha(pg);
     await pg.evaluate(() => { location.hash = '#/contas'; }); await pg.waitForSelector('.contas [data-nova-conta]'); await pg.waitForTimeout(600);
     await semVazar(pg, '.contas', `${n} contas`);
     await print(pg, `${n}-9-contas`, true);
     await pg.click('.contas [data-nova-conta]'); await folha(pg);
-    conferir((await pg.locator('.folha .ini-banco-op').count()) === 10, `${n}: 10 opções em Nova conta`);
+    conferir((await pg.locator('.folha .ini-banco-op').count()) === 12, `${n}: 12 opções em Nova conta`);
     await pg.click('.folha label:has([name=banco][value=caixa])');
     await salvar(pg);
     await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item');
-    conferir((await bancosDoCadastro()).includes('Caixa'), `${n}: Caixa com conta aparece`);
+    conferir((await bancosDoCadastro()).some(([x, novo]) => x === 'Caixa' && !novo), `${n}: Caixa com conta aparece`);
     await pg.click('.folha .cc-bancos label:has-text("Caixa")');
     await pg.click('.folha label:has([name=tipo][value=debito])');
     await pg.fill('.folha [name=final]', '2222');
     await salvar(pg);
     conferir(await pg.locator('.cc-item .cc--caixa').count() === 1, `${n}: cartão da Caixa`);
+
+    await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
+    await pg.click('.folha .cc-bancos label:has-text("Original")'); await pg.waitForTimeout(500);
+    await pg.click('.folha [type=submit]'); await pg.waitForSelector('[data-form-conta]'); await pg.waitForTimeout(600);
+    conferir(await pg.$eval('.folha [name=banco]:checked', (e) => e.value) === 'original', `${n}: nova conta já no Original`);
+    await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha [data-carrossel] .cc--original'); await pg.waitForTimeout(600);
+    conferir(await pg.isVisible('.folha [name=final]'), `${n}: volta ao cartão com a conta criada`);
+    await fecharFolha(pg);
+    await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item');
 
     // compra no crédito: entra na fatura e não pede vencimento nem "pago"
     await pg.click('.barra-telas [data-mais]'); await folha(pg);

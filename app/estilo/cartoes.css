@@ -103,7 +103,6 @@
 .cc--generico .cc-elo { right: 6cqw; bottom: 9%; }
 
 @keyframes cc-entra { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(18px) scale(.96); } }
-@keyframes cc-brilho { 0%, 55% { transform: translateX(-140%) skewX(-12deg); } 85%, 100% { transform: translateX(420%) skewX(-12deg); } }
 .cc--parado, .cc-parada .cc { animation: none; }
 
 .cc-lista, .cc-fila { list-style: none; margin: 0; padding: 0; }
@@ -241,20 +240,46 @@
 .reflexo-vivo .cc__face { transform: perspective(900px) rotateY(calc(var(--gx, 0) * 5deg)) rotateX(calc(var(--gy, 0) * -4deg)); }
 /* com o celular na mão, a luz é uma mancha larga e fraca que anda pouco, como num cartão de verdade */
 .reflexo-vivo .cc__brilho { animation: none; top: -50%; bottom: -50%; left: -50%; width: 200%; background: radial-gradient(closest-side, rgba(255,255,255,.13), rgba(255,255,255,.06) 45%, rgba(255,255,255,.02) 70%, transparent); transform: translate(calc(var(--gx, 0) * 24%), calc(var(--gy, 0) * 22% - 8%)) rotate(-24deg) scaleY(.72); }
-.cc-reflexo { display: block; margin: 0 auto 14px; }
 @media (prefers-reduced-motion: reduce) { .cc-slide { transition: none; } .reflexo-vivo .cc__face { transform: none; } .cc__brilho { display: none; } }
 .cc-carrossel { position: relative; }
 
 /* Cadastro: primeiro o banco, em logos grandes (só os que já têm conta) */
 .cc-bancos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.cc-bancos .ini-banco-op { padding: 16px 6px 12px; }
+.cc-bancos .ini-banco-op { padding: 16px 6px 12px; align-content: start; }
 .cc-bancos .selo { width: 52px; height: 52px; border-radius: 15px; }
 .cc-resto { display: grid; gap: 14px; }
 .cc-resto[hidden], .cc-escolha__dica[hidden] { display: none; }
 
-/* O brilho só passa sozinho onde não há sensor (js/ui/reflexo.js põe .reflexo-auto) */
-.cc__brilho { animation: none; }
-.reflexo-auto .cc__brilho { animation: cc-brilho 4.6s ease-in-out calc(var(--atraso) + .5s) infinite; }
 
 [data-so-credito]:not([hidden]) { display: grid; gap: 16px; }
 [data-so-credito] .interruptor { margin-top: 6px; }
+
+/* Nubank: roxinho com o "nu" vazado; Ultravioleta com o "nu" prata em pé na direita */
+.cc--nubank .cc__face { background: linear-gradient(130deg, #a62bd8, #8a12c4 45%, #7409b0); }
+.cc--nubank .cc-chip { left: 10%; top: 40%; width: 13cqw; }
+.cc--nubank .cc-onda { left: 26%; top: 43%; width: 8cqw; }
+.cc--nubank .cc-master { right: 5cqw; top: 8%; width: 18cqw; }
+.cc--nubank .cc-nome { position: absolute; left: 9%; right: 36%; bottom: 10%; display: flex; align-items: flex-end; gap: 3cqw; }
+.cc--nubank .cc-nome img { width: 16cqw; flex: none; }
+.cc--nubank .cc-nome b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4cqw; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; }
+.cc--nubank .cc-final { right: 6cqw; bottom: 10%; }
+.cc--nubank.cc-e--ultravioleta .cc__face { background: radial-gradient(70% 100% at 68% 20%, #8a2bc4, transparent 70%), linear-gradient(105deg, #1c0536, #45107a 55%, #23063f); }
+.cc--nubank.cc-e--ultravioleta .cc-nome { left: auto; right: 2cqw; bottom: 17%; }
+.cc--nubank.cc-e--ultravioleta .cc-nome img { width: 18cqw; transform: rotate(-90deg); }
+.cc--nubank.cc-e--ultravioleta .cc-final { right: auto; left: 9%; }
+/* Original Black: grafite com a trama de hexágonos */
+.cc--original .cc__face { background: radial-gradient(circle, rgba(255,255,255,.09) 30%, transparent 34%) 0 0 / 1.6cqw 1.6cqw, linear-gradient(120deg, #3b3c3e, #222325 60%, #2e2f31); }
+.cc--original .cc-hex { position: absolute; width: 36cqw; aspect-ratio: 1 / 1.12; background: rgba(255,255,255,.055); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); right: 22%; top: -8%; }
+.cc--original .cc-hex + .cc-hex { right: 4%; top: 36%; }
+.cc--original .cc-original { position: absolute; right: 7%; top: 10%; width: 11cqw; }
+.cc--original .cc-chip { left: 9%; top: 38%; width: 13cqw; }
+.cc--original .cc-onda { left: 25%; top: 41%; width: 8cqw; }
+.cc--original .cc-master { right: 5cqw; bottom: 8%; width: 18cqw; }
+.cc--original .cc-nome { position: absolute; left: 9%; right: 34%; bottom: 9%; display: grid; gap: 1.5cqw; }
+.cc--original .cc-nome b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4.4cqw; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; }
+.cc--original .cc-nome .cc-final { position: static; }
+
+/* todos os bancos no cadastro; os sem conta dizem "criar conta" */
+.cc-bancos .ini-banco-op em { font-size: 11px; font-style: normal; color: var(--texto-2); opacity: .75; margin-top: -4px; }
+.cc-dados { display: grid; gap: 14px; }
+.cc-dados[hidden], .cc-sem-conta[hidden] { display: none; }
