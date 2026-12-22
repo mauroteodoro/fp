@@ -43,6 +43,7 @@ export async function carregarDados(uid) {
     orcamentos: raiz.orcamentos || {},
     metas: Array.isArray(raiz.metas) ? raiz.metas : [],
     reservaPessoal: raiz.reservaPessoal || { valor: 0 },
+    cartoes: Array.isArray(raiz.cartoes) ? raiz.cartoes : [],
     decimoTerceiro: raiz.decimoTerceiro || {},
     tema: raiz.tema || null,
     contas: ordenarContas((brutas.length ? brutas : [CONTA_CARTEIRA]).map(adaptarConta)),

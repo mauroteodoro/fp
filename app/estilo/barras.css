@@ -43,7 +43,7 @@ body.com-folha .barra-telas { visibility: hidden; }
 
 .com-barra .botao-novo { bottom: calc(var(--barra-telas-h) + 20px); }
 .com-barra #avisos { bottom: calc(var(--barra-telas-h) + 80px); }
-.com-barra .inicio, .com-barra .extrato, .com-barra .analise { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+.com-barra .inicio, .com-barra .extrato, .com-barra .analise, .com-barra .cartoes { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 
 /* "Mais": quadros grandes, com lugar para crescer */
 .mais { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

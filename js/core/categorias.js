@@ -135,6 +135,8 @@ const BANCOS = {
     'inter':     { id: 'inter',     nome: 'Inter',           logo: 'assets/bancos/inter.png',     cor: '#EB7100', cheio: true },
     'mp':        { id: 'mp',        nome: 'Mercado Pago',    logo: 'assets/bancos/mp.png',        cor: '#00B1EA', cheio: true },
     'itau':      { id: 'itau',      nome: 'Itaú',            logo: 'assets/bancos/itau.png',      cor: '#FF6600', cheio: true },
+    'caixa':     { id: 'caixa',     nome: 'Caixa',           logo: 'assets/bancos/caixa.png',     cor: '#0066B3', cheio: true },
+    'pagbank':   { id: 'pagbank',   nome: 'PagBank',         logo: 'assets/bancos/pagbank.png',   cor: '#1F1F1F' },
     'carteira':  { id: 'carteira',  nome: 'Carteira Física', isIcon: true, cor: '#059669', svg: '<svg class="w-[58%] h-[58%]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>' },
     'outros':    { id: 'outros',    nome: 'Outra Conta',     isIcon: true, cor: '#64748B', svg: '<svg class="w-[58%] h-[58%]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>' }
 };

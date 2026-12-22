@@ -6,6 +6,7 @@
 // 4) Os próximos meses, numa folha (três e "ver todos"); tocar abre a conta do mês.
 // Metas e reserva pessoal ficam na tela Metas. Contas e cofrinhos gravam pela
 // mesma porta do resto (dados/gravacao.js).
+import { cartoesDasContas, abrirCartao, abrirFormCartao } from './cartoes.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
@@ -331,6 +332,7 @@ function detalheBanco(bancoId, dados, p) {
   <h2 class="folha__titulo">${nome}</h2>
   <div class="folha__valor">${valorGrande(g?.total || 0)}</div>
   <ul class="ini-lista">${todas.map((c) => linhaConta(c, p, true))}</ul>
+  ${cartoesDasContas(dados, todas.map((c) => c.id))}
   <div class="folha__acoes">
     <button type="button" class="botao botao--vidro" data-novo-cofre="${bancoId}">${icone('mais', 18)}<span class="rot">Novo cofrinho no ${nome}</span></button>
     <button type="button" class="botao botao--fantasma" data-nova-conta-banco="${bancoId}">${icone('mais', 16)}<span class="rot">Outra conta no ${nome}</span></button>
@@ -477,7 +479,9 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.conta) abrir(detalheConta(contaComSaldo(d.conta), proj()), 'Conta');
+    if (d.conta) abrir(html`${detalheConta(contaComSaldo(d.conta), proj())}${cartoesDasContas(dados, [d.conta])}`, 'Conta');
+    else if (d.cartao) { fl.fechar(); abrirCartao(dados, d.cartao, { aoMudar: renderizar }); }
+    else if (d.novoCartao !== undefined) { fl.fechar(); abrirFormCartao(dados, { contaId: d.novoCartao, aoMudar: renderizar }); }
     else if (d.recebeu) receber(d.recebeu);
     else if (d.mover) abrirMover(d.mover);
     else if (d.guardar) abrirGuardar(d.guardar);
@@ -515,7 +519,7 @@ export function montarInicio(alvo, dados, { irParaExtrato } = {}) {
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.conta) abrir(detalheConta(contaComSaldo(d.conta), proj()), 'Conta');
+    if (d.conta) abrir(html`${detalheConta(contaComSaldo(d.conta), proj())}${cartoesDasContas(dados, [d.conta])}`, 'Conta');
     else if (d.banco) abrir(detalheBanco(d.banco, dados, proj()), 'Banco');
     else if (b.hasAttribute('data-nova-conta')) abrir(formConta(null), 'Nova conta');
     else if (d.saldos) { deslocamento += Number(d.saldos); renderizar(); }

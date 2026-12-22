@@ -14,6 +14,7 @@ import { origemDoLancamento } from '../motor/calendario.js';
 import { alternarPago, podeAlternarPago } from '../motor/acoes.js';
 import { gravarLancamentos, gravarMudancas, aplicarNaMemoria } from '../dados/gravacao.js';
 import { entradasDoTrabalho } from '../motor/recebimentos.js';
+import { FORMAS } from '../motor/cartoes.js';
 import { apagarLancamento, encerrarFixa, reativarFixa } from '../motor/lancamentos.js';
 
 /** encerradoEm é o 1º mês sem a fixa (AAAAMM); mostra o último mês com ela. */
@@ -29,6 +30,7 @@ function detalhe(l, dados) {
   const campos = [
     ['Vencimento', l.vencimento],
     ['Conta', conta],
+    ['Pago com', l.forma ? [FORMAS[l.forma], (dados.cartoes || []).filter((c) => c.id === l.cartaoId).map((c) => `•••• ${c.final}`)[0]].filter(Boolean).join(' ') : null],
     ['Categoria', [l.categoria, l.subcategoria].filter(Boolean).join(' › ')],
     ['Sai de', l._receita ? null : origem],
     ['Parcela', l.totalParcelas ? `${l.parcelaAtual} de ${l.totalParcelas}` : null],
