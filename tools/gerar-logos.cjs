@@ -19,9 +19,13 @@ const LOGOS = {
   revolut: si('revolut', '#111111'),
   original: semBranco(ler('assets/bancos/icones/original.svg')),
   pagbank: semBranco(ler('assets/bancos/icones/pagbank.svg')),
+  // BB: o símbolo sem o fundo amarelo; C6: o "C6"; XP: as letras do quadrado oficial
+  bb: ler('assets/bancos/icones/bb.svg').replace(/<rect[^>]*\/>/, ''),
+  c6: ler('assets/bancos/icones/c6.svg'),
+  xp: ler('assets/bancos/icones/xp.svg'),
 };
 // estes já existem sem fundo: só são recortados rente e centrados
-const PRONTOS = { mp: 'assets/bancos/transparente/mp.png', santander: 'assets/bancos/transparente/santander.png', inter: 'assets/bancos/icones/inter.png' };
+const PRONTOS = { next: 'assets/bancos/icones/next.png', rico: 'assets/bancos/icones/rico.png', mp: 'assets/bancos/transparente/mp.png', santander: 'assets/bancos/transparente/santander.png', inter: 'assets/bancos/icones/inter.png' };
 
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage();
@@ -47,6 +51,23 @@ const PRONTOS = { mp: 'assets/bancos/transparente/mp.png', santander: 'assets/ba
         for (let i = 0; i < d.data.length; i += 4) {
           const a = Math.max(0, Math.min(1, (f[2] - d.data[i + 2]) / (f[2] - 8)));
           d.data[i] = 234; d.data[i + 1] = 113; d.data[i + 2] = 0; d.data[i + 3] = a < .12 ? 0 : Math.round(a * d.data[i + 3]);
+        }
+        g.putImageData(d, 0, 0);
+      }
+      // next e Rico vêm do ícone oficial do app: sai o fundo, fica a marca
+      if (id === 'next' || id === 'rico') {
+        for (let i = 0; i < d.data.length; i += 4) {
+          const a = id === 'next' ? (225 - d.data[i + 1]) / 150 : (d.data[i] - 25) / 220;
+          if (id === 'rico') { d.data[i] = 255; d.data[i + 1] = 82; d.data[i + 2] = 0; } else { d.data[i] = 39; d.data[i + 1] = 36; d.data[i + 2] = 48; }
+          d.data[i + 3] = a < .08 ? 0 : Math.round(Math.min(1, a) * 255);
+        }
+        g.putImageData(d, 0, 0);
+      }
+      // XP: o que é branco dentro do quadrado são as letras
+      if (id === 'xp') {
+        for (let i = 0; i < d.data.length; i += 4) {
+          const a = Math.max(0, d.data[i] - 19) / 236 * d.data[i + 3];
+          d.data[i] = d.data[i + 1] = d.data[i + 2] = 19; d.data[i + 3] = Math.round(a);
         }
         g.putImageData(d, 0, 0);
       }

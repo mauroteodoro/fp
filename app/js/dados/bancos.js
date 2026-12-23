@@ -1,16 +1,17 @@
 // Bancos oferecidos para as contas, com logo local (pasta assets/bancos do app).
-// Mesmos ids do app atual. Por enquanto só os bancos que o Mauro usa (dez/2026);
+// Mesmos ids do app atual. Só os bancos que o Mauro pediu (dez/2026);
 // contas antigas com outro banco continuam intactas e aparecem com o ícone neutro.
 export const BANCOS = {
   revolut: { nome: 'Revolut' }, inter: { nome: 'Inter' }, mp: { nome: 'Mercado Pago' }, itau: { nome: 'Itaú' },
   caixa: { nome: 'Caixa' }, pagbank: { nome: 'PagBank' },
   bradesco: { nome: 'Bradesco' }, santander: { nome: 'Santander' },
   nubank: { nome: 'Nubank' }, original: { nome: 'Original' }, picpay: { nome: 'PicPay' },
+  c6: { nome: 'C6 Bank' }, bb: { nome: 'Banco do Brasil' }, next: { nome: 'Next' }, xp: { nome: 'XP' }, rico: { nome: 'Rico' },
   carteira: { nome: 'Carteira Física', icone: 'dinheiro' }, outros: { nome: 'Outra Conta', icone: 'carteira' },
 };
 
 /** Ordem em que os bancos aparecem para escolher. */
-export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'nubank', 'original', 'picpay', 'carteira', 'outros'];
+export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'nubank', 'original', 'picpay', 'c6', 'bb', 'next', 'xp', 'rico', 'carteira', 'outros'];
 
 /**
  * Logo do banco nas listas: só a marca oficial, em PNG sem fundo (gerado por
