@@ -4,7 +4,7 @@
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
 import { aoMudarSessao, sair, dadosDaConta, trocarPelaContaDeEmail } from './firebase.js';
 import { carregarDados } from './dados/repositorio.js';
-import { montarCabecalho, definirConta, definirNome } from './telas/cabecalho.js';
+import { montarCabecalho, definirConta, definirNome, definirAvatar, atualizarOlho } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
 import { montarExtrato } from './telas/extrato.js';
 import { montarInicio, montarContas } from './telas/painel.js';
@@ -42,6 +42,7 @@ ligarBarras();
 ligarCalculadora();
 const app = document.getElementById('app');
 montarCabecalho(app);
+app.addEventListener('valores-ocultos', () => mostrarTela());
 const norte = document.getElementById('norte');
 
 const carregando = () => montar(norte, html`<div class="norte-carregando" role="status"><span class="giro"></span><span class="suave">Carregando seus lançamentos…</span></div>`);
@@ -61,12 +62,16 @@ const NA_BARRA = [['extrato', 'movimentos'], ['salario', 'dinheiro'], ['inicio',
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
 
-/** Barra flutuante, fixa: cinco abas iguais, com o Painel no meio; "Mais" guarda o resto. */
+/** Na aba atual o ícone fica cheio. */
+const CHEIOS = { movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
+
+/** Barra fixa: cinco abas iguais, com o Painel no meio; "Mais" guarda o resto. */
 function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
-  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item ${id === 'inicio' ? 'barra-telas__centro' : ''}" ${id === atual ? html`aria-current="page"` : ''}>${aba(id === 'inicio' ? logo(22) : icone(ic, 22), TELAS[id])}</a>`;
+  const desenho = (ic) => [icone(ic, 22, 'ic--vazio'), icone(CHEIOS[ic] || ic, 22, 'ic--cheio')];
+  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item ${id === 'inicio' ? 'barra-telas__centro' : ''}" ${id === atual ? html`aria-current="page"` : ''}>${aba(id === 'inicio' ? logo(22) : desenho(ic), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">${NA_BARRA.map(item)}
-    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' || atual === 'metas' || atual === 'cartoes' || atual === 'contas' || atual === 'categorias' || atual === 'backup' || atual === 'sobre' ? html`aria-current="page"` : ''}>${aba(fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22), 'Mais')}</button></nav>`;
+    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' || atual === 'metas' || atual === 'cartoes' || atual === 'contas' || atual === 'categorias' || atual === 'backup' || atual === 'sobre' ? html`aria-current="page"` : ''}>${aba(fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : desenho('grade'), 'Mais')}</button></nav>`;
 }
 
 /** As outras telas e atalhos, num quadro que cresce junto com o app. */
@@ -96,7 +101,7 @@ function abrirMais(botao) {
       else if (b.hasAttribute('data-novo-lancamento')) {
         if (telaDoEndereco() !== 'extrato') { history.pushState(null, '', '#/extrato'); mostrarTela(); }
         norte.querySelector('[data-novo]')?.click();
-      } else if (b.hasAttribute('data-ocultar')) { alternarOcultos(); mostrarTela(); } else {
+      } else if (b.hasAttribute('data-ocultar')) { alternarOcultos(); atualizarOlho(app); mostrarTela(); } else {
         const r = botao.getBoundingClientRect();
         escolherTema(escuro ? 'claro' : 'escuro', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
       }
@@ -142,6 +147,7 @@ function marcarAba(nav, atual) {
 /** A saudação e a foto da barra acompanham a troca feita no Perfil. */
 function atualizarBarra() {
   definirNome(app, dadosAtuais.perfil?.nome || dadosAtuais.conta?.nome);
+  definirAvatar(app, dadosAtuais);
   const item = norte.querySelector('.barra-telas [data-mais] .barra-telas__ic');
   if (item) item.firstElementChild.outerHTML = (fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22)).__html;
 }
@@ -205,7 +211,7 @@ app.addEventListener('click', (e) => {
 carregando();
 aoMudarSessao(async (usuario) => {
   definirConta(app, usuario, () => sair());
-  if (!usuario) { dadosAtuais = null; definirNome(app, ''); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  if (!usuario) { dadosAtuais = null; definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {
     const dados = await carregarDados(usuario.uid);
@@ -213,6 +219,7 @@ aoMudarSessao(async (usuario) => {
     dadosAtuais = dados;
     // sem nome cadastrado, não usa o começo do e-mail como nome
     definirNome(app, dados.perfil?.nome || dados.conta.nome);
+    definirAvatar(app, dados);
     if (semDados(dados) && !dados.conta.senha) { perguntarContaAntiga(); paginaPronta(); return; }
     mostrarTela();
     paginaPronta();

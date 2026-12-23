@@ -12,7 +12,7 @@
 .norte-carregando h2 { font-size: 20px; font-weight: 500; }
 .norte-carregando .giro { width: 28px; height: 28px; }
 
-.extrato { max-width: 720px; margin: 0 auto; padding: 6px 20px calc(120px + env(safe-area-inset-bottom)); }
+.extrato { max-width: 720px; margin: 0 auto; padding: 6px 16px calc(120px + env(safe-area-inset-bottom)); }
 
 /* Topo: título grande e, na mesma linha, o "Hoje" (espaço sempre reservado) */
 .extrato__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 14px; min-height: 40px; }

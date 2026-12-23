@@ -91,7 +91,7 @@ const servidor = http.createServer((req, res) => {
   await cel.fill('.folha [name=nome]', 'Ciclano de Tal');
   await cel.click('.folha [type=submit]'); await esperar(cel, 1200);
   const ola = await texto(cel, '.ola');
-  conferir(ola === 'Olá, Ciclano!', `saudação muda na hora: "${ola}"`);
+  conferir(ola === 'Ciclano', `saudação muda na hora: "${ola}"`);
   await cel.screenshot({ path: `${saida}/celular-ajustes-nome.png` });
 
   // Computador

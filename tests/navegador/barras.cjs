@@ -1,5 +1,5 @@
 // Conferência das barras e das folhas do Norte no celular (toque de verdade, via CDP):
-// cabeçalho e barra de baixo em vidro fumê, barra que some ao rolar (sobra uma alça), zoom travado,
+// cabeçalho em vidro fumê e barra de baixo fixa, de ponta a ponta, zoom travado,
 // folha que fecha arrastando para baixo (sem alça) e tela de trás que não rola com a folha aberta.
 // Firebase falso (nada toca nos dados reais). Temas claro e escuro, 320/360/390 px.
 // Sem isMobile: com ele o Chromium sem tela desenha o backdrop-filter fora do lugar nos prints.
@@ -67,14 +67,14 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
           vidro: getComputedStyle(document.querySelector('.cabecalho'), '::before').opacity, filtro: getComputedStyle(document.querySelector('.barra-telas')).backdropFilter };
       });
       let b = await barra();
-      conferir(b.inteira && b.folga >= 8 && b.lados >= 8 && Math.abs(b.meio) <= 1 && !b.rolou, `${tag}: barra errada ${JSON.stringify(b)}`);
+      conferir(b.inteira && b.folga === 0 && b.lados === 0 && Math.abs(b.meio) <= 1 && !b.rolou, `${tag}: barra errada ${JSON.stringify(b)}`);
       conferir(/blur/.test(b.filtro), `${tag}: barra sem vidro`);
       await pg.screenshot({ path: `${saida}/celular-${tag}-inicio.png` });
 
       // Rola para baixo com o dedo: a barra fica; o cabeçalho ganha o vidro.
       await toque([largura / 2, 600, largura / 2, 250], 14, 300); await pg.waitForTimeout(700);
       b = await barra();
-      conferir(b.inteira && b.rolou && b.vidro === '1' && b.folga >= 8, `${tag}: ao rolar para baixo ${JSON.stringify(b)}`);
+      conferir(b.inteira && b.rolou && b.vidro === '1' && b.folga === 0, `${tag}: ao rolar para baixo ${JSON.stringify(b)}`);
       await pg.screenshot({ path: `${saida}/celular-${tag}-inicio-rolado.png` });
 
       // Extrato e folha de detalhe.

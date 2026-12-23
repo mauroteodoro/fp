@@ -1,52 +1,51 @@
-/* Cabeçalho do Norte recomeçado: símbolo + "Finanças pessoais" + botões de tema e de ajustes. */
+/* Cabeçalho nas medidas do app da XP: 16px nas laterais, círculos de 40px,
+   8px entre eles, nome ao lado do círculo da pessoa. */
 .cabecalho {
   position: sticky; top: 0; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
   max-width: calc(var(--largura-conteudo) + 64px); margin: 0 auto;
-  padding: max(14px, env(safe-area-inset-top)) 20px 14px;
+  padding: max(16px, calc(env(safe-area-inset-top) + 9px)) 16px 16px;
 }
-.cabecalho__marca { min-width: 0; display: inline-flex; align-items: center; gap: 12px; color: var(--tinta); font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
-.cabecalho__marca .logo { flex: none; display: block; }
-/* "Finanças pessoais" fica ao lado do logotipo, mais leve, separado por um fio */
-.cabecalho__marca span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--texto); font-size: .92em; padding-left: 12px; border-left: 1px solid var(--borda-forte); line-height: 1.3; }
-@media (min-width: 900px) { .cabecalho { padding: 22px 32px; } .cabecalho__marca { font-size: 21px; gap: 14px; } }
+.cabecalho__marca { min-width: 0; display: flex; align-items: center; gap: 16px; color: var(--texto); }
+.cabecalho__nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; font-weight: 600; letter-spacing: .01em; }
+.conta-botao { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--cartao); color: var(--texto); }
+.conta-botao [data-avatar], .conta-botao .logo { grid-area: 1 / 1; transition: opacity .4s var(--suave); }
+.conta-botao [data-avatar] { display: block; width: 40px; height: 40px; }
+.conta-botao .avatar--topo { width: 40px; height: 40px; font-size: 13px; font-weight: 600; color: var(--texto-2); background: none; }
+.conta-botao .logo { opacity: 0; pointer-events: none; }
+.conta-botao.com-v .logo { opacity: 1; }
+.conta-botao.com-v [data-avatar] { opacity: 0; }
+@media (min-width: 900px) { .cabecalho { padding: 22px 32px; } }
 
+.cabecalho__acoes { display: flex; align-items: center; gap: 8px; }
 
-.cabecalho__acoes { display: flex; align-items: center; gap: 10px; }
-
-/* Botões redondos do cabeçalho (tema e ajustes) */
+/* Botões redondos (busca e olho) */
 .botao-redondo {
-  position: relative; flex: none; width: 42px; height: 42px; border-radius: 50%;
-  display: grid; place-items: center; color: var(--tinta);
-  background: var(--cartao); box-shadow: var(--sombra-cartao), 0 0 0 1px var(--borda) inset;
+  position: relative; flex: none; width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center; color: var(--texto);
+  background: var(--cartao);
   transition: background-color .35s var(--suave), transform .2s var(--mola);
 }
 .botao-redondo:hover { background: var(--sutil-forte); }
 .botao-redondo:active { transform: scale(.92); }
 .botao-redondo svg { display: block; overflow: visible; }
 
-/* Tema: sol no claro; no escuro os raios se recolhem girando, o miolo cresce
-   e a sombra entra pela diagonal, virando lua crescente. */
-.botao-tema svg { transition: transform .42s var(--mola); }
-.botao-tema__raios { transform-origin: 12px 12px; transition: transform .4s var(--mola), opacity .25s var(--suave); }
-.botao-tema__miolo { transition: r .4s var(--mola); }
-.botao-tema__sombra { transition: cx .4s var(--mola), cy .4s var(--mola); }
-[data-tema="escuro"] .botao-tema svg { transform: rotate(360deg); }
-[data-tema="escuro"] .botao-tema__raios { transform: rotate(90deg) scale(.4); opacity: 0; }
-[data-tema="escuro"] .botao-tema__miolo { r: 8px; }
-[data-tema="escuro"] .botao-tema__sombra { cx: 17px; cy: 7px; }
+/* Tema: a pílula com o sol e a lua; o escolhido ganha o disco */
+.botao-tema { flex: none; display: flex; align-items: center; gap: 4px; width: 68px; height: 40px; padding: 0 6px; justify-content: center; border-radius: 20px; background: var(--cartao); color: var(--texto); transition: transform .2s var(--mola); }
+.botao-tema:active { transform: scale(.94); }
+.botao-tema span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--texto-3); transition: background-color .3s, color .3s; }
+.botao-tema svg { display: block; }
+[data-tema="claro"] .botao-tema__sol, [data-tema="escuro"] .botao-tema__lua { background: var(--sutil-forte); color: var(--texto); }
 /* Na versão antiga, o tema é o dela (nos Ajustes do app clássico). */
-[data-versao="classico"] .botao-tema { display: none; }
+[data-versao="classico"] .botao-tema, [data-versao="classico"] [data-olho-topo] { display: none; }
 
 /* Ajustes rápidos: menu pequeno que escolhe a versão do app */
 .ajustes-rapidos { position: relative; }
-.botao-ajustes .ic { transition: transform .5s var(--mola); }
-.botao-ajustes[aria-expanded="true"] .ic { transform: rotate(60deg); }
 .menu-ajustes {
-  position: absolute; right: 0; top: calc(100% + 10px); z-index: 20; width: min(300px, calc(100vw - 40px));
+  position: absolute; left: 0; top: calc(100% + 10px); z-index: 20; width: min(300px, calc(100vw - 40px));
   padding: 8px; border-radius: var(--raio); background: var(--folha);
   box-shadow: 0 0 0 1px var(--borda-forte), 0 24px 48px -20px var(--sombra);
-  transform-origin: top right; animation: menu-entra .28s var(--mola);
+  transform-origin: top left; animation: menu-entra .28s var(--mola);
 }
 .menu-ajustes[hidden] { display: none; }
 @keyframes menu-entra { from { opacity: 0; transform: scale(.94) translateY(-4px); } }

@@ -32,9 +32,9 @@ const servidor = http.createServer((req, res) => {
       const pg = await ctx.newPage();
       pg.on('pageerror', (e) => erros.push(e.message));
       await pg.goto(url);
-      // quadros: linha, pedras caindo, letras entrando, Vard subindo e se recolhendo ao V
+      // quadros: V apagado, linha chegando, V acendendo e subindo ao cabeçalho
       let ant = 0;
-      for (const ms of [400, 1000, 1700, 2300, 2700, 3100, 3900, 4700, 5500]) {
+      for (const ms of [300, 800, 1400, 1800, 2200, 2600, 3200]) {
         await pg.waitForTimeout(ms - ant); ant = ms;
         await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-${ms}ms.png` });
       }

@@ -11,7 +11,7 @@
 .ana-selo { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; padding: 5px 10px; border-radius: var(--pilula); background: var(--sutil); color: var(--texto-2); }
 .ana-selo--mais { color: var(--perda); background: rgba(var(--perda-rgb), .12); }
 .ana-selo--menos { color: var(--ganho); background: rgba(var(--ganho-rgb), .12); }
-.ana-bloco { background: var(--cartao); border: 1px solid var(--borda); border-radius: 26px; padding: 18px 16px; margin-bottom: 14px; box-shadow: var(--sombra-cartao); }
+.ana-bloco { background: var(--cartao); border: 0; border-radius: 26px; padding: 18px 16px; margin-bottom: 14px; box-shadow: var(--sombra-cartao); }
 .ana-bloco h2 { font-size: 17px; font-weight: 500; margin-bottom: 12px; }
 .ana-bloco__topo { display: flex; justify-content: space-between; align-items: center; }
 .ana-ic { flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--cor, var(--tinta)); background: color-mix(in srgb, var(--cor, var(--tinta)) 16%, transparent); }
@@ -56,7 +56,7 @@
 .ana-tipos .valor { font-weight: 500; white-space: nowrap; }
 .ana-duplas { margin-bottom: 14px; }
 .ana-duplas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
-.ana-duplas li { display: grid; gap: 3px; padding: 14px; border-radius: 20px; background: var(--cartao); border: 1px solid var(--borda); min-width: 0; }
+.ana-duplas li { display: grid; gap: 3px; padding: 14px; border-radius: 20px; background: var(--cartao); border: 0; min-width: 0; }
 .ana-duplas small { color: var(--texto-2); font-size: 12.5px; }
 .ana-duplas b { font-weight: 500; font-size: 16px; white-space: nowrap; }
 .ana-colunas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2px; height: 170px; }
