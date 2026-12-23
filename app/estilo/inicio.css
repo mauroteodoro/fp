@@ -217,3 +217,37 @@
 .contas__topo h2 { flex: 1; font-size: 16px; font-weight: 500; }
 .contas__topo b { font-weight: 500; white-space: nowrap; }
 .contas__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Cartões do Painel em vidro: cantos bem redondos, leve transparência e número grande */
+.ini-tile, .ini-saldo, .ini-gastar, .ini-vidro, .inicio .ini-linha[data-meses] {
+  border-radius: 28px; border: 1px solid var(--borda-forte);
+  background-color: color-mix(in srgb, var(--cartao) 74%, transparent);
+  background-image: linear-gradient(160deg, var(--sutil), transparent 60%);
+}
+.ini-resumo { display: grid; gap: 10px; margin-top: 10px; }
+.ini-vidro { position: relative; width: 100%; min-width: 0; display: grid; align-content: start; gap: 6px; padding: 20px; text-align: left; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.ini-vidro:active { background-color: var(--sutil-forte); }
+.ini-vidro__rotulo { font-size: 14px; color: var(--texto-2); padding-right: 20px; }
+.ini-vidro__seta { position: absolute; top: 16px; right: 16px; color: var(--texto-2); }
+.ini-vidro__total { font-size: 36px; font-weight: 500; letter-spacing: -.04em; line-height: 1.15; white-space: nowrap; }
+.ini-vidro__total--p { font-size: 30px; }
+.ini-vidro__total .centavos { font-size: .6em; opacity: .65; }
+.ini-fatias { display: flex; gap: 6px; height: 24px; margin-top: 12px; }
+.ini-fatias i { flex-basis: 0; min-width: 24px; border-radius: 8px; }
+.ini-fatias__0 { background: #3FAE6A; }
+.ini-fatias__1 { background: #7A7F8C; }
+.ini-fatias__2 { background: #D4598F; }
+.ini-fatias__3 { background: #D99A36; }
+.ini-gastos__quantas { justify-self: end; font-size: 14px; color: var(--texto-2); margin-top: 4px; }
+.ini-grafico { position: relative; display: block; height: 96px; margin: 10px 6px 0 0; color: var(--perda); }
+.ini-grafico svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ini-grafico__ponto { position: absolute; right: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: currentColor; }
+.ini-faturas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ini-faturas > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.ini-fatura { padding: 18px 16px; }
+.ini-fatura__topo { display: flex; align-items: center; gap: 8px; margin-bottom: 26px; min-width: 0; }
+.ini-fatura__topo .selo { width: 40px; height: 40px; }
+.ini-fatura__topo b { font-size: 15px; font-weight: 500; white-space: nowrap; }
+.ini-fatura__valor { font-size: 23px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
+.ini-fatura small { font-size: 12.5px; color: var(--texto-2); }
+@media (max-width: 370px) { .ini-fatura { padding: 16px 12px; } .ini-fatura__valor { font-size: 19px; } .ini-fatura__topo b { font-size: 13.5px; } .ini-fatura__topo .selo { width: 28px; height: 28px; } .ini-fatura__topo { gap: 5px; margin-right: 14px; } .ini-fatura .ini-vidro__seta { right: 8px; } .ini-vidro__total { font-size: 30px; } }

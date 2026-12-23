@@ -14,7 +14,6 @@ const simbolo = ler('tools/bradesco-logo.svg').match(/<path[^>]*\/>/g).filter((p
 const LOGOS = {
   bradesco: `<svg viewBox="0 0 30 29" fill="#cc092f">${simbolo.replace(/fill="[^"]*"/g, '')}</svg>`,
   caixa: ler('assets/cartoes/caixa-x.svg').replace('fill="#fff"', 'fill="#005ca9"'),
-  itau: ler('assets/cartoes/itau.svg'),
   nubank: si('nubank', '#820ad1'),
   picpay: si('picpay', '#21c25e'),
   revolut: si('revolut', '#111111'),
@@ -61,5 +60,17 @@ const PRONTOS = { mp: 'assets/bancos/transparente/mp.png', santander: 'assets/ba
     }, [id, src]);
     fs.writeFileSync(`assets/bancos/logos/${id}.png`, Buffer.from(url.split(',')[1], 'base64'));
   }
+  // Itaú: o círculo laranja com "itaú" em branco (pedido dele), a partir da arte oficial
+  const itau = await p.evaluate(async (src) => {
+    const img = new Image(); img.src = src; await img.decode();
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'); g.imageSmoothingQuality = 'high';
+    g.drawImage(img, 0, 0); const [r, gr, bl] = g.getImageData(12, 12, 1, 1).data; g.clearRect(0, 0, 256, 256);
+    g.beginPath(); g.arc(128, 128, 128, 0, 2 * Math.PI); g.clip();
+    g.fillStyle = `rgb(${r},${gr},${bl})`; g.fillRect(0, 0, 256, 256);
+    g.drawImage(img, 18, 18, 220, 220);
+    return c.toDataURL('image/png');
+  }, `data:image/png;base64,${fs.readFileSync('assets/bancos/itau.png').toString('base64')}`);
+  fs.writeFileSync('assets/bancos/logos/itau.png', Buffer.from(itau.split(',')[1], 'base64'));
   await b.close();
 })();
