@@ -1,4 +1,7 @@
 // Entrar: Google, Apple e, por último, e-mail (que abre os campos). Ver js/firebase.js.
+import { conteudoSobre } from './sobre.js';
+import { abrirFolha } from '../ui/folha.js';
+import { topoFolha } from '../ui/campos.js';
 import { html, montar, avisar, seguro, $ } from '../ui/dom.js';
 import { logotipo } from '../ui/marca.js';
 import { icone } from '../ui/icones.js';
@@ -54,9 +57,11 @@ export function telaLogin(raiz) {
         <button class="botao botao--fantasma" type="button" data-esqueci>Esqueci minha senha</button>
       </form>
       <p class="login__erro" role="alert" hidden></p>
+      <button type="button" class="login__sobre" data-sobre>O que é o Vard?</button>
     </div>
   </main>`);
 
+  $('[data-sobre]', raiz).addEventListener('click', () => abrirFolha(html`${topoFolha('Sobre o Vard')}${conteudoSobre()}`, { rotulo: 'Sobre o Vard' }));
   const form = $('form', raiz);
   const erro = $('.login__erro', raiz);
   const provs = $('.login__provs', raiz);
