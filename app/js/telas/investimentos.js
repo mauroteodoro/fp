@@ -5,6 +5,7 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { campoMoeda, campoNumero, formatarDigitacao } from '../ui/campos.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
+import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { comparar } from '../motor/investimentos.js';
 import { carregarTaxas, taxasGuardadas } from '../dados/taxas.js';
 
@@ -17,7 +18,12 @@ const lerForm = () => {
   try { return { ...PADRAO, ...JSON.parse(localStorage.getItem(CHAVE)) }; } catch { return { ...PADRAO }; }
 };
 const pct = (n, casas = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas === 4 ? 4 : casas });
-const curta = (data) => String(data || '').slice(0, 5);
+// o IPCA é mensal: diz o mês; as outras, o dia
+const curta = (data, k) => {
+  const d = lerDataBR(data);
+  if (!d) return '';
+  return k === 'ipca' ? `até ${nomeMesCurto(d.getMonth())}/${d.getFullYear()}` : data.slice(0, 5);
+};
 
 export function montarInvestimentos(alvo, dados) {
   const raiz = document.createElement('div');
@@ -41,7 +47,7 @@ export function montarInvestimentos(alvo, dados) {
       <div class="inv-taxas__topo"><span class="suave" role="status">${estado}</span>
         <button type="button" class="inv-atualizar" data-atualizar ${consultando ? 'disabled' : ''}>${icone('repetir', 16)}<span class="rot">Atualizar</span></button></div>
       <dl class="inv-taxas">${TAXAS.map(([k, nome, unidade]) => html`
-        <div><dt>${nome}</dt><dd><b>${Number.isFinite(u[k]) ? `${pct(u[k], k === 'poupanca' ? 4 : 2)}%` : '–'}</b><small>${unidade}</small><small>${aMao[k] !== undefined ? 'digitada' : curta(taxas[k]?.data)}</small></dd></div>`)}
+        <div><dt>${nome}</dt><dd><b>${Number.isFinite(u[k]) ? `${pct(u[k], k === 'poupanca' ? 4 : 2)}%` : '–'}</b><small>${unidade}</small><small>${aMao[k] !== undefined ? 'digitada' : curta(taxas[k]?.data, k)}</small></dd></div>`)}
       </dl>
     </div>`;
   };
