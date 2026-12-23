@@ -60,7 +60,7 @@ const { preparar } = require('./comum.cjs');
       return pg.$$eval('.folha .cc-bancos label', (o) => o.map((x) => [x.querySelector('small').textContent, !!x.querySelector('em')]));
     };
     const bancos = await bancosDoCadastro();
-    conferir(bancos.length === 10 && ['Original', 'Santander', 'Caixa'].every((b) => bancos.some(([x, novo]) => x === b && novo)), `${n}: todos os bancos (${bancos})`);
+    conferir(bancos.length === 11 && ['Original', 'Santander', 'Caixa', 'PicPay'].every((b) => bancos.some(([x, novo]) => x === b && novo)), `${n}: todos os bancos (${bancos})`);
     conferir(!(await pg.isVisible('.folha [name=final]')), `${n}: o resto só aparece depois do banco`);
     await print(pg, `${n}-1b-bancos`);
     await pg.click('.folha .cc-bancos label:has-text("Nubank")'); await pg.waitForTimeout(700);
@@ -71,7 +71,7 @@ const { preparar } = require('./comum.cjs');
     conferir((await pg.textContent('.folha [type=submit]')).includes('Criar conta Original'), `${n}: botão criar conta`);
     await print(pg, `${n}-1d-original`);
     // cada banco: percorre as aparências e confere que todas as artes carregam
-    for (const banco of ['Santander', 'Bradesco', 'Itaú', 'Caixa', 'Revolut', 'Inter', 'Nubank', 'Original', 'Mercado Pago', 'PagBank']) {
+    for (const banco of ['Santander', 'Bradesco', 'Itaú', 'Caixa', 'Revolut', 'Inter', 'Nubank', 'Original', 'PicPay', 'Mercado Pago', 'PagBank']) {
       await pg.click(`.folha .cc-bancos label:has-text("${banco}")`); await pg.waitForTimeout(500);
       const slides = await pg.locator('.folha .cc-slide').count();
       for (let i = 0; i < slides; i++) {
@@ -89,7 +89,7 @@ const { preparar } = require('./comum.cjs');
     await semVazar(pg, '.contas', `${n} contas`);
     await print(pg, `${n}-9-contas`, true);
     await pg.click('.contas [data-nova-conta]'); await folha(pg);
-    conferir((await pg.locator('.folha .ini-banco-op').count()) === 12, `${n}: 12 opções em Nova conta`);
+    conferir((await pg.locator('.folha .ini-banco-op').count()) === 13, `${n}: 13 opções em Nova conta`);
     await pg.click('.folha label:has([name=banco][value=caixa])');
     await salvar(pg);
     await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item');

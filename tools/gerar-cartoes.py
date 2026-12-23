@@ -42,31 +42,16 @@ METAL_PRATA = [(0, '#f4f4f2'), (.35, '#c4c6c8'), (.55, '#eceded'), (.8, '#aeb1b4
 METAL_OURO = [(0, '#e6c983'), (.35, '#a97c34'), (.55, '#e9d193'), (.8, '#8f6426'), (1, '#c9a356')]
 
 def chip(x, y, w, h, metal='prata', estilo='pads', vertical=False, rosa=False):
-    """O chip: contatos como no plástico (oito áreas e o miolo)."""
-    if vertical: W, H = h, w
-    else: W, H = w, h
-    cores = {'prata': METAL_PRATA, 'ouro': METAL_OURO,
-             'champanhe': [(0, '#e9dccb'), (.45, '#b9a489'), (.7, '#ded0bc'), (1, '#a9957b')]}[metal]
-    i = f'chip{int(x)}{int(y)}'
-    r = H * .17; t = W / 100; u = H / 100
-    P = lambda pts: ' '.join(pts)
-    if estilo == 'oval':
-        linhas = P([f'M0 {33*u}H{33*t}M0 {66*u}H{33*t}M{67*t} {33*u}H{W}M{67*t} {66*u}H{W}',
-                    f'M{33*t} 0V{18*u}C{26*t} {30*u} {26*t} {70*u} {33*t} {82*u}V{H}',
-                    f'M{67*t} 0V{18*u}C{74*t} {30*u} {74*t} {70*u} {67*t} {82*u}V{H}',
-                    f'M{33*t} {18*u}Q{50*t} {8*u} {67*t} {18*u}M{33*t} {82*u}Q{50*t} {92*u} {67*t} {82*u}'])
-    elif estilo == 'curva':
-        linhas = P([f'M{36*t} 0V{30*u}M{64*t} 0V{30*u}M{36*t} {70*u}V{H}M{64*t} {70*u}V{H}',
-                    f'M0 {50*u}C{14*t} {18*u} {86*t} {18*u} {W} {50*u}M0 {50*u}C{14*t} {82*u} {86*t} {82*u} {W} {50*u}'])
-    else:
-        linhas = P([f'M0 {34*u}H{28*t}Q{34*t} {34*u} {34*t} {26*u}V0M0 {66*u}H{28*t}Q{34*t} {66*u} {34*t} {74*u}V{H}',
-                    f'M{W} {34*u}H{72*t}Q{66*t} {34*u} {66*t} {26*u}V0M{W} {66*u}H{72*t}Q{66*t} {66*u} {66*t} {74*u}V{H}',
-                    f'M{28*t} {34*u}V{66*u}M{72*t} {34*u}V{66*u}M{34*t} {26*u}H{66*t}M{34*t} {74*u}H{66*t}'])
-    corpo = (f'<defs>{grad(i, cores, 0, 0, 1, 1)}</defs><rect width="{f2(W)}" height="{f2(H)}" rx="{f2(r)}" fill="url(#{i})"/>'
-             f'<path d="{linhas}" fill="none" stroke="#2b2a27" stroke-opacity=".78" stroke-width="{f2(H*.022)}"/>'
-             f'<rect x=".5" y=".5" width="{f2(W-1)}" height="{f2(H-1)}" rx="{f2(r)}" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="1"/>')
-    giro = f' rotate(90) translate(0 {-H})' if vertical else ''
-    return f'<g transform="translate({x} {y}){giro}">{corpo}</g>'
+    """O chip padrão do app, o mesmo em todos os cartões (igual ao de cartao-visual.js)."""
+    cx, cy = x + w / 2, y + h / 2
+    W = 61.2 if vertical else 55.6
+    k = W / (30 if vertical else 40)
+    x, y = cx - 30 * k / 2 if vertical else cx - 20 * k, cy - 40 * k / 2 if vertical else cy - 15 * k
+    a, b = ('#e9e9e6', '#a7a8a6') if metal == 'prata' else ('#f4dd95', '#c9a24c')
+    i = f'chip-{metal}'
+    giro = ' transform="translate(30 0) rotate(90)"' if vertical else ''
+    return (f'<g transform="translate({f2(x)} {f2(y)}) scale({k:.4f})"><defs>{grad(i, [(0, a), (.6, b), (1, a)])}</defs><g{giro}>'
+            f'<rect width="40" height="30" rx="5" fill="url(#{i})"/><path d="M0 10h11l3 3v4l-3 3H0M40 10H29l-3 3v4l3 3h11M14 0l6 7 6-7M14 30l6-7 6 7M20 7v16" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".8"/></g></g>')
 
 def onda(x, y, h, cor='#fff', op=1):
     """Pagamento por aproximação: quatro arcos; (x, y) é o centro do conjunto, h a altura do maior."""
@@ -77,26 +62,24 @@ def onda(x, y, h, cor='#fff', op=1):
         arcos.append(f'M{f2(cx + r*math.cos(a))} {f2(y - r*math.sin(a))}A{f2(r)} {f2(r)} 0 0 1 {f2(cx + r*math.cos(a))} {f2(y + r*math.sin(a))}')
     return f'<path d="{"".join(arcos)}" fill="none" stroke="{cor}" stroke-opacity="{op}" stroke-width="{f2(h*.095)}" stroke-linecap="round"/>'
 
-def master(cx, cy, r, modo='cor', palavra=False, cor_palavra='#fff'):
-    d = r * .63; a, b = cx - d, cx + d
+def master(cx, cy, r, modo='cor', palavra=True, cor_palavra='#fff'):
+    """O símbolo da Mastercard, sempre igual: colorido ou prata, com o nome embaixo.
+    O tamanho é o mesmo em todos os cartões deitados (25) e em pé (34)."""
+    r = 25 if RAIO[0] == 'deitado' else 34
+    d = r * .63; a, b = f2(cx - d), f2(cx + d)
     yi = math.sqrt(r*r - d*d)
     lente = f'M{f2(cx)} {f2(cy-yi)}A{r} {r} 0 0 1 {f2(cx)} {f2(cy+yi)}A{r} {r} 0 0 1 {f2(cx)} {f2(cy-yi)}Z'
-    i = f'mc{int(cx)}{int(cy)}{modo}'
-    s = ''
+    i = f'mc{int(cx)}{int(cy)}'
     if modo == 'cor':
         s = f'<circle cx="{a}" cy="{cy}" r="{r}" fill="#eb001b"/><circle cx="{b}" cy="{cy}" r="{r}" fill="#f79e1b"/><path d="{lente}" fill="#ff5f00"/>'
     else:
-        e, di, m = {'prata': (['#f7f7f5', '#8d8f92'], ['#fdfdfc', '#b9bbbe'], '#d9d6d2'),
-                    'cinza': (['#8e9093', '#55575a'], ['#d8d9db', '#9fa1a4'], '#b1b2b5'),
-                    'lilas': (['#6f6676', '#4a4350'], ['#b9b2c2', '#877f91'], '#938a9e'),
-                    'escuro': (['#1a1a1c', '#050506'], ['#3a3a3e', '#151517'], '#242427')}[modo]
-        s = (f'<defs>{grad(i+"a", [(0, e[0]), (1, e[1])])}{grad(i+"b", [(0, di[0]), (1, di[1])])}</defs>'
+        s = (f'<defs>{grad(i+"a", [(0, "#97999c"), (1, "#55575a")])}{grad(i+"b", [(0, "#e2e3e5"), (1, "#a4a6a9")])}</defs>'
              f'<circle cx="{a}" cy="{cy}" r="{r}" fill="url(#{i}a)"/><circle cx="{b}" cy="{cy}" r="{r}" fill="url(#{i}b)"/>'
-             f'<path d="{lente}" fill="{m}"/>'
-             f'<g fill="none" stroke="{"#9a9a9e" if modo == "escuro" else "#fff"}" stroke-opacity=".55" stroke-width="{f2(r*.035)}"><circle cx="{a}" cy="{cy}" r="{r}"/><circle cx="{b}" cy="{cy}" r="{r}"/></g>')
-    if palavra:
-        s += T('mastercard', cx, cy + r * 1.58, r * .74, 'r', cor_palavra, 0, 'middle', larg=r * 3.3)
-    return s
+             f'<path d="{lente}" fill="#bbbdc0"/>'
+             f'<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="{f2(r*.035)}"><circle cx="{a}" cy="{cy}" r="{r}"/><circle cx="{b}" cy="{cy}" r="{r}"/></g>')
+    return s + T('mastercard', cx, cy + r * 1.58, r * .74, 'r', cor_palavra, 0, 'middle', larg=r * 3)
+
+RAIO = ['deitado']
 
 VISA_D = re.search(r'class="cc-visa"[^>]*><path d="([^"]+)"', open(f'{REPO}/app/js/ui/cartao-visual.js').read()).group(1)
 def visa(x, y, w, fill='#fff', nivel=None, nivel_fonte='r', nx=None):
@@ -137,7 +120,7 @@ def santander(x, y, w, cor='#fff'):
     a = w * .19
     return chama(x, y, a, cor) + T('Santander', x + a * 1.12, y + a * .82, a * .98, 's', cor, 0, larg=w - a * 1.12)
 
-BRA_T = open(f'{REPO}/assets/bancos/icones/bradesco.svg').read()
+BRA_T = open(f'{REPO}/tools/bradesco-simbolo.svg').read()
 BRA_P = re.findall(r'<path d="([^"]+)"', BRA_T)
 BRA_VB = open(f'{NPM}/bra.vb').read()
 def bradesco_simbolo(x, y, w, fill):
@@ -218,7 +201,7 @@ def aadvantage():
     c += T('American Airlines', 160, 37, 12, 'r', '#fff', 0, 'end') + T('AAdvantage', 169, 57, 27, 'r', '#fff', 0, 'end', larg=142)
     c += santander(298, 40, 112) + chip(48, 93, 59, 43, 'prata', 'pads')
     c += '<path fill="#fff" d="M232 130c0 1.6-2 2.4-4 2.4h-6l-7 10h-3.6l3.4-10h-5.6l-2.6 3.4h-2.4l1.5-5.8-1.5-5.8h2.4l2.6 3.4h5.6l-3.4-10h3.6l7 10h6c2 0 4 .8 4 2.4z"/>'
-    c += onda(385, 108, 34) + master(377, 226, 22, 'cinza')
+    c += onda(385, 108, 34) + master(366, 207, 25, 'cinza')
     salva('santander-aadvantage', 428, 270, c, d)
 
 def smiles():
@@ -263,7 +246,7 @@ def bra_infinite():
 def bra_black():
     c = R('#060607') + '<g fill="none" stroke="#fff" stroke-width=".9"><path stroke-opacity=".38" d="M50 219C170 250 270 120 428 73"/><path stroke-opacity=".3" d="M95 236C130 120 250 70 386 80"/><path stroke-opacity=".14" d="M300 0C330 80 350 170 428 214"/></g>'
     c += bradesco(18, 20, 148) + T('black', 406, 39, 18, 'r', '#fff', .6, 'end') + chip(48, 100, 52, 41) + onda(128, 119, 34)
-    c += master(365, 208, 28, 'cinza', True)
+    c += master(366, 207, 25, 'cinza')
     salva('bradesco-black', 428, 270, c)
 
 def bra_aeternum():
@@ -312,7 +295,7 @@ def brilho_pe(cor='#fff'):
             f'<g mask="url(#m)"><path d="{linhas}" stroke="{cor}" stroke-width="2.4" fill="none"/>{R("#fff", extra="opacity=\".18\"")}</g>')
 def caixa_black():
     c = R('#1c1c1e') + brilho_pe() + T('black', 33, 39, 23, 'r') + caixa_x(330, 24, 82, '#f2f2f2', '#9b9c9f')
-    c += chip(45, 91, 57, 44) + onda(121, 113, 24) + master(355, 200, 30, 'cinza', True)
+    c += chip(45, 91, 57, 44) + onda(121, 113, 24) + master(366, 207, 25, 'cinza')
     salva('caixa-black', 428, 270, c)
 def caixa_nanquim():
     c = R('#1c1c1e') + brilho_pe() + caixa_x(329, 24, 82, '#f2f2f2', '#9b9c9f') + chip(48, 93, 56, 43) + onda(123, 113, 24)
@@ -340,7 +323,7 @@ def diners_card(nome, claro):
 
 # ---------------- Itaú ----------------
 def nivel_master(cx, cy, r, modo, texto, cor='#fff', palavra=True, pal_cor=None):
-    return master(cx, cy, r, modo, palavra, pal_cor or cor) + T(texto, cx, cy + r * (2.55 if palavra else 1.62), r * .62, 'r', cor, 0, 'middle')
+    return master(cx, cy, r, modo, True, pal_cor or cor) + T(texto, cx, cy + 34 * 2.45, 21, 'r', cor, 0, 'middle')
 def personnalite(x_c, y, s, cor='#fff'):
     """O selo Itaú, o fio laranja e o nome."""
     return itau(x_c - s / 2, y, s, '#e9e9e9', '#1d1d1f') + f'<path stroke="#d9632c" stroke-width="2" d="M{x_c-72} {y+s+13}h144"/>' + T('Personnalité', x_c, y + s + 44, 24, 'r', cor, .3, 'middle', larg=150)
@@ -356,7 +339,7 @@ def signature():
 def personblack():
     W, H = 360, 570
     c = R('#2a2a2b', W, H) + riscos(500, W, H, '#fff', .05, 5, 90)
-    c += nivel_master(73, 73, 41, 'cinza', 'black', '#8d8e91', True, '#c9cacc') + chip(172, 44, 62, 79, 'prata', 'pads', True)
+    c += nivel_master(84, 76, 34, 'cinza', 'black', '#8d8e91', True, '#c9cacc') + chip(172, 44, 62, 79, 'prata', 'pads', True)
     c += personnalite(115, 390, 56)
     salva('itau-personblack', W, H, c)
 def theone():
@@ -366,13 +349,13 @@ def theone():
     c += f'<path d="{arcos}M188 150V180M210 0V160M232 17H360M232 17V150M254 40H360M254 40V130" fill="none" stroke="#8c7748" stroke-opacity=".62" stroke-width="1.4"/>'
     c += chip(179, 63, 57, 75, 'prata', 'pads', True) + onda(300, 98, 44, '#a8905c')
     c += T('the', 19, 176, 25, 'r', '#b39a62') + T('one', 19, 199, 27, 'b', '#b39a62')
-    c += master(81, 496, 34, 'cinza', True)
+    c += master(81, 498, 34, 'cinza')
     c += '<rect x="241" y="449" width="101" height="101" fill="#8d7438"/><rect x="245" y="453" width="93" height="93" fill="none" stroke="#2a2210" stroke-width="1"/>'
     c += itau(274, 462, 34, '#cbb271', '#191408') + T('Personnalité', 291, 515, 15, 'r', '#171206', 0, 'middle', larg=88)
     salva('itau-theone', W, H, c)
 def uniclass():
     W, H = 360, 570
-    c = R('url(#f)', W, H) + nivel_master(88, 78, 37, 'cor', 'platinum', '#fff', False).replace('font', 'font')
+    c = R('url(#f)', W, H) + nivel_master(88, 80, 34, 'cor', 'platinum', '#fff')
     c += chip(177, 66, 57, 74, 'prata', 'pads', True) + f'<g transform="rotate(-90 318 101)">{T("Uniclass", 318, 112, 33, "r", "#fff", .4, "middle")}</g>'
     c += itau(91, 399, 80, '#fff', '#0433a8')
     salva('itau-uniclass', W, H, c, grad('f', [(0, '#063cb8'), (1, '#032a93')], 0, 0, 1, 1))
@@ -389,15 +372,15 @@ def latam(nome, preto):
     c += ''.join(f'<path fill="#fff" fill-opacity="{faixa}" d="M0 {y}L{x} {y-47}V{y-18}Q{x} {y-8} {x-14} {y-2}L0 {y+43}Z"/>' for x, y, in ((104, 235), (179, 298), (180, 390)))
     c += chip(183, 61, 57, 74, 'prata', 'pads', True) + onda(268, 98, 32)
     if preto:
-        c += master(89, 87, 38, 'lilas', True, '#cfc9d6') + T('black', 328, 41, 19, 'r', '#fff', .4, 'end')
+        c += master(84, 82, 34, 'cinza', True, '#d2d3d5') + T('black', 328, 41, 19, 'r', '#fff', .4, 'end')
     else:
-        c += nivel_master(92, 82, 37, 'cor', 'platinum', '#fff', False)
+        c += nivel_master(88, 80, 34, 'cor', 'platinum', '#fff')
     c += latam_marca(22, 494) + itau(284, 489, 58, '#f4f4f4', '#3a2b22' if not preto else '#111')
     salva(nome, W, H, c, d)
 def azul():
     W, H = 360, 570
     d = (grad('f', [(0, '#b5d0e0'), (.3, '#dde5e8'), (1, '#eef0ea')], 0, 0, 1, .12, False) + radial('l', [(0, '#fff'), (.2, '#cfe4ff', .8), (1, '#cfe4ff', 0)], 64, 50, 46, .4))
-    c = R('url(#f)', W, H) + nivel_master(88, 85, 36, 'cinza', 'skyline', '#86888c', True, '#9a9c9f')
+    c = R('url(#f)', W, H) + nivel_master(88, 80, 34, 'cinza', 'skyline', '#86888c', True, '#9a9c9f')
     c += chip(181, 61, 57, 74, 'prata', 'pads', True) + onda(266, 98, 32, '#9a9c9f')
     c += T('Azul', 25, 541, 55, 's', '#14224a', 0, larg=116)
     mapa = [(10,0,9,6),(20,2,10,7),(0,8,12,9),(13,9,13,10),(27,10,12,8),(6,18,9,7),(16,20,14,9),(31,19,8,8),(22,30,10,7),(17,37,8,6),(12,18,4,5),(33,1,5,5),(28,38,5,5)]
@@ -406,7 +389,7 @@ def azul():
     salva('itau-azul', W, H, c, d)
 def pda():
     W, H = 360, 570
-    c = R('#121213', W, H) + nivel_master(88, 84, 39, 'cinza', 'black', '#d2d3d5', True) + chip(180, 60, 57, 73, 'prata', 'pads', True) + onda(272, 96, 34)
+    c = R('#121213', W, H) + nivel_master(88, 80, 34, 'cinza', 'black', '#d2d3d5', True) + chip(180, 60, 57, 73, 'prata', 'pads', True) + onda(272, 96, 34)
     c += '<g fill="none" stroke="#fff" stroke-width="1.7"><path d="M31 509C29 476 50 438 71 439C90 440 101 474 97 489C91 512 50 517 31 509Z"/><path d="M65 509C62 494 79 466 100 468C118 470 133 494 130 508C118 518 79 517 65 509Z"/></g>'
     c += T('Pão de Açúcar', 24, 538, 17, 'wi', '#fff', 0, larg=112) + itau(290, 494, 52, '#f2f2f2', '#141415')
     salva('itau-pda', W, H, c)
@@ -415,8 +398,7 @@ def worldlegend():
     pontos = ''.join(f'<circle cx="{r.uniform(0,428):.1f}" cy="{r.uniform(0,270):.1f}" r="{r.choice([.4,.5,.6,.7,.8,1.1,1.6])}" fill="{r.choice(["#8d8d8a","#6f6f6d","#b0b0ac","#fff"])}"/>' for _ in range(1300))
     c = R('#dcdcd8') + pontos + T('the', 46, 37, 17, 'r', '#55565a') + T('world legend', 46, 53, 17, 'b', '#55565a', 0, larg=117)
     c += chip(46, 91, 55, 43) + itau(338, 24, 38, '#6d6e72', '#fff') + '<path stroke="#d9632c" stroke-width="1.6" d="M307 72h99"/>' + T('Personnalité', 357, 94, 17, 'r', '#55565a', 0, 'middle', larg=100)
-    c += master(357, 206, 26, 'escuro', False) .replace('#3a3a3e', '#9a9b9e').replace('#151517', '#c4c5c7').replace('#242427', '#77787b')
-    c += T('mastercard', 357, 245, 17, 'r', '#8a8b8e', 0, 'middle', larg=78)
+    c += master(366, 207, 25, 'cinza', True, '#6d6e72')
     salva('itau-worldlegend', 428, 270, c)
 
 # ---------------- Nubank, Inter ----------------
@@ -430,7 +412,7 @@ def nu(x, y, w, fill):
 def roxinho():
     W, H = 360, 570
     d = (grad('f', [(0, '#7a22c4'), (.35, '#9a35ea'), (.7, '#a843f4'), (1, '#8a2bd6')], 0, 1, .7, 0) + radial('l', [(0, '#c46bff', .65), (1, '#c46bff', 0)], 200, 160, 290))
-    c = R('url(#f)', W, H) + R('url(#l)', W, H) + master(102, 80, 38, 'cor') + chip(188, 62, 57, 76, 'prata', 'curva', True)
+    c = R('url(#f)', W, H) + R('url(#l)', W, H) + master(95, 80, 34, 'cor') + chip(188, 62, 57, 76, 'prata', 'curva', True)
     c += nu(40, 466, 112, '#e9ddf6')
     salva('nubank-roxinho', W, H, c, d)
 def ultravioleta():
@@ -441,7 +423,7 @@ def ultravioleta():
 def inter_black():
     W, H = 360, 570
     c = R('url(#f)', W, H) + chip(184, 64, 54, 72, 'prata', 'pads', True) + onda(268, 100, 32, '#ff7a00')
-    c += logo(INTER, 34, 490, 135, 46, '#fff') + master(289, 517, 29, 'cinza')
+    c += logo(INTER, 34, 490, 135, 46, '#fff') + master(283, 506, 34, 'cinza')
     salva('inter-mblack', W, H, c, grad('f', [(0, '#3a3835'), (1, '#262523')], 0, 0, 1, 1))
 
 # ---------------- Original ----------------
@@ -467,26 +449,76 @@ def ultra():
     d = grad('f', [(0, '#c8cacd'), (.16, '#77797d'), (.34, '#1d1e20'), (.55, '#2f3033'), (.75, '#85878b'), (1, '#2a2b2e')], 0, 1, 1, 0)
     canel = ''.join(f'M{x} 0V270' for x in range(2, 428, 5))
     c = R('url(#f)') + f'<path d="{canel}" stroke="#000" stroke-opacity=".34" stroke-width="2"/><path d="{canel}" transform="translate(1.6 0)" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>'
-    c += logo(REVOLUT, 25, 24, 126, 30, '#b9bbbf') + chip(48, 89, 54, 41) + master(371, 209, 27, 'escuro')
+    c += logo(REVOLUT, 25, 24, 126, 30, '#b9bbbf') + chip(48, 89, 54, 41) + master(366, 207, 25, 'cinza')
     salva('revolut-ultra', 428, 270, c, d)
 
+# ---------------- PicPay ----------------
+def picpay(x, y, w, cor):
+    """O nome, com o quadradinho no lugar do pingo do i. (x, y): linha de base à esquerda."""
+    f = FONTES['b']; gs = f.getGlyphSet(); cmap = f.getBestCmap()
+    adv = [gs[cmap[ord(c)]].width for c in 'PıcPay']
+    k = w / sum(adv)
+    meio = x + (adv[0] + adv[1] / 2) * k
+    size = k * f['head'].unitsPerEm
+    q = size * .24
+    return (T('PıcPay', x, y, size, 'b', cor) +
+            f'<rect x="{f2(meio - q/2 + q*.11)}" y="{f2(y - size*.84)}" width="{f2(q*.78)}" height="{f2(q*.78)}" fill="none" stroke="{cor}" stroke-width="{f2(q*.24)}"/>')
+def epic(x, y, cor):
+    return (T('epic', x, y, 47, 'r', cor, 0, larg=80) + f'<rect x="{x+87}" y="{y-27}" width="8" height="8" fill="none" stroke="{cor}" stroke-width="2.2"/>'
+            + picpay(x + 45, y + 18, 45, cor))
+def pp_platinum():
+    W, H = 360, 570
+    d = grad('f', [(0, '#1fd36f'), (.4, '#0eb257'), (.75, '#067a3a'), (1, '#033d1f')], 0, 1, 1, 0)
+    c = R('url(#f)', W, H) + T('platinum', 30, 54, 23, 'r', '#062b18') + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#062b18')
+    c += picpay(30, 528, 128, '#062b18') + master(283, 498, 34)
+    salva('picpay-platinum', W, H, c, d)
+def pp_black():
+    W, H = 360, 570
+    c = R('#09090a', W, H) + T('black', 30, 54, 23, 'r', '#e4e4e6') + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#d7d8da')
+    c += picpay(30, 528, 128, '#c9cacd') + master(283, 498, 34, 'cinza')
+    salva('picpay-black', W, H, c)
+def pp_card():
+    W, H = 360, 570
+    d = grad('f', [(0, '#232423'), (.6, '#171817'), (1, '#0f100f')], 0, 0, 1, 1)
+    c = R('url(#f)', W, H) + chip(150, 80, 52, 71, 'prata', 'pads', True) + onda(262, 116, 46, '#21c25e')
+    c += picpay(30, 528, 128, '#21c25e') + master(283, 498, 34)
+    salva('picpay-card', W, H, c, d)
+def pp_epicblack():
+    W, H = 360, 570
+    c = R('#141416', W, H) + riscos(700, W, H, '#fff', .05, 31, 90) + T('black', 30, 60, 23, 'r', '#cfd0d3') + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#cfd0d3')
+    c += epic(30, 514, '#cfd0d3') + master(283, 498, 34, 'cinza')
+    salva('picpay-epicblack', W, H, c)
+def pp_epic():
+    W, H = 360, 570
+    d = grad('f', [(0, '#c9cacb'), (.5, '#b4b5b7'), (1, '#9a9b9e')], 0, 0, 1, 1)
+    linhas = ''.join(f'M{x} 150V420' for x in range(4, 360, 7))
+    c = R('url(#f)', W, H) + f'<path d="{linhas}" stroke="#55565a" stroke-opacity=".5" stroke-width="1.6"/><path d="{linhas}" transform="translate(1.6 0)" stroke="#fff" stroke-opacity=".55" stroke-width="1"/>'
+    c += T('world', 30, 52, 23, 'r', '#3f4044') + T('legend', 30, 76, 23, 'r', '#3f4044') + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#4a4b4f')
+    c += epic(30, 514, '#3f4044') + master(283, 498, 34, 'cinza', True, '#2c2d30')
+    salva('picpay-epic', W, H, c, d)
+
 sx()
-premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(370, 231, 28))
-premium('santander-unique', 'UNIQUE', ('#2b2826', '#1a1817'), .045, '#fff', master(365, 214, 27, 'prata', True), seta=True)
-premium('santander-unlimited', 'UNLIMITED', ('#211f21', '#0f0e10'), .02, '#8f8d90', master(367, 213, 27, 'prata', True), 'champanhe', 'pads')
-aadvantage(); smiles(); santander_free()
+premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 207, 25, 'cor'))
+premium('santander-unique', 'UNIQUE', ('#2b2826', '#1a1817'), .045, '#fff', master(366, 207, 25, 'cinza'), seta=True)
+premium('santander-unlimited', 'UNLIMITED', ('#211f21', '#0f0e10'), .02, '#8f8d90', master(366, 207, 25, 'cinza'), 'champanhe', 'pads')
+aadvantage(); smiles()
+RAIO[0] = 'em-pe'; santander_free(); RAIO[0] = 'deitado'
 bra_infinite(); bra_black(); bra_aeternum(); bra_principal()
 horizonte('bradesco-horizon', '#9a9a9a', '#f4f4f4', ('#171717', '#070707'), united_marca(287, 34, 100) + '<path d="M298 20v38" stroke="#fff" stroke-width="1.2"/>' + marriott_marca(413, 31, 101), True, True)
 horizonte('bradesco-marriott', '#c2691f', '#ffb45e', ('#1d1712', '#090705'), marriott_marca(411, 32, 116), False)
 horizonte('bradesco-united', '#1668c9', '#5cc4ff', ('#0c1725', '#03070f'), united_marca(410, 31, 122), False)
 caixa_black(); caixa_nanquim(); caixa_icone(); diners_card('caixa-diners', False); diners_card('caixa-dinerscreme', True)
-signature(); personblack(); theone(); uniclass(); latam('itau-latam', False); latam('itau-latamblack', True); azul(); pda(); worldlegend()
+worldlegend()
+RAIO[0] = 'em-pe'
+signature(); personblack(); theone(); uniclass(); latam('itau-latam', False); latam('itau-latamblack', True); azul(); pda()
 roxinho(); ultravioleta(); inter_black()
-mc_cor = master(370, 236, 27)
+pp_card(); pp_platinum(); pp_black(); pp_epicblack(); pp_epic()
+RAIO[0] = 'deitado'
+mc_cor = master(366, 207, 25)
 original('original-verde', '#046b2f', '#0a9a48', '#35b56a55', ('#000', .09), mc_cor)
 original('original-gold', '#8a682f', '#b8934c', '#f1dca055', ('#000', .09), mc_cor)
 original('original-platinum', '#54575c', '#83878d', '#ffffff26', ('#000', .1), mc_cor)
-original('original-black', '#2b2b2c', '#343436', '#ffffff2e', ('#fff', .13), master(367, 211, 26, 'cinza', True))
+original('original-black', '#2b2b2c', '#343436', '#ffffff2e', ('#fff', .13), master(366, 207, 25, 'cinza'))
 rev_metal('revolut-metalpreto', [(0, '#0d0d0f'), (.45, '#17171a'), (.66, '#45444d'), (1, '#111113')], '#f4f4f4', 'prata', 'url(#p)', True)
 rev_metal('revolut-metalprata', [(0, '#d9dbdf'), (.5, '#c2c4c9'), (.75, '#a8abb1'), (1, '#8a8d93')], '#f7f8fa', 'prata', '#7d8086')
 rev_metal('revolut-metaldourado', [(0, '#f3dfba'), (.5, '#ead2a8'), (1, '#c7aa7c')], '#fffaf0', 'prata', '#a98d62')

@@ -143,7 +143,6 @@
 .cc--inter.cc-e--win .cc-master { top: 6%; bottom: auto; right: auto; left: 7cqw; }
 .cc--inter .cc-win { right: 8cqw; bottom: 7%; font-size: 17cqw; font-style: italic; color: #ff7a00; }
 
-.cc--inter:is(.cc-e--black, .cc-e--win) .cc-master { filter: grayscale(1) brightness(1.35); }
 
 /* Cartões com arte própria: só o nome e os dígitos por cima */
 .cc__face > .cc-arte { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
