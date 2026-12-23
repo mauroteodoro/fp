@@ -12,7 +12,6 @@
   pointer-events: none;
 }
 .rolou .cabecalho::before { opacity: 1; }
-[data-versao="classico"] .cabecalho::before { display: none; }
 
 /* Barra de telas: cinco abas. A atual fica na cor do texto, com o ícone cheio;
    as outras, apagadas. Mais opções entram em "Mais". */

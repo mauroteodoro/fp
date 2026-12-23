@@ -36,34 +36,3 @@
 .botao-tema span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--texto-3); transition: background-color .3s, color .3s; }
 .botao-tema svg { display: block; }
 [data-tema="claro"] .botao-tema__sol, [data-tema="escuro"] .botao-tema__lua { background: var(--sutil-forte); color: var(--texto); }
-/* Na versão antiga, o tema é o dela (nos Ajustes do app clássico). */
-[data-versao="classico"] .botao-tema, [data-versao="classico"] [data-olho-topo] { display: none; }
-
-/* Ajustes rápidos: menu pequeno que escolhe a versão do app */
-.ajustes-rapidos { position: relative; }
-.menu-ajustes {
-  position: absolute; left: 0; top: calc(100% + 10px); z-index: 20; width: min(300px, calc(100vw - 40px));
-  padding: 8px; border-radius: var(--raio); background: var(--folha);
-  box-shadow: 0 0 0 1px var(--borda-forte), 0 24px 48px -20px var(--sombra);
-  transform-origin: top left; animation: menu-entra .28s var(--mola);
-}
-.menu-ajustes[hidden] { display: none; }
-@keyframes menu-entra { from { opacity: 0; transform: scale(.94) translateY(-4px); } }
-.menu-ajustes__titulo { padding: 8px 10px 6px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--texto-2); }
-.menu-ajustes__opcao {
-  width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px; border-radius: var(--raio-p); text-align: left;
-}
-.menu-ajustes__opcao:hover { background: var(--sutil); }
-.menu-ajustes__opcao span { display: grid; gap: 2px; }
-.menu-ajustes__opcao b { font-weight: 500; color: var(--tinta); }
-.menu-ajustes__opcao small { font-size: 12.5px; color: var(--texto-2); line-height: 1.3; }
-.menu-ajustes__opcao i { flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--borda-forte) inset; transition: box-shadow .25s var(--mola); }
-.menu-ajustes__opcao[aria-checked="true"] i { box-shadow: 0 0 0 6px var(--tinta) inset; }
-
-/* Versão antiga: o app clássico ocupa o resto da tela, embaixo do cabeçalho */
-[data-versao="classico"] body { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
-[data-versao="classico"] #app { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-[data-versao="classico"] .cabecalho { position: relative; width: 100%; max-width: none; border-bottom: 1px solid var(--borda); }
-[data-versao="classico"] #tela { flex: 1; min-height: 0; display: flex; }
-.classico { flex: 1; width: 100%; border: 0; background: var(--noite); }

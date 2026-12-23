@@ -16,7 +16,6 @@ export function telaEmBreve(rota, titulo) {
       <span class="vazio__icone">${icone(rota, 26)}</span>
       <h2>Chega na fase ${p.fase}</h2>
       <p class="suave">${p.texto}</p>
-      <a class="botao botao--vidro" href="../classico/">${icone('externo', 18)}<span class="rot">Abrir no app clássico</span></a>
     </div>
   </section>`;
 }

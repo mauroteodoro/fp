@@ -10,9 +10,9 @@ import {
 
 const raiz = new URL('../../', import.meta.url);
 const ler = (c) => readFileSync(new URL(c, raiz), 'utf8');
-const crud = ler('js/features/extrato-crud.js');
-const extratoJs = ler('js/features/extrato.js');
-const transf = ler('js/features/transferencias.js');
+const crud = ler('tests/legado/js/features/extrato-crud.js');
+const extratoJs = ler('tests/legado/js/features/extrato.js');
+const transf = ler('tests/legado/js/features/transferencias.js');
 
 function bloco(fonte, marcador) {
   const i = fonte.indexOf(marcador);

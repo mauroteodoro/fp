@@ -7,9 +7,9 @@ import { salvarConta, reordenarContas, ajusteDeConta, podeApagarConta } from '..
 import { saldoDaConta } from '../../app/js/motor/saldos.js';
 
 const ler = (c) => readFileSync(new URL(`../../${c}`, import.meta.url), 'utf8');
-const contasJs = ler('js/features/contas.js');
-const ajusteJs = ler('js/features/ajuste-saldo.js');
-const categoriasJs = ler('js/core/categorias.js');
+const contasJs = ler('tests/legado/js/features/contas.js');
+const ajusteJs = ler('tests/legado/js/features/ajuste-saldo.js');
+const categoriasJs = ler('tests/legado/js/core/categorias.js');
 const ID = 1765550000000;
 const json = (x) => JSON.parse(JSON.stringify(x));
 

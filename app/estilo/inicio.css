@@ -46,7 +46,7 @@
 .ini-meta__barra--falta i { background: var(--perda); }
 .ini-saldo__conta .valor { white-space: nowrap; }
 @media (max-width: 359px) { .ini-saldo { padding: 12px; } .ini-saldo__valor b { font-size: 18px; } }
-.ini-pergunta { width: 100%; min-height: 48px; margin-top: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; text-align: left; font-size: 14.5px; border-radius: 16px; background: rgba(var(--atencao-rgb), .1); }
+.ini-pergunta { width: 100%; min-height: 56px; margin-top: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14.5px; border-radius: 24px; background: rgba(var(--atencao-rgb), .1); }
 .ini-pergunta span { flex: 1; min-width: 0; }
 .ini-pergunta .ic { flex: none; }
 

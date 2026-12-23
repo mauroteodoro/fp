@@ -375,6 +375,17 @@ def xp_visa():
     c += f'<svg x="28" y="26" width="34" height="34" viewBox="{vb}">{m}</svg>'
     c += chip(30, 92, 52, 40, 'prata', 'pads') + onda(112, 112, 28, '#fff') + visa(360, 228, 42, '#fff')
     salva('xp-visa', 428, 270, c, d)
+def xp_one():
+    # o Infinite One, do print do app da XP que ele mandou: cinza claro em dobras
+    d = grad('b', [(0, '#a4a4a5'), (1, '#b4b4b5')], 0, 0, 1, 1)
+    c = R('url(#b)') + '<path d="M118 0H333.5L245 113.5Z" fill="#d5d5d6"/>'
+    c += '<path d="M118 0L266 133.5L169 270H0V0Z" fill="#000" fill-opacity=".07" transform="translate(3 0)"/>'
+    c += '<path d="M0 0H118L266 133.5L169 270H0Z" fill="#dededf"/>'
+    vb, m = arquivo(f'{REPO}/assets/bancos/icones/xp.svg')
+    c += f'<svg x="22" y="23" width="25" height="25" viewBox="{vb}">{m}</svg>'
+    c += '<path d="M54 27v18" stroke="#151515" stroke-width="1.2"/>' + T('Infinite One', 62, 40.5, 14.5, 'sr', '#151515')
+    c += visa(367, 202, 36, '#151515') + T('Infinite', 403, 220, 7, 'sr', '#151515', 0, 'end')
+    salva('xp-one', 428, 270, c, d)
 def rico_visa():
     # o cartão físico, da foto da página da Rico que ele mandou
     W, H = 360, 570
@@ -428,7 +439,7 @@ signature(); uniclass()
 roxinho()
 pp_card(); pp_platinum()
 RAIO[0] = 'deitado'
-xp_visa(); rico_virtual()
+xp_visa(); xp_one(); rico_virtual()
 mc_cor = master(366, 207, 25)
 original('original-verde', '#046b2f', '#0a9a48', '#35b56a55', ('#000', .09), mc_cor)
 original('original-gold', '#8a682f', '#b8934c', '#f1dca055', ('#000', .09), mc_cor)

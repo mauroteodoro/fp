@@ -12,8 +12,8 @@ import { detalharINSS, detalharIRRF } from '../../app/js/motor/impostos.js';
 import { aplicarEmDiante, salvarTrabalho, salarioVigente, comDesconto, descontosDoPerfil, fixosDoPerfil, horasNoMes, horasNoturnasPorDia, valorDoVale } from '../../app/js/motor/trabalho.js';
 
 const raiz = new URL('../../', import.meta.url);
-const ferias = readFileSync(new URL('js/features/ferias.js', raiz), 'utf8');
-const holerite = readFileSync(new URL('js/features/holerite.js', raiz), 'utf8');
+const ferias = readFileSync(new URL('tests/legado/js/features/ferias.js', raiz), 'utf8');
+const holerite = readFileSync(new URL('tests/legado/js/features/holerite.js', raiz), 'utf8');
 
 function corpo(fonte, marcador) {
   const i = fonte.indexOf(marcador);
