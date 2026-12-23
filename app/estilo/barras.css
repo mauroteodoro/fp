@@ -1,43 +1,43 @@
-/* Barras do Norte: cabeçalho no alto e barra de telas embaixo, em vidro fumê
-   (escurecido, fosco e desfocado) para o conteúdo que passa por trás não se
-   misturar com os rótulos. A barra de baixo é flutuante e fixa. */
+/* Barras do app: cabeçalho no alto e barra de telas embaixo, de ponta a ponta,
+   escurecidas e muito desfocadas, sem fio nem moldura: o conteúdo passa por trás
+   e vira só cor. A barra de baixo é fixa. */
 
 /* Vidro do cabeçalho: ocupa a largura toda da tela (o cabeçalho é centrado) e só
    aparece quando há conteúdo passando por trás. */
 .cabecalho::before {
   content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
   background: var(--vidro-fume);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
-  box-shadow: 0 1px 0 var(--borda-forte);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
   opacity: 0; transition: opacity .25s var(--suave);
   pointer-events: none;
 }
 .rolou .cabecalho::before { opacity: 1; }
 [data-versao="classico"] .cabecalho::before { display: none; }
 
-/* Barra de telas: pílula flutuante, fixa (não some ao rolar). O Painel é o
-   disco no centro. Mais opções entram em "Mais". */
-.com-barra { --barra-telas-folga: max(10px, calc(env(safe-area-inset-bottom) - 14px)); --barra-telas-h: calc(64px + var(--barra-telas-folga)); }
+/* Barra de telas: cinco abas. A atual fica na cor do texto, com o ícone cheio;
+   as outras, apagadas. Mais opções entram em "Mais". */
+/* Medidas do app da XP: ícone a 17px do alto, rótulo 14px abaixo dele. */
+.com-barra { --barra-telas-folga: max(10px, calc(env(safe-area-inset-bottom) + 6px)); --barra-telas-h: calc(69px + var(--barra-telas-folga)); }
 .barra-telas {
-  position: fixed; z-index: 25; left: 12px; right: 12px; bottom: var(--barra-telas-folga); margin: 0 auto; max-width: 460px; height: 62px;
-  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px;
-  background: var(--vidro-fume);
-  -webkit-backdrop-filter: blur(24px) saturate(1.5); backdrop-filter: blur(24px) saturate(1.5);
-  border: 1px solid var(--borda-forte); border-radius: 31px;
-  box-shadow: 0 16px 34px -18px var(--sombra);
+  position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; height: var(--barra-telas-h);
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start;
+  padding: 17px max(8px, calc(50% - 260px)) var(--barra-telas-folga);
+  background: var(--vidro-barra);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
 }
 .barra-telas__item {
-  position: relative; height: 50px; display: grid; justify-items: center; align-content: center; grid-template-rows: 24px 12px; gap: 3px;
-  font-size: 11.5px; line-height: 12px; color: var(--texto-2); border-radius: 25px; transition: color .2s, background-color .2s, transform .15s var(--suave);
+  position: relative; height: 52px; display: grid; justify-items: center; align-content: start; grid-template-rows: 24px 14px; gap: 14px;
+  font-size: 11px; line-height: 14px; letter-spacing: .01em; color: var(--texto-2); transition: color .2s, transform .15s var(--suave);
   -webkit-tap-highlight-color: transparent;
 }
 .barra-telas__item:active { transform: scale(.94); }
 .barra-telas__ic { width: 24px; height: 24px; display: grid; place-items: center; }
 .barra-telas__ic > * { display: block; }
 .barra-telas .avatar--barra { width: 22px; height: 22px; }
-.barra-telas__item .rot { line-height: 12px; }
-.barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 500; background: var(--sutil-forte); }
-.barra-telas__item[aria-current="page"] > .barra-telas__ic > .ic { stroke-width: 2.3; }
+.barra-telas__item .rot { line-height: 14px; }
+.barra-telas__item[aria-current="page"] { color: var(--texto); }
+.barra-telas .ic--cheio, .barra-telas__item[aria-current="page"] .ic--vazio { display: none; }
+.barra-telas__item[aria-current="page"] .ic--cheio { display: block; fill: currentColor; }
 .barra-telas__item[aria-current="page"] .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
 body.com-folha .barra-telas { visibility: hidden; }
 
@@ -47,14 +47,14 @@ body.com-folha .barra-telas { visibility: hidden; }
 
 /* "Mais": quadros grandes, com lugar para crescer */
 .mais { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.mais__item { min-height: 96px; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 14px 8px; border-radius: 22px; background: var(--cartao); border: 1px solid var(--borda); font-size: 14.5px; text-align: center; transition: background .2s, transform .15s var(--suave); }
+.mais__item { min-height: 104px; display: grid; justify-items: start; align-content: space-between; gap: 12px; padding: 16px; border-radius: 22px; background: var(--cartao); border: 0; font-size: 14.5px; text-align: left; transition: background .2s, transform .15s var(--suave); }
 .mais__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
-@media (max-height: 760px) { .mais { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mais__item { min-height: 80px; font-size: 13px; } .mais__item:last-child:nth-child(odd) { grid-column: auto; } }
+@media (max-height: 760px) { .mais { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mais__item { min-height: 88px; padding: 12px; font-size: 13px; } .mais__item:last-child:nth-child(odd) { grid-column: auto; } }
 .mais__item:active { transform: scale(.97); background: var(--sutil-forte); }
 .mais__item .avatar--g { width: 30px; height: 30px; font-size: 12px; }
 
 @media (prefers-reduced-transparency: reduce) {
-  .cabecalho::before, .barra-telas { background: var(--folha); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cabecalho::before, .barra-telas { background: var(--noite); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* O vidro do cabeçalho passa um pouco da largura útil quando há barra de rolagem. */

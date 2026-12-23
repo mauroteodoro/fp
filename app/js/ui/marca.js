@@ -1,15 +1,15 @@
 // Marca do Vard (dez/2026). Vard vem do nórdico "varða", o marco de pedras que
-// mostrava o caminho antes dos mapas. O símbolo é um V feito de três camadas de
-// pedra empilhadas, e é também a primeira letra do logotipo "Vard": "a", "r" e "d"
+// mostrava o caminho antes dos mapas. O símbolo é um marco: um V apoiado em duas
+// pedras achatadas (escolha do Mauro, 23/dez), e é também a primeira letra do logotipo "Vard": "a", "r" e "d"
 // usam a mesma grade (traço 114, anéis de raio 258, linha de base em y = 647).
 // Tudo em caminhos e em currentColor.
 import { seguro } from './dom.js';
 
 /** As pedras do símbolo, de baixo para cima (680 x 647). */
 export const PEDRAS = {
-  base: 'M172.7 481.7Q165.3 461.0 187.3 461.0L492.7 461.0Q514.7 461.0 507.3 481.7L455.4 626.3Q448.0 647.0 426.0 647.0L254.0 647.0Q232.0 647.0 224.6 626.3Z',
-  meio: 'M95.3 265.7Q87.9 245.0 109.9 245.0L281.9 245.0Q303.9 245.0 311.3 265.7L332.6 325.1Q340.0 345.8 347.4 325.1L368.7 265.7Q376.1 245.0 398.1 245.0L570.1 245.0Q592.1 245.0 584.7 265.7L538.6 394.3Q531.2 415.0 509.2 415.0L170.8 415.0Q148.8 415.0 141.4 394.3Z',
-  topo: 'M7.4 20.7Q0.0 0.0 22.0 0.0L194.0 0.0Q216.0 0.0 223.4 20.7L279.9 178.3Q287.4 199.0 265.4 199.0L93.4 199.0Q71.4 199.0 63.9 178.3ZM456.6 20.7Q464.0 0.0 486.0 0.0L658.0 0.0Q680.0 0.0 672.6 20.7L616.1 178.3Q608.6 199.0 586.6 199.0L414.6 199.0Q392.6 199.0 400.1 178.3Z',
+  base: 'M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6Z',
+  meio: 'M204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8Z',
+  topo: 'M18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z',
 };
 export const CAMINHO_SIMBOLO = Object.values(PEDRAS).join('');
 export const SIMBOLO = { largura: 680, altura: 647 };

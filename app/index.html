@@ -12,21 +12,21 @@
       if (p !== 'escuro' && p !== 'sistema') p = 'claro';
       var t = p === 'sistema' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : p;
       document.documentElement.dataset.tema = t;
-      document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#F2EFE8' : '#181715';
+      document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#F2EFE8' : '#121212';
     })();
   </script>
   <title>Vard</title>
-  <link rel="icon" href="marca/vard.svg?v=7" type="image/svg+xml">
-  <link rel="icon" href="marca/icones/icone-192.png?v=7" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png?v=7" sizes="180x180">
-  <link rel="manifest" href="manifest.webmanifest?v=7">
+  <link rel="icon" href="marca/vard.svg?v=8" type="image/svg+xml">
+  <link rel="icon" href="marca/icones/icone-192.png?v=8" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png?v=8" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest?v=8">
   <meta name="apple-mobile-web-app-title" content="Vard">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="estilo/tokens.css">
   <link rel="stylesheet" href="estilo/base.css">
   <link rel="stylesheet" href="estilo/tema-claro.css">

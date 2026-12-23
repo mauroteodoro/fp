@@ -1,5 +1,5 @@
 /* Cartões: superfície lisa, luz fina no topo e sombra macia (claro) ou grafite (escuro) */
-.vidro { background: var(--vidro); border: 1px solid var(--borda); border-radius: var(--raio); box-shadow: var(--sombra-cartao); }
+.vidro { background: var(--vidro); border: 0; border-radius: var(--raio); box-shadow: var(--sombra-cartao); }
 
 /* Botões */
 .botao { height: 50px; padding: 0 22px; border-radius: var(--pilula); display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 15.5px; font-weight: 500; transition: transform .15s var(--suave), box-shadow .2s, background .2s; }
@@ -14,7 +14,7 @@
 .botao--fantasma { color: var(--texto-2); height: 40px; }
 .botao--fantasma:hover { color: var(--texto); }
 
-.botao-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--cartao); border: 1px solid var(--borda); box-shadow: var(--sombra-cartao); transition: background .2s, transform .2s var(--mola), color .2s; }
+.botao-ic { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--cartao); border: 0; box-shadow: var(--sombra-cartao); transition: background .2s, transform .2s var(--mola), color .2s; }
 .botao-ic:hover { transform: translateY(-1px); }
 .botao-ic--tinta { background: var(--tinta); color: var(--sobre-tinta); border-color: var(--tinta); }
 .botao-ic:active { transform: scale(.94); }

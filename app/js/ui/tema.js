@@ -20,7 +20,7 @@ export function aplicarTema(p = preferenciaTema()) {
   const t = temaEfetivo(p);
   document.documentElement.dataset.tema = t;
   const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = t === 'claro' ? '#F2EFE8' : '#181715';
+  if (meta) meta.content = t === 'claro' ? '#F2EFE8' : '#121212';
 }
 
 let emCurso = null;

@@ -6,7 +6,7 @@
 :root {
   color-scheme: dark;
   /* Paleta */
-  --noite: #181715;      /* fundo */
+  --noite: #121212;      /* fundo */
   --azul: #F4F1EA;       /* "ação": no monocromático é a própria tinta */
   --azul-claro: #F4F1EA;
   --azul-escuro: #F4F1EA;
@@ -28,21 +28,22 @@
   --texto-3: #79756D;
 
   /* Superfícies */
-  --cartao: #242220;
-  --vidro: linear-gradient(180deg, #282624, #222120);
-  --vidro-solido: rgba(38,36,34,.86);
-  --vidro-fume: rgba(30,29,27,.86);     /* cabeçalho e barra: vidro escurecido e desfocado */
-  --borda: rgba(255,255,255,.06);
+  --cartao: #222222;
+  --vidro: #222222;
+  --vidro-solido: rgba(34,34,34,.9);
+  --vidro-fume: rgba(19,19,19,.78); 
+  --vidro-barra: rgba(19,19,19,.92);     /* cabeçalho e barra: vidro escurecido e desfocado */
+  --borda: rgba(255,255,255,.07);
   --borda-forte: rgba(255,255,255,.12);
   --sutil: rgba(255,255,255,.05);
   --sutil-forte: rgba(255,255,255,.1);
   --campo: rgba(255,255,255,.055);       /* fundo de campos e controles */
-  --folha: #211F1D;                     /* folhas e menus sólidos */
+  --folha: #1B1B1B;                     /* folhas e menus sólidos */
   --forte: #fff;                        /* texto em destaque máximo */
   --tinta: #F4F1EA;                     /* pílulas e botões principais */
   --sobre-tinta: #1B1A18;
   --sombra: rgba(0,0,0,.55);
-  --sombra-cartao: 0 1px 0 rgba(255,255,255,.035) inset, 0 18px 40px -22px rgba(0,0,0,.8);
+  --sombra-cartao: none;
   --realce: rgba(255,255,255,.04);      /* luz fina no alto dos cartões */
 
   /* Cartão de destaque (saldo): invertido em relação ao fundo */
@@ -59,8 +60,8 @@
   --pilula: 999px;
 
   /* Tipografia */
-  --fonte: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cap: .703; /* altura das maiúsculas da Outfit, em em: base do alinhamento ícone + texto */
+  --fonte: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cap: .693; /* altura das maiúsculas da Hanken Grotesk, em em: base do alinhamento ícone + texto */
 
   /* Movimento */
   --mola: cubic-bezier(.34, 1.4, .5, 1);
@@ -70,4 +71,4 @@
   --barra-altura: 64px;
   --largura-conteudo: 1240px; /* largura máxima do conteúdo no computador */
 }
-[data-tema="escuro"] { --aviso: #34312E; }
+[data-tema="escuro"] { --aviso: #303030; }

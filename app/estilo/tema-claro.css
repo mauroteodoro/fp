@@ -20,10 +20,11 @@
   --texto-2: #77726A;
   --texto-3: #ABA69D;
 
-  --cartao: #FCFAF6;
-  --vidro: linear-gradient(180deg, #FFFDFA, #F9F6F0);
+  --cartao: #FDFCF9;
+  --vidro: #FDFCF9;
   --vidro-solido: rgba(250,248,243,.86);
-  --vidro-fume: rgba(232,228,219,.86);
+  --vidro-fume: rgba(242,239,232,.78);
+  --vidro-barra: rgba(242,239,232,.92);
   --borda: rgba(10,10,10,.06);
   --borda-forte: rgba(10,10,10,.12);
   --sutil: rgba(10,10,10,.045);
@@ -34,7 +35,7 @@
   --tinta: #2A2622;
   --sobre-tinta: #fff;
   --sombra: rgba(30,32,26,.16);
-  --sombra-cartao: 0 1px 0 rgba(255,255,255,.9) inset, 0 1px 2px rgba(20,22,18,.04), 0 14px 32px -18px rgba(20,22,18,.28);
+  --sombra-cartao: none;
   --realce: rgba(255,255,255,.9);
 
   --destaque: #2A2622;
