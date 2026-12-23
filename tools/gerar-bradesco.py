@@ -41,7 +41,7 @@ def traco(nome, caixa, fill, claro=True, limiar=.45, k=8):
 
 def raster(im, q=90):
     ok, j = cv2.imencode('.jpg', im, [cv2.IMWRITE_JPEG_QUALITY, q])
-    return f'<image width="480" height="302" preserveAspectRatio="none" href="data:image/jpeg;base64,{base64.b64encode(j).decode()}"/>'
+    return f'<image width="{im.shape[1]}" height="{im.shape[0]}" preserveAspectRatio="none" href="data:image/jpeg;base64,{base64.b64encode(j).decode()}"/>'
 
 def limpo(nome, caixas, raio=4):
     """A imagem oficial sem números, nomes, chip e marcas (para servir de textura de fundo)."""
@@ -208,3 +208,14 @@ def amex(nome, ref):
 elo_mais(); elo_grafite(); neo(); platinum(); signature_b()
 amex('amexgold', 'bradesco-amex-gold')
 amex('amexgreen', 'bradesco-amex-green')
+
+# ---- Inter: imagens da página oficial (inter.co/pra-voce/cartoes), endireitadas para 856 x 540 ----
+def inter(nome):
+    im = ler(f'inter-{nome}')
+    logo_i = traco('inter-gold', (472, 66, 798, 146), '#fff', limiar=.5, k=4)
+    fundo_i = limpo(f'inter-{nome}', [(468, 50, 802, 150), (96, 186, 222, 290), (620, 362, 830, 505)], 9)
+    # a moldura clara da foto sai: só o miolo, um fio ampliado
+    fundo_i = cv2.resize(fundo_i[12:528, 14:842], (856, 540), interpolation=cv2.INTER_CUBIC)
+    corpo = f'<g transform="scale(.5)">{raster(fundo_i, 92)}{logo_i}</g>' + chip(79 - 28, 119 - 21, 56, 42) + master(366, 207, 25, 'cor')
+    salva(f'inter-{nome}', 428, 270, corpo)
+inter('gold'); inter('platinum')

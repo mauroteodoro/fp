@@ -336,15 +336,15 @@ def epic(x, y, cor):
             + picpay(x + 45, y + 18, 45, cor))
 def pp_platinum():
     W, H = 360, 570
-    d = grad('f', [(0, '#1fd36f'), (.4, '#0eb257'), (.75, '#067a3a'), (1, '#033d1f')], 0, 1, 1, 0)
+    d = grad('f', [(0, '#00d872'), (.5, '#00e88c'), (1, '#00c776')], 0, 0, .6, 1)
     c = R('url(#f)', W, H) + T('platinum', 30, 54, 23, 'r', '#062b18') + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#062b18')
     c += picpay(30, 528, 128, '#062b18') + master(283, 498, 34)
     salva('picpay-platinum', W, H, c, d)
 def pp_card():
     W, H = 360, 570
-    d = grad('f', [(0, '#232423'), (.6, '#171817'), (1, '#0f100f')], 0, 0, 1, 1)
-    c = R('url(#f)', W, H) + chip(150, 80, 52, 71, 'prata', 'pads', True) + onda(262, 116, 46, '#21c25e')
-    c += picpay(30, 528, 128, '#21c25e') + master(283, 498, 34)
+    d = grad('f', [(0, '#00c96a'), (.35, '#009c4c'), (.65, '#046330'), (1, '#033b1d')], 0, 0, .35, 1)
+    c = R('url(#f)', W, H) + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#04150c')
+    c += picpay(30, 528, 128, '#04150c') + master(283, 498, 34)
     salva('picpay-card', W, H, c, d)
 
 sx()
