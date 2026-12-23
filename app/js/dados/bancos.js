@@ -13,9 +13,7 @@ export const BANCOS = {
 export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'nubank', 'original', 'picpay', 'carteira', 'outros'];
 
 /**
- * Ícone do banco nas listas, sempre o oficial, sem redesenhar: o do app do
- * banco na App Store (PNG; o do Inter é o do app Inter Empresas, sem enfeite de
- * fim de ano) ou, em SVG, o que o banco registrou no Open Finance.
+ * Logo do banco nas listas: só a marca oficial, em PNG sem fundo (gerado por
+ * tools/gerar-logos.cjs a partir das artes dos próprios bancos, sem redesenhar).
  */
-const ICONES_SVG = ['santander', 'pagbank', 'original'];
-export const logoDoBanco = (id) => (BANCOS[id] && !BANCOS[id].icone ? `../assets/bancos/icones/${id}.${ICONES_SVG.includes(id) ? 'svg' : 'png'}` : null);
+export const logoDoBanco = (id) => (BANCOS[id] && !BANCOS[id].icone ? `../assets/bancos/logos/${id}.png` : null);

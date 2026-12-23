@@ -85,7 +85,7 @@
 .cc--verde .cc__face { --c1: #2f9e6e; --c2: #12503a; }
 .cc--prata .cc__face { --c1: #e9e9ea; --c2: #a9abae; --cor-texto: #1d1d1f; }
 .cc--dourado .cc__face { --c1: #f0d79a; --c2: #a67c35; --cor-texto: #2a1f08; }
-.cc--generico .cc-logo { left: 5cqw; top: 4cqw; width: 34cqw; height: 14cqw; object-fit: cover; }
+.cc--generico .cc-logo { left: 5cqw; top: 4cqw; width: 34cqw; height: 14cqw; object-fit: contain; object-position: left; }
 .cc--generico .cc-banco { left: 6cqw; top: 8cqw; font-size: 5.5cqw; }
 .cc--generico .cc-tipo { right: 6cqw; top: 9cqw; font-size: 4.2cqw; }
 .cc--generico .cc-chip { left: 6cqw; top: 36%; width: 13cqw; }
