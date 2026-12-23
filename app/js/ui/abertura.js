@@ -1,14 +1,13 @@
-// Abertura do Vard (dez/2026, pedida pelo Mauro):
-//   1. atrás, um mapa sóbrio; uma linha fina nasce no pé da tela e sobe até o meio;
-//   2. onde ela chega, as pedras do marco caem e se empilham, formando o V;
-//   3. o V desliza e "a", "r", "d" completam "Vard" no meio da tela;
-//   4. "Vard" sobe inteiro ao cabeçalho, se recolhe ao V e a página aparece.
-// Tudo é desenhado por nós em canvas, com um relógio só: o fundo (cor e mapa)
-// é pintado uma vez numa folha própria, que só muda de opacidade; a cada quadro
-// se redesenham apenas a linha e a palavra (no iPhone, repintar a tela inteira
-// a cada quadro engasgava). No iPhone do Mauro,
-// o canvas da linha aparecia e as camadas com imagens SVG animadas (mapa e letras)
-// não; por isso nada aqui depende de imagem, camada ou animação do navegador.
+// Abertura do Vard (dez/2026, pedida pelo Mauro), contando a história do nome:
+//   1. neblina fechada: não dá para ver o caminho;
+//   2. um ponto de luz (o viajante) segue, e a cada trecho um marco de pedras
+//      aparece antes de o anterior ficar para trás;
+//   3. no fim do caminho as pedras do V se empilham e a neblina se abre;
+//   4. "a", "r", "d" completam "Vard", que sobe ao cabeçalho e se recolhe ao V.
+// Tudo é desenhado em canvas, com um relógio só. A neblina são duas folhas
+// pintadas uma única vez, que só deslizam e perdem opacidade (leve no iPhone);
+// a cada quadro se redesenham apenas o caminho, os marcos e a palavra. Nada
+// depende de imagem ou animação do navegador.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 import { PEDRAS, LETRAS, CAIXAS, SIMBOLO, LOGOTIPO } from './marca.js';
 
@@ -33,22 +32,12 @@ const suave = curva(0.45, 0, 0.2, 1);
 const chegada = curva(0.16, 1, 0.3, 1);
 /** Queda com um leve assentar no fim, como pedra pousando. */
 const assenta = curva(0.5, 0, 0.45, 1.25);
-/** Arranca devagar, segue e freia na chegada, sem mudança brusca de ritmo. */
-const freio = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
 /** Quanto já andou um trecho que começa em `de` e dura `dur` (0 a 1). */
 const trecho = (agora, de, dur) => Math.min(1, Math.max(0, (agora - de) / dur));
 
-const meio = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-/** O começo de uma curva de Bézier até a fração `t` (de Casteljau). */
-function cortar([p0, p1, p2, p3], t) {
-  const a = meio(p0, p1, t), b = meio(p1, p2, t), c = meio(p2, p3, t);
-  const d = meio(a, b, t), e = meio(b, c, t);
-  return [p0, a, d, meio(d, e, t)];
-}
-
-// a linha só parte quando a página de trás já foi montada: montar no meio do
-// desenho fazia a linha engasgar
+// o caminho só começa quando a página de trás já foi montada: montar no meio
+// da cena fazia o desenho engasgar
 let liberar = () => {};
 const pagina = new Promise((ok) => { liberar = ok; });
 /** A página (ou o login) terminou de montar. */
@@ -62,79 +51,76 @@ export function deveTocarAbertura() {
   try { return !sessionStorage.getItem(CHAVE); } catch { return true; }
 }
 
-/** Curva de nível: laço fechado e irregular em volta de (x, y). */
-function nivel(g, x, y, r, fases) {
-  g.beginPath();
-  for (let i = 0; i <= 96; i++) {
-    const t = (i / 96) * Math.PI * 2;
-    const m = 1 + 0.16 * Math.sin(2 * t + fases[0]) + 0.08 * Math.sin(3 * t + fases[1]) + 0.04 * Math.sin(5 * t + fases[2]);
-    g[i ? 'lineTo' : 'moveTo'](x + r * m * Math.cos(t), y + r * m * 0.82 * Math.sin(t));
-  }
-  g.closePath();
-  g.stroke();
+/** Sorteio repetível, para a neblina sair igual em qualquer aparelho. */
+function sorteio(semente) {
+  let n = semente;
+  return () => { n = (n * 16807) % 2147483647; return n / 2147483647; };
 }
 
-/** O mapa (grade fina e curvas de nível), desenhado uma vez numa folha à parte. */
-function mapa(vw, vh, cx, cy, livre, cor, dpr) {
+/**
+ * Uma folha de neblina: manchas largas e macias, pintada uma vez em baixa
+ * resolução (o borrado não perde nada com isso) e mais larga que a tela, para
+ * poder deslizar.
+ */
+function neblina(vw, vh, semente, escura) {
   const folha = document.createElement('canvas');
-  folha.width = Math.round(vw * dpr);
-  folha.height = Math.round(vh * dpr);
+  const larg = vw * 2.4, res = 0.35;
+  folha.width = Math.round(larg * res);
+  folha.height = Math.round(vh * res);
+  folha.style.width = `${larg}px`;
+  folha.style.height = `${vh}px`;
+  folha.style.left = `${-vw * 0.7}px`;
   const g = folha.getContext('2d');
-  g.scale(dpr, dpr);
-  g.strokeStyle = cor;
-  g.globalAlpha = 0.07;
-  g.lineWidth = 1;
-  const passo = 44;
-  g.beginPath();
-  // no meio do pixel, para a linha de 1 px não se espalhar em dois
-  const alinhar = (v) => (Math.round(v * dpr) + 0.5) / dpr;
-  for (let x = cx % passo; x < vw; x += passo) { g.moveTo(alinhar(x), 0); g.lineTo(alinhar(x), vh); }
-  for (let y = cy % passo; y < vh; y += passo) { g.moveTo(0, alinhar(y)); g.lineTo(vw, alinhar(y)); }
-  g.stroke();
-  g.globalAlpha = 0.13;
-  g.lineWidth = 1;
-  const m = Math.min(vw, vh);
-  for (const [hx, hy, n, fases] of [
-    [vw * 0.12, vh * 0.82, 8, [0.3, 1.2, 2.1]],
-    [vw * 0.9, vh * 0.16, 7, [1.9, 0.4, 0.8]],
-    [vw * 0.82, vh * 0.95, 5, [2.6, 2.2, 0.1]],
-  ]) {
-    for (let j = 1; j <= n; j++) nivel(g, hx, hy, m * 0.06 * j, fases.map((f) => f + j * 0.12));
+  g.scale(res, res);
+  const r = sorteio(semente);
+  const cor = escura ? '150,148,142' : '128,126,118';
+  for (let i = 0; i < 34; i++) {
+    const x = r() * larg, y = (i / 34 + r() * 0.12) * vh, raio = vw * (0.28 + r() * 0.36);
+    g.save();
+    g.translate(x, y);
+    g.scale(1, 0.42 + r() * 0.2);
+    const m = g.createRadialGradient(0, 0, 0, 0, 0, raio);
+    m.addColorStop(0, `rgba(${cor},${escura ? 0.1 : 0.13})`);
+    m.addColorStop(1, `rgba(${cor},0)`);
+    g.fillStyle = m;
+    g.fillRect(-raio, -raio, raio * 2, raio * 2);
+    g.restore();
   }
-  // limpa o miolo, onde fica a palavra
-  g.globalAlpha = 1;
-  g.globalCompositeOperation = 'destination-out';
-  const veu = g.createRadialGradient(vw / 2, cy, 0, vw / 2, cy, livre);
-  veu.addColorStop(0, 'rgba(0,0,0,1)');
-  veu.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = veu;
-  g.fillRect(0, 0, vw, vh);
   return folha;
 }
 
-const bezier = (p0, p1, p2, p3, t) => {
-  const u = 1 - t;
-  return p0 * u * u * u + 3 * p1 * u * u * t + 3 * p2 * u * t * t + p3 * t * t * t;
-};
+/** Um marco pequeno: três pedras empilhadas, com a base em (x, y) e largura l. */
+function marco(g, x, y, l, quanto) {
+  const pedras = [[1, 0.3, 0], [0.74, 0.25, 0.05], [0.46, 0.22, -0.03]];
+  let base = y;
+  pedras.forEach(([larg, alt, torto], i) => {
+    const q = Math.min(1, Math.max(0, quanto * 3 - i * 0.7));
+    if (q <= 0) return;
+    const w = l * larg, h = l * alt;
+    g.globalAlpha = q;
+    g.beginPath();
+    g.ellipse(x + l * torto, base - h / 2 - (1 - q) * h * 1.5, w / 2, h / 2, torto, 0, Math.PI * 2);
+    g.fill();
+    base -= h + l * 0.035;
+  });
+  g.globalAlpha = 1;
+}
 
-/**
- * O caminho do pé da tela até o pé do marco: pontos igualmente espaçados, para o
- * carro andar em ritmo constante nas curvas e retas.
- */
-function rotaAte(vw, vh, fimX, fimY) {
-  const meio = [vw * 0.36, fimY + (vh - fimY) * 0.45];
-  const c1 = [vw * 0.2, meio[1] + (vh - meio[1]) * 0.25];
-  const trechos = [
-    [[vw * 0.2, vh + 2], [vw * 0.48, vh - (vh - meio[1]) * 0.35], c1, meio],
-    [meio, [2 * meio[0] - c1[0], 2 * meio[1] - c1[1]], [fimX, fimY + (vh - fimY) * 0.2], [fimX, fimY]],
-  ];
-  const finos = [];
-  for (const [a, b, c, d] of trechos) {
-    for (let i = finos.length ? 1 : 0; i <= 200; i++) finos.push([bezier(a[0], b[0], c[0], d[0], i / 200), bezier(a[1], b[1], c[1], d[1], i / 200)]);
+/** Ponto do caminho (curvas suaves passando pelos marcos) e o desenho até ele. */
+function caminho(paradas) {
+  const pontos = [];
+  for (let i = 1; i < paradas.length; i++) {
+    const [ax, ay] = paradas[i - 1], [bx, by] = paradas[i];
+    const meioY = (ay + by) / 2;
+    for (let j = i === 1 ? 0 : 1; j <= 40; j++) {
+      const t = j / 40, u = 1 - t;
+      pontos.push([
+        u * u * u * ax + 3 * u * u * t * ax + 3 * u * t * t * bx + t * t * t * bx,
+        u * u * u * ay + 3 * u * u * t * meioY + 3 * u * t * t * meioY + t * t * t * by,
+      ]);
+    }
   }
-  const ate = [0];
-  for (let i = 1; i < finos.length; i++) ate.push(ate[i - 1] + Math.hypot(finos[i][0] - finos[i - 1][0], finos[i][1] - finos[i - 1][1]));
-  return { trechos, pontos: finos, ate, total: ate.at(-1) };
+  return pontos;
 }
 
 /**
@@ -149,7 +135,6 @@ export function tocarAbertura(alvo, revelar = []) {
   camada.setAttribute('aria-hidden', 'true');
   const atras = document.createElement('canvas');
   const tela = document.createElement('canvas');
-  camada.append(atras, tela);
   document.body.append(camada);
   document.body.classList.add('com-abertura');
   const estilo = getComputedStyle(camada);
@@ -176,24 +161,28 @@ export function tocarAbertura(alvo, revelar = []) {
   const largura = Math.min(vw * 0.7, 500);
   const k = largura / LOGOTIPO.largura; // px por unidade do desenho, no centro
   const x0 = (vw - largura) / 2;
-  const y0 = vh / 2 - (SIMBOLO.altura / 2) * k;
+  const y0 = vh * 0.42 - (SIMBOLO.altura / 2) * k;
   // antes das letras, o V fica sozinho no meio da tela
   const noMeio = vw / 2 - (SIMBOLO.largura / 2) * k - x0;
-  const cx = vw / 2, cy = vh / 2;
-  const folha = mapa(vw, vh, cx, cy, largura * 0.62, cor, dpr);
-  const rota = rotaAte(vw, vh, cx, y0 + SIMBOLO.altura * k + 4);
   const formas = Object.fromEntries(Object.entries({ ...PEDRAS, ...LETRAS }).map(([n, d]) => [n, new Path2D(d)]));
-  // o fundo, pintado uma vez só
+  const escura = document.documentElement.dataset.tema === 'escuro';
+  const nevoas = [neblina(vw, vh, 7, escura), neblina(vw, vh, 1931, escura)];
+  camada.append(atras, ...nevoas, tela);
   const gf = atras.getContext('2d');
   gf.fillStyle = fundo;
   gf.fillRect(0, 0, atras.width, atras.height);
-  gf.drawImage(folha, 0, 0);
+
+  // os marcos do caminho, do mais perto (embaixo, maior) ao mais longe
+  const perto = Math.min(1.25, vw / 390);
+  const marcos = [[vw * 0.24, vh * 0.86, 58 * perto], [vw * 0.74, vh * 0.72, 44 * perto], [vw * 0.33, vh * 0.61, 33 * perto]];
+  const pe = y0 + SIMBOLO.altura * k + 6;
+  const trilha = caminho([[vw * 0.5, vh + 20], ...marcos.map(([x, y]) => [x, y + 10]), [vw / 2, pe]]);
 
   // tempos (ms)
-  const ANDA = 1200, INICIO = 150;
-  const TOQUE = INICIO + ANDA;           // a linha chega: a primeira pedra pousa
-  const LE = TOQUE + 520;                // o marco está de pé; chegam as letras
-  const SOBE = LE + 700;                 // "Vard" fica legível no centro e sobe
+  const INICIO = 200, ANDA = 1900;
+  const TOQUE = INICIO + ANDA;           // o viajante chega: o V se levanta
+  const LE = TOQUE + 560;                // o marco está de pé; chegam as letras
+  const SOBE = LE + 750;                 // "Vard" fica legível no centro e sobe
   const RECOLHE = SOBE + 800 + 100;      // lá em cima, um instante, e recolhe
   const MOSTRA = RECOLHE + 350;          // a saudação e os botões entram
   const FIM = RECOLHE + 900;
@@ -204,47 +193,53 @@ export function tocarAbertura(alvo, revelar = []) {
     return r && r.width ? r : { left: 20, top: 16, height: 30 };
   };
 
-  // a parte já andada: curvas de verdade, cortadas no ponto certo, num traço só
-  // (sem emendas entre pedacinhos, que no iPhone podiam aparecer como pontos)
-  function linha(parte) {
-    const ate = rota.total * parte;
-    if (ate <= 0) return;
-    let i = 1;
-    while (i < rota.pontos.length - 1 && rota.ate[i] < ate) i++;
-    const f = Math.min(1, Math.max(0, (ate - rota.ate[i - 1]) / (rota.ate[i] - rota.ate[i - 1] || 1)));
-    const onde = i - 1 + f; // em passos de 1/200 de trecho
-    g.beginPath();
-    g.moveTo(...rota.trechos[0][0]);
-    let fim = rota.trechos[0][0];
-    rota.trechos.forEach((t, n) => {
-      const quanto = Math.min(1, onde / 200 - n);
-      if (quanto <= 0) return;
-      const [p0, p1, p2, p3] = cortar(t, quanto);
-      g.bezierCurveTo(...p1, ...p2, ...p3);
-      fim = p3;
-    });
-    g.lineWidth = 1.6;
-    g.stroke();
-    // só a bolinha da frente, guiando; some ao chegar
-    const raio = 3.5 * Math.min(1, (1 - parte) / 0.04);
-    if (raio > 0) {
-      g.globalAlpha = 1;
-      g.beginPath();
-      g.arc(fim[0], fim[1], raio, 0, Math.PI * 2);
-      g.fill();
-    }
-  }
-
   function desenhar(t) {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, vw, vh);
     g.lineCap = g.lineJoin = 'round';
     g.fillStyle = g.strokeStyle = cor;
 
-    // fundo, mapa e linha se desfazem quando a palavra sobe
+    // a neblina deriva o tempo todo; na chegada, as duas folhas se afastam
+    const abreNevoa = suave(trecho(t, TOQUE - 100, 1100));
+    nevoas.forEach((n, i) => {
+      const lado = i ? 1 : -1;
+      n.style.transform = `translate3d(${lado * (t * 0.014 - vw * 0.04 + abreNevoa * vw * 0.45)}px, 0, 0)`;
+      n.style.opacity = String((1 - abreNevoa) * suave(trecho(t, -150, 300)));
+    });
+    // fundo se desfaz quando a palavra sobe
     atras.style.opacity = String(1 - suave(trecho(t, SOBE + 100, 700)));
-    g.globalAlpha = 0.55 * (1 - suave(trecho(t, SOBE - 100, 400)));
-    if (g.globalAlpha > 0) linha(freio(trecho(t, INICIO, ANDA)));
+
+    // o caminho: o rastro pontilhado, o viajante e os marcos que surgem da neblina
+    const some = 1 - suave(trecho(t, SOBE - 250, 500));
+    if (some > 0) {
+      const andou = suave(trecho(t, INICIO, ANDA));
+      const ate = Math.round(andou * (trilha.length - 1));
+      g.globalAlpha = 0.45 * some;
+      g.setLineDash([1, 9]);
+      g.lineWidth = 2.4;
+      g.beginPath();
+      trilha.slice(0, ate + 1).forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y));
+      g.stroke();
+      g.setLineDash([]);
+      marcos.forEach(([x, y, l], i) => {
+        // cada marco aparece antes de o viajante chegar nele
+        const surge = trecho(t, INICIO + i * (ANDA / 4.6), 620);
+        g.save();
+        g.translate(x, y);
+        g.scale(some, some);
+        marco(g, 0, 0, l, surge);
+        g.restore();
+      });
+      const [vx, vy] = trilha[ate];
+      const brilho = some * (1 - trecho(t, TOQUE - 120, 200)) * trecho(t, INICIO, 200);
+      if (brilho > 0) {
+        g.globalAlpha = 0.16 * brilho;
+        g.beginPath(); g.arc(vx, vy, 13, 0, Math.PI * 2); g.fill();
+        g.globalAlpha = brilho;
+        g.beginPath(); g.arc(vx, vy, 4.5, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
 
     // a palavra: posição e escala entre o centro e o cabeçalho
     const sobe = suave(trecho(t, SOBE, 850));
