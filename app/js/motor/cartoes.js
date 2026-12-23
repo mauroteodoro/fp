@@ -9,7 +9,7 @@ import { paraNumero, arredondar } from './dinheiro.js';
 import { carimboAgora } from './acoes.js';
 
 export const FORMAS = { pix: 'Pix', debito: 'Débito', credito: 'Crédito', dinheiro: 'Dinheiro' };
-export const BANDEIRAS = { visa: 'Visa', master: 'Mastercard', elo: 'Elo', outra: 'Outra' };
+export const BANDEIRAS = { visa: 'Visa', master: 'Mastercard', elo: 'Elo', amex: 'American Express', outra: 'Outra' };
 export const CORES = { grafite: 'Grafite', preto: 'Preto', laranja: 'Laranja', azul: 'Azul', roxo: 'Roxo', verde: 'Verde', prata: 'Prata', dourado: 'Dourado' };
 const COR_DO_BANCO = { itau: 'grafite', inter: 'laranja', mp: 'azul', revolut: 'preto', picpay: 'verde', nubank: 'roxo', caixa: 'azul', pagbank: 'preto', bradesco: 'vinho', santander: 'vinho', original: 'verde' };
 export const corDoBanco = (banco) => COR_DO_BANCO[banco] || 'grafite';
