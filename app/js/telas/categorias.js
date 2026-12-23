@@ -5,9 +5,11 @@ import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { salvarCategoria } from '../motor/ajustes.js';
-import { listaDeCategorias, iconeDaCategoria, CATEGORIAS_PADRAO, ICONES_DE_CATEGORIA } from '../dados/categorias.js';
+import { listaDeCategorias, iconeDaCategoria, iconeDaSubcategoria, CATEGORIAS_PADRAO } from '../dados/categorias.js';
+import { GRUPOS_DE_ICONES } from '../ui/icones-categorias.js';
 import { gravarCategorias, gravarMudancas } from '../dados/gravacao.js';
 
+const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const igual = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
 
 /** As do app que a pessoa ainda não tem. */
@@ -22,7 +24,7 @@ function tela(dados) {
       <button type="button" class="ini-mais" data-nova>${icone('mais', 16)}<span class="rot">Categoria</span></button></header>
     <ul class="cat-lista">${cats.map((c) => html`<li><button type="button" class="cat-item" data-categoria="${c.id}">
       <span class="cat-ic">${icone(iconeDaCategoria(c), 20)}</span>
-      <span class="cat-item__texto"><b>${c.nome}</b><small>${c.subcategorias?.length ? c.subcategorias.join(', ') : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
+      <span class="cat-item__texto"><b>${c.nome}</b><small class="cat-subs">${c.subcategorias?.length ? c.subcategorias.map((s) => html`<span>${icone(iconeDaSubcategoria(c, s), 14)}${s}</span>`) : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
     </ul>
     ${novas.length ? html`<h2 class="cat-sub">Sugestões para adicionar</h2>
       <div class="cat-sugestoes">${novas.map((s) => html`<button type="button" data-sugestao="${s.id}">${icone(s.icone, 16)}<span class="rot">${s.nome}</span></button>`)}</div>
@@ -30,22 +32,33 @@ function tela(dados) {
   </section>`;
 }
 
-const pilha = (s) => html`<span class="cat-pilha" data-sub="${s}">${s}<button type="button" data-tirar aria-label="Tirar ${s}">${icone('fechar', 14)}</button></span>`;
+// `proprio`: o ícone que a pessoa escolheu; sem ele, o app escolhe pelo nome
+const pilha = (c, s, proprio = c?.iconesSub?.[s] || '') => html`<span class="cat-pilha" data-sub="${s}" data-icone="${proprio}">
+  <button type="button" data-trocar aria-label="Trocar o ícone de ${s}">${icone(proprio || iconeDaSubcategoria(c, s), 16)}</button>${s}
+  <button type="button" data-tirar aria-label="Tirar ${s}">${icone('fechar', 14)}</button></span>`;
+
+const seletor = (atual) => html`
+  <input type="search" class="cat-busca" placeholder="Buscar ícone" aria-label="Buscar ícone" autocomplete="off" enterkeyhint="search">
+  <div class="cat-icones" role="radiogroup" aria-label="Ícone">${GRUPOS_DE_ICONES.map(([assunto, itens]) => html`
+    <section data-grupo="${assunto}"><h3>${assunto}</h3><div>${itens.map(([i, palavras]) => html`
+      <label data-palavras="${palavras}"><input type="radio" name="icone" value="${i}" ${i === atual ? 'checked' : ''} aria-label="${palavras}"><span>${icone(i, 22)}</span></label>`)}</div></section>`)}
+    <p class="suave pequeno" data-nada hidden>Nenhum ícone com essa palavra.</p>
+  </div>`;
 
 function formulario(dados, c) {
-  const atual = c ? iconeDaCategoria(c) : 'etiqueta';
+  const atual = c ? iconeDaCategoria(c) : 'l-tag';
   const usados = c ? dados.lancamentos.filter((l) => l.categoria === c.nome).length : 0;
   return html`
   <form class="form-lanc" data-form="${c?.id || ''}" novalidate>
     ${topoFolha(c ? 'Editar categoria' : 'Nova categoria')}
     <label class="campo"><span>Nome</span><input name="nome" value="${c?.nome || ''}" autocomplete="off" maxlength="40"></label>
-    <div class="campo"><span>Ícone</span><div class="cat-icones" role="radiogroup" aria-label="Ícone">${ICONES_DE_CATEGORIA.map((i) => html`
-      <label><input type="radio" name="icone" value="${i}" ${i === atual ? 'checked' : ''} aria-label="${i}"><span>${icone(i, 20)}</span></label>`)}</div></div>
     <div class="campo"><span>Subcategorias</span>
-      <div class="cat-pilhas" data-subs>${(c?.subcategorias || []).map(pilha)}</div>
+      <div class="cat-pilhas" data-subs>${(c?.subcategorias || []).map((x) => pilha(c, x))}</div>
       <div class="cat-nova"><input name="novaSub" placeholder="Nova subcategoria" autocomplete="off" enterkeyhint="done" maxlength="40"><button type="button" data-por aria-label="Adicionar subcategoria">${icone('mais', 20)}</button></div>
+      <small class="suave">Toque no desenho de uma subcategoria para trocar o ícone dela.</small>
     </div>
-    ${usados ? html`<label class="interruptor"><span><b>Atualizar lançamentos antigos</b><small>${usados} com esta categoria passam a usar o nome novo</small></span><input type="checkbox" name="antigos" checked><i></i></label>` : ''}
+    <div class="campo" data-seletor><span data-alvo-icone>Ícone da categoria</span>${seletor(atual)}</div>
+    ${usados ? html`<label class="interruptor" data-antigos hidden><span><b>Renomear também o que já foi lançado</b><small>${usados} ${usados === 1 ? 'lançamento usa' : 'lançamentos usam'} “${c.nome}”. Ligado, passam a mostrar o nome novo; desligado, continuam com o antigo.</small></span><input type="checkbox" name="antigos" checked><i></i></label>` : ''}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${c ? 'Salvar' : 'Criar categoria'}</button>
       ${c ? html`<button type="button" class="botao botao--fantasma botao--perigo" data-apagar>${icone('lixeira', 16)}<span class="rot">Apagar categoria</span></button>` : ''}</div>
   </form>`;
@@ -69,13 +82,24 @@ export function montarCategorias(alvo, dados) {
 
   function abrir(c) {
     let apagando = false;
+    let alvoIcone = null; // a subcategoria que está escolhendo ícone (null: a categoria)
+    let daCategoria = c ? iconeDaCategoria(c) : 'l-tag';
+    let escolheu = !!c?.icone;
+    const marcar = (i) => folha.corpo.querySelectorAll('[name=icone]').forEach((r) => { r.checked = r.value === i; });
+    const mirar = (p) => {
+      alvoIcone = p;
+      folha.corpo.querySelectorAll('[data-sub]').forEach((x) => x.classList.toggle('cat-pilha--mira', x === p));
+      folha.corpo.querySelector('[data-alvo-icone]').textContent = p ? `Ícone de ${p.dataset.sub}` : 'Ícone da categoria';
+      marcar(p ? p.dataset.icone || iconeDaSubcategoria(c, p.dataset.sub) : daCategoria);
+    };
     const folha = abrirFolha(formulario(dados, c), {
       rotulo: c ? 'Editar categoria' : 'Nova categoria',
       aoClicar: async (e) => {
         const b = e.target.closest('button');
         if (!b) return;
         if (b.hasAttribute('data-por')) porSub();
-        else if (b.hasAttribute('data-tirar')) b.closest('[data-sub]').remove();
+        else if (b.hasAttribute('data-tirar')) { const p = b.closest('[data-sub]'); if (p === alvoIcone) mirar(null); p.remove(); }
+        else if (b.hasAttribute('data-trocar')) { mirar(b.closest('[data-sub]')); folha.corpo.querySelector('[data-seletor]').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         else if (b.hasAttribute('data-apagar')) {
           if (!apagando) { apagando = true; b.querySelector('.rot').textContent = 'Tocar de novo para apagar'; return; }
           if (await gravar(() => gravarCategorias(dados, { apagar: [c.id] }, CATEGORIAS_PADRAO), 'Categoria apagada. Os lançamentos continuam com o nome dela.')) { folha.fechar(); desenhar(); }
@@ -87,10 +111,39 @@ export function montarCategorias(alvo, dados) {
       const v = form.elements.novaSub.value.trim();
       if (!v) return;
       const caixa = form.querySelector('[data-subs]');
-      if (![...caixa.querySelectorAll('[data-sub]')].some((s) => igual(s.dataset.sub, v))) caixa.insertAdjacentHTML('beforeend', pilha(v).__html);
+      if (![...caixa.querySelectorAll('[data-sub]')].some((s) => igual(s.dataset.sub, v))) caixa.insertAdjacentHTML('beforeend', pilha(c, v, '').__html);
       form.elements.novaSub.value = '';
     };
-    form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.name === 'novaSub') { e.preventDefault(); porSub(); } });
+    form.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      if (e.target.name === 'novaSub') { e.preventDefault(); porSub(); } else if (e.target.type === 'search') e.preventDefault();
+    });
+    form.addEventListener('change', (e) => {
+      if (e.target.name !== 'icone') return;
+      const i = e.target.value;
+      if (!alvoIcone) { daCategoria = i; escolheu = true; return; }
+      alvoIcone.dataset.icone = i;
+      alvoIcone.querySelector('[data-trocar]').innerHTML = icone(i, 16).__html;
+      mirar(null);
+    });
+    form.addEventListener('input', (e) => {
+      if (e.target.name === 'nome') {
+        const antigos = form.querySelector('[data-antigos]');
+        if (antigos) antigos.hidden = e.target.value.trim() === c.nome || !e.target.value.trim();
+        // categoria nova: o ícone acompanha o nome até a pessoa escolher um
+        if (!c && !escolheu) { daCategoria = iconeDaCategoria({ nome: e.target.value }); if (!alvoIcone) marcar(daCategoria); }
+      }
+      if (e.target.type === 'search') {
+        const q = semAcento(e.target.value);
+        let total = 0;
+        form.querySelectorAll('[data-grupo]').forEach((g) => {
+          let n = 0;
+          g.querySelectorAll('label').forEach((l) => { l.hidden = !!q && !semAcento(`${l.dataset.palavras} ${g.dataset.grupo}`).includes(q); if (!l.hidden) n += 1; });
+          g.hidden = !n; total += n;
+        });
+        form.querySelector('[data-nada]').hidden = !!total;
+      }
+    });
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       porSub();
@@ -99,7 +152,8 @@ export function montarCategorias(alvo, dados) {
       if (c && lista.some((x) => x.id !== c.id && igual(x.nome, nome))) { avisar('Já existe uma categoria com esse nome.', 'erro'); return; }
       const r = salvarCategoria({ id: c?.id, nome, subcategorias: [...form.querySelectorAll('[data-sub]')].map((s) => s.dataset.sub) }, lista);
       if (r.erro) { avisar(r.erro, 'erro'); return; }
-      r.doc.icone = form.querySelector('[name=icone]:checked')?.value || 'etiqueta';
+      r.doc.icone = daCategoria;
+      r.doc.iconesSub = Object.fromEntries([...form.querySelectorAll('[data-sub]')].filter((p) => p.dataset.icone).map((p) => [p.dataset.sub, p.dataset.icone]));
       const antigos = c && c.nome !== r.doc.nome && form.elements.antigos?.checked
         ? [...dados.brutos.despesas.values()].filter((d) => d.categoria === c.nome).map((d) => ({ ...d, categoria: r.doc.nome })) : [];
       const ok = await gravar(async () => {

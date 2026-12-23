@@ -1,5 +1,6 @@
 // Ícones de traço fino (24×24), desenhados no estilo do Norte.
 import { seguro } from './dom.js';
+import { DESENHOS } from './icones-categorias.js';
 
 const P = {
   cartao: '<rect x="2.500" y="5" width="19" height="14" rx="3"/><path d="M2.500 10h19M6 15h4"/>',
@@ -89,5 +90,5 @@ const OTICA = {
 
 export const icone = (nome, tamanho = 20) => {
   const [x, y] = OTICA[nome] || [0, 0];
-  return seguro(`<svg class="ic" width="${tamanho}" height="${tamanho}" viewBox="${x} ${y} 24 24" aria-hidden="true">${P[nome] || ''}</svg>`);
+  return seguro(`<svg class="ic" width="${tamanho}" height="${tamanho}" viewBox="${x} ${y} 24 24" aria-hidden="true">${P[nome] || DESENHOS[nome] || ''}</svg>`);
 };

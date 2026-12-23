@@ -1,0 +1,41 @@
+// Sobre o Vard: para que serve o app e de onde vem o nome (texto do Mauro).
+import { html, montar } from '../ui/dom.js';
+import { icone } from '../ui/icones.js';
+import { logo, logotipo } from '../ui/marca.js';
+
+const FAZ = [
+  ['carteira', 'Saber quanto você tem', 'Contas, cofrinhos e cartões de todos os bancos num lugar só.'],
+  ['movimentos', 'Acompanhar o que entra e sai', 'Lançamentos por categoria, o que vence e o que já foi pago.'],
+  ['dinheiro', 'Entender o seu salário', 'Simulação com descontos, vale, férias, 13º e bônus.'],
+  ['alvo', 'Planejar os próximos meses', 'Quanto pode gastar, metas, reserva e a sobra de cada mês.'],
+  ['conversa', 'Perguntar', 'O assistente responde quanto entrou ou saiu, resume e dá dicas.'],
+];
+
+const VARDER = [
+  ['Guias em baixa visibilidade', 'Em regiões como a Noruega, a Islândia e as Ilhas Faroé, a neblina costeira pode reduzir a visibilidade a poucos metros. Pilhas altas de pedras eram erguidas em pontos estratégicos (falésias, entradas de fiordes e passagens nas montanhas) para que o viajante avistasse a próxima antes de perder a anterior de vista.'],
+  ['Rotas seguras no mar e em terra', 'Na costa, as varder indicavam canais navegáveis, livres de recifes submersos, ou marcavam portos seguros para o desembarque. Em terra, delimitavam rotas comerciais e caminhos entre aldeias quando a neve cobria as trilhas.'],
+  ['Fogueiras de alerta', 'Certas pilhas mais robustas, no alto das montanhas, serviam de base para fogueiras de sinalização (varde), usadas para orientar barcos à distância e para avisar comunidades vizinhas sobre a aproximação de inimigos.'],
+  ['Proteção no caminho', 'Conta a tradição popular que acrescentar uma pedra ao passar por uma delas traz boa sorte, proteção contra os espíritos da natureza e retorno seguro na neblina.'],
+];
+
+export const conteudoSobre = () => html`
+  <div class="sobre">
+    <p class="sobre__lema">Como um marco no caminho, o Vard mostra onde o seu dinheiro está e para onde seguir, mesmo quando as contas viram neblina.</p>
+    <h2>Para que serve</h2>
+    <ul class="sobre__faz">${FAZ.map(([ic, t, d]) => html`<li><span class="sobre__ic">${icone(ic, 20)}</span><span><b>${t}</b><small>${d}</small></span></li>`)}</ul>
+    <h2>A história do nome</h2>
+    <p>Na tradição nórdica e escandinava, as pedras empilhadas, conhecidas como <em>varder</em> (ou <em>cairns</em>), funcionavam como marcos de orientação em terra e no litoral, guiando viajantes e navegadores em meio à neblina densa e à neve.</p>
+    <p>Na Era Viking, essas estruturas cumpriam papéis vitais de sobrevivência e navegação, muitas vezes complementando outras técnicas marítimas:</p>
+    <ul class="sobre__varder">${VARDER.map(([t, d]) => html`<li><b>${t}</b><p>${d}</p></li>`)}</ul>
+    <p>O símbolo do app é um desses marcos: três camadas de pedra que formam o V de Vard.</p>
+  </div>`;
+
+export function montarSobre(alvo) {
+  const raiz = document.createElement('div');
+  alvo.replaceChildren(raiz);
+  montar(raiz, html`<section class="extrato">
+    <header class="extrato__topo"><h1 class="extrato__titulo">Sobre</h1></header>
+    <div class="sobre__marca" aria-hidden="true">${logo(64)}${logotipo(30)}</div>
+    ${conteudoSobre()}
+  </section>`);
+}
