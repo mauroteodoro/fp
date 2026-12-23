@@ -14,6 +14,7 @@ import { gravarMudancas } from '../dados/gravacao.js';
 import { faturaDaCompra, ultimaForma, FORMAS } from '../motor/cartoes.js';
 import { origensDoMes, SALDOS } from '../motor/recebimentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
+import { sugerirCategoria } from '../motor/categorizar.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
 
@@ -273,7 +274,22 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
 
   const preparar = (folha) => {
     const form = folha.corpo.querySelector('form');
+    // a categoria acompanha a descrição até a pessoa escolher uma à mão
+    let escolheu = !!form.dataset.editando;
+    let sugerida = false;
+    form.addEventListener('change', (e) => { if (e.target.name === 'categoria' || e.target.name === 'subcategoria') escolheu = true; });
+    const sugerir = () => {
+      if (escolheu || !form.elements.categoria) return;
+      const s = sugerirCategoria(form.elements.descricao.value, { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita: form.dataset.natureza === 'Receita' });
+      if (!s && !sugerida) return;
+      sugerida = !!s;
+      form.elements.categoria.value = s?.categoria || '';
+      const sub = form.elements.subcategoria;
+      sub.innerHTML = opcoesSub(dados, s?.categoria, s?.subcategoria).__html;
+      sub.dataset.cat = s?.categoria || '';
+    };
     form.addEventListener('input', (e) => {
+      if (e.target.name === 'descricao') sugerir();
       if (e.target.matches('[data-moeda]')) mascaraMoeda(e.target);
       atualizarVisiveis(form, dados);
     });

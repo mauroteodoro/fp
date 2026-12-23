@@ -16,6 +16,9 @@ import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas } from './dados/gravacao.js';
 import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
+import { montarCategorias } from './telas/categorias.js';
+import { montarBackup } from './telas/backup.js';
+import { ligarCalculadora } from './ui/calculadora.js';
 import { abrirAssistente } from './telas/assistente.js';
 import { montarPerfil } from './telas/perfil.js';
 import { avatar, fotoDaPessoa } from './ui/avatar.js';
@@ -35,6 +38,7 @@ aplicarTema();
 aplicarOcultos();
 travarZoom();
 ligarBarras();
+ligarCalculadora();
 const app = document.getElementById('app');
 montarCabecalho(app);
 const norte = document.getElementById('norte');
@@ -50,7 +54,7 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Painel', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', perfil: 'Perfil' };
+const TELAS = { inicio: 'Painel', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup' };
 /** Na barra, o Painel fica no meio; o resto entra em "Mais". */
 const NA_BARRA = [['extrato', 'movimentos'], ['salario', 'dinheiro'], ['inicio', ''], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -61,7 +65,7 @@ function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
   const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item ${id === 'inicio' ? 'barra-telas__centro' : ''}" ${id === atual ? html`aria-current="page"` : ''}>${aba(id === 'inicio' ? logo(22) : icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">${NA_BARRA.map(item)}
-    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' || atual === 'metas' || atual === 'cartoes' || atual === 'contas' ? html`aria-current="page"` : ''}>${aba(fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22), 'Mais')}</button></nav>`;
+    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' || atual === 'metas' || atual === 'cartoes' || atual === 'contas' || atual === 'categorias' || atual === 'backup' ? html`aria-current="page"` : ''}>${aba(fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22), 'Mais')}</button></nav>`;
 }
 
 /** As outras telas e atalhos, num quadro que cresce junto com o app. */
@@ -73,6 +77,8 @@ function abrirMais(botao) {
     ${tile('data-ir="contas"', icone('dinheiro', 24), 'Contas')}
     ${tile('data-ir="cartoes"', icone('cartao', 24), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 24), 'Metas')}
+    ${tile('data-ir="categorias"', icone('etiqueta', 24), 'Categorias')}
+    ${tile('data-ir="backup"', icone('documento', 24), 'Backup')}
     ${tile('data-novo-lancamento', icone('mais', 24), 'Lançar')}
     ${tile('data-assistente-mais', icone('conversa', 24), 'Assistente')}
     ${tile('data-ocultar', icone(valoresOcultos() ? 'olho' : 'olhoFechado', 24), valoresOcultos() ? 'Mostrar valores' : 'Esconder valores')}
@@ -108,6 +114,8 @@ function mostrarTela() {
   else if (atual === 'analise') montarAnalise(caixa, dadosAtuais);
   else if (atual === 'cartoes') montarCartoes(caixa, dadosAtuais);
   else if (atual === 'contas') montarContas(caixa, dadosAtuais);
+  else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
+  else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
   else if (atual === 'perfil') {
     const guia = location.hash === '#/perfil/guia';
     if (guia) history.replaceState(null, '', '#/perfil');

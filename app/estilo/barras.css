@@ -49,6 +49,7 @@ body.com-folha .barra-telas { visibility: hidden; }
 .mais { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mais__item { min-height: 96px; display: grid; justify-items: center; align-content: center; gap: 10px; padding: 14px 8px; border-radius: 22px; background: var(--cartao); border: 1px solid var(--borda); font-size: 14.5px; text-align: center; transition: background .2s, transform .15s var(--suave); }
 .mais__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-height: 760px) { .mais { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mais__item { min-height: 80px; font-size: 13px; } .mais__item:last-child:nth-child(odd) { grid-column: auto; } }
 .mais__item:active { transform: scale(.97); background: var(--sutil-forte); }
 .mais__item .avatar--g { width: 30px; height: 30px; font-size: 12px; }
 

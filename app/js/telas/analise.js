@@ -7,6 +7,7 @@ import { valor, valorGrande, animarContagens } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { resumoDoMes, resumoDoAno, porCategoria, porTipo, habitos, variacao } from '../motor/analise.js';
+import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
 import { projecaoMensal } from '../motor/projecao.js';
 import { nomeMes, nomeMesCurto } from '../motor/datas.js';
 
@@ -14,14 +15,9 @@ import { nomeMes, nomeMesCurto } from '../motor/datas.js';
 const visao = { modo: 'mes', ano: null, mes: null, colunaDoAno: null };
 
 const CORES = ['#E8664A', '#F0A12B', '#4FB36A', '#D65F8E', '#2FA68A', '#9C6BB3', '#D9BE22', '#B08660', '#8C8A83'];
-const ICONE_DA_CATEGORIA = [
-  [/celular|telefon/, 'aparelho'], [/assinat/, 'repetir'],
-  [/morad|casa|alug/, 'casa'], [/aliment|comida|mercado/, 'garfo'], [/transp|carro|veic/, 'carro'], [/saud/, 'coracao'],
-  [/educ|escol|curso/, 'livro'], [/lazer|divers|viag/, 'filme'], [/divida|cartao|emprest|financ/, 'carteira'], [/compra|roupa/, 'sacola'], [/pet/, 'pata'], [/present/, 'presente'],
-];
-const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-export const iconeDaCategoria = (nome) => ICONE_DA_CATEGORIA.find(([r]) => r.test(semAcento(nome)))?.[1] || 'etiqueta';
-
+/** Categorias da pessoa, para usar o ícone que ela escolheu. */
+let categorias = [];
+const iconeDe = (nome) => iconeDaCategoria(categorias.find((c) => c.nome === nome) || nome);
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 const pct = (p) => (p > 0 && p < 0.01 ? '<1%' : `${Math.round(p * 100)}%`);
 
@@ -45,13 +41,13 @@ function rosca(cats) {
   }).join('');
   return html`<div class="ana-rosca">
     ${seguro(`<svg viewBox="0 0 128 128" aria-hidden="true"><g transform="rotate(-90 64 64)">${arcos}</g></svg>`)}
-    <div class="ana-rosca__meio"><span class="ana-ic" style="--cor:${CORES[0]}">${icone(iconeDaCategoria(cats[0].nome), 22)}</span><b>${pct(cats[0].parte)}</b><small>${cats[0].nome}</small></div>
+    <div class="ana-rosca__meio"><span class="ana-ic" style="--cor:${CORES[0]}">${icone(iconeDe(cats[0].nome), 22)}</span><b>${pct(cats[0].parte)}</b><small>${cats[0].nome}</small></div>
   </div>`;
 }
 
 const listaCategorias = (cats) => html`<ul class="ana-cats">${cats.map((c, i) => html`
   <li><button type="button" class="ana-cat" data-cat="${c.nome}" style="--cor:${CORES[i % CORES.length]};--atraso:${i * 60}ms">
-    <span class="ana-ic">${icone(iconeDaCategoria(c.nome), 20)}</span>
+    <span class="ana-ic">${icone(iconeDe(c.nome), 20)}</span>
     <span class="ana-cat__corpo"><span class="ana-cat__linha"><b>${c.nome}</b>${valor(c.valor)}</span>
       <span class="ana-cat__barra" aria-hidden="true"><i style="width:${Math.max(2, c.parte * 100).toFixed(1)}%"></i></span></span>
     <small>${pct(c.parte)}</small>
@@ -144,6 +140,7 @@ function detalhar(nome, itens, tipos = []) {
 }
 
 export function montarAnalise(alvo, dados) {
+  categorias = listaDeCategorias(dados);
   const hoje = new Date();
   if (visao.ano === null) { visao.ano = hoje.getFullYear(); visao.mes = hoje.getMonth(); }
   const raiz = document.createElement('div');

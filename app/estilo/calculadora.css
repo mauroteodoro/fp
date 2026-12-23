@@ -1,0 +1,16 @@
+/* Calculadora dos campos de valor */
+.calc-fundo { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.45); animation: aparecer-fundo .16s ease; touch-action: manipulation; }
+.calc { width: min(100%, 440px); max-height: 100dvh; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); display: grid; gap: 8px; background: var(--folha); border: 1px solid var(--borda-forte); border-bottom: 0; border-radius: 30px 30px 0 0; box-shadow: 0 -20px 60px var(--sombra), inset 0 1px 0 var(--realce); animation: subir-folha .26s var(--suave); user-select: none; -webkit-user-select: none; }
+.calc__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--texto-2); }
+.calc__conta { min-height: 20px; text-align: right; font-size: 15px; color: var(--texto-2); white-space: nowrap; overflow: hidden; direction: rtl; unicode-bidi: plaintext; }
+.calc__valor { text-align: right; font-size: 40px; font-weight: 500; letter-spacing: -.035em; line-height: 1.15; margin-bottom: 6px; white-space: nowrap; overflow: hidden; }
+.calc__valor--erro { font-size: 22px; color: var(--perda); }
+.calc__teclas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.calc__teclas button { height: clamp(44px, 7.4dvh, 62px); display: grid; place-items: center; border-radius: 20px; font-size: 23px; background: var(--campo); border: 1px solid var(--borda); -webkit-tap-highlight-color: transparent; transition: background .12s, transform .12s; }
+.calc__teclas button:active { background: var(--sutil-forte); transform: scale(.95); }
+.calc__teclas .calc__funcao { color: var(--texto-2); font-size: 20px; }
+.calc__teclas .calc__sinal { background: var(--sutil-forte); font-size: 26px; }
+.calc__teclas [data-calc="0"] { grid-column: span 1; }
+.calc__teclas [data-calc="="] { grid-column: span 2; background: var(--tinta); color: var(--sobre-tinta); }
+.calc__ok { width: 100%; margin-top: 4px; }
+@media (min-width: 900px) { .calc-fundo { align-items: center; } .calc { border-radius: 30px; border-bottom: 1px solid var(--borda-forte); } }
