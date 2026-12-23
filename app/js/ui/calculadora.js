@@ -3,11 +3,17 @@
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
 import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
-import { nova, tecla, resultado, numeroDe, SINAIS } from '../motor/calculadora.js';
+import { nova, tecla, resultado, SINAIS } from '../motor/calculadora.js';
 
 const CAMPO = 'input[data-moeda]';
-const texto = (o) => (o.pct ? `${o.d}%` : o.livre ? o.d : formatarNumero(numeroDe(o)));
-const TECLAS = ['limpar', 'apagar', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', '00', '='];
+/** Número como se escreve numa calculadora: milhar com ponto, sem forçar centavos. */
+const simples = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }).replace('-', '−');
+/** O que foi digitado, guardando a vírgula e os zeros depois dela. */
+const texto = (o) => {
+  const [inteiro, casas] = o.d.split(',');
+  return `${Number(inteiro || 0).toLocaleString('pt-BR')}${casas === undefined ? '' : `,${casas}`}${o.pct ? '%' : ''}`;
+};
+const TECLAS = ['limpar', 'apagar', '%', '÷', '7', '8', '9', '×', '4', '5', '6', '−', '1', '2', '3', '+', '0', ',', '='];
 const ROTULO = { limpar: 'C', apagar: 'Apagar', '÷': 'Dividir', '×': 'Multiplicar', '−': 'Menos', '+': 'Mais', '=': 'Igual' };
 
 let aberta = null;
@@ -39,16 +45,15 @@ export function abrirCalculadora(campo) {
 
   const desenhar = () => {
     const r = resultado(partes);
+    const invalido = r === null || r < 0;
     el.querySelector('.calc__conta').textContent = partes.length > 1 ? partes.map((p) => (typeof p === 'string' ? p : p.d ? texto(p) : '')).join(' ') : '';
-    el.querySelector('.calc__valor').textContent = r === null ? 'Não dá para dividir por zero' : `R$ ${r < 0 ? '−' : ''}${formatarNumero(Math.abs(r))}`;
-    el.querySelector('.calc__valor').classList.toggle('calc__valor--erro', r === null || r < 0);
-    el.querySelector('[data-calc="ok"]').disabled = r === null || r < 0;
-    // depois de × ou ÷ o "00" vira vírgula
-    const u = partes[partes.length - 1];
-    const livre = typeof u === 'string' ? u === '×' || u === '÷' : u.livre;
-    const b = el.querySelector('[data-calc="00"], [data-calc=","]');
-    b.dataset.calc = livre ? ',' : '00';
-    b.textContent = livre ? ',' : '00';
+    const visor = el.querySelector('.calc__valor');
+    // um número só: mostra o que foi digitado; numa conta, o resultado
+    visor.textContent = r === null ? 'Não dá para dividir por zero' : partes.length > 1 ? simples(r) : partes[0].d ? texto(partes[0]) : '0';
+    visor.classList.toggle('calc__valor--erro', invalido);
+    const ok = el.querySelector('[data-calc="ok"]');
+    ok.disabled = invalido;
+    ok.querySelector('.rot').textContent = invalido ? 'Confirmar' : `Confirmar R$ ${formatarNumero(r)}`;
   };
 
   const confirmar = () => {
