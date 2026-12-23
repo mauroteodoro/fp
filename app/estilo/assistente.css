@@ -1,0 +1,26 @@
+/* Assistente: conversa numa folha, com a caixa de texto presa embaixo */
+.folha--conversa { height: 88dvh; }
+.folha--conversa .folha__corpo, .as { min-height: 100%; }
+.as { display: flex; flex-direction: column; gap: 12px; }
+.as > .segmento, .as > .interruptor { flex: none; }
+.as-falas { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+.as-fala { display: grid; justify-items: start; gap: 8px; }
+.as-fala p { max-width: 88%; padding: 11px 14px; border-radius: 20px 20px 20px 6px; background: var(--campo); border: 1px solid var(--borda); white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; }
+.as-fala--voce { justify-items: end; }
+.as-fala--voce p { border-radius: 20px 20px 6px 20px; background: var(--tinta); color: var(--sobre-tinta); border-color: transparent; }
+.as-conf { width: 100%; display: grid; gap: 10px; padding: 14px; border-radius: 22px; border: 1px solid var(--borda-forte); }
+.as-conf dl { display: grid; gap: 6px; }
+.as-conf dl div { display: flex; justify-content: space-between; gap: 14px; font-size: 14.5px; }
+.as-conf dt, .as-conf label span { color: var(--texto-2); }
+.as-conf dd { text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.as-conf label { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 14.5px; }
+.as-conf select { min-width: 0; max-width: 64%; font: inherit; font-size: 16px; color: inherit; background: var(--campo); border: 1px solid var(--borda); border-radius: 12px; padding: 8px 10px; }
+.as-conf__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.as-estado { font-size: 13px; color: var(--texto-2); }
+.as-pe { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom)); margin: 0 -22px calc(-24px - env(safe-area-inset-bottom)); padding: 8px 22px calc(14px + env(safe-area-inset-bottom)); background: var(--folha); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.as-sugestoes { display: flex; gap: 6px; overflow-x: auto; touch-action: pan-x; scrollbar-width: none; }
+.as-sugestoes button { flex: none; padding: 8px 13px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); font-size: 13.5px; color: var(--texto-2); white-space: nowrap; }
+.as-caixa { display: flex; gap: 8px; align-items: center; }
+.as-caixa input { flex: 1; min-width: 0; height: 48px; padding: 0 18px; font: inherit; font-size: 16px; color: inherit; border-radius: var(--pilula); background: var(--campo); border: 1px solid var(--borda-forte); }
+.as-caixa button { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); }
+@media (min-width: 900px) { .folha--conversa { height: 100%; } .as-pe { margin: 0 -28px -26px; bottom: -26px; padding: 8px 28px 16px; } }

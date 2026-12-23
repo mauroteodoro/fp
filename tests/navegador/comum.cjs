@@ -24,9 +24,10 @@ async function preparar(pasta) {
   const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
 
   /** Abre o app. `popup` escolhe o que a janela do Google faz; `entrar: false` para no login. */
-  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso } = {}) {
+  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas } = {}) {
     const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 2, hasTouch: largura < 800, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: dados }));
+    if (rotas) await rotas(ctx);
     await ctx.addInitScript(([t, p]) => {
       localStorage.setItem('norte:tema', t);
       sessionStorage.setItem('norte:abertura-vista', '1');
@@ -62,7 +63,7 @@ async function preparar(pasta) {
       const lista = document.documentElement.scrollWidth > larg ? [`página com ${document.documentElement.scrollWidth}`] : [];
       document.querySelectorAll(`${s} *`).forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (el.closest('.sr, .so-leitor, .cc__brilho, .cc-fila, .cc-carrossel')) return;
+        if (el.closest('.sr, .so-leitor, .cc__brilho, .cc-fila, .cc-carrossel, .as-sugestoes')) return;
         if (r.width && (r.right > larg + 0.5 || r.left < -0.5)) lista.push(`${el.tagName}.${el.getAttribute('class') || ''}`);
       });
       return lista.slice(0, 5);

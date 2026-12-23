@@ -16,6 +16,7 @@ import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas } from './dados/gravacao.js';
 import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
+import { abrirAssistente } from './telas/assistente.js';
 import { montarPerfil } from './telas/perfil.js';
 import { avatar, fotoDaPessoa } from './ui/avatar.js';
 import { icone } from './ui/icones.js';
@@ -73,6 +74,7 @@ function abrirMais(botao) {
     ${tile('data-ir="cartoes"', icone('cartao', 24), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 24), 'Metas')}
     ${tile('data-novo-lancamento', icone('mais', 24), 'Lançar')}
+    ${tile('data-assistente-mais', icone('conversa', 24), 'Assistente')}
     ${tile('data-ocultar', icone(valoresOcultos() ? 'olho' : 'olhoFechado', 24), valoresOcultos() ? 'Mostrar valores' : 'Esconder valores')}
     ${tile('data-tema-mais', icone(escuro ? 'sol' : 'lua', 24), escuro ? 'Tema claro' : 'Tema escuro')}
   </div>`, {
@@ -81,7 +83,8 @@ function abrirMais(botao) {
       const b = e.target.closest('.mais__item');
       if (!b) return;
       folha.fechar();
-      if (b.dataset.ir) location.hash = `#/${b.dataset.ir}`;
+      if (b.hasAttribute('data-assistente-mais')) conversar();
+      else if (b.dataset.ir) location.hash = `#/${b.dataset.ir}`;
       else if (b.hasAttribute('data-novo-lancamento')) {
         if (telaDoEndereco() !== 'extrato') { history.pushState(null, '', '#/extrato'); mostrarTela(); }
         norte.querySelector('[data-novo]')?.click();
@@ -115,6 +118,8 @@ function mostrarTela() {
   document.body.classList.add('com-barra');
   scrollTo(0, 0);
 }
+/** Redesenha a tela quando o assistente salva algo, sem fechar a conversa. */
+const conversar = () => abrirAssistente(dadosAtuais, { aoMudar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
 /** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
 function marcarAba(nav, atual) {
   const id = NA_BARRA.some(([x]) => x === atual) ? atual : 'mais';
@@ -130,6 +135,7 @@ function atualizarBarra() {
   if (item) item.firstElementChild.outerHTML = (fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22)).__html;
 }
 norte.addEventListener('click', (e) => {
+  if (e.target.closest('[data-assistente]')) { conversar(); return; }
   const b = e.target.closest('.barra-telas [data-mais]');
   if (b) abrirMais(b);
 });
