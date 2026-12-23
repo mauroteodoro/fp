@@ -5,13 +5,17 @@ export const BANCOS = {
   revolut: { nome: 'Revolut' }, inter: { nome: 'Inter' }, mp: { nome: 'Mercado Pago' }, itau: { nome: 'Itaú' },
   caixa: { nome: 'Caixa' }, pagbank: { nome: 'PagBank' },
   bradesco: { nome: 'Bradesco' }, santander: { nome: 'Santander' },
-  nubank: { nome: 'Nubank' }, original: { nome: 'Original' },
+  nubank: { nome: 'Nubank' }, original: { nome: 'Original' }, picpay: { nome: 'PicPay' },
   carteira: { nome: 'Carteira Física', icone: 'dinheiro' }, outros: { nome: 'Outra Conta', icone: 'carteira' },
 };
 
 /** Ordem em que os bancos aparecem para escolher. */
-export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'nubank', 'original', 'carteira', 'outros'];
+export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'nubank', 'original', 'picpay', 'carteira', 'outros'];
 
-/** Ícone do banco nas listas: todos do mesmo tamanho (os em SVG são vetor). */
-const ICONES_SVG = ['bradesco', 'inter', 'mp', 'pagbank', 'revolut', 'nubank', 'original'];
-export const logoDoBanco = (id) => (BANCOS[id] && !BANCOS[id].icone ? `../assets/bancos/${ICONES_SVG.includes(id) ? `icones/${id}.svg` : `transparente/${id}.png`}` : null);
+/**
+ * Ícone do banco nas listas, sempre o oficial, sem redesenhar: o do app do
+ * banco na App Store (PNG; o do Inter é o do app Inter Empresas, sem enfeite de
+ * fim de ano) ou, em SVG, o que o banco registrou no Open Finance.
+ */
+const ICONES_SVG = ['santander', 'pagbank', 'original'];
+export const logoDoBanco = (id) => (BANCOS[id] && !BANCOS[id].icone ? `../assets/bancos/icones/${id}.${ICONES_SVG.includes(id) ? 'svg' : 'png'}` : null);
