@@ -38,6 +38,19 @@ html { scrollbar-gutter: stable; }
 .folha__topo { gap: 12px; min-height: 40px; }
 .folha__topo > :first-child { min-width: 0; }
 .folha__topo [data-fechar] { flex: none; }
+/* Lançar falando */
+.lanc-titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--vao); }
+.lanc-titulo .folha__titulo { min-width: 0; }
+.lanc-titulo .ini-mais { flex: none; margin-top: 14px; }
+.voz { display: grid; justify-items: center; gap: var(--vao); padding: 16px; border-radius: 20px; border: 1px solid var(--borda-forte); text-align: center; font-size: 14px; }
+.voz__bola { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); }
+.voz--ouvindo .voz__bola { box-shadow: 0 0 0 0 rgba(var(--perda-rgb), .5); animation: voz-onda 1.4s infinite; }
+@keyframes voz-onda { to { box-shadow: 0 0 0 14px rgba(var(--perda-rgb), 0); } }
+.voz__linha { width: 100%; display: flex; gap: 8px; }
+.voz__linha input { flex: 1; min-width: 0; height: 40px; padding: 0 14px; font: inherit; font-size: 16px; color: inherit; border-radius: var(--pilula); background: var(--campo); border: 1px solid var(--borda-forte); }
+.voz__escrever { font-size: 13px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }
+.voz__pronto { font-size: 14px; color: var(--ganho); }
+[data-voz-caixa]:empty { display: none; }
 .folha-fundo { background: rgba(0,0,0, calc(.5 * var(--folha-esmaece, 1))); }
 .folha__topo { display: flex; justify-content: space-between; align-items: center; }
 .folha__titulo { font-size: 22px; font-weight: 500; letter-spacing: -.01em; margin-top: 14px; }

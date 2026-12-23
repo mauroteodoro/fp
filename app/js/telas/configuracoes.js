@@ -5,6 +5,8 @@ import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
 import { avatar, nomeDaPessoa } from '../ui/avatar.js';
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
+import { TONS } from '../motor/assistente.js';
+import { tomAtual, escolherTom } from '../ui/tom.js';
 
 const TEMAS = [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Do aparelho']];
 
@@ -30,6 +32,11 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
     <div class="conf__temas" role="radiogroup" aria-label="Aparência">
       ${TEMAS.map(([v, nome]) => html`<button type="button" role="radio" data-tema-pref="${v}" aria-checked="${preferenciaTema() === v}">${nome}</button>`)}
     </div>
+    <h2 class="conf__titulo">Jeito do assistente falar</h2>
+    <div class="conf__temas conf__temas--2" role="radiogroup" aria-label="Jeito do assistente falar">
+      ${Object.entries(TONS).map(([v, nome]) => html`<button type="button" role="radio" data-tom="${v}" aria-checked="${tomAtual() === v}">${nome}</button>`)}
+    </div>
+    <p class="suave pequeno conf__dica">O Sincerão zoa e fala palavrão.</p>
     <div class="conf__grupo">
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
     </div>
@@ -40,6 +47,10 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
       const r = t.getBoundingClientRect();
       escolherTema(t.dataset.temaPref, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
       raiz.querySelectorAll('[data-tema-pref]').forEach((b) => b.setAttribute('aria-checked', String(b === t)));
+    } else if (e.target.closest('[data-tom]')) {
+      const b = e.target.closest('[data-tom]');
+      escolherTom(b.dataset.tom);
+      raiz.querySelectorAll('[data-tom]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
     } else if (e.target.closest('[data-sair]')) sair();
   });
 }

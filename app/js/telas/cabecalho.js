@@ -17,11 +17,13 @@ const primeiroNome = (completo) => {
   return p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1);
 };
 
-/** O primeiro nome ao lado do círculo; sem nome (saiu da conta), o nome do app. */
+const saudacao = (nome) => (nome ? `Olá, ${nome}!` : 'Vard');
+
+/** "Olá, [primeiro nome]!" ao lado do círculo; sem nome (saiu da conta), o nome do app. */
 export function definirNome(raiz, completo) {
   const nome = primeiroNome(completo);
   try { nome ? localStorage.setItem(CHAVE_NOME, nome) : localStorage.removeItem(CHAVE_NOME); } catch { /* sem armazenamento */ }
-  raiz.querySelector('[data-saudacao]').textContent = nome || 'Vard';
+  raiz.querySelector('[data-saudacao]').textContent = saudacao(nome);
 }
 
 /** A foto (ou as iniciais) no círculo do alto. */
@@ -47,7 +49,7 @@ export function montarCabecalho(raiz) {
   <header class="cabecalho">
     <div class="cabecalho__marca">
       <a class="botao-ajustes conta-botao" href="#/ajustes" aria-label="Configurações" title="Configurações"><span data-avatar></span>${logo(20)}</a>
-      <a class="cabecalho__nome" href="#/ajustes" data-saudacao>${nomeGuardado() || 'Vard'}</a>
+      <a class="cabecalho__nome" href="#/ajustes" data-saudacao>${saudacao(nomeGuardado())}</a>
     </div>
     <div class="cabecalho__acoes">
       <button type="button" class="botao-redondo botao-busca" data-buscar aria-label="Buscar lançamentos" title="Buscar">${icone('busca', 18)}</button>

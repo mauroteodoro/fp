@@ -13,8 +13,23 @@
       var t = p === 'sistema' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : p;
       document.documentElement.dataset.tema = t;
       document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#F2EFE8' : '#121212';
+      /* A abertura toca uma vez por sessão: marca já, para o V aparecer na hora. */
+      try {
+        if (!sessionStorage.getItem('norte:abertura-vista') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          document.documentElement.classList.add('vai-abrir');
+          if (navigator.standalone && innerHeight > innerWidth) document.documentElement.style.setProperty('--alto-tela', screen.height + 'px');
+        }
+      } catch (e) { /* sem armazenamento: o canvas cuida */ }
     })();
   </script>
+  <style>
+    /* Primeiro quadro da abertura (js/ui/abertura.js assume daqui). Se o app não carregar, sai sozinho. */
+    .abertura-inicial { display: none; }
+    .vai-abrir .abertura-inicial { display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + env(safe-area-inset-top, 0px)); min-height: var(--alto-tela, 0px); z-index: 49; background: #F2EFE8; color: #C6C3BC; animation: abertura-desiste 0s 8s forwards; }
+    .vai-abrir[data-tema="escuro"] .abertura-inicial { background: #121212; color: #4A4946; }
+    .abertura-inicial svg { position: absolute; top: calc(45% - 48px); left: calc(50% - 50.45px); }
+    @keyframes abertura-desiste { to { visibility: hidden; } }
+  </style>
   <title>Vard</title>
   <link rel="icon" href="marca/vard.svg?v=8" type="image/svg+xml">
   <link rel="icon" href="marca/icones/icone-192.png?v=8" type="image/png" sizes="192x192">
@@ -26,7 +41,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="estilo/tokens.css">
   <link rel="stylesheet" href="estilo/base.css">
   <link rel="stylesheet" href="estilo/tema-claro.css">
@@ -49,6 +64,7 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
+  <div class="abertura-inicial" aria-hidden="true"><svg width="100.9" height="96" viewBox="0 0 680 647" fill="currentColor"><path d="M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6ZM204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8ZM18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z"/></svg></div>
   <div id="app"></div>
   <noscript>O Vard precisa de JavaScript para funcionar.</noscript>
 </body>

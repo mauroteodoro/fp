@@ -214,31 +214,38 @@ function lerBanco(t, dados) {
 export const TONS = { acolhedor: 'Acolhedor', sincerao: 'Sincerão' };
 const FRASES = {
   acolhedor: {
-    oi: ['Oi! Estou aqui para ajudar com o seu dinheiro. O que você quer saber?', 'Oi! Pode perguntar sem pressa, a gente olha junto.'],
-    elogio: ['Aí sim! Mandou bem demais, gastou {p}% menos que no período anterior. 👏', 'Que orgulho: {p}% a menos que antes. Segue assim!'],
-    alerta: ['Só um toque, sem culpa: os gastos subiram {p}% em relação ao período anterior.', 'Vale olhar com carinho: {p}% a mais que antes. Dá para ajustar.'],
-    lancado: ['Prontinho, anotado. Registrar é o que mais ajuda!', 'Feito! Cada anotação deixa o quadro mais claro.'],
-    receita: ['Que bom, dinheiro entrando! Anotado.', 'Boa! Registrei essa entrada.'],
-    negativo: ['Este mês está apertado. Vamos com calma: segure o que puder esperar.'],
-    folga: ['Você está no azul, parabéns pelo cuidado.'],
-    nada: ['Não achei nada aí. Se gastou e não anotou, me conta que eu lanço.'],
+    oi: ['Oi! Estou aqui para ajudar com o seu dinheiro. O que você quer saber?', 'Oi! Pode perguntar sem pressa, a gente olha junto.', 'Que bom te ver por aqui. Vamos dar uma olhada nas contas?'],
+    elogio: ['Que orgulho: {p}% a menos que antes. Segue assim!', 'Você arrasou: gastou {p}% menos que no período anterior. 👏', 'Olha a evolução! {p}% a menos. Isso é cuidado de verdade.', 'Mandou muito bem: {p}% de economia. Comemora um pouquinho, vai.'],
+    alerta: ['Só um toque, sem culpa: os gastos subiram {p}% em relação ao período anterior.', 'Vale olhar com carinho: {p}% a mais que antes. Dá para ajustar.', 'Acontece! Subiu {p}%. Que tal escolher um gasto para segurar nos próximos dias?'],
+    lancado: ['Prontinho, anotado. Registrar é o que mais ajuda!', 'Feito! Cada anotação deixa o quadro mais claro.', 'Anotado com carinho. Você está cuidando bem disso.'],
+    receita: ['Que bom, dinheiro entrando! Anotado.', 'Boa! Registrei essa entrada.', 'Oba, entrou! Já está na conta.'],
+    negativo: ['Este mês está apertado. Vamos com calma: segure o que puder esperar.', 'O mês não fecha ainda, mas dá para ajustar. Um passo de cada vez.'],
+    folga: ['Você está no azul, parabéns pelo cuidado.', 'Tem folga sim. Bom trabalho!'],
+    nada: ['Não achei nada aí. Se gastou e não anotou, me conta que eu lanço.', 'Nada por aqui. Se faltou anotar algo, é só me falar.'],
+    obrigado: ['Imagina! Conte comigo.', 'Por nada! Estou por aqui.'],
   },
   sincerao: {
-    oi: ['Fala! Bora ver onde essa grana está indo parar?', 'E aí! Manda a pergunta que eu não vou passar pano.'],
-    elogio: ['Aí sim, caralho! Mandou bem demais: {p}% menos que antes. 🔥', 'Porra, que orgulho! Cortou {p}% dos gastos. Tá jogando muito!'],
-    alerta: ['Que porra é essa? Gastou {p}% a mais que antes. Segura essa mão!', 'Tá pisando na bola: {p}% acima do período anterior. Seu salário não é infinito, não.'],
-    lancado: ['Anotado. Agora para de gastar, pelo menos até amanhã.', 'Lançado. Eu vi, hein.'],
-    receita: ['Aí sim! Dinheiro pingando. Não torra tudo de uma vez.', 'Boa, caralho! Entrou grana. Guarda um pedaço.'],
-    negativo: ['Deu ruim: o mês não fecha. Cartão na gaveta, agora.'],
-    folga: ['Tá no azul. Mandou bem, só não se empolga.'],
-    nada: ['Achei nada. Ou você não gastou (milagre) ou não anotou (mais provável).'],
+    oi: ['Fala, meu consagrado! Bora ver onde essa porra de dinheiro tá indo?', 'E aí, chefia! Manda a pergunta que hoje eu não passo pano.', 'Chegou quem faltava. Abre o jogo: gastou de novo, né?', 'Salve! Papo reto: vamos ver essas contas antes que dê ruim.', 'Opa, lá vem. Senta que o extrato quer ter uma conversa contigo.'],
+    elogio: ['Aí sim, caralho! Gastou {p}% menos. Tá farmando aura no extrato!', 'Porra, que orgulho! {p}% a menos. Você amassou, sem caô.', 'Cacete, {p}% de economia! Jantou o mês anterior sem dó.', 'Receeeba! {p}% a menos. O pai tá on e o bolso agradece.', 'Mitou demais: {p}% menos. Isso é coisa de gente rica em formação.', 'Caralho, {p}% menos! Quem é você e o que fez com o gastador de antes?', 'Brabo demais, cortou {p}%. Deixa ele cozinhar que o cofrinho tá enchendo.'],
+    alerta: ['Que porra é essa? {p}% a mais que antes! Pô, irmão, tá tudo errado, faz melhor.', 'Cacete, subiu {p}%! Seu cartão tá pedindo socorro.', 'Meu consagrado, {p}% a mais? Isso não é gasto, é um projeto de falência.', 'Deu ruim: {p}% acima. Você tá farmando é dívida, porra.', 'Ih, coringou na maquininha: {p}% a mais. Guarda esse dedo, caralho.', 'Papo reto, {p}% a mais é red flag. Seu salário não é infinito, não.', 'Aí você me quebra: {p}% acima. O mês passado mandou perguntar se tá tudo bem.'],
+    lancado: ['Anotado. Agora para de gastar, pelo menos até amanhã, porra.', 'Lançado. Eu vi, hein. Eu sempre vejo.', 'Tá no extrato. Depois não vem com “sumiu meu dinheiro”.', 'Anotei. Foi necessário ou foi fogo no rabo?', 'Registrado. Pelo menos anotar você sabe, já é alguma coisa.'],
+    receita: ['Aí sim, caralho! Grana pingando. Não torra tudo de uma vez.', 'Receba! Entrou dinheiro. Guarda um pedaço antes que evapore.', 'Porra, finalmente uma notícia boa. Anotado.', 'O pix cantou! Agora finge que não viu e guarda.'],
+    negativo: ['Deu ruim, irmão: o mês não fecha. Cartão na gaveta, agora.', 'Tá cooked: o mês não fecha. Sem iFood, sem rolê, sem choro.', 'Porra, tá faltando dinheiro. Modo miojo ativado.'],
+    folga: ['Tá no azul, caralho! Só não se empolga.', 'Sobrando dinheiro? Quem te viu, quem te vê. Guarda isso.'],
+    nada: ['Achei nada. Ou você não gastou (milagre) ou não anotou (mais provável).', 'Vazio. Ou tá de dieta financeira ou tá escondendo de mim, hein.'],
+    obrigado: ['Tamo junto. Agora não vai gastar à toa, hein.', 'É nóis. Qualquer coisa chama, só não chama pra justificar besteira.'],
   },
 };
-let giro = 0;
+const ultima = {};
+/** Sorteia uma frase do tom, sem repetir a anterior. */
 export function falar(tom, chave, p) {
   const l = (FRASES[tom] || FRASES.acolhedor)[chave];
-  return l[giro++ % l.length].replace('{p}', p);
+  let i = Math.floor(Math.random() * l.length);
+  if (l.length > 1 && l[i] === ultima[chave]) i = (i + 1) % l.length;
+  ultima[chave] = l[i];
+  return l[i].replace('{p}', p);
 }
+export const frasesDoTom = (tom, chave) => FRASES[tom][chave];
 
 /** Elogio ou puxão de orelha, conforme a comparação. */
 export function reacao(tom, c) {
@@ -453,10 +460,58 @@ function lerLancamento(t, original, dados, hoje) {
   if (pergunta || !(VERBO_SAIDA.test(t) || VERBO_ENTRADA.test(t) || VERBO_LANCA.test(t))) return null;
   const v = lerValor(t);
   if (!v) return null;
-  const receita = entrada || /\b(entrada|receita)\b/.test(t);
+  return montarFalado(t, original, v, entrada || /\b(entrada|receita)\b/.test(t), dados, hoje);
+}
+
+// ---------- Lançamento falado ----------
+
+const UNIDADES = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12, treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16, dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30, quarenta: 40, cinquenta: 50, sessenta: 60, setenta: 70, oitenta: 80, noventa: 90, cem: 100, cento: 100, duzentos: 200, trezentos: 300, quatrocentos: 400, quinhentos: 500, seiscentos: 600, setecentos: 700, oitocentos: 800, novecentos: 900 };
+
+/** "quinze reais e noventa" → "15,90 reais": o ditado nem sempre escreve em algarismos. */
+export function numerosFalados(texto) {
+  const partes = String(texto).split(/(\s+)/).filter((x) => x.trim());
+  const saida = [];
+  const limpo = (p) => semAcento(p || '').replace(/[.,!?]+$/, '');
+  for (let i = 0; i < partes.length; i++) {
+    const p = limpo(partes[i]);
+    const artigo = (p === 'um' || p === 'uma') && !/^(mil|real|reais|vez|vezes)$/.test(limpo(partes[i + 1]));
+    if (artigo || !(p in UNIDADES || p === 'mil')) { saida.push(partes[i]); continue; }
+    let total = 0, grupo = 0, ordem = Infinity, j = i;
+    for (; j < partes.length; j++) {
+      let w = limpo(partes[j]), pulo = 0;
+      if (w === 'e' && j > i) { w = limpo(partes[j + 1]); pulo = 1; }
+      if (w === 'mil') { if (total) break; total = (grupo || 1) * 1000; grupo = 0; ordem = 1000; }
+      else if (w in UNIDADES) {
+        const n = UNIDADES[w], o = n >= 100 ? 1000 : n >= 20 ? 100 : n >= 10 ? 10 : 10;
+        // só soma do maior para o menor ("vinte e cinco"); "quinze e noventa" são dois números
+        if (n >= ordem || (grupo % 100 >= 10 && grupo % 100 < 20)) break;
+        grupo += n; ordem = o === 1000 ? 100 : o === 100 ? 10 : 1;
+      } else break;
+      j += pulo;
+    }
+    saida.push(String(total + grupo));
+    i = j - 1;
+  }
+  return saida.join(' ')
+    .replace(/(\d+) (?:reais|real) e (\d{1,2})(?: centavos)?\b/gi, (_, r, c) => `${r},${c.padStart(2, '0')} reais`)
+    .replace(/(\d+) e (\d{2})(?: reais| centavos)?(?![\d,]| ?(?:x\b|vezes|parcelas))/gi, (_, r, c) => `${r},${c} reais`)
+    .replace(/(\d+) e meio\b/gi, '$1,50');
+}
+
+/** O que foi falado ("combustível 15 reais hoje") vira um rascunho de lançamento; sem valor, null. */
+export function entenderFala(fala, dados, hoje = new Date()) {
+  const original = numerosFalados(String(fala || '').trim());
+  const t = semAcento(original);
+  const v = lerValor(t);
+  if (!v) return null;
+  const receita = (VERBO_ENTRADA.test(t) && !VERBO_SAIDA.test(t)) || /\b(entrada|receita|salario|freela)\b/.test(t);
+  return montarFalado(t, original, v, receita, dados, hoje);
+}
+
+function montarFalado(t, original, v, receita, dados, hoje) {
   const p = lerPeriodo(t, hoje);
   const parc = t.match(/\b(\d{1,3}) ?(x\b|vezes|parcelas)/);
-  const forma = /\bpix\b/.test(t) ? 'pix' : /\bdebito\b/.test(t) ? 'debito' : /\bcredito\b/.test(t) ? 'credito' : /\bem dinheiro\b|\bno dinheiro\b/.test(t) ? 'dinheiro' : /\bcartao\b/.test(t) ? 'credito' : '';
+  const forma = /\bpix\b/.test(t) ? 'pix' : /\bdebito\b/.test(t) ? 'debito' : /\bcredito\b/.test(t) ? 'credito' : /\bem dinheiro\b|\bno dinheiro\b/.test(t) ? 'dinheiro' : /\bcartao\b|parcelad/.test(t) ? 'credito' : '';
   return rascunho(dados, {
     natureza: receita ? 'Receita' : 'Despesa', descricao: descricaoDe(original, v.trecho), valor: v.valor, forma,
     data: p && p.tipo === 'dias' && p.de.getTime() === p.ate.getTime() ? dataBR(p.de) : '',
@@ -477,7 +532,7 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   if (novo) return feito('Confere antes de eu salvar:', { rascunho: novo });
   if (/^(oi+|ola|eai|e ai|opa|fala|bom dia|boa tarde|boa noite|salve)\b[\s!.,]*(tudo bem)?[\s!?.]*$/.test(t)) return feito(falar(tom, 'oi'));
   if (/o que (voce |vc )?(faz|sabe|consegue)|como (voce |vc )?funciona|\bajuda\b$/.test(t)) return feito(AJUDA);
-  if (/obrigad|\bvaleu\b|\bshow\b$/.test(t)) return feito(tom === 'sincerao' ? 'Tamo junto. Agora não vai gastar à toa, hein.' : 'Imagina! Conte comigo.');
+  if (/obrigad|\bvaleu\b|\bshow\b$/.test(t)) return feito(falar(tom, 'obrigado'));
 
   const periodo = lerPeriodo(t, hoje);
   const filtro = lerFiltro(t, dados);

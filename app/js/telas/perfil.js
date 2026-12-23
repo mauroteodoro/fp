@@ -9,6 +9,8 @@ import { abrirFolha } from '../ui/folha.js';
 import { avatar, nomeDaPessoa, reduzirFoto } from '../ui/avatar.js';
 import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, formatarDigitacao, nHoras } from '../ui/campos.js';
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
+import { TONS } from '../motor/assistente.js';
+import { tomAtual, escolherTom } from '../ui/tom.js';
 import { salarioVigente, percentualDoVale, salvarTrabalho, aplicarEmDiante, descontosDoPerfil, comDesconto, valorDoDesconto, horasNoMes, horasNoturnasPorDia, chaveISO, JORNADAS, TIPOS_DESCONTO, FRETADO_MAXIMO, PCT_VALE_PADRAO } from '../motor/trabalho.js';
 import { recalcularSalvos } from '../motor/holerite.js';
 import { CIDADES, diaMarcadoDoVale } from '../motor/calendario.js';
@@ -78,7 +80,7 @@ export function telaPerfil(dados, hoje = new Date()) {
     <header class="extrato__topo"><h1 class="extrato__titulo">Perfil</h1></header>
     <button type="button" class="per-pessoa" data-pessoa>
       ${avatar(dados, 'avatar--g')}
-      <span><b>${nomeDaPessoa(dados)}</b><small>${c.email}</small></span>${icone('seta', 18)}
+      <span><b>${nomeDaPessoa(dados)}</b><small>${c.email}</small><small class="per-editar">Editar nome e foto</small></span>${icone('seta', 18)}
     </button>
     ${dados.perfil.norte?.guia ? '' : html`
     <div class="per-guia"><p>${salarioVigente(dados.perfil, hoje.getFullYear(), hoje.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o norte calcula o que cai em cada mês.'}</p>
@@ -155,9 +157,12 @@ const FOLHAS = {
   },
   dependentes: (d, _h, op) => folhaForm('dependentes', 'Dependentes', html`
     ${campoLista('dependentes', 'No seu Imposto de Renda', Array.from({ length: 11 }, (_, i) => [i, i ? String(i) : 'Nenhum']), parseInt(d.perfil.dependentes, 10) || 0, 'Filhos, cônjuge e outros que a empresa já tem no cadastro. A pensão alimentícia fica nos descontos.')}`, op),
+  tom: (_d, _h, op) => folhaForm('tom', 'Seu assistente', html`
+    ${campoSegmento('Como ele deve falar com você', 'tom', Object.entries(TONS), tomAtual())}
+    <p class="suave pequeno">O Sincerão zoa e fala palavrão. Dá para trocar depois em Configurações.</p>`, op),
 };
-const PASSOS = ['salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes'];
-const passosDaPessoa = (p) => (ehPJ(p) ? PASSOS.slice(0, 3) : PASSOS);
+const PASSOS = ['salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes', 'tom'];
+const passosDaPessoa = (p) => (ehPJ(p) ? [...PASSOS.slice(0, 3), 'tom'] : PASSOS);
 
 function folhaDesconto(d, lista, hoje) {
   const novo = !d;
@@ -182,7 +187,8 @@ const folhaPessoa = (dados) => folhaForm('pessoa', 'Você', html`
   <div class="per-foto">${avatar(dados, 'avatar--gg')}
     <label class="botao botao--vidro botao--p">${icone('camera', 18)}<span class="rot">Trocar foto</span><input type="file" accept="image/*" data-foto hidden></label>
     ${dados.perfil.norte?.foto ? html`<button type="button" class="botao botao--fantasma" data-tirar-foto>${dados.conta?.foto ? 'Usar a foto do Google' : 'Tirar foto'}</button>` : ''}</div>
-  ${campoTexto('nome', 'Nome', nomeDaPessoa(dados), 'Seu nome')}`);
+  ${campoTexto('nome', 'Nome completo', nomeDaPessoa(dados), 'Seu nome completo')}
+  <p class="suave pequeno">No alto do app aparece só o primeiro nome.</p>`);
 
 // ---------- Interação ----------
 
@@ -208,6 +214,7 @@ function lerFolha(id, form) {
       },
     };
     case 'dependentes': return { dependentes: v('dependentes') };
+    case 'tom': escolherTom(marcado('tom')); return {};
     default: return {};
   }
 }
@@ -258,7 +265,11 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   function abrir(conteudo, rotulo) {
     if (folha && document.body.contains(folha.el)) folha.trocar(conteudo);
     else {
-      folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; passo = null; } });
+      folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => {
+        const noGuia = passo !== null;
+        folha = null; passo = null;
+        if (noGuia && raiz.isConnected) renderizar(); // a tela de trás só se redesenha no fim do passo a passo
+      } });
       folha.corpo.addEventListener('input', (e) => { formatarDigitacao(e.target); acertar(e.target.form); });
       folha.corpo.addEventListener('change', aoTrocarFoto);
       folha.corpo.addEventListener('submit', aoEnviar);
@@ -267,11 +278,46 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (form) acertar(form);
   }
 
+  /**
+   * Passo do tutorial: o fundo fica escuro o tempo todo (sem piscar), o conteúdo
+   * entra deslizando e a altura da folha acompanha, sem pulo.
+   */
   function abrirPasso(i) {
     const passos = passosDaPessoa(dados.perfil);
     passo = i;
+    const caixa = folha && document.body.contains(folha.el) ? folha.el.querySelector('.folha') : null;
+    const antes = caixa?.offsetHeight;
     abrir(FOLHAS[passos[i]](dados, new Date(), { guia: true, botao: i === passos.length - 1 ? 'Concluir' : 'Continuar' }), 'Seus dados');
     folha.corpo.querySelector('form').insertAdjacentHTML('afterbegin', html`<div class="per-passos" role="img" aria-label="Passo ${i + 1} de ${passos.length}">${passos.map((_, k) => html`<i class="${k <= i ? 'ok' : ''}"></i>`)}</div>`.__html);
+    folha.el.classList.add('guia');
+    const folhaEl = folha.el.querySelector('.folha');
+    if (antes && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const tempo = { duration: 280, easing: 'cubic-bezier(.22, .9, .28, 1)' };
+      folhaEl.animate([{ height: `${antes}px` }, { height: `${folhaEl.offsetHeight}px` }], tempo);
+      folha.corpo.animate([{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], tempo);
+    }
+  }
+
+  /** Primeira visita: a tela escurece e só o convite (texto e botão) fica em destaque. */
+  function convidar() {
+    const texto = raiz.querySelector('.per-guia p')?.textContent;
+    try { if (!texto || sessionStorage.getItem('norte:foco-guia')) return; sessionStorage.setItem('norte:foco-guia', '1'); } catch { return; }
+    const foco = document.createElement('div');
+    foco.className = 'per-foco';
+    foco.setAttribute('role', 'dialog');
+    foco.setAttribute('aria-modal', 'true');
+    foco.setAttribute('aria-label', 'Confira seus dados');
+    montar(foco, html`<div class="per-foco__cartao"><p>${texto}</p>
+      <button type="button" class="botao botao--branco" data-comecar><span class="rot">Começar</span></button>
+      <button type="button" class="botao botao--fantasma" data-depois><span class="rot">Agora não</span></button></div>`);
+    const sair = () => { foco.remove(); removeEventListener('hashchange', sair); };
+    addEventListener('hashchange', sair);
+    foco.addEventListener('click', (e) => {
+      if (e.target.closest('[data-comecar]')) { abrirPasso(0); sair(); }
+      else if (e.target.closest('[data-depois]')) sair();
+    });
+    document.body.append(foco);
+    foco.querySelector('[data-comecar]').focus({ preventScroll: true });
   }
 
   async function salvarFolha(id, form) {
@@ -308,13 +354,19 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     const botao = form.querySelector('[type=submit]');
     const id = form.dataset.formFolha;
     botao.disabled = true;
+    // no passo a passo o conteúdo já vai saindo enquanto grava
+    const saindo = passo !== null && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? folha.corpo.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }) : null;
     const ok = id === 'desconto' ? await salvarDesconto(form)
       : id === 'pessoa' ? await gravar({ perfil: { ...(({ norte: _n, ...p }) => p)(dados.perfil), nome: form.elements.nome.value.trim() } }, 'Nome salvo.')
         : await salvarFolha(id, form);
+    if (saindo) await saindo.finished.catch(() => {});
+    saindo?.cancel();
     if (!ok) { botao.disabled = false; return; }
+    if (passo !== null && passo < passosDaPessoa(dados.perfil).length - 1) { abrirPasso(passo + 1); return; }
+    passo = null;
     renderizar();
-    if (passo !== null && passo < passosDaPessoa(dados.perfil).length - 1) abrirPasso(passo + 1);
-    else folha?.fechar();
+    folha?.fechar();
   }
 
   async function mudarFoto(foto) {
@@ -372,5 +424,5 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     }
   });
   renderizar();
-  if (abrirGuia) abrirPasso(0);
+  if (abrirGuia) abrirPasso(0); else convidar();
 }

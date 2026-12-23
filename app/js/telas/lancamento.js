@@ -15,6 +15,8 @@ import { faturaDaCompra, ultimaForma, FORMAS } from '../motor/cartoes.js';
 import { origensDoMes, SALDOS } from '../motor/recebimentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { sugerirCategoria } from '../motor/categorizar.js';
+import { entenderFala } from '../motor/assistente.js';
+import { ouvir } from '../ui/voz.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
 
@@ -145,7 +147,9 @@ function formLancamento(dados, { natureza, item, anexos = [] }) {
   return html`
   <form class="form-lanc" data-form="lancamento" data-natureza="${natureza}" ${editando ? html`data-editando="1"` : ''} novalidate>
     ${editando ? '' : abasNovo(natureza === 'Receita' ? 'entrada' : 'saida')}
-    <h2 class="folha__titulo">${editando ? 'Editar lançamento' : receita ? 'Nova entrada' : 'Novo gasto'}</h2>
+    <div class="lanc-titulo"><h2 class="folha__titulo">${editando ? 'Editar lançamento' : receita ? 'Nova entrada' : 'Novo gasto'}</h2>
+      ${editando ? '' : html`<button type="button" class="ini-mais" data-voz>${icone('microfone', 16)}<span class="rot">Falar</span></button>`}</div>
+    ${editando ? '' : html`<div data-voz-caixa></div>`}
     ${campoValor(item ? paraNumero(item.valor) : 0)}
     ${campo('Descrição', html`<input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required>`)}
     <div class="duas">
@@ -315,7 +319,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     });
     form.addEventListener('submit', (e) => { e.preventDefault(); salvar(form, folha); });
     atualizarVisiveis(form, dados);
-    if (modo !== 'editar') setTimeout(() => form.querySelector('[data-moeda]')?.focus({ preventScroll: true }), 320);
+    if (modo !== 'editar') setTimeout(() => { if (!form.querySelector('.voz')) form.querySelector('[data-moeda]')?.focus({ preventScroll: true }); }, 320);
   };
 
   async function salvar(form, folha) {
@@ -348,12 +352,52 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     } finally { salvando = false; }
   }
 
+  let calar = () => {};
+
+  /** Preenche o formulário com o que foi falado; a pessoa confere e toca em Salvar. */
+  function preencher(fl, f) {
+    const modoDele = f.natureza === 'Receita' ? 'entrada' : 'saida';
+    if (fl.corpo.querySelector('form').dataset.natureza !== f.natureza) { fl.trocar(montarForm(modoDele)); preparar(fl); }
+    const form = fl.corpo.querySelector('form');
+    const el = () => form.elements;
+    const avisar_ = (nome, tipo = 'change') => el()[nome]?.dispatchEvent?.(new Event(tipo, { bubbles: true }));
+    const marcar = (nome, v) => { const r = form.querySelector(`[name="${nome}"][value="${v}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } };
+    el().valor.value = formatarNumero(f.valor);
+    el().descricao.value = f.descricao;
+    el().categoria.value = f.categoria;
+    el().subcategoria.innerHTML = opcoesSub(dados, f.categoria, f.subcategoria).__html;
+    el().subcategoria.dataset.cat = f.categoria;
+    avisar_('categoria');
+    el().contaId.value = f.contaId;
+    avisar_('contaId');
+    if (f.forma) marcar('forma', f.forma);
+    if (f.cartaoId && el().cartaoId) { el().cartaoId.value = f.cartaoId; avisar_('cartaoId'); }
+    if (f.tipo !== 'À Vista') marcar('tipo', f.tipo === 'Recorrente' ? TIPOS.fixa : TIPOS.parcelado);
+    if (f.tipo === 'A Prazo') el().parcelas.value = f.parcelas;
+    el().dataLancamento.value = brParaISO(f.dataLancamento);
+    el().vencimento.value = brParaISO(f.vencimento);
+    avisar_('vencimento');
+    if (el().pago) el().pago.checked = f.pago;
+    avisar_('valor', 'input');
+    fl.corpo.querySelector('[data-voz-caixa]').innerHTML = '<p class="voz__pronto" role="status">Preenchido. Confira e toque em Salvar.</p>';
+  }
+
   const folha = abrirFolha(montarForm(modo), {
     rotulo: modo === 'editar' ? 'Editar lançamento' : 'Novo lançamento',
     aoClicar: (e, fl) => {
       const aba = e.target.closest('[data-aba]');
-      if (aba) { fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); }
+      if (aba) { calar(); fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); return; }
+      if (e.target.closest('[data-voz]')) {
+        calar();
+        calar = ouvir(fl.corpo.querySelector('[data-voz-caixa]'), (texto) => {
+          const f = entenderFala(texto, dados);
+          if (!f) return false;
+          setTimeout(() => preencher(fl, f), 0);
+          return true;
+        });
+      }
     },
+    aoFechar: () => calar(),
   });
   preparar(folha);
   ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });

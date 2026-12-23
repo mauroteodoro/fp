@@ -49,6 +49,19 @@ const { preparar } = require('./comum.cjs');
     await ctx.close();
   }
 
+  // ---------- Primeira visita ao Perfil: só o convite em destaque ----------
+  {
+    const { ctx, pg } = await abrir({ tela: 'perfil' });
+    await pg.evaluate(() => { sessionStorage.removeItem('norte:foco-guia'); location.hash = '#/inicio'; });
+    await pg.waitForTimeout(200);
+    await ir(pg, 'perfil');
+    if (await pg.$('.per-guia')) {
+      await pg.click('.per-foco [data-comecar]'); await pg.waitForSelector('.folha-fundo.guia [data-form-folha=salario]');
+      conferir(!(await pg.$('.per-foco')), 'destaque ficou por cima do passo a passo');
+    }
+    await ctx.close();
+  }
+
   // ---------- Primeira vez: passo a passo ----------
   {
     const { ctx, pg } = await abrir({ entrar: false, popup: 'nova' });
@@ -61,7 +74,7 @@ const { preparar } = require('./comum.cjs');
     const continuar = async (id) => { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(150); };
     await continuar('contrato'); await continuar('pagamento'); await continuar('vale');
     await print(pg, 'guia-4');
-    await continuar('adicionais'); await continuar('dependentes'); await salvar(pg);
+    await continuar('adicionais'); await continuar('dependentes'); await continuar('tom'); await salvar(pg);
     const pn = await ultima(pg, 'perfilNorte');
     conferir(pn.guia === true && pn.pctVale === 40, 'guia gravou errado: ' + JSON.stringify(pn));
     conferir(!(await pg.$('.per-guia')), 'convite do guia ficou na tela');

@@ -1,7 +1,8 @@
 // Abertura do Vard (dez/2026, pedida pelo Mauro: minimalista, sem enfeite):
-//   1. o V espera, apagado, no meio da tela;
+//   1. o V espera, num tom claro, no meio da tela. O primeiro quadro é HTML puro
+//      (app/index.html), para aparecer na hora, antes de os módulos carregarem;
 //   2. a linha do caminho sobe do pé da tela até ele;
-//   3. quando chega, as peças do V acendem de baixo para cima;
+//   3. quando encosta, o V inteiro escurece de uma vez (só dois tons, pedido do Mauro);
 //   4. o V sobe ao cabeçalho e a página aparece.
 // Um canvas, um relógio só; nada depende de imagem ou animação do navegador.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
@@ -81,6 +82,7 @@ export function tocarAbertura(alvo, revelar = []) {
   tela.style.width = `${vw}px`;
   tela.style.height = `${vh}px`;
   const g = tela.getContext('2d');
+  const claro = getComputedStyle(document.documentElement).getPropertyValue('--v-claro').trim() || '#C6C3BC';
 
   const alto = 96; // altura do V no meio da tela
   const k = alto / SIMBOLO.altura;
@@ -118,7 +120,7 @@ export function tocarAbertura(alvo, revelar = []) {
     const ate = Math.round(suave(trecho(t, INICIO, ANDA)) * (trilha.length - 1));
     const de = Math.round(suave(trecho(t, SOBE - 300, 550)) * (trilha.length - 1));
     if (ate > de) {
-      g.globalAlpha = 0.55;
+      g.globalAlpha = 1;
       g.strokeStyle = cor;
       g.lineWidth = 2;
       g.lineCap = g.lineJoin = 'round';
@@ -127,18 +129,15 @@ export function tocarAbertura(alvo, revelar = []) {
       g.stroke();
     }
 
-    // o V: apagado enquanto espera; acende peça por peça quando a linha chega
+    // o V: claro enquanto espera; escuro no instante em que a linha encosta
     const para = destino || { left: x0, top: y0, height: alto };
     const s = k + (para.height / SIMBOLO.altura - k) * sobe;
     const px = x0 + (para.left - x0) * sobe;
     const py = y0 + (para.top - y0) * sobe;
-    g.fillStyle = cor;
-    ['base', 'meio', 'topo'].forEach((nome, i) => {
-      const acende = suave(trecho(t, TOQUE - 40 + i * 110, 320));
-      g.setTransform(dpr * s, 0, 0, dpr * s, dpr * px, dpr * (py - (1 - acende) * 5));
-      g.globalAlpha = (0.14 + 0.86 * acende) * trecho(t, 0, 250);
-      g.fill(formas[nome]);
-    });
+    g.globalAlpha = 1;
+    g.fillStyle = t >= TOQUE ? cor : claro;
+    g.setTransform(dpr * s, 0, 0, dpr * s, dpr * px, dpr * py);
+    Object.values(formas).forEach((forma) => g.fill(forma));
     g.globalAlpha = 1;
   }
 
@@ -170,6 +169,7 @@ export function tocarAbertura(alvo, revelar = []) {
       if (tempo < FIM) quadro = requestAnimationFrame(andar); else ok();
     };
     desenhar(0); // o primeiro quadro já cobre a página
+    document.querySelector('.abertura-inicial')?.remove(); // o canvas assume sem piscar
     quadro = requestAnimationFrame(andar);
   });
   camada.addEventListener('pointerdown', () => pular());

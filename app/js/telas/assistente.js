@@ -6,15 +6,15 @@ import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { valoresOcultos } from '../ui/valores.js';
-import { responder, rascunho, descreverRascunho, falar, TONS, SUGESTOES } from '../motor/assistente.js';
+import { responder, rascunho, descreverRascunho, falar, SUGESTOES } from '../motor/assistente.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { iaConfigurada, perguntarIA } from '../dados/ia.js';
+import { tomAtual } from '../ui/tom.js';
 
 const ler = (k, padrao) => { try { return localStorage.getItem(k) || padrao; } catch { return padrao; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } };
-const tomAtual = () => (TONS[ler('norte:tom', '')] ? ler('norte:tom', '') : 'acolhedor');
 
 let conversa = { dono: null, falas: [], ctx: {} };
 const ocultar = (t) => (valoresOcultos() ? t.replace(/R\$\s?-?[\d.]+(,\d{2})?/g, 'R$ •••') : t);
@@ -44,9 +44,6 @@ export function abrirAssistente(dados, { aoMudar } = {}) {
   const conteudo = () => html`
     <div class="as">
       ${topoFolha('Assistente')}
-      <div class="segmento" role="radiogroup" aria-label="Tom do assistente">${Object.entries(TONS).map(([id, nome]) => html`
-        <label class="segmento__op"><input type="radio" name="tom" value="${id}" ${id === tomAtual() ? 'checked' : ''}><span>${nome}</span></label>`)}
-      </div>
       ${iaConfigurada() ? html`<label class="interruptor"><span><b>Usar IA (Gemini)</b><small>Entende melhor. Sua pergunta e os números pedidos vão para o Google.</small></span><input type="checkbox" data-ia ${ler('norte:ia', '') === '1' ? 'checked' : ''}><i></i></label>` : ''}
       <ul class="as-falas" aria-live="polite"></ul>
       <div class="as-pe">
@@ -119,8 +116,7 @@ export function abrirAssistente(dados, { aoMudar } = {}) {
   });
   folha.corpo.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.name === 'tom') guardar('norte:tom', t.value);
-    else if (t.hasAttribute('data-ia')) guardar('norte:ia', t.checked ? '1' : '0');
+    if (t.hasAttribute('data-ia')) guardar('norte:ia', t.checked ? '1' : '0');
     else if (t.dataset.campo) {
       const fala = conversa.falas[Number(t.dataset.i)];
       const f = fala.rascunho;

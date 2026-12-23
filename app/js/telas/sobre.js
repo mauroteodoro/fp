@@ -1,7 +1,7 @@
 // Sobre o Vard: para que serve o app e de onde vem o nome (texto do Mauro).
 import { html, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { logo, logotipo } from '../ui/marca.js';
+import { logotipo } from '../ui/marca.js';
 
 const FAZ = [
   ['carteira', 'Saber quanto você tem', 'Contas, cofrinhos e cartões de todos os bancos num lugar só.'],
@@ -35,7 +35,7 @@ export function montarSobre(alvo) {
   alvo.replaceChildren(raiz);
   montar(raiz, html`<section class="extrato">
     <header class="extrato__topo"><h1 class="extrato__titulo">Sobre</h1></header>
-    <div class="sobre__marca" aria-hidden="true">${logo(64)}${logotipo(30)}</div>
+    <div class="sobre__marca" aria-hidden="true">${logotipo(44)}</div>
     ${conteudoSobre()}
   </section>`);
 }

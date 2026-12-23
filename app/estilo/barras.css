@@ -61,3 +61,10 @@ body { overflow-x: clip; }
 
 /* Jeito de app: sem zoom por duplo toque (o de pinça é travado em js/ui/app-nativo.js). */
 html { touch-action: manipulation; }
+
+/* Arrastar entre telas: a tela de destino aparece junto com o dedo */
+.arrastando { position: relative; z-index: 2; background: var(--noite); }
+.arrastando:not(.voltar-tela) { min-height: 100dvh; }
+.previa { position: fixed; left: 0; right: 0; bottom: 0; overflow: hidden; background: var(--noite); pointer-events: none; }
+.previa--voltar { z-index: 1; }
+.previa--avancar { z-index: 3; box-shadow: -12px 0 32px rgba(0,0,0,.18); }

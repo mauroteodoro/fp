@@ -15,14 +15,14 @@
 .extrato { max-width: 720px; margin: 0 auto; padding: 6px 16px calc(120px + env(safe-area-inset-bottom)); }
 
 /* Topo: título grande e, na mesma linha, o "Hoje" (espaço sempre reservado) */
-.extrato__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 14px; min-height: 40px; }
+.extrato__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 var(--vao); min-height: 40px; }
 .extrato__titulo { font-size: 34px; font-weight: 600; letter-spacing: -.035em; line-height: 1; }
 .ext-hoje { flex: none; height: 36px; padding: 0 14px 0 11px; border-radius: var(--pilula); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--texto); border: 1px solid var(--borda-forte); transition: background .2s; }
 .ext-hoje:hover { background: var(--sutil); }
 .ext-hoje[hidden] { display: inline-flex; visibility: hidden; }
 
 /* Barra do mês: setas presas nas pontas, nome centrado, nunca quebra nem se mexe */
-.ext-mes { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 0 0 18px; padding: 4px; border-radius: var(--pilula); background: var(--sutil); }
+.ext-mes { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; margin: 0 0 var(--vao); padding: 4px; border-radius: var(--pilula); background: var(--sutil); }
 .ext-mes__seta { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--texto); transition: background .2s, transform .15s var(--suave); }
 .ext-mes__seta:hover { background: var(--sutil-forte); }
 .ext-mes__seta:active { transform: scale(.92); }
@@ -57,7 +57,7 @@
 .ext-alerta .valor { font-weight: 500; }
 
 /* Grupos: "A pagar" e "Já pago" */
-.ext-grupo { margin-top: 22px; }
+.ext-grupo { margin-top: var(--vao-secao); }
 .ext-grupo__topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
 .ext-grupo__topo h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
 .ext-grupo__qtd { font-size: 13px; font-weight: 400; color: var(--texto-2); }
