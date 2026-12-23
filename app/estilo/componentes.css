@@ -29,8 +29,10 @@
 
 /* Selo de banco */
 .selo { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
-/* Logos dos bancos (logoDoBanco): todos preenchem o selo, para terem o mesmo tamanho. */
-.selo img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+/* Logos dos bancos (logoDoBanco): só a marca, sem quadrado atrás; a maior medida de cada uma é igual. */
+.selo img { width: 92%; height: 92%; object-fit: contain; }
+/* a marca da Revolut é preta: no tema escuro vira branca */
+:root[data-tema="escuro"] img[src$="/logos/revolut.png"] { filter: invert(1); }
 .selo--icone { background: var(--sutil); border: 1px solid var(--borda); color: var(--texto-2); }
 
 /* Títulos e seções */

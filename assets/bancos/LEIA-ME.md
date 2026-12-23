@@ -33,3 +33,8 @@ Pedido do Mauro: todos do mesmo tamanho. Revolut ("R") e Inter viraram o ícone 
 os próprios bancos publicam no Open Finance (pacote `logos-bancos-br`); Bradesco ganhou o
 quadrado inteiro; Mercado Pago e PagBank preenchem o espaço. Caixa, Itaú e Santander seguem
 os PNG de `transparente/`. Nos cartões, "inter" e "Revolut" são vetor (`assets/cartoes/`).
+
+## Só a marca, sem fundo (`logos/`, 23/dez/2026)
+
+O Norte usa `logos/<id>.png`: a marca oficial sem quadrado atrás, gerada por
+`tools/gerar-logos.cjs`. No tema escuro a da Revolut é invertida pelo CSS.
