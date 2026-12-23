@@ -376,22 +376,59 @@ def xp_visa():
     c += chip(30, 92, 52, 40, 'prata', 'pads') + onda(112, 112, 28, '#fff') + visa(360, 228, 42, '#fff')
     salva('xp-visa', 428, 270, c, d)
 def rico_visa():
-    d = grad('f', [(0, '#170c5a'), (1, '#1b0d55')])
-    d += radial('q', [(0, '#ff5200'), (.3, '#ee4c08'), (.65, '#8a2b35', .85), (1, '#1a0d58', 0)], 428, 262, 330, .86)
-    c = R('url(#f)') + R('url(#q)') + chip(30, 92, 52, 40, 'prata', 'pads') + onda(112, 112, 28, '#fff')
+    # o cartão físico, da foto da página da Rico que ele mandou
+    W, H = 360, 570
+    d = grad('f', [(0, '#4b5999'), (.7, '#475595'), (1, '#3d4a86')], 0, 0, .5, 1) + grad('p', METAL_PRATA)
+    c = R('url(#f)', W, H) + visa(30, 66, 127, 'url(#p)') + T('Infinite', 157, 132, 22, 'r', '#b9bdcc', 0, 'end')
+    c += chip(192, 59.5, 52, 71, 'prata', 'pads', True) + onda(294, 95, 46, '#e6e8ef')
+    c += logo(arquivo(f'{REPO}/tools/rico-logo.svg'), 44, 453, 172, 82, '#ff5200')
+    salva('rico-visa', W, H, c, d)
+# Ourocard (Banco do Brasil): os quatro da imagem que ele mandou
+def ourocard(nome, fundo_def, ouro, linha, nivel=None):
+    W, H = 360, 570
+    d = fundo_def + grad('o', [(0, ouro[0]), (.35, ouro[1]), (.55, ouro[2]), (.75, ouro[0]), (1, ouro[1])], 0, 0, 1, .4)
+    vb, m = arquivo(f'{REPO}/assets/bancos/icones/bb.svg')
+    m = re.sub(r'<rect[^>]*/>', '', m).replace('#465EFF', 'url(#o)')
+    c = R('url(#f)', W, H) + f'<svg x="26" y="26" width="62" height="62" viewBox="90 90 332 332">{m}</svg>'
+    c += logo(arquivo(f'{REPO}/tools/ourocard-logo.svg'), 213, 39, 128, 34, 'url(#o)')
+    pontos = ' '.join(f2(v) for v in linha)
+    c += f'<g transform="scale({360/286:.5f})"><path d="M{f2(linha[0])} {f2(linha[1])}L{f2(linha[2])} {f2(linha[3])}Q{f2(linha[4])} {f2(linha[5])} {f2(linha[6])} {f2(linha[7])}L{f2(linha[8])} {f2(linha[9])}" fill="none" stroke="url(#o)" stroke-width="1.7"/></g>'
+    c += chip(124, 434.5, 52, 71, 'champanhe', 'pads', True)
+    if nivel: c += visa(225, 488, 112, 'url(#o)', nivel)
+    else: c += visa(219, 513, 123, 'url(#o)')
+    salva(f'bb-{nome}', W, H, c, d)
+def ourocards():
+    ouro = ('#a8854a', '#c9ad78', '#e8dcc0')
+    ourocard('ourocard', grad('f', [(0, '#fcfc30'), (1, '#fcfc30')]), ouro, (0, 357, 150, 257, 170, 247, 189, 257, 286, 323))
+    ourocard('gold', grad('f', [(0, '#ffeccc'), (.45, '#ffeccc'), (1, '#d5bd94')], 0, 0, .9, 1), ouro, (0, 323, 14, 334, 24, 340, 35, 333, 286, 182), 'Gold')
+    claro = ('#c2a66c', '#e6d5ac', '#fbf4de')
+    ourocard('platinum', grad('f', [(0, '#9aa7ae'), (.55, '#d3d7db'), (1, '#d3d7db')], 0, 0, 0, 1), ('#97803f', '#c4ad74', '#f2e8c8'), (0, 185, 73, 137, 88, 128, 103, 137, 286, 256), 'Platinum')
+    ourocard('infinite', grad('f', [(0, '#3c3c3a'), (1, '#070707')], 1, 0, .2, 1), ('#a8854a', '#d9c08c', '#fbf0d4'), (0, 257, 22, 272, 37, 281, 52, 272, 286, 121), 'Infinite')
+
+def rico_virtual():
+    # o cartão virtual, como no app da Rico, com o ∞ branco no alto
+    d = grad('f', [(0, '#000040'), (.35, '#2d0a3c'), (.6, '#77222a'), (.82, '#c4411f'), (1, '#f05a28')], 30, -20, 400, 290, True)
+    c = R('url(#f)')
+    s = open(f'{REPO}/tools/rico-logo.svg').read()
+    vb = re.search(r'viewBox="([^"]+)"', s).group(1)
+    miolo = s[s.index('>') + 1:s.rindex('</svg>')]
+    # só o ∞: a metade da direita do logotipo
+    _, _, lw, lh = [float(v) for v in vb.split()]
+    c += f'<svg x="28" y="28" width="40" height="23" viewBox="{lw*.38:.1f} {lh*.33:.1f} {lw*.61:.1f} {lh*.67:.1f}" preserveAspectRatio="xMinYMid meet"><g fill="#fff">{miolo}</g></svg>'
+    c += chip(30, 92, 52, 40, 'prata', 'pads') + onda(112, 112, 28, '#fff')
     c += visa(350, 222, 52, '#fff', 'Infinite')
-    salva('rico-visa', 428, 270, c, d)
+    salva('rico-virtual', 428, 270, c, d)
 
 sx()
 premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 207, 25, 'cor'))
 RAIO[0] = 'em-pe'; santander_free(); RAIO[0] = 'deitado'
 RAIO[0] = 'em-pe'
-c6_carbon(); next_visa()
+c6_carbon(); next_visa(); rico_visa(); ourocards()
 signature(); uniclass()
 roxinho()
 pp_card(); pp_platinum()
 RAIO[0] = 'deitado'
-xp_visa(); rico_visa()
+xp_visa(); rico_virtual()
 mc_cor = master(366, 207, 25)
 original('original-verde', '#046b2f', '#0a9a48', '#35b56a55', ('#000', .09), mc_cor)
 original('original-gold', '#8a682f', '#b8934c', '#f1dca055', ('#000', .09), mc_cor)
