@@ -23,6 +23,7 @@ import { salarioVigente } from '../motor/trabalho.js';
 import { selo, bancoValido } from '../ui/selo.js';
 import { mascara, topoFolha } from '../ui/campos.js';
 import { abrirRecebimento } from './recebimento.js';
+import { blocoResumo, parcelasEmAberto } from './painel-resumo.js';
 
 const Maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const nomeDoMes = (m) => Maiuscula(nomeMes(m.mes));
@@ -256,6 +257,7 @@ export function telaInicio(dados, hoje = new Date()) {
   <section class="inicio">
     <header class="extrato__topo"><h1 class="extrato__titulo">Painel</h1></header>
     ${blocoHoje(dados, p)}
+    ${blocoResumo(dados, hoje)}
     ${blocoSaldos(dados, hoje)}
     ${blocoPodeGastar(p)}
     ${blocoMeses()}
@@ -321,6 +323,14 @@ function detalheConta(c, p) {
     </div>
     ${logoDoBanco(bancoValido(c)) ? html`<button type="button" class="botao botao--fantasma" data-novo-cofre="${bancoValido(c)}">${icone('mais', 16)}<span class="rot">Criar cofrinho no ${banco}</span></button>` : ''}
   </div>`;
+}
+
+function folhaParcelas(dados) {
+  const abertas = parcelasEmAberto(dados);
+  return html`
+  ${topoFolha('Parcelamentos')}
+  <div class="folha__valor">${valorGrande(abertas.reduce((t, l) => t + paraNumero(l.valor), 0))}</div>
+  <ul class="ini-itens">${abertas.map((l) => itemLista({ ...l, valor: paraNumero(l.valor), descricao: `${l.descricao} (${l.parcelaAtual}/${l.totalParcelas})` }, -1))}</ul>`;
 }
 
 function detalheBanco(bancoId, dados, p) {
@@ -551,6 +561,8 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     const d = b.dataset;
     if (d.conta) abrir(html`${detalheConta(contaComSaldo(d.conta), proj())}${cartoesDasContas(dados, [d.conta])}`, 'Conta');
     else if (d.banco) abrir(detalheBanco(d.banco, dados, proj()), 'Banco');
+    else if (d.cartao) abrirCartao(dados, d.cartao, { aoMudar: renderizar });
+    else if (b.hasAttribute('data-parcelas')) abrir(folhaParcelas(dados), 'Parcelamentos');
     else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');
     else if (d.novoCofre) abrir(formConta(null, { banco: d.novoCofre, cofrinho: true }), 'Novo cofrinho');
     else if (b.hasAttribute('data-nova-conta')) abrir(formConta(null), 'Nova conta');
