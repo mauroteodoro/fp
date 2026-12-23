@@ -135,10 +135,10 @@ function aplicarForma(form, dados, editando) {
 
 // ---------- Formulário de lançamento (novo ou edição) ----------
 
-function formLancamento(dados, { natureza, item, anexos = [] }) {
+function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   const editando = !!item;
   const receita = natureza === 'Receita';
-  const dia = diaPadrao();
+  const dia = pedido || diaPadrao();
   const tipo = item ? (item.isRecorrente ? TIPOS.fixa : item.totalParcelas ? TIPOS.parcelado : TIPOS.avista) : TIPOS.avista;
   const venc = item ? (item.vencimento || item.vencimentoOriginal) : dataBR(dia);
   const ultimoDia = diasNoMes(estado.ano, estado.mes);
@@ -193,8 +193,8 @@ function abasNovo(ativa) {
   </div>`;
 }
 
-function formTransferencia(dados) {
-  const dia = diaPadrao();
+function formTransferencia(dados, pedido) {
+  const dia = pedido || diaPadrao();
   const origem = dados.contas[0]?.id;
   const destino = dados.contas[1]?.id || TERCEIRO;
   return html`
@@ -269,11 +269,11 @@ function mascaraMoeda(input) {
  * Abre o formulário. `modo`: 'saida' | 'entrada' | 'transferencia' | 'editar'.
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
-export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false } = {}) {
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null } = {}) {
   let anexos = item ? anexosDoDoc(item) : [];
   let anexosMudaram = false;
-  const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados)
-    : formLancamento(dados, { natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos }));
+  const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
+    : formLancamento(dados, { dia, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos }));
   let salvando = false;
 
   const preparar = (folha) => {

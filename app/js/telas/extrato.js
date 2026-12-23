@@ -25,6 +25,11 @@ let aba = 'saidas';
 /** O mês com o que está lançado e as entradas que o simulador calcula. */
 const doMes = (dados, hoje) => extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
 
+/** Uma linha do extrato (também usada pelo Calendário). */
+export function linhaExtrato(l, contas) {
+  return linha(l, contas, ABAS[l._receita ? 'entradas' : 'saidas']);
+}
+
 function linha(l, contas, ab) {
   const conta = contas.find((c) => c.id === l.contaId)?.nome;
   const extras = l._calculado ? (l._editado ? 'Valor editado por você' : 'Do seu simulador') : [
@@ -132,7 +137,7 @@ export function telaExtrato(dados, hoje = new Date()) {
   <section class="extrato">
     <header class="extrato__topo">
       <h1 class="extrato__titulo">Extrato</h1>
-      ${botaoHoje(hoje)}
+      <span class="extrato__acoes">${botaoHoje(hoje)}<a class="ext-cal" href="#/calendario" aria-label="Ver no calendário">${icone('calendario', 20)}</a></span>
     </header>
     ${barraMes()}
     <div data-resumo>${resumo(dados, hoje)}</div>

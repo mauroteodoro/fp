@@ -12,6 +12,8 @@ import { montarSalario } from './telas/salario.js';
 import { montarMetas } from './telas/metas.js';
 import { montarAnalise } from './telas/analise.js';
 import { montarCartoes } from './telas/cartoes.js';
+import { montarCalendario } from './telas/calendario.js';
+import { montarInvestimentos } from './telas/investimentos.js';
 import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas } from './dados/gravacao.js';
 import { ligarReflexo } from './ui/reflexo.js';
@@ -58,7 +60,7 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', ajustes: 'Configurações' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', ajustes: 'Configurações' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -68,7 +70,7 @@ let dadosAtuais = null;
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais"; as outras, pelas Configurações. */
-const DE_MAIS = ['contas', 'cartoes', 'metas'];
+const DE_MAIS = ['calendario', 'contas', 'cartoes', 'metas', 'investimentos'];
 
 /** Barra fixa: cinco abas iguais; "Mais" guarda o resto. */
 function barra(atual) {
@@ -83,6 +85,8 @@ function barra(atual) {
 function abrirMais() {
   const tile = (attr, ic, nome) => html`<button type="button" class="mais__item" ${seguro(attr)}>${ic}<span>${nome}</span></button>`;
   const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
+    ${tile('data-ir="calendario"', icone('calendario', 22), 'Calendário')}
+    ${tile('data-ir="investimentos"', icone('investir', 22), 'Investimentos')}
     ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
     ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
@@ -108,6 +112,8 @@ function mostrarTela() {
   if (atual === 'extrato') montarExtrato(caixa, dadosAtuais);
   else if (atual === 'salario') montarSalario(caixa, dadosAtuais);
   else if (atual === 'metas') montarMetas(caixa, dadosAtuais);
+  else if (atual === 'calendario') montarCalendario(caixa, dadosAtuais);
+  else if (atual === 'investimentos') montarInvestimentos(caixa, dadosAtuais);
   else if (atual === 'analise') montarAnalise(caixa, dadosAtuais);
   else if (atual === 'cartoes') montarCartoes(caixa, dadosAtuais);
   else if (atual === 'contas') montarContas(caixa, dadosAtuais);
