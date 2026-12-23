@@ -154,6 +154,7 @@
 .cc__face > .cc-impresso--recuo { left: 15%; bottom: 8%; }
 .cc__face > .cc-impresso--meio { left: 9%; top: 54%; max-width: 82%; }
 .cc__face > .cc-impresso--base { left: 9%; bottom: 6%; }
+.cc__face > .cc-impresso--alto { left: 9%; top: 29%; }
 .cc--em-pe .cc-impresso .cc-final { font-size: 6cqw; }
 .cc--em-pe .cc-impresso b { font-size: 5.6cqw; }
 
