@@ -347,14 +347,51 @@ def pp_card():
     c += picpay(30, 528, 128, '#04150c') + master(283, 498, 34)
     salva('picpay-card', W, H, c, d)
 
+# C6, Next, XP e Rico: a partir das imagens dos próprios apps na App Store (dez/2026).
+def c6_carbon():
+    W, H = 360, 570
+    d = grad('f', [(0, '#1c1c1e'), (.5, '#141416'), (1, '#1a1a1c')], 0, 0, 1, 1)
+    d += '<pattern id="trama" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.5" height="2.5" fill="#fff" fill-opacity=".035"/></pattern>'
+    c = R('url(#f)', W, H) + R('url(#trama)', W, H)
+    c += T('Carbon', 28, 45, 21, 's', '#e9e9ea') + T('Black', 101, 45, 21, 'sr', '#c4c5c7')
+    c += chip(182, 57, 52, 71, 'prata', 'pads', True) + onda(268, 92, 32, '#e4e5e7')
+    c += logo(arquivo(f'{REPO}/tools/c6bank-logo.svg'), 176, 472, 157, 41, '#a9abaf') + master(83, 494, 34, 'prata')
+    salva('c6-carbon', W, H, c, d)
+def next_visa():
+    W, H = 360, 570
+    d = grad('f', [(0, '#12f86a'), (.55, '#00ef5f'), (1, '#00dc55')], 0, 0, .7, 1)
+    c = R('url(#f)', W, H) + logo(arquivo(f'{REPO}/tools/next-logo.svg'), 33, 30, 98, 50, '#fff')
+    c += chip(176, 69, 52, 71, 'prata', 'pads', True) + onda(262, 104, 32, '#fff')
+    c += '<path d="M285 158L89 355L74 282L235 409Z" fill="none" stroke="#0b0b0b" stroke-width="12.5" stroke-linejoin="round" stroke-linecap="round"/>'
+    c += visa(222, 507, 100, '#fff')
+    salva('next-visa', W, H, c, d)
+def xp_visa():
+    d = '<clipPath id="faixa"><path d="M196 0C262 22 318 74 352 140C376 188 398 214 428 228V0ZM318 270C350 236 388 214 428 208V270Z"/></clipPath>'
+    d += grad('v', [(0, '#fff', 0), (.55, '#fff', .5), (1, '#fff', .14)], 190, 130, 428, 20, True)
+    fios = ''.join(f'M{x} -10l190 300' for x in range(40, 440, 7))
+    c = R('#19191a') + f'<g clip-path="url(#faixa)"><path d="{fios}" stroke="url(#v)" stroke-width="1.6" fill="none"/></g>'
+    vb, m = arquivo(f'{REPO}/assets/bancos/icones/xp.svg')
+    m = m.replace('#fff', '#LETRA').replace('#121212', '#fff').replace('#111', '#fff').replace('#LETRA', '#19191a')
+    c += f'<svg x="28" y="26" width="34" height="34" viewBox="{vb}">{m}</svg>'
+    c += chip(30, 92, 52, 40, 'prata', 'pads') + onda(112, 112, 28, '#fff') + visa(360, 228, 42, '#fff')
+    salva('xp-visa', 428, 270, c, d)
+def rico_visa():
+    d = grad('f', [(0, '#170c5a'), (1, '#1b0d55')])
+    d += radial('q', [(0, '#ff5200'), (.3, '#ee4c08'), (.65, '#8a2b35', .85), (1, '#1a0d58', 0)], 428, 262, 330, .86)
+    c = R('url(#f)') + R('url(#q)') + chip(30, 92, 52, 40, 'prata', 'pads') + onda(112, 112, 28, '#fff')
+    c += visa(350, 222, 52, '#fff', 'Infinite')
+    salva('rico-visa', 428, 270, c, d)
+
 sx()
 premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 207, 25, 'cor'))
 RAIO[0] = 'em-pe'; santander_free(); RAIO[0] = 'deitado'
 RAIO[0] = 'em-pe'
+c6_carbon(); next_visa()
 signature(); uniclass()
 roxinho()
 pp_card(); pp_platinum()
 RAIO[0] = 'deitado'
+xp_visa(); rico_visa()
 mc_cor = master(366, 207, 25)
 original('original-verde', '#046b2f', '#0a9a48', '#35b56a55', ('#000', .09), mc_cor)
 original('original-gold', '#8a682f', '#b8934c', '#f1dca055', ('#000', .09), mc_cor)
