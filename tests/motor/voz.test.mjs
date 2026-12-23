@@ -32,3 +32,24 @@ test('o V do primeiro quadro (index.html) é o mesmo do logo', () => {
   const html = readFileSync(new URL('../../app/index.html', import.meta.url), 'utf8');
   assert.ok(html.includes(Object.values(PEDRAS).join('')));
 });
+
+test('conta, forma, data e parcelas não entram na descrição', () => {
+  const contas = [...dados.contas, { id: 'mp', nome: 'Mercado Pago', banco: 'mp' }, { id: 'v', nome: 'Viagem', banco: 'nubank' }];
+  const d = (t) => entenderFala(t, { ...dados, contas }, new Date(2026, 11, 23));
+  const casos = {
+    'combustível, R$ 25 com a conta do Mercado Pago no débito': 'Combustível',
+    'combustível 25 reais com a conta do Mercado Pago que era no débito': 'Combustível',
+    'gastei 25 reais de combustível pela conta do Mercado Pago, no débito': 'Combustível',
+    'combustível para ir na casa do João 25 reais no débito do Mercado Pago': 'Combustível para ir na casa do João',
+    'conta de luz 120 reais no pix do Nubank': 'Conta de luz',
+    'paguei a conta de água 80 reais com o cartão de crédito Nubank': 'Conta de água',
+    'almoço 30 reais, forma de pagamento foi dinheiro': 'Almoço',
+    'peça original 50 reais na conta Viagem': 'Peça original',
+    'caixa de ferramentas 90 reais no cartão da Caixa': 'Caixa de ferramentas',
+    'tênis 300 reais parcelado em 10 vezes no cartão Nubank': 'Tênis',
+    'mercado 40 reais no Mercado Pago': 'Mercado',
+  };
+  for (const [fala, esperado] of Object.entries(casos)) assert.equal(d(fala).descricao, esperado, fala);
+  const f = d('combustível, R$ 25 com a conta do Mercado Pago no débito');
+  assert.deepEqual([f.valor, f.categoria, f.contaId, f.forma], [25, 'Transporte', 'mp', 'debito']);
+});
