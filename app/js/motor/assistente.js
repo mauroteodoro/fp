@@ -380,22 +380,49 @@ export function lerValor(t) {
   return null;
 }
 
-/** Descrição: o que sobra do pedido sem verbo, valor, data e forma. */
-function descricaoDe(original, trechoValor) {
-  let t = ` ${original} `.replace(/[?!]/g, ' ');
-  const tira = (re) => { t = t.replace(re, ' '); };
+/**
+ * Descrição: o que sobra do pedido sem verbo, valor, data, conta e forma de
+ * pagamento (cada um tem o seu campo). "combustível 25 reais com a conta do
+ * Mercado Pago no débito" → "Combustível".
+ */
+function descricaoDe(original, trechoValor, contas = []) {
+  let t = ` ${original} `.replace(/[?!;]/g, ' ').replace(/[,.](?!\d)/g, ' ');
   const L = '(?<![\\p{L}\\p{N}])', R = '(?![\\p{L}\\p{N}])';
   const p = (s) => new RegExp(`${L}(?:${s})${R}`, 'giu');
-  if (trechoValor) { const i = semAcento(t).indexOf(trechoValor); if (i >= 0) t = `${t.slice(0, i)} ${t.slice(i + trechoValor.length)}`; }
-  tira(p('por favor|lan[çc]a(?:r)?|anota(?:r)?|registra(?:r)?|adiciona(?:r)?|coloca(?:r)?|bota(?:r)?|cria(?:r)?|um|uma|novo|nova'));
-  tira(p('gastei|paguei|comprei|torrei|recebi|ganhei|entrou|caiu|gasto|despesa|entrada|receita|lan[çc]amento'));
-  tira(p('hoje|ontem|anteontem|reais|real|contos?|pilas?|r\\$'));
-  tira(p('(?:no|na|em|pelo|pela|com o|com a)? ?(?:cart[ãa]o(?: de)?)? ?(?:pix|d[ée]bito|cr[ée]dito|dinheiro)'));
-  tira(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g);
-  tira(p('dia \\d{1,2}|\\d+ ?x|em \\d+ (?:vezes|parcelas)|parcelad[oa]|todo m[êe]s|mensal|fix[oa]'));
-  for (const b of Object.values(BANCOS)) if (!b.icone) tira(p(`(?:no|na|pelo|pela|do|da)? ?(?:cart[ãa]o )?(?:do |da )?${b.nome}`));
-  t = t.replace(/\s+/g, ' ').trim();
-  for (let i = 0; i < 3; i++) t = t.replace(/^(de|da|do|no|na|em|com|para|pro|pra|o|a|e)\s+/i, '').replace(/\s+(de|da|do|no|na|em|com|para|pro|pra|o|a|e)$/i, '');
+  const tira = (re, por = ' ') => { t = t.replace(re, por); };
+  if (trechoValor) { const i = semAcento(t).indexOf(trechoValor); if (i >= 0) t = `${t.slice(0, i)} | ${t.slice(i + trechoValor.length)}`; }
+
+  // conta e forma viram "|", para depois levar junto as palavrinhas em volta
+  const PREP = '(?:com|no|na|num|numa|pelo|pela|do|da|de|em|usando|via)';
+  const DA = '(?:(?:a|o|minha|meu) )?';
+  const ALVO = `${DA}(?:(?:conta|cart[ãa]o|banco)(?: corrente| poupan[çc]a)?(?: de (?:cr[ée]dito|d[ée]bito))?(?: (?:do|da|no|na|de))? )?`;
+  const escapa = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const AMBIGUOS = /^(caixa|original|next|inter|carteira|outros?)$/i; // também são palavras comuns
+  const nomes = [...new Set([...Object.values(BANCOS).filter((b) => !b.icone).map((b) => b.nome), 'C6', ...contas.map((c) => c.nome)])]
+    .filter((n) => n && n.length > 1).sort((x, y) => y.length - x.length);
+  for (const n of nomes) {
+    const exige = AMBIGUOS.test(n) || !Object.values(BANCOS).some((b) => b.nome === n);
+    tira(p(`${exige ? `(?:${PREP} ${ALVO}|(?:conta|cart[ãa]o|banco) )` : `(?:${PREP} )?${ALVO}`}${escapa(n)}`), ' | ');
+  }
+  tira(p(`(?:${PREP} )?${DA}(?:(?:cart[ãa]o|fun[çc][ãa]o|forma)(?: de)? )?(?:pix|d[ée]bito|cr[ée]dito)(?: autom[áa]tico)?`), ' | ');
+  tira(p(`(?:${PREP}) ${DA}(?:dinheiro|cart[ãa]o)`), ' | ');
+  tira(p('(?:a |na )?forma de pagamento(?: foi| era| [ée])?(?: (?:em )?dinheiro)?'), ' | ');
+  tira(p(`(?:na |a )?categoria(?: de)? [\\p{L}]+`), ' | ');
+  tira(p('(?:no )?valor(?: de)?'), ' | ');
+
+  tira(p('por favor|lan[çc]a(?:r)?|anota(?:r)?|registra(?:r)?|adiciona(?:r)?|coloca(?:r)?|bota(?:r)?|cria(?:r)?|um|uma|novo|nova'), ' | ');
+  tira(p('gastei|paguei|comprei|torrei|recebi|ganhei|entrou|caiu|gasto|despesa|entrada|receita|lan[çc]amento'), ' | ');
+  tira(p('hoje|ontem|anteontem|reais|real|contos?|pilas?|r\\$'), ' | ');
+  tira(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' | ');
+  tira(p('(?:no )?dia \\d{1,2}|(?:parcelad[oa] )?(?:em )?\\d+ ?(?:x|vezes|parcelas)|parcelad[oa]|todo m[êe]s|mensal|fix[oa]'), ' | ');
+
+  // "com a conta |", "| que foi", "por |": sobras coladas no que saiu
+  const SOBRA = '(?:com|no|na|em|de|do|da|por|para|pro|pra|pelo|pela|a|o|e|que|foi|era|[ée]|sendo|usando|via|minha|meu|conta|cart[ãa]o|banco|pagamento|pago)';
+  const antes = new RegExp(`(?:${L}${SOBRA}${R} *)+(?=\\||$)`, 'giu');
+  const depois = new RegExp(`(\\||^)(?: *${L}(?:que|foi|era|[ée]|sendo|e)${R})+`, 'giu');
+  for (let i = 0; i < 3; i++) t = t.replace(/\s+/g, ' ').trim().replace(antes, '').replace(depois, '$1');
+  t = t.replace(/\|/g, ' ').replace(/\s+/g, ' ').trim();
+  for (let i = 0; i < 3; i++) t = t.replace(/^(de|da|do|no|na|em|com|para|pro|pra|por|o|a|e)\s+/i, '').replace(/\s+(de|da|do|no|na|em|com|para|pro|pra|por|o|a|e)$/i, '');
   return t ? maiuscula(t) : '';
 }
 
@@ -411,7 +438,8 @@ function categoriaDe(dados, descricao, texto, receita) {
 /** Monta o rascunho de um lançamento (os mesmos campos do formulário). */
 export function rascunho(dados, { natureza = 'Despesa', descricao, valor, categoria, subcategoria, contaId, data, forma, cartaoId, parcelas, fixa }, texto = '', hoje = new Date()) {
   const receita = natureza === 'Receita';
-  const cat = categoria ? { categoria, subcategoria: subcategoria || '' } : categoriaDe(dados, descricao, semAcento(`${texto} ${descricao}`), receita);
+  // o "mercado" de Mercado Pago é banco, não compra
+  const cat = categoria ? { categoria, subcategoria: subcategoria || '' } : categoriaDe(dados, descricao, semAcento(`${texto} ${descricao}`).replace(/mercado pago/g, ' '), receita);
   const quando = data || dataBR(dia(hoje));
   const citado = lerBanco(semAcento(texto), dados)?.ids;
   let conta = contaId || citado?.find((id) => !ehCofrinho(dados.contas.find((c) => c.id === id))) || citado?.[0];
@@ -513,7 +541,7 @@ function montarFalado(t, original, v, receita, dados, hoje) {
   const parc = t.match(/\b(\d{1,3}) ?(x\b|vezes|parcelas)/);
   const forma = /\bpix\b/.test(t) ? 'pix' : /\bdebito\b/.test(t) ? 'debito' : /\bcredito\b/.test(t) ? 'credito' : /\bem dinheiro\b|\bno dinheiro\b/.test(t) ? 'dinheiro' : /\bcartao\b|parcelad/.test(t) ? 'credito' : '';
   return rascunho(dados, {
-    natureza: receita ? 'Receita' : 'Despesa', descricao: descricaoDe(original, v.trecho), valor: v.valor, forma,
+    natureza: receita ? 'Receita' : 'Despesa', descricao: descricaoDe(original, v.trecho, dados.contas), valor: v.valor, forma,
     data: p && p.tipo === 'dias' && p.de.getTime() === p.ate.getTime() ? dataBR(p.de) : '',
     parcelas: parc?.[1], fixa: /todo mes|mensal|\bfix[oa]\b/.test(t),
   }, original, hoje);
