@@ -54,7 +54,7 @@ export function telaMetas(dados, hoje = new Date()) {
         </button>
       </li>`)}
     </ul>` : html`<div class="sal-comece"><h2>Guarde para algo que importa</h2>
-      <p class="suave">Diga quanto precisa e até quando. O norte mostra se as sobras dos meses cobrem e tira a meta do que você pode gastar.</p>
+      <p class="suave">Diga quanto precisa e até quando. O Vard mostra se as sobras dos meses cobrem e tira a meta do que você pode gastar.</p>
       <button type="button" class="botao botao--branco" data-nova-meta><span class="rot">Criar uma meta</span></button></div>`}
     <section class="ini-secao">
       <header class="ini-secao__topo"><h2>Reserva pessoal</h2></header>

@@ -153,7 +153,7 @@ function formReajuste(c) {
   <form class="form-lanc" data-form-reajuste="${c.id}" novalidate>
     <header class="folha__topo"><span class="etiqueta etiqueta--neutro">Reajustar saldo</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
     <h2 class="folha__titulo">${c.nome}</h2>
-    <p class="suave">Hoje o norte calcula ${valor(c.saldo)}. Digite o saldo que aparece no banco: a diferença vira um lançamento de ajuste.</p>
+    <p class="suave">Hoje o Vard calcula ${valor(c.saldo)}. Digite o saldo que aparece no banco: a diferença vira um lançamento de ajuste.</p>
     <div class="valor-campo"><button type="button" class="sinal" data-sinal aria-label="Trocar sinal">${c.saldo < 0 ? '−' : '+'}</button><span>R$</span><input name="novoSaldo" inputmode="numeric" data-moeda value="${formatarNumero(Math.abs(c.saldo))}"></div>
     <label class="campo"><span>Motivo (opcional)</span><input name="descricao" placeholder="Ajuste Manual da Conta" autocomplete="off"></label>
     <label class="interruptor"><span><b>Esconder do extrato</b><small>O ajuste muda o saldo, mas não aparece em Movimentos</small></span><input type="checkbox" name="oculto" checked><i></i></label>

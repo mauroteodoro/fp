@@ -1,4 +1,4 @@
-// Abertura do Norte: grava vídeo e quadros (celular e computador, claro e escuro) e confere
+// Abertura do Vard: grava vídeo e quadros (celular e computador, claro e escuro) e confere
 // que a camada some e o símbolo e os botões do cabeçalho ficam visíveis no fim.
 // Uso: node tests/navegador/abertura.cjs <pasta-de-saida>
 const { chromium } = require('playwright');
@@ -32,9 +32,9 @@ const servidor = http.createServer((req, res) => {
       const pg = await ctx.newPage();
       pg.on('pageerror', (e) => erros.push(e.message));
       await pg.goto(url);
-      // quadros: anéis se desenhando, palavra traçada e preenchida, agulha subindo, palavra indo ao cabeçalho e se recolhendo
+      // quadros: linha, pedras caindo, letras entrando, Vard subindo e se recolhendo ao V
       let ant = 0;
-      for (const ms of [600, 1100, 1500, 1900, 2100, 2800, 3600, 4400, 5200]) {
+      for (const ms of [600, 1200, 1500, 1750, 2100, 2600, 3200, 3900, 4600]) {
         await pg.waitForTimeout(ms - ant); ant = ms;
         await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-${ms}ms.png` });
       }

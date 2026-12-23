@@ -2,7 +2,7 @@
 // em /classico/), para consultar as informações antigas sem sair do norte.
 // A escolha fica salva neste aparelho (localStorage norte:versao).
 const CHAVE = 'norte:versao';
-export const VERSOES = { norte: 'norte', classico: 'Versão antiga' };
+export const VERSOES = { norte: 'Vard', classico: 'Versão antiga' };
 
 export function versaoAtual() {
   let v = null;

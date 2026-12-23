@@ -282,7 +282,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (ultimo) f.guia = true;
     const { norte: _n, ...perfilBruto } = dados.perfil;
     const campos = salvarTrabalho({ ...f, nome: nomeDaPessoa(dados) }, { ...dados, perfilBruto }, desde);
-    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? 'Pronto. O norte já calculou os seus meses.' : '');
+    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? 'Pronto. O Vard já calculou os seus meses.' : '');
   }
 
   async function salvarDesconto(form, encerrar) {
