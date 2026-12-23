@@ -31,6 +31,7 @@ async function preparar(pasta) {
     await ctx.addInitScript(([t, p]) => {
       localStorage.setItem('norte:tema', t);
       sessionStorage.setItem('norte:abertura-vista', '1');
+      sessionStorage.setItem('norte:foco-guia', '1'); // o destaque da primeira visita é conferido em fluxos
       if (p) sessionStorage.setItem('falso:popup', p);
     }, [tema, popup]);
     const pg = await ctx.newPage(); pg.setDefaultTimeout(8000);

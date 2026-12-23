@@ -8,7 +8,7 @@
 
 /* Você tem hoje: o primeiro cartão, com o número grande */
 .ini-hoje { padding: 4px 0 0; }
-.ini-heroi { position: relative; overflow: hidden; border-radius: 24px; padding: 18px 20px 22px; background: var(--cartao); color: var(--texto); margin-bottom: 12px; }
+.ini-heroi { position: relative; overflow: hidden; border-radius: 24px; padding: 18px 20px 22px; background: var(--cartao); color: var(--texto); margin-bottom: var(--vao); }
 .ini-hoje__topo { display: flex; align-items: center; gap: 6px; font-size: 14px; opacity: .75; }
 .ini-hoje__topo .ext-olho { color: inherit; }
 .ini-hoje__valor { font-size: 42px; font-weight: 500; letter-spacing: -.045em; line-height: 1.1; margin-top: 4px; }
@@ -17,7 +17,7 @@
 .ini-hoje__guardado { margin-top: 8px; font-size: 13.5px; opacity: .75; }
 
 /* Bancos: um quadro por banco; tocar abre as contas e os cofrinhos dele */
-.ini-tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ini-tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
 .ini-tile { width: 100%; height: 100%; min-height: 112px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 34px auto auto; row-gap: 6px; justify-items: start; align-content: start; text-align: left; border-radius: 22px; background: var(--cartao); border: 0; transition: background .2s; -webkit-tap-highlight-color: transparent; }
 .ini-tile .selo { width: 34px; height: 34px; margin-bottom: 4px; }
 .ini-tiles__longo { grid-column: 1 / -1; }
@@ -28,11 +28,11 @@
 @media (max-width: 345px) { .ini-tile { padding: 12px; } .ini-tile b { font-size: 15.5px; } }
 
 /* Salário, vale e os outros dinheiros do mês */
-.ini-secao__topo.ini-secao__topo--mes { padding-bottom: 4px; border-bottom: 0; }
+.ini-secao__topo.ini-secao__topo--mes { padding-bottom: 0; margin-bottom: var(--vao); border-bottom: 0; }
 .ini-secao__topo h2 small { font-size: 14px; font-weight: 400; color: var(--texto-2); }
 .ini-setas { display: flex; margin-right: -10px; }
 .ini-setas .ext-mes__seta { width: 40px; height: 40px; }
-.ini-saldos { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ini-saldos { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
 .ini-saldos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .ini-saldo { width: 100%; height: 100%; display: grid; grid-template-rows: auto auto auto auto; gap: 10px; align-content: start; padding: 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 0; transition: background .2s; -webkit-tap-highlight-color: transparent; }
 .ini-saldo > * { min-width: 0; }
@@ -46,12 +46,12 @@
 .ini-meta__barra--falta i { background: var(--perda); }
 .ini-saldo__conta .valor { white-space: nowrap; }
 @media (max-width: 359px) { .ini-saldo { padding: 12px; } .ini-saldo__valor b { font-size: 18px; } }
-.ini-pergunta { width: 100%; min-height: 56px; margin-top: 12px; padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14.5px; border-radius: 24px; background: rgba(var(--atencao-rgb), .1); }
+.ini-pergunta { width: 100%; min-height: 56px; margin-top: var(--vao); padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14.5px; border-radius: 24px; background: rgba(var(--atencao-rgb), .1); }
 .ini-pergunta span { flex: 1; min-width: 0; }
 .ini-pergunta .ic { flex: none; }
 
 /* Pode gastar: uma linha; a explicação abre ao tocar */
-.ini-gastar { width: 100%; margin-top: 12px; padding: 16px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 0; transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.ini-gastar { width: 100%; margin-top: var(--vao); padding: 16px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 0; transition: background .2s; -webkit-tap-highlight-color: transparent; }
 .ini-gastar__texto { flex: 1 1 150px; min-width: 0; display: grid; gap: 3px; }
 .ini-gastar__texto b { font-size: 15px; font-weight: 500; }
 .ini-gastar__texto small { font-size: 12.5px; line-height: 1.35; color: var(--texto-2); }
@@ -66,9 +66,10 @@
 .ini-meta { width: calc(100% + 24px); margin: 0 -12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 16px 12px; text-align: left; transition: background .2s; }
 .ini-lista > li:has(> .ini-meta) { border-bottom: 1px solid var(--borda); }
 
-.ini-meta__topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 12px; min-width: 0; }
-.ini-meta__topo b { flex: 1 1 140px; font-size: 15.5px; font-weight: 500; min-width: 0; overflow-wrap: anywhere; }
-.ini-meta__topo > span { flex: 0 1 auto; margin-left: auto; font-size: 15px; font-weight: 500; text-align: right; }
+/* nome numa linha só dele (não quebra mais espremido contra o valor) */
+.ini-meta__topo { display: grid; gap: 2px; min-width: 0; }
+.ini-meta__topo b { font-size: 16px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.ini-meta__topo > span { font-size: 15px; font-weight: 500; }
 .ini-meta__topo .valor { white-space: nowrap; }
 .ini-meta__topo small { font-size: 12.5px; font-weight: 400; color: var(--texto-2); }
 .ini-meta__barra { display: block; width: 100%; max-width: 100%; height: 6px; border-radius: 6px; background: var(--sutil-forte); overflow: hidden; }
@@ -125,7 +126,7 @@
 .ini-conta-mes__total dt { display: grid; gap: 2px; }
 
 /* Seções */
-.ini-secao { margin-top: 30px; scroll-margin-top: 16px; }
+.ini-secao { margin-top: var(--vao-secao); scroll-margin-top: 16px; }
 .ini-secao__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
 .ini-secao__topo h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
 .ini-mais { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 9px; border-radius: var(--pilula); font-size: 13.5px; border: 1px solid var(--borda-forte); transition: background .2s; }
@@ -173,6 +174,7 @@
 .ini-sub { font-size: 14px; font-weight: 600; margin: 18px 0 4px; }
 .ini-itens li { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--borda); font-size: 14px; }
 .ini-item__data { flex: none; width: 42px; font-size: 12.5px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.ini-item__data--ano { width: 74px; }
 .ini-item__texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-item__texto small { font-size: 11.5px; color: var(--texto-2); }
 .ini-itens li > span:last-child { white-space: nowrap; }
@@ -196,7 +198,7 @@
 .ini-hoje__topo .ini-mais--so { margin-left: auto; padding: 0 12px; }
 
 /* Linha de atalho (próximos meses) */
-.ini-linha { width: 100%; min-height: 56px; margin-top: 8px; padding: 0 16px; display: flex; align-items: center; gap: 12px; text-align: left; border-radius: 20px; background: var(--cartao); border: 0; font-size: 15px; -webkit-tap-highlight-color: transparent; }
+.ini-linha { width: 100%; min-height: 56px; margin-top: var(--vao); padding: 0 16px; display: flex; align-items: center; gap: 12px; text-align: left; border-radius: 20px; background: var(--cartao); border: 0; font-size: 15px; -webkit-tap-highlight-color: transparent; }
 .ini-linha .rot { flex: 1; }
 .ini-linha:active { background: var(--sutil-forte); }
 /* Escolher gastos pagos com férias, 13º ou bônus */
@@ -210,7 +212,7 @@
 @media (max-width: 345px) { .ini-saldo__conta { font-size: 11.5px !important; } .ini-saldo { padding: 12px 10px; } }
 
 /* Tela Contas */
-.contas__banco { display: grid; gap: 10px; margin-top: 14px; padding: 16px; border-radius: 22px; background: var(--cartao); border: 0; }
+.contas__banco { display: grid; gap: 10px; margin-top: var(--vao); padding: 16px; border-radius: 22px; background: var(--cartao); border: 0; }
 .contas__topo { display: flex; align-items: center; gap: 12px; }
 .contas__topo h2 { flex: 1; font-size: 16px; font-weight: 500; }
 .contas__topo b { font-weight: 500; white-space: nowrap; }
@@ -223,13 +225,13 @@
   transition: transform .2s var(--suave), background-color .2s; }
 .ini-tile:active, .ini-saldo:active, .ini-gastar:active, .ini-vidro:active, .inicio .ini-linha[data-meses]:active { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .ini-tile, .ini-saldo, .ini-gastar, .ini-vidro { transition: none; } }
-.ini-vidro.ini-perguntar { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 14px 16px; }
+.ini-vidro.ini-perguntar { display: flex; align-items: center; gap: 12px; margin-top: var(--vao); padding: 14px 16px; }
 .ini-perguntar__ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--sutil-forte); }
 .ini-perguntar__texto { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .ini-perguntar__texto b { font-size: 15px; font-weight: 500; }
 .ini-perguntar__texto small { font-size: 12.5px; color: var(--texto-2); }
 .ini-perguntar > .ic { color: var(--texto-2); }
-.ini-resumo { display: grid; gap: 12px; margin-top: 12px; }
+.ini-resumo { display: grid; gap: var(--vao); margin-top: var(--vao); }
 .ini-vidro { width: 100%; min-width: 0; display: grid; align-content: start; gap: 6px; padding: 20px; text-align: left; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .ini-vidro__rotulo { font-size: 14px; color: var(--texto-2); padding-right: 20px; }
 .ini-vidro__seta { position: absolute; top: 16px; right: 16px; color: var(--texto-2); }
@@ -246,7 +248,7 @@
 .ini-grafico { position: relative; display: block; height: 96px; margin: 10px 6px 0 0; color: var(--perda); }
 .ini-grafico svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ini-grafico__ponto { position: absolute; right: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: currentColor; }
-.ini-faturas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ini-faturas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
 .ini-faturas > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 .ini-fatura { padding: 18px 16px; }
 .ini-fatura__topo { display: flex; align-items: center; gap: 8px; margin-bottom: 26px; min-width: 0; }

@@ -86,7 +86,7 @@ function declaracoes(Schema) {
 
 const TOM = {
   acolhedor: 'Seja acolhedor, gentil e sem julgamento. Quando a pessoa for bem, comemore com entusiasmo ("Aí sim! Mandou bem demais").',
-  sincerao: 'A pessoa escolheu o tom "sincerão": pode zoar e cobrar sem pena quando ela gasta mal, com gíria brasileira e palavrão leve ("que porra é essa?"), e elogiar pesado quando vai bem ("Aí sim, caralho! Mandou bem demais"). Nunca humilhe por quem a pessoa é, renda, corpo ou família; zoe só os gastos. Se ela falar em aperto sério ou sofrimento, largue a zoeira.',
+  sincerao: 'A pessoa escolheu o tom "sincerão": zoe e cobre sem pena quando ela gasta mal, com palavrão à vontade (porra, caralho, cacete) e gíria jovem brasileira, variando muito (meu consagrado, deu ruim, tá cooked, farmar aura, amassou, jantou, red flag, receba, brabo, papo reto, sem caô), e elogie com vontade quando vai bem. Nunca repita a mesma expressão em respostas seguidas. Nunca humilhe por quem a pessoa é, renda, corpo ou família; zoe só os gastos. Se ela falar em aperto sério ou sofrimento, largue a zoeira.',
 };
 
 let conversa = null;

@@ -1,4 +1,4 @@
-// Banco (a tela inicial): só o essencial à primeira vista; o resto fica a um toque. De cima para baixo:
+// Carteira (a tela inicial): só o essencial à primeira vista; o resto fica a um toque. De cima para baixo:
 // 1) Quanto você tem hoje e quanto há em cada banco (tocar abre as contas).
 // 2) Quanto sobra ou falta em cada dinheiro do mês: salário e vale; férias, 13º
 //    e bônus só aparecem nos meses em que existem (motor/recebimentos.js).
@@ -254,7 +254,7 @@ export function telaInicio(dados, hoje = new Date()) {
   const p = projecaoMensal(dados, hoje, { meses: 12 });
   return html`
   <section class="inicio">
-    <header class="extrato__topo"><h1 class="extrato__titulo">Banco</h1></header>
+    <header class="extrato__topo"><h1 class="extrato__titulo">Carteira</h1></header>
     ${blocoHoje(dados, p)}
     <button type="button" class="ini-vidro ini-perguntar" data-assistente><span class="ini-perguntar__ic">${icone('conversa', 20)}</span><span class="ini-perguntar__texto"><b>Pergunte ao Vard</b><small>Gastos, resumos e dicas</small></span>${icone('seta', 16)}</button>
     ${blocoResumo(dados, hoje)}
@@ -266,9 +266,9 @@ export function telaInicio(dados, hoje = new Date()) {
 
 // ---------- Folhas ----------
 
-function itemLista(l, sinal) {
+function itemLista(l, sinal, comAno = false) {
   const d = lerDataBR(l.vencimento || '');
-  return html`<li><span class="ini-item__data">${d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : ''}</span>
+  return html`<li><span class="ini-item__data ${comAno ? 'ini-item__data--ano' : ''}">${d ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}${comAno ? `/${d.getFullYear()}` : ''}` : ''}</span>
     <span class="ini-item__texto">${l.descricao}${l.fixa ? html` <small>fixa</small>` : ''}${l.cofrinho ? html` <small>cofrinho</small>` : ''}</span>
     <span class="${sinal > 0 ? 'entra' : 'sai'}">${sinal > 0 ? '+' : '−'}${valor(l.valor)}</span></li>`;
 }
@@ -330,7 +330,7 @@ function folhaParcelas(dados) {
   return html`
   ${topoFolha('Parcelamentos')}
   <div class="folha__valor">${valorGrande(abertas.reduce((t, l) => t + paraNumero(l.valor), 0))}</div>
-  <ul class="ini-itens">${abertas.map((l) => itemLista({ ...l, valor: paraNumero(l.valor), descricao: `${l.descricao} (${l.parcelaAtual}/${l.totalParcelas})` }, -1))}</ul>`;
+  <ul class="ini-itens">${abertas.map((l) => itemLista({ ...l, valor: paraNumero(l.valor), descricao: `${l.descricao} · ${l.parcelaAtual} de ${l.totalParcelas}` }, -1, true))}</ul>`;
 }
 
 function detalheBanco(bancoId, dados, p) {

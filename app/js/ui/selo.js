@@ -10,6 +10,6 @@ export function selo(bancoId) {
   const id = BANCOS[bancoId] ? bancoId : 'outros';
   const src = logoDoBanco(id);
   return src
-    ? html`<span class="selo"><img src="${src}" alt="" loading="lazy"></span>`
+    ? html`<span class="selo"><img src="${src}" alt="" decoding="sync"></span>`
     : html`<span class="selo selo--icone">${icone(BANCOS[id]?.icone || 'carteira', 18)}</span>`;
 }

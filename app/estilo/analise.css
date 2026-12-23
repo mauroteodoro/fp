@@ -2,16 +2,15 @@
 .analise { padding-bottom: 40px; }
 .analise ul, .analise ol, ul.ana-itens { list-style: none; margin: 0; padding: 0; }
 .ana-cats { display: grid; }
-.ana-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--pilula); background: var(--sutil); margin-bottom: 14px; }
+.ana-modo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--pilula); background: var(--sutil); margin-bottom: var(--vao); }
 .ana-modo button { height: 40px; border-radius: var(--pilula); color: var(--texto-2); transition: background-color .25s, color .25s; }
 .ana-modo button[aria-pressed="true"] { background: var(--tinta); color: var(--sobre-tinta); font-weight: 500; }
-.analise .ext-mes { margin-bottom: 8px; }
-.ana-total { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 8px 0 18px; }
+.ana-total { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 0 0 var(--vao); }
 .ana-total > span:first-child { color: var(--texto-2); font-size: 14px; }
 .ana-selo { display: inline-flex; align-items: center; justify-content: center; gap: 4px; font-size: 12.5px; padding: 5px 10px; border-radius: var(--pilula); background: var(--sutil); color: var(--texto-2); }
 .ana-selo--mais { color: var(--perda); background: rgba(var(--perda-rgb), .12); }
 .ana-selo--menos { color: var(--ganho); background: rgba(var(--ganho-rgb), .12); }
-.ana-bloco { background: var(--cartao); border: 0; border-radius: 26px; padding: 18px 16px; margin-bottom: 14px; box-shadow: var(--sombra-cartao); }
+.ana-bloco { background: var(--cartao); border: 0; border-radius: 26px; padding: 18px 16px; margin-bottom: var(--vao); box-shadow: var(--sombra-cartao); }
 .ana-bloco h2 { font-size: 17px; font-weight: 500; margin-bottom: 12px; }
 .ana-bloco__topo { display: flex; justify-content: space-between; align-items: center; }
 .ana-ic { flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--cor, var(--tinta)); background: color-mix(in srgb, var(--cor, var(--tinta)) 16%, transparent); }

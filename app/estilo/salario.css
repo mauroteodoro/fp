@@ -1,6 +1,6 @@
 /* Salário: mesmo desenho do Extrato (extrato.css) e das listas do Início
    (inicio.css). Aqui só o recibo em blocos, a conta de cada linha e a impressão. */
-.sal-abas { margin: -6px 0 14px; }
+.sal-abas { margin: -6px 0 var(--vao); }
 .sal-partes--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .sal-aviso { margin-top: 16px; padding: 12px 14px; border-radius: var(--raio-p); font-size: 14px; line-height: 1.45; background: rgba(var(--atencao-rgb), .1); }
@@ -11,7 +11,7 @@
 /* O que cai na conta no mês e o que dá para acrescentar */
 .sal-saldo { padding-bottom: 4px; }
 .sal-saldo .ext-saldo__valor { margin-bottom: 6px; }
-.sal-por { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.sal-por { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--vao); }
 .sal-por .ini-mais { height: 36px; }
 .sal-comece { display: grid; justify-items: start; gap: 10px; padding: 24px 0; }
 .sal-comece h2 { font-size: 20px; font-weight: 500; }
@@ -36,7 +36,7 @@
 .conta .conta__total > span, .conta .conta__total > b { color: var(--texto); font-weight: 500; }
 
 /* Blocos do recibo */
-.sal-bloco { margin-top: 28px; }
+.sal-bloco { margin-top: var(--vao-secao); }
 .sal-bloco__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
 .sal-bloco__topo h2 { min-width: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
 .sal-editar { flex: none; }

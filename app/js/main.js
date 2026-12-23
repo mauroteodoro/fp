@@ -1,4 +1,4 @@
-// Início do Vard: o cabeçalho e, abaixo dele, o login ou as telas (Banco,
+// Início do Vard: o cabeçalho e, abaixo dele, o login ou as telas (Carteira,
 // Extrato, Salário, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
@@ -21,7 +21,7 @@ import { montarBackup } from './telas/backup.js';
 import { montarSobre } from './telas/sobre.js';
 import { montarConfiguracoes } from './telas/configuracoes.js';
 import { abrirLancamento } from './telas/lancamento.js';
-import { ligarDeslizar, entrarPeloLado } from './ui/deslizar.js';
+import { ligarDeslizar } from './ui/deslizar.js';
 import { ligarCalculadora } from './ui/calculadora.js';
 import { abrirAssistente } from './telas/assistente.js';
 import { montarPerfil } from './telas/perfil.js';
@@ -34,8 +34,10 @@ import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { paginaPronta } from './ui/abertura.js';
+import { preCarregarLogos } from './dados/bancos.js';
 
 aplicarTema();
+preCarregarLogos();
 aplicarOcultos();
 travarZoom();
 ligarBarras();
@@ -56,8 +58,8 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Banco', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', ajustes: 'Configurações' };
-/** Na barra: o Banco (a tela inicial) primeiro; o resto entra em "Mais". */
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', ajustes: 'Configurações' };
+/** Na barra: a Carteira (a tela inicial) primeiro; o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
@@ -68,7 +70,7 @@ const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: '
 /** Telas que se abrem por "Mais"; as outras, pelas Configurações. */
 const DE_MAIS = ['contas', 'cartoes', 'metas'];
 
-/** Barra fixa: cinco abas iguais, com o Painel no meio; "Mais" guarda o resto. */
+/** Barra fixa: cinco abas iguais; "Mais" guarda o resto. */
 function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
   const desenho = (ic) => [icone(ic, 22, 'ic--vazio'), icone(CHEIOS[ic] || ic, 22, 'ic--cheio')];
@@ -115,7 +117,7 @@ function mostrarTela() {
   else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { email: dadosAtuais.conta?.email, sair });
   else if (atual === 'perfil') {
     const guia = location.hash === '#/perfil/guia';
-    if (guia) history.replaceState(null, '', '#/perfil');
+    if (guia) history.replaceState(history.state, '', '#/perfil');
     montarPerfil(caixa, dadosAtuais, { abrirGuia: guia, aoMudar: atualizarBarra });
   } else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
   if (!NA_BARRA.some(([x]) => x === atual)) {
@@ -128,26 +130,48 @@ function mostrarTela() {
   else norte.insertAdjacentHTML('beforeend', barra(atual).__html);
   document.body.classList.add('com-barra');
   scrollTo(0, 0);
-  if (sentido) { entrarPeloLado(caixa.querySelector('section'), sentido); sentido = 0; }
 }
 /** Redesenha a tela quando o assistente salva algo, sem fechar a conversa. */
 const conversar = () => abrirAssistente(dadosAtuais, { aoMudar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
-/** Para onde o dedo leva: nas abas, a vizinha; dentro de uma tela, volta. */
-let sentido = 0;
-const caminho = [location.hash];
+// O caminho andado dentro do app: cada tela aberta tem um número no histórico.
+// Voltar e avançar (botão ou dedo) só passam pelo que já foi aberto.
+history.scrollRestoration = 'manual';
+let pos = history.state?.i ?? 0;
+let ultima = pos;
+history.replaceState({ i: pos }, '');
+/** Como cada tela ficou ao sair dela, para a prévia do gesto e a volta no mesmo ponto. */
+const fotos = new Map();
+function fotografar() {
+  const caixa = norte.querySelector(':scope > div:not(.barra-telas):not(.previa)');
+  if (!caixa || !dadosAtuais) return;
+  const no = caixa.cloneNode(true);
+  no.querySelector('.botao-novo')?.remove();
+  no.querySelectorAll('.arrastando').forEach((el) => { el.classList.remove('arrastando'); el.style.transform = el.style.transition = ''; });
+  fotos.set(pos, { no, y: scrollY });
+}
+/** Acerta a posição depois de trocar o endereço. Devolve true se foi voltar/avançar. */
+function registrar() {
+  const i = history.state?.i;
+  if (i !== undefined) { pos = i; ultima = Math.max(ultima, pos); return true; }
+  pos += 1;
+  ultima = pos;
+  history.replaceState({ i: pos }, '');
+  for (const k of fotos.keys()) if (k >= pos) fotos.delete(k);
+  return false;
+}
 function voltar() {
-  sentido = -1;
-  if (caminho.length > 1) history.back();
+  if (pos > 0) history.back();
   else location.hash = '#/inicio';
 }
-function vizinha(lado) {
-  if (!dadosAtuais) return null;
-  const i = NA_BARRA.findIndex(([x]) => x === telaDoEndereco());
-  if (i < 0) return lado < 0 ? voltar : null;
-  const alvo = NA_BARRA[i + lado]?.[0];
-  return alvo ? () => { sentido = lado; location.hash = `#/${alvo}`; } : null;
-}
-ligarDeslizar(norte, vizinha);
+const tirarPrevia = ligarDeslizar(norte, {
+  previa: (lado) => {
+    const alvo = pos + lado;
+    if (!dadosAtuais || alvo < 0 || alvo > ultima) return null;
+    // sem foto (o app foi recarregado), a prévia vem em branco
+    return fotos.get(alvo) || { no: document.createElement('div'), y: 0 };
+  },
+  ir: (lado) => history.go(lado),
+});
 /** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
 function marcarAba(nav, atual) {
   const id = NA_BARRA.some(([x]) => x === atual) ? atual : DE_MAIS.includes(atual) ? 'mais' : null;
@@ -170,9 +194,11 @@ norte.addEventListener('click', (e) => {
   }
 });
 addEventListener('hashchange', () => {
-  // o caminho andado dentro do app, para o "voltar" nunca sair dele
-  if (caminho.at(-2) === location.hash) caminho.pop(); else caminho.push(location.hash);
+  fotografar();
+  const jaAberta = registrar();
   mostrarTela();
+  tirarPrevia();
+  if (jaAberta) scrollTo(0, fotos.get(pos)?.y || 0);
 });
 // o destaque muda no instante do toque, antes de a tela ser montada
 norte.addEventListener('click', (e) => {
@@ -191,7 +217,7 @@ function perguntarContaAntiga() {
     <p class="suave">Esta conta ainda não tem nada salvo. Se seus dados estão num acesso com e-mail e senha, entre com ele uma vez e as duas contas ficam ligadas.</p>
     <button type="button" class="botao botao--branco" data-antiga>Já uso, com e-mail e senha</button>
     <button type="button" class="botao botao--vidro" data-nova>É a minha primeira vez</button></section>`);
-  norte.querySelector('[data-nova]').onclick = () => { history.replaceState(null, '', '#/perfil/guia'); mostrarTela(); };
+  norte.querySelector('[data-nova]').onclick = () => { history.replaceState(history.state, '', '#/perfil/guia'); mostrarTela(); };
   norte.querySelector('[data-antiga]').onclick = async (e) => {
     e.target.disabled = true;
     try { await trocarPelaContaDeEmail(); } catch (erro) {
@@ -220,7 +246,7 @@ app.addEventListener('click', (e) => {
   if (!e.target.closest('[data-buscar]') || !dadosAtuais) return;
   abrirBusca(dadosAtuais, {
     irParaExtrato: () => {
-      if (telaDoEndereco() !== 'extrato') history.pushState(null, '', '#/extrato');
+      if (telaDoEndereco() !== 'extrato') { fotografar(); history.pushState(null, '', '#/extrato'); registrar(); }
       mostrarTela();
     },
   });

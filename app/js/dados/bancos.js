@@ -10,6 +10,18 @@ export const BANCOS = {
   carteira: { nome: 'Carteira Física', icone: 'dinheiro' }, outros: { nome: 'Outra Conta', icone: 'carteira' },
 };
 
+let logosNaMemoria = null;
+/** Baixa e decodifica os logos antes de qualquer lista pedir (senão piscam). */
+export function preCarregarLogos() {
+  logosNaMemoria ||= Object.keys(BANCOS).map(logoDoBanco).filter(Boolean).map((src) => {
+    const img = new Image();
+    img.src = src;
+    img.decode?.().catch(() => {});
+    return img;
+  });
+  return logosNaMemoria;
+}
+
 /** Ordem em que os bancos aparecem para escolher. */
 export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'nubank', 'original', 'picpay', 'c6', 'bb', 'next', 'xp', 'rico', 'carteira', 'outros'];
 

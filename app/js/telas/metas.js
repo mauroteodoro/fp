@@ -24,7 +24,7 @@ const prazoMeta = (m) => {
 function situacaoMeta(m) {
   if (m.falta <= 0.005) return html`<span class="entra">Meta alcançada</span>`;
   if (m.chega) return html`<span class="entra">As sobras até lá cobrem</span> · guarde ${valor(m.porMes)}${m.alvoIdx > 1 ? ' por mês' : ''}`;
-  return html`<span class="sai">Faltam ${valor(m.deficit)} até lá</span>`;
+  return html`<span class="sai">Projeção para ${nomeMes(m.mesAlvo)}: ficam faltando ${valor(m.deficit)}</span>`;
 }
 
 
@@ -40,7 +40,7 @@ export function telaMetas(dados, hoje = new Date()) {
     <div class="ext-saldo">
       <div class="ext-saldo__topo"><span>Separado para suas metas</span></div>
       <div class="ext-saldo__valor">${valorGrande(guardado)}</div>
-      <p class="suave pequeno">${falta > 0.005 ? html`Falta juntar ${valor(falta)}` : 'Tudo alcançado'}</p>
+      ${p.metas.length > 1 ? html`<p class="suave pequeno">${falta > 0.005 ? html`Faltam ${valor(falta)} somando todas` : 'Tudo alcançado'}</p>` : ''}
     </div>
     <ul class="ini-lista">
       ${p.metas.map((m) => html`
@@ -48,7 +48,7 @@ export function telaMetas(dados, hoje = new Date()) {
         <button type="button" class="ini-meta" data-meta="${m.id}">
           <span class="ini-meta__topo"><b>${m.nome}</b><span>${valor(m.guardado)} <small>de ${valor(m.valor)}</small></span></span>
           <span class="ini-meta__barra" aria-hidden="true"><i style="width:${m.pct.toFixed(1)}%"></i></span>
-          <span class="ini-meta__info"><span>${prazoMeta(m)}</span><span>Falta ${valor(m.falta)}</span></span>
+          <span class="ini-meta__info"><span>${prazoMeta(m)}</span>${m.falta > 0.005 ? html`<span>Falta juntar ${valor(m.falta)}</span>` : ''}</span>
           <span class="ini-meta__situacao">${situacaoMeta(m)}</span>
           ${m.excedente > 0.005 ? html`<span class="ini-meta__alerta">${icone('alerta', 14)}<span class="rot">${valor(m.excedente)} separados não estão mais nas contas</span></span>` : ''}
         </button>
@@ -114,7 +114,7 @@ function detalheMeta(m, p) {
     ? html`Você já tem o valor da meta. Ele fica separado e não entra no “pode gastar”.`
     : m.chega
       ? html`Faltam ${valor(m.falta)} em ${m.alvoIdx || 'menos de 1'} ${m.alvoIdx === 1 ? 'mês' : 'meses'}. Com as receitas e despesas lançadas até ${quando}, as sobras cobrem: guardando ${valor(m.porMes)}${m.alvoIdx > 1 ? ' por mês' : ''} você chega lá, e ${nomeMes(m.mesAlvo)} ainda termina com ${valor(m.folgaNoMes)}.`
-      : html`Faltam ${valor(m.falta)} até ${quando}. Com o que está lançado, as sobras não cobrem: falta ${valor(m.deficit)} no caminho. Dá para entrar mais dinheiro, cortar gastos ou mudar o prazo.`;
+      : html`Falta juntar ${valor(m.falta)} até ${quando}. Pela projeção, com o que está lançado, as sobras não cobrem tudo: ficariam faltando ${valor(m.deficit)}. Dá para entrar mais dinheiro, cortar gastos ou mudar o prazo.`;
   return html`
   <header class="folha__topo"><span class="etiqueta ${m.falta <= 0.005 || m.chega ? 'etiqueta--ok' : 'etiqueta--perigo'}">${m.falta <= 0.005 ? 'Alcançada' : m.chega ? 'No caminho' : 'Não fecha'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
   <h2 class="folha__titulo">${m.nome}</h2>

@@ -305,12 +305,30 @@ def cubo(x, y, r, cor, sw):
     h = r * .5
     P = f'M{x} {y-r}L{x+r*.87} {y-h}V{y+h}L{x} {y+r}L{x-r*.87} {y+h}V{y-h}ZM{x-r*.87} {y-h}L{x} {y}L{x+r*.87} {y-h}'
     return f'<path d="{P}" fill="none" stroke="{cor}" stroke-width="{sw}" stroke-linejoin="round" stroke-linecap="round"/>'
-def original(nome, c1, c2, trama, hexa, bandeira, tinta='#fff', chip_metal='prata'):
+def cubos_original():
+    """Os dois cubos grandes do fundo, medidos nas fotos retificadas dos cartões (856x540 / 2):
+    cubos isométricos de raio 120; cada face é só um escurecido leve, em degradê."""
+    d, c = '', ''
+    w = 103.9  # raio × cos 30°
+    def face(i, pts, x1, y1, x2, y2, a1, a2):
+        nonlocal d, c
+        d += f'<linearGradient id="c{i}" gradientUnits="userSpaceOnUse" x1="{f2(x1)}" y1="{f2(y1)}" x2="{f2(x2)}" y2="{f2(y2)}"><stop offset="0" stop-color="#000" stop-opacity="{a1}"/><stop offset="1" stop-color="#000" stop-opacity="{a2}"/></linearGradient>'
+        c += '<path d="M' + 'L'.join(f'{f2(x)} {f2(y)}' for x, y in pts) + f'Z" fill="url(#c{i})"/>'
+    # (cx, cy, [(a1, a2) do topo, da esquerda e da direita])
+    for k, (cx, cy, (ta, la, ra)) in enumerate([(323, 122.5, ((.08, .025), (.1, 0), (.075, .065))),
+                                              (182, 256, ((.07, .05), (.12, .07), (.095, .03)))]):
+        topo, se, ie, base, idr, sdr, meio = (cx, cy - 120), (cx - w, cy - 60), (cx - w, cy + 60), (cx, cy + 120), (cx + w, cy + 60), (cx + w, cy - 60), (cx, cy)
+        face(3*k, [topo, sdr, meio, se], cx, cy - 120, cx, cy, *ta)
+        face(3*k+1, [se, meio, base, ie], cx - w, cy, cx, cy, *la)
+        face(3*k+2, [meio, sdr, idr, base], cx, cy, cx + w, cy, *ra)
+    return d, c
+
+def original(nome, c1, c2, trama, bandeira, tinta='#fff', chip_metal='prata'):
     pat = f'<pattern id="t" width="7" height="6" patternUnits="userSpaceOnUse"><path d="M.4 3Q3.5 -.6 6.600 3" fill="none" stroke="{trama}" stroke-width=".8"/><path d="M-3.100 6Q0 2.400 3.100 6M3.900 6Q7 2.400 10.100 6" fill="none" stroke="{trama}" stroke-width=".8"/></pattern>'
-    def hx(cx, cy, r): return f'<path d="M{cx} {cy-r}L{cx+r*.87} {cy-r/2}V{cy+r/2}L{cx} {cy+r}L{cx-r*.87} {cy+r/2}V{cy-r/2}Z" fill="{hexa[0]}" fill-opacity="{hexa[1]}"/>'
-    c = R('url(#f)') + hx(318, 108, 108) + hx(181, 242, 108) + R('url(#t)')
+    defs, faces = cubos_original()
+    c = R('url(#f)') + faces + R('url(#t)')
     c += cubo(367, 58, 28, tinta, 4) + chip(50, 93, 54, 41, chip_metal) + onda(133, 114, 33, tinta, .9) + bandeira
-    salva(nome, 428, 270, c, grad('f', [(0, c1), (1, c2)], 0, 0, 1, 0) + pat)
+    salva(nome, 428, 270, c, grad('f', [(0, c1), (1, c2)], 0, 0, 1, 0) + pat + defs)
 
 # ---------------- Revolut ----------------
 def ultra():
@@ -441,7 +459,7 @@ pp_card(); pp_platinum()
 RAIO[0] = 'deitado'
 xp_visa(); xp_one(); rico_virtual()
 mc_cor = master(366, 207, 25)
-original('original-verde', '#046b2f', '#0a9a48', '#35b56a55', ('#000', .09), mc_cor)
-original('original-gold', '#8a682f', '#b8934c', '#f1dca055', ('#000', .09), mc_cor)
-original('original-platinum', '#54575c', '#83878d', '#ffffff26', ('#000', .1), mc_cor)
+original('original-verde', '#015c2b', '#019244', '#35b56a4d', mc_cor)
+original('original-gold', '#7b6231', '#9a7942', '#f1dca040', mc_cor)
+original('original-platinum', '#4d4e51', '#585a5e', '#ffffff1c', mc_cor)
 print(len(os.listdir(OUT)))

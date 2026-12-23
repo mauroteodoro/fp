@@ -24,8 +24,14 @@ const IA_FALSA = async (ctx) => {
     const { pg, ctx } = await t.abrir({ tema, largura });
     const enviar = async (q) => { await pg.fill('.as-caixa input', q); await pg.press('.as-caixa input', 'Enter'); await pg.waitForTimeout(250); };
     const gravadas = () => pg.evaluate(() => window.__gravacoes.length);
+    // o tom é escolhido uma vez, em Configurações; a conversa não tem seletor
+    await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('[data-tom="sincerao"]');
+    await pg.click('[data-tom="sincerao"]');
+    await t.semVazar(pg, '.conf', `configurações ${largura}`);
+    await t.print(pg, `configuracoes-${tema}-${largura}`, true);
+    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('[data-assistente]');
     await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
-    await pg.click('.as .segmento__op:has([value=sincerao])');
+    t.conferir(await pg.locator('.as [name=tom]').count() === 0, 'seletor de tom ainda na conversa');
     await enviar('quanto gastei este mês?');
     t.conferir(/você gastou R\$/.test(await t.texto(pg, '.as-falas')), `sem total (${largura})`);
     await enviar('gastei 25,90 no mercado ontem');
