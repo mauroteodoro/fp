@@ -10,6 +10,7 @@ import { contasPorBanco, ehCofrinho } from './contas.js';
 import { faturaDoMes, faturaAtual, faturaDaCompra, ultimaForma, FORMAS } from './cartoes.js';
 import { lerDataBR, dataBR, nomeMes, diasNoMes } from './datas.js';
 import { formatarMoeda, paraNumero } from './dinheiro.js';
+import { sugerirCategoria } from './categorizar.js';
 import { BANCOS } from '../dados/bancos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 
@@ -352,24 +353,6 @@ const AJUDA = 'Posso responder quanto você gastou ou recebeu em qualquer perío
 
 // ---------- Novo lançamento ----------
 
-const PISTAS = [
-  [/ifood|i-food|rappi|delivery|lanche|pizza|hamburg/, 'Alimentação', 'Delivery'],
-  [/restaurante|almoco|jantar|bar\b/, 'Alimentação', 'Restaurantes'],
-  [/padaria|pao\b|cafe\b/, 'Alimentação', 'Padaria'],
-  [/mercado|supermercado|atacad|feira|acougue/, 'Alimentação', 'Supermercado'],
-  [/gasolina|etanol|combustivel|alcool|diesel|posto/, 'Transporte', 'Combustível'],
-  [/uber|\b99\b|taxi|corrida/, 'Transporte', 'Aplicativo'],
-  [/onibus|metro|passagem|trem/, 'Transporte', 'Transporte Público'],
-  [/oficina|mecanico|pneu|lavagem/, 'Transporte', 'Manutenção'],
-  [/farmacia|remedio/, 'Saúde', 'Farmácia'],
-  [/medico|consulta|dentista/, 'Saúde', 'Consultas'],
-  [/aluguel/, 'Moradia', 'Aluguel'], [/condominio/, 'Moradia', 'Condomínio'], [/\bluz\b|energia/, 'Moradia', 'Energia'], [/\bagua\b/, 'Moradia', 'Água'], [/internet/, 'Moradia', 'Internet'],
-  [/netflix|spotify|prime|disney|hbo|assinatura/, 'Lazer', 'Assinaturas'],
-  [/cinema|show\b|jogo|passeio|viagem/, 'Lazer', 'Saídas'],
-  [/faculdade|curso|escola|livro/, 'Educação', ''],
-  [/freela|venda|rendimento/, 'Renda Extra', ''],
-];
-
 const RE_VALOR = /(?:r\$ ?)?\b(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)( ?mil\b)?(?: ?(?:reais|real|conto[s]?|pila[s]?))?/g;
 const VERBO_SAIDA = /\b(gastei|paguei|comprei|torrei|gasto de|despesa de)\b/;
 const VERBO_ENTRADA = /\b(recebi|ganhei|entrou|entrada de|caiu)\b/;
@@ -410,21 +393,12 @@ function descricaoDe(original, trechoValor) {
 }
 
 function categoriaDe(dados, descricao, texto, receita) {
-  const cats = listaDeCategorias(dados);
-  const acha = (nome) => cats.find((c) => semAcento(c.nome) === semAcento(nome));
-  // como a pessoa classificou da última vez
-  const chave = semAcento(descricao);
-  if (chave.length > 2) {
-    const antes = [...dados.lancamentos].reverse().find((l) => semAcento(l.descricao) === chave && acha(l.categoria));
-    if (antes) return { categoria: antes.categoria, subcategoria: antes.subcategoria || '' };
-  }
-  for (const [re, cat, sub] of PISTAS) {
-    if (!re.test(texto)) continue;
-    const c = acha(cat);
-    if (c) return { categoria: c.nome, subcategoria: (c.subcategorias || []).find((s) => semAcento(s) === semAcento(sub)) || '' };
-  }
-  const resto = acha(receita ? 'Renda Extra' : 'Outros') || acha('Outros') || cats[0];
-  return { categoria: resto?.nome || 'Outros', subcategoria: '' };
+  const categorias = listaDeCategorias(dados);
+  const opcoes = { categorias, lancamentos: dados.lancamentos, receita };
+  const s = sugerirCategoria(descricao, opcoes) || sugerirCategoria(texto, opcoes);
+  if (s) return s;
+  const acha = (nome) => categorias.find((c) => c.nome === nome);
+  return { categoria: (acha(receita ? 'Renda Extra' : 'Outros') || acha('Outros') || categorias[0])?.nome || 'Outros', subcategoria: '' };
 }
 
 /** Monta o rascunho de um lançamento (os mesmos campos do formulário). */
