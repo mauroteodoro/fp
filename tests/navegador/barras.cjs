@@ -62,7 +62,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
       const barra = () => pg.evaluate(() => {
         const b = document.querySelector('.barra-telas').getBoundingClientRect();
-        const c = document.querySelector('.barra-telas__centro').getBoundingClientRect();
+        const c = document.querySelectorAll('.barra-telas__item')[2].getBoundingClientRect();
         return { folga: Math.round(innerHeight - b.bottom), lados: Math.round(b.left), inteira: b.bottom <= innerHeight && b.top > 0, meio: Math.round(c.left + c.width / 2 - (b.left + b.right) / 2), rolou: document.body.classList.contains('rolou'),
           vidro: getComputedStyle(document.querySelector('.cabecalho'), '::before').opacity, filtro: getComputedStyle(document.querySelector('.barra-telas')).backdropFilter };
       });

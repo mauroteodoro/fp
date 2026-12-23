@@ -1,5 +1,5 @@
 /* Lupa (js/telas/busca.js) */
-body:not(.com-barra) .botao-busca, body:not(.com-barra) [data-olho-topo], html[data-versao="classico"] .botao-busca { display: none; }
+body:not(.com-barra) .botao-busca, body:not(.com-barra) [data-olho-topo] { display: none; }
 .busca { min-height: 55dvh; }
 .busca__campo { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 52px; border-radius: var(--pilula); background: var(--campo); border: 1px solid var(--borda); position: sticky; top: 0; z-index: 2; margin-top: 8px; }
 .busca__campo input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; color: var(--texto); font: inherit; font-size: 16px; outline: none; }

@@ -7,8 +7,8 @@ import { carregarLegado, extrair } from '../legado.mjs';
 import { salvarPerfil, salvarCategoria } from '../../app/js/motor/ajustes.js';
 
 const raiz = new URL('../../', import.meta.url);
-const perfilJs = readFileSync(new URL('js/features/perfil.js', raiz), 'utf8');
-const ferias = readFileSync(new URL('js/features/ferias.js', raiz), 'utf8');
+const perfilJs = readFileSync(new URL('tests/legado/js/features/perfil.js', raiz), 'utf8');
+const ferias = readFileSync(new URL('tests/legado/js/features/ferias.js', raiz), 'utf8');
 
 function corpo(fonte, marcador) {
   const i = fonte.indexOf(marcador);

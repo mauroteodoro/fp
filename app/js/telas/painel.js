@@ -1,4 +1,4 @@
-// Painel: só o essencial à primeira vista; o resto fica a um toque. De cima para baixo:
+// Banco (a tela inicial): só o essencial à primeira vista; o resto fica a um toque. De cima para baixo:
 // 1) Quanto você tem hoje e quanto há em cada banco (tocar abre as contas).
 // 2) Quanto sobra ou falta em cada dinheiro do mês: salário e vale; férias, 13º
 //    e bônus só aparecem nos meses em que existem (motor/recebimentos.js).
@@ -46,7 +46,6 @@ function blocoHoje(dados, p) {
     <div class="ini-heroi">
       <div class="ini-hoje__topo">
         <span>Você tem hoje</span>
-        <button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>
       </div>
       <div class="ini-hoje__valor ${h.total < 0 && !oculto ? 'negativo' : ''}">${valorGrande(h.total)}</div>
       ${guardado > 0.005 ? html`<p class="ini-hoje__guardado">${valor(guardado)} guardados</p>` : ''}
@@ -255,7 +254,7 @@ export function telaInicio(dados, hoje = new Date()) {
   const p = projecaoMensal(dados, hoje, { meses: 12 });
   return html`
   <section class="inicio">
-    <header class="extrato__topo"><h1 class="extrato__titulo">Painel</h1></header>
+    <header class="extrato__topo"><h1 class="extrato__titulo">Banco</h1></header>
     ${blocoHoje(dados, p)}
     <button type="button" class="ini-vidro ini-perguntar" data-assistente><span class="ini-perguntar__ic">${icone('conversa', 20)}</span><span class="ini-perguntar__texto"><b>Pergunte ao Vard</b><small>Gastos, resumos e dicas</small></span>${icone('seta', 16)}</button>
     ${blocoResumo(dados, hoje)}
@@ -586,5 +585,5 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
   }
 }
 
-/** A tela "Contas": mesmas folhas do Painel, para criar, editar e apagar. */
+/** A tela "Contas": mesmas folhas do Banco, para criar, editar e apagar. */
 export const montarContas = (alvo, dados) => montarInicio(alvo, dados, { tela: telaContas });

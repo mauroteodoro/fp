@@ -1,10 +1,10 @@
-// Início do Norte: o cabeçalho e, abaixo dele, o login ou as telas (Painel,
+// Início do Vard: o cabeçalho e, abaixo dele, o login ou as telas (Banco,
 // Extrato, Salário, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
 import { aoMudarSessao, sair, dadosDaConta, trocarPelaContaDeEmail } from './firebase.js';
 import { carregarDados } from './dados/repositorio.js';
-import { montarCabecalho, definirConta, definirNome, definirAvatar, atualizarOlho } from './telas/cabecalho.js';
+import { montarCabecalho, definirNome, definirAvatar } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
 import { montarExtrato } from './telas/extrato.js';
 import { montarInicio, montarContas } from './telas/painel.js';
@@ -19,16 +19,16 @@ import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarBackup } from './telas/backup.js';
 import { montarSobre } from './telas/sobre.js';
+import { montarConfiguracoes } from './telas/configuracoes.js';
+import { abrirLancamento } from './telas/lancamento.js';
+import { ligarDeslizar, entrarPeloLado } from './ui/deslizar.js';
 import { ligarCalculadora } from './ui/calculadora.js';
 import { abrirAssistente } from './telas/assistente.js';
 import { montarPerfil } from './telas/perfil.js';
-import { avatar, fotoDaPessoa } from './ui/avatar.js';
 import { icone } from './ui/icones.js';
-import { logo } from './ui/marca.js';
 import { abrirFolha } from './ui/folha.js';
 import { topoFolha } from './ui/campos.js';
-import { escolherTema } from './ui/tema.js';
-import { aplicarOcultos, alternarOcultos, valoresOcultos } from './ui/valores.js';
+import { aplicarOcultos } from './ui/valores.js';
 import { html, montar, avisar, seguro } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
@@ -56,40 +56,35 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Painel', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre' };
-/** Na barra, o Painel fica no meio; o resto entra em "Mais". */
-const NA_BARRA = [['extrato', 'movimentos'], ['salario', 'dinheiro'], ['inicio', ''], ['analise', 'pizza']];
+const TELAS = { inicio: 'Banco', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', ajustes: 'Configurações' };
+/** Na barra: o Banco (a tela inicial) primeiro; o resto entra em "Mais". */
+const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
 
 /** Na aba atual o ícone fica cheio. */
-const CHEIOS = { movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
+const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
+
+/** Telas que se abrem por "Mais"; as outras, pelas Configurações. */
+const DE_MAIS = ['contas', 'cartoes', 'metas'];
 
 /** Barra fixa: cinco abas iguais, com o Painel no meio; "Mais" guarda o resto. */
 function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
   const desenho = (ic) => [icone(ic, 22, 'ic--vazio'), icone(CHEIOS[ic] || ic, 22, 'ic--cheio')];
-  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item ${id === 'inicio' ? 'barra-telas__centro' : ''}" ${id === atual ? html`aria-current="page"` : ''}>${aba(id === 'inicio' ? logo(22) : desenho(ic), TELAS[id])}</a>`;
+  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${aba(desenho(ic), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">${NA_BARRA.map(item)}
-    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${atual === 'perfil' || atual === 'metas' || atual === 'cartoes' || atual === 'contas' || atual === 'categorias' || atual === 'backup' || atual === 'sobre' ? html`aria-current="page"` : ''}>${aba(fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : desenho('grade'), 'Mais')}</button></nav>`;
+    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${DE_MAIS.includes(atual) ? html`aria-current="page"` : ''}>${aba(desenho('grade'), 'Mais')}</button></nav>`;
 }
 
-/** As outras telas e atalhos, num quadro que cresce junto com o app. */
-function abrirMais(botao) {
-  const escuro = document.documentElement.dataset.tema === 'escuro';
+/** O que é do dinheiro e não cabe na barra. O que é do app fica em Configurações. */
+function abrirMais() {
   const tile = (attr, ic, nome) => html`<button type="button" class="mais__item" ${seguro(attr)}>${ic}<span>${nome}</span></button>`;
   const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
-    ${tile('data-ir="perfil"', fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--g') : icone('pessoa', 24), 'Perfil')}
-    ${tile('data-ir="contas"', icone('dinheiro', 24), 'Contas')}
-    ${tile('data-ir="cartoes"', icone('cartao', 24), 'Cartões')}
-    ${tile('data-ir="metas"', icone('alvo', 24), 'Metas')}
-    ${tile('data-ir="categorias"', icone('etiqueta', 24), 'Categorias')}
-    ${tile('data-ir="backup"', icone('documento', 24), 'Backup')}
-    ${tile('data-novo-lancamento', icone('mais', 24), 'Lançar')}
-    ${tile('data-assistente-mais', icone('conversa', 24), 'Assistente')}
-    ${tile('data-ir="sobre"', logo(22), 'Sobre o Vard')}
-    ${tile('data-ocultar', icone(valoresOcultos() ? 'olho' : 'olhoFechado', 24), valoresOcultos() ? 'Mostrar valores' : 'Esconder valores')}
-    ${tile('data-tema-mais', icone(escuro ? 'sol' : 'lua', 24), escuro ? 'Tema claro' : 'Tema escuro')}
+    ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
+    ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
+    ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
+    ${tile('data-assistente-mais', icone('conversa', 22), 'Assistente')}
   </div>`, {
     rotulo: 'Mais',
     aoClicar: (e) => {
@@ -97,14 +92,7 @@ function abrirMais(botao) {
       if (!b) return;
       folha.fechar();
       if (b.hasAttribute('data-assistente-mais')) conversar();
-      else if (b.dataset.ir) location.hash = `#/${b.dataset.ir}`;
-      else if (b.hasAttribute('data-novo-lancamento')) {
-        if (telaDoEndereco() !== 'extrato') { history.pushState(null, '', '#/extrato'); mostrarTela(); }
-        norte.querySelector('[data-novo]')?.click();
-      } else if (b.hasAttribute('data-ocultar')) { alternarOcultos(); atualizarOlho(app); mostrarTela(); } else {
-        const r = botao.getBoundingClientRect();
-        escolherTema(escuro ? 'claro' : 'escuro', { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-      }
+      else location.hash = `#/${b.dataset.ir}`;
     },
   });
 }
@@ -124,21 +112,45 @@ function mostrarTela() {
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
   else if (atual === 'sobre') montarSobre(caixa);
+  else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { email: dadosAtuais.conta?.email, sair });
   else if (atual === 'perfil') {
     const guia = location.hash === '#/perfil/guia';
     if (guia) history.replaceState(null, '', '#/perfil');
     montarPerfil(caixa, dadosAtuais, { abrirGuia: guia, aoMudar: atualizarBarra });
   } else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
+  if (!NA_BARRA.some(([x]) => x === atual)) {
+    caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela"><button type="button" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
+  }
+  if (atual === 'inicio' || atual === 'analise') {
+    caixa.insertAdjacentHTML('beforeend', `<button type="button" class="botao-novo" data-novo-global aria-label="Novo lançamento">${icone('mais', 20).__html}<span class="rot">Novo</span></button>`);
+  }
   if (antiga) marcarAba(antiga, atual);
   else norte.insertAdjacentHTML('beforeend', barra(atual).__html);
   document.body.classList.add('com-barra');
   scrollTo(0, 0);
+  if (sentido) { entrarPeloLado(caixa.querySelector('section'), sentido); sentido = 0; }
 }
 /** Redesenha a tela quando o assistente salva algo, sem fechar a conversa. */
 const conversar = () => abrirAssistente(dadosAtuais, { aoMudar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
+/** Para onde o dedo leva: nas abas, a vizinha; dentro de uma tela, volta. */
+let sentido = 0;
+const caminho = [location.hash];
+function voltar() {
+  sentido = -1;
+  if (caminho.length > 1) history.back();
+  else location.hash = '#/inicio';
+}
+function vizinha(lado) {
+  if (!dadosAtuais) return null;
+  const i = NA_BARRA.findIndex(([x]) => x === telaDoEndereco());
+  if (i < 0) return lado < 0 ? voltar : null;
+  const alvo = NA_BARRA[i + lado]?.[0];
+  return alvo ? () => { sentido = lado; location.hash = `#/${alvo}`; } : null;
+}
+ligarDeslizar(norte, vizinha);
 /** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
 function marcarAba(nav, atual) {
-  const id = NA_BARRA.some(([x]) => x === atual) ? atual : 'mais';
+  const id = NA_BARRA.some(([x]) => x === atual) ? atual : DE_MAIS.includes(atual) ? 'mais' : null;
   for (const el of nav.querySelectorAll('.barra-telas__item')) {
     const este = el.hasAttribute('data-mais') ? 'mais' : el.getAttribute('href').slice(2);
     if (este === id) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
@@ -148,15 +160,20 @@ function marcarAba(nav, atual) {
 function atualizarBarra() {
   definirNome(app, dadosAtuais.perfil?.nome || dadosAtuais.conta?.nome);
   definirAvatar(app, dadosAtuais);
-  const item = norte.querySelector('.barra-telas [data-mais] .barra-telas__ic');
-  if (item) item.firstElementChild.outerHTML = (fotoDaPessoa(dadosAtuais) ? avatar(dadosAtuais, 'avatar--barra') : icone('grade', 22)).__html;
 }
 norte.addEventListener('click', (e) => {
   if (e.target.closest('[data-assistente]')) { conversar(); return; }
-  const b = e.target.closest('.barra-telas [data-mais]');
-  if (b) abrirMais(b);
+  if (e.target.closest('.barra-telas [data-mais]')) abrirMais();
+  if (e.target.closest('[data-voltar-tela]')) voltar();
+  if (e.target.closest('[data-novo-global]')) {
+    abrirLancamento(dadosAtuais, { modo: 'saida', aoSalvar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
+  }
 });
-addEventListener('hashchange', mostrarTela);
+addEventListener('hashchange', () => {
+  // o caminho andado dentro do app, para o "voltar" nunca sair dele
+  if (caminho.at(-2) === location.hash) caminho.pop(); else caminho.push(location.hash);
+  mostrarTela();
+});
 // o destaque muda no instante do toque, antes de a tela ser montada
 norte.addEventListener('click', (e) => {
   const a = e.target.closest('.barra-telas a');
@@ -210,7 +227,6 @@ app.addEventListener('click', (e) => {
 });
 carregando();
 aoMudarSessao(async (usuario) => {
-  definirConta(app, usuario, () => sair());
   if (!usuario) { dadosAtuais = null; definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {

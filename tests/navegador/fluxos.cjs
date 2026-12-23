@@ -23,7 +23,7 @@ const { preparar } = require('./comum.cjs');
   { // Google numa conta que já tem dados: entra e usa a foto.
     const { ctx, pg } = await abrir({ entrar: false });
     await pg.click('[data-prov=google]'); await pg.waitForSelector('.inicio');
-    conferir(await pg.$('.barra-telas img.avatar, .barra-telas .avatar img'), 'foto do Google não aparece na barra');
+    conferir(await pg.$('.cabecalho .avatar img'), 'foto do Google não aparece no alto');
     await ir(pg, 'perfil'); await print(pg, 'perfil-com-foto', true);
     await ctx.close();
   }

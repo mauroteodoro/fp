@@ -20,10 +20,10 @@ export function extrair(fonte, inicio) {
 }
 
 export function carregarLegado(contexto = {}) {
-  const utils = readFileSync(new URL('js/core/utils.js', raiz), 'utf8');
-  const holerite = readFileSync(new URL('js/features/holerite.js', raiz), 'utf8');
-  const extrato = readFileSync(new URL('js/features/extrato.js', raiz), 'utf8');
-  const tipo = readFileSync(new URL('js/features/lancamento-tipo.js', raiz), 'utf8');
+  const utils = readFileSync(new URL('tests/legado/js/core/utils.js', raiz), 'utf8');
+  const holerite = readFileSync(new URL('tests/legado/js/features/holerite.js', raiz), 'utf8');
+  const extrato = readFileSync(new URL('tests/legado/js/features/extrato.js', raiz), 'utf8');
+  const tipo = readFileSync(new URL('tests/legado/js/features/lancamento-tipo.js', raiz), 'utf8');
   const trechos = [
     extrair(utils, 'window.paraFloat = function'),
     'const valorFloat = (val) => { return window.paraFloat(val); };',

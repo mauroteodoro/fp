@@ -137,16 +137,10 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     await pg.click('[data-mes="1"]'); await pg.waitForTimeout(300);
     await pg.screenshot({ path: `${saida}/celular-${tema}-janeiro.png` });
 
-    // Menu: versão antiga continua lá, e "Sair" aparece
-    await pg.click('.botao-ajustes'); await pg.waitForTimeout(300);
-    conferir(await pg.isVisible('[data-sair]'), 'Sair não aparece no menu');
-    await pg.screenshot({ path: `${saida}/celular-${tema}-menu.png` });
-    await pg.click('[data-versao="classico"]'); await pg.waitForSelector('iframe.classico');
-    conferir(!(await pg.isVisible('.extrato')), 'o extrato ficou visível na versão antiga');
-    conferir(!(await pg.isVisible('[data-novo]')), 'o botão Novo ficou visível na versão antiga');
-    await pg.click('.botao-ajustes'); await pg.click('[data-versao="norte"]'); await pg.waitForTimeout(200);
-    conferir(await pg.isVisible('.extrato'), 'o extrato não voltou');
-    await pg.click('.botao-ajustes'); await pg.click('[data-sair]'); await pg.waitForSelector('.login');
+    // Configurações (pelo círculo do alto): "Sair" leva ao login
+    await pg.click('.botao-ajustes'); await pg.waitForSelector('.conf');
+    await pg.screenshot({ path: `${saida}/celular-${tema}-configuracoes.png` });
+    await pg.click('[data-sair]'); await pg.waitForSelector('.login');
     await ctx.close();
 
     // ---------- Computador ----------

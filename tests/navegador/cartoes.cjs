@@ -114,7 +114,9 @@ const { preparar } = require('./comum.cjs');
     // compra no crédito: entra na fatura e não pede vencimento nem "pago"
     await pg.click('.barra-telas [data-mais]'); await folha(pg);
     await print(pg, `${n}-2-mais`);
-    await pg.click('.folha [data-novo-lancamento]'); await folha(pg);
+    await fecharFolha(pg);
+    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('[data-novo-global]');
+    await pg.click('[data-novo-global]'); await folha(pg);
     await pg.fill('.folha [name=descricao]', 'Mercado');
     await pg.fill('.folha [name=valor]', '35000');
     await pg.selectOption('.folha [name=categoria]', { index: 1 });
