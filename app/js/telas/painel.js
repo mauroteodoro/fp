@@ -257,7 +257,7 @@ export function telaInicio(dados, hoje = new Date()) {
   <section class="inicio">
     <header class="extrato__topo"><h1 class="extrato__titulo">Painel</h1></header>
     ${blocoHoje(dados, p)}
-    <button type="button" class="ini-vidro ini-perguntar" data-assistente>${icone('conversa', 20)}<span>Pergunte ao norte</span></button>
+    <button type="button" class="ini-vidro ini-perguntar" data-assistente>${icone('conversa', 20)}<span>Pergunte ao Vard</span></button>
     ${blocoResumo(dados, hoje)}
     ${blocoSaldos(dados, hoje)}
     ${blocoPodeGastar(p)}

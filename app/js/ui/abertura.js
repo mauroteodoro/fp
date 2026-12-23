@@ -1,9 +1,8 @@
-// Abertura do norte (dez/2026, pedida pelo Mauro):
-//   1. o "o" (o símbolo, com a agulha torta) já está no lugar; atrás, um mapa sóbrio;
-//   2. uma linha fina nasce no pé da tela e se desenha até tocar o "o";
-//   3. no toque, a agulha gira até o norte e, no mesmo instante, n, r, t, e
-//      completam "norte" no meio da tela;
-//   4. "norte" sobe inteiro ao cabeçalho, se recolhe ao "o" e a página aparece.
+// Abertura do Vard (dez/2026, pedida pelo Mauro):
+//   1. atrás, um mapa sóbrio; uma linha fina nasce no pé da tela e sobe até o meio;
+//   2. onde ela chega, as pedras do marco caem e se empilham, formando o V;
+//   3. o V desliza e "a", "r", "d" completam "Vard" no meio da tela;
+//   4. "Vard" sobe inteiro ao cabeçalho, se recolhe ao V e a página aparece.
 // Tudo é desenhado por nós em canvas, com um relógio só: o fundo (cor e mapa)
 // é pintado uma vez numa folha própria, que só muda de opacidade; a cada quadro
 // se redesenham apenas a linha e a palavra (no iPhone, repintar a tela inteira
@@ -11,7 +10,7 @@
 // o canvas da linha aparecia e as camadas com imagens SVG animadas (mapa e letras)
 // não; por isso nada aqui depende de imagem, camada ou animação do navegador.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
-import { LETRAS, CAIXAS, O, LOGOTIPO } from './marca.js';
+import { PEDRAS, LETRAS, CAIXAS, SIMBOLO, LOGOTIPO } from './marca.js';
 
 const CHAVE = 'norte:abertura-vista';
 
@@ -32,7 +31,8 @@ function curva(x1, y1, x2, y2) {
 
 const suave = curva(0.45, 0, 0.2, 1);
 const chegada = curva(0.16, 1, 0.3, 1);
-const mola = curva(0.34, 1.4, 0.5, 1);
+/** Queda com um leve assentar no fim, como pedra pousando. */
+const assenta = curva(0.5, 0, 0.45, 1.25);
 /** Arranca devagar, segue e freia na chegada, sem mudança brusca de ritmo. */
 const freio = (t) => t * t * t * (t * (t * 6 - 15) + 10);
 
@@ -118,7 +118,7 @@ const bezier = (p0, p1, p2, p3, t) => {
 };
 
 /**
- * O caminho do pé da tela até o pé do "o": pontos igualmente espaçados, para o
+ * O caminho do pé da tela até o pé do marco: pontos igualmente espaçados, para o
  * carro andar em ritmo constante nas curvas e retas.
  */
 function rotaAte(vw, vh, fimX, fimY) {
@@ -138,7 +138,7 @@ function rotaAte(vw, vh, fimX, fimY) {
 }
 
 /**
- * Toca a abertura por cima da página. `alvo` é o símbolo do cabeçalho (onde o "o"
+ * Toca a abertura por cima da página. `alvo` é o símbolo do cabeçalho (onde o V
  * pousa no fim); `revelar` são os elementos que aparecem depois.
  * Devolve uma Promise que resolve quando a abertura termina (ou é pulada).
  */
@@ -173,15 +173,16 @@ export function tocarAbertura(alvo, revelar = []) {
   atras.style.width = tela.style.width;
   atras.style.height = tela.style.height;
 
-  const largura = Math.min(vw * 0.72, 520);
-  const k = largura / LOGOTIPO.largura; // px por unidade da fonte, no centro
+  const largura = Math.min(vw * 0.7, 500);
+  const k = largura / LOGOTIPO.largura; // px por unidade do desenho, no centro
   const x0 = (vw - largura) / 2;
-  const y0 = vh / 2 - O.centro[1] * k; // o meio do "o" no meio da tela
-  const [ox, oy] = O.centro;
-  const cx = x0 + ox * k, cy = y0 + oy * k;
+  const y0 = vh / 2 - (SIMBOLO.altura / 2) * k;
+  // antes das letras, o V fica sozinho no meio da tela
+  const noMeio = vw / 2 - (SIMBOLO.largura / 2) * k - x0;
+  const cx = vw / 2, cy = vh / 2;
   const folha = mapa(vw, vh, cx, cy, largura * 0.62, cor, dpr);
-  const rota = rotaAte(vw, vh, cx, y0 + LOGOTIPO.altura * k + 3);
-  const formas = Object.fromEntries(Object.entries(LETRAS).map(([n, d]) => [n, new Path2D(d)]));
+  const rota = rotaAte(vw, vh, cx, y0 + SIMBOLO.altura * k + 4);
+  const formas = Object.fromEntries(Object.entries({ ...PEDRAS, ...LETRAS }).map(([n, d]) => [n, new Path2D(d)]));
   // o fundo, pintado uma vez só
   const gf = atras.getContext('2d');
   gf.fillStyle = fundo;
@@ -190,8 +191,9 @@ export function tocarAbertura(alvo, revelar = []) {
 
   // tempos (ms)
   const ANDA = 1200, INICIO = 150;
-  const TOQUE = INICIO + ANDA;           // a linha encosta no "o"
-  const SOBE = TOQUE + 650;              // "norte" fica legível no centro e sobe
+  const TOQUE = INICIO + ANDA;           // a linha chega: a primeira pedra pousa
+  const LE = TOQUE + 520;                // o marco está de pé; chegam as letras
+  const SOBE = LE + 700;                 // "Vard" fica legível no centro e sobe
   const RECOLHE = SOBE + 800 + 100;      // lá em cima, um instante, e recolhe
   const MOSTRA = RECOLHE + 350;          // a saudação e os botões entram
   const FIM = RECOLHE + 900;
@@ -223,7 +225,7 @@ export function tocarAbertura(alvo, revelar = []) {
     });
     g.lineWidth = 1.6;
     g.stroke();
-    // só a bolinha da frente, guiando; some ao encostar no "o"
+    // só a bolinha da frente, guiando; some ao chegar
     const raio = 3.5 * Math.min(1, (1 - parte) / 0.04);
     if (raio > 0) {
       g.globalAlpha = 1;
@@ -248,44 +250,34 @@ export function tocarAbertura(alvo, revelar = []) {
     const sobe = suave(trecho(t, SOBE, 850));
     if (sobe > 0 && !destino) destino = medir();
     const para = destino || { left: 0, top: 0, height: 0 };
-    const sFim = para.height / O.lado;
+    const sFim = para.height / SIMBOLO.altura;
     const s = k + (sFim - k) * sobe;
-    const px = x0 + (para.left - x0) * sobe;
-    const py = y0 + (para.top - O.topo * sFim - y0) * sobe;
-    const recolhe = suave(trecho(t, RECOLHE + 60, 750));
-    const desliza = O.x * recolhe;
+    const abre = suave(trecho(t, LE, 520)); // o V dá lugar às letras
+    const px = x0 + noMeio * (1 - abre) + (para.left - x0) * sobe;
+    const py = y0 + (para.top - y0) * sobe;
 
-    const peca = (nome, alfa, dx) => {
+    const peca = (nome, alfa, dx, dy = 0) => {
       if (alfa <= 0) return;
-      g.setTransform(dpr * s, 0, 0, dpr * s, dpr * (px + s * (dx - desliza)), dpr * py);
-      g.globalAlpha = alfa;
+      g.setTransform(dpr * s, 0, 0, dpr * s, dpr * (px + s * dx), dpr * (py + s * dy));
+      g.globalAlpha = Math.min(1, alfa);
       g.fillStyle = cor;
-      g.fill(formas[nome], 'evenodd');
+      g.fill(formas[nome]);
     };
 
-    const entra = chegada(trecho(t, TOQUE, 380));
-    ['n', 'r', 't', 'e'].forEach((nome, i) => {
-      const [a0, a1] = CAIXAS[nome];
-      const largo = a1 - a0;
-      const atraso = nome === 'n' ? 0 : (2 - (i - 1)) * 60;
-      const sai = suave(trecho(t, RECOLHE + atraso * 0.6, nome === 'n' ? 620 : 660 + (i - 1) * 40));
-      const dx = (1 - entra) * (nome === 'n' ? 0.12 : -0.12) * largo
-        + sai * (nome === 'n' ? -0.3 * largo : (ox - (a0 + a1) / 2) * 0.6);
-      peca(nome, entra * (1 - sai), dx);
+    // as pedras caem uma sobre a outra: base, meio e topo
+    ['base', 'meio', 'topo'].forEach((nome, i) => {
+      const de = TOQUE - 80 + i * 150;
+      const cai = assenta(trecho(t, de, 420));
+      peca(nome, suave(trecho(t, de, 220)), 0, -(1 - cai) * (260 + i * 60));
     });
 
-    // o "o": já está lá com a agulha torta; no toque ela gira até o norte
-    const gira = mola(trecho(t, TOQUE, 800));
-    const angulo = (-140 * Math.PI) / 180 * (1 - gira);
-    const sx = px + s * (ox - desliza), sy = py + s * oy;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.translate(sx, sy);
-    g.rotate(angulo);
-    g.scale(s, s);
-    g.translate(-ox, -oy);
-    g.globalAlpha = suave(trecho(t, 0, 300));
-    g.fillStyle = cor;
-    g.fill(formas.o, 'evenodd');
+    ['a', 'r', 'd'].forEach((nome, i) => {
+      const [a0] = CAIXAS[nome];
+      const entra = chegada(trecho(t, LE + 80 + i * 70, 420));
+      const sai = suave(trecho(t, RECOLHE + 60 + (2 - i) * 50, 560 + i * 40));
+      // entram pela direita; saem escorregando para dentro do V
+      peca(nome, entra * (1 - sai), (1 - entra) * 120 - sai * (a0 - SIMBOLO.largura / 2) * 0.6);
+    });
     g.globalAlpha = 1;
   }
 

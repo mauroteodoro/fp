@@ -24,7 +24,7 @@ export function definirNome(raiz, completo) {
 export function montarCabecalho(raiz) {
   montar(raiz, html`
   <header class="cabecalho">
-    <a class="cabecalho__marca" href="#/inicio" aria-label="norte · Painel">${logo(30)}<span data-saudacao>${saudacao(nomeGuardado())}</span></a>
+    <a class="cabecalho__marca" href="#/inicio" aria-label="Vard · Painel">${logo(30)}<span data-saudacao>${saudacao(nomeGuardado())}</span></a>
     <div class="cabecalho__acoes">
       <button type="button" class="botao-redondo botao-busca" data-buscar aria-label="Buscar lançamentos" title="Buscar">${icone('busca', 20)}</button>
       ${botaoTema()}

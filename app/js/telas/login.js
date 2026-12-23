@@ -20,7 +20,7 @@ const ERROS = {
   'auth/network-request-failed': 'Sem conexão. Confira a internet e tente de novo.',
   'auth/popup-blocked': 'O navegador bloqueou a janela de login. Libere janelas para este site e tente de novo.',
   'auth/unauthorized-domain': 'Este endereço ainda não foi autorizado no Firebase.',
-  'auth/credential-already-in-use': 'Essa conta já está ligada a outro acesso do norte.',
+  'auth/credential-already-in-use': 'Essa conta já está ligada a outro acesso do Vard.',
   'auth/provider-already-linked': 'Essa conta já está conectada.',
   'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de fazer isso.',
 };
@@ -72,7 +72,7 @@ export function telaLogin(raiz) {
     botoes.forEach((x) => { x.disabled = true; });
     try { await entrarCom(b.dataset.prov); } catch (err) {
       if (err.code === 'auth/account-exists-with-different-credential') {
-        $('[data-recado]', raiz).textContent = `Este e-mail já entra no norte com senha. Digite a senha uma vez e a conta ${NOME_PROVEDOR[b.dataset.prov]} fica conectada.`;
+        $('[data-recado]', raiz).textContent = `Este e-mail já entra no Vard com senha. Digite a senha uma vez e a conta ${NOME_PROVEDOR[b.dataset.prov]} fica conectada.`;
         abrirEmail();
         if (err.email) { form.email.value = err.email; form.senha.focus(); }
       } else { console.warn('Norte: login', err?.code); mostrarErro(mensagemDeLogin(err, b.dataset.prov)); }
