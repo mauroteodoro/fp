@@ -1,4 +1,5 @@
-// As ações dos Estados Unidos que o app conhece. O preço vem do gráfico, em dólar; aqui
+// As ações dos Estados Unidos que o app conhece: as mais conhecidas estão aqui, com o
+// nome do dia a dia; as outras vêm de listas/bolsa-eua.txt (dados/bolsa.js). O preço vem do gráfico, em dólar; aqui
 // ficam só o código e o nome, para buscar. O código leva a bolsa na frente (NASDAQ:AAPL),
 // o que também separa a ação de lá do BDR dela na B3 (AAPL34).
 import { semAcento } from './busca.js';
@@ -20,7 +21,19 @@ const NYSE = {
 };
 const lista = (bolsa, papeis) => Object.entries(papeis).map(([c, n]) => ({ s: `${bolsa}:${c}`, c, n }));
 
-export const EUA = [...lista('NASDAQ', NASDAQ), ...lista('NYSE', NYSE)];
+const ETFS = [
+  ['AMEX', { SPY: 'S&P 500 (SPDR)', VOO: 'S&P 500 (Vanguard)', IVV: 'S&P 500 (iShares)', VTI: 'Bolsa americana inteira (Vanguard)', DIA: 'Dow Jones (SPDR)', IWM: 'Russell 2000 (iShares)', VT: 'Bolsas do mundo (Vanguard)', GLD: 'Ouro (SPDR)', SLV: 'Prata (iShares)', SCHD: 'Dividendos (Schwab)', VYM: 'Dividendos (Vanguard)', VNQ: 'Imóveis (Vanguard)', VUG: 'Crescimento (Vanguard)', VTV: 'Valor (Vanguard)', VEA: 'Países desenvolvidos (Vanguard)', VWO: 'Países emergentes (Vanguard)', EWZ: 'Bolsa brasileira (iShares)', JEPI: 'Renda com ações (JPMorgan)', XLK: 'Tecnologia (SPDR)', XLF: 'Bancos e finanças (SPDR)', XLE: 'Energia (SPDR)', AGG: 'Renda fixa americana (iShares)' }],
+  ['NASDAQ', { QQQ: 'Nasdaq 100 (Invesco)', QQQM: 'Nasdaq 100 (Invesco, cota menor)', SMH: 'Semicondutores (VanEck)', SOXX: 'Semicondutores (iShares)', TLT: 'Títulos longos do governo (iShares)', BND: 'Renda fixa americana (Vanguard)', VXUS: 'Bolsas fora dos Estados Unidos (Vanguard)', IBIT: 'Bitcoin (iShares)' }],
+];
+
+export const EUA = [...lista('NASDAQ', NASDAQ), ...lista('NYSE', NYSE), ...ETFS.flatMap(([b, x]) => lista(b, x).map((p) => ({ ...p, etf: true })))];
+
+const BOLSAS = { Q: 'NASDAQ', N: 'NYSE', A: 'AMEX' };
+/** As conhecidas e, atrás delas, as do arquivo ("Q|AAPL|Apple Inc.", da maior para a menor). */
+export function completar(texto) {
+  const ja = new Set(EUA.map((x) => x.c));
+  return [...EUA, ...String(texto).split('\n').map((l) => l.split('|')).filter(([b, c, n]) => BOLSAS[b] && c && n && !ja.has(c)).map(([b, c, n]) => ({ s: `${BOLSAS[b]}:${c}`, c, n }))];
+}
 
 const grupo = (...codigos) => codigos.map((c) => EUA.find((x) => x.c === c)).map((x) => [x.s, x.n]);
 /** O que aparece pronto, em abas. */
@@ -31,9 +44,9 @@ export const DESTAQUES = [
 
 export const daEUA = (codigo) => codigo.includes(':');
 /** A ação pelo código com a bolsa; fora da lista, vale o próprio código. */
-export const acaoEUA = (s) => EUA.find((x) => x.s === s) || { s, c: s.split(':')[1], n: '' };
+export const acaoEUA = (s, papeis = EUA) => papeis.find((x) => x.s === s) || { s, c: s.split(':')[1], n: '' };
 
-export function procurarEUA(texto, limite = 20) {
+export function procurarEUA(texto, papeis = EUA, limite = 20) {
   const q = semAcento(texto).trim();
   if (q.length < 1) return [];
   const nota = (x) => {
@@ -42,5 +55,5 @@ export function procurarEUA(texto, limite = 20) {
     if (c.startsWith(q)) return 1;
     return n.startsWith(q) ? 2 : q.length > 1 && n.includes(q) ? 3 : 9;
   };
-  return EUA.map((x) => [nota(x), x]).filter(([k]) => k < 9).sort((a, b) => a[0] - b[0]).slice(0, limite).map(([, x]) => x);
+  return papeis.map((x) => [nota(x), x]).filter(([k]) => k < 9).sort((a, b) => a[0] - b[0]).slice(0, limite).map(([, x]) => x);
 }

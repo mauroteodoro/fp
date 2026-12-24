@@ -1,0 +1,6122 @@
+Q|NVDA|Nvidia Corp
+Q|AAPL|Apple Inc.
+Q|GOOGL|Alphabet Inc.
+Q|MSFT|Microsoft Corp
+Q|AMZN|Amazon Com Inc
+Q|META|Meta Platforms, Inc.
+Q|AVGO|Broadcom Inc.
+Q|TSLA|Tesla, Inc.
+N|BRK.B|Berkshire Hathaway Inc
+N|LLY|Eli Lilly & Co
+Q|MU|Micron Technology Inc
+Q|WMT|Walmart Inc.
+Q|AMD|Advanced Micro Devices Inc
+N|JPM|Jpmorgan Chase & Co
+N|V|Visa Inc.
+N|XOM|ExxonMobil Holdings Corp
+Q|ASML|Asml Holding NV
+N|JNJ|Johnson & Johnson
+N|MA|Mastercard Inc
+N|ABBV|AbbVie Inc.
+Q|INTC|Intel Corp
+Q|PLTR|Palantir Technologies Inc.
+Q|COST|Costco Wholesale Corp
+Q|CSCO|Cisco Systems, Inc.
+N|CVX|Chevron Corp
+N|ORCL|Oracle Corp
+N|KO|Coca Cola Co
+N|UNH|Unitedhealth Group Inc
+N|PG|Procter & Gamble Co
+N|MRK|Merck & Co., Inc.
+N|BAC|Bank of America Corp
+Q|LRCX|Lam Research Corp
+Q|AMAT|Applied Materials Inc
+N|CAT|Caterpillar Inc
+N|HSBC|Hsbc Holdings plc
+N|GE|General Electric Co
+N|PM|Philip Morris International Inc.
+N|HD|Home Depot, Inc.
+Q|NFLX|Netflix Inc
+Q|PANW|Palo Alto Networks Inc
+N|SHEL|Shell plc
+N|DELL|Dell Technologies Inc.
+N|NVS|Novartis AG
+N|MS|Morgan Stanley
+N|BABA|Alibaba Group Holding Ltd
+N|RY|Royal Bank of Canada
+N|SAP|Sap Se
+N|AZN|Astrazeneca plc
+N|TMO|Thermo Fisher Scientific Inc.
+N|GS|Goldman Sachs Group Inc
+Q|ARM|Arm Holdings plc
+Q|TXN|Texas Instruments Inc
+N|RTX|RTX Corp
+N|WFC|Wells Fargo & Company/Mn
+Q|CRWD|CrowdStrike Holdings, Inc.
+N|MUFG|Mitsubishi Ufj Financial Group Inc
+N|GEV|GE Vernova Inc.
+Q|AMGN|Amgen Inc
+N|ANET|Arista Networks, Inc.
+Q|SHOP|Shopify Inc.
+Q|LIN|Linde plc
+N|TM|Toyota Motor Corp/
+Q|KLAC|Kla Corp
+N|IBM|International Business Machines Corp
+Q|MRVL|Marvell Technology, Inc.
+N|AXP|American Express Co
+N|BHP|BHP Group Ltd
+N|C|Citigroup Inc
+N|CRM|Salesforce, Inc.
+N|APH|Amphenol Corp
+Q|GILD|Gilead Sciences, Inc.
+N|TTE|TotalEnergies SE
+Q|SNDK|Sandisk Corp
+N|TD|Toronto Dominion Bank
+N|SAN|Banco Santander, S.A.
+Q|ADI|Analog Devices Inc
+N|DIS|Walt Disney Co
+Q|QCOM|Qualcomm Inc/De
+N|VZ|Verizon Communications Inc
+N|ABT|Abbott Laboratories
+N|BLK|BlackRock, Inc.
+Q|PEP|Pepsico Inc
+N|DE|Deere & Co
+N|NVO|Novo Nordisk A S
+N|MCD|Mcdonalds Corp
+N|UNP|Union Pacific Corp
+N|COP|Conocophillips
+N|SCCO|Southern Copper Corp/
+N|PFE|Pfizer Inc
+Q|TMUS|T-Mobile US, Inc.
+N|WELL|Welltower Inc.
+N|NEE|Nextera Energy Inc
+N|PBR|Petrobras - Petroleo Brasileiro SA
+N|DHR|Danaher Corp
+N|SCHW|Schwab Charles Corp
+N|BUD|Anheuser-Busch InBev SA/NV
+N|T|AT&T Inc.
+N|TJX|TJX Companies Inc
+N|SMFG|Sumitomo Mitsui Financial Group, Inc.
+N|ETN|Eaton Corp plc
+Q|STX|Seagate Technology Holdings plc
+N|NOW|ServiceNow, Inc.
+Q|ISRG|Intuitive Surgical Inc
+N|BA|Boeing Co
+N|RIO|Rio Tinto plc
+N|UBS|UBS Group AG
+N|UBER|Uber Technologies, Inc
+Q|IBKR|Interactive Brokers Group, Inc.
+N|SONY|Sony Group Corp
+N|BBVA|Banco Bilbao Vizcaya Argentaria, S.A.
+N|UL|Unilever plc
+N|ACN|Accenture plc
+N|CB|Chubb Ltd
+Q|FTNT|Fortinet, Inc.
+N|MPC|Marathon Petroleum Corp
+N|BX|Blackstone Inc.
+Q|WDC|Western Digital Corp
+Q|VRTX|Vertex Pharmaceuticals Inc
+N|VLO|Valero Energy Corp/Tx
+Q|BKNG|Booking Holdings Inc.
+N|BP|BP plc
+N|SPGI|S&P Global Inc.
+N|PGR|Progressive Corp/Oh/
+N|BTI|British American Tobacco p.l.c.
+N|BMY|Bristol Myers Squibb Co
+N|PLD|Prologis, Inc.
+N|MO|Altria Group, Inc.
+N|LMT|Lockheed Martin Corp
+N|MFG|Mizuho Financial Group Inc
+N|COF|Capital One Financial Corp
+N|MDT|Medtronic plc
+N|HDB|Hdfc Bank Ltd
+N|PH|Parker-Hannifin Corp
+N|NEM|NEWMONT Corp
+N|CVS|CVS HEALTH Corp
+Q|PDD|PDD Holdings Inc.
+N|SNOW|Snowflake Inc.
+N|MCK|Mckesson Corp
+N|GLW|Corning Inc
+N|BMO|Bank of Montreal
+N|PSX|Phillips 66
+Q|ADP|Automatic Data Processing Inc
+N|SYK|Stryker Corp
+N|BNS|Bank of Nova Scotia
+N|NET|Cloudflare, Inc.
+N|LOW|Lowes Companies Inc
+Q|SBUX|Starbucks Corp
+N|SPOT|Spotify Technology S.A.
+N|CNQ|Canadian Natural Resources Ltd
+N|EQNR|Equinor Asa
+N|IBN|Icici Bank Ltd
+N|ITUB|Itau Unibanco Holding S.A.
+N|ENB|Enbridge Inc
+Q|CME|Cme Group Inc.
+Q|ABNB|Airbnb, Inc.
+N|SO|Southern Co
+N|CM|Canadian Imperial Bank of Commerce
+N|HCA|HCA Healthcare, Inc.
+Q|MAR|Marriott International Inc
+N|TT|Trane Technologies plc
+N|FCX|Freeport-Mcmoran Inc
+N|GSK|GSK plc
+Q|ADBE|Adobe Inc.
+Q|EQIX|Equinix Inc
+Q|CEG|Constellation Energy Corp
+Q|SNY|Sanofi
+N|BNY|Bank of New York Mellon Corp
+N|PWR|Quanta Services, Inc.
+Q|MRNA|Moderna, Inc.
+N|ING|Ing Groep NV
+N|AEM|Agnico Eagle Mines Ltd
+Q|DDOG|Datadog, Inc.
+Q|MELI|Mercadolibre Inc
+N|DUK|Duke Energy CORP
+Q|APP|AppLovin Corp
+N|ELV|Elevance Health, Inc.
+Q|HOOD|Robinhood Markets, Inc.
+N|GD|General Dynamics Corp
+N|ASX|ASE Technology Holding Co., Ltd.
+Q|CSX|CSX Corp
+N|EMR|Emerson Electric Co
+N|USB|US Bancorp de
+N|SU|Suncor Energy Inc
+N|WM|Waste Management Inc
+N|MRSH|Marsh & Mclennan Companies, Inc.
+N|ICE|Intercontinental Exchange, Inc.
+Q|MNST|Monster Beverage Corp
+Q|SNPS|Synopsys Inc
+Q|CDNS|Cadence Design Systems Inc
+Q|INTU|Intuit Inc.
+N|JCI|Johnson Controls International plc
+N|HWM|Howmet Aerospace Inc.
+N|PNC|PNC Financial Services Group, Inc.
+N|MMM|3M Co
+Q|CTAS|Cintas Corp
+N|WMB|Williams Companies, Inc.
+N|AMT|American Tower Corp
+N|MCO|Moodys Corp
+N|UPS|United Parcel Service Inc
+Q|DASH|DoorDash, Inc.
+N|E|Eni Spa
+Q|REGN|Regeneron Pharmaceuticals, Inc.
+N|BN|BROOKFIELD Corp
+N|SHW|Sherwin Williams Co
+N|ECL|Ecolab Inc.
+Q|NTES|NetEase, Inc.
+Q|MDLZ|Mondelez International, Inc.
+N|KKR|KKR & Co. Inc.
+N|VRT|Vertiv Holdings Co
+N|EOG|Eog Resources Inc
+N|NGG|National Grid plc
+N|TRV|Travelers Companies, Inc.
+N|CI|Cigna Group
+N|LYG|Lloyds Banking Group plc
+N|HPE|Hewlett Packard Enterprise Co
+Q|HLT|Hilton Worldwide Holdings Inc.
+N|ITW|Illinois Tool Works Inc
+Q|CMCSA|Comcast Corp
+Q|LITE|Lumentum Holdings Inc.
+N|EPD|Enterprise Products Partners L.P.
+N|SPG|Simon Property Group Inc.
+N|BCS|Barclays plc
+N|CP|Canadian Pacific Kansas City Ltd/Cn
+N|MSI|Motorola Solutions, Inc.
+Q|ROST|Ross Stores, Inc.
+N|RCL|Royal Caribbean Cruises Ltd
+Q|GM|General Motors Co
+N|CL|Colgate Palmolive Co
+N|KMI|Kinder Morgan, Inc.
+N|BAM|Brookfield Asset Management Ltd.
+N|CNI|Canadian National Railway Co
+N|NSC|Norfolk Southern Corp
+N|MFC|Manulife Financial Corp
+N|CMI|Cummins Inc
+N|NU|Nu Holdings Ltd.
+Q|ORLY|O Reilly Automotive Inc
+N|SLB|SLB Limited/Nv
+N|TGT|Target Corp
+N|NOC|Northrop Grumman Corp
+N|RSG|Republic Services, Inc.
+N|RACE|Ferrari N.V.
+N|NWG|NatWest Group plc
+N|FDX|Fedex Corp
+N|BE|Bloom Energy Corp
+Q|AEP|American Electric Power Co Inc
+N|AMX|America Movil Sab de CV/
+N|CVNA|Carvana Co.
+N|RELX|Relx plc
+N|APO|Apollo Global Management, Inc.
+N|B|Barrick Mining Corp
+Q|HON|Honeywell International Inc
+N|APD|Air Products & Chemicals, Inc.
+N|COR|Cencora, Inc.
+N|DLR|Digital Realty Trust, Inc.
+N|URI|United Rentals, Inc.
+N|AJG|Arthur J. Gallagher & Co.
+N|BSX|Boston Scientific Corp
+N|MET|Metlife Inc
+Q|MSTR|Strategy Inc
+N|TDG|TransDigm Group INC
+N|TAK|Takeda Pharmaceutical Co Ltd
+N|GWW|W.W. Grainger, Inc.
+N|DB|Deutsche Bank Aktiengesellschaft
+N|AON|Aon plc
+N|TEL|TE Connectivity plc
+N|ALL|Allstate Corp
+Q|MPWR|Monolithic Power Systems, Inc.
+N|OXY|Occidental Petroleum Corp
+N|TRGP|Targa Resources Corp.
+N|WPM|Wheaton Precious Metals Corp.
+N|SE|Sea Ltd
+N|CVE|Cenovus Energy Inc.
+N|AFL|Aflac Inc
+N|CAH|Cardinal Health Inc
+Q|NTRA|Natera, Inc.
+Q|PCAR|Paccar Inc
+Q|FAST|Fastenal Co
+N|MPLX|Mplx LP
+N|NUE|Nucor Corp
+Q|NXPI|NXP Semiconductors N.V.
+N|LNG|Cheniere Energy, Inc.
+N|KEYS|Keysight Technologies, Inc.
+N|OKE|Oneok Inc
+N|TFC|Truist Financial Corp
+N|AME|Ametek Inc/
+N|NKE|NIKE, Inc.
+N|GRMN|Garmin Ltd
+N|VALE|Vale S.A.
+N|D|Dominion Energy, Inc
+N|PSA|Public Storage
+Q|FANG|Diamondback Energy, Inc.
+N|CRH|CRH Public Ltd Co
+Q|EBAY|Ebay Inc
+N|DVN|Devon Energy Corp/De
+Q|TEAM|Atlassian Corp
+Q|ARGX|Argenx Se
+Q|BKR|Baker Hughes Co
+N|SRE|Sempra
+Q|TER|Teradyne, Inc
+N|O|Realty Income Corp
+N|NOK|Nokia Corp
+N|BDX|Becton Dickinson & Co
+N|DEO|Diageo plc
+N|UMC|United Microelectronics Corp
+N|HUM|Humana Inc
+Q|HONA|Honeywell Aerospace Inc.
+Q|NDAQ|Nasdaq, Inc.
+N|FIX|Comfort Systems USA Inc
+N|VST|Vistra Corp.
+N|DAL|Delta Air Lines, Inc.
+Q|ADSK|Autodesk, Inc.
+N|VEEV|Veeva Systems Inc
+N|ABEV|Ambev S.A.
+Q|ALAB|Astera Labs, Inc.
+N|EW|Edwards Lifesciences Corp
+Q|NBIS|Nebius Group N.V.
+N|VYLR|Vylor Inc.
+N|A|Agilent Technologies, Inc.
+N|CIEN|Ciena Corp
+N|ETR|Entergy Corp
+N|INFY|Infosys Ltd
+Q|MDLN|Medline Inc.
+N|AZO|Autozone Inc
+N|F|Ford Motor Co
+Q|PYPL|PayPal Holdings, Inc.
+N|WAB|Westinghouse Air Brake Technologies Corp
+Q|CCEP|Coca-Cola Europacific Partners plc
+N|TEVA|Teva Pharmaceutical Industries Ltd
+N|COHR|Coherent Corp.
+N|XYZ|Block, Inc.
+Q|COIN|Coinbase Global, Inc.
+N|MT|ArcelorMittal
+Q|WDAY|Workday, Inc.
+N|VMRK|Vivmark Residential
+Q|XEL|Xcel Energy Inc
+N|ROK|Rockwell Automation, Inc
+Q|TRI|Thomson Reuters Corp
+Q|KDP|Keurig Dr Pepper Inc.
+N|FNV|FRANCO NEVADA Corp
+N|STT|State Street Corp
+N|FITB|Fifth Third Bancorp
+N|AU|AngloGold Ashanti PLC
+N|BBD|Bank Bradesco
+N|CARR|CARRIER GLOBAL Corp
+N|LHX|L3Harris Technologies, Inc.
+N|IQV|Iqvia Holdings Inc.
+N|FERG|Ferguson Enterprises Inc.
+N|HMC|Honda Motor Co Ltd
+N|P|Everpure, Inc.
+N|AMP|Ameriprise Financial Inc
+Q|EXC|Exelon Corp
+N|HLN|Haleon plc
+N|WAT|Waters Corp
+N|VTR|Ventas, Inc.
+N|SLF|Sun Life Financial Inc
+N|HEI|Heico Corp
+Q|IDXX|Idexx Laboratories Inc
+Q|ONC|BeOne Medicines Ltd.
+Q|NTAP|NetApp, Inc.
+N|TWLO|Twilio Inc
+N|MSCI|MSCI Inc.
+N|AIG|American International Group, Inc.
+N|WCN|Waste Connections, Inc.
+N|FMX|Mexican Economic Development Inc
+N|STM|STMicroelectronics N.V.
+Q|ILMN|Illumina, Inc.
+N|KB|KB Financial Group Inc.
+N|YUM|Yum Brands Inc
+N|ED|Consolidated Edison Inc
+Q|RVMD|Revolution Medicines, Inc.
+N|SYY|Sysco Corp
+N|LYV|Live Nation Entertainment, Inc.
+N|ADM|Archer-Daniels-Midland Co
+N|PRU|Prudential Financial Inc
+Q|PAYX|Paychex Inc
+Q|MCHP|Microchip Technology Inc
+N|IX|Orix Corp
+Q|TTWO|Take Two Interactive Software Inc
+N|CBRE|Cbre Group, Inc.
+N|DHI|Horton D R Inc
+N|PCG|PG&E Corp
+Q|ODFL|Old Dominion Freight Line, Inc.
+N|CLS|Celestica Inc
+N|CMG|Chipotle Mexican Grill Inc
+N|EL|Estee Lauder Companies Inc
+Q|ROP|Roper Technologies Inc
+N|ARES|Ares Management Corp
+Q|CRWV|CoreWeave, Inc.
+N|VIK|Viking Holdings Ltd
+N|KR|Kroger Co
+N|UI|Ubiquiti Inc.
+N|CHT|Chunghwa Telecom Co Ltd
+Q|JD|JD.com, Inc.
+N|SKYD|Skydance Corp
+Q|VOD|Vodafone Group Public Ltd Co
+N|EC|Ecopetrol S.A.
+Q|OKTA|Okta, Inc.
+N|CCJ|Cameco Corp
+N|RBLX|Roblox Corp
+N|HIG|Hartford Insurance Group, Inc.
+N|CCL|Carnival Corp Ltd.
+Q|FLEX|Flex Ltd.
+Q|ZS|Zscaler, Inc.
+N|CCI|Crown Castle Inc.
+Q|EXPE|Expedia Group, Inc.
+Q|BIIB|Biogen Inc.
+N|MLM|Martin Marietta Materials Inc
+Q|FER|Ferrovial N.V.
+N|PEG|Public Service Enterprise Group Inc
+N|CNC|Centene Corp
+Q|ESLT|Elbit Systems Ltd
+Q|RKLB|Rocket Lab Corp
+N|WEC|Wec Energy Group, Inc.
+Q|BSP|Bending Spoons S.p.A.
+Q|KMB|Kimberly Clark Corp
+Q|STLD|Steel Dynamics Inc
+Q|RPRX|Royalty Pharma plc
+Q|ERIC|Ericsson LM Telephone Co
+Q|ACGL|Arch Capital Group Ltd.
+N|HSY|Hershey Co
+N|RMD|Resmed Inc
+N|QSR|Restaurant Brands International Inc.
+N|SHG|Shinhan Financial Group Co Ltd
+Q|AXON|Axon Enterprise, Inc.
+N|NTR|Nutrien Ltd.
+N|TKO|TKO Group Holdings, Inc.
+N|IRM|Iron Mountain Inc
+N|MTD|Mettler Toledo International Inc/
+Q|CRDO|Credo Technology Group Holding Ltd
+N|GFI|Gold Fields Ltd
+Q|CBRS|Cerebras Systems Inc.
+Q|UAL|United Airlines Holdings, Inc.
+N|EQT|EQT Corp
+N|VMC|Vulcan Materials CO
+Q|DXCM|Dexcom Inc
+N|ZTS|Zoetis Inc.
+N|ALC|Alcon Inc
+N|TECK|Teck Resources Ltd
+N|EME|EMCOR Group, Inc.
+Q|GEHC|GE HealthCare Technologies Inc.
+N|MTB|M&T Bank Corp
+N|RKT|Rocket Companies, Inc.
+N|VG|Venture Global, Inc.
+N|BAP|Credicorp Ltd
+N|SUNB|Sunbelt Rentals Holdings, Inc.
+Q|HBAN|Huntington Bancshares Inc
+Q|ALNY|Alnylam Pharmaceuticals, Inc.
+N|EXR|Extra Space Storage Inc.
+N|IR|Ingersoll Rand Inc.
+N|RDDT|Reddit, Inc.
+Q|NTRS|Northern Trust Corp
+N|CQP|Cheniere Energy Partners, L.P.
+N|RJF|Raymond James Financial Inc
+N|JBL|Jabil Inc
+N|PUK|Prudential plc
+N|WSM|Williams Sonoma Inc
+Q|CTSH|Cognizant Technology Solutions Corp
+N|DG|Dollar General Corp
+N|TS|Tenaris SA
+Q|MDB|MongoDB, Inc.
+N|AEE|Ameren Corp
+Q|WTW|Willis Towers Watson plc
+N|TDY|Teledyne Technologies Inc
+Q|ON|On Semiconductor Corp
+Q|ZM|Zoom Communications, Inc.
+N|FTS|Fortis Inc.
+Q|BIDU|Baidu, Inc.
+N|PBA|Pembina Pipeline Corp
+N|KGC|Kinross Gold Corp
+N|ATO|Atmos Energy Corp
+N|HPQ|HP Inc
+N|WRB|Berkley W R Corp
+N|SN|SharkNinja, Inc.
+N|KHC|Kraft Heinz Co
+N|HAL|Halliburton Co
+Q|VRSN|Verisign Inc/Ca
+N|NMR|Nomura Holdings Inc
+Q|FOXA|Fox Corp
+Q|RYAAY|Ryanair Holdings plc
+N|WST|West Pharmaceutical Services Inc
+N|OTIS|Otis Worldwide Corp
+N|CFG|Citizens Financial Group Inc/Ri
+Q|GFS|Globalfoundries Inc.
+N|DTE|Dte Energy Co
+N|FTI|TechnipFMC plc
+N|AWK|American Water Works Company, Inc.
+N|CPNG|Coupang, Inc.
+N|CPAY|Corpay, Inc.
+N|FE|Firstenergy Corp
+N|CNP|Centerpoint Energy Inc
+N|DGX|Quest Diagnostics Inc
+N|LH|Labcorp Holdings Inc.
+N|PPL|PPL Corp
+N|DOV|DOVER Corp
+Q|ULTA|Ulta Beauty, Inc.
+N|VICI|Vici Properties Inc.
+Q|CINF|Cincinnati Financial Corp
+N|ATI|Ati Inc
+Q|CPRT|Copart Inc
+N|EXPD|Expeditors International of Washington Inc
+Q|FFIV|F5, Inc.
+Q|LPLA|LPL Financial Holdings Inc.
+Q|FISV|Fiserv Inc
+Q|TCOM|Trip.com Group Ltd
+Q|AFRM|Affirm Holdings, Inc.
+Q|ECHO|EchoStar CORP
+N|ES|Eversource Energy
+Q|CASY|Caseys General Stores Inc
+N|PHG|Koninklijke Philips NV
+N|LVS|Las Vegas Sands Corp
+N|IOT|Samsara Inc.
+N|Q|Qnity Electronics, Inc.
+N|VLTO|Veralto Corp
+N|HUBB|Hubbell Inc
+Q|ROIV|Roivant Sciences Ltd.
+Q|VRSK|Verisk Analytics, Inc.
+N|IHG|Intercontinental Hotels Group plc
+N|CHD|Church & Dwight Co Inc
+Q|TW|Tradeweb Markets Inc.
+N|SYF|Synchrony Financial
+N|DRI|Darden Restaurants Inc
+N|RBRK|Rubrik, Inc.
+N|XYL|Xylem Inc.
+Q|SYM|Symbotic Inc.
+N|PPG|PPG Industries Inc
+N|TPL|Texas Pacific Land Corp
+N|TPR|Tapestry, Inc.
+Q|FCNCA|First Citizens Bancshares Inc
+Q|UTHR|United Therapeutics Corp
+Q|GMAB|Genmab A/S
+N|RL|Ralph Lauren Corp
+Q|TSEM|Tower Semiconductor Ltd
+N|CIB|Grupo Cibest S.A.
+N|NVT|nVent Electric plc
+N|RF|Regions Financial Corp
+Q|PFG|Principal Financial Group Inc
+Q|DLTR|Dollar Tree, Inc.
+N|IFF|International Flavors & Fragrances Inc
+Q|INCY|Incyte Corp
+N|AER|AerCap Holdings N.V.
+Q|ARXS|Arxis, Inc.
+N|BRO|Brown & Brown, Inc.
+Q|BNTX|BioNTech SE
+N|MKL|Markel Group Inc.
+Q|SMCI|Super Micro Computer, Inc.
+Q|GH|Guardant Health, Inc.
+N|L|Loews Corp
+Q|ENTG|Entegris Inc
+N|GPN|Global Payments Inc
+N|THC|Tenet Healthcare Corp
+N|SBS|Companhia de Saneamento Basico Do Estado de Sao Paulo-Sabesp
+N|DINO|HF Sinclair Corp
+Q|JBHT|Hunt J B Transport Services Inc
+N|OMC|Omnicom Group Inc.
+N|STZ|Constellation Brands, Inc.
+N|USFD|US Foods Holding Corp.
+N|XPO|XPO, Inc.
+N|STE|STERIS plc
+N|CRCL|Circle Internet Group, Inc.
+Q|TROW|Price T Rowe Group Inc
+N|SW|Smurfit Westrock plc
+N|PHM|Pultegroup Inc/Mi/
+N|NRG|NRG Energy, Inc.
+N|EIX|Edison International
+N|DOW|Dow Inc.
+Q|INSM|INSMED Inc
+N|KEY|Keycorp
+N|CMS|CMS Energy Corp
+Q|PTC|PTC Inc.
+Q|EXE|EXPAND ENERGY Corp
+N|BSBR|Banco Santander (Brasil) S.A.
+Q|FWONA|Liberty Media Corp
+Q|VTRS|Viatris Inc
+N|BG|Bunge Global SA
+N|RS|Reliance, Inc.
+N|PKG|Packaging Corp of America
+Q|MTSI|MACOM Technology Solutions Holdings, Inc.
+N|AMRZ|Amrize Ltd
+N|LYB|LyondellBasell Industries N.V.
+N|AMCR|Amcor plc
+N|YPF|Ypf Sociedad Anonima
+N|SNX|TD Synnex Corp
+N|PR|Permian Resources Corp
+N|LUV|Southwest Airlines Co
+N|VIV|Telefonica Brasil S.A.
+N|NI|Nisource Inc.
+N|BCH|Bank of Chile
+Q|SSNC|SS&C Technologies Holdings Inc
+N|BR|Broadridge Financial Solutions, Inc.
+Q|RGLD|Royal Gold Inc
+Q|WWD|Woodward, Inc.
+N|BBY|Best Buy Co Inc
+N|BEKE|KE Holdings Inc.
+Q|SBAC|Sba Communications Corp
+Q|SOFI|SoFi Technologies, Inc.
+N|CNH|CNH Industrial N.V.
+N|TSN|Tyson Foods, Inc.
+Q|FSLR|First Solar, Inc.
+Q|CDW|CDW Corp
+N|SNA|Snap-on Inc
+N|BCE|Bce Inc
+Q|RIVN|Rivian Automotive, Inc.
+N|EFX|Equifax Inc
+Q|EVRG|Evergy, Inc.
+Q|NTNX|Nutanix, Inc.
+N|FIS|Fidelity National Information Services, Inc.
+N|U|Unity Software Inc.
+N|CRS|Carpenter Technology Corp
+N|WIT|Wipro Ltd
+N|ESS|Essex Property Trust, Inc.
+N|LEN|Lennar Corp
+N|TOST|Toast, Inc.
+N|GPC|Genuine Parts Co
+Q|SWKS|Skyworks Solutions, Inc.
+N|DT|Dynatrace, Inc.
+N|CW|Curtiss Wright Corp
+N|PS|Pershing Square Inc.
+N|WES|Western Midstream Partners, LP
+N|OVV|Ovintiv Inc.
+Q|NDSN|Nordson Corp
+N|IP|International Paper Co
+N|CF|CF Industries Holdings, Inc.
+N|ZBH|Zimmer Biomet Holdings, Inc.
+Q|KSPI|Joint Stock Co Kaspi.kz
+N|PAAS|Pan American Silver Corp
+Q|ZBRA|Zebra Technologies Corp
+Q|PAA|Plains All American Pipeline LP
+N|MGA|Magna International Inc
+N|GIS|General Mills Inc
+Q|MEDP|Medpace Holdings, Inc.
+N|DD|DuPont de Nemours, Inc.
+N|RVTY|Revvity, Inc.
+Q|LNT|Alliant Energy Corp
+N|AS|Amer Sports, Inc.
+N|FTV|Fortive Corp
+N|APG|APi Group Corp
+N|SQM|Chemical & Mining Co of Chile Inc
+Q|EWBC|East West Bancorp Inc
+N|IEX|Idex Corp
+N|RCI|Rogers Communications Inc
+N|RGA|Reinsurance Group of America Inc
+Q|TSCO|Tractor Supply Co
+Q|ASTS|AST SpaceMobile, Inc.
+N|BURL|Burlington Stores, Inc.
+Q|TPG|TPG Inc.
+N|WF|Woori Financial Group Inc.
+N|CLH|Clean Harbors Inc
+N|WCC|Wesco International Inc
+Q|FTAI|FTAI Aviation Ltd.
+Q|HSAI|Hesai Group
+Q|TLN|Talen Energy Corp
+N|PKX|Posco Holdings Inc.
+N|BALL|BALL Corp
+Q|APA|APA Corp
+Q|HST|Host Hotels & Resorts, Inc.
+Q|CHRW|C. H. Robinson Worldwide, Inc.
+N|FICO|Fair Isaac Corp
+N|STLA|Stellantis N.V.
+N|FDXF|FedEx Freight Holding Company, Inc.
+N|J|Jacobs Solutions Inc.
+N|ROL|Rollins Inc
+Q|NWSA|News Corp
+N|RBA|RB Global Inc.
+N|H|Hyatt Hotels Corp
+Q|WMG|Warner Music Group Corp.
+N|NVR|NVR Inc
+N|INVH|Invitation Homes Inc.
+N|RBC|RBC Bearings INC
+N|GFL|GFL Environmental Inc.
+N|BEN|Franklin Templeton Inc
+Q|VNOM|Viper Energy, Inc.
+Q|EXEL|Exelixis, Inc.
+N|CDE|Coeur Mining, Inc.
+N|BSAC|Banco Santander Chile
+Q|XP|XP Inc.
+Q|FUTU|Futu Holdings Ltd
+N|W|Wayfair Inc.
+N|LDOS|Leidos Holdings, Inc.
+N|GIB|Cgi Inc
+N|MTZ|Mastec Inc
+N|CRBG|Corebridge Financial, Inc.
+Q|MKSI|MKS Inc
+N|PFGC|Performance Food Group Co
+N|KIM|Kimco Realty Corp
+N|YUMC|Yum China Holdings, Inc.
+N|JHX|James Hardie Industries plc
+Q|LOGI|Logitech International S.A.
+Q|LSCC|Lattice Semiconductor Corp
+Q|LAMR|Lamar Advertising Co/New
+N|ULS|UL Solutions Inc.
+N|ZTO|ZTO Express (Cayman) Inc.
+N|SOLV|Solventum Corp
+Q|ASND|Ascendis Pharma A/S
+N|SGI|Somnigroup International Inc.
+A|PHYS|Sprott Physical Gold Trust
+N|TYL|Tyler Technologies Inc
+N|CRL|Charles River Laboratories International, Inc.
+Q|GEN|Gen Digital Inc.
+N|WPC|W. P. Carey Inc.
+N|SUI|Sun Communities Inc
+N|EG|Everest Group, Ltd.
+N|UNM|Unum Group
+Q|SITM|SITIME Corp
+N|OHI|Omega Healthcare Investors Inc
+N|EMA|Emera Inc
+Q|HTHT|H World Group Ltd
+N|EQH|Equitable Holdings, Inc.
+N|ARMK|Aramark
+N|CX|Cemex Sab de CV
+N|GWRE|Guidewire Software, Inc.
+N|RNR|Renaissancere Holdings Ltd
+Q|DOCU|Docusign, Inc.
+N|PNFP|Pinnacle Financial Partners, Inc.
+N|MAS|Masco Corp
+Q|CHTR|Charter Communications, Inc.
+N|JLL|Jones Lang Lasalle Inc
+Q|TRMB|Trimble Inc.
+N|TME|Tencent Music Entertainment Group
+N|BMNR|Bitmine Immersion Technologies, Inc.
+N|GME|GameStop Corp.
+Q|LECO|Lincoln Electric Holdings Inc
+N|WY|Weyerhaeuser Co
+N|OWL|Blue Owl Capital Inc.
+Q|CHKP|Check Point Software Technologies Ltd
+N|SWK|Stanley Black & Decker, Inc.
+N|TRU|TransUnion
+N|DKS|Dick's Sporting Goods, Inc.
+N|NLY|Annaly Capital Management Inc
+Q|HAS|Hasbro, Inc.
+Q|COKE|Coca-Cola Consolidated, Inc.
+N|PAG|Penske Automotive Group, Inc.
+Q|NBIX|Neurocrine Biosciences Inc
+N|BEP|Brookfield Renewable Partners L.P.
+N|AIZ|Assurant, Inc.
+Q|JAZZ|Jazz Pharmaceuticals plc
+N|JBS|JBS N.V.
+N|MAA|Mid America Apartment Communities Inc.
+Q|HALO|Halozyme Therapeutics, Inc.
+Q|TIGO|Millicom International Cellular SA
+N|KEP|Korea Electric Power Corp
+Q|REG|Regency Centers Corp
+Q|ARCC|Ares Capital Corp
+N|GDDY|GoDaddy Inc.
+Q|ICLR|Icon plc
+N|FN|Fabrinet
+N|IONQ|IonQ, Inc.
+N|CACI|Caci International Inc
+N|SJM|J M Smucker Co
+Q|SMTC|Semtech Corp
+N|DOC|Healthpeak Properties, Inc.
+N|BAX|Baxter International Inc
+N|CSL|Carlisle Companies Inc
+N|MLI|Mueller Industries Inc
+N|AGI|Alamos Gold Inc
+N|AVY|Avery Dennison Corp
+N|TU|Telus Corp
+Q|STRL|Sterling Infrastructure, Inc.
+Q|MANH|Manhattan Associates Inc
+N|BF.B|Brown Forman Corp
+N|GGG|Graco Inc
+Q|BBIO|BridgeBio Pharma, Inc.
+N|ALLE|Allegion plc
+N|FLUT|Flutter Entertainment plc
+Q|CSGP|Costar Group, Inc.
+Q|CG|Carlyle Group Inc.
+N|IT|Gartner Inc
+Q|AKAM|Akamai Technologies Inc
+N|BJ|BJ's Wholesale Club Holdings, Inc.
+N|TXT|Textron Inc
+Q|TEM|Tempus AI, Inc.
+N|PINS|Pinterest, Inc.
+N|EMBJ|Embraer S.A.
+N|GL|Globe Life Inc.
+N|CNA|Cna Financial Corp
+A|EQX|Equinox Gold Corp.
+N|RPM|RPM International Inc/De/
+Q|NXT|Nextpower Inc.
+N|AMH|American Homes 4 Rent
+N|PEN|Penumbra Inc
+N|EHC|Encompass Health Corp
+N|TLK|Perusahaan Perseroan Persero PT Telekomunikasi Indonesia TBK
+N|IVZ|Invesco Ltd.
+N|UDR|UDR, Inc.
+Q|SEIC|Sei Investments Co
+N|BWXT|BWX Technologies, Inc.
+N|SKM|SK Telecom Co Ltd
+Q|ERIE|Erie Indemnity Co
+N|WSO|Watsco Inc
+N|TOL|Toll Brothers, Inc.
+N|LII|Lennox International Inc
+N|CCK|Crown Holdings, Inc.
+N|PNW|Pinnacle West Capital Corp
+N|MKC|Mccormick & Co Inc
+N|DOCN|DigitalOcean Holdings, Inc.
+Q|GRAB|Grab Holdings Ltd
+Q|INIO|Innio N.V.
+Q|BTSG|BrightSpring Health Services, Inc.
+N|AEG|Aegon Ltd.
+Q|CORT|Corcept Therapeutics Inc
+Q|RML|Resolution Minerals Ltd
+N|AIT|Applied Industrial Technologies Inc
+Q|SMMT|Summit Therapeutics Inc.
+N|SNN|Smith & Nephew plc
+N|ELS|Equity Lifestyle Properties Inc
+N|DTM|DT Midstream, Inc.
+N|HUBS|Hubspot Inc
+Q|CART|Maplebear Inc.
+Q|FIVE|Five Below, Inc
+N|PAC|Pacific Airport Group
+N|AFG|American Financial Group Inc
+N|FIG|Figma, Inc.
+N|BWA|Borgwarner Inc
+N|ONON|On Holding AG
+N|DVA|Davita Inc.
+N|DECK|Deckers Outdoor Corp
+N|ELAN|Elanco Animal Health Inc
+N|CR|Crane Co
+N|FMS|Fresenius Medical Care AG
+Q|RGEN|Repligen Corp
+N|WTS|Watts Water Technologies Inc
+Q|WSE|Wise Group plc
+Q|GLPI|Gaming & Leisure Properties, Inc.
+N|FRO|Frontline plc
+N|MAIR|Madison Air Solutions Corp
+A|PSLV|Sprott Physical Silver Trust
+Q|IREN|IREN Ltd
+N|MOG.A|Moog Inc.
+Q|LULU|lululemon athletica inc.
+N|AHR|American Healthcare REIT, Inc.
+N|ALB|Albemarle Corp
+N|GNRC|Generac Holdings Inc.
+N|ALLY|Ally Financial Inc.
+Q|FROG|JFrog Ltd
+Q|FRHC|Freedom Holding Corp.
+N|WTRG|Essential Utilities, Inc.
+N|CPT|Camden Property Trust
+N|QXO|QXO, Inc.
+N|PAYC|Paycom Software, Inc.
+N|UHAL|U-Haul Holding Co
+Q|LI|Li Auto Inc.
+Q|CHYM|Chime Financial, Inc.
+Q|TXRH|Texas Roadhouse, Inc.
+N|AR|ANTERO RESOURCES Corp
+N|NYT|New York Times Co
+N|MOH|Molina Healthcare, Inc.
+N|HRL|Hormel Foods Corp
+N|MICC|Magnum Ice Cream Co N.V.
+Q|SAIL|SailPoint, Inc.
+N|UHS|Universal Health Services Inc
+N|ONTO|Onto Innovation Inc.
+N|SCI|Service Corp International
+Q|IESC|IES Holdings, Inc.
+Q|JKHY|Jack Henry & Associates Inc
+N|FHN|First Horizon Corp
+Q|BSY|Bentley Systems Inc
+N|ARW|Arrow Electronics, Inc.
+N|AVTR|Avantor, Inc.
+Q|BMRN|Biomarin Pharmaceutical Inc
+Q|COO|Cooper Companies, Inc.
+N|RDY|DR Reddys Laboratories Ltd
+N|PSO|Pearson plc
+Q|AMKR|Amkor Technology, Inc.
+Q|GSAT|Globalstar, Inc.
+N|FDS|Factset Research Systems Inc
+N|BXP|BXP, Inc.
+N|SNAP|Snap Inc
+Q|GLXY|Galaxy Digital Inc.
+N|FNF|Fidelity National Financial, Inc.
+Q|MDGL|Madrigal Pharmaceuticals, Inc.
+N|HBM|Hudbay Minerals Inc.
+Q|AUR|Aurora Innovation, Inc.
+N|AA|Alcoa Corp
+N|HMY|Harmony Gold Mining Co Ltd
+Q|AGNC|AGNC Investment Corp.
+N|KNX|Knight-Swift Transportation Holdings Inc.
+N|GMED|Globus Medical Inc
+Q|ALGN|Align Technology Inc
+Q|TTMI|TTM Technologies Inc
+Q|IBRX|ImmunityBio, Inc.
+N|RTO|Rentokil Initial plc
+Q|ENSG|Ensign Group, Inc
+N|HII|Huntington Ingalls Industries, Inc.
+N|CLX|Clorox Co
+N|EGP|Eastgroup Properties Inc
+Q|NVMI|Nova Ltd.
+N|RRX|Regal Rexnord Corp
+N|SUZ|Suzano S.A.
+N|HL|Hecla Mining Co/De/
+Q|PCVX|Vaxcyte, Inc.
+N|SF|Stifel Financial Corp
+N|RYAN|Ryan Specialty Holdings, Inc.
+N|JEF|Jefferies Financial Group Inc.
+N|OSCR|Oscar Health, Inc.
+N|ELPC|Energy Co of Parana
+N|SSL|Sasol Ltd
+Q|MTCH|Match Group, Inc.
+N|PBF|PBF Energy Inc.
+N|IAG|Iamgold Corp
+N|DCI|Donaldson Co Inc
+Q|BPOP|Popular, Inc.
+N|FPS|Forgent Power Solutions, Inc.
+Q|UMBF|Umb Financial Corp
+Q|RMBS|Rambus Inc
+N|ESTC|Elastic N.V.
+N|MUSA|Murphy USA Inc.
+Q|DPZ|Dominos Pizza Inc
+N|GGB|Gerdau S.A.
+Q|VICR|Vicor Corp
+Q|PAYP|PayPay Corp
+N|AMG|Affiliated Managers Group, Inc.
+Q|SANM|Sanmina Corp
+N|BIO|Bio-Rad Laboratories, Inc.
+Q|KRYS|Krystal Biotech, Inc.
+N|EVR|Evercore Inc.
+N|SSB|SouthState Bank Corp
+N|GKOS|GLAUKOS Corp
+Q|AEIS|Advanced Energy Industries Inc
+Q|LFUS|Littelfuse Inc
+N|OGE|Oge Energy Corp.
+N|WMS|Advanced Drainage Systems, Inc.
+Q|ENLT|Enlight Renewable Energy Ltd.
+N|RRC|Range Resources Corp
+Q|WTFC|Wintrust Financial Corp
+Q|HSIC|Henry Schein Inc
+Q|QNT|Quantinuum Inc.
+Q|PODD|Insulet Corp
+N|DAR|Darling Ingredients Inc.
+A|CFR|Cullen/Frost Bankers, Inc.
+N|QGEN|Qiagen N.V.
+Q|TWST|Twist Bioscience Corp
+Q|ONB|Old National Bancorp
+N|TTC|Toro Co
+Q|DKNG|DraftKings Inc.
+Q|SOLS|Solstice Advanced Materials Inc.
+Q|DRS|Leonardo DRS, Inc.
+Q|FCFS|FirstCash Holdings, Inc.
+N|AM|Antero Midstream Corp
+N|EGO|Eldorado Gold Corp
+N|EDU|New Oriental Education & Technology Group Inc.
+N|APTV|Aptiv PLC
+N|ORI|Old Republic International Corp
+N|TFII|TFI International Inc.
+Q|TXG|10x Genomics, Inc.
+Q|CGNX|Cognex Corp
+N|XPEV|Xpeng Inc.
+N|YMM|Full Truck Alliance Co. Ltd.
+Q|ZION|Zions Bancorporation, National Association
+Q|PCTY|Paylocity Holding Corp
+N|FRT|Federal Realty Investment Trust
+N|ALSN|Allison Transmission Holdings Inc
+Q|SIRI|Sirius XM Holdings Inc.
+Q|HUT|Hut 8 Corp.
+N|R|Ryder System Inc
+N|JAN|Janus Living, Inc.
+Q|GTLB|Gitlab Inc.
+N|KNTK|Kinetik Holdings Inc.
+N|LTH|Life Time Group Holdings, Inc.
+Q|SAIA|Saia Inc
+N|OC|Owens Corning
+N|AYI|Acuity Inc. (De)
+N|SM|SM Energy Co
+N|HLI|Houlihan Lokey, Inc.
+N|FLS|Flowserve Corp
+Q|CYTK|Cytokinetics Inc
+Q|LLYVA|Liberty Live Holdings, Inc.
+Q|CAI|Caris Life Sciences, Inc.
+Q|PTGX|Protagonist Therapeutics, Inc
+N|JXN|Jackson Financial Inc.
+Q|TTEK|Tetra Tech Inc
+N|TIMB|Tim S.A.
+N|BAH|Booz Allen Hamilton Holding Corp
+Q|KYMR|Kymera Therapeutics, Inc.
+N|NIO|NIO Inc.
+N|KT|KT Corp
+N|PCOR|Procore Technologies, Inc.
+Q|VIAV|Viavi Solutions Inc.
+N|CUBE|CubeSmart
+N|VMI|Valmont Industries Inc
+N|RHP|Ryman Hospitality Properties, Inc.
+Q|FORM|Formfactor Inc
+N|CTRE|CareTrust REIT, Inc.
+N|PRI|Primerica, Inc.
+N|VOYA|Voya Financial, Inc.
+Q|TGTX|TG Therapeutics, Inc.
+Q|BRKR|Bruker Corp
+N|ESI|Element Solutions Inc
+Q|LINE|Lineage, Inc.
+N|EAT|Brinker International, Inc
+N|PNR|PENTAIR plc
+N|CHWY|Chewy, Inc.
+N|CTVA|Corteva, Inc.
+N|ALV|Autoliv Inc
+N|REXR|Rexford Industrial Realty, Inc.
+Q|AXSM|Axsome Therapeutics, Inc.
+N|HNGE|Hinge Health, Inc.
+N|BRX|Brixmor Property Group Inc.
+N|MHK|Mohawk Industries Inc
+N|SPXC|SPX Technologies, Inc.
+Q|IDCC|InterDigital, Inc.
+Q|VSAT|Viasat Inc
+N|ADC|Agree Realty Corp
+N|GAP|Gap Inc
+Q|NTSK|Netskope Inc
+N|KNSL|Kinsale Capital Group, Inc.
+N|ZETA|Zeta Global Holdings Corp.
+N|UGP|Ultrapar Holdings Inc
+N|WLK|Westlake Corp
+N|WAL|Western Alliance Bancorporation
+Q|CHRD|Chord Energy Corp
+N|ETSY|Etsy Inc
+Q|ARWR|Arrowhead Pharmaceuticals, Inc.
+N|PB|Prosperity Bancshares Inc
+Q|AAL|American Airlines Group Inc.
+N|NEU|Newmarket Corp
+Q|COLB|Columbia Banking System, Inc.
+N|UGI|Ugi Corp
+N|AOS|Smith A O Corp
+N|FR|First Industrial Realty Trust Inc
+N|MOD|Modine Manufacturing Co
+N|THG|Hanover Insurance Group, Inc.
+Q|ABVX|Abivax S.A.
+Q|CBSH|Commerce Bancshares Inc
+N|S|SentinelOne, Inc.
+Q|CBC|Central Bancompany, Inc.
+Q|DBX|Dropbox, Inc.
+Q|WYNN|Wynn Resorts Ltd
+N|IDA|Idacorp Inc
+N|ATR|Aptargroup, Inc.
+N|BVN|Buenaventura Mining Co Inc
+N|OSK|Oshkosh Corp
+N|LEVI|Levi Strauss & Co
+N|NNN|NNN REIT, Inc.
+N|AG|First Majestic Silver Corp
+Q|MORN|Morningstar, Inc.
+N|VIST|Vista Energy, S.A.B. de C.V.
+N|TKR|Timken Co
+N|STN|Stantec Inc
+N|ZWS|Zurn Elkay Water Solutions Corp
+N|GIL|Gildan Activewear Inc.
+N|DY|Dycom Industries Inc
+Q|APPF|Appfolio Inc
+N|CNM|Core & Main, Inc.
+Q|CAE|Cae Inc
+N|LNC|Lincoln National Corp
+Q|HQY|Healthequity, Inc.
+N|ACM|Aecom
+N|RAL|Ralliant Corp
+Q|BOKF|Bok Financial Corp
+Q|DSGX|Descartes Systems Group Inc
+N|PACS|PACS Group, Inc.
+Q|URBN|Urban Outfitters Inc
+N|MGM|MGM Resorts International
+Q|KTOS|Kratos Defense & Security Solutions, Inc.
+Q|VFS|VinFast Auto Ltd.
+N|LW|Lamb Weston Holdings, Inc.
+Q|AVT|Avnet Inc
+N|AGCO|Agco Corp
+N|NFG|National Fuel Gas Co
+Q|SLAB|Silicon Laboratories Inc.
+N|CWEN|Clearway Energy, Inc.
+N|KMX|Carmax Inc
+Q|LGN|Legence Corp.
+Q|TTAN|ServiceTitan, Inc.
+Q|SYRE|Spyre Therapeutics, Inc.
+N|TAP|Molson Coors Beverage Co
+Q|SFD|Smithfield Foods Inc
+N|COMP|Compass, Inc.
+Q|IONS|Ionis Pharmaceuticals Inc
+Q|ZG|Zillow Group, Inc.
+N|MP|MP Materials Corp.
+N|ARE|Alexandria Real Estate Equities, Inc.
+N|VSXY|Victoria's Secret & Co.
+Q|SIMO|Silicon Motion Technology CORP
+N|EMN|Eastman Chemical Co
+N|KEX|Kirby Corp
+N|AXTA|Axalta Coating Systems Ltd.
+N|SSD|Simpson Manufacturing Co., Inc.
+Q|SNEX|StoneX Group Inc.
+Q|CELH|Celsius Holdings, Inc.
+Q|BZ|Kanzhun Ltd
+N|AXS|Axis Capital Holdings Ltd
+N|SBSW|Sibanye Stillwater Ltd
+N|BROS|Dutch Bros Inc.
+Q|AUGO|Aura Minerals Inc.
+A|CEF|Sprott Physical Gold & Silver Trust
+N|NCLH|Norwegian Cruise Line Holdings Ltd.
+N|MATX|Matson, Inc.
+N|AWI|Armstrong World Industries Inc
+N|SOBO|South Bow Corp
+N|STAG|STAG Industrial, Inc.
+N|PATH|UiPath, Inc.
+Q|VLY|Valley National Bancorp
+N|MSA|MSA Safety Inc
+N|TRNO|Terreno Realty Corp
+N|TAL|TAL Education Group
+Q|AAOI|Applied Optoelectronics, Inc.
+Q|PPC|Pilgrims Pride Corp
+N|CLF|Cleveland-Cliffs Inc.
+Q|PRAX|Praxis Precision Medicines, Inc.
+Q|DUOL|Duolingo, Inc.
+N|PRMB|Primo Brands Corp
+N|NE|Noble Corp plc
+N|SARO|StandardAero, Inc.
+N|PDI|PIMCO Dynamic Income Fund
+N|CAG|Conagra Brands Inc.
+N|VFC|V F Corp
+N|TBBB|BBB Foods Inc
+N|FSS|Federal Signal Corp
+A|BTG|B2Gold Corp
+Q|MXL|Maxlinear, Inc
+N|MGY|Magnolia Oil & Gas Corp
+Q|AMRX|Amneal Pharmaceuticals, Inc.
+N|MAC|Macerich Co
+N|HXL|Hexcel Corp
+N|ELF|e.l.f. Beauty, Inc.
+N|CHE|Chemed Corp
+Q|NICE|NICE Ltd.
+Q|GLBE|Global-E Online Ltd.
+N|MTDR|Matador Resources Co
+Q|VCTR|Victory Capital Holdings, Inc.
+N|NOV|NOV Inc.
+Q|ALKS|Alkermes plc.
+N|CIG|Energy Co of Minas Gerais
+N|HIMS|Hims & Hers Health, Inc.
+N|GTES|Gates Industrial Corp Ltd.
+N|RNG|RingCentral, Inc.
+Q|NAVN|Navan, Inc.
+Q|QLYS|Qualys, Inc.
+N|VNO|Vornado Realty Trust
+Q|LNTH|Lantheus Holdings, Inc.
+Q|CVLT|Commvault Systems Inc
+N|OR|OR Royalties Inc.
+Q|IOVA|Iovance Biotherapeutics, Inc.
+N|LAD|Lithia Motors Inc
+N|FAF|First American Financial Corp
+N|ANF|Abercrombie & Fitch Co
+Q|LYFT|Lyft, Inc.
+N|TXNM|Txnm Energy Inc
+N|ESE|Esco Technologies Inc
+N|OMF|OneMain Holdings, Inc.
+N|SEI|Solaris Energy Infrastructure, Inc.
+Q|SSRM|SSR Mining Inc.
+N|CAVA|Cava Group, Inc.
+N|ACI|Albertsons Companies, Inc.
+Q|PAGP|Plains GP Holdings LP
+Q|UBSI|United Bankshares Inc/Wv
+Q|KNSA|Kiniksa Pharmaceuticals International, plc
+N|LB|LandBridge Corp
+N|HESM|Hess Midstream LP
+Q|DOX|Amdocs Ltd
+N|M|Macy's, Inc.
+N|VIPS|Vipshop Holdings Ltd
+Q|ACT|Enact Holdings, Inc.
+Q|PLXS|Plexus Corp
+N|FLR|Fluor Corp
+N|G|Genpact LTD
+N|TFPM|Triple Flag Precious Metals Corp.
+Q|WULF|Terawulf Inc.
+Q|MBLY|Mobileye Global Inc.
+Q|SFM|Sprouts Farmers Market, Inc.
+N|EPAM|EPAM Systems, Inc.
+N|SWX|Southwest Gas Holdings, Inc.
+Q|TTD|Trade Desk, Inc.
+Q|OTEX|Open Text Corp
+Q|BLTE|Belite Bio, Inc
+N|WEX|WEX Inc.
+N|INGR|Ingredion Inc
+N|RIG|Transocean Ltd.
+Q|GGAL|Grupo Financiero Galicia SA
+Q|AAON|Aaon, Inc.
+Q|POOL|Pool Corp
+N|CVI|CVR Energy Inc
+Q|GRAL|GRAIL, Inc.
+N|ENS|EnerSys
+Q|AVAV|AeroVironment Inc
+N|INGM|Ingram Micro Holding Corp
+Q|POWL|Powell Industries Inc
+Q|RYTM|Rhythm Pharmaceuticals, Inc.
+N|ENIC|Enel Chile S.A.
+N|FNB|FNB Corp/Pa/
+Q|CROX|Crocs, Inc.
+Q|FIGR|Figure Technology Solutions, Inc.
+N|MOS|Mosaic Co
+N|IFS|Intercorp Financial Services Inc.
+Q|APLD|Applied Digital Corp.
+N|MBGL|Mobility Global Inc.
+N|HR|Healthcare Realty Trust Inc
+N|LEA|Lear Corp
+Q|CZR|Caesars Entertainment, Inc.
+Q|CPB|Campbell's Co
+N|TEX|Terex Corp
+Q|CAMT|Camtek Ltd
+Q|PEGA|Pegasystems Inc
+Q|LGND|Ligand Pharmaceuticals Inc
+N|HRB|H&R Block Inc
+Q|BILI|Bilibili Inc.
+Q|EXLS|ExlService Holdings, Inc.
+N|NPO|Enpro Inc.
+N|ST|Sensata Technologies Holding plc
+N|OGC|OceanaGold Corp
+Q|FSV|FirstService Corp
+N|BLCO|Bausch & Lomb Corp
+N|BIRK|Birkenstock Holding plc
+N|LOAR|Loar Holdings Inc.
+N|WPP|WPP plc
+Q|ALGM|Allegro Microsystems, Inc.
+N|GATX|Gatx Corp
+Q|HWC|Hancock Whitney Corp
+N|AVAL|Grupo Aval Acciones Y Valores S.A.
+N|JMKE|Jersey Mike's Subs Inc.
+Q|LSTR|Landstar System Inc
+Q|CAKE|Cheesecake Factory Inc
+Q|VEON|VEON Ltd.
+N|BKH|Black Hills Corp
+N|BLDR|Builders FirstSource, Inc.
+Q|PI|Impinj Inc
+Q|CHDN|Churchill Downs Inc
+N|PJT|PJT Partners Inc.
+Q|CACC|Credit Acceptance Corp
+N|ESNT|Essent Group Ltd.
+Q|LKQ|LKQ Corp
+N|HOMB|Home Bancshares Inc
+Q|IMVT|Immunovant, Inc.
+N|MUR|Murphy Oil Corp
+N|GBCI|Glacier Bancorp, Inc.
+N|EPRT|Essential Properties Realty Trust, Inc.
+N|RYN|Rayonier Inc
+N|BXSL|Blackstone Secured Lending Fund
+N|SGHC|Super Group (SGHC) Ltd
+Q|RIOT|Riot Platforms, Inc.
+N|NXE|NexGen Energy Ltd.
+N|MTG|Mgic Investment Corp
+N|DLB|Dolby Laboratories, Inc.
+N|SXT|Sensient Technologies Corp
+Q|XMTR|Xometry, Inc.
+N|WH|Wyndham Hotels & Resorts, Inc.
+N|INSW|International Seaways, Inc.
+Q|OLLI|Ollie's Bargain Outlet Holdings, Inc.
+Q|HLNE|Hamilton Lane INC
+Q|SAIC|Science Applications International Corp
+Q|MAAS|Maase Inc.
+N|DOCS|Doximity, Inc.
+Q|OCTV|Octave Intelligence plc
+N|ECG|Everus Construction Group, Inc.
+N|NIQ|NIQ Global Intelligence plc
+Q|STEP|StepStone Group Inc.
+N|ORA|Ormat Technologies, Inc.
+N|JBTM|JBT MAREL Corp
+N|RLI|Rli Corp
+N|MTN|Vail Resorts Inc
+N|HAE|Haemonetics Corp
+Q|CWST|Casella Waste Systems Inc
+N|OKLO|Oklo Inc.
+Q|RDNT|RadNet, Inc.
+N|ASB|Associated Banc-Corp
+Q|LAUR|Laureate Education, Inc.
+N|SNDR|Schneider National, Inc.
+Q|BCPC|Balchem Corp
+N|AUB|Atlantic Union Bankshares Corp
+Q|CGON|CG Oncology, Inc.
+N|BBUC|Brookfield Business Corp
+N|CPA|Copa Holdings, S.A.
+Q|WAY|Waystar Holding Corp.
+N|HAFN|Hafnia Ltd
+Q|CRUS|Cirrus Logic, Inc.
+N|BOX|Box Inc
+Q|KOD|Kodiak Sciences Inc.
+Q|BGC|BGC Group, Inc.
+N|TFX|Teleflex Inc
+Q|FTDR|Frontdoor, Inc.
+N|KVYO|Klaviyo, Inc.
+Q|WFRD|Weatherford International plc
+Q|VRNS|Varonis Systems Inc
+Q|PECO|Phillips Edison & Company, Inc.
+N|GXO|GXO Logistics, Inc.
+Q|MIRM|Mirum Pharmaceuticals, Inc.
+Q|MMSI|Merit Medical Systems Inc
+N|ABCB|Ameris Bancorp
+Q|ERAS|Erasca, Inc.
+N|AN|Autonation, Inc.
+N|OUT|OUTFRONT Media Inc.
+Q|ACIW|Aci Worldwide, Inc.
+N|STVN|Stevanato Group S.p.A.
+N|EXP|Eagle Materials Inc
+Q|PSMT|Pricesmart Inc
+N|HGTY|Hagerty, Inc.
+N|NJR|New Jersey Resources Corp
+Q|SIGI|Selective Insurance Group Inc
+N|CMBT|Cmb.Tech NV
+Q|RUSHA|Rush Enterprises Inc \Tx\
+Q|RELY|Remitly Global, Inc.
+N|MTRN|MATERION Corp
+Q|SHC|Sotera Health Co
+N|POR|Portland General Electric Co
+N|PL|Planet Labs PBC
+N|WFG|West Fraser Timber Co., Ltd
+N|BYD|Boyd Gaming Corp
+Q|RRR|Red Rock Resorts, Inc.
+N|AROC|Archrock, Inc.
+Q|NXST|Nexstar Media Group, Inc.
+N|OBDC|Blue Owl Capital Corp
+N|KLAR|Klarna Group plc
+N|WTM|White Mountains Insurance Group Ltd
+Q|GRFS|Grifols SA
+Q|LUMN|Lumen Technologies, Inc.
+N|VIRT|Virtu Financial, Inc.
+N|CE|Celanese Corp
+N|MAIN|Main Street Capital CORP
+N|CNX|CNX Resources Corp
+Q|COGT|Cogent Biosciences, Inc.
+Q|PTCT|PTC Therapeutics, Inc.
+Q|CLMT|Calumet, Inc.
+Q|NOVT|Novanta Inc
+N|AGX|Argan Inc
+N|GHC|Graham Holdings Co
+N|ADT|ADT Inc.
+N|KRG|Kite Realty Group Trust
+Q|CRSP|CRISPR Therapeutics AG
+Q|OZK|Bank OZK
+N|CNO|CNO Financial Group, Inc.
+N|AX|Axos Financial, Inc.
+N|IBP|Installed Building Products, Inc.
+N|BB|BLACKBERRY Ltd
+Q|TVTX|Travere Therapeutics, Inc.
+Q|RGC|Regencell Bioscience Holdings Ltd
+Q|MEOH|Methanex Corp
+Q|MAT|Mattel Inc
+Q|SBRA|Sabra Health Care REIT, Inc.
+Q|GDS|GDS Holdings Ltd
+N|CHH|Choice Hotels International Inc
+N|CON|Concentra Group Holdings Parent, Inc.
+Q|ORKA|Oruka Therapeutics, Inc.
+N|SON|Sonoco Products Co
+Q|MIDD|MIDDLEBY Corp
+Q|SRRK|Scholar Rock Holding Corp
+Q|MMED|MiniMed Group, Inc.
+N|CRGY|Crescent Energy Co
+N|FND|Floor & Decor Holdings, Inc.
+Q|MWH|SOLV Energy, Inc.
+N|LPX|Louisiana-Pacific Corp
+N|RITM|Rithm Capital Corp.
+N|BLSH|Bullish
+N|STWD|Starwood Property Trust, Inc.
+N|KGS|Kodiak Gas Services, Inc.
+Q|EBC|Eastern Bankshares, Inc.
+N|UNF|Unifirst Corp
+N|SR|Spire Inc
+N|MANE|Veradermics, Inc
+N|RXO|RXO, Inc.
+Q|BLLN|BillionToOne, Inc.
+Q|REYN|Reynolds Consumer Products Inc.
+N|GVA|Granite Construction Inc
+Q|LFST|LifeStance Health Group, Inc.
+N|FBIN|Fortune Brands Innovations, Inc.
+Q|QBTS|D-Wave Quantum Inc.
+Q|IEP|Icahn Enterprises L.P.
+N|CSW|CSW Industrials, Inc.
+N|HASI|HA Sustainable Infrastructure Capital, Inc.
+Q|ROAD|Construction Partners, Inc.
+N|TREX|Trex Co Inc
+N|OGS|ONE Gas, Inc.
+N|FLG|Flagstar Bank, National Association
+N|PSN|Parsons Corp
+N|CRC|California Resources Corp
+N|HCC|Warrior Met Coal, Inc.
+Q|OPCH|Option Care Health, Inc.
+Q|SYNA|SYNAPTICS Inc
+Q|CIGI|Colliers International Group Inc.
+Q|CHEF|Chefs' Warehouse, Inc.
+N|DK|Delek US Holdings, Inc.
+N|JOBY|Joby Aviation, Inc.
+N|GOLF|Acushnet Holdings Corp.
+Q|ATAT|Atour Lifestyle Holdings Ltd
+N|YOU|Clear Secure, Inc.
+Q|NSIT|Insight Enterprises Inc
+Q|DAVE|Dave Inc./DE
+N|RSI|Rush Street Interactive, Inc.
+Q|DFTX|Definium Therapeutics, Inc.
+N|DPC|DPC Holdings PLC
+Q|XE|X-Energy, Inc.
+N|MDA|MDA Space Ltd.
+Q|GLNG|Golar LNG Ltd
+N|NNI|Nelnet Inc
+Q|TFSL|TFS Financial CORP
+N|KBR|KBR, Inc.
+N|PIPR|Piper Sandler Companies
+Q|MRCY|Mercury Systems Inc
+N|AMTM|Amentum Holdings, Inc.
+N|OPLN|OPENLANE, Inc.
+N|CUZ|Cousins Properties Inc
+Q|GTX|Garrett Motion Inc.
+Q|VSEC|Vse Corp
+Q|FFIN|First Financial Bankshares Inc
+Q|BWIN|Baldwin Insurance Group, Inc.
+Q|CORZ|Core Scientific, Inc./tx
+N|GEF|Greif, Inc
+N|CNK|Cinemark Holdings, Inc.
+Q|CCC|CCC Intelligent Solutions Holdings Inc.
+N|VNT|Vontier Corp
+Q|GNTX|Gentex Corp
+N|PRM|Perimeter Solutions, Inc.
+N|RDN|Radian Group Inc
+N|SIG|Signet Jewelers Ltd
+Q|FELE|Franklin Electric Co Inc
+Q|DLO|dLocal Ltd
+N|ENVA|Enova International, Inc.
+N|KRMN|Karman Holdings Inc.
+Q|MMYT|MakeMyTrip Ltd
+Q|OMAB|Central North Airport Group
+Q|SEZL|Sezzle Inc.
+Q|HTFL|Heartflow, Inc.
+N|CNR|Core Natural Resources, Inc.
+N|BCO|Brinks Co
+Q|MYRG|Myr Group Inc.
+N|CVSA|Covista Inc.
+N|OTF|Blue Owl Technology Finance Corp.
+Q|VSNT|Versant Media Group, Inc.
+N|TKC|Turkcell Iletisim Hizmetleri A S
+N|PAM|Pampa Energy Inc.
+N|BETA|BETA Technologies, Inc.
+N|VSH|Vishay Intertechnology Inc
+N|SKY|Champion Homes, Inc.
+Q|LIVN|LivaNova PLC
+N|GFF|Griffon Corp
+Q|PTEN|Patterson Uti Energy Inc
+N|SFBS|ServisFirst Bancshares, Inc.
+N|WHD|Cactus, Inc.
+N|ARX|Accelerant Holdings
+A|SIM|Grupo Simec, S.A.B. de C.V.
+Q|UFPI|Ufp Industries Inc
+N|CGAU|Centerra Gold Inc.
+N|OII|Oceaneering International Inc
+Q|FULT|Fulton Financial Corp
+Q|KLIC|Kulicke & Soffa Industries Inc
+Q|LOPE|Grand Canyon Education, Inc.
+Q|TENB|Tenable Holdings, Inc.
+N|EPR|Epr Properties
+N|BC|Brunswick Corp
+Q|SLM|SLM Corp
+N|FHI|Federated Hermes, Inc.
+A|IBOC|International Bancshares Corp
+N|WK|Workiva Inc
+N|SKT|Tanger Inc.
+N|PARR|Par Pacific Holdings, Inc.
+N|HHH|Howard Hughes Holdings Inc.
+N|BMA|Macro Bank Inc.
+N|BBWI|Bath & Body Works, Inc.
+Q|ICUI|Icu Medical Inc/De
+N|ALH|Alliance Laundry Holdings Inc.
+N|STNG|Scorpio Tankers Inc.
+Q|EWTX|Edgewise Therapeutics, Inc.
+Q|USAR|USA Rare Earth, Inc.
+N|FBP|First Bancorp
+N|SITE|SiteOne Landscape Supply, Inc.
+N|HRI|Herc Holdings Inc
+Q|CIFR|Cipher Digital Inc.
+Q|DNTH|Dianthus Therapeutics, Inc.
+Q|ADPT|Adaptive Biotechnologies Corp
+Q|JOYY|JOYY Inc.
+N|TPC|Tutor Perini Corp
+N|ESAB|ESAB Corp
+Q|CRVL|Corvel Corp
+Q|CVCO|Cavco Industries, Inc.
+N|COLD|Americold Realty Trust
+N|MC|Moelis & Co
+Q|RGTI|Rigetti Computing, Inc.
+N|ALK|Alaska Air Group, Inc.
+N|KRC|Kilroy Realty Corp
+N|FCN|Fti Consulting, Inc
+Q|ABCL|AbCellera Biologics Inc.
+N|NP|Neptune Insurance Holdings Inc.
+N|CAAP|Corporacion America Airports S.A.
+N|KFY|Korn Ferry
+N|UCB|United Community Banks Inc
+N|AQN|Algonquin Power & Utilities Corp.
+N|VVV|Valvoline Inc
+N|KTB|Kontoor Brands, Inc.
+Q|INDV|Indivior Pharmaceuticals, Inc.
+N|PAY|Paymentus Holdings, Inc.
+N|TNL|Travel & Leisure Co.
+N|TAC|Transalta Corp
+N|APLE|Apple Hospitality REIT, Inc.
+A|UEC|Uranium Energy Corp
+Q|CATY|Cathay General Bancorp
+N|SKE|Skeena Resources Ltd
+Q|MNDY|monday.com Ltd.
+Q|TRMD|TORM plc
+N|BDC|Belden Inc.
+Q|ENPH|Enphase Energy, Inc.
+N|TDW|Tidewater Inc
+N|PVH|PVH Corp.
+Q|DOO|BRP Inc.
+N|SLGN|Silgan Holdings Inc
+N|TDS|Telephone & Data Systems Inc
+N|PRIM|Primoris Services Corp
+N|CRK|Comstock Resources Inc
+N|XXI|Twenty One Capital, Inc.
+N|BRC|Brady Corp
+N|MTH|Meritage Homes CORP
+N|AZZ|Azz Inc
+N|SPHR|Sphere Entertainment Co.
+N|AIR|Aar Corp
+N|BILL|BILL Holdings, Inc.
+Q|ACMR|ACM Research, Inc.
+N|MDU|Mdu Resources Group Inc
+N|MIR|Mirion Technologies, Inc.
+N|TGS|Gas Transporter of the South Inc
+N|CBT|Cabot Corp
+N|GEO|Geo Group Inc
+N|VAC|Marriott Vacations Worldwide Corp
+Q|WSFS|Wsfs Financial Corp
+N|JOE|ST Joe Co
+N|BFH|Bread Financial Holdings, Inc.
+Q|CAR|Avis Budget Group, Inc.
+Q|DIOD|Diodes Inc
+Q|FSLY|Fastly, Inc.
+N|BNL|Broadstone Net Lease, Inc.
+Q|LEGN|Legend Biotech Corp
+N|QTWO|Q2 Holdings, Inc.
+N|CDP|Copt Defense Properties
+A|SEB|Seaboard Corp
+Q|CVBF|CVB Financial Corp
+N|DHT|DHT Holdings, Inc.
+A|NHC|National Healthcare Corp
+Q|RLAY|Relay Therapeutics, Inc.
+N|MSGE|Madison Square Garden Entertainment Corp.
+Q|TNGX|Tango Therapeutics, Inc.
+Q|OTTR|Otter Tail Corp
+N|AKO.A|Andina Bottling Co Inc
+N|HP|Helmerich & Payne, Inc.
+N|PLNT|Planet Fitness, Inc.
+N|NVST|Envista Holdings Corp
+N|DNP|DNP Select Income Fund Inc
+Q|FRSH|Freshworks Inc.
+Q|AYA|Aya Gold & Silver Inc.
+N|BWLP|BW LPG Ltd
+Q|DORM|Dorman Products, Inc.
+Q|PLMR|Palomar Holdings, Inc.
+N|EE|Excelerate Energy, Inc.
+N|BMI|Badger Meter Inc
+N|MRP|Millrose Properties, Inc.
+Q|INDB|Independent Bank Corp
+N|BOOT|Boot Barn Holdings, Inc.
+Q|ITRI|Itron, Inc.
+Q|AXTI|Axt Inc
+Q|IPAR|Interparfums Inc
+Q|BANF|Bancfirst Corp
+Q|ARQT|Arcutis Biotherapeutics, Inc.
+Q|ONDS|Ondas Inc.
+N|GPGI|GPGI, Inc.
+N|SLG|SL Green Realty Corp
+N|ERO|Ero Copper Corp.
+Q|SKYW|Skywest Inc
+N|BTE|Baytex Energy Corp.
+Q|VCYT|Veracyte, Inc.
+N|RNST|Renasant Corp
+Q|SRAD|Sportradar Group AG
+N|ZGN|Ermenegildo Zegna N.V.
+N|THO|Thor Industries Inc
+Q|TLX|Telix Pharmaceuticals Ltd
+Q|ASO|Academy Sports & Outdoors, Inc.
+N|IRT|Independence Realty Trust, Inc.
+Q|WING|Wingstop Inc.
+N|MANU|Manchester United plc
+Q|EQPT|EquipmentShare.com Inc
+N|AVNT|Avient Corp
+N|ZIM|ZIM Integrated Shipping Services Ltd.
+N|ARIS|Aris Mining Corp
+Q|OLED|Universal Display Corp \Pa\
+N|ATMU|Atmus Filtration Technologies Inc.
+N|WBI|WaterBridge Infrastructure LLC
+Q|BATRA|Atlanta Braves Holdings, Inc.
+Q|WSBC|Wesbanco Inc
+Q|IRTC|iRhythm Holdings, Inc.
+N|LAZ|Lazard, Inc.
+N|HG|Hamilton Insurance Group, Ltd.
+N|ECO|Okeanis Eco Tankers Corp.
+A|CECO|Ceco Environmental Corp
+Q|ACLS|Axcelis Technologies Inc
+N|CNS|Cohen & Steers, Inc.
+Q|AMLX|Amylyx Pharmaceuticals, Inc.
+N|LMND|Lemonade, Inc.
+Q|MGNI|Magnite, Inc.
+N|RHI|Robert Half Inc.
+Q|CDNA|CareDx, Inc.
+Q|EXPO|Exponent Inc
+N|CSTM|Constellium Se
+Q|VKTX|Viking Therapeutics, Inc.
+N|BFAM|Bright Horizons Family Solutions Inc.
+N|POST|Post Holdings, Inc.
+N|LRN|Stride, Inc.
+N|NATL|NCR Atleos Corp
+N|NIC|Nicolet Bankshares Inc
+N|HNI|Hni Corp
+Q|FA|First Advantage Corp
+Q|SHOO|Steven Madden, Ltd.
+Q|LIF|Life360, Inc.
+Q|ACAD|Acadia Pharmaceuticals Inc
+Q|BULL|Webull Corp
+N|GNW|Genworth Financial Inc
+N|TNK|Teekay Tankers Ltd.
+Q|BRZE|Braze, Inc.
+Q|CENX|Century Aluminum Co
+N|MWA|Mueller Water Products, Inc.
+Q|XENE|Xenon Pharmaceuticals Inc.
+Q|COCO|Vita Coco Company, Inc.
+Q|TARS|Tarsus Pharmaceuticals, Inc.
+Q|WIX|Wix.com Ltd.
+Q|FIBK|First Interstate Bancsystem Inc
+N|LION|Lionsgate Studios Corp.
+N|CPK|Chesapeake Utilities Corp
+N|AAMI|Acadian Asset Management Inc.
+Q|FFBC|First Financial Bancorp
+N|AWR|American States Water Co
+N|HIW|Highwoods Properties, Inc.
+Q|INTA|Intapp, Inc.
+N|SXI|Standex International Corp/De/
+Q|FRPT|Freshpet, Inc.
+N|DKL|Delek Logistics Partners, LP
+N|ASH|Ashland Inc.
+Q|IDYA|IDEAYA Biosciences, Inc.
+N|WT|WisdomTree, Inc.
+N|NHI|National Health Investors Inc
+Q|SBLK|Star Bulk Carriers Corp.
+Q|ARLP|Alliance Resource Partners LP
+A|PRK|Park National Corp
+N|TNET|Trinet Group, Inc.
+N|FIGS|FIGS, Inc.
+Q|CSQ|Calamos Strategic Total Return Fund
+N|PFSI|PennyMac Financial Services, Inc.
+N|VTMX|Vesta Real Estate Corporation, S.A.B. de C.V.
+N|ADX|Adams Diversified Equity Fund, Inc.
+Q|FIZZ|National Beverage Corp
+A|UTG|Reaves Utility Income Fund
+N|AB|Alliancebernstein Holding L.P.
+Q|GBDC|Golub Capital BDC, Inc.
+Q|SFNC|Simmons First National Corp
+N|MHO|M/I Homes, Inc.
+Q|PLSE|Pulse Biosciences, Inc.
+Q|MCHB|Mechanics Bancorp
+N|ACHR|Archer Aviation Inc.
+Q|AGYS|Agilysys Inc
+N|PK|Park Hotels & Resorts Inc.
+N|MMS|Maximus, Inc.
+N|BSM|Black Stone Minerals, L.P.
+Q|MARA|MARA Holdings, Inc.
+N|HTGC|Hercules Capital, Inc.
+N|WOR|Worthington Enterprises, Inc.
+N|SMG|Scotts Miracle-Gro Co
+N|CXT|Crane NXT, Co.
+Q|LQDA|Liquidia Corp
+N|CBU|Community Financial System, Inc.
+Q|SPSC|SPS Commerce Inc
+Q|SBCF|Seacoast Banking Corp of Florida
+Q|AVPT|AvePoint, Inc.
+N|FOUR|Shift4 Payments, Inc.
+Q|OSIS|Osi Systems Inc
+N|CXW|CoreCivic, Inc.
+Q|COLM|Columbia Sportswear Co
+N|MNSO|MINISO Group Holding Ltd
+Q|PBLS|Parabilis Medicines, Inc.
+Q|PTRN|Pattern Group Inc.
+N|AGO|Assured Guaranty Ltd
+N|FSM|Fortuna Mining Corp.
+Q|SLDE|Slide Insurance Holdings, Inc.
+Q|IPGP|Ipg Photonics Corp
+N|VGNT|Versigent PLC
+Q|PENG|Penguin Solutions, Inc.
+Q|USLM|United States Lime & Minerals Inc
+N|PAGS|PagSeguro Digital Ltd.
+N|YETI|YETI Holdings, Inc.
+N|CURB|Curbline Properties Corp.
+Q|APPN|Appian Corp
+N|PII|Polaris Inc.
+N|ABG|Asbury Automotive Group Inc
+N|AVA|Avista Corp
+N|WRBY|Warby Parker Inc.
+N|KAI|Kadant Inc
+N|DAN|DANA Inc
+N|AEO|American Eagle Outfitters Inc
+Q|NMIH|NMI Holdings, Inc.
+Q|FHB|First Hawaiian, Inc.
+N|MIAX|Miami International Holdings, Inc.
+N|NEA|Nuveen AMT-Free Quality Municipal Income Fund
+Q|INTR|Inter & Co, Inc.
+Q|FRVO|Fervo Energy Co
+Q|PPLI|People Inc
+N|SHAK|Shake Shack Inc.
+Q|ACCV|Accelevation Holdings Corp.
+N|EFXT|Enerflex Ltd.
+N|ABM|Abm Industries Inc
+Q|CALM|Cal-Maine Foods Inc
+N|BKU|BankUnited, Inc.
+A|TGB|Trekor Metals Ltd
+Q|WSC|WillScot Holdings Corp
+N|FSK|FS KKR Capital Corp
+Q|ARCB|Arcbest Corp
+Q|CELC|Celcuity Inc.
+Q|DNLI|Denali Therapeutics Inc.
+Q|EXTR|Extreme Networks Inc
+Q|FLY|Firefly Aerospace Inc.
+Q|ELVN|Enliven Therapeutics, Inc.
+Q|CLBK|Columbia Financial, Inc./MD/
+N|KN|Knowles Corp
+Q|ATRC|AtriCure, Inc.
+Q|ACHC|Acadia Healthcare Company, Inc.
+Q|ALM|Almonty Industries Inc.
+N|GPOR|Gulfport Energy Corp
+Q|NMRK|Newmark Group, Inc.
+N|AD|Array Digital Infrastructure, Inc.
+N|SPNT|SiriusPoint Ltd
+N|TR|Tootsie Roll Industries Inc
+Q|PRVA|Privia Health Group, Inc.
+N|SDRL|SEADRILL Ltd
+N|UNFI|United Natural Foods Inc
+N|PFS|Provident Financial Services Inc
+N|SII|Sprott Inc.
+N|BTU|Peabody Energy Corp
+Q|IOND|Ionic Digital Inc.
+N|CSQR|Csquare, Inc.
+N|CWT|California Water Service Group
+N|GPI|Group 1 Automotive Inc
+N|HOG|Harley-Davidson, Inc.
+Q|KYIV|Kyivstar Group Ltd.
+N|TDC|Teradata Corp
+Q|MZTI|Marzetti Co
+N|IHS|IHS Holding Ltd
+N|HGV|Hilton Grand Vacations Inc.
+N|RCUS|Arcus Biosciences, Inc.
+Q|DYN|Dyne Therapeutics, Inc.
+N|IMAX|Imax Corp
+N|VIA|Via Transportation, Inc.
+Q|ALRM|Alarm.com Holdings, Inc.
+N|AAUC|Allied Gold Corp
+N|NG|Novagold Resources Inc
+N|KNF|Knife River Corp
+N|TALO|Talos Energy Inc.
+Q|LFTO|Liftoff Mobile, Inc.
+N|KD|Kyndryl Holdings, Inc.
+Q|CLBT|Cellebrite DI Ltd.
+N|COTY|Coty Inc.
+Q|HURN|Huron Consulting Group Inc.
+N|SA|Seabridge Gold Inc
+Q|BHF|Brighthouse Financial, Inc.
+N|AMBP|Ardagh Metal Packaging S.A.
+N|DX|Dynex Capital Inc
+Q|NTCT|Netscout Systems Inc
+N|FUL|Fuller H B Co
+Q|DXPE|DXP Enterprises Inc
+Q|LBTYA|Liberty Global Ltd.
+N|NOG|Northern Oil & Gas, Inc.
+Q|DRH|DiamondRock Hospitality Co
+Q|AVAH|Aveanna Healthcare Holdings, Inc.
+Q|HWKN|Hawkins Inc
+Q|MGRC|Mcgrath Rentcorp
+N|BANC|Banc of California, Inc.
+Q|VECO|Veeco Instruments Inc
+N|CWK|Cushman & Wakefield Ltd.
+Q|AMBA|Ambarella Inc
+Q|CARG|CarGurus, Inc.
+Q|WDFC|WD 40 Co
+N|MH|McGraw Hill, Inc.
+N|DNOW|DNOW Inc.
+Q|NRIX|Nurix Therapeutics, Inc.
+Q|PURR|Hyperliquid Strategies Inc
+N|LBRT|Liberty Energy Inc.
+Q|MGEE|Mge Energy Inc
+N|KWR|Quaker Chemical Corp
+N|AKR|Acadia Realty Trust
+Q|SKWD|Skyward Specialty Insurance Group, Inc.
+N|WLY|John Wiley & Sons, Inc.
+Q|ZLAB|Zai Lab Ltd
+Q|DGII|Digi International Inc
+Q|STNE|StoneCo Ltd.
+N|UE|Urban Edge Properties
+N|LPL|LG Display Co., Ltd.
+N|GRBK|Green Brick Partners, Inc.
+N|AMC|Amc Entertainment Holdings, Inc.
+Q|NEOG|Neogen Corp
+N|KBH|KB Home
+N|BOH|Bank of Hawaii Corp
+N|BCC|Boise Cascade Co
+N|AAP|Advance Auto Parts Inc
+N|WTTR|Select Water Solutions, Inc.
+Q|NBTB|NBT Bancorp Inc
+Q|FIVN|Five9, Inc.
+Q|TMDX|TransMedics Group, Inc.
+N|BBAR|Banco BBVA Argentina S.A.
+Q|CENT|Central Garden & Pet Co
+Q|KC|Kingsoft Cloud Holdings Ltd
+N|GRND|Grindr Inc.
+N|GPK|Graphic Packaging Holding Co
+Q|PGEN|Precigen, Inc.
+Q|ATRO|Astronics Corp
+Q|TRMK|Trustmark Corp
+Q|QS|QuantumScape Corp
+N|BHE|Benchmark Electronics Inc
+N|FG|F&G Annuities & Life, Inc.
+Q|MRVI|Maravai Lifesciences Holdings, Inc.
+N|GRDN|Guardian Pharmacy Services, Inc.
+Q|ASST|Strive, Inc.
+N|NMM|Navios Maritime Partners L.P.
+N|JPC|Nuveen Preferred & Income Opportunities Fund
+N|LCLN|Lincoln International, Inc.
+Q|COHU|Cohu Inc
+N|KSS|KOHLS Corp
+N|DCO|Ducommun Inc
+N|FBK|FB Financial Corp
+N|LEU|Centrus Energy Corp
+Q|BEAM|Beam Therapeutics Inc.
+N|REZI|Resideo Technologies, Inc.
+Q|BELFA|Bel Fuse Inc
+N|TTAM|Titan America SA
+Q|RNW|ReNew Energy Global plc
+N|CUBI|Customers Bancorp, Inc.
+N|CALY|Callaway Golf Co
+Q|LIFE|Ethos Technologies Inc.
+Q|POWI|Power Integrations Inc
+N|HAYW|Hayward Holdings, Inc.
+Q|CLOV|Clover Health Investments, Corp.
+Q|FRME|First Merchants Corp
+Q|PLUS|Eplus Inc
+Q|FBNC|First Bancorp
+N|GDV|Gabelli Dividend & Income Trust
+N|EROK|EagleRock Land, LLC
+Q|UCTT|Ultra Clean Holdings, Inc.
+Q|OSW|Onespaworld Holdings Ltd
+Q|EEFT|Euronet Worldwide, Inc.
+Q|BANR|Banner Corp
+Q|NWL|Newell Brands Inc.
+N|HCI|HCI Group, Inc.
+N|ROG|Rogers Corp
+N|SMR|NUSCALE POWER Corp
+N|BKV|BKV Corp
+Q|NAMS|NewAmsterdam Pharma Co N.V.
+N|BKD|Brookdale Senior Living Inc.
+Q|PAYO|Payoneer Global Inc.
+N|EXK|Endeavour Silver Corp
+Q|HTO|H2O America
+Q|KALU|Kaiser Aluminum Corp
+Q|RUM|RUM Group Inc.
+Q|HCM|HUTCHMED (China) Ltd
+Q|BUSE|First Busey Corp
+N|BKE|Buckle Inc
+N|NGVT|Ingevity Corp
+N|NAD|Nuveen Quality Municipal Income Fund
+Q|ADMA|Adma Biologics, Inc.
+N|FCPT|Four Corners Property Trust, Inc.
+Q|ADEA|Adeia Inc.
+Q|CHA|Chagee Holdings Ltd.
+N|PTY|Pimco Corporate & Income Opportunity Fund
+N|AERO|Grupo Aeromexico, S.A.B. de C.V.
+Q|UPST|Upstart Holdings, Inc.
+Q|SYBT|Stock Yards Bancorp, Inc.
+Q|IOSP|Innospec Inc.
+Q|MBX|MBX Biosciences, Inc.
+N|BHC|Bausch Health Companies Inc.
+Q|VC|Visteon Corp
+Q|NVTS|Navitas Semiconductor Corp
+Q|CLSK|Cleanspark, Inc.
+N|PBI|Pitney Bowes Inc
+N|LTC|LTC Properties Inc
+N|ASAN|Asana, Inc.
+N|KYN|Kayne Anderson Energy Infrastructure Fund, Inc.
+Q|FLYW|Flywire Corp
+Q|TSAT|Telesat Corp
+N|ATHM|Autohome Inc.
+Q|PTON|Peloton Interactive, Inc.
+N|KMT|Kennametal Inc
+N|PBH|Prestige Consumer Healthcare Inc.
+N|NVG|Nuveen AMT-Free Municipal Credit Income Fund
+Q|CHRN|ChronoScale Holdings Corp
+Q|SUPN|Supernus Pharmaceuticals, Inc.
+N|CALX|Calix, Inc
+N|IVT|InvenTrust Properties Corp.
+N|APAM|Artisan Partners Asset Management Inc.
+N|PRGO|PERRIGO Co plc
+Q|LIND|Lindblad Expeditions Holdings, Inc.
+N|NTB|Bank of N.T. Butterfield & Son Ltd
+N|BBT|Beacon Financial Corp
+Q|UFPT|Ufp Technologies Inc
+Q|SLS|SELLAS Life Sciences Group, Inc.
+Q|PPTA|Perpetua Resources Corp.
+Q|BLKB|Blackbaud Inc
+N|LPG|Dorian LPG Ltd.
+Q|CNXN|PC Connection Inc
+N|BGSI|Boyd Group Services Inc.
+Q|MBIN|Merchants Bancorp
+Q|RXRX|Recursion Pharmaceuticals, Inc.
+Q|CLDX|Celldex Therapeutics, Inc.
+N|MD|Pediatrix Medical Group, Inc.
+Q|BTDR|Bitdeer Technologies Group
+N|AGM|Federal Agricultural Mortgage Corp
+A|UUUU|Energy Fuels Inc
+N|DBD|Diebold Nixdorf, Inc
+Q|STGW|Stagwell Inc
+N|RH|RH
+Q|HRMY|Harmony Biosciences Holdings, Inc.
+Q|ANDE|Andersons, Inc.
+Q|PONY|Pony AI Inc.
+Q|AUPH|Aurinia Pharmaceuticals Inc.
+Q|NCNO|nCino, Inc.
+Q|IMOS|Chipmos Technologies Inc
+N|SHO|Sunstone Hotel Investors, Inc.
+Q|BVC|BitVentures Ltd
+Q|IRON|Disc Medicine, Inc.
+N|HLIO|Helios Technologies, Inc.
+N|DAO|Youdao, Inc.
+N|STUB|StubHub Holdings, Inc.
+Q|NEO|Neogenomics Inc
+Q|VRDN|Viridian Therapeutics, Inc.\DE
+N|PEB|Pebblebrook Hotel Trust
+N|HOS|Hornbeck Offshore Services, Inc.
+Q|OUST|Ouster, Inc.
+Q|AEHR|Aehr Test Systems
+Q|VERX|Vertex, Inc.
+N|OFG|Ofg Bancorp
+Q|ADUS|Addus HomeCare Corp
+Q|ECPG|Encore Capital Group Inc
+Q|WAFD|Wafd Inc
+Q|FRMI|Fermi Inc.
+N|RDW|Redwire Corp
+Q|NWBI|Northwest Bancshares, Inc.
+Q|PATK|Patrick Industries Inc
+N|DXC|DXC Technology Co
+Q|FTRE|Fortrea Holdings Inc.
+Q|OPEN|Opendoor Technologies Inc.
+Q|WGS|GeneDx Holdings Corp.
+N|DRD|Drdgold Ltd
+N|VVX|V2X, Inc.
+Q|NVAX|Novavax Inc
+Q|EFSC|Enterprise Financial Services Corp
+N|NZF|Nuveen Municipal Credit Income Fund
+A|SVM|Silvercorp Metals Inc
+Q|PRDO|Perdoceo Education Corp
+Q|GCT|GigaCloud Technology Inc
+Q|VCEL|Vericel Corp
+Q|PGNY|Progyny, Inc.
+N|PHIN|Phinia Inc.
+Q|SOUN|Soundhound AI, Inc.
+N|AMR|Alpha Metallurgical Resources, Inc.
+N|UAA|Under Armour, Inc.
+N|RLX|RLX Technology Inc.
+A|DNN|Denison Mines Corp.
+N|HTH|Hilltop Holdings Inc.
+Q|SONO|Sonos Inc
+Q|HIMX|Himax Technologies, Inc.
+Q|AMPL|Amplitude, Inc.
+Q|AXGN|Axogen, Inc.
+Q|MCRI|Monarch Casino & Resort Inc
+Q|PHVS|Pharvaris N.V.
+Q|TILE|Interface Inc
+N|BFLY|Butterfly Network, Inc.
+N|CTOS|Custom Truck One Source, Inc.
+N|PRLB|Proto Labs Inc
+N|CDLR|Cadeler A/S
+Q|SRCE|1ST Source Corp
+N|INFQ|Infleqtion, Inc.
+Q|VERA|Vera Therapeutics, Inc.
+N|RVT|Royce Small-Cap Trust, Inc.
+N|PLGO|Pelagos Insurance Capital Ltd
+N|KRP|Kimbell Royalty Partners, LP
+Q|IMNM|Immunome Inc.
+Q|BCRX|Biocryst Pharmaceuticals Inc
+N|TRN|Trinity Industries Inc
+N|EVT|Eaton Vance Tax-Advantaged Dividend Income Fund
+N|NWN|Northwest Natural Holding Co
+Q|PENN|PENN Entertainment, Inc.
+N|FCF|First Commonwealth Financial Corp
+Q|EZPW|Ezcorp Inc
+Q|DJT|Trump Media & Technology Group Corp.
+Q|PLUG|Plug Power Inc
+Q|LASR|Nlight, Inc.
+N|MAN|ManpowerGroup Inc.
+N|SAH|Sonic Automotive Inc
+N|LCII|Lci Industries
+N|IDT|Idt Corp
+N|FLOC|Flowco Holdings Inc.
+N|INSP|Inspire Medical Systems, Inc.
+N|CTRI|Centuri Holdings, Inc.
+Q|ZD|Ziff Davis, Inc.
+Q|PLBL|Polibeli Group Ltd
+Q|DRVN|Driven Brands Holdings Inc.
+Q|TBBK|Bancorp, Inc.
+Q|WERN|Werner Enterprises Inc
+N|TRLV|Trulieve Cannabis Corp.
+N|WS|Worthington Steel, Inc.
+Q|CHCO|City Holding Co
+N|MTX|Minerals Technologies Inc
+Q|LKFT|Lakefront Biotherapeutics NV
+Q|ETOR|eToro Group Ltd.
+Q|MQ|Marqeta, Inc.
+A|CLM|Cornerstone Strategic Investment Fund, Inc.
+N|WU|Western Union CO
+N|NMZ|Nuveen Municipal High Income Opportunity Fund
+Q|BLBD|Blue Bird Corp
+Q|ALMR|Alamar Biosciences, Inc.
+Q|PRCH|Porch Group, Inc.
+N|SIND|Sinda Ltd.
+N|AADX|Applied Aerospace & Defense, Inc.
+N|ARR|Armour Residential REIT, Inc.
+Q|PAX|Patria Investments Ltd
+N|SMA|SmartStop Self Storage REIT, Inc.
+Q|SGRY|Surgery Partners, Inc.
+Q|NESR|National Energy Services Reunited Corp.
+N|INVX|Innovex International, Inc.
+N|BOBS|Bob's Discount Furniture, Inc.
+Q|AGIO|Agios Pharmaceuticals, Inc.
+N|VET|Vermilion Energy Inc.
+Q|ASTH|Astrana Health, Inc.
+N|NSP|Insperity, Inc.
+N|CC|Chemours Co
+N|GOF|Guggenheim Strategic Opportunities Fund
+Q|ALGT|Allegiant Travel CO
+Q|KARO|Karooooo Ltd.
+N|CEPU|Central Puerto S.A.
+N|BSTZ|BlackRock Science & Technology Term Trust
+N|DEI|Douglas Emmett Inc
+Q|ALVO|Alvotech
+Q|ADRX|ADARx Pharmaceuticals, Inc.
+Q|LMAT|Lemaitre Vascular Inc
+N|AI|C3.ai, Inc.
+N|VSTS|Vestis Corp
+Q|SEDG|Solaredge Technologies, Inc.
+Q|SDGR|Schrodinger, Inc.
+N|AGBK|AGI Inc
+N|TIC|TIC Solutions, Inc.
+Q|INOD|Innodata Inc
+Q|MLYS|Mineralys Therapeutics, Inc.
+N|GRC|Gorman Rupp Co
+Q|SRPT|Sarepta Therapeutics, Inc.
+N|SAM|Boston Beer Co Inc
+N|STDN|Standard Nuclear, Inc.
+N|EVTC|EVERTEC, Inc.
+N|WKC|World Kinect Corp
+N|WHR|Whirlpool Corp
+Q|CMPR|CIMPRESS plc
+N|ALG|Alamo Group Inc
+Q|GABC|German American Bancorp, Inc.
+Q|ZYME|Zymeworks Inc.
+N|TY|TRI-CONTINENTAL Corp
+N|XHR|Xenia Hotels & Resorts, Inc.
+N|HMN|Horace Mann Educators Corp
+N|MPT|Medical Properties Trust Inc
+Q|MFP|Midera Food Processing, Inc.
+Q|DHC|Diversified Healthcare Trust
+Q|STRA|Strategic Education, Inc.
+N|BXMT|Blackstone Mortgage Trust, Inc.
+N|ATEN|A10 Networks, Inc.
+Q|XERS|Xeris Biopharma Holdings, Inc.
+Q|LUNR|Intuitive Machines, Inc.
+N|UWMC|UWM Holdings Corp
+N|SECZ|Securitize Corp.
+N|CPRI|Capri Holdings Ltd
+Q|ESTA|Establishment Labs Holdings Inc.
+N|MNR|Mach Natural Resources LP
+Q|MESO|Mesoblast Ltd
+Q|PVLA|Palvella Therapeutics, Inc.
+N|SPB|Spectrum Brands Holdings, Inc.
+Q|RUN|Sunrun Inc.
+N|MHD|Blackrock Muniholdings Fund, Inc.
+Q|RBCAA|Republic Bancorp Inc
+N|EPAC|Enerpac Tool Group Corp
+Q|IQMX|IQM Quantum Computers Oyj
+N|RLJ|RLJ Lodging Trust
+Q|URGN|UroGen Pharma Ltd.
+Q|XNCR|Xencor Inc
+N|GAB|Gabelli Equity Trust Inc
+Q|PLPC|Preformed Line Products Co
+N|BRSL|Brightstar Lottery PLC
+N|XPRO|Expro Ltd
+Q|VIR|Vir Biotechnology, Inc.
+N|OLN|OLIN Corp
+N|ATS|ATS Corp
+Q|SBET|Sharplink, Inc.
+N|NTST|NETSTREIT Corp.
+Q|FORTY|Formula Systems (1985) Ltd
+Q|NN|Nextnav Inc.
+N|ETG|Eaton Vance Tax-Advantaged Global Dividend Income Fund
+Q|LIME|Neutron Holdings, Inc.
+N|GTY|Getty Realty Corp
+Q|XRAY|Dentsply Sirona Inc.
+Q|BL|Blackline, Inc.
+N|GENI|Genius Sports Ltd
+N|SFL|SFL Corp Ltd.
+N|GNL|Global Net Lease, Inc.
+Q|BRVE|Braveheart Bio, Inc.
+Q|SEPN|Septerna, Inc.
+N|SNDA|Sonida Senior Living, Inc.
+N|SSMR|Sunshine Silver Mining & Refining Co
+Q|PDFS|PDF Solutions Inc
+Q|WLTH|Wealthfront Corp
+Q|ICHR|Ichor Holdings, Ltd.
+Q|TRVI|Trevi Therapeutics, Inc.
+Q|NWCL|newcleo plc
+N|PDO|PIMCO Dynamic Income Opportunities Fund
+N|STEW|SRH Total Return Fund, Inc.
+N|ETV|Eaton Vance Tax-Managed Buy-Write Opportunities Fund
+N|CMRE|Costamare Inc.
+N|BHVN|Biohaven Ltd.
+N|ARDT|Ardent Health, Inc.
+N|AIN|Albany International Corp
+Q|PICS|PicS N.V.
+N|NUV|Nuveen Municipal Value Fund Inc
+Q|HOPE|Hope Bancorp Inc
+Q|STBA|S&T Bancorp Inc
+N|DCOM|Dime Commercial Bancshares, Inc.
+N|ARCO|Arcos Dorados Holdings Inc.
+Q|ALHC|Alignment Healthcare, Inc.
+N|GEL|Genesis Energy LP
+N|BDJ|BlackRock Enhanced Equity Dividend Trust
+Q|CNXC|Concentrix Corp
+Q|HAPN|Happen, Inc.
+N|GLOB|Globant S.A.
+Q|ATEC|Alphatec Holdings, Inc.
+N|TSLX|Sixth Street Specialty Lending, Inc.
+Q|NYAX|Nayax Ltd.
+N|KMPR|KEMPER Corp
+N|TGLS|Tecnoglass Holdings Inc.
+Q|FSUN|Firstsun Capital Bancorp
+N|NUVB|Nuvation Bio Inc.
+N|BY|Byline Bancorp, Inc.
+Q|EVCM|EverCommerce Inc.
+N|NBHC|National Bank Holdings Corp
+Q|ANIP|Ani Pharmaceuticals Inc
+Q|ZBIO|Zenas BioPharma, Inc.
+Q|PRGS|Progress Software Corp
+N|GIC|Global Industrial Co
+Q|PLAB|Photronics Inc
+N|AAT|American Assets Trust, Inc.
+N|NEXA|Nexa Resources S.A.
+Q|TOP|TOP Financial Group Ltd
+N|NAT|Nordic American Tankers Ltd
+Q|TCBK|Trico Bancshares /
+Q|GSHD|Goosehead Insurance, Inc.
+Q|IMKTA|Ingles Markets Inc
+N|GLP|Global Partners LP
+Q|NVCR|NovoCure Ltd
+N|RVLV|Revolve Group, Inc.
+N|WWW|Wolverine World Wide Inc
+Q|HUBG|Hub Group, Inc.
+Q|ALNT|Allient Inc
+Q|MLCO|Melco Resorts & Entertainment LTD
+Q|BFC|Bank First Corp
+Q|NTLA|Intellia Therapeutics, Inc.
+Q|THRM|Gentherm Inc
+Q|ATEX|Anterix Inc.
+Q|OMCL|Omnicell, Inc.
+Q|GENB|Generate Biomedicines, Inc.
+N|LOB|Live Oak Bancshares, Inc.
+Q|LILA|Liberty Latin America Ltd.
+N|BXDC|Blackstone Digital Infrastructure Trust Inc.
+N|NOMD|Nomad Foods Ltd
+Q|WB|WEIBO Corp
+Q|QCRH|QCR Holdings Inc
+Q|AZTA|Azenta, Inc.
+Q|KMTS|Kestra Medical Technologies, Ltd.
+Q|OCUL|Ocular Therapeutix, Inc
+Q|OPRA|Opera Ltd
+N|EFOR|Everforth Inc
+N|KOS|Kosmos Energy Ltd.
+N|PBT|Permian Basin Royalty Trust
+N|VOYG|Voyager Technologies, Inc./TX
+N|SBH|Sally Beauty Holdings, Inc.
+N|STC|Stewart Information Services Corp
+Q|NEXT|NextDecade Corp
+N|CCS|Century Communities, Inc.
+Q|ICFI|ICF International, Inc.
+Q|GPCR|Structure Therapeutics Inc.
+N|FOIL|Londian Wason New Energy Tech Inc.
+N|EFC|Ellington Financial Inc.
+Q|STOK|Stoke Therapeutics, Inc.
+Q|HYMC|Hycroft Mining Holding Corp
+Q|CMPS|COMPASS Pathways plc
+N|FLNG|Flex LNG Ltd.
+Q|PAHC|Phibro Animal Health Corp
+Q|KEEL|Keel Infrastructure Corp.
+Q|BAND|Bandwidth Inc.
+N|CTS|CTS Corp
+Q|TH|Target Hospitality Corp.
+N|TEN|Tsakos Energy Navigation Ltd
+N|SVV|Savers Value Village, Inc.
+N|GFR|Greenfire Resources Ltd.
+N|PRSU|Pursuit Attractions & Hospitality, Inc.
+Q|KRSA|Korsana Biosciences, Inc.
+Q|OCFC|Oceanfirst Financial Corp
+N|SID|National Steel Co
+N|GAM|General American Investors Co Inc
+N|MQY|Blackrock Muniyield Quality Fund, Inc.
+Q|SAFT|Safety Insurance Group Inc
+Q|CNOB|ConnectOne Bancorp, Inc.
+Q|MAZE|Maze Therapeutics, Inc.
+Q|COAG|Hemab Therapeutics Holdings, Inc.
+Q|INVA|Innoviva, Inc.
+N|CBL|CBL & Associates Properties Inc
+Q|IMCR|Immunocore Holdings plc
+N|HYT|Blackrock Corporate High Yield Fund, Inc.
+Q|QURE|uniQure N.V.
+Q|ALKT|Alkami Technology, Inc.
+N|AMN|Amn Healthcare Services Inc
+Q|CSWC|Capital Southwest Corp
+N|HLF|Herbalife Ltd.
+Q|RARE|Ultragenyx Pharmaceutical Inc.
+N|ENR|Energizer Holdings, Inc.
+N|TRIN|Trinity Capital Inc.
+N|XZO|Exzeo Group, Inc.
+N|PRKS|United Parks & Resorts Inc.
+Q|QUBT|Quantum Computing Inc.
+Q|ABSI|Absci Corp
+Q|ETON|Eton Pharmaceuticals, Inc.
+Q|CASH|Pathward Financial, Inc.
+N|RQI|Cohen & Steers Quality Income Realty Fund Inc
+N|HUN|Huntsman CORP
+Q|QQQX|Nuveen NASDAQ 100 Dynamic Overwrite Fund
+Q|KLRA|Kailera Therapeutics, Inc.
+Q|CBRL|Cracker Barrel Old Country Store, Inc
+Q|MLKN|Millerknoll, Inc.
+N|TFIN|Triumph Financial, Inc.
+Q|PNTG|Pennant Group, Inc.
+Q|JJSF|J&J Snack Foods Corp
+Q|HCSG|Healthcare Services Group Inc
+Q|CERT|Certara, Inc.
+Q|PGY|Pagaya Technologies Ltd.
+N|AGL|agilon health, inc.
+Q|DMLP|Dorchester Minerals, L.P.
+N|HE|Hawaiian Electric Industries Inc
+N|COUR|Coursera, Inc.
+N|AGRO|Adecoagro S.A.
+N|ESRT|Empire State Realty Trust, Inc.
+N|IIPR|Innovative Industrial Properties Inc
+Q|MGRT|Mega Fortune Co Ltd
+Q|ARHS|Arhaus, Inc.
+Q|UNIT|Uniti Group Inc.
+Q|LKFN|Lakeland Financial Corp
+Q|ESQ|Esquire Financial Holdings, Inc.
+Q|ANAB|Anaptysbio, Inc
+Q|UFCS|United Fire Group Inc
+Q|RAPP|Rapport Therapeutics, Inc.
+N|DMC|Del Monte Corp
+N|ADNT|Adient plc
+Q|CRSR|Corsair Gaming, Inc.
+N|LSPD|Lightspeed Commerce Inc.
+N|CNMD|CONMED Corp
+N|BORR|Borr Drilling Ltd
+Q|AMAL|Amalgamated Financial Corp.
+Q|ATLC|Atlanticus Holdings Corp
+Q|HLMN|Hillman Solutions Corp.
+Q|WRD|WeRide Inc.
+Q|BHRB|Burke & Herbert Financial Services Corp.
+Q|WABC|Westamerica Bancorporation
+Q|TRS|Trimas Corp
+A|TMP|Tompkins Financial Corp
+N|SCL|Stepan Co
+N|BCAT|BlackRock Capital Allocation Term Trust
+Q|AAPG|Ascentage Pharma Group International
+Q|CRCT|Cricut, Inc.
+Q|EYE|National Vision Holdings, Inc.
+Q|UROY|Uranium Royalty Corp.
+N|BTT|BlackRock Municipal 2030 Target Term Trust
+N|MBC|MasterBrand, Inc.
+N|DXYZ|Destiny Tech100 Inc.
+N|NFJ|Virtus Dividend, Interest & Premium Strategy Fund
+N|RYZ|Ryerson Holding Corp
+N|REX|Rex American Resources Corp
+Q|NUTX|Nutex Health Inc.
+Q|LQDT|Liquidity Services Inc
+Q|LCID|Lucid Group, Inc.
+Q|VISN|Vistance Networks, Inc.
+N|CXM|Sprinklr, Inc.
+N|NVGS|Navigator Holdings Ltd.
+A|IE|Ivanhoe Electric Inc.
+Q|CTBI|Community Trust Bancorp Inc
+N|PD|PagerDuty, Inc.
+N|ECAT|BlackRock ESG Capital Allocation Term Trust
+N|LUXE|LuxExperience B.V.
+Q|OMER|Omeros Corp
+N|WOLF|Wolfspeed, Inc.
+A|ESBA|Empire State Realty OP, L.P.
+Q|INBX|Inhibrx Biosciences, Inc.
+Q|FRNM|Freenome, Inc.
+N|ARLO|Arlo Technologies, Inc.
+N|UVE|Universal Insurance Holdings, Inc.
+N|FLO|Flowers Foods Inc
+N|LYNX|Lyntris Inc.
+N|RES|RPC Inc
+Q|FMBH|First Mid Bancshares, Inc.
+Q|TYRA|Tyra Biosciences, Inc.
+N|FOR|Forestar Group Inc.
+Q|ORIC|Oric Pharmaceuticals, Inc.
+A|IAUX|i-80 Gold Corp.
+Q|PEBO|Peoples Bancorp Inc
+N|TV|Grupo Televisa, S.A.B.
+Q|GO|Grocery Outlet Holding Corp.
+Q|PWP|Perella Weinberg Partners
+N|UMH|Umh Properties, Inc.
+N|ASIC|Ategrity Specialty Insurance Co Holdings
+N|SLVM|Sylvamo Corp
+Q|SHLS|Shoals Technologies Group, Inc.
+N|AESI|Atlas Energy Solutions Inc.
+Q|HBT|HBT Financial, Inc.
+Q|WEN|Wendy's Co
+Q|GHRS|GH Research PLC
+N|EPC|Edgewell Personal Care Co
+A|USAS|Americas Gold & Silver Corp
+Q|AFYA|Afya Ltd
+N|BH.A|Biglari Holdings Inc.
+Q|GT|Goodyear Tire & Rubber Co
+Q|NKTR|Nektar Therapeutics
+N|USPH|U S Physical Therapy Inc
+Q|BJRI|BJs Restaurants Inc
+Q|REAL|TheRealReal, Inc.
+Q|ELE|Elemental Royalty Corp
+Q|AMSC|American Superconductor Corp
+Q|NSSC|Napco Security Technologies, Inc
+Q|KARD|Kardigan, Inc.
+Q|OSBC|Old Second Bancorp Inc
+Q|HPK|HighPeak Energy, Inc.
+N|DOLE|Dole plc
+N|SG|Sweetgreen, Inc.
+Q|VNET|VNET Group, Inc.
+Q|APPS|Digital Turbine, Inc.
+Q|TRAX|First Tracks Biotherapeutics, Inc.
+N|DFIN|Donnelley Financial Solutions, Inc.
+Q|INNV|InnovAge Holding Corp.
+N|AMBQ|Ambiq Micro, Inc.
+Q|TRUP|Trupanion, Inc.
+Q|PSQL|Pasqal Holding SA
+N|HAWK|HawkEye 360, Inc.
+N|PRG|PROG Holdings, Inc.
+Q|PFBC|Preferred Bank
+Q|TSHA|Taysha Gene Therapies, Inc.
+Q|XPEL|XPEL, Inc.
+N|TK|Teekay Corp Ltd
+Q|RDVT|Red Violet, Inc.
+Q|CCEC|Capital Clean Energy Carriers Corp.
+N|LZB|La-Z-Boy Inc
+Q|GIII|G III Apparel Group Ltd
+Q|FLNC|Fluence Energy, Inc.
+N|GBX|Greenbrier Companies Inc
+N|AZUL|Azul SA
+Q|DRTS|Alpha Tau Medical Ltd.
+N|MUC|Blackrock Muniholdings California Quality Fund, Inc.
+N|ALX|Alexanders Inc
+Q|SNDX|Syndax Pharmaceuticals Inc
+N|DCH|Dauch Corp
+Q|WBTN|WEBTOON Entertainment Inc.
+Q|SENEA|Seneca Foods Corp
+N|NMAX|Newsmax Inc.
+Q|SCSC|Scansource, Inc.
+N|TPB|Turning Point Brands, Inc.
+N|CRI|Carters Inc
+N|MYI|Blackrock Muniyield Quality Fund III, Inc.
+N|IRS|Irsa Investments & Representations Inc
+Q|JCAP|Jefferson Capital, Inc.
+N|ADIG|Adi Global Distribution Inc.
+Q|RDWR|Radware Ltd
+N|AMPX|Amprius Technologies, Inc.
+Q|CRON|Cronos Group Inc.
+N|LOMA|Loma Negra Compania Industrial Argentina Sociedad Anonima
+Q|JBLU|Jetblue Airways Corp
+N|ODC|Oil-Dri Corp of America
+Q|LBRX|LB Pharmaceuticals Inc
+Q|AIIR|AIR Global PLC
+N|NBXG|Neuberger Next Generation Connectivity Fund Inc.
+Q|AHG|Akso Health Group
+Q|HEPS|D-MARKET Electronic Services & Trading
+Q|GTM|ZoomInfo Technologies Inc.
+Q|GDRX|GoodRx Holdings, Inc.
+A|VZLA|Vizsla Silver Corp.
+N|NBR|Nabors Industries Ltd
+Q|OPK|Opko Health, Inc.
+Q|BCAX|Bicara Therapeutics Inc.
+N|MYE|Myers Industries Inc
+Q|DMRA|Damora Therapeutics, Inc.
+Q|ULCC|Frontier Group Holdings, Inc.
+Q|VOR|Vor Biopharma Inc.
+N|GOLD|Gold.com, Inc.
+Q|PSIX|Power Solutions International, Inc.
+N|WD|Walker & Dunlop, Inc.
+N|SPH|Suburban Propane Partners LP
+Q|IRMD|Iradimed Corp
+N|AMTB|Amerant Bancorp Inc.
+Q|ROCK|Gibraltar Industries, Inc.
+N|RSKD|Riskified Ltd.
+Q|NBTX|Nanobiotix S.A.
+N|UTI|Universal Technical Institute Inc
+Q|OMDA|Omada Health, Inc.
+N|VTOL|Bristow Group Inc.
+Q|TNDM|Tandem Diabetes Care Inc
+Q|TMC|TMC the metals Co Inc.
+Q|AMPH|Amphastar Pharmaceuticals, Inc.
+A|NEWP|New Pacific Metals Corp
+N|LADR|Ladder Capital Corp
+Q|HLIT|Harmonic Inc.
+Q|UVSP|UNIVEST FINANCIAL Corp
+N|PDM|Piedmont Realty Trust, Inc.
+N|LNN|Lindsay Corp
+N|DSL|DoubleLine Income Solutions Fund
+N|CDRE|Cadre Holdings, Inc.
+N|MSDL|Morgan Stanley Direct Lending Fund
+N|TNC|Tennant Co
+Q|STAA|Staar Surgical Co
+Q|CRAI|Cra International, Inc.
+N|EOS|Eaton Vance Enhanced Equity Income Fund II
+N|CLVT|Clarivate plc
+Q|HFWA|Heritage Financial Corp
+N|IBTA|Ibotta, Inc.
+Q|SHAZ|SharonAI Holdings Inc.
+N|ENOV|Enovis CORP
+Q|WINA|Winmark Corp
+N|YELP|Yelp Inc
+Q|REPL|Replimune Group, Inc.
+N|TBN|Tamboran Resources Corp
+N|ECVT|Ecovyst Inc.
+Q|TRIP|TripAdvisor, Inc.
+Q|FCEL|Fuelcell Energy Inc
+Q|AVLN|Avalyn Pharma Inc.
+Q|NHP|National Healthcare Properties, Inc.
+Q|UPWK|Upwork, Inc
+N|HRTG|Heritage Insurance Holdings, Inc.
+N|ANDG|Andersen Group Inc.
+N|BBAI|BigBear.ai Holdings, Inc.
+N|CPAC|Cementos Pacasmayo Saa
+A|SLSR|Solaris Resources Inc.
+N|MCB|Metropolitan Bank Holding Corp.
+N|GNK|Genco Shipping & Trading Ltd
+N|DEA|Easterly Government Properties, Inc.
+N|OPY|Oppenheimer Holdings Inc
+Q|IMTX|Immatics N.V.
+Q|KRT|Karat Packaging Inc.
+Q|WLDN|Willdan Group, Inc.
+N|TDAY|USA TODAY Co., Inc.
+N|AOD|abrdn Total Dynamic Dividend Fund
+N|MMI|Marcus & Millichap, Inc.
+Q|HROW|Harrow, Inc.
+N|TDOC|Teladoc Health, Inc.
+Q|AVO|Mission Produce, Inc.
+Q|CBLL|Ceribell, Inc.
+Q|LZ|Legalzoom.Com, Inc.
+Q|ODD|Oddity Tech Ltd
+Q|JANX|Janux Therapeutics, Inc.
+N|DLX|Deluxe Corp
+N|AORT|Artivion, Inc.
+N|PDS|Precision Drilling Corp
+Q|IART|Integra Lifesciences Holdings Corp
+Q|FSBC|Five Star Bancorp
+N|SBR|Sabine Royalty Trust
+N|NPK|National Presto Industries Inc
+Q|HBNB|Hotel101 Global Holdings Corp.
+N|AMRC|Ameresco, Inc.
+Q|MRTN|Marten Transport Ltd
+N|BRBR|Bellring Brands, Inc.
+Q|LMRI|Lumexa Imaging Holdings, Inc.
+Q|OCSL|Oaktree Specialty Lending Corp
+N|TUYA|Tuya Inc.
+Q|CNL|Collective Mining Ltd.
+Q|IGIC|International General Insurance Holdings Ltd.
+N|VYX|NCR Voyix Corp
+N|AVEX|AEVEX Corp.
+Q|PRCT|PROCEPT BioRobotics Corp
+N|BMEZ|BlackRock Health Sciences Term Trust
+Q|CSTL|Castle Biosciences Inc
+N|CII|BlackRock Enhanced Large Cap Core Fund, Inc.
+N|ORC|Orchid Island Capital, Inc.
+Q|HSTM|Healthstream Inc
+N|FSCO|FS Credit Opportunities Corp.
+Q|LGIH|LGI Homes, Inc.
+A|REPX|Riley Exploration Permian, Inc.
+Q|MSEX|Middlesex Water Co
+N|ETW|Eaton Vance Tax-Managed Global Buy-Write Opportunities Fund
+Q|POET|Poet Technologies Inc.
+Q|MNKD|Mannkind Corp
+N|BFS|Saul Centers, Inc.
+Q|CFFN|Capitol Federal Financial, Inc.
+Q|BFST|Business First Bancshares, Inc.
+A|CRF|Cornerstone Total Return Fund Inc
+N|BTX|BlackRock Technology & Private Equity Term Trust
+N|GSBD|Goldman Sachs BDC, Inc.
+Q|MBWM|Mercantile Bank Corp
+N|UVV|Universal Corp
+N|DEC|Diversified Energy Co
+Q|GPRE|Green Plains Inc.
+Q|CCNE|CNB Financial Corp/Pa
+Q|MCBS|MetroCity Bankshares, Inc.
+A|HSLV|Highlander Silver Corp.
+Q|CRML|Critical Metals Corp.
+N|CSR|Centerspace
+Q|HBNC|Horizon Bancorp Inc
+Q|NXDR|Nextdoor Holdings, Inc.
+Q|SMPL|Simply Good Foods Co
+Q|SGML|Sigma Lithium Corp
+Q|ITRN|Ituran Location & Control Ltd.
+N|ASA|ASA Gold & Precious Metals Ltd
+Q|SVRA|Savara Inc
+Q|XNDU|Xanadu Quantum Technologies Ltd
+Q|NBBK|NB Bancorp, Inc.
+N|BV|BrightView Holdings, Inc.
+N|UTL|Unitil Corp
+N|TYG|Tortoise Energy Infrastructure Corp
+N|PUMP|ProPetro Holding Corp.
+N|EQBK|Equity Bancshares Inc
+Q|BRAI|Braiin Ltd
+N|NXRT|NexPoint Residential Trust, Inc.
+Q|LTGO|Latigo Biotherapeutics, Inc.
+Q|QDEL|QuidelOrtho Corp
+Q|UPBD|Upbound Group, Inc.
+N|MUX|McEwen Inc.
+Q|SLBT|SL Science Holding Ltd
+Q|AIP|Arteris, Inc.
+Q|TBLA|Taboola.com Ltd.
+N|CMP|Compass Minerals International Inc
+N|FPF|First Trust Intermediate Duration Preferred & Income Fund
+Q|SPTX|Seaport Therapeutics, Inc.
+Q|IQ|iQIYI, Inc.
+Q|CAC|Camden National Corp
+Q|MGTX|MeiraGTx Holdings plc
+Q|BVS|Bioventus Inc.
+Q|NWPX|NWPX Infrastructure, Inc.
+N|XIFR|XPLR Infrastructure, LP
+N|PTA|Cohen & Steers Tax-Advantaged Preferred Securities & Income Fund
+N|STK|Columbia Seligman Premium Technology Growth Fund, Inc.
+N|HIPO|Hippo Holdings Inc.
+Q|QNST|Quinstreet, Inc
+N|CPF|Central Pacific Financial Corp
+Q|SBGI|Sinclair, Inc.
+N|BCX|BlackRock Resources & Commodities Strategy Trust
+N|KFRC|Kforce Inc
+Q|CHY|Calamos Convertible & High Income Fund
+N|RHLD|Resolute Holdings Management, Inc.
+Q|BBNX|Beta Bionics, Inc.
+N|OI|O-I Glass, Inc.
+Q|HAFC|Hanmi Financial Corp
+Q|CHI|Calamos Convertible Opportunities & Income Fund
+Q|TRST|Trustco Bank Corp N Y
+Q|FCBC|First Community Bankshares Inc
+N|RPC|Ridgepost Capital, Inc.
+N|NPKI|NPK International Inc.
+Q|BMBL|Bumble Inc.
+N|SB|Safe Bulkers, Inc.
+N|SBSI|Southside Bancshares Inc
+N|PLOW|Douglas Dynamics, Inc
+Q|MPB|Mid Penn Bancorp Inc
+Q|VMET|Versamet Royalties Corp
+N|BBDC|Barings BDC, Inc.
+N|ACEL|Accel Entertainment, Inc.
+N|BBN|BlackRock Taxable Municipal Bond Trust
+N|EIG|Employers Holdings, Inc.
+Q|APEI|American Public Education Inc
+Q|FMNB|Farmers National Banc Corp
+Q|NAVI|Navient Corp
+N|PDX|PIMCO Dynamic Income Strategy Fund
+Q|EMAT|Evolution Metals & Technologies Corp.
+N|VCX|Fundrise Innovation Fund, LLC
+Q|OIG|Orion180 Insurance Group Inc.
+Q|IAM|Iambic Therapeutics, Inc.
+N|ANRO|Alto Neuroscience, Inc.
+Q|SIBN|SI-BONE, Inc.
+Q|ASTE|Astec Industries Inc
+N|FET|Forum Energy Technologies, Inc.
+N|FTK|Flotek Industries Inc/Cn/
+N|FUN|Six Flags Entertainment Corporation/NEW
+N|RNP|Cohen & Steers REIT & Preferred & Income Fund Inc
+N|MCS|Marcus Corp
+Q|RIGL|Rigel Pharmaceuticals Inc
+Q|MLTX|MoonLake Immunotherapeutics
+Q|FRBT|Forbright, Inc.
+Q|JBIO|Jade Biosciences, Inc.
+Q|AKTS|Aktis Oncology, Inc.
+A|UMAC|Unusual Machines, Inc.
+N|PXED|Phoenix Education Partners, Inc.
+Q|DAKT|Daktronics Inc
+Q|PSEC|Prospect Capital Corp
+N|NX|Quanex Building Products CORP
+Q|THFF|First Financial Corp
+Q|PAYS|Paysign, Inc.
+N|RERE|ATRenew Inc.
+Q|PIII|P3 Health Partners Inc.
+N|NABL|N-able, Inc.
+Q|DJCO|Daily Journal Corp
+N|FSSL|FS Specialty Lending Fund
+Q|KURA|Kura Oncology, Inc.
+N|KODK|Eastman Kodak Co
+Q|AEBI|Aebi Schmidt Holding AG
+A|ASM|Avino Silver & Gold Mines Ltd
+N|SXC|SunCoke Energy, Inc.
+N|JBGS|JBG SMITH Properties
+N|PSTL|Postal Realty Trust, Inc.
+N|SMBK|Smartfinancial Inc.
+N|FMC|FMC Corp
+Q|RPD|Rapid7, Inc.
+Q|CYRX|Cryoport, Inc.
+N|YALA|Yalla Group Ltd
+Q|APOG|Apogee Enterprises, Inc.
+Q|BLMN|Bloomin' Brands, Inc.
+Q|GLUE|Monte Rosa Therapeutics, Inc.
+Q|SIFY|Sify Technologies Ltd
+Q|EGBN|Eagle Bancorp Inc
+Q|HTLD|Heartland Express Inc
+Q|ARDX|Ardelyx, Inc.
+Q|CGEM|Cullinan Therapeutics, Inc.
+Q|AHCO|AdaptHealth Corp.
+Q|GSBC|Great Southern Bancorp, Inc.
+Q|PLTK|Playtika Holding Corp.
+N|REF|Reformation Inc.
+N|MTUS|Metallus Inc.
+N|KRO|Kronos Worldwide Inc
+Q|DSP|Viant Technology Inc.
+Q|ODTX|Odyssey Therapeutics, Inc.
+N|TE|T1 Energy Inc.
+N|VPG|Vishay Precision Group, Inc.
+N|KBDC|Kayne Anderson BDC, Inc.
+Q|VSTM|Verastem, Inc.
+Q|CCBG|Capital City Bank Group Inc
+N|PML|Pimco Municipal Income Fund II
+N|GHM|Graham Corp
+N|MYN|Blackrock Muniyield New York Quality Fund, Inc.
+Q|QMCO|Quantum Corp
+Q|CRVS|Corvus Pharmaceuticals, Inc.
+N|SMP|Standard Motor Products, Inc.
+Q|INMD|InMode Ltd.
+N|AWF|Alliancebernstein Global High Income Fund Inc
+Q|GLIBA|Liberty Capital Corp/NV
+N|OGG|Osisko Gold Group Inc.
+N|SAFE|Safehold Inc.
+N|PEO|Adams Natural Resources Fund, Inc.
+Q|OXLC|Oxford Lane Capital Corp.
+N|YSS|York Space Systems Inc.
+Q|SGP|SpyGlass Pharma, Inc.
+N|KOP|Koppers Holdings Inc.
+N|VRTS|Virtus Investment Partners, Inc.
+N|NRK|Nuveen New York Amt-Free Quality Municipal Income Fund
+Q|ORRF|Orrstown Financial Services Inc
+N|AIO|Virtus Artificial Intelligence & Technology Opportunities Fund
+Q|ALMS|Alumis Inc.
+N|GOOS|Canada Goose Holdings Inc.
+Q|WEST|Westrock Coffee Co
+N|ASGI|abrdn Global Infrastructure Income Fund
+Q|AVBP|ArriVent BioPharma, Inc.
+N|LAC|Lithium Americas Corp.
+Q|WLFC|Willis Lease Finance Corp
+N|CAPL|CrossAmerica Partners LP
+Q|SPFI|South Plains Financial, Inc.
+N|EOI|Eaton Vance Enhanced Equity Income Fund
+Q|WRLD|World Acceptance Corp
+Q|HELP|Helus Pharma Inc.
+Q|SVC|Service Properties Trust
+N|CODI|Compass Diversified Holdings
+N|JMIA|Jumia Technologies AG
+N|PCN|Pimco Corporate & Income Strategy Fund
+Q|CEVA|Ceva Inc
+Q|CRESY|Cresud Inc
+Q|BUUU|BUUU Group Ltd
+Q|PUBM|PubMatic, Inc.
+Q|RXT|Rackspace Technology, Inc.
+N|MTW|Manitowoc Co Inc
+N|HTD|John Hancock Tax-Advantaged Dividend Income Fund
+Q|GERN|Geron Corp
+Q|GCMG|GCM Grosvenor Inc.
+Q|BBSI|Barrett Business Services Inc
+N|TXO|TXO Partners, L.P.
+N|TTI|Tetra Technologies Inc
+Q|VREX|Varex Imaging Corp
+N|ABX|Abacus Global Management, Inc.
+Q|TIGR|UP Fintech Holding Ltd
+N|CTO|CTO Realty Growth, Inc.
+Q|JBSS|Sanfilippo John B & Son Inc
+Q|FEIM|Frequency Electronics Inc
+Q|MAKO|Mako Mining Corp.
+N|CVLG|Covenant Logistics Group, Inc.
+N|DNA|Ginkgo Bioworks Holdings, Inc.
+Q|ROOT|Root, Inc.
+N|ASC|Ardmore Shipping Corp
+Q|FDUS|FIDUS INVESTMENT Corp
+N|MNTN|MNTN, Inc.
+N|LAR|Lithium Argentina AG
+Q|FISI|Financial Institutions Inc
+Q|FOXF|Fox Factory Holding Corp
+N|HTB|HomeTrust Bancshares, Inc.
+Q|CRTO|Criteo S.A.
+N|LU|Lufax Holding Ltd
+Q|ANL|Adlai Nortye Group Ltd.
+Q|TASK|TaskUs, Inc.
+N|SMWB|Similarweb Ltd.
+Q|APMD|Apnimed, Inc.
+Q|APC|ARKO Petroleum Corp.
+Q|SMBC|Southern Missouri Bancorp, Inc.
+Q|BRUN|Boost Run Inc.
+Q|TRNS|Transcat Inc
+Q|ALRS|Alerus Financial Corp
+N|BTGO|Bitgo Holdings, Inc.
+N|DFH|Dream Finders Homes, Inc.
+A|OBE|Obsidian Energy Ltd.
+Q|PGC|Peapack Gladstone Financial Corp
+Q|FWRG|First Watch Restaurant Group, Inc.
+Q|SCZM|Santacruz Silver Mining Ltd.
+N|PHK|Pimco High Income Fund
+N|HSHP|Himalaya Shipping Ltd.
+Q|RJET|Republic Airways Holdings Inc.
+Q|COLL|Collegium Pharmaceutical, Inc
+N|FINV|FinVolution Group
+Q|CD|Chaince Digital Holdings Inc.
+Q|OBX|Obsidian Therapeutics, Inc.
+N|GPRK|GeoPark Ltd
+Q|EVER|EverQuote, Inc.
+Q|LYTS|Lsi Industries Inc
+Q|RMIX|Suncrete, Inc.
+N|THQ|abrdn Healthcare Opportunities Fund
+Q|MITK|Mitek Systems Inc
+Q|SHBI|Shore Bancshares Inc
+A|MTA|Metalla Royalty & Streaming Ltd.
+N|SKYH|Sky Harbour Group Corp
+Q|PRAA|Pra Group Inc
+Q|ADSE|Ads-Tec Energy Public Ltd Co
+Q|EVLV|Evolv Technologies Holdings, Inc.
+Q|HQ|Horizon Quantum Holdings Ltd.
+Q|ACDC|ProFrac Holding Corp.
+Q|BXBL|BOXABL Inc.
+N|WLKP|Westlake Chemical Partners LP
+Q|RCAT|Red Cat Holdings, Inc.
+Q|SWIM|Latham Group, Inc.
+Q|GRPN|Groupon, Inc.
+N|MOV|Movado Group Inc
+Q|AEVA|Aeva Technologies, Inc.
+A|IMC|IMC Rare Earths Ltd
+N|OFRM|Once Upon a Farm, PBC
+Q|CGBD|Carlyle Secured Lending, Inc.
+N|BKSY|BlackSky Technology Inc.
+N|VTS|Vitesse Energy, Inc.
+A|STRW|Strawberry Fields REIT, Inc.
+Q|SANA|Sana Biotechnology, Inc.
+Q|LXRX|Lexicon Pharmaceuticals, Inc.
+N|LXU|LSB Industries, Inc.
+Q|IVA|Inventiva S.A.
+Q|VBNK|VersaBank
+Q|EOSE|Eos Energy Enterprises, Inc.
+Q|IBCP|Independent Bank Corp
+N|BUR|Burford Capital Ltd
+N|CIM|Chimera Investment Corp
+Q|SABR|Sabre Corp
+Q|RZLV|Rezolve AI plc
+A|DC|Dakota Gold Corp.
+Q|IMMX|Immix Biopharma, Inc.
+Q|LINC|Lincoln Educational Services Corp
+N|MEGI|NYLI CBRE Global Infrastructure Megatrends Term Fund
+Q|VINP|Vinci Compass Investments Ltd.
+Q|KRNT|Kornit Digital Ltd.
+N|PAR|Par Technology Corp
+N|BTO|John Hancock Financial Opportunities Fund
+Q|MLAB|Mesa Laboratories Inc
+Q|SCHL|Scholastic Corp
+N|LUCK|Lucky Strike Entertainment Corp
+N|BW|Babcock & Wilcox Enterprises, Inc.
+N|DQ|Daqo New Energy Corp.
+Q|NNE|Nano Nuclear Energy Inc.
+Q|PSNY|Polestar Automotive Holding UK PLC
+N|BAK|Braskem SA
+Q|FDMT|4D Molecular Therapeutics, Inc.
+Q|CTKB|Cytek Biosciences, Inc.
+Q|YSWY|Yesway, Inc.
+N|NGVC|Natural Grocers by Vitamin Cottage, Inc.
+Q|QFIN|Qfin Holdings, Inc.
+Q|ITG|ITG, Inc./DE/
+N|RVI|Robinhood Ventures Fund I
+Q|WASH|Washington Trust Bancorp Inc
+N|CNNE|Cannae Holdings, Inc.
+Q|ADAM|Adamas Trust, Inc.
+N|VTEX|Vtex
+Q|CSIQ|Canadian Solar Inc.
+Q|MFIC|MidCap Financial Investment Corp
+Q|CARE|Carter Bankshares, Inc.
+N|FFC|Flaherty & Crumrine PREFERRED & INCOME SECURITIES FUND INC
+N|NIE|Virtus Equity & Convertible Income Fund
+Q|CWBC|Community West Bancshares
+Q|DCBO|Docebo Inc.
+Q|BCAL|California BanCorp \ CA
+N|YEXT|Yext, Inc.
+N|GDOT|Green Dot Corp
+Q|HELE|Helen of Troy Ltd
+Q|SPT|Sprout Social, Inc.
+Q|PHAR|Pharming Group N.V.
+N|WGO|Winnebago Industries Inc
+N|INN|Summit Hotel Properties, Inc.
+N|CLDT|Chatham Lodging Trust
+N|BCSF|Bain Capital Specialty Finance, Inc.
+Q|CASS|Cass Information Systems Inc
+Q|STLN|Starling Oncology, Inc.
+N|RGR|Sturm Ruger & Co Inc
+N|TCBX|Third Coast Bancshares, Inc.
+Q|AOSL|Alpha & Omega Semiconductor Ltd
+N|VLRS|Controladora Vuela Compania de Aviacion, S.A.B. de C.V.
+N|RMT|Royce Micro-Cap Trust, Inc.
+Q|DGICA|Donegal Group Inc
+Q|WOOF|Petco Health & Wellness Company, Inc.
+Q|MOMO|Hello Group Inc.
+N|BALY|Bally's Corp
+Q|HTZ|Hertz Global Holdings, Inc
+N|PHR|Phreesia, Inc.
+Q|GYRE|Gyre Therapeutics, Inc.
+Q|DDI|DoubleDown Interactive Co., Ltd.
+Q|MDXG|Mimedx Group, Inc.
+N|SUPV|Grupo Supervielle S.A.
+Q|PFIS|Peoples Financial Services Corp.
+N|MFA|Mfa Financial, Inc.
+Q|ATTO|Attovia Therapeutics, Inc.
+N|ANGX|Angel Studios, Inc.
+Q|CADL|Candel Therapeutics, Inc.
+Q|AROW|Arrow Financial Corp
+N|BUI|BlackRock Utilities, Infrastructure & Power Opportunities Trust
+Q|OABI|OmniAb, Inc.
+N|GRNT|Granite Ridge Resources, Inc.
+Q|ANNX|Annexon, Inc.
+Q|CCSI|Consensus Cloud Solutions, Inc.
+A|GROY|Gold Royalty Corp.
+N|WHK|WhiteHawk Minerals Corp.
+Q|KOPN|Kopin Corp
+Q|VLGEA|Village Super Market Inc
+Q|MSBI|Midland States Bancorp, Inc.
+Q|RRBI|Red River Bancshares Inc
+N|MG|Mistras Group, Inc.
+Q|PKOH|Park Ohio Holdings Corp
+N|PFLT|PennantPark Floating Rate Capital Ltd.
+Q|AURA|Aura Biosciences, Inc.
+Q|AGNT|AGNT, Inc.
+Q|CCB|Coastal Financial Corp
+Q|TBLD|Thornburg Income Builder Opportunities Trust
+Q|ABUS|Arbutus Biopharma Corp
+N|FPH|Five Point Holdings, LLC
+Q|OSPN|OneSpan Inc.
+Q|AGCC|Agencia Comercial Spirits Ltd.
+Q|DSGN|Design Therapeutics, Inc.
+Q|CCD|Calamos Dynamic Convertible & Income Fund
+Q|AVTX|Avalo Therapeutics, Inc.
+Q|DMII|Drugs Made In America Acquisition II Corp.
+Q|PZZA|Papa Johns International Inc
+N|SOC|Sable Offshore Corp.
+Q|HDL|Super Hi International Holding Ltd.
+Q|PRTH|Priority Technology Holdings, Inc.
+Q|LEGH|Legacy Housing Corp
+N|BWMX|Betterware de Mexico, S.A.P.I. de C.V
+Q|CGNT|Cognyte Software Ltd.
+Q|NRDS|Nerdwallet, Inc.
+Q|NMFC|New Mountain Finance Corp
+Q|CBNK|Capital Bancorp Inc
+Q|SWBI|Smith & Wesson Brands, Inc.
+A|BHB|Bar Harbor Bankshares
+Q|GDYN|Grid Dynamics Holdings, Inc.
+Q|ACNB|Acnb Corp
+N|MATV|Mativ Holdings, Inc.
+N|RA|Brookfield Real Assets Income Fund Inc.
+N|GOTU|Gaotu Techedu Inc.
+N|BIT|BlackRock Multi-Sector Income Trust
+Q|WCCB|West Coast Community Bancorp
+N|DLY|DoubleLine Yield Opportunities Fund
+Q|RSVR|Reservoir Media, Inc.
+N|EGY|Vaalco Energy Inc
+N|MUA|Blackrock Muniassets Fund, Inc.
+Q|SLRC|SLR Investment Corp.
+Q|PRME|Prime Medicine, Inc.
+Q|KE|Kimball Electronics, Inc.
+Q|PCT|PureCycle Technologies, Inc.
+Q|GOOD|Gladstone Commercial Corp
+Q|SOPH|SophiA Genetics SA
+Q|MAMA|Mama's Creations, Inc.
+Q|CLYM|Climb Bio, Inc.
+Q|TIPT|Tiptree Inc.
+Q|SLDB|Solid Biosciences Inc.
+Q|WVE|Wave Life Sciences, Inc.
+Q|SATL|Satellogic Inc.
+N|MAX|MediaAlpha, Inc.
+Q|SSYS|Stratasys Ltd.
+N|IVR|Invesco Mortgage Capital Inc.
+Q|IRWD|Ironwood Pharmaceuticals Inc
+Q|NVCT|Nuvectis Pharma, Inc.
+N|PAXS|PIMCO Access Income Fund
+Q|LWLG|Lightwave Logic, Inc.
+Q|GILT|Gilat Satellite Networks Ltd
+Q|PHAT|Phathom Pharmaceuticals, Inc.
+Q|CCXI|Churchill Capital Corp XI
+Q|CLMB|Climb Global Solutions, Inc.
+Q|AVR|Anteris Technologies Global Corp.
+N|PFN|PIMCO Income Strategy Fund II
+N|HOV|Hovnanian Enterprises Inc
+Q|PACB|Pacific Biosciences of California, Inc.
+A|NFGC|New Found Gold Corp.
+Q|ZVRA|Zevra Therapeutics, Inc.
+N|EVC|Entravision Communications Corp
+N|WDI|Western Asset Diversified Income Fund (WDI)
+N|HPP|Hudson Pacific Properties, Inc.
+Q|IBEX|IBEX Ltd
+Q|BOT|RoboStrategy, Inc.
+N|EVAC|EQV Ventures Acquisition Corp. II
+Q|NTGR|Netgear, Inc.
+Q|MATW|Matthews International Corp
+Q|NNDM|Nano Dimension Ltd.
+Q|HIVE|HIVE Digital Technologies Ltd.
+N|BCSS|Bain Capital GSS Investment Corp.
+N|NKX|Nuveen California Amt-Free Quality Municipal Income Fund
+Q|KIDS|Orthopediatrics Corp
+N|CRD.A|Crawford & Co
+Q|ENVX|Enovix Corp
+N|VEL|Velocity Financial, Inc.
+Q|OLMA|Olema Pharmaceuticals, Inc.
+Q|OIO|OIO Group
+Q|FLGT|Fulgent Genetics, Inc.
+Q|BLZE|Backblaze, Inc.
+Q|FBIZ|First Business Financial Services, Inc.
+Q|CEPF|Cantor Equity Partners IV, Inc.
+Q|GCBC|Greene County Bancorp Inc
+Q|CRMD|CorMedix Inc.
+Q|ABTC|American Bitcoin Corp.
+N|MLR|Miller Industries Inc
+Q|PROK|Prokidney Corp.
+Q|IIIV|i3 Verticals, Inc.
+Q|HNRG|Hallador Energy Co
+N|JBI|Janus International Group, Inc.
+Q|SGMT|Sagimet Biosciences Inc.
+Q|BLDP|Ballard Power Systems Inc.
+N|ABR|Arbor Realty Trust Inc
+Q|SLN|Silence Therapeutics plc
+N|EVEX|Eve Holding, Inc.
+A|HYLN|Hyliion Holdings Corp.
+N|IIIN|Insteel Industries Inc
+Q|CXII|Churchill Capital Corp XII
+N|CSV|Carriage Services Inc
+Q|SWRD|Stewards, Inc.
+N|AHRT|AH Realty Trust, Inc.
+Q|SHEN|Shenandoah Telecommunications Co/Va/
+Q|ELMT|Elmet Group Co.
+N|EBF|Ennis, Inc.
+Q|DBVT|DBV Technologies S.A.
+Q|BWB|Bridgewater Bancshares Inc
+Q|KRNY|Kearny Financial Corp.
+N|BXC|BlueLinx Holdings Inc.
+Q|REAX|Real REMAX Group Inc.
+Q|LMB|Limbach Holdings, Inc.
+Q|SFST|Southern First Bancshares Inc
+N|GMRS|GMR Solutions Inc.
+N|IGR|Cbre Global Real Estate Income Fund
+A|GAU|Galiano Gold Inc.
+N|TROX|Tronox Holdings plc
+Q|UNTY|Unity Bancorp Inc
+Q|LPTH|Lightpath Technologies Inc
+N|PKE|Park Aerospace Corp
+N|DSU|Blackrock Debt Strategies Fund, Inc.
+A|NML|Neuberger Energy Infrastructure & Income Fund Inc.
+N|WTI|W&T Offshore Inc
+Q|CIVB|Civista Bancshares, Inc.
+Q|TRON|Tron Inc.
+N|TWN|Taiwan Fund Inc
+N|EVH|Evolent Health, Inc.
+N|OOMA|Ooma Inc
+Q|XMAX|XMax Inc.
+Q|VALN|Valneva SE
+A|GORO|Goldgroup Mining Inc.
+A|ISOU|IsoEnergy Ltd.
+N|CARS|Cars.com Inc.
+Q|HNST|Honest Company, Inc.
+Q|PBYI|Puma Biotechnology, Inc.
+N|NVRI|Enviri Corp
+Q|ITIC|Investors Title Co
+Q|STTK|Shattuck Labs, Inc.
+N|NDMO|Nuveen Dynamic Municipal Opportunities Fund
+N|HY|Hyster-Yale, Inc.
+N|ACP|abrdn Income Credit Strategies Fund
+N|NPB|Northpointe Bancshares Inc
+Q|ETRA|Electra Therapeutics, Inc.
+N|AII|American Integrity Insurance Group, Inc.
+Q|NRIM|Northrim Bancorp Inc
+Q|ARRY|Array Technologies, Inc.
+N|ETJ|Eaton Vance Risk-Managed Diversified Equity Income Fund
+Q|SBC|SBC Medical Group Holdings Inc
+Q|ELVR|Elevra Lithium Ltd
+N|NCDL|Nuveen Churchill Direct Lending Corp.
+Q|DNUT|Krispy Kreme, Inc.
+Q|FTH|Faeth Therapeutics, Inc.
+Q|CSHR|CoinShares PLC
+Q|FWRD|Forward Air Corp
+N|MSIF|MSC Income Fund, Inc.
+Q|BSVN|Bank7 Corp.
+N|NRGV|Energy Vault Holdings, Inc.
+N|GUT|Gabelli Utility Trust
+Q|TITN|Titan Machinery Inc.
+Q|KELYA|Kelly Services Inc
+N|UHT|Universal Health Realty Income Trust
+N|HUYA|HUYA Inc.
+Q|FWDI|Forward Industries, Inc.
+A|FAX|Abrdn Asia-Pacific Income Fund, Inc.
+N|HKD|AMTD Digital Inc.
+N|AEXA|American Exceptionalism Acquisition Corp. A
+Q|DRUG|Bright Minds Biosciences Inc.
+Q|MTC|Mmtec, Inc.
+Q|ADTN|ADTRAN Holdings, Inc.
+Q|ACIC|American Coastal Insurance Corp
+Q|AQST|Aquestive Therapeutics, Inc.
+N|XTND|Xtend AI Robotics, Inc.
+Q|RZAI|Roze AI Inc.
+Q|SSII|SS Innovations International, Inc.
+N|FBRT|Franklin BSP Realty Trust, Inc.
+Q|METC|Ramaco Resources, Inc.
+N|NMCO|Nuveen Municipal Credit Opportunities Fund
+Q|TCMD|Tactile Systems Technology Inc
+Q|CTMX|CytomX Therapeutics, Inc.
+Q|BWFG|Bankwell Financial Group, Inc.
+A|SPPP|Sprott Physical Platinum & Palladium Trust
+Q|HBCP|Home Bancorp, Inc.
+N|FVR|FrontView REIT, Inc.
+Q|XRPN|Evernorth Holdings Inc.
+N|ETD|Ethan Allen Interiors Inc
+N|SD|Sandridge Energy Inc
+Q|PWRL|Powerlaw Corp.
+N|WNC|WABASH NATIONAL Corp
+N|ENHA|Enhanced Group Inc.
+Q|IPX|IPERIONX Ltd
+Q|YB|Yuanbao Inc.
+Q|PANL|Pangaea Logistics Solutions Ltd.
+Q|NEXN|Nexxen International Ltd.
+Q|FAC|Factorial Energy Inc.
+Q|DCTH|Delcath Systems, Inc.
+N|IIM|Invesco Value Municipal Income Trust
+Q|WEYS|Weyco Group Inc
+Q|BSRR|Sierra Bancorp
+A|NAK|Northern Dynasty Minerals Ltd
+Q|EOLS|Evolus, Inc.
+N|NOAH|Noah Holdings Ltd
+Q|ACRS|Aclaris Therapeutics, Inc.
+Q|EVO|Evotec SE
+Q|YORW|York Water Co
+N|NWAX|New America Acquisition I Corp.
+N|MMU|Western Asset Managed Municipals Fund Inc.
+Q|GEMI|Gemini Space Station, Inc.
+Q|ROMA|Roma Green Finance Ltd
+N|MEI|Methode Electronics Inc
+Q|NVEC|Nve Corp
+Q|LOCO|El Pollo Loco Holdings, Inc.
+N|IGD|Voya Global Equity Dividend & Premium Opportunity Fund
+A|CTGO|Contango Silver & Gold Inc.
+Q|WYFI|WhiteFiber, Inc.
+N|BGY|BlackRock Enhanced International Dividend Trust
+Q|CHWM|Chilwa Minerals Ltd
+Q|MASS|908 Devices Inc.
+N|OPFI|OppFi Inc.
+N|ETO|Eaton Vance Tax-Advantaged Global Dividend Opportunities Fund
+N|AAC|Ares Acquisition Corp III
+N|THW|abrdn World Healthcare Fund
+Q|OBT|Orange County Bancorp, Inc.
+Q|WTBA|West Bancorporation Inc
+Q|COFS|Choiceone Financial Services Inc
+Q|MLAA|Mountain Lake Acquisition Corp. II
+N|OLP|One Liberty Properties Inc
+N|QUAD|Quad/Graphics, Inc.
+N|ONT|Onterris, Inc.
+N|VGM|Invesco Trust for Investment Grade Municipals
+Q|PDLB|Ponce Financial Group, Inc.
+N|KRSP|Rice Acquisition Corp 3
+A|ITRG|Integra Resources Corp.
+Q|PBAM|Private Bancorp of America, Inc.
+Q|KPLT|Katapult Holdings, Inc.
+Q|MCFT|MasterCraft Boat Holdings, Inc.
+Q|ANGO|Angiodynamics Inc
+Q|FMAO|Farmers & Merchants Bancorp Inc
+Q|NGNE|Neurogene Inc.
+Q|GLRE|Greenlight Capital Re, Ltd.
+Q|SLDP|Solid Power, Inc.
+N|BRSP|BrightSpire Capital, Inc.
+Q|SGHT|Sight Sciences, Inc.
+Q|YDES|YD Bio Ltd
+N|OIS|Oil States International, Inc
+N|RYAM|Rayonier Advanced Materials Inc.
+Q|BRTM|B&R Technology Merger Corp.
+N|NRDY|Nerdy Inc.
+Q|KRUS|Kura Sushi USA, Inc.
+N|DDD|3D Systems Corp
+Q|CRAN|Crane Harbor Acquisition Corp. II
+Q|MNPR|Monopar Therapeutics
+Q|TLRY|Tilray Brands, Inc.
+Q|BLSM|BlossomHill Therapeutics, Inc.
+N|DPG|Duff & Phelps Utility & Infrastructure Fund Inc.
+Q|ESEA|Euroseas Ltd.
+Q|BWAY|Brainsway Ltd.
+N|CMDB|Costamare Bulkers Holdings Ltd
+N|EROC|ERock, Inc.
+Q|GTEN|Gores Holdings X, Inc.
+N|DDL|Dingdong (Cayman) Ltd
+N|FTHY|First Trust High Yield Opportunities 2027 Term Fund
+Q|MTLS|Materialise NV
+Q|NRC|NRC Health
+Q|APXT|Apex Treasury Corp
+Q|CWCO|Consolidated Water Co. Ltd.
+A|CIX|Compx International Inc
+Q|GCGR|General Catalyst Global Resilience Merger Corp.
+Q|CBIO|Crescent Biopharma, Inc.
+Q|AMSF|Amerisafe Inc
+Q|ILPT|Industrial Logistics Properties Trust
+Q|NB|Niocorp Developments Ltd
+N|IFN|Aberdeen India Fund, Inc.
+Q|RGNX|REGENXBIO Inc.
+N|FPI|Farmland Partners Inc.
+N|GTN|Gray Media, Inc
+Q|OCS|Oculis Holding AG
+Q|INDI|indie Semiconductor, Inc.
+N|HBB|Hamilton Beach Brands Holding Co
+Q|GRVY|GRAVITY Co., Ltd.
+N|BGR|BlackRock Energy & Resources Trust
+Q|ENTX|Entera Bio Ltd.
+Q|ALOY|Realloys Inc.
+Q|JOUT|Johnson Outdoors Inc
+Q|ARKO|ARKO Corp.
+N|BDN|Brandywine Realty Trust
+Q|BBCP|Concrete Pumping Holdings, Inc.
+Q|AUTL|Autolus Therapeutics plc
+Q|ALLO|Allogene Therapeutics, Inc.
+N|NMAI|Nuveen Multi-Asset Income Fund
+A|CMCL|Caledonia Mining Corp Plc
+Q|ARVN|Arvinas, Inc.
+N|TRTX|TPG RE Finance Trust, Inc.
+Q|CERS|Cerus Corp
+Q|SUJA|Suja Life, Inc.
+Q|CZNC|Citizens & Northern Corp
+N|GUG|Guggenheim Active Allocation Fund
+A|EIM|Eaton Vance Municipal Bond Fund
+N|CAL|Caleres Inc
+N|BLW|Blackrock Ltd Duration Income Trust
+Q|VRRM|VERRA MOBILITY Corp
+N|XRN|Chiron Real Estate Inc.
+Q|BMM|Blue Moon Metals Inc.
+Q|ALT|Altimmune, Inc.
+N|TRC|Tejon Ranch Co
+Q|KMDA|Kamada Ltd
+A|AUXX|Gold X2 Mining Inc.
+N|FFA|First Trust Enhanced Equity Income Fund
+Q|MPLT|MapLight Therapeutics, Inc.
+Q|GHXI|Gores Holdings XI, Inc.
+N|ETB|Eaton Vance Tax-Managed Buy-Write Income Fund
+Q|AMCX|AMC Global Media Inc.
+N|BNED|Barnes & Noble Education, Inc.
+Q|ULH|Universal Logistics Holdings, Inc.
+N|CLB|Core Laboratories Inc.
+Q|ALLT|Allot Ltd.
+Q|MNRO|Monro, Inc.
+N|ASIX|AdvanSix Inc.
+Q|KBON|Karbon Capital Partners Corp.
+Q|MBUU|Malibu Boats, Inc.
+Q|MBVI|M3-Brigade Acquisition VI Corp.
+N|GNE|Genie Energy Ltd.
+Q|OVID|Ovid Therapeutics Inc.
+Q|STRZ|Starz Entertainment Corp
+Q|EPRX|Eupraxia Pharmaceuticals Inc.
+Q|NPCE|NeuroPace Inc
+N|ASPN|Aspen Aerogels Inc
+N|VCV|Invesco California Value Municipal Income Trust
+Q|CDRO|Codere Online Luxembourg, S.A.
+N|TWI|Titan International Inc
+A|TMQ|Trilogy Metals Inc.
+N|VVR|Invesco Senior Income Trust
+Q|DMAC|DiaMedica Therapeutics Inc.
+Q|GFUZ|General Fusion Group Ltd.
+Q|IEAG|Infinite Eagle Acquisition Corp.
+N|GHY|PGIM Global High Yield Fund, Inc.
+N|HVT|Haverty Furniture Companies Inc
+Q|GLAD|Gladstone Capital Corp
+Q|IACO|Idea Acquisition Corp.
+Q|PRTA|Prothena Corp Public Ltd Co
+Q|MESH|Meshflow Acquisition Corp
+Q|DBCA|D. Boral Acquisition I Corp.
+Q|RBB|RBB Bancorp
+Q|PLBC|Plumas Bancorp
+N|IPI|Intrepid Potash, Inc.
+Q|CBK|Commercial Bancgroup, Inc.
+N|TCI|Transcontinental Realty Investors Inc
+Q|SENS|Senseonics Holdings, Inc.
+N|ALIT|Alight, Inc.
+Q|CMCO|Columbus Mckinnon Corp
+Q|PBFS|Pioneer Bancorp, Inc./MD
+N|JKS|JinkoSolar Holding Co., Ltd.
+Q|BMRC|Bank of Marin Bancorp
+Q|ASTL|Algoma Steel Group Inc.
+N|SGU|Star Group, L.P.
+A|RLGT|Radiant Logistics, Inc
+N|ACCO|ACCO BRANDS Corp
+N|CBAN|Colony Bankcorp Inc
+Q|OPRT|Oportun Financial Corp
+N|CYH|Community Health Systems Inc
+Q|KFII|K&F Growth Acquisition Corp. II
+Q|OWLS|Obook Holdings Inc.
+Q|CTRN|Citi Trends Inc
+Q|MYGN|Myriad Genetics Inc
+N|NPFD|Nuveen Variable Rate Preferred & Income Fund
+Q|ACTG|Acacia Research Corp
+Q|ASMB|Assembly Biosciences, Inc.
+Q|XIII|Churchill Capital Corp XIII
+N|OXM|Oxford Industries Inc
+Q|LAES|SEALSQ Corp
+Q|CCOI|Cogent Communications Holdings, Inc.
+Q|TECX|Tectonic Therapeutic, Inc.
+Q|TATT|Tat Technologies Ltd
+N|VHI|Valhi Inc
+Q|ZURA|Zura Bio Ltd
+Q|CAPR|Capricor Therapeutics, Inc.
+N|DIN|Dine Brands Global, Inc.
+Q|EIKN|Eikon Therapeutics, Inc.
+Q|VALU|Value Line Inc
+A|WRN|Western Copper & Gold Corp
+N|UAMY|United States Antimony Corp
+Q|TKNO|Alpha Teknova, Inc.
+Q|FBYD|Falcon's Beyond Global, Inc.
+Q|USCB|Uscb Financial Holdings, Inc.
+Q|RCEL|AVITA Medical, Inc.
+N|SMC|Summit Midstream Corp
+Q|FOSL|Fossil Group, Inc.
+Q|CRNC|Cerence Inc.
+N|KIO|KKR Income Opportunities Fund
+Q|LAND|GLADSTONE LAND Corp
+N|CTEV|Claritev Corp
+N|AVBC|Avidia Bancorp, Inc.
+N|GCO|Genesco Inc
+N|CLBR|Colombier Acquisition Corp. III
+Q|NUAI|New ERA Energy & Digital, Inc.
+Q|NPAC|New Providence Acquisition Corp. III/Cayman
+Q|OSPR|Osprey Acquisition Corp. III
+Q|CLFD|Clearfield, Inc.
+Q|MEVO|M Evo Global Acquisition Corp II
+Q|BRBI|BRBI BR Partners S.A.
+Q|SPRY|ARS Pharmaceuticals, Inc.
+N|ZIP|Ziprecruiter, Inc.
+Q|AGMB|AgomAb Therapeutics NV
+N|FINS|Angel Oak Financial Strategies Income Term Trust
+Q|ATNI|ATN International, Inc.
+N|MAGN|Magnera Corp
+Q|PRE|Prenetics Global Ltd
+N|NGS|Natural Gas Services Group Inc
+Q|SCTX|Scribe Therapeutics, Inc.
+N|AUNA|Auna S.A.
+Q|ISTR|Investar Holding Corp
+N|CINT|CI&T Inc
+Q|PCB|PCB Bancorp
+Q|TACO|Berto Acquisition Corp.
+N|FCBM|First Carolina Financial Services, Inc.
+Q|ZKP|Lafayette Digital Acquisition Corp. I
+Q|TRXB|TRex Bio, Inc.
+Q|TMS|Teamshares Inc
+Q|RDAG|Republic Digital Acquisition Co
+Q|WENN|WEN Acquisition Corp
+Q|ADV|Advantage Solutions Inc.
+N|RWT|Redwood Trust Inc
+Q|GUAC|Berto Acquisition Corp. II
+Q|MFI|mF International Ltd
+N|ECC|Eagle Point Credit Co
+N|SPCE|Virgin Galactic Holdings, Inc
+Q|OFIX|Orthofix Medical Inc.
+N|DFP|Flaherty & Crumrine Dynamic Preferred & Income Fund Inc
+Q|BTBT|Bit Digital, Inc
+Q|LOT|Lotus Technology Inc.
+N|SI|Shoulder Innovations, Inc.
+Q|CCCT|Columbus Circle Capital Corp III
+N|ISD|PGIM High Yield Bond Fund, Inc.
+Q|CHMG|Chemung Financial Corp
+Q|RZLT|Rezolute, Inc.
+Q|PKBK|Parke Bancorp, Inc.
+Q|SOHU|Sohu.com Ltd
+Q|SRTA|Strata Critical Medical, Inc.
+Q|FRST|Primis Financial Corp.
+Q|FNLC|First Bancorp, Inc
+N|CHCT|Community Healthcare Trust Inc
+N|NXG|NXG NextGen Infrastructure Income Fund
+Q|KEYY|Keystone Acquisition Corp.
+Q|NECB|NorthEast Community Bancorp, Inc./MD/
+Q|FNKO|Funko, Inc.
+Q|CZFS|Citizens Financial Services Inc
+Q|RMNI|Rimini Street, Inc.
+Q|GALT|Galectin Therapeutics Inc
+Q|YICC|Yorkville International Capital Corp.
+N|EVN|Eaton Vance Municipal Income Trust
+Q|CARL|Carlsmed, Inc.
+N|JRI|Nuveen Real Asset Income & Growth Fund
+Q|SHOE|Shoe Station Group Inc
+Q|PERI|Perion Network Ltd.
+N|CPS|Cooper-Standard Holdings Inc.
+Q|LSAK|Lesaka Technologies Inc
+Q|MVBF|MVB Financial Corp
+N|MCI|Barings Corporate Investors
+Q|ALOV|Aldabra 4 Liquidity Opportunity Vehicle, Inc.
+Q|API|Agora, Inc.
+Q|HACQ|HCM IV Acquisition Corp.
+N|MZYX|MOZAYYX Acquisition Corp.
+A|GTE|Gran Tierra Energy Inc.
+N|SDHY|PGIM Short Duration High Yield Opportunities Fund
+Q|VMD|Viemed Healthcare, Inc.
+Q|GIW|GigCapital8 Corp.
+N|HPS|John Hancock Preferred Income Fund III
+Q|RPAY|Repay Holdings Corp
+N|EBS|Emergent BioSolutions Inc.
+Q|FRPH|FRP Holdings, Inc.
+Q|EMBC|Embecta Corp.
+Q|TWIN|Twin Disc Inc
+Q|SDHI|Siddhi Acquisition Corp (Cayman Islands)
+Q|EDIT|Editas Medicine, Inc.
+Q|INDP|Indaptus Therapeutics, Inc.
+Q|FDMM|Freedom Metals Acquisition Corp.
+N|FCRS|FutureCrest Acquisition Corp.
+Q|FVAV|Fortress Value Acquisition Corp. V
+Q|KYTX|Kyverna Therapeutics, Inc.
+Q|OIM|OneIM Acquisition Corp.
+Q|GIX|GigCapital9 Corp.
+Q|AVIR|Atea Pharmaceuticals, Inc.
+N|JILL|J.Jill, Inc.
+N|ALUB|Alussa Energy Acquisition Corp. II
+Q|NWFL|Norwood Financial Corp
+N|OPTU|Optimum Communications, Inc.
+Q|FSTR|Foster L B Co
+Q|TACH|Titan Acquisition Corp.
+N|WDH|Waterdrop Inc.
+Q|VITL|Vital Farms, Inc.
+N|BOC|BOSTON OMAHA Corp
+Q|TREE|LendingTree, Inc.
+Q|ENRD|Einride AB
+N|MEC|Mayville Engineering Company, Inc.
+Q|FENC|Fennec Pharmaceuticals Inc.
+Q|ECX|ECARX Holdings Inc.
+Q|KCHV|Kochav Defense Acquisition Corp.
+N|HPI|John Hancock Preferred Income Fund
+Q|WSBF|Waterstone Financial, Inc.
+Q|OTLY|Oatly Group AB
+N|GLAS|Glass House Brands Inc.
+Q|ALTI|AlTi Global, Inc.
+A|URG|Ur-Energy Inc
+Q|CCII|Cohen Circle Acquisition Corp. II
+Q|ACAA|Averin Capital Acquisition Corp.
+N|SOUL|Soulpower Acquisition Corp.
+Q|AMAC|AMR Resources Acquisition Corp.
+Q|GBLI|Global Indemnity Group, LLC
+Q|FLXS|Flexsteel Industries Inc
+Q|HCIC|Hennessy Capital Investment Corp. VIII
+A|BRBS|Blue Ridge Bankshares, Inc.
+Q|ARCI|Archimedes Tech SPAC Partners III Co.
+N|SPIR|Spire Global, Inc.
+Q|RCKY|Rocky Brands, Inc.
+Q|OYSE|Oyster Enterprises II Acquisition Corp
+Q|BDCI|BTC Development Corp.
+Q|TSBK|Timberland Bancorp Inc
+N|NREF|NexPoint Real Estate Finance, Inc.
+N|KREF|KKR Real Estate Finance Trust Inc.
+N|ORN|Orion Group Holdings Inc
+Q|BLZR|Trailblazer Acquisition Corp.
+Q|PHOE|Phoenix Asia Holdings Ltd
+N|SBXE|SilverBox Corp V
+A|AEF|abrdn Emerging Markets ex-China Fund, Inc.
+A|VKI|Invesco Advantage Municipal Income Trust II
+A|EAD|Allspring Income Opportunities Fund
+Q|TCPC|BlackRock TCP Capital Corp.
+Q|FSBW|FS Bancorp, Inc.
+Q|CV|CapsoVision, Inc
+Q|PTLO|Portillo's Inc.
+Q|TTRX|Turn Therapeutics Inc.
+Q|SORN|Soren Acquisition Corp.
+Q|SFIX|Stitch Fix, Inc.
+Q|XRX|Xerox Holdings Corp
+N|LEO|Bny Mellon Strategic Municipals, Inc.
+Q|VOXR|Vox Royalty Corp.
+Q|HCMA|HCM III Acquisition Corp.
+Q|TLNC|Talon Capital Corp.
+Q|JONE|Jones Ventures INTL Acquisition1 Corp
+Q|OBIO|Orchestra BioMed Holdings, Inc.
+Q|DSAC|Daedalus Special Acquisition Corp.
+A|TRX|TRX GOLD Corp
+Q|RLMD|Relmada Therapeutics, Inc.
+Q|ADUR|Aduro Clean Technologies Inc.
+N|PINE|Alpine Income Property Trust, Inc.
+Q|ARTNA|Artesian Resources Corp
+N|GBAB|Guggenheim Taxable Municipal Bond & Investment Grade Debt Trust
+N|HFRO|Highland Opportunities & Income Fund
+Q|AACI|Armada Acquisition Corp. III
+N|FOF|Cohen & Steers Closed-End Opportunity Fund, Inc.
+Q|CCCC|C4 Therapeutics, Inc.
+N|CION|CION Investment Corp
+Q|ERII|Energy Recovery, Inc.
+Q|CGCF|Cartesian Growth Corp IV
+Q|CDNL|Cardinal Infrastructure Group Inc.
+A|SLI|Standard Lithium Ltd.
+N|MIY|Blackrock Muniyield Michigan Quality Fund, Inc.
+N|SCD|LMP Capital & Income Fund Inc.
+N|RNGR|Ranger Energy Services, Inc.
+Q|CAII|Collective Acquisition Corp. II
+Q|EVGO|EVgo Inc.
+Q|BTQ|BTQ Technologies Corp.
+Q|FDBC|Fidelity D & D Bancorp Inc
+N|KNOP|KNOT Offshore Partners LP
+Q|PTOR|Praetorian Acquisition Corp.
+Q|AVBH|Avidbank Holdings, Inc.
+Q|SHIP|Seanergy Maritime Holdings Corp.
+N|IPFX|Inflection Point Acquisition Corp. VI
+Q|BCML|BayCom Corp
+A|REI|Ring Energy, Inc.
+Q|CCAP|Crescent Capital BDC, Inc.
+Q|LWAY|Lifeway Foods, Inc.
+Q|IA|Innovative Solutions & Support Inc
+Q|BLUW|Blue Water Acquisition Corp. III
+N|SPXX|Nuveen S&P 500 Dynamic Overwrite Fund
+N|PFL|Pimco Income Strategy Fund
+Q|BEAG|Bold Eagle Acquisition Corp.
+Q|ENTA|Enanta Pharmaceuticals Inc
+Q|CFFI|C & F Financial Corp
+Q|AIOT|Powerfleet, Inc.
+Q|IMSR|Terrestrial Energy Inc.
+N|HTT|High Templar Tech Ltd
+Q|IRD|Opus Genetics, Inc.
+Q|MRAM|Everspin Technologies Inc.
+N|NAN|Nuveen New York Quality Municipal Income Fund
+Q|CGC|Canopy Growth Corp
+Q|RREV|RRE Ventures Acquisition Corp.
+Q|OBA|Oxley Bridge Acquisition Ltd
+Q|MGPI|MGP Ingredients Inc
+Q|DRDB|Roman DBDR Acquisition Corp. II
+Q|FERA|Fifth Era Acquisition Corp I
+Q|PCAP|ProCap Acquisition Corp
+Q|JAKK|Jakks Pacific Inc
+Q|SZZL|Sizzle Acquisition Corp. II
+Q|PACH|Pioneer Acquisition I Corp
+A|IDR|Idaho Strategic Resources, Inc.
+N|DBI|Designer Brands Inc.
+Q|AFRI|Forafric Global PLC
+Q|PNRG|Primeenergy Resources Corp
+Q|NNBR|NN Inc
+Q|CRAQ|Cal Redwood Acquisition Corp.
+Q|RTAC|Renatus Tactical Acquisition Corp I
+Q|CEPV|Cantor Equity Partners V, Inc.
+Q|ASPI|ASP Isotopes Inc.
+Q|EVOX|Evolution Global Acquisition Corp
+Q|KOYN|CSLM Digital Asset Acquisition Corp III, Ltd
+Q|SMTI|Sanara MedTech Inc.
+Q|TJGC|TJGC GROUP Ltd
+Q|CLNE|Clean Energy Fuels Corp.
+Q|PMTR|Perimeter Acquisition Corp. I
+Q|GASS|StealthGas Inc.
+Q|RMR|RMR Group Inc.
+Q|JMSB|John Marshall Bancorp, Inc.
+Q|ORBS|Eightco Holdings Inc.
+N|CBNA|Chain Bridge Bancorp Inc
+Q|IACQ|Irenic Acquisition Corp.
+N|RM|Regional Management Corp.
+Q|TWFG|TWFG, Inc.
+N|COSO|CoastalSouth Bancshares, Inc.
+N|FVRR|Fiverr International Ltd.
+N|ASG|Liberty All Star Growth Fund Inc.
+N|BBW|Build-A-Bear Workshop Inc
+Q|RNGT|Range Capital Acquisition Corp II
+N|JGH|Nuveen Global High Income Fund
+Q|NEWT|NewtekOne, Inc.
+Q|CAES|Cantor Equity Partners VII, Inc.
+N|DSX|Diana Shipping Inc.
+Q|CYPH|Cypherpunk Technologies Inc.
+Q|IMXI|International Money Express, Inc.
+Q|TVA|Texas Ventures Acquisition III Corp
+N|SAC|Safeguard Acquisition Corp.
+Q|CDZI|Cadiz Inc
+Q|IPXG|Inflection Point Acquisition Corp. VII
+Q|PPHC|Public Policy Holding Company, Inc.
+N|FTW|Presidio Production Co
+Q|ARCT|Arcturus Therapeutics Holdings Inc.
+Q|TLS|Telos Corp
+Q|KDK|Kodiak AI, Inc.
+N|EMF|Templeton Emerging Markets Fund
+Q|AEAQ|Activate Energy Acquisition Corp.
+N|NMG|Nouveau Monde Graphite Inc.
+Q|SAAQ|Space Asset Acquisition Corp.
+Q|RR|Richtech Robotics Inc.
+A|ELA|Envela Corp
+Q|FVCB|FVCBankcorp, Inc.
+N|HIX|Western Asset High Income Fund II Inc.
+N|OEC|Orion S.A.
+Q|VFF|Village Farms International, Inc.
+N|SES|SES AI Corp
+N|ZTR|Virtus Total Return Fund Inc.
+Q|AACO|Abony Acquisition Corp. I
+A|LEGO|Legato Merger Corp. IV
+Q|CAQ|Cambridge Acquisition Corp.
+N|CVEO|Civeo Corp
+Q|ILLU|Illumination Acquisition Corp. I
+N|BKT|Blackrock Income Trust, Inc.
+N|AWP|abrdn Global Premier Properties Fund
+Q|LWAC|LightWave Acquisition Corp.
+N|RAC|Rithm Acquisition Corp.
+N|CLW|Clearwater Paper Corp
+N|MTAL|Metals Acquisition Corp. II
+Q|LPBB|Launch Two Acquisition Corp.
+Q|VHCP|Vine Hill Capital Investment Corp. II
+N|HLLY|Holley Inc.
+Q|SVIV|Spring Valley Acquisition Corp. IV
+Q|ITHA|ITHAX Acquisition Corp III
+Q|SVIA|Silvia, Inc.
+Q|HRZN|Horizon Technology Finance Corp
+N|NOA|North American Construction Group Ltd.
+Q|TMTS|Spartacus Acquisition Corp. II
+Q|LE|Lands' End, Inc.
+Q|AGEN|Agenus Inc
+N|RIV|Rivernorth Opportunities Fund, Inc.
+Q|CURR|Currenc Group Inc.
+Q|TDUP|ThredUp Inc.
+Q|GLOO|Gloo Holdings, Inc.
+Q|CTNM|Contineum Therapeutics, Inc.
+Q|SUPX|SuperX AI Technology Ltd
+Q|NODK|NI Holdings, Inc.
+Q|BIXI|Bitcoin Infrastructure Acquisition Corp Ltd
+Q|FCCO|First Community Corp
+Q|OTGA|OTG Acquisition Corp. I
+Q|HVMC|Highview Merger Corp.
+Q|GSRV|GSR V Acquisition Corp.
+Q|GSRF|GSR IV Acquisition Corp.
+N|JENA|Jena Acquisition Corp II
+N|ZKH|ZKH Group Ltd
+N|QLEP|Quantum Leap Acquisition Corp
+Q|FRD|Friedman Industries Inc
+N|BGT|Blackrock Floating Rate Income Trust
+N|EFR|Eaton Vance Senior Floating-Rate Trust
+N|BRW|Saba Capital Income & Opportunities Fund
+A|ELLO|Ellomay Capital Ltd.
+Q|MNTK|Montauk Renewables, Inc.
+Q|OPI|Office Properties Income Trust
+N|PSBD|Palmer Square Capital BDC Inc.
+Q|GOGO|Gogo Inc.
+Q|SNDL|SNDL Inc.
+Q|SVAQ|Silicon Valley Acquisition Corp.
+Q|GPAC|General Purpose Acquisition Corp.
+N|LZM|Lifezone Metals Ltd
+Q|EGHT|8X8 Inc
+Q|PMTS|CPI Card Group Inc.
+Q|XNET|Xunlei Ltd
+Q|HCAC|Hall Chadwick Acquisition Corp
+N|TEI|Templeton Emerging Markets Income Fund
+Q|ARTV|Artiva Biotherapeutics, Inc.
+Q|TBCH|Turtle Beach Corp
+Q|IRHO|Iron Horse Acquisition II Corp.
+N|PACK|Ranpak Holdings Corp.
+N|MLP|Maui Land & Pineapple Co Inc
+Q|BPRN|Princeton Bancorp, Inc.
+N|LAW|CS Disco, Inc.
+N|ZH|Zhihu Inc.
+Q|SRZN|Surrozen, Inc./DE
+Q|BNTC|Benitec Biopharma Inc.
+Q|CMRC|Commerce.com, Inc.
+N|MTNE|CH4 Natural Solutions Corp
+Q|TBCV|Thunder Bridge Capital Partners V, Ltd.
+Q|FIP|FTAI Infrastructure Inc.
+Q|SERV|Serve Robotics Inc.
+Q|ACGC|ACP Holdings Acquisition Corp.
+N|PSFE|Paysafe Ltd
+N|MXF|Mexico Fund Inc
+A|MPTI|M-tron Industries, Inc.
+Q|BACC|Blue Acquisition Corp/Cayman
+Q|LPCV|Launchpad Cadenza Acquisition Corp I
+Q|FGII|FG Imperii Acquisition Corp.
+Q|ADAC|American Drive Acquisition Co
+N|KPET|KPET Ultra Paceline Corp
+Q|FUND|Sprott Focus Trust Inc.
+Q|PUSA|Powerus Corp
+Q|GEVO|Gevo, Inc.
+N|CWH|Camping World Holdings, Inc.
+Q|HCKT|Hackett Group, Inc.
+Q|UCFI|CN Healthy Food Tech Group Corp.
+Q|EH|EHang Holdings Ltd
+N|SEG|Seaport Entertainment Group Inc.
+Q|TTGT|TechTarget, Inc.
+Q|SHOT|RMG ML Sports Holdings
+Q|ATLO|Ames National Corp
+Q|QSI|Quantum-Si Inc
+Q|CUB|Lionheart Holdings
+Q|QNBC|QNB Corp.
+Q|OVLY|Oak Valley Bancorp
+N|USNA|Usana Health Sciences Inc
+Q|FUNC|First United Corp/Md/
+Q|MYFW|First Western Financial Inc
+Q|ATLQ|JAB Acquisition Corp I
+Q|CLPT|ClearPoint Neuro, Inc.
+Q|RFAI|RF Acquisition Corp II
+Q|TVAI|Thayer Ventures Acquisition Corp II
+Q|TRVG|trivago N.V.
+Q|RELL|Richardson Electronics, Ltd.
+Q|ALCO|Alico, Inc.
+Q|WLCO|Wilco 63 Corp
+N|XFLT|XAI Floating Rate & Alternative Income Trust
+Q|MTRX|Matrix Service Co
+Q|AXIN|Axiom Intelligence Acquisition Corp 1
+N|RFMZ|RiverNorth Flexible Municipal Income Fund II, Inc.
+Q|XCBE|X3 Acquisition Corp. Ltd.
+N|KWY|KINGSWAY Corp
+A|QNC|Quantum eMotion Corp
+Q|FRAF|Franklin Financial Services Corp
+N|SAMO|Samos Energy Acquisition Corp
+N|PAII|Pyrophyte Acquisition Corp. II
+N|HPF|John Hancock Preferred Income Fund II
+Q|ISBA|Isabella Bank Corp
+Q|OPTX|Syntec Optics Holdings, Inc.
+Q|USDE|StableCoinX Inc.
+Q|NKLR|Terra Innovatum Global N.V.
+Q|ALTO|Alto Ingredients, Inc.
+Q|HWBK|Hawthorn Bancshares, Inc.
+Q|ISNR|Snow Rothschild Acquisition Corp.
+Q|PESI|Perma Fix Environmental Services Inc
+Q|XSLL|Xsolla SPAC 1
+A|INFU|InfuSystem Holdings, Inc
+Q|ANIK|Anika Therapeutics, Inc.
+Q|VABK|Virginia National Bankshares Corp
+N|RFI|Cohen & Steers Total Return Realty Fund Inc
+Q|MOBI|Mobia Medical, Inc.
+Q|DGXX|Digi Power X Inc.
+Q|MTAK|Market Technology Acquisition Corp
+Q|NHIV|NewHold Investment Corp IV
+N|TG|Tredegar Corp
+N|OIA|Invesco Municipal Income Opportunities Trust
+Q|III|Information Services Group Inc.
+Q|OCGN|Ocugen, Inc.
+Q|CEPO|Cantor Equity Partners I, Inc.
+Q|NKSH|National Bankshares Inc
+Q|PC|Premium Catering (Holdings) Ltd
+Q|OPAL|OPAL Fuels Inc.
+Q|IHRT|iHeartMedia, Inc.
+Q|MUZE|Muzero Acquisition Corp
+Q|FNRN|First Northern Community Bancorp
+N|EOD|Allspring Global Dividend Opportunity Fund
+Q|RWAY|Runway Growth Finance Corp.
+Q|RCMT|RCM Technologies, Inc.
+N|ARDC|Ares Dynamic Credit Allocation Fund, Inc.
+Q|DNMX|Dynamix Corp III
+Q|WNEB|Western New England Bancorp, Inc.
+Q|AUDC|Audiocodes Ltd
+Q|LTRX|Lantronix Inc
+Q|KINS|Kingstone Companies, Inc.
+Q|PCYO|Pure Cycle Corp
+Q|PLAY|Dave & Buster's Entertainment, Inc.
+Q|IPSC|Century Therapeutics, Inc.
+Q|LCNB|Lcnb Corp
+Q|ELVA|Electrovaya Inc.
+N|MIN|Aberdeen Intermediate Income Fund
+Q|TMCI|Treace Medical Concepts, Inc.
+Q|FXNC|First National Corp
+Q|XTER|Karman Line Acquisition Corp.
+Q|NAUT|Nautilus Biotechnology, Inc.
+Q|PRLD|Prelude Therapeutics Inc
+N|TSI|TCW Strategic Income Fund Inc
+Q|CNCK|Coincheck Group N.V.
+Q|ABEO|Abeona Therapeutics Inc.
+N|NCZ|Virtus Convertible & Income Fund II
+N|NXDT|Nexpoint Diversified Real Estate Trust
+Q|PALI|Palisade Bio, Inc.
+N|BRCC|BRC Inc.
+Q|CATL|Catalyst Acquisition Corp.
+A|CATX|Perspective Therapeutics, Inc.
+Q|ANGI|Angi Inc.
+Q|ARQQ|Arqit Quantum Inc.
+Q|DMAA|Drugs Made In America Acquisition Corp.
+Q|OACC|Oaktree Acquisition Corp. III Life Sciences
+Q|OSUR|Orasure Technologies Inc
+Q|SSP|E.W. Scripps Co
+Q|LAB|Standard Biotools Inc.
+Q|FACT|FACT II Acquisition Corp.
+Q|ACB|Aurora Cannabis Inc
+Q|MOVE|Corvex, Inc.
+Q|CABA|Cabaletta Bio, Inc.
+Q|NTWO|Newbury Street II Acquisition Corp
+Q|XFOR|X4 Pharmaceuticals, Inc
+N|AIV|Apartment Investment & Management Co
+N|BKKT|Bakkt, Inc.
+A|GENC|Gencor Industries Inc
+Q|OFLX|Omega Flex, Inc.
+N|RMM|RiverNorth Managed Duration Municipal Income Fund, Inc.
+Q|BDSX|Biodesix Inc
+Q|CUVL|Clinuvel Pharmaceuticals Ltd
+Q|TRGS|TRG Latin America Acquisitions Corp.
+N|FUBO|FuboTV Inc.
+Q|EYPT|EyePoint, Inc.
+Q|THEO|BOA Acquisition Corp. II
+N|DSM|Bny Mellon Strategic Municipal Bond Fund, Inc.
+N|SRV|NXG Cushing Midstream Energy Fund
+Q|VNME|Vendome Acquisition Corp I
+Q|VNDA|Vanda Pharmaceuticals Inc.
+Q|ESCA|Escalade Inc
+Q|GBFH|GBank Financial Holdings Inc.
+N|NPCT|Nuveen Core Plus Impact Fund
+Q|RCKT|Rocket Pharmaceuticals, Inc.
+N|LDI|loanDepot, Inc.
+N|BRT|BRT Apartments Corp.
+Q|MFIN|Medallion Financial Corp
+Q|IKT|Inhibikase Therapeutics, Inc.
+N|TBI|TrueBlue, Inc.
+N|NC|Nacco Industries Inc
+N|NUS|Nu Skin Enterprises, Inc.
+Q|BCBP|BCB Bancorp Inc
+Q|SCII|SC II Acquisition Corp.
+Q|VCRE|Vicore Pharma Holding AB
+Q|VLOS|Velos Acquisition I Corp.
+Q|IPVV|InterPrivate Investment Partners V, Inc.
+Q|PHOS|First Phosphate Corp.
+Q|POWW|Outdoor Holding Co
+N|IVAI|Ives Ultra AI Opportunities Inc.
+N|ACV|Virtus Diversified Income & Convertible Fund
+A|BKTI|BK Technologies Corp
+Q|RBBN|Ribbon Communications Inc.
+Q|OHAC|Oceanhawk Acquisition Corp.
+Q|QADR|QDRO Acquisition Corp.
+Q|AVNW|Aviat Networks, Inc.
+Q|MKLY|McKinley Acquisition Corp
+Q|BCYC|Bicycle Therapeutics plc
+N|PMM|Franklin Managed Municipal Income Trust
+Q|AZ|A2Z Cust2Mate Solutions Corp.
+Q|GTERA|Globa Terra Acquisition Corp
+A|LCTX|Lineage Cell Therapeutics, Inc.
+N|YSG|Yatsen Holding Ltd
+Q|HQI|HireQuest, Inc.
+Q|EFSI|Eagle Financial Services Inc
+Q|IPHX|Inflection Point Acquisition Corp. VIII
+A|EVI|Evi Industries, Inc.
+Q|RMBI|Richmond Mutual Bancorporation, Inc.
+Q|AMRN|Amarin Corp Plc\Uk
+Q|AEHL|Antelope Enterprise Holdings Ltd
+N|PNAQ|Pinnacle Acquisition Corp
+Q|CNDT|CONDUENT Inc
+Q|STRT|Strattec Security Corp
+Q|MCGA|Yorkville Acquisition Corp.
+Q|SILC|Silicom Ltd.
+Q|LFCR|Lifecore Biomedical, Inc. \De\
+N|FF|FutureFuel Corp.
+Q|PAMT|Pamt Corp
+Q|CPZ|Calamos Long/Short Equity & Dynamic Income Trust
+Q|SSAC|SPACSphere Acquisition Corp.
+Q|SOCA|Solarius Capital Acquisition Corp.
+Q|BIOA|BioAge Labs, Inc.
+N|CURV|Torrid Holdings Inc.
+Q|JACK|Jack In the Box Inc
+N|INR|Infinity Natural Resources, Inc.
+Q|FBLA|FB Bancorp, Inc.
+N|XPER|Xperi Inc.
+Q|REFI|Chicago Atlantic Real Estate Finance, Inc.
+Q|ACIU|AC Immune SA
+A|GMTL|Guardian Metal Resources PLC
+Q|DAAQ|Digital Asset Acquisition Corp.
+Q|IGAC|Invest Green Acquisition Corp
+Q|SNFCA|Security National Financial Corp
+Q|TDWD|Tailwind 2.0 Acquisition Corp.
+Q|DSC|DSC Holdings Ltd.
+Q|TLSI|TriSalus Life Sciences, Inc.
+A|ERC|Allspring Multi-Sector Income Fund
+Q|RGCO|RGC Resources Inc
+Q|UTMD|Utah Medical Products Inc
+Q|NEGG|Newegg Commerce, Inc.
+N|SAR|Saratoga Investment Corp.
+A|ACU|Acme United Corp
+Q|PPIH|Perma-Pipe International Holdings, Inc.
+N|TDF|Templeton Dragon Fund Inc
+Q|IMRX|Immuneering Corp
+Q|MAGH|Magnitude International Ltd
+Q|IMMR|Immersion Corp
+Q|SY|So-Young International Inc.
+N|NUW|Nuveen AMT-Free Municipal Value Fund
+Q|AACP|Apogee Acquisition Corp
+Q|BBOT|BridgeBio Oncology Therapeutics, Inc.
+Q|KGEI|Kolibri Global Energy Inc.
+Q|TWLV|Twelve Seas Investment Co III/Cayman
+Q|GPRO|GoPro, Inc.
+Q|LATA|Galata Acquisition Corp. II
+Q|PEBK|Peoples Bancorp of North Carolina Inc
+N|COPL|Copley Acquisition Corp
+Q|QTTB|Q32 Bio Inc.
+Q|SUMA|SUMA Acquisition Corp
+Q|SIGA|Siga Technologies Inc
+Q|CMTV|Community Bancorp
+Q|DYOR|Insight Digital Partners II
+Q|VOGX|Vogenx, Inc.
+N|BLND|Blend Labs, Inc.
+N|RCS|Pimco Strategic Income Fund, Inc.
+Q|PROF|Profound Medical Corp.
+Q|BNC|BNB Standard Corp
+Q|BLRK|Bluerock Acquisition Corp.
+Q|GWRS|Global Water Resources, Inc.
+Q|FATE|Fate Therapeutics Inc
+N|MMT|Aberdeen Multi-Market Income Fund
+Q|AIRJ|AirJoule Technologies Corp.
+Q|SVCC|Stellar V Capital Corp. (Cayman Islands)
+A|ELMD|Electromed, Inc.
+N|BIII|Black Spade Acquisition III Co
+N|RLTY|Cohen & Steers Real Estate Opportunities & Income Fund
+Q|FXHO|UTime Ltd
+Q|HITI|High Tide Inc.
+N|KF|Korea Fund Inc
+Q|SABS|SAB Biotherapeutics, Inc.
+Q|UXIN|Uxin Ltd
+Q|CRAC|Crown Reserve Acquisition Corp. I
+Q|HLXC|Helix Acquisition Corp. III
+Q|AENT|Alliance Entertainment Holding Corp
+N|IRAB|Iris Acquisition Corp II
+Q|LTGR|Long Table Growth Corp.
+Q|TVIV|Texas Ventures Acquisition IV Corp
+Q|VELO|Velo3D, Inc.
+Q|INBK|First Internet Bancorp
+N|ONIT|Onity Group Inc.
+N|SMRT|SmartRent, Inc.
+N|XPOF|Xponential Fitness, Inc.
+Q|MRCO|Mercator Acquisition Corp.
+Q|EFTY|Etoiles Capital Group Co., Ltd
+Q|SPOK|Spok Holdings, Inc
+Q|ASYS|Amtech Systems Inc
+N|CAF|Morgan Stanley China A Share Fund, Inc.
+Q|FORR|Forrester Research, Inc.
+Q|BGIN|Bgin Blockchain Ltd
+Q|PONO|Pono Capital Four, Inc.
+N|MBI|Mbia Inc
+Q|EXFY|Expensify, Inc.
+Q|LXEO|Lexeo Therapeutics, Inc.
+Q|HLP|Hongli Group Inc.
+Q|GRRR|Gorilla Technology Group Inc.
+Q|SLGL|Sol-Gel Technologies Ltd.
+Q|ASLE|AerSale Corp
+Q|GLSI|Greenwich LifeSciences, Inc.
+Q|ZENA|ZenaTech, Inc.
+Q|IMPP|Imperial Petroleum Inc./Marshall Islands
+Q|NATR|Natures Sunshine Products Inc
+Q|ONCH|1RT Acquisition Corp.
+Q|ABAT|American Battery Technology Co
+Q|ZSQR|Z Squared Inc.
+Q|ZUMZ|Zumiez Inc
+Q|OPBK|OP Bancorp
+A|DHY|Ubs Asset Management High Yield Credit Fund
+N|DGAC|Disciplined Growth Acquisition Corp
+Q|AOUT|American Outdoor Brands, Inc.
+A|PLX|Protalix BioTherapeutics, Inc.
+Q|KROS|Keros Therapeutics, Inc.
+Q|MRBK|Meridian Corp
+Q|KLTR|Kaltura Inc
+Q|ZNTL|Zentalis Pharmaceuticals, Inc.
+Q|OVBC|Ohio Valley Banc Corp
+Q|PTAC|Patriot Acquisition Corp./CI
+N|SMHI|SEACOR Marine Holdings Inc.
+Q|SVCO|Silvaco Group, Inc.
+Q|CFBK|CF Bankshares Inc.
+N|KLC|KinderCare Learning Companies, Inc.
+A|SBMT|Silver Bow Mining Corp.
+N|LGI|Lazard Global Total Return & Income Fund Inc
+Q|CAMP|Camp4 Therapeutics Corp
+Q|GSHR|Gesher Acquisition Corp. II
+N|PSF|Cohen & Steers Select Preferred & Income Fund, Inc.
+N|DHX|Dhi Group, Inc.
+Q|IONR|ioneer Ltd
+Q|MVST|Microvast Holdings, Inc.
+Q|LMNR|Limoneira CO
+Q|AESP|Aeon Acquisition I Corp.
+Q|IFRX|InflaRx N.V.
+Q|EGHA|EGH Acquisition Corp.
+Q|FISN|Deep Fission, Inc.
+Q|SND|Smart Sand, Inc.
+Q|ALEC|Alector, Inc.
+Q|FUFU|Bitfufu Inc.
+Q|PYXS|Pyxis Oncology, Inc.
+Q|SGC|Superior Group of Companies, Inc.
+Q|HAVA|Harvard Ave Acquisition Corp
+N|EVMN|Evommune, Inc.
+Q|LOVE|Lovesac Co
+Q|TSSI|TSS, Inc.
+Q|BZUN|Baozun Inc.
+Q|IDAC|Iron Dome Acquisition I Corp.
+Q|MGNX|Macrogenics Inc
+Q|HDSN|Hudson Technologies Inc
+Q|PALO|Paloma Acquisition Corp I
+N|AMWL|American Well Corp
+Q|ASUR|Asure Software Inc
+N|EIC|Eagle Point Income Co
+Q|NCMI|National CineMedia, Inc.
+Q|HMH|HMH Holding Inc
+Q|TDAC|Translational Development Acquisition Corp.
+Q|LIEN|Chicago Atlantic BDC, Inc.
+N|OSG|Octave Specialty Group Inc
+A|CMT|Core Molding Technologies Inc
+N|SCM|Stellus Capital Investment Corp
+Q|XGN|Exagen Inc.
+N|SABA|Saba Capital Income & Opportunities Fund II
+Q|PRQR|ProQR Therapeutics N.V.
+Q|WLII|Willow Lane Acquisition Corp. II
+Q|LRMR|Larimar Therapeutics, Inc.
+N|MFM|Aberdeen Municipal Income Fund
+Q|LCUT|Lifetime Brands, Inc
+Q|FCAP|First Capital Inc
+Q|NAGE|Niagen Bioscience, Inc.
+N|PNNT|Pennantpark Investment Corp
+N|IIF|Morgan Stanley India Investment Fund, Inc.
+Q|CZWI|Citizens Community Bancorp Inc.
+Q|AIAI|AIAI Holdings Corp
+Q|KTWO|K2 Capital Acquisition Corp
+N|BEBE|TGE Value Creative Solutions Corp
+N|MX|Magnachip Semiconductor Corp
+Q|RAIL|FreightCar America, Inc.
+Q|CPSS|Consumer Portfolio Services, Inc.
+A|TII|Titan Mining Corp
+Q|RBKB|Rhinebeck Bancorp, Inc.
+N|AIIA|AI Infrastructure Acquisition Corp.
+Q|FIGX|FIGX Capital Acquisition Corp.
+Q|TROO|Troops, Inc. /Cayman Islands/
+N|ACRE|Ares Commercial Real Estate Corp
+Q|LYEL|Lyell Immunopharma, Inc.
+Q|RICK|Rci Hospitality Holdings, Inc.
+Q|PMA|PMA Graphene Technology Group Inc.
+Q|USAU|U.S. Gold Corp.
+N|ETSS|Energy Transition Special Opportunities
+Q|APMC|AmperCap Acquisition Co
+N|ALTG|Alta Equipment Group Inc.
+Q|BETR|Better Home & Finance Holding Co
+Q|LFAC|Leapfrog Acquisition Corp
+Q|RNAC|Cartesian Therapeutics, Inc.
+Q|CGEN|Compugen Ltd
+N|BGS|B&G Foods, Inc.
+Q|MIAC|Meridian3 Industrials Acquisition Corp
+Q|PDYN|Palladyne AI Corp.
+Q|MPAA|Motorcar Parts of America Inc
+Q|FOCL|Edap TMS SA
+N|GGT|Gabelli Multimedia Trust Inc.
+Q|PDEX|Pro Dex Inc
+Q|SHMD|SCHMID Group N.V.
+Q|BANX|ArrowMark Financial Corp.
+Q|RXST|RxSight, Inc.
+Q|FJDI|ARC Group Securities Acquisition I
+Q|IVVD|Invivyd, Inc.
+Q|LARK|Landmark Bancorp Inc
+N|FOA|Finance of America Companies Inc.
+N|CHPT|ChargePoint Holdings, Inc.
+Q|AKBA|Akebia Therapeutics, Inc.
+Q|TRDA|Entrada Therapeutics, Inc.
+Q|RDNW|RideNow Group, Inc.
+N|MSC|Studio City International Holdings Ltd
+Q|BID|Tribeca Strategic Acquisition Corp.
+Q|AUC|ATIF Holdings Ltd
+Q|CBFV|CB Financial Services, Inc.
+Q|NXH|Neighborhood Intelligence, Inc.
+Q|GDEV|GDEV Inc.
+Q|STRO|Sutro Biopharma, Inc.
+N|ADCT|ADC Therapeutics SA
+N|ETX|Eaton Vance Municipal Income 2028 Term Trust
+N|FIRY|Firy Inc.
+Q|BSET|Bassett Furniture Industries Inc
+Q|LTBR|LIGHTBRIDGE Corp
+N|RC|Ready Capital Corp
+N|EAF|Graftech International Ltd
+N|XYF|X Financial
+Q|SBFG|SB Financial Group, Inc.
+N|NPV|Nuveen Virginia Quality Municipal Income Fund
+Q|BVFL|BV Financial, Inc.
+Q|SION|Sionna Therapeutics, Inc.
+N|MPV|Barings Participation Investors
+Q|ELDN|Eledon Pharmaceuticals, Inc.
+N|IDE|Voya Infrastructure, Industrials & Materials Fund
+Q|CXDO|Crexendo, Inc.
+Q|ACOG|Alpha Cognition Inc.
+N|TPVG|TriplePoint Venture Growth BDC Corp.
+Q|FLWS|1 800 Flowers Com Inc
+Q|UPB|Upstream Bio, Inc.
+Q|CRNT|Ceragon Networks Ltd
+Q|YARW|Yarrow Bioscience, Inc.
+Q|CAN|Canaan Inc.
+Q|FNWD|Finward Bancorp
+Q|NSLR|Neostellar Capital Corp.
+N|AOMR|Angel Oak Mortgage REIT, Inc.
+N|WHG|Westwood Holdings Group Inc
+A|USBC|USBC, Inc.
+Q|SLNH|Soluna Holdings, Inc
+N|VLN|Valens Semiconductor Ltd.
+N|AMPY|Amplify Energy Corp.
+Q|VUZI|Vuzix Corp
+Q|ARCL|ARC Group Acquisition I Corp.
+A|EXOD|Exodus Movement, Inc.
+Q|EPSN|Epsilon Energy Ltd.
+Q|GPAT|GP-Act III Acquisition Corp.
+Q|CHCI|Comstock Holding Companies, Inc.
+Q|PEPG|PepGen Inc.
+N|WIA|Western Asset Inflation-Linked Income Fund
+Q|CHEC|Chenghe Acquisition III Co.
+Q|PAAC|Proem Acquisition Corp. I
+Q|BRCB|Black Rock Coffee Bar, Inc.
+N|BWIV|Blue Water Acquisition Corp. IV
+N|MITT|TPG Mortgage Investment Trust, Inc.
+Q|AIBZ|Bitzero Holdings Inc.
+A|PED|Pedevco Corp
+Q|DUOT|Duos Technologies Group, Inc.
+N|DMB|BNY Mellon Municipal Bond Infrastructure Fund, Inc.
+Q|NGEN|Nervgen Pharma Corp.
+Q|TOYO|TOYO Co., Ltd
+Q|DEFT|Defi Technologies, Inc.
+Q|TAYD|Taylor Devices, Inc.
+Q|IPHA|Innate Pharma SA
+N|CIA|Citizens, Inc.
+Q|ORMP|Oramed Pharmaceuticals Inc.
+Q|MNSB|MainStreet Bancshares, Inc.
+N|AP|Ampco Pittsburgh Corp
+Q|ESOA|Energy Services of America CORP
+Q|JRVR|James River Group Holdings, Inc.
+Q|WHWK|Whitehawk Therapeutics, Inc.
+Q|ECBK|ECB Bancorp, Inc.
+N|RVII|Robinhood Ventures Fund II
+Q|HNVR|Hanover Bancorp, Inc.
+N|SRI|Stoneridge Inc
+N|OPP|RiverNorth/DoubleLine Strategic Opportunity Fund, Inc.
+Q|RDCM|Radcom Ltd
+Q|VRA|Vera Bradley, Inc.
+Q|CTAA|Clearthink 1 Acquisition Corp.
+A|GLDG|GoldMining Inc.
+Q|DTIL|Precision Biosciences Inc
+Q|AIRO|AIRO Group Holdings, Inc.
+Q|QUIK|QUICKLOGIC Corp
+Q|RRGB|Red Robin Gourmet Burgers Inc
+Q|ONEN|ONE Nuclear Energy Inc.
+Q|ALMU|Aeluma, Inc.
+Q|INGN|Inogen Inc
+N|CMTG|Claros Mortgage Trust, Inc.
+Q|OCLT|OceanLight Acquisition Corp
+Q|OPRX|OptimizeRx Corp
+A|NEN|New England Realty Associates Limited Partnership
+Q|OMSE|OMS Energy Technologies Inc.
+N|SSTK|Shutterstock, Inc.
+Q|NMP|NMP Acquisition Corp.
+N|GF|New Germany Fund Inc
+A|MINE|Mayfair Gold Corp.
+Q|EBMT|Eagle Bancorp Montana, Inc.
+Q|TMCR|Metals Royalty Co Inc.
+N|VBF|Invesco Bond Fund
+N|ACR|ACRES Commercial Realty Corp.
+Q|WHF|WhiteHorse Finance, Inc.
+Q|VNCE|Vince Holding Corp.
+A|INTT|Intest Corp
+Q|BNR|Burning Rock Biotech Ltd
+N|UIS|Unisys Corp
+N|SAGU|Shreya Acquisition Group
+N|FLC|Flaherty & Crumrine Total Return Fund Inc
+Q|EMIS|Emmis Acquisition Corp.
+N|EHI|Western Asset Global High Income Fund Inc.
+N|QRED|QuasarEdge Acquisition Corp
+Q|CHRS|Coherus Oncology, Inc.
+Q|BAFN|BayFirst Financial Corp.
+Q|LKSP|Lake Superior Acquisition Corp
+Q|OSS|One Stop Systems, Inc.
+Q|ONEW|OneWater Marine Inc.
+N|GLED|GalaxyEdge Acquisition Corp
+Q|ENGS|Energys Group Ltd
+N|WENC|West Enclave Merger Corp.
+A|ECF|Ellsworth Growth & Income Fund Ltd
+Q|GSIT|Gsi Technology Inc
+Q|AMBR|Amber International Holding Ltd
+Q|LAFA|LaFayette Acquisition Corp.
+A|ESP|Espey MFG & Electronics Corp
+N|DHF|Bny Mellon High Yield Strategies Fund
+Q|SPEG|Silver Pegasus Acquisition Corp.
+A|NRO|Neuberger Real Estate Securities Income Fund Inc
+A|MRT|Marti Technologies, Inc.
+Q|EU|enCore Energy Corp.
+Q|FMAC|Future Money Acquisition Corp
+Q|CURI|CuriosityStream Inc.
+N|GCTS|GCT Semiconductor Holding, Inc.
+Q|RILY|BRC Group Holdings, Inc.
+Q|GIBO|Gibo Holdings Ltd
+N|WPAC|White Pearl Acquisition Corp.
+Q|SANG|Sangoma Technologies Corp
+Q|CMPX|Compass Therapeutics, Inc.
+N|CANG|Cango Inc.
+Q|GOW|GOWell Energy Technology
+N|OCAC|Ocean Capital Acquisition Corp
+Q|SEVN|Seven Hills Realty Trust
+Q|ATER|Aterian, Inc.
+Q|MDWD|MediWound Ltd.
+Q|VRXA|Veraxa Biotech AG - Post de-SPAC
+A|TONT|Graf Global Corp.
+Q|ADAG|Adagene Inc.
+Q|INAC|Indigo Acquisition Corp.
+Q|NUCL|Eagle Nuclear Energy Corp.
+N|HGLB|Highland Global Allocation Fund
+A|OZ|Belpointe PREP, LLC
+Q|HTLM|HomesToLife Ltd
+Q|ZJYL|Jin Medical International Ltd.
+N|YCY|AA Mission Acquisition Corp. II
+Q|HSDT|Solana Co
+Q|LEE|Lee Enterprises, Inc
+Q|MENS|Jyong Biotech Ltd.
+Q|HUCK|Huckleberry.ai, Inc.
+Q|FINW|Finwise Bancorp
+Q|NIU|Niu Technologies
+Q|NBP|NovaBridge Biosciences
+Q|DMRC|Digimarc Corp
+Q|EML|Eastern Co
+Q|CNTN|Canton Strategic Holdings, Inc.
+Q|DLTH|Duluth Holdings Inc.
+Q|DPRO|Draganfly Inc.
+A|PLG|Platinum Group Metals Ltd
+Q|TONX|TON Strategy Co
+Q|CEPS|Cantor Equity Partners VI, Inc.
+N|PNI|Pimco New York Municipal Income Fund II
+Q|STIM|Neuronetics, Inc.
+Q|OXSQ|Oxford Square Capital Corp.
+Q|APUR|Aperture AC
+A|EPM|Evolution Petroleum Corp
+Q|DIBS|1stdibs.com, Inc.
+Q|ALPX|Alpex Acquisition Corp
+Q|POLE|Andretti Acquisition Corp. II
+N|TRAD|APEX Tech Acquisition Inc.
+Q|NNNN|Anbio Biotechnology
+Q|NCO|Southern Cross Acquisition I Corp.
+Q|CDXS|Codexis, Inc.
+N|XFLH|XFLH Capital Corp
+Q|MYX|Maywood Acquisition Corp. 2
+Q|TCGX|TCGX Acquisition Corp.
+N|SPMC|Sound Point Meridian Capital, Inc.
+Q|TORO|Toro Corp.
+Q|BRLT|Brilliant Earth Group, Inc.
+Q|EGAN|EGAIN Corp
+Q|MSLE|Satellos Bioscience Inc.
+Q|DERM|Journey Medical Corp
+Q|QTRX|Quanterix Corp
+Q|WW|WW International, Inc.
+N|TLYS|Tilly's, Inc.
+N|NLOP|Net Lease Office Properties
+N|EDF|Virtus Stone Harbor Emerging Markets Income Fund
+N|GRX|Gabelli Healthcare & WellnessRx Trust
+N|PIM|Franklin Master Intermediate Income Trust
+Q|ORGO|Organogenesis Holdings Inc.
+Q|NAKA|Nakamoto Inc.
+Q|NSAI|NorthStrive Acquisition Corp I.
+A|REA|Rare Earths Americas, Inc.
+Q|NEOV|NeoVolta Inc.
+N|GNT|GAMCO Natural Resources, Gold & Income Trust
+Q|TLAC|Three Lions Acquisition Corp.
+Q|LSBK|Lake Shore Bancorp, Inc.
+Q|MRDN|Meridian Holdings Inc./NV
+Q|TARA|Protara Therapeutics, Inc.
+Q|BHAV|BHAV Acquisition Corp
+Q|SWMR|Swarmer, Inc
+N|VTN|Invesco Trust for Investment Grade New York Municipals
+N|MHF|Western Asset Municipal High Income Fund Inc.
+Q|CRDL|Cardiol Therapeutics Inc.
+Q|KRRO|Korro Bio, Inc.
+Q|GLND|Greenland Energy Co
+Q|KRMD|KORU Medical Systems, Inc.
+Q|RFAM|RF Acquisition Corp III
+A|UAC|United Acquisition Corp. I
+Q|AVXL|Anavex Life Sciences Corp.
+A|NSTR|NorthStar Earth & Space Enterprises, Inc.
+Q|SCPQ|Social Commerce Partners Corp
+Q|NKTX|Nkarta, Inc.
+Q|FTHA|Forefront Tech Holdings Acquisition Corp
+Q|KLXE|KLX Energy Services Holdings, Inc.
+A|EP|Empire Petroleum Corp
+Q|SKYX|SKYX Platforms Corp.
+Q|HOFT|Hooker Furnishings Corp
+Q|SRBK|SR Bancorp, Inc.
+N|BMN|BlackRock 2037 Municipal Target Term Trust
+N|PLUN|Plutonian Acquisition Corp. II
+Q|EDRY|EuroDry Ltd.
+A|LODE|Comstock Inc.
+N|MSD|Morgan Stanley Emerging Markets Debt Fund Inc
+Q|ANTX|AN2 Therapeutics, Inc.
+A|NVA|Nova Minerals Corp
+N|TRAK|ReposiTrak, Inc.
+Q|MOLN|Molecular Partners AG
+N|SPE|Special Opportunities Fund, Inc.
+N|PFD|Flaherty & Crumrine Preferred & Income Fund Inc
+Q|FGBI|First Guaranty Bancshares, Inc.
+N|HEQ|John Hancock Diversified Income Fund
+Q|HURC|Hurco Companies Inc
+N|MED|Medifast Inc
+N|CLPR|Clipper Realty Inc.
+N|DOUG|Douglas Elliman Inc.
+Q|HCAT|Health Catalyst, Inc.
+Q|MXCT|Maxcyte, Inc.
+Q|RNA|Atrium Therapeutics, Inc.
+Q|CLAR|Clarus Corp
+Q|DFDV|DeFi Development Corp.
+Q|OGI|Organigram Global Inc.
+Q|WTF|Waton Financial Ltd
+Q|QMLS|QumulusAI, Inc.
+N|BGX|Blackstone Long-Short Credit Income Fund
+Q|FEAM|5E Advanced Materials, Inc.
+Q|CAAS|China Automotive Systems, Inc.
+N|EARN|Ellington Credit Co
+A|EGG|Enigmatig Ltd
+Q|CUE|Cue Biopharma, Inc.
+Q|ALXO|Alx Oncology Holdings Inc
+Q|CTW|CTW
+A|LGCY|Legacy Education Inc.
+Q|TLSA|Tiziana Life Sciences Ltd
+Q|TUSK|Mammoth Energy Services, Inc.
+N|OWLT|Owlet, Inc.
+N|VECA|Vernal Capital Acquisition Corp.
+N|COOK|Traeger, Inc.
+A|GRO|Brazil Potash Corp.
+Q|ATOM|Atomera Inc
+Q|FWAC|Futurewave Acquisition Corp
+Q|FXAC|FortuneX Acquisition Corp
+Q|PLBY|Playboy, Inc.
+Q|EWAV|East West Ave Acquisition Corp.
+N|MPA|Blackrock Muniyield Pennsylvania Quality Fund
+Q|AREC|American Resources Corp
+Q|MGYR|Magyar Bancorp, Inc.
+Q|VYGR|Voyager Therapeutics, Inc.
+N|UP|Wheels Up Experience Inc.
+A|BCV|Bancroft Fund Ltd
+Q|HYNE|Hoyne Bancorp, Inc.
+N|DLNG|Dynagas LNG Partners LP
+A|RYDE|Ryde Group Ltd
+N|HYI|Western Asset High Yield Opportunity Fund Inc.
+Q|ACNT|Ascent Industries Co.
+Q|BBCI|Bradbury Capital Inc.
+Q|OCC|Optical Cable Corp
+Q|BOTJ|Bank of the James Financial Group Inc
+Q|BYND|Beyond Meat, Inc.
+Q|ABOS|Acumen Pharmaceuticals, Inc.
+Q|SIDU|Sidus Space Inc.
+N|SRFM|Surf Air Mobility Inc.
+Q|NYXH|Nyxoah SA
+Q|OTLK|Outlook Therapeutics, Inc.
+Q|PLCI|Pelican Acquisition II Corp
+Q|SMID|Smith Midland Corp
+Q|CHAR|Charlton Aria Acquisition Corp
+Q|AMRO|Amaero Inc.
+N|JELD|JELD-WEN Holding, Inc.
+Q|RVSB|Riverview Bancorp Inc
+N|JHS|John Hancock Income Securities Trust
+N|ONL|Orion Properties Inc.
+A|IAF|Abrdn Australia Equity Fund, Inc.
+Q|SPRB|Spruce Biosciences, Inc.
+Q|QUMS|Quantumsphere Acquisition Corp
+Q|HCHL|Happy City Holdings Ltd
+Q|CGO|Calamos Global Total Return Fund
+Q|SKYA|SkyAI, Inc.
+Q|BRKH|Burtech Acquisition Corp II
+N|LANV|Lanvin Group Holdings Ltd
+Q|LFMD|LifeMD, Inc.
+Q|BSBK|Bogota Financial Corp.
+Q|NRXP|NRX Pharmaceuticals, Inc.
+Q|WSBK|Winchester Bancorp, Inc./MD/
+N|GHI|Greystone Housing Impact Investors LP
+A|FLYX|Flyexclusive Inc.
+Q|BYRN|Byrna Technologies Inc.
+A|NINE|Nine Energy Service, Inc.
+Q|AIIO|Robo.Ai Inc.
+Q|BGM|BGM Group Ltd.
+Q|ABLV|Able View Global Inc.
+Q|HURA|TuHURA Biosciences, Inc./NV
+Q|CVGI|Commercial Vehicle Group, Inc.
+Q|TCX|Tucows Inc
+Q|SEER|Seer, Inc.
+Q|PLMK|Plum Acquisition Corp. IV
+Q|MRLN|Merlin, Inc.
+A|OPHC|OptimumBank Holdings, Inc.
+N|RMMZ|RiverNorth Managed Duration Municipal Income Fund II, Inc.
+N|GGZ|Gabelli Global Small & Mid Cap Value Trust
+Q|UNB|Union Bankshares Inc
+N|AKA|A.K.A. Brands Holding Corp.
+Q|CPIX|Cumberland Pharmaceuticals Inc
+Q|ZJK|ZJK Industrial Co., Ltd.
+Q|LX|LexinFintech Holdings Ltd.
+Q|FHTX|Foghorn Therapeutics Inc.
+Q|CODA|Coda Octopus Group, Inc.
+Q|LENZ|LENZ Therapeutics, Inc.
+Q|PROV|Provident Financial Holdings Inc
+Q|TNXP|Tonix Pharmaceuticals Holding Corp.
+N|TISI|Team Inc
+Q|ENGN|enGene Therapeutics Inc.
+Q|NERV|Minerva Neurosciences, Inc.
+Q|CLLS|Cellectis S.A.
+A|ARMP|Armata Pharmaceuticals, Inc.
+Q|SFBC|Sound Financial Bancorp, Inc.
+Q|VTVT|vTv Therapeutics Inc.
+Q|GNLX|GENELUX Corp
+N|MCN|XAI Madison Equity Premium Income Fund
+Q|RNAQ|Rainier Acquisition Corp
+N|NIM|Nuveen Select Maturities Municipal Fund
+Q|FLX|BingEx Ltd
+N|UFI|Unifi Inc
+N|AXR|Amrep Corp.
+N|DMO|Western Asset Mortgage Opportunity Fund Inc.
+Q|CNXU|Conexeu Sciences Inc.
+Q|WYHG|Wing Yip Food Holdings Group Ltd
+Q|GCL|GCL Global Holdings Ltd
+Q|BOOM|DMC Global Inc.
+Q|DOYU|DouYu International Holdings Ltd
+Q|RTB|RTB Digital, Inc.
+Q|KVHI|KVH Industries Inc \De\
+N|PAI|Western Asset Investment Grade Income Fund Inc.
+Q|QSEA|Quartzsea Acquisition Corp
+A|TP|Ticketplus Ltd.
+N|DAVA|Endava plc
+Q|PNBK|Patriot National Bancorp Inc
+Q|ANNA|AleAnna, Inc.
+Q|INO|Inovio Pharmaceuticals, Inc.
+Q|APYX|Apyx Medical Corp
+Q|BYFC|Broadway Financial Corp de
+Q|HUMA|Humacyte, Inc.
+Q|BEEP|Mobile Infrastructure Corp
+Q|RACD|Research Alliance Corp IV
+Q|DH|Definitive Healthcare Corp.
+Q|MACI|Melar Acquisition Corp. I/Cayman
+A|GLU|Gabelli Global Utility & Income Trust
+Q|QTEX|QTREX Quantum Ltd.
+Q|PBHC|Pathfinder Bancorp, Inc.
+Q|CHPG|ChampionsGate Acquisition Corp
+A|STXS|Stereotaxis, Inc.
+Q|SUIG|SUI Group Holdings Ltd.
+N|BHR|Braemar Hotels & Resorts Inc.
+Q|VANI|Vivani Medical, Inc.
+Q|SHIM|Shimmick Corp
+Q|AMTX|Aemetis, Inc
+Q|CEPL|Capstone Energy Plus, Inc.
+Q|ZKIN|ZK International Group Co., Ltd.
+Q|COYA|Coya Therapeutics, Inc.
+Q|JLHL|Julong Holding Ltd
+Q|CBAT|CBAK Energy Technology Ltd
+Q|AIRS|Airsculpt Technologies, Inc.
+Q|ULBI|Ultralife Corp
+Q|FLSC|Frazier Life Sciences Acquisition Corp. II
+Q|CBUS|Cibus, Inc.
+Q|VIRC|Virco MFG Corporation
+Q|LUCD|Lucid Diagnostics Inc.
+N|SBI|Western Asset Intermediate Muni Fund Inc.
+Q|AMAN|Amanat Acquisition Corp.
+Q|IMDX|Insight Molecular Diagnostics Inc.
+Q|NICM|Nicola Mining Inc.
+Q|PYPD|PolyPid Ltd.
+Q|MIST|Milestone Pharmaceuticals Inc.
+Q|ICCC|Immucell Corp
+Q|AGPU|Axe Compute Inc.
+Q|HMR|Heidmar Maritime Holdings Corp.
+Q|RTSN|Retension Pharmaceuticals, Inc.
+Q|BDTX|Black Diamond Therapeutics, Inc.
+Q|PMVP|PMV Pharmaceuticals, Inc.
+Q|ATRA|Atara Biotherapeutics, Inc.
+Q|STHO|Star Holdings
+Q|UNCY|Unicycive Therapeutics, Inc.
+Q|JYNT|JOINT Corp
+A|BUDA|Buda Juice, Inc.
+Q|PDSB|PDS Biotechnology Corp
+A|NRXS|Neuraxis, INC
+Q|MWC|Micware Co., Ltd.
+Q|RANI|Rani Therapeutics Holdings, Inc.
+A|FURY|Fury Gold Mines Ltd
+Q|PLYX|Polaryx Therapeutics, Inc.
+Q|SOTK|Sono Tek Corp
+N|NPWR|Net Power Inc.
+Q|TDTH|Trident Digital Tech Holdings Ltd
+Q|RGP|Resources Connection, Inc.
+Q|IMUX|Immunic, Inc.
+N|PCF|High Income Securities Fund
+Q|QUCY|Quantum Cyber N.V.
+Q|TAVI|Tavia Acquisition Corp.
+Q|VIOT|Viomi Technology Co., Ltd
+Q|ANIX|Anixa Biosciences Inc
+Q|AMOD|Alpha Modus Holdings, Inc.
+N|PGP|PIMCO Global StocksPLUS & Income Fund
+N|GHG|GreenTree Hospitality Group Ltd.
+N|RGT|Royce Global Trust, Inc.
+Q|OESX|Orion Energy Systems, Inc.
+Q|INSE|Inspired Entertainment, Inc.
+Q|JTTT|JATT III Acquisition Corp
+Q|TNYA|Tenaya Therapeutics, Inc.
+Q|HOVR|New Horizon Aircraft Ltd.
+Q|KEQU|Kewaunee Scientific Corp
+N|IGI|Western Asset Investment Grade Opportunity Trust Inc.
+Q|AUBN|Auburn National Bancorporation, Inc
+N|SRG|Seritage Growth Properties
+Q|FNWB|First Northwest Bancorp
+Q|LAKE|Lakeland Industries Inc
+A|BHM|Bluerock Homes Trust, Inc.
+Q|BMHL|Bluemount Holdings Ltd
+Q|ZSTK|ZeroStack Corp.
+A|LPA|Logistic Properties of the Americas
+Q|PARK|Park Dental Partners, Inc.
+Q|BZFD|BuzzFeed, Inc.
+Q|MMTX|Miluna Acquisition Corp
+Q|FUSB|First US Bancshares, Inc.
+Q|MDIA|Mediaco Holding Inc.
+Q|PAL|Proficient Auto Logistics, Inc
+Q|ORIQ|Origin Investment Corp I
+A|PZG|Paramount Gold Nevada Corp.
+N|GDL|GDL Fund
+N|JLS|Nuveen Mortgage & Income Fund/MA/
+Q|STEX|Streamex Corp.
+Q|EMPD|Empery Digital Inc.
+Q|RLYB|Rallybio Corp
+Q|OKUR|OnKure Therapeutics, Inc.
+Q|QXL|Quantum X Labs Inc.
+Q|SUNS|Sunrise Realty Trust, Inc.
+N|MGF|Aberdeen Government Markets Income Fund
+Q|FDSB|Fifth District Bancorp, Inc.
+Q|XHG|XChange TEC.INC
+Q|SLNG|Stabilis Solutions, Inc.
+Q|UPXI|Upexi, Inc.
+Q|GRWG|GrowGeneration Corp.
+Q|HERE|Here Group Ltd
+Q|JXG|JX Luxventure Group Inc.
+N|ZVIA|Zevia PBC
+N|EVF|Eaton Vance Senior Income Trust
+Q|MCAH|Mountain Crest Acquisition 6 Corp.
+Q|AEYE|Audioeye Inc
+N|RMI|RiverNorth Opportunistic Municipal Income Fund, Inc.
+Q|HFFG|HF Foods Group Inc.
+N|SDHC|Smith Douglas Homes Corp.
+Q|ETS|Elite Express Holding Inc.
+A|KULR|KULR Technology Group, Inc.
+Q|GRML|Greenland Mines Ltd
+Q|CRBP|Corbus Pharmaceuticals Holdings, Inc.
+Q|RDZN|Roadzen Inc.
+A|MGLD|Marygold Companies, Inc.
+N|CHGG|Chegg, Inc
+A|LUD|Luda Technology Group Ltd
+Q|PFX|PhenixFIN Corp
+Q|EQ|Equillium, Inc.
+Q|ISPR|Ispire Technology Inc.
+Q|AARD|Aardvark Therapeutics, Inc.
+Q|PECE|Peace Acquisition Corp.
+A|LGL|LGL Group Inc
+N|RPT|Rithm Property Trust Inc.
+Q|KZIA|Kazia Therapeutics Ltd
+N|VATE|INNOVATE Corp.
+Q|UYSC|UY Scuti Acquisition Corp.
+Q|CCLD|CareCloud, Inc.
+Q|SPWR|SunPower Inc.
+Q|USIO|Usio, Inc.
+Q|BCIC|BCP Investment Corp
+Q|SAMG|Silvercrest Asset Management Group Inc.
+Q|APAC|StoneBridge Acquisition II Corp
+Q|FLNT|Fluent, Inc.
+Q|SIEB|Siebert Financial Corp
+Q|HNNA|Hennessy Advisors Inc
+Q|INVZ|Innoviz Technologies Ltd.
+Q|CPHC|Canterbury Park Holding Corp
+Q|BWEN|Broadwind, Inc.
+Q|NDLS|Noodles & Co
+Q|NTRB|NutriBand Inc.
+N|GCV|Gabelli Convertible & Income Securities Fund Inc
+Q|TTEC|TTEC Holdings, Inc.
+Q|ARQ|Arq, Inc.
+Q|ICG|Intchains Group Ltd
+Q|HYPR|Hyperfine, Inc.
+Q|WSTN|Westin Acquisition Corp
+Q|JATT|JATT II Acquisition Corp.
+Q|SERA|Sera Prognostics, Inc.
+Q|FTLF|Fitlife Brands, Inc.
+Q|AIRT|Air T Inc
+N|DTF|DTF Tax-Free Income 2028 Term Fund Inc
+Q|MAYS|Mays J W Inc
+Q|CTOR|Citius Oncology, Inc.
+Q|NMRA|Neumora Therapeutics, Inc.
+Q|USGO|U.S. GoldMining Inc.
+Q|NTHI|Neonc Technologies Holdings, Inc.
+N|FMN|Federated Hermes Premier Municipal Income Fund
+Q|MMLP|Martin Midstream Partners L.P.
+Q|SSEA|Starry Sea Acquisition Corp
+Q|JRSH|Jerash Holdings (US), Inc.
+Q|WRAP|Wrap Technologies, Inc.
+N|RFM|RiverNorth Flexible Municipal Income Fund, Inc.
+Q|TELO|Telomir Pharmaceuticals, Inc.
+Q|RFIL|R F Industries Ltd
+A|PTHS|Pelthos Therapeutics Inc.
+Q|WTG|Wintergreen Acquisition Corp.
+A|FSI|Flexible Solutions International Inc
+Q|LUNG|Pulmonx Corp
+Q|LSE|Leishen Energy Holding Co., Ltd.
+Q|PMN|ProMIS Neurosciences Inc.
+Q|NTWK|Netsol Technologies Inc
+Q|UBCP|United Bancorp Inc
+Q|AMPG|AmpliTech Group, Inc.
+N|NRT|North European Oil Royalty Trust
+Q|PXS|Pyxis Tankers Inc.
+Q|ZYBT|Zhengye Biotechnology Holding Ltd
+N|CRT|Cross Timbers Royalty Trust
+Q|CCAQ|Collective Acquisition Corp.
+A|MHH|Mastech Digital, Inc.
+Q|CPBI|Central Plains Bancshares, Inc.
+Q|LFVN|Lifevantage Corp
+Q|OM|Outset Medical, Inc.
+Q|SKIN|SkinHealth Systems Inc.
+Q|CSPI|CSP Inc
+Q|NBRG|Newbridge Acquisition Ltd
+Q|OKYO|OKYO Pharma Ltd
+Q|ACRV|Acrivon Therapeutics, Inc.
+Q|SVRN|SVRN, Inc.
+Q|CRDF|Cardiff Oncology, Inc.
+N|RFL|Rafael Holdings, Inc.
+Q|SCAT|Southern Cross Acquisition II Corp.
+Q|ASRV|Ameriserv Financial Inc
+Q|NAAS|NaaS Technology Inc.
+Q|BPAC|Blueport Acquisition Ltd
+Q|TRBG|Turbogen Ltd.
+Q|VIVO|VivoPower PLC
+Q|LNSR|LENSAR, Inc.
+Q|XLAB|Exascale Labs Holdings Inc.
+N|SWZ|Total Return Securities Fund
+N|VGI|Virtus Global Multi-Sector Income Fund
+Q|ONCY|Oncolytics Biotech Inc
+A|COE|51Talk Online Education Group
+Q|ECOR|electroCore, Inc.
+Q|HFBL|Home Federal Bancorp, Inc. of Louisiana
+Q|INCR|Intercure Ltd.
+Q|BSIN|Big Sky Industrial Inc.
+Q|NTIC|Northern Technologies International Corp
+Q|ROC|Rank One Computing Corp
+Q|RGS|Regis Corp
+Q|RANG|Range Capital Acquisition Corp.
+Q|INSG|Inseego Corp.
+A|CEV|Eaton Vance California Municipal Income Trust
+Q|ATGL|Alpha Technology Group Ltd
+A|IOR|Income Opportunity Realty Investors Inc
+N|SRL|Scully Royalty Ltd.
+N|CMCM|Cheetah Mobile Inc.
+Q|MNOV|Medicinova Inc
+A|GLV|Clough Global Dividend & Income Fund
+N|TSQ|Townsquare Media, Inc.
+A|HOST|Host Digital Inc.
+Q|FVN|Future Vision II Acquisition Corp.
+Q|KXIN|Kaixin Holdings
+Q|HRTX|Heron Therapeutics, Inc.
+Q|AISP|Airship AI Holdings, Inc.
+Q|DWSN|Dawson Geophysical Co
+Q|MB|Masterbeef Group
+Q|AZI|Autozi Internet Technology (Global) Ltd.
+Q|SWVL|Swvl Holdings Corp
+N|EVTL|Vertical Aerospace Ltd.
+N|EEA|European Equity Fund, Inc
+Q|WFCF|Where Food Comes From, Inc.
+Q|OPXS|Optex Systems Holdings Inc
+Q|INTG|Intergroup Corp
+N|BARK|Bark, Inc.
+Q|CLST|Catalyst Bancorp, Inc.
+Q|UEIC|Universal Electronics Inc
+Q|GECC|Great Elm Capital Corp.
+A|MAIA|MAIA Biotechnology, Inc.
+Q|AFCG|Advanced Flower Capital Inc.
+Q|AIFU|AIFU Inc.
+Q|FATN|Fatpipe Inc/UT
+Q|GLBS|Globus Maritime Ltd
+A|TGEN|Tecogen Inc.
+Q|CGTX|Cognition Therapeutics Inc
+Q|NFE|New Fortress Energy Inc.
+Q|SPAI|Safe Pro Group Inc.
+Q|CPSH|CPS Technologies Corp/De/
+Q|RSSS|Research Solutions, Inc.
+A|FJET|Starfighters Space, Inc.
+Q|YDDL|One & one Green Technologies. INC
+Q|GOAI|Eva Live Inc
+Q|CSBR|Champions Oncology, Inc.
+A|OSTX|OS Therapies Inc
+Q|LINK|Interlink Electronics Inc
+Q|SPRO|Spero Therapeutics, Inc.
+Q|YIBO|Planet Image International Ltd
+A|CVU|Cpi Aerostructures Inc
+Q|XBIT|XBiotech Inc.
+A|CITR|CitroTech Inc.
+A|VENU|Venu Holding Corp
+Q|ATLX|Atlas Lithium Corp
+N|NMS|Nuveen Minnesota Quality Municipal Income Fund
+Q|PSIG|PS International Group Ltd.
+Q|ASPS|Altisource Portfolio Solutions S.A.
+A|WYY|Widepoint Corp
+Q|VRCA|Verrica Pharmaceuticals Inc.
+Q|TYGO|Tigo Energy, Inc.
+Q|JFIN|Jiayin Group Inc.
+Q|HYFT|MindWalk Holdings Corp.
+Q|GEG|Great Elm Group, Inc.
+N|DMA|Destra Multi-Alternative Fund
+Q|SLSN|Solesence, Inc.
+Q|FBIO|Fortress Biotech, Inc.
+Q|PRTS|CarParts.com, Inc.
+Q|BLNK|Blink Charging Co.
+Q|CAPN|Cayson Acquisition Corp
+Q|MBOT|Microbot Medical Inc.
+N|WBX|Wallbox N.V.
+Q|GDHG|Golden Heaven Group Holdings Ltd.
+Q|KBSX|FST Corp.
+Q|GGR|Gogoro Inc.
+Q|CING|Cingulate Inc.
+Q|SORA|AsiaStrategy
+Q|NMAD|Nomad Power Solutions, Inc.
+Q|RENT|Rent the Runway, Inc.
+N|SLQT|SelectQuote, Inc.
+Q|ARBE|Arbe Robotics Ltd.
+Q|APLM|Apollomics Inc.
+Q|BTCS|BTCS Inc.
+Q|MNTS|Momentus Inc.
+N|PCM|PCM Fund, Inc.
+Q|DTI|Drilling Tools International Corp
+Q|YTRA|Yatra Online, Inc.
+Q|AEC|Anfield Energy Inc.
+Q|AMCI|AMC Robotics Corp
+A|BATL|Battalion Oil Corp
+Q|HOUR|Hour Loop, Inc
+Q|GEOS|Geospace Technologies Corp
+A|ZONE|Zone Frontier Inc.
+Q|CENN|Cenntro Inc.
+Q|XLO|Xilio Therapeutics, Inc.
+Q|DXR|Daxor Corp
+Q|WATR|Air Water Ventures Ltd
+Q|SGLD|Scorpio Gold Corp
+Q|SEV|Aptera Motors Corp
+Q|CIGL|Concorde International Group Ltd.
+N|PGZ|Principal Real Estate Income Fund
+Q|BMEA|Biomea Fusion, Inc.
+N|PVL|Permianville Royalty Trust
+Q|PLRX|Pliant Therapeutics, Inc.
+Q|LNZA|LanzaTech Global, Inc.
+Q|PODC|PodcastOne, Inc.
+N|LITB|LightInTheBox Holding Co., Ltd.
+A|APT|Alpha Pro Tech Ltd
+Q|HUHU|HUHUTECH International Group Inc.
+Q|STFS|Star Fashion Culture Holdings Ltd
+Q|NIPG|NIP Group Inc.
+Q|GNSS|Genasys Inc.
+Q|ESYN|HWH International Inc.
+Q|DTCX|Datacentrex, Inc.
+Q|GANX|Gain Therapeutics, Inc.
+Q|DLHC|DLH Holdings Corp.
+Q|PCLA|PicoCELA Inc.
+N|IH|iHuman Inc.
+Q|OCCI|OFS Credit Company, Inc.
+Q|SCOR|Comscore, Inc.
+Q|JZXN|Jiuzi Holdings, Inc.
+Q|SPCB|SuperCom Ltd
+Q|DGNX|Diginex Ltd
+Q|LFS|LEIFRAS Co., Ltd.
+Q|TENX|Tenax Therapeutics, Inc.
+Q|VERI|Veritone, Inc.
+A|MI|NFT Ltd
+A|SMJF|SMJ International Holdings Inc.
+Q|MDXH|MDxHealth SA
+Q|SELF|Global Self Storage, Inc.
+Q|CNTB|Connect Biopharma Holdings Ltd
+Q|ALPS|Alps Group Inc
+Q|WNW|Meiwu Technology Co Ltd
+Q|PFAI|Pinnacle Food Group Ltd
+Q|PTLE|PTL Ltd
+N|MXE|Mexico Equity & Income Fund Inc
+N|PDCC|Pearl Diver Credit Co Inc.
+Q|GENK|GEN Restaurant Group, Inc.
+Q|TLPH|Talphera, Inc.
+Q|RNTX|Rein Therapeutics, Inc.
+N|PEW|GrabAGun Digital Holdings Inc.
+Q|PGAC|Pantages Capital Acquisition Corp
+Q|INVE|INVE Technologies, Inc.
+A|CTM|Castellum, Inc.
+Q|MCHX|Marchex Inc
+Q|GUTS|Fractyl Health, Inc.
+Q|WQEY|WISeQey Corp.
+Q|TPCS|Techprecision Corp
+Q|ANTA|Antalpha Platform Holding Co
+Q|GOSS|Gossamer Bio, Inc.
+Q|IBAC|IB Acquisition Corp.
+Q|ELOX|Eloxx Pharmaceuticals, Inc.
+Q|AIFC|AI Financial Corp
+Q|NAMM|Namib Minerals
+Q|OFS|OFS Capital Corp
+Q|SAIQ|WISeSat.Space Holdings Corp.
+Q|TOUR|Tuniu Corp
+Q|RNXT|RenovoRx, Inc.
+Q|MKTW|Marketwise, Inc.
+Q|THRY|Thryv Holdings, Inc.
+N|SKIL|Skillsoft Corp.
+Q|APWC|Asia Pacific Wire & Cable Corp Ltd
+N|JMM|Nuveen Multi-Market Income Fund
+A|WWR|Westwater Resources, Inc.
+Q|NVX|NOVONIX Ltd
+Q|DRIO|DarioHealth Corp.
+Q|NCEW|New Century Logistics (BVI) Ltd
+Q|TRT|Trio-Tech International
+Q|STKE|SOL Strategies Inc.
+Q|NEXM|NexMetals Mining Corp.
+A|ROLR|High Roller Technologies, Inc.
+Q|CAST|FreeCast, Inc.
+Q|MATH|Metalpha Technology Holding Ltd
+Q|BRID|Bridgford Foods Corp
+Q|IPWR|Ideal Power Inc.
+Q|SGA|Saga Communications Inc
+Q|SAIH|SAIHEAT Ltd
+Q|TZOO|Travelzoo
+Q|KLRS|Kalaris Therapeutics, Inc.
+Q|AIRG|Airgain Inc
+Q|IBIO|iBio, Inc.
+Q|INKT|MiNK Therapeutics, Inc.
+Q|NCTY|The9 LTD
+Q|ZOOZ|ZOOZ Strategy Ltd.
+Q|AVAT|Avalanche Treasury Corp
+Q|MREO|Mereo BioPharma Group plc
+Q|FRMM|Forum Markets Inc
+Q|LONA|LeonaBio, Inc.
+A|MYO|Myomo, Inc.
+Q|MYPS|Playstudios, Inc.
+Q|MDAI|Spectral AI, Inc.
+Q|ATHE|Alterity Therapeutics Ltd
+A|NXB|NextBoat Inc.
+Q|ELBM|Electra Battery Materials Corp
+Q|TCBS|Texas Community Bancshares, Inc.
+Q|LGO|Largo Inc.
+Q|DOMH|Dominari Holdings Inc.
+Q|JG|Aurora Mobile Ltd
+Q|HOWL|Werewolf Therapeutics, Inc.
+Q|WATT|Energous Corp
+Q|AVX|Avax One Technology Ltd.
+Q|GRSD|GRANDSTAND Ltd
+A|SDEV|Stablecoin Development Corp
+N|RSF|RiverNorth Capital & Income Fund, Inc.
+Q|ELTX|Elicio Therapeutics, Inc.
+Q|ACFN|Acorn Energy, Inc.
+Q|CRBU|Caribou Biosciences, Inc.
+Q|DSWL|Deswell Industries Inc
+Q|MEGL|Magic Empire Global Ltd
+A|XPL|Solitario Resources Corp.
+Q|MBAI|MBody AI Ltd.
+Q|COCH|Envoy Medical, Inc.
+Q|POCI|Precision Optics Corporation, Inc.
+Q|CULP|Culp Inc
+Q|VIP|Vulcan Infrastructure & Power Inc.
+Q|VRM|Vroom, Inc.
+Q|HDRN|Hadron Energy, Inc.
+Q|CLNN|Clene Inc.
+A|SER|Serina Therapeutics, Inc.
+N|FMY|First Trust Mortgage Income Fund
+Q|ACET|Adicet Bio, Inc.
+Q|REKR|Rekor Systems, Inc.
+Q|TACT|Transact Technologies Inc
+N|ZEPP|Zepp Health Corp
+Q|FBDT|First Breach, Inc.
+Q|HYPD|Hyperion Defi, Inc.
+Q|ELTK|Eltek Ltd
+Q|EUDA|EUDA Health Holdings Ltd
+N|CATO|Cato Corp
+Q|YSXT|YSX Tech Co., Ltd
+N|BGSF|Bgsf, Inc.
+Q|VHC|VirnetX Holding Corp
+Q|IMA|ImageneBio, Inc.
+Q|INMB|Inmune Bio, Inc.
+Q|BYAH|Park Ha Biological Technology Co., Ltd.
+Q|TELA|TELA Bio, Inc.
+Q|NPT|Texxon Holding Ltd
+Q|ALDX|Aldeyra Therapeutics, Inc.
+A|UAVS|AgEagle Aerial Systems Inc.
+Q|IDN|Intellicheck, Inc.
+Q|SRTS|Sensus Healthcare, Inc.
+Q|SFWL|Shengfeng Development Ltd
+N|ANVS|Annovis Bio, Inc.
+Q|KFFB|Kentucky First Federal Bancorp
+N|CCIF|Carlyle Credit Income Fund
+Q|VGAS|Verde Clean Fuels, Inc.
+Q|SNWV|SANUWAVE Health, Inc.
+Q|SOGP|Sound Group Inc.
+A|XTNT|Xtant Medical Holdings, Inc.
+Q|SCWO|374Water Inc.
+N|AMTD|Amtd Idea Group
+Q|MBBC|Marathon Bancorp, Inc.
+Q|LASE|Laser Photonics Corp
+Q|BNAI|Brand Engagement Network Inc.
+Q|STKS|ONE Group Hospitality, Inc.
+Q|XBP|XBP Global Holdings, Inc.
+Q|HGBL|Heritage Global Inc.
+A|COPR|Idaho Copper Corp
+Q|DWTX|Dogwood Therapeutics, Inc.
+Q|SOWG|Sow Good Inc.
+Q|TIL|Instil Bio, Inc.
+Q|NA|Nano Labs Ltd
+Q|CMTL|Comtech Telecommunications Corp
+A|ZDGE|Zedge, Inc.
+Q|CELU|Celularity Inc
+Q|SPWH|Sportsman's Warehouse Holdings, Inc.
+Q|AACG|ATA Creativity Global
+Q|WSHP|WeShop Holdings Ltd
+A|FSP|Franklin Street Properties Corp
+Q|XOS|Xos, Inc.
+Q|FTEK|Fuel Tech, Inc.
+A|SLND|Southland Holdings, Inc.
+Q|ODYS|Odysight.ai Inc.
+Q|RDI|Reading International Inc
+Q|PHUN|Phunware, Inc.
+Q|DTSQ|DT Cloud Star Acquisition Corp
+Q|TVGN|Tevogen Inc.
+A|SNSC|SunScout Holding Ltd
+N|GROV|Grove Collaborative Holdings, Inc.
+A|PAAI|Paradium.AI, Inc.
+Q|CRGO|Freightos Ltd
+Q|HIT|Health In Tech, Inc.
+Q|KNDI|Kandi Technologies Group, Inc.
+Q|GRCE|Grace Therapeutics, Inc.
+Q|LVLU|Lulu's Fashion Lounge Holdings, Inc.
+Q|SJ|Scienjoy Holding Corp
+Q|MOB|Mobilicom Ltd
+Q|STI|Solidion Technology Inc.
+Q|VERU|Veru Inc.
+Q|LIDR|AEye, Inc.
+Q|SYPR|Sypris Solutions Inc
+A|SACH|Sachem Capital Corp.
+Q|FLL|Full House Resorts Inc
+N|SQNS|Sequans Communications
+Q|LCCC|Lakeshore Acquisition III Corp.
+Q|IZEA|IZEA Worldwide, Inc.
+A|INDO|Indonesia Energy Corp Ltd
+Q|PRPO|Precipio, Inc.
+Q|PROP|Prairie Operating Co.
+Q|ACCL|Acco Group Holdings Ltd
+N|TGE|Generation Essentials Group
+Q|FSHP|Flag Ship Acquisition Corp
+Q|CNVS|Cineverse Corp.
+Q|MAMO|Massimo Group
+Q|NOEM|CO2 Energy Transition Corp.
+Q|BZAI|Blaize Holdings, Inc.
+Q|LOAN|Manhattan Bridge Capital, Inc
+Q|TEAD|Teads Holding Co.
+A|GRF|Eagle Capital Growth Fund, Inc.
+Q|OPNW|OpenWorld, Inc.
+Q|RYM|RYTHM, Inc.
+Q|NNOX|Nano-X Imaging Ltd.
+Q|SCYX|Scynexis Inc
+Q|ELWT|Elauwit Connection, Inc.
+Q|CIRC|Circle8 Group Inc
+Q|BHST|Bioharvest Sciences Inc.
+Q|MIND|Mind Technology, Inc
+Q|NEPH|Nephros Inc
+Q|AURE|Aurelion Inc.
+Q|VAI|Valor Energy Inc
+Q|SEGG|Sports Entertainment Gaming Global Corp
+Q|BTMD|biote Corp.
+Q|MWYN|Marwynn Holdings, Inc.
+Q|BSEM|BioStem Technologies, Inc.
+A|AXIL|Axil Brands, Inc.
+A|NSRX|Nasus Pharma Ltd
+Q|MVIS|Microvision, Inc.
+Q|HBIO|Harvard Bioscience Inc
+Q|SDA|SunCar Technology Group Inc.
+Q|CVRX|CVRx, Inc.
+Q|STRR|Star Equity Holdings, Inc.
+Q|VHUB|VenHub Global, Inc.
+Q|BOF|BranchOut Food Inc.
+Q|EXOZ|Exozymes Inc.
+A|AGIG|Abundia Global Impact Group, Inc.
+Q|LITS|Lite Strategy, Inc.
+Q|AIOS|AIOS Tech Inc.
+Q|KAZR|Skyline Builders Group Holding Ltd
+Q|GAME|GameSquare Holdings, Inc.
+Q|FLNA|Filana Therapeutics, Inc.
+Q|QTI|QT Imaging Holdings, Inc.
+N|AVD|American Vanguard Corp
+Q|AHMA|Ambitions Enterprise Management Co. L.L.C
+A|NTIP|Network-1 Technologies, Inc.
+Q|MLCI|Mount Logan Capital Inc.
+Q|RMCO|Royalty Management Holding Corp
+Q|AERT|Aeries Technology, Inc.
+Q|KOSS|Koss Corp
+Q|KG|Kestrel Group Ltd
+Q|ELUT|Elutia Inc.
+Q|TC|Token Cat Ltd
+Q|IXHL|Incannex Healthcare Inc.
+Q|SNT|Senstar Technologies Corp
+A|PMI|Picard Medical, Inc.
+A|NNVC|Nanoviricides, Inc.
+A|CCEL|Cryo Cell International Inc
+Q|EDSA|Edesa Biotech, Inc.
+Q|COSM|Cosmos Health Inc.
+Q|WPRT|Westport Fuel Systems Inc.
+Q|ATHR|Aether Holdings, Inc.
+A|BRIA|BrilliA Inc
+Q|IRLA|IRulya Therapeutics Inc.
+Q|CRVO|CervoMed Inc.
+Q|GAIA|Gaia, Inc
+Q|LVO|LiveOne, Inc.
+A|TOON|Kartoon Studios, Inc.
+A|COHN|Cohen & Co Inc.
+Q|FNUC|Frontier Nuclear & Minerals Inc.
+Q|GROW|U S Global Investors Inc
+Q|WAVE|Eco Wave Power Global AB (publ)
+Q|EHLD|Euroholdings Ltd.
+Q|SEAT|Vivid Seats Inc.
+Q|JDZG|JIADE Ltd
+Q|ALGS|Aligos Therapeutics, Inc.
+Q|SLMT|Brera Holdings PLC
+Q|GRAN|Grande Group Ltd/HK
+A|BCHT|Birchtech Corp.
+Q|RMTI|Rockwell Medical, Inc.
+Q|PN|PN Smart Energy Ltd
+A|ATNM|Actinium Pharmaceuticals, Inc.
+N|STG|Sunlands Technology Group
+Q|GNTA|Genenta Science S.p.A.
+Q|BCTX|BriaCell Therapeutics Corp.
+Q|HHS|Harte Hanks Inc
+Q|PXLW|Pixelworks, Inc
+Q|BODI|Beachbody Company, Inc.
+Q|THCH|TH International Ltd
+Q|YQ|17 Education & Technology Group Inc.
+Q|RYOJ|rYojbaba Co., Ltd.
+Q|EDHL|Everbright Digital Holding Ltd.
+Q|GMHS|Gamehaus Holdings Inc.
+N|CNF|CNFinance Holdings Ltd.
+Q|GRDX|GridAI Technologies Corp.
+Q|MGX|Metagenomi Therapeutics, Inc.
+Q|WKHS|Workhorse Group Inc.
+Q|JFU|9F Inc.
+Q|PRHI|Presurance Holdings, Inc.
+Q|FIEE|FiEE, Inc.
+Q|UG|United Guardian Inc
+Q|RAVE|Rave Restaurant Group, Inc.
+Q|RIBB|Ribbon Acquisition Corp.
+Q|PPSI|Pioneer Power Solutions, Inc.
+A|MLSS|Milestone Scientific Inc.
+Q|BGDE|Big Digital Energy, Inc.
+Q|HOLO|MicroCloud Hologram Inc.
+Q|VTSI|VirTra, Inc
+A|LSF|Laird Superfood, Inc.
+Q|RNAZ|Transcode Therapeutics, Inc.
+Q|ANGH|Anghami Inc
+A|CVM|Cel Sci Corp
+Q|MLGO|MicroAlgo Inc.
+Q|HERZ|Herzfeld Credit Income Fund, Inc
+Q|XTIA|XTI Aerospace, Inc.
+Q|CLPS|CLPS Inc
+Q|BOSC|Bos Better Online Solutions Ltd
+Q|BKHA|Black Hawk Acquisition Corp
+Q|BAER|Bridger Aerospace Group Holdings, Inc.
+A|CPHI|China Pharma Holdings, Inc.
+Q|CREX|Creative Realities, Inc.
+Q|KMRK|K-Tech Solutions Co Ltd
+Q|TAOX|TAO Synergies Inc.
+Q|NSYS|Nortech Systems Inc
+Q|ANPA|Rich Sparkle Holdings Ltd
+Q|MKDW|MKDWELL Tech Inc.
+Q|FLD|Fold Holdings, Inc.
+Q|RAND|Rand Capital Corp
+Q|DAIO|Data I/O Corp
+Q|BIRD|Smartbird, Inc.
+Q|ITOC|iTonic Holdings Ltd
+N|SPRU|Spruce Power Holding Corp
+Q|BMR|Beamr Imaging Ltd.
+Q|ARBK|Argo Blockchain Plc
+Q|VTIX|Virtuix Holdings Inc.
+Q|MIRA|Mira Pharmaceuticals, Inc.
+Q|TREO|Tactical Resources Corp.
+Q|MNY|MoneyHero Ltd
+Q|ONMD|OneMedNet Corp
+Q|CVV|CVD Equipment Corp
+Q|ATOS|Atossa Therapeutics, Inc.
+Q|NOMA|Nomadar Corp.
+Q|FTCI|FTC Solar, Inc.
+Q|YI|111, Inc.
+Q|SHPH|Shuttle Pharmaceuticals Holdings, Inc.
+Q|FGC|FG Communities Holdings Inc.
+Q|DCGO|DocGo Inc.
+Q|FKWL|Franklin Wireless Corp
+Q|HAIN|Hain Celestial Group Inc
+A|IGC|IGC Pharma, Inc.
+Q|PETS|Petmed Express Inc
+Q|AIFA|All In FutureTech Alliance, Inc.
+Q|JVA|Coffee Holding Co Inc
+A|GNS|Genius Group Ltd
+Q|CRWS|Crown Crafts Inc
+Q|DUO|Fangdd Network Group Ltd.
+Q|MCRB|Seres Therapeutics, Inc.
+Q|NTRP|NextTrip, Inc.
+Q|NXPL|NextPlat Corp
+Q|PLUT|Plutus Financial Group Ltd
+Q|EVAX|Evaxion A/S
+Q|BYSI|BeyondSpring Inc.
+Q|BLIV|BeLive Holdings
+Q|AEI|Alset Inc.
+Q|EURK|Eureka Acquisition Corp
+Q|ABVC|Abvc Biopharma, Inc.
+A|GPUS|Hyperscale Data, Inc.
+A|SRXH|SRX Global Inc.
+Q|QRHC|Quest Resource Holding Corp
+N|FEDU|Four Seasons Education (Cayman) Inc.
+Q|PLRZ|Polyrizon Ltd.
+Q|PDC|Perpetuals.com Ltd
+Q|MSGM|Motorsport Games Inc.
+Q|DXLG|Destination XL Group, Inc.
+Q|KTCC|Key Tronic Corp
+Q|USEA|United Maritime Corp
+Q|SMXT|SolarMax Technology, Inc.
+Q|ZEO|Zeo Energy Corp.
+Q|GIFT|Giftify, Inc.
+N|LFT|Lument Finance Trust, Inc.
+A|EONR|EON Resources Inc.
+Q|IMMP|IMMUTEP Ltd
+Q|MDRR|Medalist Diversified, Inc.
+Q|LIVE|Live Ventures Inc
+Q|BRLS|Borealis Foods Inc.
+Q|FFR|FF EAI Robotics Ecosystem Inc.
+Q|CNTX|Context Therapeutics Inc.
+Q|DRK|DarkHorse Technologies Inc.
+N|LOCL|Local Bounti Corporation/DE
+Q|BSAA|BEST SPAC I Acquisition Corp.
+Q|NSPR|InspireMD, Inc.
+A|JOB|GEE Group Inc.
+Q|BLNE|Beeline Holdings, Inc.
+Q|CNTY|Century Casinos Inc
+Q|COOT|Australian Oilseeds Holdings Ltd
+A|CKX|CKX Lands, Inc.
+Q|BDAI|Biddance AI Systems, Inc.
+Q|IPM|Intelligent Protection Management Corp.
+Q|TXMD|TherapeuticsMD, Inc.
+Q|KYNB|Kyntra Bio, Inc.
+Q|AAME|Atlantic American Corp
+A|INLX|Intellinetics, Inc.
+Q|SKYQ|Sky Quarry Inc.
+Q|ORIO|Orion Digital Corp.
+A|PAPL|Pineapple Financial Inc.
+Q|UPC|Universe Pharmaceuticals INC
+Q|UTSI|Utstarcom Holdings Corp.
+Q|JBDI|JBDI Holdings Ltd
+N|PRT|PermRock Royalty Trust
+A|JAGU|Jaguar Uranium Corp.
+Q|YOUL|Youlife Group Inc.
+Q|RCON|Recon Technology, Ltd
+Q|COCP|Cocrystal Pharma, Inc.
+Q|DFNS|T3 Defense Inc.
+A|CHOW|ChowChow Cloud International Holdings Ltd
+Q|PSHG|Performance Shipping Inc.
+Q|BEEM|Beam Global
+Q|FTFT|Future FinTech Group Inc.
+Q|MODD|Modular Medical, Inc.
+Q|SCLX|Scilex Holding Co
+Q|TRSG|Tungray Technologies Inc
+Q|QNME|Quanome Technologies, Inc.
+Q|STAK|STAK Inc.
+Q|AKTX|Akari Therapeutics Plc
+Q|PAVM|PAVmed Inc.
+Q|AXG|Solowin Holdings, Ltd.
+Q|AWRE|Aware Inc
+Q|TLF|Tandy Leather Factory Inc
+Q|ARAY|Accuray Inc
+Q|QNRX|Quoin Pharmaceuticals Ltd.
+Q|ESLA|Estrella Immunopharma, Inc.
+Q|RPGL|Republic Power Group Ltd
+Q|MRNO|Murano Global Investments Plc
+Q|ATYR|aTyr Pharma Inc
+Q|EHTH|eHealth, Inc.
+Q|AIOK|AI OKTO Corp.
+Q|UONE|Urban One, Inc.
+Q|MF|MindForge Inc.
+Q|MNDO|Mind Cti Ltd
+Q|RECT|Rectitude Holdings Ltd.
+Q|BDMD|Baird Medical Investment Holdings Ltd
+Q|BIOX|Bioceres Crop Solutions Corp.
+Q|OPTH|Optimi Health Corp.
+Q|MDBH|MDB Capital Holdings, LLC
+Q|AZIO|Azio AI Holdings, Inc.
+Q|SNAL|Snail, Inc.
+Q|BBGI|Beasley Broadcast Group Inc
+Q|NEUP|Neuphoria Therapeutics Inc.
+N|NYC|American Strategic Investment Co.
+Q|EFOI|Energy Focus, Inc/De
+Q|PMEC|Primech Holdings Ltd
+Q|LOOP|Loop Industries, Inc.
+A|ACCS|ACCESS Newswire Inc.
+Q|JSPR|Jasper Therapeutics, Inc.
+N|CFND|C1 Fund Inc.
+Q|NCPL|Netcapital Inc.
+Q|RDAC|Rising Dragon Acquisition Corp.
+A|RVP|Retractable Technologies Inc
+Q|GTEC|Greenland Technologies Holding Corp.
+Q|RNTZ|Rantizo
+Q|YMT|Yimutian Inc.
+Q|BCG|Binah Capital Group, Inc.
+Q|FOXX|Foxx Development Holdings Inc.
+Q|ELOG|Eastern International Ltd.
+Q|AIFF|Firefly Neuroscience, Inc.
+Q|LFWD|Lifeward Ltd.
+Q|JF|J & Friends Holdings Ltd
+Q|BENF|Beneficient
+Q|QNTM|Quantum Biopharma Ltd.
+Q|FOFO|Hang Feng Technology Innovation Co., Ltd.
+Q|SPPL|Simpple Ltd.
+N|FENG|Phoenix New Media Ltd
+Q|ARTW|Arts Way Manufacturing Co Inc
+Q|CLIR|ClearSign Technologies Corp
+A|VIDA|VIDA Global Inc.
+Q|DYAI|Dyadic International Inc
+Q|TLIH|Ten-League International Holdings Ltd
+Q|LEDS|SemiLEDs Corp
+Q|MGIH|Millennium Group International Holdings Ltd
+A|VNTG|Vantage Corp (Singapore)
+Q|JL|J-Long Group Ltd
+N|CCM|Concord Medical Services Holdings Ltd
+Q|ICU|SeaStar Medical Holding Corp
+Q|YAAS|Youxin Technology Ltd
+Q|CTRM|Castor Maritime Inc.
+Q|BNGO|Bionano Genomics, Inc.
+Q|TCRX|TScan Therapeutics, Inc.
+Q|DSY|Big Tree Cloud Holdings Ltd
+Q|IDAI|T Stamp Inc
+Q|EXYN|Exyn Technologies, Inc.
+Q|ARKR|Ark Restaurants Corp
+Q|GSIW|Garden Stage Ltd
+Q|RADX|Radiopharm Theranostics Ltd
+Q|INTZ|Intrusion Inc
+Q|FABC|Fabric.AI, Inc.
+Q|ATTT|Atlas Trinity Tech Co., Ltd.
+Q|MRKR|Marker Therapeutics, Inc.
+N|MOGU|MOGU Inc.
+Q|PRZO|ParaZero Technologies Ltd.
+A|LGPS|Logprostyle Inc.
+Q|NCEL|NewcelX Ltd.
+A|BESS|Bimergen Energy Corp
+Q|EDTK|Skillful Craftsman Education Technology Ltd
+Q|CMCT|Creative Media & Community Trust Corp
+Q|CJMB|Callan JMB Inc.
+Q|HSCS|HeartSciences Inc.
+Q|PASW|Ping An Biomedical Co., Ltd.
+Q|VEEA|Veea Inc.
+Q|LICN|Lichen International Ltd
+Q|GTBP|GT Biopharma, Inc.
+Q|GTIM|Good Times Restaurants Inc.
+Q|IRIX|Iridex Corp
+Q|DARE|Dare Bioscience, Inc.
+Q|HUIZ|Huize Holding Ltd
+Q|SDOT|Sadot Group Inc.
+Q|FEMY|Femasys Inc
+Q|ZTG|Zenta Group Co Ltd
+Q|DUKR|DUKE Robotics Corp.
+Q|ONEG|OneConstruction Group Ltd
+Q|MOBX|Mobix Labs, Inc
+A|MCRP|Micropolis AI Robotics
+Q|TOMZ|TOMI Environmental Solutions, Inc.
+Q|FGI|FGI Industries Ltd.
+Q|CNSY|Cerenome, Inc.
+Q|SUNE|SUNation Energy, Inc.
+Q|GIGM|GIGAMEDIA Ltd
+A|TMDE|TMD Energy Ltd
+Q|BCDA|BioCardia, Inc.
+Q|SLE|Super League Enterprise, Inc.
+Q|CABR|Caring Brands, Inc.
+Q|EPSM|Epsium Enterprise Ltd
+Q|TVRD|Tvardi Therapeutics, Inc.
+Q|WETH|Wetouch Technology Inc.
+Q|KTTA|Pasithea Therapeutics Corp.
+Q|LHAI|Linkhome Holdings Inc.
+Q|LPCN|Lipocine Inc.
+Q|BTLN|Brightline Interactive, Inc./NV
+Q|MTEX|Mannatech Inc
+Q|KSCP|Knightscope, Inc.
+Q|NEON|Neonode Inc.
+Q|GRNQ|Greenpro Capital Corp.
+Q|DLPN|Dolphin Entertainment, Inc.
+Q|RKTO|Rocket One Inc.
+Q|SINT|Sintx Technologies, Inc.
+Q|DOGZ|Dogness (International) Corp
+Q|HIND|Vyome Holdings, Inc
+Q|CUPR|Cuprina Holdings (Cayman) LTD
+Q|HTOO|Fusion Fuel Green PLC
+N|EQS|Equus Total Return, Inc.
+A|BRN|Barnwell Industries Inc
+Q|ALLR|Allarity Therapeutics, Inc.
+Q|LIQT|Liqtech International Inc
+Q|CTXR|Citius Pharmaceuticals, Inc.
+Q|SMSI|Smith Micro Software, Inc.
+A|IHT|Innsuites Hospitality Trust
+Q|PETZ|TDH Holdings, Inc.
+Q|PBK|POWERBANK Corp
+Q|BFRI|Biofrontera Inc.
+Q|NWGL|CL Workshop Group Ltd
+Q|CDLX|Cardlytics, Inc.
+Q|CCG|Cheche Group Inc.
+A|SOAR|Volato Group, Inc.
+Q|MEDS|DataMeds AI, Inc.
+A|MYND|Mynd.ai, Inc.
+Q|OPAD|Offerpad Solutions Inc.
+Q|IOTR|iOThree Ltd
+Q|EBON|Ebang International Holdings Inc.
+A|AEON|AEON Biopharma, Inc.
+Q|ASBP|Aspire-Lakewood Holdings, Inc.
+Q|FUSE|Fusemachines Inc.
+Q|GMM|Global Mofy AI Ltd
+A|AIRI|Air Industries Group
+Q|PLSM|Pulsenmore Ltd.
+Q|PLUR|Pluri Inc.
+Q|PASG|Passage BIO, Inc.
+Q|PTN|Palatin Technologies Inc
+Q|SCAG|Scage Future
+Q|INAB|In8Bio, Inc.
+Q|REBN|Reborn Coffee, Inc.
+Q|UFG|Uni-Fuels Holdings Ltd
+Q|HPAI|Helport AI Ltd
+Q|CETY|Clean Energy Technologies, Inc.
+Q|INTS|Intensity Therapeutics, Inc.
+Q|ACTU|Actuate Therapeutics, Inc.
+Q|CLRB|Cellectar Biosciences, Inc.
+Q|TURB|Turbo Energy, S.A.
+Q|ENSC|Ensysce Biosciences, Inc.
+Q|ZDAI|DirectBooking Technology Co., Ltd.
+Q|PHIO|Phio Pharmaceuticals Corp.
+Q|LSTA|Lisata Therapeutics, Inc.
+Q|JYD|Jayud Global Logistics Ltd
+A|AUST|Austin Gold Corp.
+Q|CLWT|Euro Tech Holdings Co Ltd
+A|CVR|Chicago Rivet & Machine Co
+A|RGNT|Regentis Biomaterials Ltd.
+Q|YXT|Yxt.Com Group Holding Ltd
+Q|ASTC|ASTROTECH Corp
+Q|TPST|Tempest Therapeutics, Inc.
+Q|OLB|Olb Group, Inc.
+Q|BTBD|BT Brands, Inc.
+Q|KPRX|Kiora Pharmaceuticals Inc
+Q|ATCX|Atlas Critical Minerals Corp
+Q|SAGT|Sagtec Global Ltd
+Q|GIXI|Gix Internet Ltd.
+A|MMA|Mixed Martial Arts Group Ltd
+Q|TULP|Bloomia Holdings, Inc.
+Q|LTRN|Lantern Pharma Inc.
+Q|GYRO|Gyrodyne, LLC
+Q|JCTC|Jewett Cameron Trading Co Ltd
+Q|NUR|Nuran Wireless Inc.
+Q|SLGB|Smart Logistics Global Ltd
+Q|WVVI|Willamette Valley Vineyards Inc
+Q|BFRG|BullFrog AI Holdings, Inc.
+Q|OST|Ostin Technology Group Co., Ltd.
+Q|IQST|iQSTEL Inc
+Q|ALAR|Alarum Technologies Ltd.
+Q|BRFH|Barfresh Food Group Inc.
+Q|GDTC|CytoMed Therapeutics Ltd
+Q|BIVI|Biovie Inc.
+Q|HTCO|High-Trend International Group
+A|TOVX|Theriva Biologics, Inc.
+Q|INHD|Inno Holdings Inc.
+Q|WXM|WF International Ltd.
+Q|CLIK|Click Holdings Ltd.
+Q|ICMB|Investcorp Credit Management BDC, Inc.
+Q|XCH|XCHG Ltd
+Q|BLRX|BioLineRx Ltd.
+A|DDC|DDC Enterprise Ltd
+Q|CTSO|Cytosorbents Corp
+Q|BNKK|Bonk, Inc.
+A|AWX|Avalon Holdings Corp
+Q|GLE|Global Engine Group Holding Ltd
+Q|BTCT|BTC Digital Ltd.
+Q|WIMI|WiMi Hologram Cloud Inc.
+Q|PRPL|Purple Innovation, Inc.
+Q|MSAI|MultiSensor AI Holdings, Inc.
+Q|QH|QUHUO Ltd
+Q|HUDI|Huadi International Group Co., Ltd.
+Q|FMST|Foremost Clean Energy Ltd.
+Q|VTGN|Vistagen Therapeutics, Inc.
+Q|EDUC|Educational Development Corp
+Q|NMTC|Neuroone Medical Technologies Corp
+Q|CMMB|Chemomab Therapeutics Ltd.
+Q|BLIN|Bridgeline Digital, Inc.
+Q|BON|Bon Natural Life Ltd
+A|PLAG|Planet Green Holdings Corp.
+Q|UCL|uCloudlink Group Inc.
+Q|SEED|Origin Agritech LTD
+Q|FLUX|Flux Power Holdings, Inc.
+Q|MTVA|MetaVia Inc.
+Q|INEO|INNEOVA Holdings Ltd
+Q|BIYA|Baiya International Group Inc.
+Q|FRTT|Fort Technology Inc
+Q|MARPS|Marine Petroleum Trust
+Q|TANH|Tantech Holdings Ltd
+Q|VWAV|VisionWave Holdings, Inc.
+Q|BTOC|Armlogi Holding Corp.
+Q|TKLF|Tokyo Lifestyle Co., Ltd.
+Q|ZBAO|Zhibao Technology Inc.
+Q|RMCF|Rocky Mountain Chocolate Factory, Inc.
+Q|BMRA|Biomerica Inc
+A|MPU|Mega Matrix Inc
+Q|JAGX|Jaguar Health, Inc.
+Q|AEMD|Aethlon Medical Inc
+Q|SFHG|Samfine Creation Holdings Group Ltd
+Q|UPLD|Upland Software, Inc.
+A|AMS|American Shared Hospital Services
+Q|ADVB|Advanced Biomed Inc.
+Q|NHTC|Natural Health Trends Corp
+Q|BOLT|Bolt Biotherapeutics, Inc.
+Q|CLRO|Clearone Inc
+Q|DETX|Liberty Defense Holdings, Ltd.
+Q|BIOT|Instinct Bio Technical Co Holdings Inc.
+Q|NXTT|Next Technology Holding Inc.
+Q|CISO|CISO Global, Inc.
+Q|LZMH|LZ Technology Holdings Ltd
+Q|FEBO|Fenbo Holdings Ltd
+Q|CYCU|Cycurion, Inc.
+Q|ADIL|Adial Pharmaceuticals, Inc.
+Q|IMRN|Immuron Ltd
+Q|OXBR|Oxbridge Re Holdings Ltd
+Q|MYSE|Myseum.AI, Inc.
+A|TPET|Trio Petroleum Corp
+Q|CURX|Curanex Pharmaceuticals Inc
+Q|BANL|CBL International Ltd
+Q|MBRX|Moleculin Biotech, Inc.
+Q|CNSP|CNS Pharmaceuticals, Inc.
+Q|SNTI|Senti Biosciences Holdings, Inc.
+Q|NIKI|Niki BioSolutions, Inc.
+Q|YJ|Yunji Inc.
+Q|EPOW|E-Power Inc.
+Q|EEIQ|EpicQuest Education Group International Ltd
+A|INUV|Inuvo, Inc.
+Q|JCSE|JE Cleantech Holdings Ltd
+Q|TNON|Tenon Medical, Inc.
+Q|AXNX|Axonex AI Group Ltd
+Q|APRE|Aprea Therapeutics, Inc.
+Q|DTST|Data Storage Corp
+Q|WKSP|Worksport Ltd
+Q|SNGX|Soligenix, Inc.
+Q|NDRA|ENDRA Life Sciences Inc.
+Q|CALC|CalciMedica, Inc.
+A|MSN|Emerson Radio Corp
+Q|CYN|Cyngn Inc.
+Q|GWAV|Greenwave Technology Solutions, Inc.
+Q|MGRX|Mangoceuticals, Inc.
+Q|LUCY|Innovative Eyewear Inc
+Q|RAIN|Rain Enhancement Technologies Holdco, Inc.
+Q|ARAI|Arrive AI Inc.
+Q|XWEL|XWELL, Inc.
+Q|ARBB|ARB IOT Group Ltd
+Q|XCUR|Exicure, Inc.
+Q|FBLG|FibroBiologics, Inc.
+Q|MTEN|Mingteng International Corp Inc.
+Q|YHGJ|Yunhong Green Cti Ltd.
+Q|CLGN|CollPlant Biotechnologies Ltd
+Q|NAMI|Jinxin Technology Holding Co
+Q|SKYE|Skye Bioscience, Inc.
+Q|THH|TryHard Holdings Ltd
+Q|DLXY|Delixy Holdings Ltd
+Q|NIXX|Nixxy, Inc.
+Q|NAII|Natural Alternatives International Inc
+Q|TDIC|Dreamland Ltd
+A|AIM|AIM ImmunoTech Inc.
+Q|AIMD|Ainos, Inc.
+Q|LOBO|Lobo Technologies Ltd.
+Q|IFBD|Infobird Co., Ltd
+Q|RCT|RedCloud Holdings plc
+Q|SURG|SurgePays, Inc.
+Q|RVSN|Rail Vision Ltd.
+Q|ACXP|Acurx Pharmaceuticals, Inc.
+Q|AIRE|reAlpha Tech Corp.
+Q|POM|POMDOCTOR Ltd
+A|APUS|Apimeds Pharmaceuticals US, Inc.
+Q|VS|Versus Systems Inc.
+Q|WAFU|Wah Fu Education & Technology Group Ltd.
+Q|GITS|Global Interactive Technologies, Inc.
+Q|BAOS|Baosheng Media Group Holdings Ltd
+Q|ALZN|Alzamend Neuro, Inc.
+Q|GFAI|Guardforce AI Co., Ltd.
+Q|WFF|WF Holding Ltd
+Q|TCRT|Alaunos Therapeutics, Inc.
+Q|ENVB|Enveric Biosciences, Inc.
+Q|TRAW|Traws Pharma, Inc.
+Q|ZCMD|Zhongchao Inc.
+Q|EVGN|Evogene Ltd.
+Q|LEXX|Lexaria Bioscience Corp.
+Q|YMAT|J-Star Holding Co., Ltd.
+Q|CELZ|Creative Medical Technology Holdings, Inc.
+Q|BMGL|Basel Medical Group Ltd
+Q|AQMS|Aqua Metals, Inc.
+Q|NRSN|NeuroSense Therapeutics Ltd.
+Q|PRSO|Peraso Inc.
+Q|ILAG|Intelligent Living Application Group Inc.
+Q|TWG|Top Wealth Group Holding Ltd
+Q|RENX|RenX Enterprises Corp.
+Q|WOK|WORK Medical Technology Group LTD
+Q|AUUD|Auddia Inc.
+Q|CPOP|Pop Culture Group Co., Ltd
+A|OPTT|Ocean Power Technologies, Inc.
+Q|GYGY|Game Your Game Inc.
+Q|IMNN|Imunon, Inc.
+Q|XHLD|TEN Holdings, Inc.
+Q|BGL|Blue Gold Ltd
+A|CANF|Can-Fite BioPharma Ltd.
+Q|KRKR|36Kr Holdings Inc.
+Q|ORKT|Orangekloud Technology Inc.
+Q|BKYI|Bio Key International Inc
+Q|AQB|Aquabounty Technologies Inc
+Q|AMST|Amesite Inc.
+Q|UCAR|U Power Ltd
+Q|BGMS|Bio Green Med Solution, Inc.
+Q|TWAV|TaoWeave, Inc.
+Q|ACON|Aclarion, Inc.
+A|VNRX|Volitionrx Ltd
+Q|AMIX|Autonomix Medical, Inc.
+Q|FLYE|Fly-E Group, Inc.
+Q|CHAI|Core AI Holdings, Inc.
+Q|SNOA|Sonoma Pharmaceuticals, Inc.
+Q|VEEE|Twin Vee PowerCats, Co.
+Q|NWTG|Newton Golf Company, Inc.
+Q|ALP|Alpha Compute Corp
+Q|VSA|VisionSys AI Inc
+Q|DTSS|Datasea Intelligent Technology Ltd.
+A|MITQ|Moving iMage Technologies Inc.
+Q|AGRZ|Agroz Inc.
+Q|DFLI|Dragonfly Energy Holdings Corp.
+Q|NVNO|enVVeno Medical Corp
+Q|CGTL|Creative Global Technology Holdings Ltd
+Q|SCNX|Scienture Holdings, Inc.
+Q|ADXN|Addex Therapeutics Ltd.
+Q|CDIO|Cardio Diagnostics Holdings, Inc.
+Q|SPHL|Springview Holdings Ltd
+Q|GURE|Gulf Resources, Inc.
+Q|MSGY|Masonglory Ltd
+Q|CRE|Cre8 Enterprise Ltd
+Q|GDC|GD Culture Group Ltd
+Q|WCT|Wellchange Holdings Co Ltd
+Q|GLXG|Galaxy Payroll Group Ltd
+A|REED|Reed's, Inc.
+Q|CCTG|CCSC Technology International Holdings Ltd
+Q|BTTC|Black Titan Corp
+Q|AUID|authID Inc.
+Q|OMH|Ohmyhome Ltd
+Q|JWEL|Jowell Global Ltd.
+Q|GAUZ|Gauzy Ltd.
+Q|CNET|ZW Data Action Technologies Inc.
+A|SYNX|Silynxcom Ltd.
+Q|CODX|Co-Diagnostics, Inc.
+Q|MDCX|Medicus Pharma Ltd.
+Q|PULM|Pulmatrix, Inc.
+Q|FFAI|Faraday Future Intelligent Electric Inc.
+Q|HKPD|Cellyan Biotechnology Co., Ltd
+A|GBR|New Concept Energy, Inc.
+Q|CHNR|China Natural Resources Inc
+Q|XTLB|XTL Biopharmaceuticals Ltd
+Q|BIAF|bioAffinity Technologies, Inc.
+Q|GXAI|Gaxos.Ai Inc.
+Q|SNTG|Sentage Holdings Inc.
+Q|SONM|DNA X, Inc.
+A|AMBO|Ambow Education Holding Ltd.
+Q|ICCM|IceCure Medical Ltd.
+A|BQ|Boqii Holding Ltd
+Q|GELS|Gelteq Ltd
+Q|INBS|Intelligent Bio Solutions Inc.
+Q|MTEK|Maris Tech Ltd.
+Q|YDKG|Yueda Digital Holding
+Q|QCLS|Q/C Technologies, Inc.
+Q|CWD|CaliberCos Inc.
+Q|LGVN|Longeveron Inc.
+Q|PCSA|Processa Pharmaceuticals, Inc.
+Q|CXAI|CXApp Inc.
+Q|ATXG|Addentax Group Corp.
+Q|RDHL|RedHill Biopharma Ltd.
+Q|INTJ|Intelligent Group Ltd
+Q|WBUY|Webuy Global Ltd
+Q|XBIO|Xenetic Biosciences, Inc.
+Q|ENLV|Enlivex Ltd.
+Q|LHSW|Lianhe Sowell International Group Ltd
+Q|LIMN|Liminatus Pharma, Inc.
+A|AZTR|Azitra, Inc.
+Q|VMAR|Vision Marine Technologies Inc.
+Q|JTAI|Jet.AI Inc.
+Q|OBAI|Our Bond, Inc.
+Q|CTNT|Cheetah Net Supply Chain Service Inc.
+Q|NCRA|Nocera, Inc.
+Q|GVH|Globavend Holdings Ltd
+Q|FAMI|Farmmi, Inc.
+Q|NCNA|NuCana plc
+Q|EJH|E-Home Household Service Holdings Ltd
+Q|HYFM|Hydrofarm Holdings Group, Inc.
+Q|EZGO|EZGO Technologies Ltd.
+Q|HXHX|Haoxin Holdings Ltd
+Q|DCX|Digital Currency X Technology Inc.
+Q|DXST|Decent Holding Inc.
+Q|RMSG|Real Messenger Corp
+Q|JUNS|Jupiter Neurosciences, Inc.
+Q|POLA|Polar Power, Inc.
+Q|DFSC|DEFSEC Technologies Inc.
+Q|AMSS|Amass Brands
+A|YCBD|cbdMD, Inc.
+Q|CYAB|Cyabra, Inc.
+Q|UZX|Linkage Global Inc
+N|SOS|SOS Ltd
+Q|ZNB|Zeta Network Group
+Q|YFOR|YYForce Inc.
+Q|ABTS|Abits Group Inc
+Q|SMX|SMX (Security Matters) Public Ltd Co
+Q|PMCB|PharmaCyte Biotech, Inc.
+N|MTR|Mesa Royalty Trust/Tx
+Q|HIHO|Highway Holdings Ltd
+Q|KALA|KALA BIO, Inc.
+Q|CHR|Cheer Holding, Inc.
+Q|SVRE|SaverOne 2014 Ltd.
+Q|MKZR|MacKenzie Realty Capital, Inc.
+Q|FBGL|FBS Global Ltd
+Q|IBG|Innovation Beverage Group Ltd
+Q|VSME|VS MEDIA Holdings Ltd
+Q|CVKD|Cadrenal Therapeutics, Inc.
+Q|SNES|SenesTech, Inc.
+Q|AIDX|20/20 Biolabs, Inc.
+Q|FRSX|Foresight Autonomous Holdings Ltd.
+Q|BGLC|BioNexus Gene Lab Corp
+Q|GP|Greenpower Motor Co Inc.
+Q|JZ|Jianzhi Education Technology Group Co Ltd
+Q|ERNA|Ernexa Therapeutics Inc.
+Q|YYAI|Airwa Inc.
+Q|AKAN|Akanda Corp.
+Q|BJDX|Bluejay Diagnostics, Inc.
+A|TOPS|Top Ships Inc.
+Q|FCUV|Focus Universal Inc.
+Q|TAOP|Taoping Inc.
+Q|PPCB|Propanc Biopharma, Inc.
+Q|OCG|Oriental Culture Holding LTD
+Q|CDTG|CDT Environmental Technology Investment Holdings Ltd
+Q|CMND|Clearmind Medicine Inc.
+Q|MGN|Megan Holdings Ltd.
+A|CLDI|Calidi Biotherapeutics, Inc.
+Q|LCFY|Locafy Ltd
+Q|SBFM|Sunshine Biopharma Inc.
+Q|EOCN|Galmed Pharmaceuticals Ltd.
+Q|DBGI|Digital Brands Group, Inc.
+Q|SGLY|Singularity Future Technology Ltd.
+Q|LXEH|Lixiang Education Holding Co. Ltd.
+Q|WLDS|Wearable Devices Ltd.
+Q|APVO|Aptevo Therapeutics Inc.
+Q|TRNR|Interactive Strength, Inc.
+Q|EHGO|EShallGo Inc.
+Q|GRI|GRI Bio, Inc.
+Q|CETX|Cemtrex Inc
+Q|HCAI|Huachen AI Parking Management Technology Holding Co., Ltd
+Q|REVB|Revelation Biosciences, Inc.
+Q|RDGT|Ridgetech Inc.
+Q|SXTP|60 Degrees Pharmaceuticals, Inc.
+Q|VIVS|VivoSim Labs, INC.
+Q|IVDA|Iveda Solutions, Inc.
+Q|PRFX|PRF Technologies Ltd.
+A|TOPP|Toppoint Holdings Inc.
+Q|DAIC|CID Holdco, Inc.
+Q|MASK|3 E Network Technology Group Ltd
+Q|MBIO|Mustang Bio, Inc.
+Q|ICON|Icon Energy Corp
+Q|DCOY|Decoy Therapeutics Inc.
+Q|PAVS|Paranovus Entertainment Technology Ltd.
+Q|FMFC|Kandal M Venture Ltd
+Q|ONCO|Onconetix, Inc.
+Q|INLF|INLIF Ltd
+Q|BOXL|Boxlight Corp
+Q|HCWB|HCW Biologics Inc.
+Q|RIME|Algorhythm Holdings, Inc.
+Q|MRM|Medirom Healthcare Technologies Inc.
+Q|XRTX|XORTX Therapeutics Inc.
+Q|KUST|Kustom Entertainment, Inc.
+Q|SLXN|Silexion Therapeutics Corp
+Q|ADGM|Adagio Medical Holdings, Inc.
+Q|ISPC|iSpecimen Inc.
+Q|RBNE|Robin Energy Ltd.
+A|PW|Power REIT
+A|POAS|Phaos Technology Holdings (Cayman) Ltd
+Q|CAPS|Capstone Holding Corp.
+Q|IVF|INVO Fertility, Inc.
+Q|SILO|Silo Pharma, Inc.
+Q|VBIO|Valion Bio, Inc.
+A|MTNB|Matinas BioPharma Holdings, Inc.
+Q|HTCR|HeartCore Enterprises, Inc.
+Q|ELAB|PMGC Holdings Inc.
+Q|OFAL|OFA Group
+Q|LGCL|Lucas GC Ltd
+Q|TNMG|TNL Mediagene
+Q|NXL|Nexalin Technology, Inc.
+A|ITP|It Tech Packaging, Inc.
+Q|GOVX|GeoVax Labs, Inc.
+Q|NXGL|Nexgel, Inc.
+Q|PARA|Banzai International, Inc.
+Q|YHC|LQR House Inc.
+Q|CNEY|CN Energy Group. Inc.
+A|KAPA|Kairos Pharma, LTD.
+Q|VRAX|Virax Biolabs Group Ltd
+Q|ELPW|Elong Power Holding Ltd.
+Q|RETO|ReTo Eco-Solutions, Inc.
+Q|PPBT|Purple Biotech Ltd.
+Q|CHSN|Chanson International Holding
+Q|IMCC|IM Cannabis Corp.
+Q|XELB|XCel Brands, Inc.
+Q|XAIR|Beyond Air, Inc.
+Q|CSAI|Cloudastructure, Inc.
+Q|JEM|707 Cayman Holdings Ltd.
+Q|IZM|ICZOOM Group Inc.
+Q|NUWE|Nuwellis, Inc.
+Q|BRNX|Brenx Ltd.
+A|VJET|Flyte Aviation, Inc.
+Q|AGMH|Agm Group Holdings, Inc.
+A|OGEN|Oragenics Inc
+Q|CHGA|Change Agents Corporation.
+Q|NTCL|NetClass Technology Inc
+Q|BRTX|BioRestorative Therapies, Inc.
+Q|NCI|Neo-Concept International Group Holdings Ltd
+Q|GNPX|Genprex, Inc.
+Q|PMAX|Powell Max Ltd
+Q|CIIT|Tianci International, Inc.
+Q|CISS|C3is Inc.
+Q|GSUN|Golden Sun Technology Group Ltd.
+Q|IPDN|Professional Diversity Network, Inc.
+Q|EDBL|Edible Garden AG Inc
+Q|NXAT|Nexus Advanced Technologies Inc.
+Q|ATPC|Agape ATP Corp
+Q|IPST|Ip Strategy Holdings, Inc.
+Q|SSM|Sono Group N.V.
+Q|PWCM|Powercompute, Inc.
+Q|AIXI|Xiao-I Corp
+Q|TRUG|TruGolf Holdings, Inc.
+Q|NIVF|NewGenIvf Group Ltd
+Q|KITT|Nauticus Robotics, Inc.
+Q|IMTE|Integrated Media Technology Ltd
+A|EDVA|Endovia Health Sciences, Inc.
+Q|GNLN|Greenlane Holdings, Inc.
+Q|ONFO|Onfolio Holdings, Inc
+Q|ARTL|Artelo Biosciences, Inc.
+Q|NEXR|Nexera Technologies Ltd
+Q|KIDZ|KIDZ AI Inc.
+Q|NCT|Intercont (Cayman) Ltd
+Q|RAYA|Erayak Power Solution Group Inc.
+Q|LABT|Lakewood-Amedex Biotherapeutics Inc.
+A|DXF|Eason Technology Ltd
+Q|LNKS|Linkers Industries Ltd
+Q|MNDR|Mobile-health Network Solutions
+Q|WETO|Wetour Robotics Ltd
+Q|SGRX|Sangrix Inc.
+Q|LBGJ|Li Bang International Corp Inc.
+Q|SCNI|Scinai Immunotherapeutics Ltd.
+Q|UK|Ucommune International Ltd
+Q|MSS|Maison Solutions Inc.
+Q|GIPR|Generation Income Properties, Inc.
+Q|FCHL|Fitness Champs Holdings Ltd
+Q|SQFT|Presidio Property Trust, Inc.
+Q|OLOX|Olenox Industries Inc.
+Q|SPRC|SciSparc Ltd.
+Q|VIVK|Vivakor, Inc.
+Q|BBLG|Bone Biologics Corp
+Q|WORX|SCWorx Corp.
+Q|MYSZ|My Size, Inc.
+Q|IPW|iPower Inc.
+Q|NXTS|Nexentis Technologies Inc.
+Q|GMEX|GMEX Robotics Corp
+Q|BDRX|Biodexa Pharmaceuticals Plc
+Q|RUBI|Rubico Inc.
+Q|HAO|Haoxi Health Technology Ltd
+Q|SXTC|China SXT Pharmaceuticals, Inc.
+Q|STKH|Steakholder Foods Ltd.
+Q|HUBC|Hub Cyber Security Ltd.
+Q|SMTK|SmartKem, Inc.
+Q|PFSA|Profusa, Inc.
+Q|WHLR|Wheeler Real Estate Investment Trust, Inc.
+Q|TGL|Treasure Global Inc
+Q|VCIG|VCI Global Ltd
+Q|LRHC|La Rosa Holdings Corp.
+Q|SUGP|SU Group Holdings Ltd
+Q|RKDA|Arcadia Biosciences, Inc.
+Q|XXII|22nd Century Group, Inc.
+Q|FGL|Founder Group Ltd
+Q|CDT|CDT Equity Inc.
+Q|DKI|DarkIris Inc.
+Q|LGHL|Lion Group Holding Ltd
+Q|FRGT|Freight Technologies, Inc.
+N|EAI|Entergy Arkansas, LLC
+A|BDL|Flanigans Enterprises Inc
+A|CET|Central Securities Corp
+N|CMC|Commercial Metals Co
+N|GPJA|Georgia Power Co
+A|IMO|Imperial Oil Ltd
+N|MCY|Mercury General Corp
+N|MSB|Mesabi Trust
+A|MXC|Mexco Energy Corp
+N|EMP|Entergy Mississippi, LLC
+N|NRUC|National Rural Utilities Cooperative Finance Corp
+N|ENJ|Entergy New Orleans, LLC
+N|NL|Nli Holdings, Inc.
+N|PHI|PLDT Inc.
+A|SIF|Sifco Industries Inc
+N|SOR|Source Capital
+N|WMK|Weis Markets Inc
+N|ITT|Itt Inc.
+N|SJT|San Juan Basin Royalty Trust
+N|JHI|John Hancock Investors Trust
+A|DSS|DSS, Inc.
+A|VGZ|Vista Gold Corp
+N|USA|Liberty All Star Equity Fund
+N|HQH|abrdn Healthcare Investors
+A|CIK|Ubs Asset Management Income Fund, Inc.
+N|NNY|Nuveen New York Municipal Value Fund
+N|NCA|Nuveen California Municipal Value Fund
+N|PPT|Franklin Premier Income Trust
+N|NMI|Nuveen Municipal Income Fund Inc
+N|FT|Franklin Universal Trust
+N|WDS|Woodside Energy Group Ltd
+N|VLT|Invesco High Income Trust II
+N|PDT|John Hancock Premium Dividend Fund
+N|JOF|Japan Smaller Capitalization Fund Inc
+N|CEE|Central & Eastern Europe Fund, Inc.
+N|VKQ|Invesco Municipal Trust
+N|PFO|Flaherty & Crumrine PREFERRED & INCOME OPPORTUNITY FUND INC
+N|NXP|Nuveen Select Tax Free Income Portfolio
+N|HQL|abrdn Life Sciences Investors
+N|VMO|Invesco Municipal Opportunity Trust
+A|SPY|Spdr S&P 500 ETF Trust
+N|IQI|Invesco Quality Municipal Income Trust
+N|FC|Franklin Covey Co
+N|CCU|United Breweries Co Inc
+N|BLX|Bladex, Inc.
+N|NAZ|Nuveen Arizona Quality Municipal Income Fund
+N|VPV|Invesco Pennsylvania Value Municipal Income Trust
+N|NMT|Nuveen Massachusetts Quality Municipal Income Fund
+N|PMO|Franklin Municipal Opportunities Trust
+N|HIO|Western Asset High Income Opportunity Fund Inc.
+N|KOF|Coca Cola Femsa Sab de CV
+A|RCG|RENN Fund, Inc.
+A|DIT|Amcon Distributing Co
+N|TEO|Telecom Argentina SA
+N|CYD|China Yuchai International Ltd
+A|MDY|Spdr S&P Midcap 400 ETF Trust
+N|ICL|ICL Group Ltd.
+N|MSM|MSC Industrial Direct Co Inc
+A|DIA|Spdr Dow Jones Industrial Average ETF Trust
+N|TSM|Taiwan Semiconductor Manufacturing Co Ltd
+N|LTM|Latam Airlines Group S.A.
+N|MUJ|Blackrock Muniholdings New Jersey Quality Fund, Inc.
+N|NAC|Nuveen California Quality Municipal Income Fund
+Q|SVA|Sinovac Biotech Ltd
+N|ARL|American Realty Investors Inc
+N|ASR|Southeast Airport Group
+A|THM|International Tower Hill Mines Ltd
+N|PCQ|Pimco California Municipal Income Fund
+N|JRS|Nuveen Real Estate Income Fund
+N|BHK|Blackrock Core Bond Trust
+N|AFB|Alliancebernstein National Municipal Income Fund
+N|WEA|Western Asset Premier Bond Fund
+N|BHV|Blackrock Virginia Municipal Bond Trust
+N|NRP|Natural Resource Partners LP
+A|NBH|Neuberger Municipal Fund Inc.
+Q|SPCX|Space Exploration Technologies Corp
+N|NCV|Virtus Convertible & Income Fund
+N|AVK|Advent Convertible & Income Fund
+A|GLD|Spdr Gold Trust
+A|EVV|Eaton Vance Ltd Duration Income Fund
+N|JQC|Nuveen Credit Strategies Income Fund
+N|EMD|Western Asset Emerging Markets Debt Fund Inc.
+A|FTF|Franklin Ltd Duration Income Trust
+N|FRA|Blackrock Floating Rate Income Strategies Fund, Inc.
+N|IPB|Merrill Lynch Depositor Inc Indexplus Trust Series 2003-1
+N|WIW|Western Asset Inflation-Linked Opportunities & Income Fund
+N|UTF|Cohen & Steers Infrastructure Fund Inc
+N|JFR|Nuveen Floating Rate Income Fund
+A|IAU|Ishares Gold Trust
+A|ERH|Allspring Utilities & High Income Fund
+N|KTN|Structured Products Corp Cred Enhance Corts TR For Aon Cap A
+N|KTH|Structured Products Corp Corts TR For Peco Energy Cap TR III
+N|JBK|Lehman Abs Corp Goldman Sachs Cap 1 Sec Backed Ser 2004-6
+N|GJH|Strats SM Trust For U S Cell Corp Sec Series 2004 6
+N|EVG|Eaton Vance Short Duration Diversified Income Fund
+N|EFT|Eaton Vance Floating-Rate Income Trust
+N|PYT|PPLUS Trust Series GSC-2
+A|GGN|GAMCO Global Gold, Natural Resources & Income Trust
+N|BME|BlackRock Health Sciences Trust
+A|GLQ|Clough Global Equity Fund
+N|BOE|BlackRock Enhanced Global Dividend Trust
+Q|GAIN|Gladstone Investment Corporationde
+A|USO|United States Oil Fund, LP
+A|DBC|Invesco DB Commodity Index Tracking Fund
+A|FXE|Invesco CurrencyShares Euro Trust
+A|SLV|iShares Silver Trust
+A|GSG|iShares S&P GSCI Commodity-Indexed Trust
+N|IGA|Voya Global Advantage & Premium Opportunity Fund
+N|ETY|Eaton Vance Tax-Managed Diversified Equity Income Fund
+N|GJO|Strats SM Trust For Wal-Mart Stores, Inc. Securities, Series 2005-4
+N|TX|Ternium S.A.
+N|GJP|Strats(Sm) Trust For Dominion Resources, Inc. Securities, Series 2005-
+N|ELC|Entergy Louisiana, LLC
+Q|ASTI|Ascent Solar Technologies, Inc.
+A|GLO|Clough Global Opportunities Fund
+N|GJR|STRATS(SM) Trust for Procter & Gamble Securities, Series 2006-1
+A|FXB|Invesco CurrencyShares British Pound Sterling Trust
+A|FXC|Invesco CurrencyShares Canadian Dollar Trust
+A|FXY|Invesco CurrencyShares Japanese Yen Trust
+A|FXA|Invesco CurrencyShares Australian Dollar Trust
+A|FXF|Invesco CurrencyShares Swiss Franc Trust
+N|GJS|STRATS(SM) Trust for Goldman Sachs Group Securities, Series 2006-2
+N|GJT|STRATS(SM) Trust for Allstate Corp Securities, Series 2006-3
+N|AGD|abrdn Global Dynamic Dividend Fund
+N|DAC|Danaos Corp
+A|UNG|United States Natural Gas Fund, LP
+N|BTZ|Blackrock Credit Allocation Income Trust
+N|EXG|Eaton Vance Tax-Managed Global Diversified Equity Income Fund
+A|DBP|Invesco DB Precious Metals Fund
+A|DBO|Invesco DB Oil Fund
+A|DBE|Invesco DB Energy Fund
+A|DBA|Invesco DB Agriculture Fund
+A|DBB|Invesco DB Base Metals Fund
+A|UDN|Invesco DB US Dollar Index Bearish Fund
+A|UUP|Invesco DB US Dollar Index Bullish Fund
+N|JCE|Nuveen Core Equity Alpha Fund
+N|EDD|Morgan Stanley Emerging Markets Domestic Debt Fund, Inc.
+N|EDN|Edenor
+Q|CHW|Calamos Global Dynamic Income Fund
+A|UGA|United States Gasoline Fund, LP
+A|UNL|United States 12 Month Natural Gas Fund, LP
+A|USL|United States 12 Month Oil Fund, LP
+N|BIPH|Brookfield Infrastructure Partners L.P.
+N|UAN|CVR Partners, LP
+N|GSL|Global Ship Lease, Inc.
+A|SIVR|abrdn Silver ETF Trust
+A|SGOL|abrdn Gold ETF Trust
+N|EOT|Eaton Vance National Municipal Opportunities Trust
+A|PALL|abrdn Palladium ETF Trust
+A|PPLT|abrdn Platinum ETF Trust
+N|PMT|PennyMac Mortgage Investment Trust
+N|GDO|Western Asset Global Corporate Opportunity Fund Inc.
+A|BNO|United States Brent Oil Fund, LP
+N|NBB|Nuveen Taxable Municipal Income Fund
+A|USCI|United States Commodity Index Funds Trust
+A|GLTR|abrdn Precious Metals Basket ETF Trust
+N|BSL|Blackstone Senior Floating Rate 2027 Term Fund
+A|NHS|Neuberger High Yield Strategies Fund Inc.
+N|LND|BrasilAgro - Brazilian Agricultural Real Estate Co
+N|NGL|NGL Energy Partners LP
+N|BWG|BrandywineGLOBAL-Global Income Opportunities Fund Inc
+N|VOC|VOC Energy Trust
+N|EMO|ClearBridge Energy Midstream Opportunity Fund Inc.
+N|MMD|NYLIM MacKay DefinedTerm Muni Opportunities Fund
+N|BGH|Barings Global Short Duration High Yield Fund
+N|DBL|DoubleLine Opportunistic Credit Fund
+N|BGB|Blackstone Strategic Credit 2027 Term Fund
+A|OUNZ|VanEck Merk Gold ETF
+N|LDP|Cohen & Steers Ltd Duration Preferred & Income Fund, Inc.
+N|BPRE|Bluerock Private Real Estate Fund
+A|GBTC|Grayscale Bitcoin Trust ETF
+A|BDRY|Amplify Commodity Trust
+N|KEN|Kenon Holdings Ltd.
+N|BST|BlackRock Science & Technology Trust
+A|GLDM|World Gold Trust
+N|YRD|Yiren Digital Ltd.
+Q|GSM|Ferroglobe PLC
+A|BAR|GraniteShares Gold Trust
+A|PLTM|GraniteShares Platinum Trust
+A|BITW|Bitwise 10 Crypto Index ETF
+A|ETHE|Grayscale Ethereum Staking ETF
+A|GDLC|Grayscale CoinDesk Crypto 5 ETF
+A|IAUM|iShares Gold Trust Micro
+A|BITB|Bitwise Bitcoin ETF
+Q|OBTC|Osprey Bitcoin Trust
+N|BSRT|BSR Real Estate Investment Trust
+Q|BRRR|CoinShares Bitcoin ETF
+A|GLNK|Grayscale Chainlink Trust ETF
+A|FGDL|Franklin Templeton Holdings Trust
+N|EIIA|Eagle Point Institutional Income Fund
+A|GSOL|Grayscale Solana Staking ETF
+Q|BMMX|Black Mammoth Metals Corp
+Q|DPU|Nexpu Ltd.
+A|MWG|Multi Ways Holdings Ltd
+A|CTWO|Cotwo Advisors Physical European Carbon Allowance Trust
+Q|IBIT|iShares Bitcoin Trust ETF
+Q|PBM|Psyence Biomedical Ltd.
+Q|MRX|Marex Group Ltd
+Q|ETHA|iShares Ethereum Trust ETF
+N|PSUS|Pershing Square USA, Ltd.
+A|ETHW|Bitwise Ethereum ETF
+A|BTC|Grayscale Bitcoin Mini Trust ETF
+A|ETH|Grayscale Ethereum Staking Mini ETF
+Q|VSOL|VanEck Solana ETF
+Q|NCIQ|Hashdex Nasdaq CME Crypto Index ETF
+A|GSUI|Grayscale Sui Staking ETF
+Q|GAVA|Grayscale Avalanche Staking ETF
+A|GXRP|Grayscale XRP Trust ETF
+Q|XRPC|Canary XRP ETF
+A|XRP|Bitwise XRP ETF
+Q|SOLC|Canary Marinade Solana ETF
+A|BSOL|Bitwise Solana Staking ETF
+A|GDOG|Grayscale Dogecoin Trust ETF
+A|SOEZ|Franklin Solana Trust
+A|XRPZ|Franklin XRP Trust
+Q|SUIS|Canary Staked SUI ETF
+Q|VAVX|VanEck Avalanche ETF
+Q|TSUI|21Shares Sui Staking ETF
+A|FSOL|Fidelity Solana Fund
+Q|TDOG|21Shares Dogecoin ETF
+Q|VBNB|VanEck BNB ETF
+A|NRR|Bitwise NEAR ETF
+A|AIB|AIB Data Centers Inc.
+A|CLNK|Bitwise Chainlink ETF
+Q|ADBT|Advasa Holdings, Inc.
+A|BAVA|Bitwise Avalanche ETF
+Q|ARTC|Art Technology Acquisition Corp.
+A|BHYP|Bitwise Hyperliquid ETF
+A|TKNZ|T. Rowe Price Active Crypto ETF
+Q|BITA|iShares Bitcoin Premium Income ETF
+Q|THYP|21Shares Hyperliquid Staking ETF
+N|OTAI|Starlink AI Acquisition Corp
+Q|BREZ|Breeze Acquisition Corp. II
+Q|ETHB|iShares Staked Ethereum Trust ETF
+A|MSOL|Morgan Stanley Solana Trust
+A|MSBT|Morgan Stanley Bitcoin Trust
+A|MSSE|Morgan Stanley Ethereum Trust
+Q|HYPG|Grayscale Hyperliquid Staking ETF
+A|SCOP|Sprott Physical Copper Trust
+Q|SKHY|SK hynix Inc.
+N|FTRA|FutureCorp Space Acquisition 1
+N|VII|Viking Acquisition Corp. II
+Q|CTY|City Therapeutics, Inc.
+Q|TCXB|TCGX Acquisition Corp. II
+Q|GOOG|Alphabet Inc.
+N|BRK.A|Berkshire Hathaway Inc
+N|TBB|AT&T Inc.
+N|PBR.A|Petrobras - Petroleo Brasileiro SA
+N|TRP|TC Energy Corp
+N|CCZ|Comcast Corp
+N|HEI.A|Heico Corp
+N|LEN.B|Lennar Corp
+N|BIP|Brookfield Infrastructure Partners L.P.
+N|BBDO|Bank Bradesco
+Q|FOX|Fox Corp
+N|MKC.V|Mccormick & Co Inc
+N|SOJC|Southern Co
+Q|FWONK|Liberty Media Corp
+Q|Z|Zillow Group, Inc.
+Q|NWS|News Corp
+N|BIO.B|Bio-Rad Laboratories, Inc.
+N|BF.A|Brown Forman Corp
+A|FNGD|Bank of Montreal
+N|WSO.B|Watsco Inc
+N|UHAL.B|U-Haul Holding Co
+N|PSKY|Skydance Corp
+N|CIG.C|Energy Co of Minas Gerais
+Q|LBTYB|Liberty Global Ltd.
+N|TAP.A|Molson Coors Beverage Co
+N|CMSA|CMS Energy Corp
+Q|RUSHB|Rush Enterprises Inc \Tx\
+N|UNMA|Unum Group
+N|AKO.B|Andina Bottling Co Inc
+N|DTW|Dte Energy Co
+N|GEF.B|Greif, Inc
+Q|BATRK|Atlanta Braves Holdings, Inc.
+N|MOG.B|Moog Inc.
+Q|BELFB|Bel Fuse Inc
+Q|LBTYK|Liberty Global Ltd.
+Q|CENTA|Central Garden & Pet Co
+N|UA|Under Armour, Inc.
+N|WLYB|John Wiley & Sons, Inc.
+A|FISK|Empire State Realty OP, L.P.
+Q|LILAK|Liberty Latin America Ltd.
+A|OGCP|Empire State Realty OP, L.P.
+N|AGM.A|Federal Agricultural Mortgage Corp
+N|BH|Biglari Holdings Inc.
+N|MHLA|Maiden Holdings, Ltd.
+Q|SENEB|Seneca Foods Corp
+N|GTN.A|Gray Media, Inc
+Q|KELYB|Kelly Services Inc
+Q|DGICB|Donegal Group Inc
+N|HVT.A|Haverty Furniture Companies Inc
+Q|QVCG|QVC Group, Inc.
+N|CRD.B|Crawford & Co
+Q|ALF|Centurion Acquisition Corp.
+Q|RDIB|Reading International Inc
+N|ENO|Entergy New Orleans, LLC
+Q|CHAD|DeFi Development Corp.
+A|BTA|BlackRock Long-Term Municipal Advantage Trust
+Q|SIMA|SIM Acquisition Corp. I
+Q|LPAA|Launch One Acquisition Corp.
+Q|STRC|Strategy Inc
+Q|UONEK|Urban One, Inc.
+Q|QNCX|IRulya Therapeutics Inc.
+Q|SWAG|Stran & Company, Inc.
+Q|BEAT|HeartBeam, Inc.
+Q|SKK|Rantizo
+Q|HKIT|Biddance AI Systems, Inc.
+Q|MIMI|Axonex AI Group Ltd
+Q|WHLRD|Wheeler Real Estate Investment Trust, Inc.
+N|TVE|Tennessee Valley Authority
+N|TVC|Tennessee Valley Authority
+N|CICC|CION Investment Corp
+N|ASBA|Associated Banc-Corp
+A|AMJB|Jpmorgan Chase & Co
+A|VYLD|Jpmorgan Chase & Co
+Q|CTGG|Qwest Corp
+Q|CTHH|Qwest Corp
+N|SOJD|Southern Co
+N|SOJE|Southern Co
+N|SOJF|Southern Co
+N|SOMN|Southern Co
+N|TCPA|Transcanada Pipelines Ltd
+A|DJP|Barclays Bank plc
+Q|GBUG|Barclays Bank plc
+A|GRN|Barclays Bank plc
+N|SFB|Stifel Financial Corp
+N|AEFC|Aegon Ltd.
+N|CMSC|CMS Energy Corp
+N|CMSD|CMS Energy Corp
+N|UZD|Array Digital Infrastructure, Inc.
+N|UZE|Array Digital Infrastructure, Inc.
+N|UZF|Array Digital Infrastructure, Inc.
+N|DCBG|Dime Commercial Bancshares, Inc.
+N|KMPB|KEMPER Corp
+N|RZC|Reinsurance Group of America Inc
+N|PPLC|PPL Corp
+A|AIQD|Bank of Montreal
+A|AIQU|Bank of Montreal
+A|BERZ|Bank of Montreal
+A|BNKD|Bank of Montreal
+A|BNKU|Bank of Montreal
+A|BULZ|Bank of Montreal
+A|CARD|Bank of Montreal
+A|CARU|Bank of Montreal
+A|DULL|Bank of Montreal
+A|FLYD|Bank of Montreal
+A|FLYU|Bank of Montreal
+A|FNGO|Bank of Montreal
+A|FNGS|Bank of Montreal
+A|FNGU|Bank of Montreal
+A|GDXD|Bank of Montreal
+A|GDXU|Bank of Montreal
+A|JETD|Bank of Montreal
+A|JETU|Bank of Montreal
+A|MNGU|Bank of Montreal
+A|NRGD|Bank of Montreal
+A|NRGU|Bank of Montreal
+A|OILD|Bank of Montreal
+A|OILU|Bank of Montreal
+A|SPYU|Bank of Montreal
+A|WTID|Bank of Montreal
+A|WTIU|Bank of Montreal
+N|RWTN|Redwood Trust Inc
+N|RWTO|Redwood Trust Inc
+N|RWTP|Redwood Trust Inc
+N|RWTQ|Redwood Trust Inc
+N|RWTS|Redwood Trust Inc
+N|DTB|Dte Energy Co
+N|DTG|Dte Energy Co
+N|DTK|Dte Energy Co
+Q|MBNKO|Medallion Financial Corp
+N|BNH|BROOKFIELD Corp
+N|BNJ|BROOKFIELD Corp
+N|MGR|Affiliated Managers Group, Inc.
+N|MGRB|Affiliated Managers Group, Inc.
+N|MGRD|Affiliated Managers Group, Inc.
+N|MGRE|Affiliated Managers Group, Inc.
+N|SREA|Sempra
+N|AFGB|American Financial Group Inc
+N|AFGC|American Financial Group Inc
+N|AFGD|American Financial Group Inc
+N|AFGE|American Financial Group Inc
+Q|STRD|Strategy Inc
+Q|STRF|Strategy Inc
+Q|STRK|Strategy Inc
+Q|GLDI|Credit Suisse AG
+Q|SLVO|Credit Suisse AG
+Q|USOI|Credit Suisse AG
+N|MFAN|Mfa Financial, Inc.
+N|MFAO|Mfa Financial, Inc.
+A|AMUB|Ubs AG
+A|MLPB|Ubs AG
+N|SRJN|Spire Inc
+N|PFH|Prudential Financial Inc
+N|PRH|Prudential Financial Inc
+N|PRS|Prudential Financial Inc
+A|DGP|Deutsche Bank Aktiengesellschaft
+A|DGZ|Deutsche Bank Aktiengesellschaft
+A|DZZ|Deutsche Bank Aktiengesellschaft
+N|AQNB|Algonquin Power & Utilities Corp.
+N|AIZN|Assurant, Inc.
+Q|ADAMK|Adamas Trust, Inc.
+N|HCXY|Hercules Capital, Inc.
+N|DUKB|Duke Energy CORP
+N|DUKU|Duke Energy CORP
+N|SAJ|Saratoga Investment Corp.
+N|SAV|Saratoga Investment Corp.
+N|SAX|Saratoga Investment Corp.
+N|SAY|Saratoga Investment Corp.
+N|SAZ|Saratoga Investment Corp.
+N|KKRS|KKR & Co. Inc.
+N|KKRT|KKR & Co. Inc.
+N|BIPI|Brookfield Infrastructure Partners L.P.
+N|BIPJ|Brookfield Infrastructure Partners L.P.
+N|CIMN|Chimera Investment Corp
+N|CIMO|Chimera Investment Corp
+N|CIMP|Chimera Investment Corp
+N|MHNC|Maiden Holdings, Ltd.
+A|AGQ|ProShares Trust II
+A|BOIL|ProShares Trust II
+A|EUO|ProShares Trust II
+A|GLL|ProShares Trust II
+A|KOLD|ProShares Trust II
+A|SCO|ProShares Trust II
+A|UCO|ProShares Trust II
+A|UGL|ProShares Trust II
+A|ULE|ProShares Trust II
+A|YCL|ProShares Trust II
+A|YCS|ProShares Trust II
+A|ZSL|ProShares Trust II
+N|PMTU|PennyMac Mortgage Investment Trust
+N|PMTV|PennyMac Mortgage Investment Trust
+N|PMTW|PennyMac Mortgage Investment Trust
+Q|RILYT|BRC Group Holdings, Inc.
+A|BTCK|Teucrium Commodity Trust
+A|CANE|Teucrium Commodity Trust
+A|CORN|Teucrium Commodity Trust
+A|SOYB|Teucrium Commodity Trust
+A|TAGS|Teucrium Commodity Trust
+A|WEAT|Teucrium Commodity Trust
+A|CPER|United States Commodity Index Funds Trust
+N|HTFC|Horizon Technology Finance Corp
+N|CUBB|Customers Bancorp, Inc.
+N|PFLA|PennantPark Floating Rate Capital Ltd.
+N|MITN|TPG Mortgage Investment Trust, Inc.
+N|MITP|TPG Mortgage Investment Trust, Inc.
+N|CCID|Carlyle Credit Income Fund
+N|ATHS|Athene Holding Ltd.
+N|RCD|Ready Capital Corp
+N|BEPH|Brookfield Renewable Partners L.P.
+N|BEPI|Brookfield Renewable Partners L.P.
+N|BEPJ|Brookfield Renewable Partners L.P.
+N|CICB|CION Investment Corp
+N|ELLA|Ellington Credit Co
+Q|JSM|Navient Corp
+N|ECCU|Eagle Point Credit Co
+N|ECCV|Eagle Point Credit Co
+A|BWET|Amplify Commodity Trust
+N|TPTS|Terra Property Trust, Inc.
+A|SCCD|Sachem Capital Corp.
+A|SCCE|Sachem Capital Corp.
+A|SCCF|Sachem Capital Corp.
+A|SCCG|Sachem Capital Corp.
+Q|METCB|Ramaco Resources, Inc.
+A|ZCSH|Zcash ETF
+N|AOMD|Angel Oak Mortgage REIT, Inc.
+N|AOMN|Angel Oak Mortgage REIT, Inc.
+N|TRNI|Trinity Capital Inc.
+N|TRNZ|Trinity Capital Inc.
+N|ABXL|Abacus Global Management, Inc.
+N|BMNP|Bitmine Immersion Technologies, Inc.
+N|APOS|Apollo Global Management, Inc.
+N|CRBD|Corebridge Financial, Inc.
+Q|SATA|Strive, Inc.
+N|SPMA|Sound Point Meridian Capital, Inc.
+N|SPME|Sound Point Meridian Capital, Inc.
+N|FGN|F&G Annuities & Life, Inc.
+N|FGSN|F&G Annuities & Life, Inc.
+N|PDPA|Pearl Diver Credit Co Inc.
+Q|GLIBK|Liberty Capital Corp/NV
+Q|LLYVK|Liberty Live Holdings, Inc.
+Q|ZKPU|Lafayette Digital Acquisition Corp. I
+Q|ZKPW|Lafayette Digital Acquisition Corp. I
+Q|YSAG|Texas Precious Metals Trust
+Q|YSAU|Texas Precious Metals Trust

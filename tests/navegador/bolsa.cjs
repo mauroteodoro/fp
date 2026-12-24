@@ -12,7 +12,7 @@ const papeis = [
 ];
 
 /** O que foi pedido à TradingView no gráfico dentro de `sel`. */
-const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel}:not(.grafico--espera) iframe`); return pg.$eval(`${sel} iframe`, (f) => ({ tipo: f.dataset.tipo, ...JSON.parse(f.dataset.pedido) })); };
+const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel} .grafico__tela--vista:not(.grafico__tela--espera) iframe`); return pg.$eval(`${sel} .grafico__tela--vista iframe`, (f) => ({ tipo: f.dataset.tipo, ...JSON.parse(f.dataset.pedido) })); };
 
 (async () => {
   const t = await preparar(process.argv[2]);
@@ -29,7 +29,7 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel}:not(.grafic
     await pg.waitForSelector('.bol-lista');
     conferir(/Atualizado hoje às 09:50/.test(await texto(pg, '.bolsa [role=status]')), `${n}: hora da atualização`);
     const ibov = await pedido(pg, '[data-ibovespa]');
-    conferir(ibov.symbols[0][0] === 'BMFBOVESPA:IBOV|1M' && ibov.colorTheme === (tema === 'escuro' ? 'dark' : 'light') && ibov.dateRanges.length === 5, `${n}: gráfico do Ibovespa`);
+    conferir(ibov.symbols[0][0] === 'BMFBOVESPA:IBOV|1M' && ibov.colorTheme === (tema === 'escuro' ? 'dark' : 'light') && ibov.hideDateRanges, `${n}: gráfico do Ibovespa`);
     conferir(await pg.locator('.bol-ibov--fundo').count() === 0, `${n}: com o Ibovespa, sem BOVA11`);
     conferir(await pg.locator('.bol-lista li').count() === 5, `${n}: cinco mais negociados`);
     await semVazar(pg, '.investimentos', n);
@@ -42,6 +42,10 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel}:not(.grafic
     await pg.click('[data-papel=TEST4]'); await pg.waitForSelector('[data-acompanhar]'); await pg.waitForTimeout(400);
     const g = await pedido(pg, '[data-grafico]');
     conferir(g.symbols[0][0] === 'BMFBOVESPA:TEST4|1M' && g.chartOnly && g.chartType === 'area', `${n}: gráfico do papel`);
+    // os cinco períodos chegam por trás; tocar num deles só troca o que está à vista, na hora
+    await pg.waitForFunction(() => document.querySelectorAll('[data-grafico] .grafico__tela:not(.grafico__tela--espera) iframe').length === 5);
+    const demora = await pg.evaluate(() => { const t = performance.now(); document.querySelector('[data-grafico] input[value="12M"]').click(); const p = JSON.parse(document.querySelector('[data-grafico] .grafico__tela--vista iframe').dataset.pedido); return { ms: performance.now() - t, qual: p.symbols[0][0], quadros: document.querySelectorAll('[data-grafico] iframe').length }; });
+    conferir(demora.ms < 50 && demora.qual === 'BMFBOVESPA:TEST4|12M' && demora.quadros === 5, `${n}: troca de período na hora (${JSON.stringify(demora)})`);
     await semVazar(pg, '.folha', `${n} papel`);
     await print(pg, `${n}-2-papel`);
     await pg.click('[data-acompanhar]'); await pg.waitForSelector('.folha', { state: 'detached' });
@@ -75,13 +79,16 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel}:not(.grafic
     await pg.waitForTimeout(400); await semVazar(pg, '.folha', `${n} EUA papel`);
     await print(pg, `${n}-4-eua-papel`);
     await pg.click('[data-acompanhar]'); await pg.waitForSelector('.folha', { state: 'detached' });
+    // a lista inteira vem com o app: empresas menores e ETFs também aparecem
+    await pg.fill('[name=papel]', 'hilton worldwide'); await pg.waitForSelector('[data-papel="NASDAQ:HLT"]');
+    await pg.fill('[name=papel]', 'VOO'); conferir((await textos(pg, '.bol-lista b'))[0] === 'VOO', `${n}: ETF`);
     await pg.fill('[name=papel]', '');
     conferir(/TSLATesla/.test(await texto(pg, '[data-meus]')), `${n}: acompanha nos Estados Unidos`);
     await semVazar(pg, '.investimentos', `${n} EUA`);
     // trocar o tema redesenha o gráfico com as cores novas
     const outro = tema === 'escuro' ? 'light' : 'dark';
     await pg.evaluate((x) => { document.documentElement.dataset.tema = x; }, tema === 'escuro' ? 'claro' : 'escuro');
-    await pg.waitForFunction((x) => JSON.parse(document.querySelector('[data-painel] iframe')?.dataset.pedido || '{}').colorTheme === x, outro);
+    await pg.waitForFunction((x) => JSON.parse(document.querySelector('[data-painel] .grafico__tela--vista iframe')?.dataset.pedido || '{}').colorTheme === x, outro);
     await pg.click('label:has(input[value=b3])'); await pg.waitForSelector('[data-ibovespa]');
     conferir(!/TSLA/.test(await texto(pg, '[data-meus]')) && /TEST4/.test(await texto(pg, '[data-meus]')), `${n}: a B3 não mostra a ação de fora`);
     // Trocar de parte leva à calculadora e volta
