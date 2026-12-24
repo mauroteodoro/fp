@@ -12,7 +12,7 @@ command = "npm run publicar"
 [assets]
 directory = "./publicado"
 binding = "ASSETS"
-run_worker_first = ["/ia", "/ouvir", "/bolsa"] # o resto sai direto, sem passar pelo servidor
+run_worker_first = ["/ia", "/ouvir", "/bolsa", "/pesquisa", "/pesquisa/totais"] # o resto sai direto, sem passar pelo servidor
 
 # a IA do assistente (servidor/app.js), no plano grátis
 [ai]
@@ -20,3 +20,13 @@ binding = "AI"
 
 # o Ibovespa (servidor/bolsa.js) pede o segredo BRAPI_TOKEN, a chave grátis de
 # brapi.dev. Ele fica só no painel da Cloudflare, nunca aqui.
+
+# a pesquisa de público (servidor/pesquisa.js). Só quem tem o e-mail do segredo DONO
+# (npx wrangler secret put DONO) vê os totais; sem ele, ninguém vê.
+[[durable_objects.bindings]]
+name = "PESQUISA"
+class_name = "Pesquisa"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Pesquisa"]

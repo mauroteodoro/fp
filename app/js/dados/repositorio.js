@@ -65,7 +65,7 @@ async function lerColecoes(uid, conta) {
   copia.em = Date.now();
   lembrarLista(copia.vistos.size);
   guardarCopia(uid, copia, vez);
-  return { existe: docUsuario.exists(), raiz, ...listas(copia) };
+  return { raiz, ...listas(copia) };
 }
 
 /** Os dados de agora, do Firebase. `conta` (nome, e-mail, foto) fica na cópia, para abrir sem internet. */
@@ -82,10 +82,10 @@ export async function carregarDoAparelho() {
   if (!achada) return null;
   const { uid, copia } = achada;
   lembrarLista(copia.vistos.size);
-  return { ...montarDados(uid, { existe: true, raiz: copia.raiz, ...listas(copia) }, copia.conta), doAparelho: copia.em };
+  return { ...montarDados(uid, { raiz: copia.raiz, ...listas(copia) }, copia.conta), doAparelho: copia.em };
 }
 
-function montarDados(uid, { existe, raiz, despesas, contas, categorias }, conta) {
+function montarDados(uid, { raiz, despesas, contas, categorias }, conta) {
   const brutas = contas.map(([, d]) => d);
   const lancamentos = [];
   const despesasBrutas = new Map();
@@ -99,7 +99,7 @@ function montarDados(uid, { existe, raiz, despesas, contas, categorias }, conta)
   const cats = categorias.map(([, d]) => d);
 
   return {
-    existe,
+    existe: Object.keys(raiz).some((k) => k !== 'termos'), // só o aceite dos termos ainda é conta nova
     perfil: { ...PERFIL_PADRAO, ...(raiz.perfil || {}), norte: raiz.perfilNorte || {} },
     perfilNorte: raiz.perfilNorte || {},
     recebimentos: raiz.recebimentos || {},

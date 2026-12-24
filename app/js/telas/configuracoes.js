@@ -13,6 +13,7 @@ import { estadoDoAtalho, consultarAtalho } from './chegadas.js';
 import { iaLigada, ligarIA } from '../dados/ia.js';
 import { quantasAprendidas, esquecerTudo } from '../dados/memoria.js';
 import * as pin from '../dados/pin.js';
+import { participa } from '../dados/pesquisa.js';
 import { pedirPinNovo, confirmarPin, confirmarRosto } from '../ui/bloqueio.js';
 import { abrirApagarConta } from './apagar-conta.js';
 import { procurarVersao, recarregar, temAtualizacao } from '../ui/atualizacao.js';
@@ -59,6 +60,9 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
       ${linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
       ${linha('#/backup', icone('documento', 20), 'Backup')}
       ${linha('#/sobre', logo(18), 'Sobre o Vard')}
+      <button type="button" class="conf__linha" data-pesquisa>${icone('conversa', 20)}<span>Pesquisa de público</span><small class="conf__lado">${participa(dados) ? 'Participando' : 'Opcional'}</small>${icone('seta', 16)}</button>
+      ${linha('#/termos', icone('documento', 20), 'Termos de Uso')}
+      ${linha('#/privacidade', icone('escudo', 20), 'Política de Privacidade')}
     </div>
     <h2 class="conf__titulo">Aparência</h2>
     <div class="conf__temas" role="radiogroup" aria-label="Aparência">

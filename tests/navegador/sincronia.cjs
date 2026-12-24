@@ -44,7 +44,7 @@ export function writeBatch() { const l = []; return { set: (r, d, o) => { l.push
 
 const despesa = (id, descricao, valor = '10.00', mais = {}) => ({ id, descricao, valor, natureza: 'Despesa', categoria: 'Casa', contaId: 'conta_1', pago: true, vencimento: '15/12/2026', ...mais });
 const semente = [
-  ['userData/teste', { perfil: { nome: 'Mauro Teodoro', regime: 'CLT', salario: '7.800,00' }, orcamentos: {} }],
+  ['userData/teste', { perfil: { nome: 'Mauro Teodoro', regime: 'CLT', salario: '7.800,00' }, orcamentos: {}, termos: { versao: '9999-12-31' } }],
   ['userData/teste/contas/conta_1', { id: 'conta_1', nome: 'Itaú', banco: 'itau', saldoInicial: 9000, ordem: 0 }],
   ['userData/teste/contas/conta_2', { id: 'conta_2', nome: 'Inter', banco: 'inter', saldoInicial: 100, ordem: 1 }],
   ...Array.from({ length: QUANTOS }, (_, i) => [`userData/teste/despesas/${1000 + i}`, despesa(1000 + i, `Compra ${i}`, '10.00', { vencimento: `10/${String(1 + (i % 12)).padStart(2, '0')}/2025` })]),

@@ -42,7 +42,7 @@ export function writeBatch() { const l = []; return { set: (r, d, o) => { l.push
 `;
 const sdk = falso.slice(0, falso.indexOf('// firebase-firestore')) + FIRESTORE;
 const despesa = (id, descricao, valor = '10.00') => ({ id, descricao, valor, natureza: 'Despesa', categoria: 'Casa', contaId: 'conta_1', pago: true, vencimento: '15/12/2026' });
-docs.set('userData/teste', { perfil: { nome: 'Mauro Teodoro', regime: 'CLT', salario: '7.800,00' }, orcamentos: {} });
+docs.set('userData/teste', { perfil: { nome: 'Mauro Teodoro', regime: 'CLT', salario: '7.800,00' }, orcamentos: {}, termos: { versao: '9999-12-31' } });
 docs.set('userData/teste/contas/conta_1', { id: 'conta_1', nome: 'Itaú', banco: 'itau', saldoInicial: 9000, ordem: 0 });
 for (let i = 0; i < 30; i++) docs.set(`userData/teste/despesas/${1000 + i}`, despesa(1000 + i, `Compra ${i}`));
 

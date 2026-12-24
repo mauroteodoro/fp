@@ -117,7 +117,9 @@ async function tirarAcessoVazio(credencial) {
       getDocFromServer(doc(banco, 'userData', user.uid)),
       ...SUBCOLECOES.map((c) => getDocsFromServer(collection(banco, 'userData', user.uid, c))),
     ]);
-    if (raiz.exists() || listas.some((l) => !l.empty)) return false;
+    const temAlgo = raiz.exists() && Object.keys(raiz.data()).some((k) => k !== 'termos'); // o aceite dos termos é gravado ao entrar
+    if (temAlgo || listas.some((l) => !l.empty)) return false;
+    if (raiz.exists()) await deleteDoc(doc(banco, 'userData', user.uid));
     await deleteUser(user);
     return true;
   } finally { await deleteApp(aParte); }

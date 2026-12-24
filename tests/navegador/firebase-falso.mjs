@@ -8,6 +8,7 @@ window.__reciboAntigo = RECIBO_ANTIGO;
 
 const DADOS = {
   'userData/teste': {
+    termos: { versao: '9999-12-31' }, // já aceitou qualquer versão
     perfil: { nome: 'Mauro Teodoro', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP', dependentes: '0', salario: '7.800,00', horas: '220' },
     configHolerite: {
       '11/2026': { salarioLiquido: 4100, valeAdiantamento: 2400, valor13: 0, bruto: 7800 },

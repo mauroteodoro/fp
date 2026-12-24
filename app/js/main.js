@@ -26,6 +26,10 @@ import { montarCategorias } from './telas/categorias.js';
 import { montarBackup } from './telas/backup.js';
 import { montarConquistas } from './telas/conquistas.js';
 import { montarSobre } from './telas/sobre.js';
+import { montarLegal, pedirAceite } from './telas/legais.js';
+import { aceitou, guardarAceite } from './dados/aceite.js';
+import { abrirPesquisa, convitePesquisa } from './telas/pesquisa.js';
+import { recusarPesquisa } from './dados/pesquisa.js';
 import { pausarNumero } from './dados/numero.js';
 import { montarNotificacoes, buscarChegadas, avisoChegadas, abrirChegadas } from './telas/chegadas.js';
 import { montarConfiguracoes } from './telas/configuracoes.js';
@@ -78,7 +82,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -169,6 +173,7 @@ function mostrarTela() {
   else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);
   else if (atual === 'notificacoes') montarNotificacoes(caixa, dadosAtuais);
   else if (atual === 'sobre') montarSobre(caixa);
+  else if (atual === 'termos' || atual === 'privacidade') montarLegal(caixa, atual);
   else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { email: dadosAtuais.conta?.email, sair });
   else if (atual === 'perfil') {
     const guia = location.hash === '#/perfil/guia';
@@ -177,6 +182,9 @@ function mostrarTela() {
   } else {
     montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
     porAviso(caixa);
+    // um aviso por vez: o convite da pesquisa espera as notificações do banco
+    const convite = !caixa.querySelector(':scope > .cheg-aviso') && convitePesquisa(dadosAtuais);
+    if (convite) caixa.insertAdjacentHTML('afterbegin', convite.__html);
   }
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
   if (!NA_BARRA.some(([x]) => x === atual) || (history.state?.de && atual !== 'inicio')) {
@@ -266,6 +274,8 @@ function atualizarBarra() {
 norte.addEventListener('click', (e) => {
   if (e.target.closest('[data-assistente]')) { conversar(); return; }
   if (e.target.closest('[data-chegadas]')) { abrirChegadas(dadosAtuais, { aoMudar: refazerTela }); return; }
+  if (e.target.closest('[data-pesquisa-nao]')) { recusarPesquisa(dadosAtuais); refazerTela(); return; }
+  if (e.target.closest('[data-pesquisa]')) { abrirPesquisa(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('.barra-telas [data-mais]')) abrirMais();
   if (e.target.closest('[data-voltar-tela]')) voltar();
   if (e.target.closest('[data-novo-global]')) {
@@ -328,18 +338,24 @@ function mostrarDados(dados) {
   definirAvatar(app, dados);
   atualizarRede();
   // conta nova: direto ao passo a passo
-  if (veioDoLogin && semDados(dados)) history.replaceState(history.state, '', '#/perfil/guia');
+  const nova = veioDoLogin && semDados(dados);
+  if (nova) history.replaceState(history.state, '', '#/perfil/guia');
   veioDoLogin = false;
+  // a conta nova nasceu na tela que mostra os termos; quem já tinha conta é perguntado depois
+  if (nova && !aceitou(dados)) guardarAceite(dados);
   mostrarTela();
   if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
   paginaPronta();
   telaPronta();
 }
 
+const perguntarAceite = (dados) => { if (dadosAtuais === dados && !aceitou(dados) && !folhaAberta()) pedirAceite(dados); };
+
 /** O que pode redesenhar a tela espera a abertura terminar. */
 async function depoisDeAbrir(dados) {
   const daCopia = dados.doAparelho;
   await fimDaAbertura();
+  if (!daCopia) perguntarAceite(dados);
   ligarTaxas();
   // com a tela já pronta e o aparelho à toa, as artes dos cartões ficam na memória
   setTimeout(preCarregarCartoes, 2500);
@@ -383,6 +399,7 @@ const sincronizar = (usuario) => (sincronizando ||= (async () => {
     if (mudou) { atualizarBarra(); refazerTela(); }
     break;
   }
+  perguntarAceite(dados);
   await debitar(dados);
   conferirChegadas();
 })().catch((e) => console.warn('Vard: acertar com o Firebase', e)).finally(() => { sincronizando = null; }));

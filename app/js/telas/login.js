@@ -1,6 +1,7 @@
 // A porta do app, igual na primeira vez e depois de sair: criar a conta (Google ou
 // e-mail e senha) e, para quem já tem, entrar. Ver js/firebase.js.
 import { conteudoSobre } from './sobre.js';
+import { linhaDoAceite, abrirLegal } from './legais.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { html, montar, avisar, seguro, $ } from '../ui/dom.js';
@@ -71,6 +72,7 @@ const conteudo = (modo, esperando) => html`
   <p class="login__ou" aria-hidden="true"><span>ou</span></p>`}
   ${modo === 'inicio' ? html`<button type="button" class="botao botao--branco" data-criar><span class="rot">Criar conta com e-mail</span></button>
     <p class="login__erro" role="alert" hidden></p>` : campos(modo)}
+  ${linhaDoAceite()}
   <p class="login__troca">${modo === 'entrar'
     ? html`Ainda não tem conta? <button type="button" data-criar>Criar conta</button>`
     : html`Já tem conta? <button type="button" data-email>Entrar</button>`}</p>`;
@@ -125,7 +127,7 @@ export function telaLogin(raiz) {
 
   raiz.querySelector('.login').addEventListener('click', (e) => {
     const b = e.target.closest('button');
-    if (!b) return;
+    if (!b || abrirLegal(b)) return;
     if (b.hasAttribute('data-sobre')) abrirFolha(html`${topoFolha('Sobre o Vard')}${conteudoSobre()}`, { rotulo: 'Sobre o Vard' });
     else if (b.dataset.prov) comProvedor(b);
     else if (b.hasAttribute('data-criar')) mudar('criar');

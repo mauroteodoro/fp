@@ -15,7 +15,7 @@ const { preparar } = require('./comum.cjs');
   // ---------- Login ----------
   for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
     const { ctx, pg } = await abrir({ tema, largura, entrar: false });
-    conferir((await textos(pg, '.login__modo button')).join('|') === 'Entrar com o Google|Criar conta com e-mail|Entrar', 'login: ' + await textos(pg, '.login__modo button'));
+    conferir((await textos(pg, '.login__modo button')).join('|') === 'Entrar com o Google|Criar conta com e-mail|Termos de Uso|Política de Privacidade|Entrar', 'login: ' + await textos(pg, '.login__modo button'));
     await semVazar(pg, '.login__caixa', `login ${largura}`);
     await print(pg, `login-${tema}`);
     await ctx.close();
@@ -152,7 +152,7 @@ const { preparar } = require('./comum.cjs');
     await pg.click('[data-prov=google]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
     await fecharFolha(pg); await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await print(pg, 'inicio-vazio');
     await pg.reload(); await pg.waitForSelector('.inicio'); await pg.waitForTimeout(600);
-    conferir(!(await pg.$('.folha')), 'o passo a passo abriu de novo ao recarregar');
+    conferir(!(await pg.$('.per-passos')), 'o passo a passo abriu de novo ao recarregar');
     await ctx.close();
   }
 
