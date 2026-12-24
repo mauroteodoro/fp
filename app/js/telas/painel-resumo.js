@@ -5,6 +5,7 @@ import { html } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { selo, bancoValido } from '../ui/selo.js';
+import { CORES } from '../ui/cores-categorias.js';
 import { resumoDoMes, porCategoria, ritmoDoMes } from '../motor/analise.js';
 import { faturaDoMes, faturaAtual } from '../motor/cartoes.js';
 import { lerDataBR, nomeMes } from '../motor/datas.js';
@@ -16,12 +17,16 @@ const seta = () => html`<span class="ini-vidro__seta" aria-hidden="true">${icone
 function porCategoriaDoMes(saidas, total, porVir) {
   const grupos = porCategoria(saidas);
   if (!grupos.length) return '';
-  const fatias = grupos.slice(0, 3).map((g) => g.parte);
-  if (grupos.length > 3) fatias.push(grupos.slice(3).reduce((s, g) => s + g.parte, 0));
+  // as três maiores com nome; o resto junto, em cor neutra, dizendo quantas são
+  const resto = grupos.slice(3);
+  const fatias = grupos.slice(0, 3).map((g, i) => ({ ...g, cor: CORES[i] }));
+  if (resto.length === 1) fatias.push({ ...resto[0], cor: CORES[3] });
+  else if (resto.length) fatias.push({ nome: `Outras ${resto.length}`, valor: centavos(resto.reduce((t, g) => t + g.valor, 0)), parte: resto.reduce((t, g) => t + g.parte, 0), cor: 'var(--fatia-resto)' });
   return html`<a class="ini-vidro ini-gastos" href="#/analise/mes">
     <span class="ini-vidro__rotulo">Gastos por categoria · este mês</span>${seta()}
     <b class="ini-vidro__total">${valorGrande(total)}</b>
-    <span class="ini-fatias" aria-hidden="true">${fatias.map((p, i) => html`<i class="ini-fatias__${i}" style="flex-grow:${p.toFixed(4)}"></i>`)}</span>
+    <span class="ini-fatias" aria-hidden="true">${fatias.map((f) => html`<i style="flex-grow:${f.parte.toFixed(4)};--cor:${f.cor}"></i>`)}</span>
+    <span class="ini-legenda">${fatias.map((f) => html`<span style="--cor:${f.cor}"><i aria-hidden="true"></i><span>${f.nome}</span>${valor(f.valor)}</span>`)}</span>
     <small class="ini-gastos__pe">${porVir > 0.005 ? html`<span>${valor(porVir)} ainda a vencer</span>` : ''}<span class="ini-gastos__quantas">${grupos.length} ${grupos.length === 1 ? 'categoria' : 'categorias'}</span></small>
   </a>`;
 }

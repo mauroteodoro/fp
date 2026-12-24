@@ -245,12 +245,13 @@
 .ini-vidro__total { font-size: 36px; font-weight: 500; letter-spacing: -.04em; line-height: 1.15; white-space: nowrap; }
 .ini-vidro__total--p { font-size: 30px; }
 .ini-vidro__total .centavos { font-size: .6em; opacity: .65; }
+.ini-gastos { --fatia-resto: color-mix(in srgb, var(--texto-2) 45%, transparent); }
 .ini-fatias { display: flex; gap: 6px; height: 24px; margin-top: 12px; }
-.ini-fatias i { flex-basis: 0; min-width: 24px; border-radius: 8px; }
-.ini-fatias__0 { background: #3FAE6A; }
-.ini-fatias__1 { background: #7A7F8C; }
-.ini-fatias__2 { background: #D4598F; }
-.ini-fatias__3 { background: #D99A36; }
+.ini-fatias i { flex-basis: 0; min-width: 6px; border-radius: 8px; background: var(--cor); }
+.ini-legenda { display: grid; gap: 6px; margin-top: 6px; font-size: 14px; }
+.ini-legenda > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ini-legenda i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cor); }
+.ini-legenda > span > span:not(.valor) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-gastos__quantas { justify-self: end; font-size: 14px; color: var(--texto-2); margin-top: 4px; }
 .ini-grafico { position: relative; display: block; height: 96px; margin: 10px 6px 0 0; color: var(--perda); }
 .ini-grafico svg { display: block; width: 100%; height: 100%; overflow: visible; }
