@@ -16,7 +16,6 @@ import { BANCOS } from './bancos.js';
 import { aprender } from './memoria.js';
 import { lerDataBR, dataBR, dataISO, nomeMes } from '../motor/datas.js';
 
-const ENDERECO = '/ia';
 const ESPERA = 30000;
 const FALAS = 8;        // o que volta da conversa
 const FALA = 600;       // e quanto de cada resposta
@@ -146,17 +145,22 @@ export function lembrar(dados, pergunta, resposta) {
   conversa.mensagens = [...conversa.mensagens, { role: 'user', content: pergunta }, { role: 'assistant', content: resposta.slice(0, FALA) }].slice(-FALAS);
 }
 
-async function pedir(corpo) {
+async function chamar(endereco, corpo, tipo) {
   const token = await usuarioAtual().getIdToken();
-  const r = await fetch(ENDERECO, {
+  const r = await fetch(endereco, {
     method: 'POST', signal: AbortSignal.timeout(ESPERA),
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(corpo),
+    headers: { 'Content-Type': tipo, Authorization: `Bearer ${token}` }, body: corpo,
   });
   const resposta = await r.json().catch(() => ({}));
   if (resposta.erro === 'cota') semCotaAte = Math.ceil(Date.now() / 864e5) * 864e5;
   if (!r.ok) throw Object.assign(new Error('IA'), { code: resposta.erro || r.status });
   return resposta;
 }
+
+const pedir = (corpo) => chamar('/ia', JSON.stringify(corpo), 'application/json');
+
+/** A fala gravada (WAV em base64) volta em texto, com pontuação. Lança se não der. */
+export const transcrever = async (audio) => (await chamar('/ouvir', audio, 'text/plain')).texto || '';
 
 /** Devolve { texto, rascunho?, ctx? }. Lança se a IA não responder. O que der para aprender fica guardado. */
 export async function perguntarIA(texto, { dados, tom, hoje = new Date() }) {

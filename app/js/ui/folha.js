@@ -161,6 +161,8 @@ function ligarArraste(fundo, folha) {
     }
     // Rolagem livre: só a folha rola, e só se ela tiver o que rolar naquele sentido.
     if (!dentro) { if (e.cancelable) e.preventDefault(); return; }
+    const escrita = e.target.closest('textarea');
+    if (escrita && escrita.scrollHeight > escrita.clientHeight + 1) return; // texto comprido rola dentro do campo
     const rola = folha.scrollHeight > folha.clientHeight + 1;
     const noTopo = folha.scrollTop <= 0;
     const noFim = folha.scrollTop + folha.clientHeight >= folha.scrollHeight - 1;

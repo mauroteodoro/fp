@@ -19,7 +19,7 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   const t = await preparar(process.argv[2]);
   for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
     const { pg, ctx } = await t.abrir({ tema, largura });
-    const enviar = async (q) => { await pg.fill('.as-caixa input', q); await pg.press('.as-caixa input', 'Enter'); await pg.waitForTimeout(250); };
+    const enviar = async (q) => { await pg.fill('.as-caixa textarea', q); await pg.press('.as-caixa textarea', 'Enter'); await pg.waitForTimeout(250); };
     const gravadas = () => pg.evaluate(() => window.__gravacoes.length);
     // o tom é escolhido uma vez, em Configurações; a conversa não tem seletor
     await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('[data-tom="sincerao"]');
@@ -43,7 +43,7 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   }
   const { pg } = await t.abrir({ rotas: IA_FALSA, ignorar: /status of 429/ });
   await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
-  const enviar = async (q) => { await pg.fill('.as-caixa input', q); await pg.press('.as-caixa input', 'Enter'); await pg.waitForTimeout(700); };
+  const enviar = async (q) => { await pg.fill('.as-caixa textarea', q); await pg.press('.as-caixa textarea', 'Enter'); await pg.waitForTimeout(700); };
   t.conferir(await pg.locator('.as .interruptor').count() === 0, 'a conversa não pede para habilitar nada');
   t.conferir(/a IA responde/.test(await t.texto(pg, '.as')), 'não diz o que vai para a IA antes da primeira pergunta');
   await enviar('quanto posso gastar?');

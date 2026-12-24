@@ -105,7 +105,7 @@ function abrirMais() {
     ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
     ${tile('data-ir="conquistas"', icone('medalha', 22), 'Conquistas')}
-    ${tile('data-assistente-mais', icone('conversa', 22), 'Assistente')}
+    <button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 24)}</span><span>Assistente</span></button>
   </div>`, {
     rotulo: 'Mais',
     aoClicar: (e) => {
