@@ -6,8 +6,8 @@ import { html, seguro } from '../ui/dom.js';
 import { BANCOS, logoDoBanco } from '../dados/bancos.js';
 
 // onde cada desenho está na folha: [x, y, largura, altura]
-const TRACOS = { sinoia: [4, 4, 120, 130], mictec: [128, 4, 60, 90], onda: [192, 4, 95, 90], camadas: [291, 4, 82, 89], globo: [377, 4, 84, 84], pausa: [465, 4, 81, 82], compartilhar: [550, 4, 66, 80], flor: [4, 138, 82, 80], msg: [90, 138, 89, 79], desfazer: [183, 138, 72, 76], refazer: [259, 138, 72, 76], voltar: [335, 138, 55, 75], mais: [394, 138, 74, 74], info: [472, 138, 72, 72], rodar: [548, 138, 66, 72], abaixo: [4, 222, 70, 72], exercicio: [78, 222, 54, 68], setacirculo: [136, 222, 66, 66], prancheta: [206, 222, 48, 66], comunicar: [258, 222, 70, 66], entrada: [332, 222, 58, 64], apagarv: [394, 222, 74, 64], mic: [472, 222, 46, 63], scripts: [522, 222, 47, 62], enviar: [573, 222, 52, 62], emoji: [4, 298, 60, 62], busca: [68, 298, 58, 60], sino: [130, 298, 56, 60], captura: [190, 298, 58, 60], shift: [252, 298, 64, 60], olho: [320, 298, 90, 60], limpar: [414, 298, 58, 58], enter: [476, 298, 63, 58], carteira: [543, 298, 68, 56], pasta: [4, 364, 68, 56], duplicar: [76, 364, 68, 56], menos: [148, 364, 56, 56], maiscirculo: [208, 364, 56, 56], apagar: [268, 364, 66, 56], retorno: [338, 364, 106, 56], fechar: [448, 364, 54, 54], moldura: [506, 364, 53, 54], frente: [563, 364, 36, 54], certo: [4, 424, 56, 54], relogio: [64, 424, 52, 52], controles: [120, 424, 49, 52], maisazul: [173, 424, 52, 52], telainicio: [229, 424, 53, 52], mover: [286, 424, 63, 51], carregador: [353, 424, 78, 48], renomear: [435, 424, 50, 48], maischip: [489, 424, 47, 48], entradinha: [540, 424, 42, 48], setas: [586, 424, 38, 48], marca: [4, 482, 47, 46], bateria: [55, 482, 78, 42], sinal: [137, 482, 61, 42], wifi: [202, 482, 58, 42], letrai: [264, 482, 29, 40], sininho: [297, 482, 39, 39], marcado: [340, 482, 40, 38], tri: [384, 482, 36, 37], xis: [424, 482, 33, 33], baixo: [461, 482, 34, 28] };
-const ICONES = { app_ajustes: [4, 4, 144, 144], app_loja: [152, 4, 144, 144], app_mensagens: [300, 4, 78, 78], app_abrir: [382, 4, 78, 78], app_musica: [4, 152, 78, 78], app_atalho: [86, 152, 72, 72], app_vard: [162, 152, 72, 72], app_texto: [238, 152, 69, 69], app_url: [311, 152, 69, 69], b_revolut: [384, 152, 54, 54], b_carteira: [4, 234, 54, 54], b_paypal: [62, 234, 54, 54], b_mp: [120, 234, 54, 54], b_itau: [178, 234, 54, 54], b_pagbank: [236, 234, 54, 54], b_caixa: [294, 234, 54, 54], b_xp: [352, 234, 54, 54] };
+const TRACOS = { sinoia: [4, 4, 116, 128], mictec: [124, 4, 60, 90], onda: [188, 4, 95, 90], camadas: [287, 4, 82, 89], globo: [373, 4, 84, 84], pausa: [461, 4, 81, 82], compartilhar: [546, 4, 66, 80], flor: [4, 136, 82, 80], msg: [90, 136, 89, 79], desfazer: [183, 136, 72, 76], refazer: [259, 136, 72, 76], voltar: [335, 136, 55, 75], mais: [394, 136, 74, 74], info: [472, 136, 72, 72], rodar: [548, 136, 66, 72], abaixo: [4, 220, 70, 72], exercicio: [78, 220, 54, 68], setacirculo: [136, 220, 66, 66], prancheta: [206, 220, 48, 66], comunicar: [258, 220, 70, 66], entrada: [332, 220, 58, 64], apagarv: [394, 220, 74, 64], mic: [472, 220, 46, 63], scripts: [522, 220, 47, 62], enviar: [573, 220, 52, 62], emoji: [4, 296, 60, 62], busca: [68, 296, 58, 60], sino: [130, 296, 56, 60], captura: [190, 296, 58, 60], shift: [252, 296, 64, 60], olho: [320, 296, 90, 60], limpar: [414, 296, 58, 58], enter: [476, 296, 63, 58], carteira: [543, 296, 68, 56], pasta: [4, 362, 68, 56], duplicar: [76, 362, 68, 56], menos: [148, 362, 56, 56], maiscirculo: [208, 362, 56, 56], apagar: [268, 362, 66, 56], retorno: [338, 362, 106, 56], fechar: [448, 362, 54, 54], moldura: [506, 362, 53, 54], frente: [563, 362, 36, 54], certo: [4, 422, 56, 54], relogio: [64, 422, 52, 52], controles: [120, 422, 49, 52], maisazul: [173, 422, 52, 52], telainicio: [229, 422, 53, 52], mover: [286, 422, 63, 51], carregador: [353, 422, 78, 48], renomear: [435, 422, 50, 48], maischip: [489, 422, 47, 48], entradinha: [540, 422, 42, 48], setas: [586, 422, 38, 48], marca: [4, 480, 47, 46], bateria: [55, 480, 78, 42], sinal: [137, 480, 61, 42], wifi: [202, 480, 58, 42], letrai: [264, 480, 29, 40], sininho: [297, 480, 39, 39], marcado: [340, 480, 40, 38], tri: [384, 480, 36, 37], xis: [424, 480, 33, 33], baixo: [461, 480, 34, 28] };
+const ICONES = { app_ajustes: [4, 4, 144, 144], app_loja: [152, 4, 144, 144], app_mensagens: [300, 4, 78, 78], app_abrir: [382, 4, 78, 78], app_musica: [4, 152, 78, 78], app_atalho: [86, 152, 72, 72], app_vard: [162, 152, 72, 72], app_texto: [238, 152, 69, 69], app_url: [311, 152, 69, 69], app_priv: [384, 152, 60, 60], b_rico: [4, 234, 54, 54], b_revolut: [62, 234, 54, 54], b_carteira: [120, 234, 54, 54], b_paypal: [178, 234, 54, 54], b_mp: [236, 234, 54, 54], b_itau: [294, 234, 54, 54], b_pagbank: [352, 234, 54, 54], b_caixa: [410, 234, 54, 54], b_xp: [4, 292, 54, 54] };
 
 export const LARGURA = 1170, ALTURA = 2532;
 const lugar = (x, y, w, h) => `left:${x}px;top:${y}px${w ? `;width:${w}px` : ''}${h ? `;height:${h}px` : ''}`;
@@ -68,15 +68,15 @@ export const descrever = () => tela(html`
   ${cx(36, 1361, 923, 150, 999, 'vidro', 'ip-vidro')}${cx(82, 1404, 6, 64, 3, 'azul')}${tx('Descrever um atalho', 88, 1437, { cor: 'fraco' })}
   ${vidro(983, 1361, 151, 'fechar', 49, 49)}${teclado()}${anel(36, 1361, 923, 150)}${estado}`);
 
-/** O que a IA montou: o cartão azul com o resumo. */
+/** O que a IA montou: o cartão com o resumo. */
 export const montado = () => tela(html`
   ${voltar()}${tx('Vard', 492, 210, { p: 600 })}${cx(624, 182, 52, 52, 99, 'seta')}${em(633, 196, tr('baixo', 'fraco'))}
   ${cx(737, 141, 373, 132, 999, 'vidro', 'ip-vidro')}${em(774, 171, tr('desfazer'))}${tx('Editar', 941, 210, { p: 500 })}
-  <div class="ip-brilho"></div>${cx(96, 400, 978, 1016, 220, 'cartaoia', 'ip-cartaoia')}
-  ${em(222, 538, tr('sinoia', 'branco'))}${cx(792, 519, 162, 162, 999, 'tocaia')}<span class="ip-em" style="left:838px;top:556px;zoom:1.02">${tr('rodar', 'branco', 'opacity:.88')}</span>
-  ${[['Quando uma notificação', 218, 796], ['for recebida:', 218, 871], ['Criar texto formatado', 278, 991], ['com a notificação', 278, 1066], ['Enviar requisição POST', 278, 1186], ['para URL', 278, 1261]].map(([t, x, y]) => tx(t, x, y, { t: 57, p: 500, cor: 'branco' }))}
+  <div class="ip-brilho"></div>${cx(96, 400, 978, 936, 220, 'cartaoia', 'ip-cartaoia')}
+  ${em(224, 536, tr('sinoia', 'branco'))}${cx(792, 519, 162, 162, 999, 'tocaia')}<span class="ip-em" style="left:838px;top:556px;zoom:1.02">${tr('rodar', 'branco', 'opacity:.88')}</span>
+  ${[['Quando uma notificação', 218, 796], ['for recebida:', 218, 871], ['Formatar texto da', 278, 991], ['notificação', 278, 1066], ['Obter conteúdo de URL', 278, 1186]].map(([t, x, y]) => tx(t, x, y, { t: 57, p: 500, cor: 'branco' }))}
   ${cx(216, 978, 24, 24, 99, 'ponto')}${cx(216, 1173, 24, 24, 99, 'ponto')}
-  ${em(326, 1474, tr('comunicar', 'apagado'))}${tx('Comunicar Problema', 418, 1508, { t: 45, p: 500, cor: 'apagado' })}
+  ${em(326, 1398, tr('comunicar', 'apagado'))}${tx('Comunicar Problema', 418, 1432, { t: 45, p: 500, cor: 'apagado' })}
   ${cx(95, 2284, 980, 152, 999, 'vidro', 'ip-vidro')}${tx('Descreva uma alteração', 146, 2362, { cor: 'fraco' })}
   ${anel(912, 152, 192, 110)}${estado}`);
 
@@ -102,16 +102,18 @@ const marcaDoApp = (id) => (ICONES[`b_${id}`] ? ic(`b_${id}`, 54) : html`<i clas
 const app = (id) => ficha(html`${marcaDoApp(id)}${id === 'carteira' ? 'Carteira' : nomeDoApp(id)}`);
 const listaDeApps = (ids) => ids.map((id, i) => html`${i ? (i === ids.length - 1 ? ' ou ' : ', ') : ''}${app(id)}`);
 
-const filtro = (alvo) => html`<hr class="ip-grosso"><div class="ip-linha ip-filtro"><span class="${alvo ? 'ip-toque ip-toque--linha' : ''}">${ficha('Mensagem')} contém ${ficha('R$')}</span>${tr('menos', 'azul')}</div>
+const filtro = (alvo, tirar = true) => html`<hr class="ip-grosso"><div class="ip-linha ip-filtro"><span class="${alvo ? 'ip-toque ip-toque--linha' : ''}">${ficha('Mensagem')} contém ${ficha('R$')}</span>${tirar ? tr('menos', 'azul') : ''}</div>
   <hr><div class="ip-linha ip-azul">${tr('maiscirculo', 'azul')}<span>Adicionar Filtro</span></div>`;
 /** A automação: `ids` são os bancos; `alvo` diz onde vai o anel (app, seta, lista ou filtro). */
 const automacao = (ids, { alvo = '', comFiltro = true } = {}) => html`<div class="ip-bloco"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${tr('sino', 'vermelho')}</i>Quando eu receber uma notificação do app ${ids.length
   ? html`${listaDeApps(ids)}${alvo === 'mais' ? toque(ficha(tr('maischip', 'azul'), 'ip-ficha--mais')) : ficha(tr('maischip', 'azul'), 'ip-ficha--mais')} ${alvo === 'seta' ? toque(tr('setacirculo', 'azul')) : tr('setacirculo', 'azul', 'vertical-align:-16px')}`
-  : toque(ficha('App', 'ip-ficha--vazia'))}</p>${comFiltro ? filtro(alvo === 'filtro') : ''}</div>`;
+  : toque(ficha('App', 'ip-ficha--vazia'))}</p>${comFiltro ? filtro(alvo === 'filtro', alvo !== 'mais') : ''}</div>`;
 
 const variavel = (nome, traco = 'sininho') => html`<span class="ip-var">${tr(traco, 'azul')}${nome}</span>`;
-const linhaDoTexto = (t) => html`${variavel('App', t)} | ${variavel('Título', t)} | ${variavel('Corpo', t)}`;
+const linhaDoTexto = (t, primeira = 'App') => html`${variavel(primeira, t)} | ${variavel('Título', t)} | ${variavel('Corpo', t)}`;
 const blocoTexto = (dentro, classe = '') => html`<div class="ip-bloco ip-bloco--texto ${classe}"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${ic('app_texto', 69)}</i>Texto</p><hr class="ip-grosso"><div class="ip-texto">${dentro}</div></div>`;
+/** O Texto que a IA monta: ela deixa a entrada inteira no lugar de App, e funciona. */
+const textoDaIA = () => blocoTexto(linhaDoTexto('entradinha', 'Entrada do Atalho'));
 const fio = html`<i class="ip-fio"></i>`;
 const envio = (url, linhas = '', seta = 'setacirculo') => html`<div class="ip-bloco"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${ic('app_url', 69)}</i>Obter conteúdo de ${url} ${seta ? tr(seta, 'azul', 'vertical-align:-16px') : ''}</p>${linhas}</div>`;
 const opcao = (nome, valor, alvo) => html`<hr class="${nome === 'Método' ? 'ip-grosso' : ''}"><div class="ip-linha"><span>${nome}</span>${alvo ? html`<b class="ip-toque ip-toque--valor">${valor}</b>` : valor ? html`<b>${valor}</b>` : tr('frente', 'frente')}</div>`;
@@ -120,10 +122,18 @@ const EXEMPLO = 'https://example.com';
 const URL_CURTA = 'https://firestore…';
 
 /** O bloco de envio que a IA deixou, com o endereço de exemplo. */
-export const trocarEndereco = () => editor(420, html`${blocoTexto(linhaDoTexto('entradinha'))}${fio}${envio(toque(ficha(EXEMPLO)))}`, { cab: cabVard });
+export const trocarEndereco = () => editor(420, html`${textoDaIA()}${fio}${envio(toque(ficha(EXEMPLO)))}`, { cab: cabVard });
 export const rodarAMao = () => editor(380, envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'Arquivo')}`, 'abaixo'), { cab: cabVard, rodape: barra(true) });
-export const marcarBancos = (id) => editor(351, html`${automacao([id], { alvo: 'mais' })}${blocoTexto(linhaDoTexto('entradinha'))}`, { cab: cabVard });
-export const rodar = () => editor(330, html`${blocoTexto(linhaDoTexto('entradinha'))}${fio}${envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'JSON')}${corpoJson}`, 'abaixo')}`, { cab: cabVard, rodape: barra(true) });
+export const marcarBancos = (ids) => editor(351, html`${automacao(ids, { alvo: 'mais' })}${textoDaIA()}`, { cab: cabVard });
+export const rodar = () => editor(330, html`${textoDaIA()}${fio}${envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'JSON')}${corpoJson}`, 'abaixo')}`, { cab: cabVard, rodape: barra(true) });
+
+/** O iPhone pergunta, na primeira vez, se o atalho pode falar com o endereço. */
+export const permitir = () => tela(html`<div class="ip-rolo" style="top:1102px">${envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'JSON')}`, 'abaixo')}</div>
+  ${cx(24, 135, 1122, 864, 150, 'aviso', 'ip-vidro')}${em(90, 189, ic('app_priv', 60))}${tx('Privacidade', 176, 220, { t: 45, p: 600, cor: 'fraco' })}
+  ${['Permitir que “Vard” se conecte a', '“firestore.googleapis.com”?'].map((t, i) => tx(t, 585, 330 + i * 75, { t: 60, p: 600, meio: true }))}
+  ${['Isso pode permitir que “Vard”', 'compartilhe conteúdo com', '“firestore.googleapis.com” e', 'potencialmente outros sites.'].map((t, i) => tx(t, 585, 487 + i * 75, { t: 57, meio: true }))}
+  ${cx(69, 792, 498, 162, 999, 'nao')}${tx('Não Permitir', 318, 874, { p: 500, meio: true })}${cx(603, 792, 498, 162, 999, 'azul')}${tx('Permitir', 852, 874, { p: 600, meio: true, cor: 'branco' })}
+  ${anel(603, 792, 498, 162)}${estado}`);
 
 // ---------- O caminho à mão ----------
 

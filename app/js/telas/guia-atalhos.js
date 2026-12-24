@@ -49,10 +49,11 @@ export function passosDoAtalho(dados) {
     ia: [
       criar,
       { titulo: 'Cole o pedido', texto: 'Copie, cole no campo Descrever um atalho e envie.', copiar: [['Pedido pronto', PEDIDO]], outro: 'mao', tela: ip.descrever },
-      { titulo: 'Toque em Editar', texto: 'O iPhone monta tudo sozinho. Se perguntar por um app, escolha o do seu banco. No resumo, toque em Editar.', tela: ip.montado },
-      { titulo: 'Confira os seus bancos', texto: `Veja se estão todos${meus.length ? `: ${juntar(nomes.slice(1))}` : ''}. Para pôr ou tirar um, toque no +.`, tela: () => ip.marcarBancos(ids[1]) },
+      { titulo: 'Toque em Editar', texto: 'O iPhone monta tudo sozinho. Se perguntar por um app, escolha o do seu banco. No resumo, toque em Editar. A cor pode ser outra.', tela: ip.montado },
+      { titulo: 'Confira os seus bancos', texto: `Veja se estão todos${meus.length ? `: ${juntar(nomes.slice(1))}` : ''}. Para pôr ou tirar um, toque no +.`, tela: () => ip.marcarBancos(ids.slice(1, 6)) },
       { titulo: 'Troque o endereço', texto: `Toque em ${EXEMPLO.slice(8)}, apague e cole o seu. Não mostre este endereço a ninguém.`, copiar: endereco, tela: ip.trocarEndereco },
-      { titulo: 'Faça o teste', texto: 'Toque em ▶ e em Permitir. Depois volte aqui e toque em Conferir.', abrir: true, tela: ip.rodar },
+      { titulo: 'Faça o teste', texto: 'Toque em ▶, embaixo à direita.', abrir: true, tela: ip.rodar },
+      { titulo: 'Toque em Permitir', texto: 'O iPhone só pergunta uma vez. Depois volte aqui e toque em Conferir.', tela: ip.permitir },
     ],
     mao: [
       { ...criar, texto: 'Abra o app Atalhos e toque no + de baixo. Se ele perguntar o que o atalho faz, toque em Editar.', outro: 'ia' },

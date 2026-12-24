@@ -5,14 +5,14 @@
   --ip-texto: #fff; --ip-pagina: #000; --ip-vidro: #1F1F1F; --ip-anel-vidro: #3A3A3C; --ip-seta: #262629; --ip-fraco: #98989F; --ip-sub: #A2A2AA; --ip-apagado: #8E8E93; --ip-morto: #55555A;
   --ip-azul: #0091FF; --ip-vermelho: #FF4245; --ip-branco: #fff; --ip-cartao: #1C1C1E; --ip-ficha: #0D2A42; --ip-grosso: #2C2C2E; --ip-fio: #3A3A3C; --ip-frente: #7C7C80; --ip-x: #48484A;
   --ip-painel: #232324; --ip-barra: #232324; --ip-busca: #333334; --ip-alca: #4F4F4F; --ip-linha: #363638; --ip-info: #48484A; --ip-marca: #AEAEB4; --ip-marcatxt: #fff; --ip-menu: #202020;
-  --ip-teclado: #1C1C1D; --ip-tecla: #434343; --ip-cartaoia: linear-gradient(#4A6BCA, #4667C8); --ip-tocaia: #738DD8; --ip-ponto: #B4C3EC;
+  --ip-teclado: #1C1C1D; --ip-tecla: #434343; --ip-cartaoia: linear-gradient(#FF8D71, #FF8769); --ip-tocaia: #FFA68D; --ip-ponto: #FFCDBF; --ip-aviso: #232324; --ip-nao: #39393B;
   --ip-roxo1: #C884F6; --ip-roxo2: #AE6BDC; --ip-laranja1: #FD9371; --ip-laranja2: #FD7A59; --ip-verdeq1: #3EDB64; --ip-verdeq2: #27C24A; --ip-azulq1: #5B7CDE; --ip-azulq2: #4263C5; --ip-violeta1: #9361CE; --ip-violeta2: #7A48B5;
 }
 [data-tema="claro"] :is(.ip, .ip-tela) {
   --ip-texto: #000; --ip-pagina: #F2F2F6; --ip-vidro: #F7F7FA; --ip-anel-vidro: #C4C4CA; --ip-seta: #DEDEE3; --ip-fraco: #808087; --ip-sub: #7D7D80; --ip-apagado: #808087; --ip-morto: #B5B5BA;
   --ip-azul: #0088FE; --ip-vermelho: #FE373C; --ip-cartao: #fff; --ip-ficha: #ECF6FF; --ip-grosso: #EEEEEF; --ip-fio: #D8D8DB; --ip-frente: #8A8A8E; --ip-x: #DCDCDD;
   --ip-painel: #F2F2F5; --ip-barra: #E9E9EE; --ip-busca: #D8D8DD; --ip-alca: #C5C5C9; --ip-linha: #fff; --ip-info: #F2F2F6; --ip-marca: #808087; --ip-menu: #F7F8FF;
-  --ip-teclado: #E0E1E8; --ip-tecla: #fff;
+  --ip-teclado: #E0E1E8; --ip-tecla: #fff; --ip-aviso: #F9FAFC; --ip-nao: #E8EAE9;
   --ip-roxo1: #D591FF; --ip-roxo2: #BC78E9; --ip-laranja1: #FF9B7C; --ip-laranja2: #FF8363; --ip-verdeq1: #56E574; --ip-verdeq2: #3ECC5A; --ip-violeta1: #9F6BDF; --ip-violeta2: #8652C4;
 }
 [data-tema="claro"] .ip-lisa { --ip-pagina: #FDFDFE; }
@@ -36,8 +36,8 @@
 .ip-quadro > b { position: absolute; right: 47px; top: 44px; display: grid; place-items: center; width: 86px; height: 86px; border-radius: 50%; background: rgba(255,255,255,.24); }
 .ip-quadro > p { position: absolute; left: 48px; bottom: 39px; font-size: 51px; font-weight: 600; line-height: 65px; }
 .ip-pergunta { border-radius: 200px; background: radial-gradient(90% 90% at 50% 75%, rgba(40,200,80,.22), transparent 72%); box-shadow: inset 0 0 0 3px var(--ip-anel-vidro); }
-.ip-cartaoia { box-shadow: 0 0 0 4px rgba(255,255,255,.75), 0 0 0 7px rgba(70,103,200,.35); }
-.ip-brilho { position: absolute; left: 0; top: 1100px; width: 1170px; height: 900px; background: radial-gradient(50% 50% at 50% 35%, rgba(70,103,200,.16), transparent); }
+.ip-cartaoia { box-shadow: 0 0 0 4px rgba(255,255,255,.75), 0 0 0 7px rgba(255,135,105,.35); }
+.ip-brilho { position: absolute; left: 0; top: 1100px; width: 1170px; height: 900px; background: radial-gradient(50% 50% at 50% 35%, rgba(255,135,105,.14), transparent); }
 
 .ip-topo { position: absolute; inset: 0 0 auto; height: 302px; background: var(--ip-pagina); border-bottom: 2px solid var(--ip-fio); }
 .ip-nome { position: absolute; left: 585px; top: 171px; transform: translateX(-50%); display: flex; align-items: center; gap: 20px; height: 72px; white-space: nowrap; }
