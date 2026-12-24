@@ -49,6 +49,24 @@ const { preparar } = require('./comum.cjs');
     await ctx.close();
   }
 
+  /** Folha Adicionais: a periculosidade desliga a insalubridade sem tirar nada do lugar. */
+  async function conferirAdicionais(pg, onde) {
+    const estado = () => pg.evaluate(() => {
+      const l = document.querySelector('.folha [name=insalubridade]');
+      return { posicoes: [...document.querySelectorAll('.folha .interruptor, .folha .campo, .folha [type=submit]')].map((e) => e.getBoundingClientRect().top), valor: l.value, desligada: l.disabled, visivel: l.checkVisibility(), dica: l.closest('.campo').querySelector('small').textContent };
+    });
+    const parados = (a, b) => a.posicoes.every((y, i) => Math.abs(y - b.posicoes[i]) <= 1); // 1 px: arredondamento da animação de entrada
+    const tocar = async () => { await pg.click('.folha .interruptor:has([name=periculosidade])'); await pg.waitForTimeout(350); return estado(); };
+    await pg.selectOption('.folha [name=insalubridade]', '20'); await pg.waitForTimeout(350);
+    const antes = await estado(); await print(pg, `adicionais-${onde}-sem`);
+    const com = await tocar(); await print(pg, `adicionais-${onde}-com`);
+    conferir(com.visivel && com.desligada && com.valor === '0' && /Não acumula/.test(com.dica), `${onde}: insalubridade com periculosidade: ${JSON.stringify(com)}`);
+    conferir(parados(com, antes), `${onde}: os campos mudaram de lugar: ${antes.posicoes} → ${com.posicoes}`);
+    const depois = await tocar();
+    conferir(parados(depois, antes) && depois.valor === '20' && !depois.desligada && depois.dica === antes.dica, `${onde}: a insalubridade não voltou: ${JSON.stringify(depois)}`);
+    await tocar();
+  }
+
   // ---------- Primeira visita ao Perfil: só o convite em destaque ----------
   {
     const { ctx, pg } = await abrir({ tela: 'perfil' });
@@ -74,13 +92,25 @@ const { preparar } = require('./comum.cjs');
     const continuar = async (id) => { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(150); };
     await continuar('contrato'); await continuar('pagamento'); await continuar('vale');
     await print(pg, 'guia-4');
-    await continuar('adicionais'); await continuar('dependentes'); await continuar('tom'); await salvar(pg);
+    await continuar('adicionais'); await conferirAdicionais(pg, 'guia'); await continuar('dependentes'); await continuar('tom'); await salvar(pg);
     const pn = await ultima(pg, 'perfilNorte');
     conferir(pn.guia === true && pn.pctVale === 40, 'guia gravou errado: ' + JSON.stringify(pn));
+    conferir(pn.adicionais.periculosidade === true && pn.adicionais.insalubridade === 0, 'adicionais gravados: ' + JSON.stringify(pn.adicionais));
     conferir(!(await pg.$('.per-guia')), 'convite do guia ficou na tela');
     await ir(pg, 'inicio');
     conferir((await textos(pg, '.ini-saldo__topo b')).slice(0, 2).join() === 'Salário,Vale', 'saldos de quem começou: ' + await textos(pg, '.ini-saldo__topo b'));
     await print(pg, 'inicio-novo', true); await semVazar(pg, '.inicio', 'início novo');
+    await ctx.close();
+  }
+
+  // ---------- Adicionais pelo Perfil, nos dois temas e em tela estreita ----------
+  for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
+    const { ctx, pg } = await abrir({ tela: 'perfil', tema, largura });
+    await abrirFolha(pg, '[data-folha=adicionais]'); await conferirAdicionais(pg, `perfil-${tema}`); await salvar(pg);
+    conferir(/Periculosidade/.test(await texto(pg, '[data-folha=adicionais]')) && !/Insalubridade/.test(await texto(pg, '[data-folha=adicionais]')), 'resumo dos adicionais');
+    // Reaberta com a periculosidade já gravada, a lista está lá, desligada.
+    await abrirFolha(pg, '[data-folha=adicionais]');
+    conferir(await pg.$eval('.folha [name=insalubridade]', (l) => l.disabled && l.checkVisibility()), 'insalubridade sumiu ao reabrir');
     await ctx.close();
   }
 

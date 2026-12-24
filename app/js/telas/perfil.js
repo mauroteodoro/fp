@@ -152,7 +152,7 @@ const FOLHAS = {
         <p class="suave pequeno" data-horas-noite></p>
       </div>
       ${interruptor('periculosidade', 'Periculosidade', !!a.periculosidade, '30% do salário')}
-      <div data-se-insalubridade ${a.periculosidade ? 'hidden' : ''}>${campoLista('insalubridade', 'Insalubridade', [[0, 'Não recebo'], [10, 'Grau mínimo, 10%'], [20, 'Grau médio, 20%'], [40, 'Grau máximo, 40%']], a.insalubridade || 0)}</div>
+      ${campoLista('insalubridade', 'Insalubridade', [[0, 'Não recebo'], [10, 'Grau mínimo, 10%'], [20, 'Grau médio, 20%'], [40, 'Grau máximo, 40%']], a.insalubridade || 0, DICA_INSALUBRIDADE)}
       ${campoLista('dsr', 'Descanso sobre horas extras', [['dias', 'Pelos dias do mês (mais comum)'], ['sexto', 'Um sexto (regra do Ministério do Trabalho)']], n.dsr || 'dias', 'Na dúvida, compare com a linha DSR do seu holerite.')}`, op);
   },
   dependentes: (d, _h, op) => folhaForm('dependentes', 'Dependentes', html`
@@ -161,6 +161,7 @@ const FOLHAS = {
     ${campoSegmento('Como ele deve falar com você', 'tom', Object.entries(TONS), tomAtual())}
     <p class="suave pequeno">O Sincerão zoa e fala palavrão. Dá para trocar depois em Configurações.</p>`, op),
 };
+const DICA_INSALUBRIDADE = 'Calculada sobre o salário mínimo.';
 const PASSOS = ['salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes', 'tom'];
 const passosDaPessoa = (p) => (ehPJ(p) ? [...PASSOS.slice(0, 3), 'tom'] : PASSOS);
 
@@ -191,6 +192,18 @@ const folhaPessoa = (dados) => folhaForm('pessoa', 'Você', html`
   <p class="suave pequeno">No alto do app aparece só o primeiro nome.</p>`);
 
 // ---------- Interação ----------
+
+/**
+ * As duas não se somam (CLT, art. 193): com periculosidade, a insalubridade fica
+ * no mesmo lugar, desligada e em "Não recebo"; sem ela, volta ao que estava marcado.
+ * A dica troca de texto, sempre com uma linha, para a folha não mudar de altura.
+ */
+function acertarInsalubridade(lista, comPericulosidade) {
+  if (lista.disabled === comPericulosidade) return;
+  if (comPericulosidade) { lista.dataset.antes = lista.value; lista.value = '0'; } else lista.value = lista.dataset.antes || '0';
+  lista.disabled = comPericulosidade;
+  lista.closest('.campo').querySelector('small').textContent = comPericulosidade ? 'Não acumula com a periculosidade.' : DICA_INSALUBRIDADE;
+}
 
 /** Lê a folha e devolve só os campos que ela tem, no formato de salvarTrabalho. */
 function lerFolha(id, form) {
@@ -252,7 +265,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     }
     if (el.noturno) {
       mostrar('[data-se-noturno]', el.noturno.checked);
-      mostrar('[data-se-insalubridade]', !el.periculosidade.checked);
+      acertarInsalubridade(el.insalubridade, el.periculosidade.checked);
       const h = horasNoturnasPorDia({ entrada: el.entrada.value, saida: el.saida.value, intervalo: el.intervalo.value });
       form.querySelector('[data-horas-noite]').textContent = h ? `São ${nHoras(h)} horas noturnas por dia: cada 52min30 conta como uma hora.` : 'Este horário não tem horas noturnas.';
     }
