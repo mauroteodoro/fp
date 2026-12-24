@@ -42,34 +42,50 @@ const quadro = (x, y, cor, traco, linhas) => html`<div class="ip-quadro" style="
 export const biblioteca = () => tela(html`
   ${voltar(48)}${cx(779, 141, 343, 132, 999, 'vidro', 'ip-vidro')}${tx('Selecionar', 951, 208, { meio: true, p: 500 })}
   ${tx('Todos os Atalhos', 48, 376, { t: 102, p: 700 })}
-  ${quadro(48, 471, 'roxo', 'camadas', 'Nível da Bateria')}
-  ${em(60, 890, tr('pasta', 'azul'))}${tx('Primeiros Atalhos', 157, 918, { t: 60, p: 600 })}${em(1064, 892, tr('maisazul', 'azul'))}
-  ${quadro(48, 999, 'laranja', 'pausa', 'Fazer uma Pausa')}${quadro(600, 999, 'verdeq', 'msg', seguro('Mensagem com<br>Última Imagem'))}
-  ${quadro(48, 1368, 'azulq', 'onda', 'Atalho do Shazam')}${quadro(600, 1368, 'violeta', 'camadas', seguro('O que é<br>um atalho?'))}
+  ${cx(48, 463, 1074, 127, 999, 'campo')}${em(86, 496, tr('busca'))}${tx('Buscar', 168, 527, { cor: 'fraco' })}${em(1020, 492, tr('mic'))}
+  ${em(60, 716, tr('pasta', 'azul'))}${tx('Primeiros Atalhos', 157, 744, { t: 60, p: 600 })}${em(1064, 718, tr('maisazul', 'azul'))}
+  ${quadro(48, 825, 'laranja', 'pausa', 'Fazer uma Pausa')}${quadro(600, 825, 'verdeq', 'msg', seguro('Mensagem com<br>Última Imagem'))}
+  ${quadro(48, 1194, 'azulq', 'onda', 'Atalho do Shazam')}${quadro(600, 1194, 'violeta', 'camadas', seguro('O que é<br>um atalho?'))}
   ${vidro(485, 2228, 202, 'mais', 64, 64)}${anel(485, 2228, 202, 202)}${estado}`, 'ip-lisa');
 
 // ---------- Descrever para a IA ----------
 
-const teclado = () => {
-  const linha = (letras, x, y) => [...letras].map((l, i) => html`${cx(x + i * 115, y, 94, 129, 26, 'tecla')}${tx(l, x + i * 115 + 47, y + 64, { t: 66, meio: true })}`);
-  return html`${cx(0, 1548, 1170, 1100, 78, 'teclado')}
-    ${['Eu', 'Não', 'O'].map((t, i) => tx(t, 195 + i * 390, 1623, { meio: true, cor: 'fraco' }))}${cx(388, 1590, 3, 66, 0, 'fio')}${cx(778, 1590, 3, 66, 0, 'fio')}
-    ${linha('QWERTYUIOP', 21, 1704)}${linha('ASDFGHJKL', 78, 1866)}${linha('ZXCVBNM', 193, 2028)}
-    ${cx(21, 2028, 129, 129, 26, 'tecla')}${em(52, 2064, tr('shift'))}${cx(1021, 2028, 128, 129, 26, 'tecla')}${em(1053, 2066, tr('apagar'))}
-    ${cx(21, 2190, 123, 129, 26, 'tecla')}${tx('123', 82, 2254, { t: 48, meio: true })}${cx(164, 2190, 124, 129, 26, 'tecla')}${em(196, 2220, tr('emoji'))}
-    ${cx(308, 2190, 553, 129, 26, 'tecla')}${cx(882, 2190, 267, 129, 26, 'tecla')}${em(985, 2222, tr('enter'))}${em(85, 2370, tr('globo', 'texto'))}${em(1012, 2364, tr('mictec', 'texto'))}`;
+const letras = (minusculas) => {
+  const linha = (l, x, y) => [...(minusculas ? l.toLowerCase() : l)].map((c, i) => html`${cx(x + i * 115, y, 94, 129, 26, 'tecla')}${tx(c, x + i * 115 + 47, y + (minusculas ? 60 : 64), { t: minusculas ? 72 : 66, meio: true })}`);
+  return html`${linha('QWERTYUIOP', 21, 1704)}${linha('ASDFGHJKL', 78, 1866)}${linha('ZXCVBNM', 193, 2028)}
+    ${cx(21, 2028, 129, 129, 26, 'tecla')}${minusculas ? em(46, 2056, seguro('<svg class="ip-svg" width="78" height="72" viewBox="0 0 26 24"><path d="M13 3 4 12.4h4.6V20h8.8v-7.6H22Z"/></svg>')) : em(52, 2064, tr('shift'))}${cx(1021, 2028, 128, 129, 26, 'tecla')}${em(1053, 2066, tr('apagar'))}
+    ${cx(21, 2190, 123, 129, 26, 'tecla')}${tx('123', 82, 2254, { t: 48, meio: true })}${cx(164, 2190, 124, 129, 26, 'tecla')}${em(196, 2220, tr('emoji'))}${em(85, 2370, tr('globo', 'texto'))}`;
 };
-export const descrever = () => tela(html`
-  ${voltar()}${tx('Novo Atalho', 546, 210, { meio: true, p: 600 })}${cx(693, 182, 52, 52, 99, 'seta')}${em(702, 196, tr('baixo', 'fraco'))}
-  ${cx(876, 141, 234, 132, 999, 'vidro', 'ip-vidro')}${tx('Editar', 993, 210, { meio: true, p: 500 })}
-  <div class="ip-cx ip-pergunta" style="${lugar(93, 396, 984, 726)}"></div>
-  ${tx('O que você quer que o', 585, 689, { t: 66, p: 600, meio: true })}${tx('atalho faça?', 585, 772, { t: 66, p: 600, meio: true })}
-  ${tx('“Compare documentos no', 585, 865, { t: 48, p: 500, cor: 'fraco', meio: true })}${tx('app Arquivos”', 585, 924, { t: 48, p: 500, cor: 'fraco', meio: true })}
-  ${cx(36, 1361, 923, 150, 999, 'vidro', 'ip-vidro')}${cx(82, 1404, 6, 64, 3, 'azul')}${tx('Descrever um atalho', 88, 1437, { cor: 'fraco' })}
-  ${vidro(983, 1361, 151, 'fechar', 49, 49)}${teclado()}${anel(36, 1361, 923, 150)}${estado}`);
+const teclado = (minusculas = false) => html`${cx(0, 1548, 1170, 1100, 78, 'teclado')}
+  ${[minusculas ? 'Se' : 'Eu', 'Não', 'O'].map((t, i) => tx(t, 195 + i * 390, 1623, { meio: true, cor: 'fraco' }))}${cx(388, 1590, 3, 66, 0, 'fio')}${cx(778, 1590, 3, 66, 0, 'fio')}
+  ${letras(minusculas)}${cx(308, 2190, 553, 129, 26, 'tecla')}${cx(882, 2190, 267, 129, 26, 'tecla')}${em(985, 2222, tr('enter'))}${em(1012, 2364, tr('mictec', 'texto'))}`;
+/** O teclado de endereços, com a barra de variáveis em cima. */
+const tecladoUrl = (alvo) => html`${cx(0, 1632, 1170, 1000, 78, 'teclado')}${letras(true)}
+  ${[['.', 307, 173], ['/', 501, 173], ['.com', 691, 170]].map(([t, x, w]) => html`${cx(x, 2190, w, 129, 26, 'tecla')}${tx(t, x + w / 2, 2252, { t: t.length > 1 ? 48 : 60, meio: true })}`)}
+  ${cx(882, 2190, 267, 129, 26, 'azul')}${em(988, 2228, tr('certo', 'branco'))}
+  ${cx(49, 1438, 895, 144, 999, 'vidro', 'ip-vidro')}${tx('Selecionar Variável', 98, 1510, { p: 500 })}${cx(585, 1474, 3, 72, 0, 'fio')}${em(627, 1481, ic('app_texto', 58))}${tx('Texto', 706, 1510, { p: 500 })}
+  ${vidro(978, 1438, 145, 'fechar', 46, 46)}${alvo === 'apagar' ? anel(1021, 2028, 128, 129, 26) : ''}${alvo === 'certo' ? anel(882, 2190, 267, 129, 26) : ''}`;
+/** O menu que aparece ao tocar num campo vazio. */
+const menuColar = (y) => html`<div class="ip-cx ip-colar ip-vidro" style="${lugar(48, y, 1034, 129)}"><b class="ip-toque">Colar</b><i></i><span>Preenchimento Automático</span><i></i>${seguro('<svg class="ip-svg" width="48" height="48" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M2.7 13.5c3-2.6 6-3.4 9.3-3.4s6.3.8 9.3 3.4"/></svg>')}</div>`;
+
+const topoIA = (nome, editar) => html`${voltar()}${tx(nome, 546, 210, { meio: true, p: 600 })}${cx(693, 182, 52, 52, 99, 'seta')}${em(702, 196, tr('baixo', 'fraco'))}
+  ${cx(876, 141, 234, 132, 999, 'vidro', 'ip-vidro')}${tx('Editar', 993, 210, { meio: true, p: 500, cor: editar ? 'texto' : 'morto' })}${estado}`;
+const luz = (h) => html`<div class="ip-luz" style="top:${396 + h - 120}px"></div><div class="ip-cx ip-pergunta" style="${lugar(95, 396, 981, h)}"></div>`;
+const campoIA = (texto) => html`${cx(95, 2289, 981, 149, 999, 'vidro', 'ip-vidro')}${tx(texto, 146, 2363, { cor: 'fraco' })}`;
+
+/** Descrever para a IA: `quando` é '' (vazio), 'colar' (com o menu) ou 'escrito'. */
+export const descrever = (quando = '', pedido = '') => tela(html`${topoIA('Novo Atalho', true)}${luz(724)}
+  ${tx('O que você quer que o', 585, 687, { t: 66, p: 600, meio: true, cor: 'tintaia' })}${tx('atalho faça?', 585, 770, { t: 66, p: 600, meio: true, cor: 'tintaia' })}
+  ${tx('“Dite minha ideia e salve-a na área de', 585, 863, { t: 45, p: 500, cor: 'fraco', meio: true })}${tx('transferência”', 585, 922, { t: 45, p: 500, cor: 'fraco', meio: true })}
+  ${quando === 'escrito' ? html`<div class="ip-cx ip-vidro ip-escrito" style="${lugar(43, 640, 1094, 872)}"><p>${pedido}</p><span class="ip-toque">${seguro('<svg class="ip-svg" width="78" height="78" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5"/><path d="M13 19V7.5M8.3 12 13 7.3 17.7 12"/></svg>')}</span></div>`
+    : html`${cx(36, 1361, 923, 150, 999, 'vidro', 'ip-vidro')}${cx(82, 1404, 6, 64, 3, 'azul', 'ip-cursor')}${tx('Descrever um atalho', 88, 1437, { cor: 'fraco' })}${vidro(983, 1361, 151, 'fechar', 49, 49)}`}
+  ${quando === 'colar' ? menuColar(1229) : ''}${teclado(quando === 'escrito')}${quando ? '' : anel(36, 1361, 923, 150)}`);
+/** A IA trabalhando: o cartão com luz e uma frase que muda. */
+export const esperar = (frase) => tela(html`${topoIA('Novo Atalho', false)}${luz(724)}<div class="ip-cx ip-reflexo" style="${lugar(95, 396, 981, 724)}"></div>
+  <span class="ip-frasia">${frase}</span>${campoIA('Descrever um atalho')}`);
 
 /** O que a IA montou: o cartão com o resumo. */
-export const montado = () => tela(html`
+export const montado = (tocar = true) => tela(html`
   ${voltar()}${tx('Vard', 492, 210, { p: 600 })}${cx(624, 182, 52, 52, 99, 'seta')}${em(633, 196, tr('baixo', 'fraco'))}
   ${cx(737, 141, 373, 132, 999, 'vidro', 'ip-vidro')}${em(774, 171, tr('desfazer'))}${tx('Editar', 941, 210, { p: 500 })}
   <div class="ip-brilho"></div>${cx(96, 400, 978, 936, 220, 'cartaoia', 'ip-cartaoia')}
@@ -77,18 +93,17 @@ export const montado = () => tela(html`
   ${[['Quando uma notificação', 218, 796], ['for recebida:', 218, 871], ['Formatar texto da', 278, 991], ['notificação', 278, 1066], ['Obter conteúdo de URL', 278, 1186]].map(([t, x, y]) => tx(t, x, y, { t: 57, p: 500, cor: 'branco' }))}
   ${cx(216, 978, 24, 24, 99, 'ponto')}${cx(216, 1173, 24, 24, 99, 'ponto')}
   ${em(326, 1398, tr('comunicar', 'apagado'))}${tx('Comunicar Problema', 418, 1432, { t: 45, p: 500, cor: 'apagado' })}
-  ${cx(95, 2284, 980, 152, 999, 'vidro', 'ip-vidro')}${tx('Descreva uma alteração', 146, 2362, { cor: 'fraco' })}
-  ${anel(912, 152, 192, 110)}${estado}`);
+  ${campoIA('Descreva uma alteração')}${tocar ? anel(912, 152, 192, 110) : ''}${estado}`);
 
 // ---------- Editor ----------
 
 const cabecalho = (nome, icone) => html`<div class="ip-topo"></div>${voltar()}
-  <span class="ip-nome">${ic(icone, 72)}<b>${nome}</b><i>${tr('baixo', 'fraco')}</i></span>${vidro(978, 141, 132, 'flor', 25, 25)}${estado}`;
+  <span class="ip-nome">${icone ? ic(icone, 72) : html`<i class="ip-vard">${tr('sinoia', 'branco')}</i>`}<b>${nome}</b><i>${tr('baixo', 'fraco')}</i></span>${vidro(978, 141, 132, 'flor', 25, 25)}${estado}`;
 const cabNovo = cabecalho('Novo Atalho', 'app_atalho');
-const cabVard = cabecalho('Vard', 'app_vard');
-const barra = (rodar = false) => html`${cx(60, 2097, 1050, 375, 150, 'barra', 'ip-vidro')}${cx(495, 2116, 180, 12, 9, 'alca')}
+const cabVard = cabecalho('Vard');
+const barra = (rodar = false, parar = false) => html`${cx(60, 2097, 1050, 375, 150, 'barra', 'ip-vidro')}${cx(495, 2116, 180, 12, 9, 'alca')}
   ${cx(120, 2151, 930, 132, 999, 'busca')}${em(158, 2186, tr('busca'))}${tx('Buscar', 240, 2220, { cor: 'fraco' })}${em(953, 2185, tr('mic'))}
-  ${em(156, 2326, tr('desfazer'))}${em(352, 2326, tr('refazer', 'morto'))}${em(550, 2330, tr('info'))}${em(750, 2322, tr('compartilhar'))}${em(950, 2330, tr('rodar'))}${rodar ? anel(926, 2310, 114, 114) : ''}`;
+  ${em(156, 2326, tr('desfazer'))}${em(352, 2326, tr('refazer', 'morto'))}${em(550, 2330, tr('info'))}${em(750, 2322, tr('compartilhar'))}${parar ? cx(952, 2338, 56, 56, 8, 'texto') : em(950, 2330, tr('rodar'))}${rodar ? anel(926, 2310, 114, 114) : ''}`;
 /** O conteúdo que rola, a partir de `y` da tela. */
 const editor = (y, blocos, { cab = cabNovo, rodape = barra() } = {}) => tela(html`<div class="ip-rolo" style="top:${y}px">${blocos}</div>${cab}${rodape}`);
 
@@ -99,15 +114,32 @@ const NOME_NO_IPHONE = { caixa: 'CAIXA', xp: 'Investimentos' };
 /** Como o app do banco se chama no iPhone. */
 export const nomeDoApp = (id) => NOME_NO_IPHONE[id] || BANCOS[id].nome;
 const marcaDoApp = (id) => (ICONES[`b_${id}`] ? ic(`b_${id}`, 54) : html`<i class="ip-logo"><img src="${logoDoBanco(id)}" alt=""></i>`);
-const app = (id) => ficha(html`${marcaDoApp(id)}${id === 'carteira' ? 'Carteira' : nomeDoApp(id)}`);
+const app = (id) => ficha(html`${marcaDoApp(id)}${{ carteira: 'Carteira', rico: 'RICO' }[id] || nomeDoApp(id)}`);
+/** Quando um app cai na linha de baixo, o iPhone emenda as duas pontas: o fundo dele
+ *  começa no fim da linha de cima e vem da borda na de baixo. Chamar com a tela já no lugar. */
+export function emendarApps(raiz) {
+  raiz.querySelectorAll('.ip-frase').forEach((frase) => {
+    const caixa = frase.getBoundingClientRect(), px = 1074 / caixa.width;
+    [...frase.querySelectorAll(':scope > .ip-ficha')].reduce((antes, f) => {
+      const a = antes?.getBoundingClientRect(), b = f.getBoundingClientRect();
+      const inicio = a ? (a.right - caixa.left) * px + 48 : 0;
+      if (a && b.top > a.bottom - 2 && inicio < 960 && f.firstElementChild && !f.classList.contains('ip-ficha--mais')) {
+        const ponta = document.createElement('i');
+        ponta.className = 'ip-ponta'; ponta.style.left = `${inicio}px`; ponta.style.top = `${(a.top - caixa.top) * px}px`;
+        frase.append(ponta); f.classList.add('ip-ficha--emenda');
+      }
+      return f;
+    }, null);
+  });
+}
 const listaDeApps = (ids) => ids.map((id, i) => html`${i ? (i === ids.length - 1 ? ' ou ' : ', ') : ''}${app(id)}`);
 
 const filtro = (alvo, tirar = true) => html`<hr class="ip-grosso"><div class="ip-linha ip-filtro"><span class="${alvo ? 'ip-toque ip-toque--linha' : ''}">${ficha('Mensagem')} contém ${ficha('R$')}</span>${tirar ? tr('menos', 'azul') : ''}</div>
   <hr><div class="ip-linha ip-azul">${tr('maiscirculo', 'azul')}<span>Adicionar Filtro</span></div>`;
 /** A automação: `ids` são os bancos; `alvo` diz onde vai o anel (app, seta, lista ou filtro). */
-const automacao = (ids, { alvo = '', comFiltro = true } = {}) => html`<div class="ip-bloco"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${tr('sino', 'vermelho')}</i>Quando eu receber uma notificação do app ${ids.length
+const automacao = (ids, { alvo = '', comFiltro = true, tirar = true, so = false } = {}) => (so ? html`<div class="ip-bloco">${filtro(false, false)}</div>` : html`<div class="ip-bloco"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${tr('sino', 'vermelho')}</i>Quando eu receber uma notificação do app ${ids.length
   ? html`${listaDeApps(ids)}${alvo === 'mais' ? toque(ficha(tr('maischip', 'azul'), 'ip-ficha--mais')) : ficha(tr('maischip', 'azul'), 'ip-ficha--mais')} ${alvo === 'seta' ? toque(tr('setacirculo', 'azul')) : tr('setacirculo', 'azul', 'vertical-align:-16px')}`
-  : toque(ficha('App', 'ip-ficha--vazia'))}</p>${comFiltro ? filtro(alvo === 'filtro', alvo !== 'mais') : ''}</div>`;
+  : toque(ficha('App', 'ip-ficha--vazia'))}</p>${comFiltro ? filtro(alvo === 'filtro', tirar) : ''}</div>`);
 
 const variavel = (nome, traco = 'sininho') => html`<span class="ip-var">${tr(traco, 'azul')}${nome}</span>`;
 const linhaDoTexto = (t, primeira = 'App') => html`${variavel(primeira, t)} | ${variavel('Título', t)} | ${variavel('Corpo', t)}`;
@@ -121,19 +153,61 @@ const corpoJson = html`<hr><div class="ip-linha ip-campo"><i class="ip-tira"></i
 const EXEMPLO = 'https://example.com';
 const URL_CURTA = 'https://firestore…';
 
-/** O bloco de envio que a IA deixou, com o endereço de exemplo. */
-export const trocarEndereco = () => editor(420, html`${textoDaIA()}${fio}${envio(toque(ficha(EXEMPLO)))}`, { cab: cabVard });
 export const rodarAMao = () => editor(380, envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'Arquivo')}`, 'abaixo'), { cab: cabVard, rodape: barra(true) });
-export const marcarBancos = (ids) => editor(351, html`${automacao(ids, { alvo: 'mais' })}${textoDaIA()}`, { cab: cabVard });
-export const rodar = () => editor(330, html`${textoDaIA()}${fio}${envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'JSON')}${corpoJson}`, 'abaixo')}`, { cab: cabVard, rodape: barra(true) });
 
+// ---------- O atalho que a IA montou, no editor ----------
+
+const receber = html`<i class="ip-fio ip-fio--topo"></i><div class="ip-bloco ip-receber"><p class="ip-frase"><i class="ip-marca">${tr('entrada', 'azul')}</i>Receber ${ficha('Apps e mais 18')} de<br>${ficha('Lugar Nenhum', 'ip-ficha--vazia')}</p><p class="ip-senao">Se não houver entrada:</p><p class="ip-frase">${ficha('Continuar')}</p></div>`;
+/** O endereço quebrado em linhas, como o iPhone faz: a primeira fica ao lado da frase. */
+const enderecoEm = (linhas, { estilo = '', cursor = false, alvo = false } = {}) => html`<div class="ip-bloco ip-url ${estilo}"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${ic('app_url', 69)}</i>Obter conteúdo de ${linhas.length ? html`<span class="ip-url__um">${linhas[0]}</span>` : ''}</p>
+  ${linhas.slice(1).map((l, i) => html`<p class="ip-url__linha ${i === linhas.length - 2 ? 'ip-url__fim' : ''}"><span class="${alvo ? 'ip-toque' : ''}">${l}${cursor && i === linhas.length - 2 ? html`<i class="ip-cursor"></i>` : ''}</span>${i === linhas.length - 2 ? tr('setacirculo', 'azul') : ''}</p>`)}
+  ${linhas.length ? '' : html`<p class="ip-url__linha ip-url__fim ip-url__vazio"><span class="${alvo ? 'ip-toque' : ''}"><i class="ip-cursor"></i>URL</span>${tr('setacirculo', 'azul')}</p>`}</div>`;
+const DE_EXEMPLO = ['https://', 'example.com'];
+/** O endereço de verdade é secreto: no lugar do código vão pontos. */
+const DO_VARD = ['https://', 'firestore.googleapis.com/v1/', 'projects/financas-pessoais-mauro/', 'databases/(default)/documents/', 'caixa/', '•••••••••••••••••••••••••••••/', '••••••••••••••••••'];
+const atalho = (ids, url, alvo = '') => editor(350, html`${receber}${automacao(ids, { alvo, tirar: false })}${textoDaIA()}${fio}${url}`, { cab: cabVard });
+
+/** O editor aberto, com os bancos que a IA achou. */
+export const verBancos = (ids) => atalho(ids, enderecoEm(DE_EXEMPLO), 'mais');
+/** O fim do editor, com o teclado aberto. */
+const comTeclado = (url, alvo, menu = '', y = 330) => tela(html`<div class="ip-rolo" style="top:${y}px">${automacao([], { so: true })}${textoDaIA()}${fio}${url}</div>${menu}${cabVard}${tecladoUrl(alvo)}`);
+export const acharEndereco = (ids) => atalho(ids, enderecoEm(DE_EXEMPLO, { alvo: true }));
+export const apagarEndereco = (texto) => comTeclado(texto ? enderecoEm(texto.length > 8 ? ['https://', texto.slice(8)] : ['', texto], { estilo: 'ip-url--escrevendo', cursor: true }) : enderecoEm([], { estilo: 'ip-url--escrevendo' }), 'apagar', '', 235);
+export const colarEndereco = (menu) => comTeclado(enderecoEm([], { estilo: 'ip-url--escrevendo', alvo: !menu }), '', menu ? menuColar(1092) : '');
+export const enderecoColado = () => comTeclado(enderecoEm(DO_VARD, { estilo: 'ip-url--escrevendo' }), 'certo');
+const pronto = (estilo, rodape, fim = '', y = 330) => tela(html`<div class="ip-rolo" style="top:${y}px">${automacao([], { so: true })}${textoDaIA()}${fio}${enderecoEm(DO_VARD, { estilo })}${fim}</div>${cabVard}${rodape}`);
+export const enderecoTrocado = () => pronto('', barra());
+export const rodar = () => pronto('', barra(true));
 /** O iPhone pergunta, na primeira vez, se o atalho pode falar com o endereço. */
-export const permitir = () => tela(html`<div class="ip-rolo" style="top:1102px">${envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'JSON')}`, 'abaixo')}</div>
-  ${cx(24, 135, 1122, 864, 150, 'aviso', 'ip-vidro')}${em(90, 189, ic('app_priv', 60))}${tx('Privacidade', 176, 220, { t: 45, p: 600, cor: 'fraco' })}
+export const permitir = () => tela(html`<div class="ip-rolo" style="top:1102px">${enderecoEm(DO_VARD, { estilo: 'ip-url--rodando' })}</div>${barra(false, true)}
+  <div class="ip-aviso">${cx(24, 135, 1122, 864, 150, 'aviso', 'ip-vidro')}${em(90, 189, ic('app_priv', 60))}${tx('Privacidade', 176, 220, { t: 45, p: 600, cor: 'fraco' })}
   ${['Permitir que “Vard” se conecte a', '“firestore.googleapis.com”?'].map((t, i) => tx(t, 585, 330 + i * 75, { t: 60, p: 600, meio: true }))}
   ${['Isso pode permitir que “Vard”', 'compartilhe conteúdo com', '“firestore.googleapis.com” e', 'potencialmente outros sites.'].map((t, i) => tx(t, 585, 487 + i * 75, { t: 57, meio: true }))}
   ${cx(69, 792, 498, 162, 999, 'nao')}${tx('Não Permitir', 318, 874, { p: 500, meio: true })}${cx(603, 792, 498, 162, 999, 'azul')}${tx('Permitir', 852, 874, { p: 600, meio: true, cor: 'branco' })}
-  ${anel(603, 792, 498, 162)}${estado}`);
+  ${anel(603, 792, 498, 162)}</div>${estado}`);
+/** Depois de rodar, a resposta aparece embaixo do endereço. */
+export const respondeu = () => pronto('', barra(), html`${fio}<div class="ip-bloco ip-resposta">{
+  "fields" : {
+    "texto" : {
+      "stringValue" : " |  | "
+    }
+  },
+  "createTime" :
+"2026-12-24T07:53:52.804868Z",
+  "name" : "projects\\/</div>`, -158);
+
+// ---------- A notificação do banco e o Vard ----------
+
+/** A Carteira do Vard com um movimento para conferir. */
+export const chegouNoVard = (nome) => tela(html`${cx(48, 168, 120, 120, 999, 'vlinha')}${tx(nome.charAt(0), 108, 229, { p: 500, meio: true })}${tx(`Olá, ${nome}!`, 217, 229, { t: 52, p: 500 })}
+  ${cx(48, 378, 1074, 210, 74, 'texto')}${cx(90, 423, 120, 120, 999, 'pagina')}${em(121, 452, seguro('<svg class="ip-svg" width="60" height="60" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'))}<b class="ip-conta">1</b>
+  ${tx('1 movimento do banco', 254, 455, { t: 48, p: 500, cor: 'pagina' })}${tx('Toque para conferir e lançar', 252, 520, { t: 40, cor: 'vsub' })}${em(1034, 462, seguro('<svg class="ip-svg ip-svg--claro" width="42" height="42" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>'))}
+  ${tx('Carteira', 48, 690, { t: 104, p: 600 })}${cx(48, 798, 1074, 410, 74, 'vlinha')}${tx('Você tem hoje', 108, 882, { t: 42, cor: 'fraco' })}${cx(108, 950, 560, 84, 24, 'vfio')}${cx(108, 1090, 380, 40, 14, 'vfio')}
+  ${[[48, 1244], [603, 1244], [48, 1646], [603, 1646]].map(([x, y]) => html`${cx(x, y, 519, 366, 74, 'vlinha')}${cx(x + 48, y + 50, 98, 98, 999, 'vfio')}${cx(x + 48, y + 180, 170, 34, 12, 'vfio')}${cx(x + 48, y + 254, 290, 46, 14, 'vfio')}`)}${anel(48, 378, 1074, 210, 74)}${estado}`, 'ip-vard-app');
+
+/** A tela bloqueada com o aviso de um banco. */
+export const avisoDoBanco = (id) => tela(html`${tx('quinta-feira, 24 de dezembro', 585, 340, { t: 60, p: 600, meio: true, cor: 'branco' })}${tx('9:41', 585, 500, { t: 280, p: 600, meio: true, cor: 'branco' })}
+  <div class="ip-banner"><i class="ip-banner__ic">${marcaDoApp(id)}</i><b>Pix recebido</b><small>agora</small><p>Você recebeu R$ 25,00 de Ana.</p></div>${estado}`, 'ip-bloqueio');
 
 // ---------- O caminho à mão ----------
 
