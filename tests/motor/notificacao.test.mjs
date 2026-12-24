@@ -59,4 +59,5 @@ test('Pix de verdade do Itaú (24/12/2026): acha banco e valor e lembra que pode
   assert.deepEqual([r.banco, r.f.valor, r.f.natureza, r.f.descricao], ['itau', 0.01, 'Receita', 'Mauro']);
   assert.match(r.avisos.join(), /Se foi você/);
   assert.equal(ler('BB | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'bb');
+  assert.equal(ler('Investimentos | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'xp');
 });

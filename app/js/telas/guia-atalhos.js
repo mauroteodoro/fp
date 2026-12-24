@@ -15,7 +15,8 @@ const VALE = 60 * 60 * 1000;
 const ABRIR_ATALHOS = 'shortcuts://';
 const EXEMPLO = 'https://example.com';
 
-const APPS = Object.keys(BANCOS).filter((id) => !BANCOS[id].icone).map((id) => (id === 'xp' ? 'XP' : ip.nomeDoApp(id))); // a IA não acha "XP Investimentos"
+// no iPhone o app da XP aparece só como "Investimentos" (visto em 24/12/2026)
+const APPS = Object.keys(BANCOS).filter((id) => !BANCOS[id].icone).map(ip.nomeDoApp);
 
 /** O pedido que a pessoa cola na IA do Atalhos: os bancos do Vard, e entram só os que
  *  ela tem. A IA costuma deixar "Entrada do Atalho" no lugar de App; não precisa trocar:
@@ -50,7 +51,7 @@ export function passosDoAtalho(dados) {
       criar,
       { titulo: 'Cole o pedido', texto: 'Copie, cole no campo Descrever um atalho e envie.', copiar: [['Pedido pronto', PEDIDO]], outro: 'mao', tela: ip.descrever },
       { titulo: 'Toque em Editar', texto: 'O iPhone monta tudo sozinho. Se perguntar por um app, escolha o do seu banco. No resumo, toque em Editar. A cor pode ser outra.', tela: ip.montado },
-      { titulo: 'Confira os seus bancos', texto: `Veja se estão todos${meus.length ? `: ${juntar(nomes.slice(1))}` : ''}. Para pôr ou tirar um, toque no +.`, tela: () => ip.marcarBancos(ids.slice(1, 6)) },
+      { titulo: 'Confira os seus bancos', texto: 'Faltou um banco seu? Toque no + e marque o app dele. O nome pode ser outro no iPhone: o da XP é Investimentos.', tela: () => ip.marcarBancos(ids.slice(1, 6)) },
       { titulo: 'Troque o endereço', texto: `Toque em ${EXEMPLO.slice(8)}, apague e cole o seu. Não mostre este endereço a ninguém.`, copiar: endereco, tela: ip.trocarEndereco },
       { titulo: 'Faça o teste', texto: 'Toque em ▶, embaixo à direita.', abrir: true, tela: ip.rodar },
       { titulo: 'Toque em Permitir', texto: 'O iPhone só pergunta uma vez. Depois volte aqui e toque em Conferir.', tela: ip.permitir },
