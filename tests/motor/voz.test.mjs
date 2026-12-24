@@ -34,7 +34,7 @@ test('o V do primeiro quadro (index.html) é o mesmo do logo', () => {
 });
 
 test('conta, forma, data e parcelas não entram na descrição', () => {
-  const contas = [...dados.contas, { id: 'mp', nome: 'Mercado Pago', banco: 'mp' }, { id: 'v', nome: 'Viagem', banco: 'nubank' }];
+  const contas = [...dados.contas, { id: 'mp', nome: 'Mercado Pago', banco: 'mp' }, { id: 'b', nome: 'BTG', banco: 'btg' }, { id: 'v', nome: 'Viagem', banco: 'nubank' }];
   const d = (t) => entenderFala(t, { ...dados, contas }, new Date(2026, 11, 23));
   const casos = {
     'combustível, R$ 25 com a conta do Mercado Pago no débito': 'Combustível',
@@ -42,6 +42,8 @@ test('conta, forma, data e parcelas não entram na descrição', () => {
     'gastei 25 reais de combustível pela conta do Mercado Pago, no débito': 'Combustível',
     'combustível para ir na casa do João 25 reais no débito do Mercado Pago': 'Combustível para ir na casa do João',
     'conta de luz 120 reais no pix do Nubank': 'Conta de luz',
+    'mercado 80 reais no cartão de crédito do BTG Pactual': 'Mercado',
+    'farmácia 30 reais no débito do BTG': 'Farmácia',
     'paguei a conta de água 80 reais com o cartão de crédito Nubank': 'Conta de água',
     'almoço 30 reais, forma de pagamento foi dinheiro': 'Almoço',
     'peça original 50 reais na conta Viagem': 'Peça original',

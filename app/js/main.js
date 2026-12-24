@@ -18,6 +18,7 @@ import { montarInvestimentos } from './telas/investimentos.js';
 import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas, reenviarPendentes } from './dados/gravacao.js';
 import { temPendentes } from './dados/fila.js';
+import { limparCopias } from './dados/copia.js';
 import { ligarTaxas } from './dados/taxas.js';
 import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
@@ -294,7 +295,7 @@ let veioDoLogin = false;
 carregando();
 aoMudarSessao(async (usuario) => {
   if (enderecoAntigo()) { telaMudou(norte); paginaPronta(); return; }
-  if (!usuario) { veioDoLogin = true; dadosAtuais = null; esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  if (!usuario) { veioDoLogin = true; dadosAtuais = null; limparCopias(); esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {
     const dados = await carregarDados(usuario.uid);
