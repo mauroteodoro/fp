@@ -129,3 +129,30 @@
 .inv-lista__barra i { display: block; height: 100%; background: var(--tinta); border-radius: 3px; }
 .inv-lista__custo { grid-column: 1 / -1; }
 .inv-nota { font-size: 12.5px; }
+
+/* Bolsa (telas/bolsa.js) */
+.bol-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; }
+.bol-ibov { margin-top: 10px; }
+.bol-atualizar { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); font-size: 13px; color: var(--texto); }
+.bol-atualizar:disabled { opacity: .5; }
+.inv-partes { margin: 0 0 var(--vao); }
+.inv-partes .segmento__op { flex-basis: 0; }
+.bol-ibov b { font-size: 30px; font-weight: 600; letter-spacing: -.04em; line-height: 1.15; }
+.bol-ibov div { display: flex; align-items: baseline; gap: 10px; }
+.bol-var { font-size: 13px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.bol-sobe { color: var(--ganho); }
+.bol-cai { color: var(--perda); }
+.bol-busca { position: static; margin: 0 0 var(--vao); background: var(--cartao); }
+.bol-titulo { font-size: 17px; font-weight: 600; margin: var(--vao-secao) 4px var(--vao); }
+.bol-cartao { padding-block: 6px; }
+.bol-cartao .segmento { margin: 8px 0 4px; }
+.bol-vazio { padding: 12px 0; font-size: 14px; }
+.bol-lista { list-style: none; margin: 0; padding: 0; }
+.bol-lista li + li { border-top: 1px solid var(--borda-forte); }
+.bol-lista button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; text-align: left; color: var(--texto); }
+.bol-lista b { font-size: 15px; font-weight: 600; }
+.bol-nome { min-width: 0; display: grid; }
+.bol-nome small { font-size: 12.5px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bol-fim { flex: none; display: grid; text-align: right; font-variant-numeric: tabular-nums; }
+.bol-preco { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 2px; }
+.bol-preco b { font-size: 34px; font-weight: 600; letter-spacing: -.04em; }

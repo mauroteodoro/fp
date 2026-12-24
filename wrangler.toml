@@ -12,8 +12,11 @@ command = "npm run publicar"
 [assets]
 directory = "./publicado"
 binding = "ASSETS"
-run_worker_first = ["/ia", "/ouvir"] # o resto sai direto, sem passar pelo servidor
+run_worker_first = ["/ia", "/ouvir", "/bolsa"] # o resto sai direto, sem passar pelo servidor
 
 # a IA do assistente (servidor/app.js), no plano grátis
 [ai]
 binding = "AI"
+
+# o Ibovespa (servidor/bolsa.js) pede o segredo BRAPI_TOKEN, a chave grátis de
+# brapi.dev. Ele fica só no painel da Cloudflare, nunca aqui.

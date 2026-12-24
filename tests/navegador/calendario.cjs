@@ -130,7 +130,7 @@ const { taxasFalsas } = require('./taxas-falsas.cjs');
   modo = 'erro';
   await pg.clock.setSystemTime(new Date(2026, 11, 22, 8, 0));
   await voltar();
-  await situacao(/sem resposta\. .*Última atualização: 21\/12\/2026 às \d\d:\d\d\.$/);
+  await situacao(/sem resposta\. .*Última atualização: ontem às \d\d:\d\d\.$/);
   conferir(consultas === 20, `no dia seguinte consulta (${consultas})`);
   await print(pg, 'falhou-no-dia-seguinte', true);
   await ctx.close();
