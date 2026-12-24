@@ -5,6 +5,7 @@
 
 import { nomeMes } from './datas.js';
 import { DEDUCAO_DEPENDENTE } from './impostos.js';
+import { ULTIMO_MINIMO } from './trabalho.js';
 
 const pct = (n) => `${(n * 100).toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`;
 const num = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
@@ -74,9 +75,10 @@ export function explicarLinha(id, calc) {
   const velha = (r) => (r && det.provisoria ? { ...r, nota: r.nota ? [...[].concat(r.nota), ' ', TABELA_VELHA] : TABELA_VELHA } : r);
   const partesDoSalario = () => [
     passo('Salário', v('salario')),
-    ...['periculosidade', 'insalubridade', 'noturno'].filter(v).map((k) => passo(linha(k).rotulo, v(k))),
-    ...(det.extras?.valor ? [passo('Horas extras', v('ext50') + v('ext100'))] : []),
+    ...['tempo', 'periculosidade', 'insalubridade', 'noturno', 'comissao'].filter(v).map((k) => passo(linha(k).rotulo, v(k))),
+    ...(det.extras?.valor ? [passo('Horas extras', det.extras.valor)] : []),
     ...(v('dsr') ? [passo('DSR', v('dsr'))] : []),
+    ...['faltas', 'atrasos'].filter(v).map((k) => menos(linha(k).rotulo, v(k))),
   ];
 
   switch (id) {
@@ -84,40 +86,51 @@ export function explicarLinha(id, calc) {
       if (!calc.clt) return null;
       return {
         resumo: `O pagamento deste mês é pelo trabalho de ${mesTrab}.`,
-        passos: [passo('Salário bruto', det.bruto), ...(det.dias < 30 ? [passo('Por dia (÷ 30)', det.bruto / 30), total(`${det.dias} dias trabalhados`, v('salario'))] : [])],
-        nota: det.dias < 30 ? 'Os outros dias foram de férias e já vieram pagos com elas.' : null,
+        passos: det.horista ? [
+          passo('Valor da hora', det.bruto / det.horas), passo(`Por dia (${num(det.horas / 30)} h, com o descanso)`, det.bruto / 30), total(`${det.diasSalario} dias em ${mesTrab}`, v('salario')),
+        ] : [passo('Salário bruto', det.bruto), ...(det.incompleto ? [passo('Por dia (÷ 30)', det.bruto / 30), total(`${det.dias} dias trabalhados`, v('salario'))] : [])],
+        nota: !det.incompleto ? null : det.entrou ? `Você entrou na empresa em ${mesTrab}: contam os dias a partir da entrada.` : 'Os outros dias foram de férias e já vieram pagos com elas.',
       };
-    case 'ext50': case 'ext100': {
-      const cem = id === 'ext100';
+    case 'ext50': case 'ext100': case 'ext3': {
+      const f = det.extras.faixas.find((x) => x.campo === id);
       return { passos: [
         passo(['Valor da hora (', $(det.hora * det.horas), ` ÷ ${num(det.horas)} h)`], det.hora),
-        passo(`Com ${cem ? '100' : '50'}% a mais`, det.hora * (cem ? 2 : 1.5)),
-        total(`${num(cem ? det.extras.he100 : det.extras.he50)} horas`, calc.calculado[id]),
+        passo(`Com ${num(f.pct)}% a mais`, det.hora * (1 + f.pct / 100)),
+        ...(det.extras.horaComissao ? [passo(`Mais ${num(f.pct)}% da comissão por hora (÷ ${num(det.extras.horasTrabalhadas)} h)`, det.extras.horaComissao * (f.pct / 100))] : []),
+        total(`${num(f.horas)} horas`, calc.calculado[id]),
       ] };
     }
-    case 'periculosidade': return { resumo: 'Para quem trabalha com risco: 30% do salário.', passos: [passo('Salário bruto', det.bruto), total(det.dias < 30 ? `30%, por ${det.dias} de 30 dias` : '30%', calc.calculado.periculosidade)] };
+    case 'periculosidade': return { resumo: 'Para quem trabalha com risco: 30% do salário.', passos: [passo('Salário bruto', det.bruto), total(det.incompleto ? `30%, por ${det.diasSalario} dias` : '30%', calc.calculado.periculosidade)] };
+    case 'tempo': return { resumo: 'Anuênio ou triênio, como a convenção da sua categoria combinar.', passos: [passo('Salário bruto', det.bruto), total(`${num(det.adicionais.pctTempo)}%${det.incompleto ? `, por ${det.diasSalario} dias` : ''}`, calc.calculado.tempo)] };
+    case 'comissao': return null;
+    case 'faltas': return {
+      resumo: 'Falta sem justificativa tira o dia e também o descanso daquela semana.',
+      passos: [passo('Um dia (÷ 30)', det.faltas.porDia), passo('Dias de falta', undefined, { texto: num(det.faltas.dias) }), passo('Descansos perdidos', undefined, { texto: num(det.faltas.semanas) }), total(`${num(det.faltas.dias + det.faltas.semanas)} dias`, calc.calculado.faltas)],
+      nota: 'Com atestado ou outro motivo previsto em lei, a falta não é descontada.',
+    };
+    case 'atrasos': return { passos: [passo(`Valor da hora (÷ ${num(det.horas)} h)`, det.hora), total(`${num(det.faltas.horas)} horas`, calc.calculado.atrasos)] };
     case 'insalubridade': return {
-      resumo: 'É calculada sobre o salário mínimo, conforme o grau.',
-      passos: [passo('Salário mínimo', det.adicionais.minimo), total(`${det.adicionais.pctIns}%${det.dias < 30 ? `, por ${det.dias} de 30 dias` : ''}`, calc.calculado.insalubridade)],
-      nota: det.provisoria ? 'O mínimo deste ano ainda não foi publicado: vale o de 2026.' : null,
+      resumo: det.adicionais.insPeloSalario ? 'Pela sua convenção, é calculada sobre o salário.' : 'É calculada sobre o salário mínimo, conforme o grau.',
+      passos: [passo(det.adicionais.insPeloSalario ? 'Salário bruto' : 'Salário mínimo', det.adicionais.baseIns), total(`${det.adicionais.pctIns}%${det.dias < 30 ? `, por ${det.dias} de 30 dias` : ''}`, calc.calculado.insalubridade)],
+      nota: det.apurado.ano > ULTIMO_MINIMO && !det.adicionais.insPeloSalario ? `O mínimo deste ano ainda não foi publicado: vale o de ${ULTIMO_MINIMO}.` : null,
     };
     case 'noturno': return {
-      resumo: 'Das 22h às 5h, cada 52 minutos e 30 segundos contam como uma hora.',
-      passos: [passo(`Valor da hora (÷ ${num(det.horas)} h)`, det.hora), passo(`Acréscimo de ${num(det.adicionais.pctNoite)}%`, det.hora * det.adicionais.pctNoite / 100), passo(`Horas noturnas em ${det.adicionais.diasNoite} dias`, undefined, { texto: num(det.adicionais.horasNoite) }), total('Adicional noturno', calc.calculado.noturno)],
+      resumo: det.adicionais.reduzida ? 'Das 22h às 5h, cada 52 minutos e 30 segundos contam como uma hora.' : 'Trabalho das 22h às 5h, com a hora de 60 minutos da sua convenção.',
+      passos: [passo(`Valor da hora (÷ ${num(det.horas)} h)`, det.hora), passo(`Acréscimo de ${num(det.adicionais.pctNoite)}%`, det.hora * det.adicionais.pctNoite / 100), passo(`Horas noturnas em ${num(det.adicionais.diasNoite)} dias`, undefined, { texto: num(det.adicionais.horasNoite) }), total('Adicional noturno', calc.calculado.noturno)],
       nota: 'Trabalhou mais ou menos noites? Troque o valor deste mês.',
     };
     case 'dsr': {
-      const varia = det.extras.valor + det.extras.noturno;
-      const partes = [...(det.extras.valor ? [passo('Horas extras do mês', det.extras.valor)] : []), ...(det.extras.noturno ? [passo('Adicional noturno', det.extras.noturno)] : [])];
+      const varia = det.extras.valor + det.extras.noturno + det.extras.comissao;
+      const partes = [...(det.extras.valor ? [passo('Horas extras do mês', det.extras.valor)] : []), ...(det.extras.noturno ? [passo('Adicional noturno', det.extras.noturno)] : []), ...(det.extras.comissao ? [passo('Comissão', det.extras.comissao)] : [])];
       const resumo = 'Descanso semanal: o que você ganha a mais também aumenta os domingos e feriados.';
-      if (det.extras.sexto) return { resumo, passos: [...partes, total('Um sexto', calc.calculado.dsr)] };
+      if (det.extras.sexto) return { resumo, passos: [...partes, total('Um sexto', calc.calculado.dsr)], nota: 'É a regra do Ministério do Trabalho desde dezembro de 2026. Se o seu holerite traz outro valor, mude em Perfil, Regras da empresa.' };
       return {
         resumo,
         passos: [...partes, passo(`Por dia útil (÷ ${det.apurado.uteis})`, varia / (det.apurado.uteis || 1)), total(`${det.apurado.dsr} domingos e feriados em ${mesTrab}`, calc.calculado.dsr)],
       };
     }
     case 'inss': {
-      const bonus = det.inss.base - (det.inss.ferias?.base || 0) - v('salario') - v('periculosidade') - v('insalubridade') - v('noturno') - v('ext50') - v('ext100') - v('dsr');
+      const bonus = det.inss.base - (det.inss.ferias?.base || 0) - partesDoSalario().reduce((s, p) => s + p.valor * (p.sinal || 1), 0);
       const partes = [...partesDoSalario(), ...(bonus > 0.005 ? [passo(linha('bonus')?.rotulo || 'Bônus', bonus)] : []),
         ...(det.inss.ferias?.base ? [passo(`Férias de ${mesTrab}`, det.inss.ferias.base)] : [])];
       return velha(explicarINSS(det.inss, partes, 'Salário bruto'));
@@ -133,8 +146,8 @@ export function explicarLinha(id, calc) {
       return det.valeCredito && { resumo: 'Adianta parte do salário deste mês. O mesmo valor sai do próximo pagamento.', passos: doVale(det.valeCredito, calc.calculado.valeCredito) };
     case 'fretado': return { passos: [passo('Salário do mês', det.fretado.base), total(`${num(det.fretado.pct)}%`, calc.calculado.fretado)] };
     case 'ferias': return { passos: [passo(det.adicionais.total ? 'Salário com adicionais' : 'Salário bruto', ferias.bruto), passo('Por dia (÷ 30)', ferias.bruto / 30), total(`${ferias.dias} dias`, ferias.valor)] };
-    case 'feriasMedia': return { resumo: 'A média das horas extras dos 12 meses anteriores também entra nas férias.', passos: [passo('Média por mês', (ferias.valorMedia / ferias.dias) * 30), total(`${ferias.dias} de 30 dias`, ferias.valorMedia)] };
-    case 'feriasTerco': return { resumo: 'Direito garantido pela Constituição: um terço a mais sobre as férias.', passos: [passo('Férias', ferias.valor), ...(ferias.valorMedia ? [passo('Média de horas extras', ferias.valorMedia)] : []), total('Dividido por 3', ferias.terco)] };
+    case 'feriasMedia': return { resumo: 'O que você ganhou a mais no último ano, em média, também entra nas férias.', passos: [...(ferias.media.horas ? [passo('Horas extras', ferias.media.horas)] : []), ...(ferias.media.comissao ? [passo('Comissão', ferias.media.comissao)] : []), ...(ferias.media.dsr ? [passo('Descanso (DSR)', ferias.media.dsr)] : []), passo('Média por mês', (ferias.valorMedia / ferias.dias) * 30), total(`${ferias.dias} de 30 dias`, ferias.valorMedia)] };
+    case 'feriasTerco': return { resumo: 'Direito garantido pela Constituição: um terço a mais sobre as férias.', passos: [passo('Férias', ferias.valor), ...(ferias.valorMedia ? [passo('Médias', ferias.valorMedia)] : []), total('Dividido por 3', ferias.terco)] };
     case 'abono': return { resumo: 'Dias de férias que você vendeu para a empresa. Não pagam INSS nem IRRF.', passos: [passo('Por dia', ferias.abono / ferias.vendidos), total(`${ferias.vendidos} dias`, ferias.abono)] };
     case 'abonoTerco': return { passos: [passo('Dias vendidos', ferias.abono), total('Dividido por 3', ferias.tercoAbono)] };
     case 'inssFerias': {
@@ -146,7 +159,7 @@ export function explicarLinha(id, calc) {
     }
     case 'irrfFerias': return velha(explicarIRRF(ferias.detIRRF, 'IRRF das férias'));
     case 'decimo1': case 'decimo2': {
-      const partes = [passo(decimo.avos === 12 ? (det.adicionais.total ? 'Salário com adicionais' : 'Salário') : `Salário (${decimo.avos} de 12 meses)`, decimo.salario), ...(decimo.mediaNoTotal ? [passo('Média de horas extras', decimo.mediaNoTotal)] : [])];
+      const partes = [passo(decimo.avos === 12 ? (det.adicionais.total ? 'Salário com adicionais' : 'Salário') : `Salário (${decimo.avos} de 12 meses)`, decimo.salario), ...(decimo.mediaNoTotal ? [passo(decimo.media.comissao ? 'Médias' : 'Média de horas extras', decimo.mediaNoTotal)] : [])];
       if (id === 'decimo2') return { passos: [...partes, menos('1ª parcela', decimo.parcela1), total('2ª parcela, sem os descontos', decimo.parcela2)] };
       return { resumo: 'A 1ª parcela é metade do 13º e vem sem descontos.', passos: [...partes, total(decimo.origemParcela1 === 'informada' ? 'Valor que você informou' : 'Metade', decimo.parcela1)] };
     }
