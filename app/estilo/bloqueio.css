@@ -22,3 +22,15 @@ body:has(> .abertura, > .abertura-inicial) > .bloqueio { z-index: 48; }
 
 /* Em Configurações */
 .conf__seguranca { display: grid; gap: var(--vao); }
+
+/* Só com o rosto (sem PIN): um botão no lugar das teclas */
+.bloqueio__rosto { display: grid; justify-items: center; gap: 14px; padding: 20px 28px; margin-bottom: 12vh; border-radius: 28px; font-size: 16px; color: var(--texto); }
+.bloqueio__rosto svg { width: 72px; height: 72px; padding: 14px; border-radius: 24px; background: var(--cartao); }
+.bloqueio__rosto:active { transform: scale(.97); }
+
+/* Apagar a conta (telas/apagar-conta.js) */
+.apagar { position: fixed; inset: 0; z-index: 998; display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: var(--noite); color: var(--texto); }
+.apagar h2 { font-size: 21px; font-weight: 600; }
+.apagar p { max-width: 310px; font-size: 15px; line-height: 1.45; color: var(--texto-2); text-wrap: balance; }
+.apagar .botao { width: 100%; max-width: 310px; margin-top: 6px; }
+.apagar__marca { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #fff; }

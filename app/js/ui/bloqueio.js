@@ -1,5 +1,6 @@
-// A tela do PIN: cobre o app ao abrir e quando se volta depois de um tempo fora. A
-// mesma tela serve para criar o PIN e para confirmar antes de trocar ou desligar.
+// A tela do bloqueio (PIN, rosto ou os dois): cobre o app ao abrir e quando se volta
+// depois de um tempo fora. A mesma tela serve para criar o PIN e para confirmar antes
+// de trocar, desligar ou apagar a conta.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
 import { logotipo } from './marca.js';
@@ -12,21 +13,22 @@ const tempo = (ms) => { const s = Math.ceil(ms / 1000); return s >= 60 ? `${Math
 /**
  * Mostra o teclado. `aoCompletar(pin)` devolve '' (certo, fecha), ou { erro } ou
  * { titulo, texto } para continuar com outra pergunta. `biometria()` põe o botão do
- * rosto; `confere` é a tela que testa o PIN guardado (para no tempo de espera); `lado` é o botão de baixo: [texto, ação]. Devolve { el, fechar }.
+ * rosto (`aoRosto` roda quando ele confere) e, com `soRosto`, ele fica no lugar das
+ * teclas; `confere` é a tela que testa o PIN guardado (para no tempo de espera); `lado` é o botão de baixo: [texto, ação]. Devolve { el, fechar }.
  */
-function teclado({ titulo, texto = '', aoCompletar, confere = false, biometria, lado, aoFechar }) {
+function teclado({ titulo, texto = '', aoCompletar, confere = false, biometria, soRosto = false, aoRosto, lado, aoFechar }) {
   const el = document.createElement('div');
   el.className = 'bloqueio';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
   el.setAttribute('aria-label', titulo);
   montar(el, html`<div class="bloqueio__alto">${logotipo(30)}<h2 data-titulo>${titulo}</h2>
-      <div class="bloqueio__pontos" aria-hidden="true">${Array.from({ length: pin.TAMANHO }, () => html`<i></i>`)}</div>
+      ${soRosto ? '' : html`<div class="bloqueio__pontos" aria-hidden="true">${Array.from({ length: pin.TAMANHO }, () => html`<i></i>`)}</div>`}
       <p data-texto role="status">${texto}</p></div>
-    <div class="bloqueio__teclas">${TECLAS.map((n) => html`<button type="button" data-n="${n}">${n}</button>`)}
+    ${soRosto ? html`<button type="button" class="bloqueio__rosto" data-rosto>${icone('rosto', 44)}<span>Abrir com ${pin.nomeDaBiometria()}</span></button>` : html`<div class="bloqueio__teclas">${TECLAS.map((n) => html`<button type="button" data-n="${n}">${n}</button>`)}
       ${biometria ? html`<button type="button" class="bloqueio__ic" data-rosto aria-label="Usar ${pin.nomeDaBiometria()}">${icone('rosto', 30)}</button>` : html`<span></span>`}
       <button type="button" data-n="0">0</button>
-      <button type="button" class="bloqueio__ic" data-apaga aria-label="Apagar">${icone('voltar', 26)}</button></div>
+      <button type="button" class="bloqueio__ic" data-apaga aria-label="Apagar">${icone('voltar', 26)}</button></div>`}
     ${lado ? html`<button type="button" class="bloqueio__lado" data-lado>${lado[0]}</button>` : ''}`);
   const $ = (s) => el.querySelector(s);
   // nada por baixo recebe toque, foco ou leitura de tela
@@ -55,7 +57,7 @@ function teclado({ titulo, texto = '', aoCompletar, confere = false, biometria, 
     aoFechar?.();
   };
   async function por(n) {
-    if (conferindo || digitado.length >= pin.TAMANHO || (confere && pin.espera())) return;
+    if (soRosto || conferindo || digitado.length >= pin.TAMANHO || (confere && pin.espera())) return;
     digitado += n;
     pontos();
     if (digitado.length < pin.TAMANHO) return;
@@ -73,7 +75,7 @@ function teclado({ titulo, texto = '', aoCompletar, confere = false, biometria, 
     if (confere && pin.espera()) contar();
   }
   const rosto = async () => {
-    try { if (await pin.conferirBiometria()) { pin.marcarAberto(); fechar(); } } catch (e) { console.info('Vard: biometria', e?.name); }
+    try { if (await pin.conferirBiometria()) { pin.marcarAberto(); aoRosto?.(); if (el.isConnected) fechar(); } } catch (e) { console.info('Vard: biometria', e?.name); }
   };
   const tecla = (e) => {
     if (e.key === 'Tab') return;
@@ -101,28 +103,30 @@ const errado = () => ({ erro: 'PIN errado. Tente de novo.' });
 let aberto = null;
 let sairDaConta = async () => {};
 
-/** Tranca a tela até o PIN (ou o rosto) certo. */
-function trancar() {
+/** Tranca a tela até o PIN (ou o rosto) certo. Com `comPin`, as teclas aparecem mesmo que se abra só com o rosto. */
+function trancar({ comPin = pin.pinAbre() } = {}) {
   if (aberto) return;
   let avisou = false;
+  const soRosto = !comPin;
   aberto = teclado({
-    titulo: 'Digite seu PIN', confere: true,
+    titulo: soRosto ? 'Vard bloqueado' : 'Digite seu PIN', confere: !soRosto, soRosto,
     aoCompletar: async (n) => { if (!await pin.conferirPin(n)) return errado(); pin.marcarAberto(); return ''; },
     biometria: pin.usaBiometria(),
-    lado: ['Esqueci o PIN', async ({ dizer }) => {
-      // sai da conta: para voltar, a pessoa prova quem é pelo login, e o PIN antigo some
-      if (!avisou) { avisou = true; dizer('Toque de novo para sair da conta. Seus dados ficam salvos: é só entrar e criar outro PIN.'); return; }
+    lado: soRosto && pin.temPin() ? ['Usar o PIN', () => { aberto.fechar(); trancar({ comPin: true }); }] : [soRosto ? `Não consigo usar ${pin.artigoDaBiometria()}` : 'Esqueci o PIN', async ({ dizer }) => {
+      // sai da conta: para voltar, a pessoa prova quem é pelo login, e o bloqueio antigo some
+      if (!avisou) { avisou = true; dizer(`Toque de novo para sair da conta. Seus dados ficam salvos: é só entrar${soRosto ? ' de novo' : ' e criar outro PIN'}.`); return; }
       await sairDaConta();
     }],
+    aoRosto: () => aberto?.fechar(),
     aoFechar: () => { aberto = null; },
   });
   aberto.el.classList.add('bloqueio--porta');
-  if (pin.usaBiometria()) aberto.rosto(); // alguns aparelhos só aceitam depois de um toque: aí fica o botão
+  if (pin.usaBiometria() && comPin === pin.pinAbre()) aberto.rosto(); // alguns aparelhos só aceitam depois de um toque: aí fica o botão
 }
 
-/** Sem ninguém conectado não há o que proteger: o PIN some e a tela abre. */
-export function esquecerPin() {
-  pin.apagarPin();
+/** Sem ninguém conectado não há o que proteger: o bloqueio some e a tela abre. */
+export function esquecerBloqueio() {
+  pin.apagarBloqueio();
   aberto?.fechar();
 }
 
@@ -130,16 +134,16 @@ export function esquecerPin() {
 export function ligarBloqueio({ sair }) {
   sairDaConta = sair;
   let capa = null;
-  if (pin.temPin() && !pin.abertoHaPouco()) trancar();
+  if (pin.temBloqueio() && !pin.abertoHaPouco()) trancar();
   const saiu = () => {
-    if (!pin.temPin() || aberto) return;
+    if (!pin.temBloqueio() || aberto) return;
     pin.marcarAberto();
     // a miniatura do app, na troca de apps, não mostra os valores
     capa ||= Object.assign(document.createElement('div'), { className: 'bloqueio-capa' });
     document.body.append(capa);
   };
   const voltou = () => {
-    if (pin.temPin() && !aberto && !pin.abertoHaPouco()) trancar();
+    if (pin.temBloqueio() && !aberto && !pin.abertoHaPouco()) trancar();
     capa?.remove();
   };
   document.addEventListener('visibilitychange', () => (document.hidden ? saiu() : voltou()));
@@ -148,11 +152,11 @@ export function ligarBloqueio({ sair }) {
 }
 
 /** Cria o PIN (pede duas vezes). Resolve verdadeiro se criou. */
-export function pedirPinNovo() {
+export function pedirPinNovo({ texto = `${pin.TAMANHO} números que só você saiba.` } = {}) {
   return new Promise((ok) => {
     let primeiro = '', criou = false;
     const t = teclado({
-      titulo: 'Crie um PIN', texto: `${pin.TAMANHO} números que só você saiba.`,
+      titulo: 'Crie um PIN', texto,
       aoCompletar: async (n) => {
         if (!primeiro) { primeiro = n; return { titulo: 'Repita o PIN', texto: 'Para ter certeza de que ficou certo.' }; }
         if (n !== primeiro) { primeiro = ''; return { erro: 'Não ficou igual. Escolha de novo.', recomecar: 'Crie um PIN' }; }
@@ -166,15 +170,25 @@ export function pedirPinNovo() {
   });
 }
 
-/** Pede o PIN atual antes de trocar ou desligar. Resolve verdadeiro se acertou. */
-export function confirmarPin() {
+/** Pede o PIN atual. Resolve verdadeiro se acertou. */
+export function confirmarPin({ titulo = 'Digite o PIN atual', texto = '' } = {}) {
   return new Promise((ok) => {
     let certo = false;
     const t = teclado({
-      titulo: 'Digite o PIN atual', confere: true,
+      titulo, texto, confere: true,
       aoCompletar: async (n) => { certo = await pin.conferirPin(n); return certo ? '' : errado(); },
       lado: ['Cancelar', () => t.fechar()],
       aoFechar: () => ok(certo),
     });
   });
 }
+
+/** Pede o rosto (ou a digital) na hora do toque. Resolve verdadeiro se conferiu. */
+export async function confirmarRosto() {
+  try { return await pin.conferirBiometria(); } catch (e) { console.info('Vard: biometria', e?.name); return false; }
+}
+
+/** Antes de uma ação importante, sempre o PIN: quem ainda não tem cria um ali mesmo. `para`: "Para apagar a conta". */
+export const confirmarComPin = (para) => (pin.temPin()
+  ? confirmarPin({ titulo: 'Digite seu PIN', texto: `${para}.` })
+  : pedirPinNovo({ texto: `${para}, é preciso ter um PIN. Escolha ${pin.TAMANHO} números.` }));

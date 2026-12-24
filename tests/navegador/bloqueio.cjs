@@ -1,5 +1,6 @@
 // O PIN: criar em Configurações, pedir ao abrir e ao voltar depois de um tempo fora,
-// errar demais, esquecer, trocar, desligar, e abrir com a biometria (autenticador falso).
+// errar demais, esquecer, trocar, desligar, e abrir com a biometria (autenticador falso),
+// com e sem PIN.
 const { preparar } = require('./comum.cjs');
 
 (async () => {
@@ -20,9 +21,9 @@ const { preparar } = require('./comum.cjs');
     /** Fechado de vez: a sessão do aparelho não lembra que estava aberto. */
     const fecharApp = () => pg.evaluate(() => { sessionStorage.removeItem('norte:pin-aberto'); const por = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k !== 'norte:pin-aberto') por.call(this, k, v); }; });
     /** O app vai para trás e volta depois de `ms`. */
-    const sairE = async (ms) => {
+    const sairE = async (ms, { solto = false } = {}) => {
       await pg.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
-      t.conferir(await pg.locator('.bloqueio-capa').count() === 1 || await pg.locator(porta).count(), `${nome}: valores à vista na troca de apps`);
+      t.conferir(solto || await pg.locator('.bloqueio-capa').count() === 1 || await pg.locator(porta).count(), `${nome}: valores à vista na troca de apps`);
       await pg.clock.fastForward(ms);
       await pg.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
       t.conferir(await pg.locator('.bloqueio-capa').count() === 0, `${nome}: a capa ficou`);
@@ -83,7 +84,35 @@ const { preparar } = require('./comum.cjs');
     await pg.click('label:has([data-pin])'); await titulo('Digite o PIN atual'); await pg.click('.bloqueio [data-lado]'); await livre();
     t.conferir(await pg.locator('[data-pin]:checked').count() === 1, `${nome}: desligou sem o PIN`);
     await pg.click('label:has([data-pin])'); await titulo('Digite o PIN atual'); await digitar('4321'); await livre();
-    t.conferir(!await pg.evaluate(() => localStorage.getItem('norte:pin')), `${nome}: não desligou`);
+    t.conferir(await pg.locator('[data-pin]:checked').count() === 0, `${nome}: não desligou`);
+
+    // só o rosto abre: tela sem teclas; se ele falhar, o PIN que existe serve
+    await sairE(61000); await pg.waitForSelector(porta); await pg.waitForTimeout(400);
+    t.conferir(await pg.locator('.bloqueio [data-n]').count() === 0, `${nome}: só rosto, mas mostrou teclas`);
+    await pg.click('.bloqueio [data-lado]'); await titulo('Digite seu PIN'); await digitar('4321'); await livre();
+    await sairE(61000); await pg.waitForSelector(porta); await rosto(true); await pg.click('.bloqueio [data-rosto]'); await livre();
+    await pg.click('label:has([data-biometria])'); await pg.waitForSelector('[data-biometria]:not(:checked)', { state: 'attached' });
+    await sairE(61000, { solto: true }); t.conferir(await pg.locator(porta).count() === 0, `${nome}: trancou com tudo desligado`);
+
+    // o rosto sem PIN nenhum: liga direto, abre, não desliga com o rosto errado, e quem não consegue sai da conta
+    await pg.evaluate(() => localStorage.removeItem('norte:pin')); await recarregar();
+    await pg.waitForSelector('[data-trocar-pin]:has-text("Criar um PIN")');
+    await pg.click('label:has([data-biometria])'); await pg.waitForSelector('[data-biometria]:checked', { state: 'attached' });
+    await pg.locator('[data-seguranca]').scrollIntoViewIfNeeded(); await t.print(pg, `so-rosto-ajustes-${tema}`);
+    await sairE(61000); await livre();
+    await rosto(false); await fecharApp(); await recarregar(); await pg.waitForSelector(porta); await pg.waitForTimeout(500);
+    await t.semVazar(pg, '.bloqueio', `só rosto ${nome}`); await t.print(pg, `so-rosto-${tema}`);
+    await pg.click('.bloqueio [data-lado]'); await diz('sair da conta'); t.conferir(await pg.locator('.barra-telas').count() === 1, `${nome}: saiu sem avisar`);
+    await rosto(true); await pg.click('.bloqueio [data-rosto]'); await livre();
+    await rosto(false); await pg.click('label:has([data-biometria])'); await pg.waitForTimeout(500);
+    t.conferir(await pg.locator('[data-biometria]:checked').count() === 1, `${nome}: desligou com o rosto errado`);
+    await rosto(true); await pg.click('label:has([data-biometria])'); await pg.waitForSelector('[data-biometria]:not(:checked)', { state: 'attached' });
+
+    // criar o PIN sem usar para abrir
+    await pg.click('[data-trocar-pin]'); await titulo('Crie um PIN'); await digitar('4321'); await titulo('Repita o PIN'); await digitar('4321'); await livre();
+    await pg.waitForSelector('[data-trocar-pin]:has-text("Trocar o PIN")'); await sairE(61000, { solto: true });
+    t.conferir(await pg.locator(porta).count() === 0, `${nome}: o PIN só de confirmar trancou`);
+    await pg.evaluate(() => localStorage.removeItem('norte:pin')); await recarregar();
 
     // esqueci: sai da conta, volta ao login e o PIN some
     await pg.click('label:has([data-pin])'); await titulo('Crie um PIN'); await digitar('7777'); await titulo('Repita o PIN'); await digitar('7777'); await livre();

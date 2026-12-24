@@ -52,6 +52,7 @@ const DADOS = {
 };
 
 window.__gravacoes = [];
+window.__dados = DADOS;
 const ouvintes = [];
 // Foto da conta: um desenho, para não depender de rede.
 const FOTO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" fill="#7a8f7a"/><circle cx="48" cy="38" r="18" fill="#e8d5c0"/><path d="M12 96a36 34 0 0 1 72 0z" fill="#2f3b46"/></svg>')}`;
@@ -89,7 +90,11 @@ export async function signInWithPopup(_a, prov) {
 }
 export async function linkWithPopup(u, prov) { if (sessionStorage.getItem('falso:popup') === 'desligado') throw erro('auth/operation-not-allowed'); u.providerData.push(PROVS[prov.providerId]); return { user: u }; }
 export async function linkWithCredential(u, cred) { window.__conectou = cred.id; u.providerData.push(PROVS[cred.id]); return { user: u }; }
-export async function deleteUser(u) { window.__apagouAcesso = u.uid; entrarComo(null); }
+export class EmailAuthProvider { static credential(email, senha) { return { email, senha }; } }
+export async function reauthenticateWithCredential(u, { senha }) { if (senha !== 'certa') throw erro('auth/invalid-credential'); window.__confirmou = 'senha'; }
+export async function reauthenticateWithPopup() { if (sessionStorage.getItem('falso:popup') === 'outra') throw erro('auth/user-mismatch'); window.__confirmou = 'google'; }
+export async function deleteUser(u) {
+  if (u.uid === 'teste' && !window.__confirmou) throw erro('auth/requires-recent-login'); window.__apagouAcesso = u.uid; entrarComo(null); }
 export async function signOut() { entrarComo(null); }
 export async function sendPasswordResetEmail() {}
 // firebase-firestore
@@ -120,7 +125,9 @@ export async function setDoc(ref, dados, opcoes) {
   if (i >= 0) lista[i] = structuredClone(dados); else lista.push(structuredClone(dados));
 }
 export async function deleteDoc(ref) {
+  if (sessionStorage.getItem('falso:falhar')) throw new Error('falha simulada');
   window.__gravacoes.push(['deleteDoc', ref.caminho]);
+  if (!Array.isArray(DADOS[ref.caminho])) delete DADOS[ref.caminho]; // o documento raiz (userData/{uid})
   const lista = DADOS[pai(ref.caminho)] || [];
   const i = lista.findIndex((d) => nomeDoc(d) === idDe(ref.caminho));
   if (i >= 0) lista.splice(i, 1);

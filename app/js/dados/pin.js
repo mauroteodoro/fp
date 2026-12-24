@@ -1,6 +1,8 @@
-// O PIN do Vard e o atalho pela biometria do aparelho (Face ID ou digital). Fica só
-// neste aparelho: do PIN guarda um resumo com sal, nunca os números. É uma porta para
-// quem pegar o celular desbloqueado; não embaralha os dados (isso é outra coisa).
+// O bloqueio do Vard: o PIN e a biometria do aparelho (Face ID ou digital), cada um
+// sozinho ou os dois. O PIN também confirma ações importantes (apagar a conta), mesmo
+// quando não é pedido para abrir. Fica só neste aparelho: do PIN guarda um resumo com
+// sal, nunca os números. É uma porta para quem pegar o celular desbloqueado; não
+// embaralha os dados (isso é outra coisa).
 const CHAVE = 'norte:pin';
 const ABERTO = 'norte:pin-aberto'; // sessionStorage: última vez em que o app estava aberto e desbloqueado
 const VOLTAS = 210000;
@@ -19,14 +21,21 @@ async function resumo(pin, sal) {
 }
 
 export const temPin = () => !!ler()?.resumo;
+/** O app pede algo para abrir? */
+export const temBloqueio = () => pinAbre() || usaBiometria();
+/** O PIN é pedido para abrir? (`soConfirma`: só serve para ações importantes.) */
+export const pinAbre = () => temPin() && !ler().soConfirma;
+export const pedirPinParaAbrir = (sim) => guardar({ ...ler(), soConfirma: !sim });
 
+/** Um PIN novo só confirma ações, até ser ligado para abrir; na troca, continua como estava. */
 export async function criarPin(pin) {
   const sal = crypto.getRandomValues(new Uint8Array(16));
-  guardar({ ...ler(), sal: texto(sal), resumo: await resumo(pin, sal), erros: 0, ate: 0 });
+  guardar({ ...ler(), soConfirma: !pinAbre(), sal: texto(sal), resumo: await resumo(pin, sal), erros: 0, ate: 0 });
   marcarAberto();
 }
 
-export function apagarPin() {
+/** Tira o PIN e a biometria: o aparelho abre direto. */
+export function apagarBloqueio() {
   try { localStorage.removeItem(CHAVE); sessionStorage.removeItem(ABERTO); } catch { /* sem armazenamento */ }
 }
 
@@ -36,7 +45,7 @@ export const espera = () => Math.max(0, Math.min((ler()?.ate || 0) - Date.now(),
 /** Confere o PIN. Do quinto erro em diante, cada erro faz esperar: 30 s, 1 min, 2 min… até 15 min. */
 export async function conferirPin(pin) {
   const p = ler();
-  if (!p || espera()) return false;
+  if (!p?.resumo || espera()) return false;
   const certo = await resumo(pin, bytes(p.sal)) === p.resumo;
   const erros = certo ? 0 : (p.erros || 0) + 1;
   guardar({ ...ler(), erros, ate: erros >= 5 ? Date.now() + Math.min(30000 * 2 ** (erros - 5), 15 * 60 * 1000) : 0 });
@@ -52,6 +61,8 @@ export function abertoHaPouco() {
 // ---------- Biometria ----------
 
 export const nomeDaBiometria = () => (/iPhone|iPad/.test(navigator.userAgent) ? 'Face ID' : 'biometria');
+/** Com o artigo, para o meio da frase. */
+export const artigoDaBiometria = () => (nomeDaBiometria() === 'Face ID' ? 'o Face ID' : 'a biometria');
 export const usaBiometria = () => !!ler()?.biometria;
 
 export async function temBiometria() {
@@ -68,6 +79,7 @@ export async function ligarBiometria() {
     authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000,
   } });
   guardar({ ...ler(), biometria: texto(c.rawId) });
+  marcarAberto();
 }
 export function desligarBiometria() { const { biometria, ...resto } = ler() || {}; guardar(resto); }
 

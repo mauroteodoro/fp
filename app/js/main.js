@@ -41,7 +41,7 @@ import { aplicarOcultos } from './ui/valores.js';
 import { html, montar, avisar, seguro } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
-import { ligarBloqueio, esquecerPin } from './ui/bloqueio.js';
+import { ligarBloqueio, esquecerBloqueio } from './ui/bloqueio.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { paginaPronta, fimDaAbertura } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
@@ -309,7 +309,7 @@ app.addEventListener('click', (e) => {
 carregando();
 aoMudarSessao(async (usuario) => {
   if (enderecoAntigo()) { telaMudou(norte); paginaPronta(); return; }
-  if (!usuario) { dadosAtuais = null; esquecerPin(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  if (!usuario) { dadosAtuais = null; esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {
     const dados = await carregarDados(usuario.uid);

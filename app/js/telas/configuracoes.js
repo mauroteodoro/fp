@@ -12,7 +12,8 @@ import { estadoDoAtalho, consultarAtalho } from './chegadas.js';
 import { iaLigada, ligarIA } from '../dados/ia.js';
 import { quantasAprendidas, esquecerTudo } from '../dados/memoria.js';
 import * as pin from '../dados/pin.js';
-import { pedirPinNovo, confirmarPin } from '../ui/bloqueio.js';
+import { pedirPinNovo, confirmarPin, confirmarRosto } from '../ui/bloqueio.js';
+import { abrirApagarConta } from './apagar-conta.js';
 import { procurarVersao, recarregar, temAtualizacao } from '../ui/atualizacao.js';
 
 const TEMAS = [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Do aparelho']];
@@ -33,12 +34,12 @@ const aprendidas = () => {
   return n ? html`<p class="conf__aprendeu"><span>Com a IA, o app já aprendeu ${n} ${n === 1 ? 'pergunta sua e responde' : 'perguntas suas e responde'} sozinho. Fica só neste aparelho.</span><button type="button" data-esquecer>Esquecer</button></p>` : '';
 };
 
-/** Bloqueio do app: o PIN e, com ele ligado, o rosto (ou a digital) e a troca. */
+/** O que abre o app (rosto ou digital, PIN, os dois ou nada) e o PIN, que também confirma ações importantes. */
 const seguranca = (biometria) => {
-  const tem = pin.temPin(), nome = pin.nomeDaBiometria();
-  return html`<label class="interruptor conf__ia"><span><b>Pedir PIN para abrir</b><small>Quem pegar seu celular desbloqueado não entra no Vard. Vale só neste aparelho.</small></span><input type="checkbox" data-pin ${tem ? 'checked' : ''}><i></i></label>
-    ${tem && biometria ? html`<label class="interruptor conf__ia"><span><b>Abrir com ${nome}</b><small>O PIN continua valendo se ${nome === 'biometria' ? 'ela' : 'ele'} falhar.</small></span><input type="checkbox" data-biometria ${pin.usaBiometria() ? 'checked' : ''}><i></i></label>` : ''}
-    ${tem ? html`<div class="conf__grupo"><button type="button" class="conf__linha" data-trocar-pin>${icone('cadeado', 20)}<span>Trocar o PIN</span>${icone('seta', 16)}</button></div>` : ''}`;
+  const nome = pin.nomeDaBiometria();
+  return html`${biometria ? html`<label class="interruptor conf__ia"><span><b>Abrir com ${nome}</b><small>Bloqueia a tela do app. Funciona com ou sem PIN.</small></span><input type="checkbox" data-biometria ${pin.usaBiometria() ? 'checked' : ''}><i></i></label>` : ''}
+    <label class="interruptor conf__ia"><span><b>Pedir PIN para abrir</b><small>Bloqueia a tela do app com um PIN de ${pin.TAMANHO} números.</small></span><input type="checkbox" data-pin ${pin.pinAbre() ? 'checked' : ''}><i></i></label>
+    <div class="conf__grupo"><button type="button" class="conf__linha" data-trocar-pin>${icone('cadeado', 20)}<span>${pin.temPin() ? 'Trocar o PIN' : 'Criar um PIN'}</span>${icone('seta', 16)}</button></div>`;
 };
 
 export function montarConfiguracoes(caixa, dados, { email, sair }) {
@@ -63,7 +64,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
       ${TEMAS.map(([v, nome]) => html`<button type="button" role="radio" data-tema-pref="${v}" aria-checked="${preferenciaTema() === v}">${nome}</button>`)}
     </div>
     <h2 class="conf__titulo">Segurança</h2>
-    <div class="conf__seguranca" data-seguranca>${seguranca(false)}</div>
+    <div class="conf__seguranca" data-seguranca>${seguranca(true)}</div>
     <h2 class="conf__titulo">Jeito do assistente falar</h2>
     <div class="conf__temas conf__temas--2" role="radiogroup" aria-label="Jeito do assistente falar">
       ${Object.entries(TONS).map(([v, nome]) => html`<button type="button" role="radio" data-tom="${v}" aria-checked="${tomAtual() === v}">${nome}</button>`)}
@@ -73,6 +74,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
     <div data-aprendidas>${aprendidas()}</div>
     <div class="conf__grupo">
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
+      <button type="button" class="conf__linha conf__sair" data-apagar-conta>${icone('lixeira', 20)}<span>Apagar a conta</span></button>
     </div>
     ${temAtualizacao() ? html`<div class="conf__versao"><span data-versao role="status">Vard</span><button type="button" data-procurar>Procurar atualização</button></div>` : ''}
   </section>`);
@@ -84,19 +86,25 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
   const versao = raiz.querySelector('[data-versao]');
   const dizer = (r) => { if (r.publicada) versao.textContent = `Versão de ${dataDaVersao(r.publicada)}`; };
   if (versao) procurarVersao().then(dizer);
-  let temBiometria = false;
+  let temBiometria = true; // aparece desde já; só some se o aparelho disser que não tem
   const redesenharSeguranca = () => montar(raiz.querySelector('[data-seguranca]'), seguranca(temBiometria));
-  pin.temBiometria().then((tem) => { temBiometria = tem; if (tem && pin.temPin()) redesenharSeguranca(); });
+  pin.temBiometria().then((tem) => { if (!tem && !pin.usaBiometria()) { temBiometria = false; redesenharSeguranca(); } });
   raiz.addEventListener('change', async (e) => {
     const chave = e.target;
     if (chave.hasAttribute('data-ia')) ligarIA(chave.checked);
     else if (chave.hasAttribute('data-pin')) {
-      if (chave.checked) { if (await pedirPinNovo()) avisar('PIN criado. O Vard vai pedir ao abrir.', 'sucesso'); } else if (await confirmarPin()) { pin.apagarPin(); avisar('PIN desligado.', 'sucesso'); }
+      if (chave.checked) {
+        if (pin.temPin() || await pedirPinNovo()) { pin.pedirPinParaAbrir(true); avisar('Pronto. O Vard vai pedir o PIN ao abrir.', 'sucesso'); }
+      } else if (await confirmarPin()) { pin.pedirPinParaAbrir(false); avisar('O PIN não é mais pedido para abrir. Ele continua valendo para ações importantes.', 'sucesso'); }
       redesenharSeguranca();
     } else if (chave.hasAttribute('data-biometria')) {
-      if (!chave.checked) pin.desligarBiometria();
+      if (!chave.checked) {
+        // se era o único bloqueio, só quem abre o app pode tirar
+        if (pin.pinAbre() || await confirmarRosto() || (pin.temPin() && await confirmarPin())) pin.desligarBiometria();
+        else avisar('Não deu para confirmar que é você. O bloqueio continua ligado.', 'erro');
+      }
       else {
-        try { await pin.ligarBiometria(); } catch (erro) {
+        try { await pin.ligarBiometria(); avisar(`Pronto. O Vard vai abrir com ${pin.artigoDaBiometria()}.`, 'sucesso'); } catch (erro) {
           console.info('Vard: biometria', erro?.name);
           avisar(`Não deu para ligar. Confira se ${pin.nomeDaBiometria() === 'Face ID' ? 'o Face ID está ativo' : 'a biometria está ativa'} no aparelho.`, 'erro');
         }
@@ -106,7 +114,15 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
   });
   raiz.addEventListener('click', (e) => {
     if (e.target.closest('[data-esquecer]')) { esquecerTudo(); montar(raiz.querySelector('[data-aprendidas]'), aprendidas()); avisar('Pronto, esqueci.', 'sucesso'); return; }
-    if (e.target.closest('[data-trocar-pin]')) { confirmarPin().then(async (certo) => { if (certo && await pedirPinNovo()) avisar('PIN trocado.', 'sucesso'); }); return; }
+    if (e.target.closest('[data-trocar-pin]')) {
+      const tinha = pin.temPin();
+      (async () => {
+        if ((tinha && !await confirmarPin()) || !await pedirPinNovo()) return;
+        avisar(tinha ? 'PIN trocado.' : 'PIN criado.', 'sucesso');
+        redesenharSeguranca();
+      })();
+      return;
+    }
     const t = e.target.closest('[data-tema-pref]');
     if (t) {
       const r = t.getBoundingClientRect();
@@ -125,6 +141,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
         dizer(r);
         avisar(r.falhou ? 'Sem conexão para conferir agora.' : 'Você já está na versão mais nova.', r.falhou ? 'erro' : 'sucesso');
       });
-    } else if (e.target.closest('[data-sair]')) sair();
+    } else if (e.target.closest('[data-apagar-conta]')) abrirApagarConta(dados, { aoFechar: redesenharSeguranca }); // o PIN pode ter nascido ali
+    else if (e.target.closest('[data-sair]')) sair();
   });
 }

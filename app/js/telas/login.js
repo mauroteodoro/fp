@@ -24,6 +24,7 @@ const ERROS = {
   'auth/unauthorized-domain': 'Este endereço ainda não foi autorizado no Firebase.',
   'auth/credential-already-in-use': 'Essa conta já está ligada a outro acesso do Vard.',
   'auth/provider-already-linked': 'Essa conta já está conectada.',
+  'auth/user-mismatch': 'Essa é outra conta. Escolha a mesma que está aberta no Vard.',
   'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de fazer isso.',
 };
 /** Mensagem para a pessoa; '' quando ela só fechou a janela. */
