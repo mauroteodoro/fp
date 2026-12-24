@@ -31,14 +31,17 @@ const anel = (x, y, w, h, r = 999) => html`<div class="ip-anel" style="${lugar(x
 const toque = (conteudo, classe = '') => html`<span class="ip-toque ${classe}">${conteudo}</span>`;
 
 const tela = (conteudo, classe = '') => html`<div class="ip-tela ${classe}">${conteudo}</div>`;
-const estado = html`${tx('9:41', 164, 78, { t: 51, p: 600, meio: true })}${em(855, 56, tr('sinal'))}${em(931, 56, tr('wifi'))}<span class="ip-bateria"><i></i></span>`;
+const icones = html`${em(855, 56, tr('sinal'))}${em(931, 56, tr('wifi'))}<span class="ip-bateria">100${seguro('<svg width="13" height="22" viewBox="0 0 13 22"><path d="M8.4 0 0 12.4h5.2L4.4 22 13 9H7.6Z"/></svg>')}</span>`;
+const estado = html`${tx('04:29', 164, 78, { t: 51, p: 600, meio: true })}${icones}`;
 const vidro = (x, y, t, nome, dx, dy) => html`${cx(x, y, t, t, 999, 'vidro', 'ip-vidro')}${em(x + dx, y + dy, tr(nome))}`;
 const voltar = (x = 60) => vidro(x, 141, 132, 'voltar', 35, 29);
 
 // ---------- Biblioteca ----------
 
+/** O triângulo de tocar: o centro dele (não o da caixa em volta) fica no meio do círculo. */
+const TOCAR = seguro('<svg class="ip-tocar" viewBox="-50 -50 100 100"><path d="M-11.5-20V20L23 0Z"/></svg>');
 const quadro = (x, y, cor, traco, linhas) => html`<div class="ip-quadro" style="${lugar(x, y, 522, 336)};background:radial-gradient(120% 90% at 50% 0,rgba(255,255,255,.16),transparent 70%),linear-gradient(var(--ip-${cor}1),var(--ip-${cor}2))">
-  <span>${tr(traco, 'branco', 'opacity:.92')}</span><b>${tr('tri', 'branco')}</b><p>${linhas}</p></div>`;
+  <span>${tr(traco, 'branco', 'opacity:.92')}</span><b>${TOCAR}</b><p>${linhas}</p></div>`;
 export const biblioteca = () => tela(html`
   ${voltar(48)}${cx(779, 141, 343, 132, 999, 'vidro', 'ip-vidro')}${tx('Selecionar', 951, 208, { meio: true, p: 500 })}
   ${tx('Todos os Atalhos', 48, 376, { t: 102, p: 700 })}
@@ -77,7 +80,7 @@ const campoIA = (texto) => html`${cx(95, 2289, 981, 149, 999, 'vidro', 'ip-vidro
 export const descrever = (quando = '', pedido = '') => tela(html`${topoIA('Novo Atalho', true)}${luz(724)}
   ${tx('O que você quer que o', 585, 687, { t: 66, p: 600, meio: true, cor: 'tintaia' })}${tx('atalho faça?', 585, 770, { t: 66, p: 600, meio: true, cor: 'tintaia' })}
   ${tx('“Dite minha ideia e salve-a na área de', 585, 863, { t: 45, p: 500, cor: 'fraco', meio: true })}${tx('transferência”', 585, 922, { t: 45, p: 500, cor: 'fraco', meio: true })}
-  ${quando === 'escrito' ? html`<div class="ip-cx ip-vidro ip-escrito" style="${lugar(43, 640, 1094, 872)}"><p>${pedido}</p><span class="ip-toque">${seguro('<svg class="ip-svg" width="78" height="78" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5"/><path d="M13 19V7.5M8.3 12 13 7.3 17.7 12"/></svg>')}</span></div>`
+  ${quando === 'escrito' ? html`<div class="ip-cx ip-vidro ip-escrito" style="${lugar(43, 640, 1094, 872)}"><div><p>${pedido}</p></div><span class="ip-toque">${seguro('<svg class="ip-svg" width="78" height="78" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5"/><path d="M13 19V7.5M8.3 12 13 7.3 17.7 12"/></svg>')}</span></div>`
     : html`${cx(36, 1361, 923, 150, 999, 'vidro', 'ip-vidro')}${cx(82, 1404, 6, 64, 3, 'azul', 'ip-cursor')}${tx('Descrever um atalho', 88, 1437, { cor: 'fraco' })}${vidro(983, 1361, 151, 'fechar', 49, 49)}`}
   ${quando === 'colar' ? menuColar(1229) : ''}${teclado(quando === 'escrito')}${quando ? '' : anel(36, 1361, 923, 150)}`);
 /** A IA trabalhando: o cartão com luz e uma frase que muda. */
@@ -89,7 +92,7 @@ export const montado = (tocar = true) => tela(html`
   ${voltar()}${tx('Vard', 492, 210, { p: 600 })}${cx(624, 182, 52, 52, 99, 'seta')}${em(633, 196, tr('baixo', 'fraco'))}
   ${cx(737, 141, 373, 132, 999, 'vidro', 'ip-vidro')}${em(774, 171, tr('desfazer'))}${tx('Editar', 941, 210, { p: 500 })}
   <div class="ip-brilho"></div>${cx(96, 400, 978, 936, 220, 'cartaoia', 'ip-cartaoia')}
-  ${em(224, 536, tr('sinoia', 'branco'))}${cx(792, 519, 162, 162, 999, 'tocaia')}<span class="ip-em" style="left:838px;top:556px;zoom:1.02">${tr('rodar', 'branco', 'opacity:.88')}</span>
+  ${em(224, 536, tr('sinoia', 'branco'))}${cx(792, 519, 162, 162, 999, 'tocaia', '', TOCAR)}
   ${[['Quando uma notificação', 218, 796], ['for recebida:', 218, 871], ['Formatar texto da', 278, 991], ['notificação', 278, 1066], ['Obter conteúdo de URL', 278, 1186]].map(([t, x, y]) => tx(t, x, y, { t: 57, p: 500, cor: 'branco' }))}
   ${cx(216, 978, 24, 24, 99, 'ponto')}${cx(216, 1173, 24, 24, 99, 'ponto')}
   ${em(326, 1398, tr('comunicar', 'apagado'))}${tx('Comunicar Problema', 418, 1432, { t: 45, p: 500, cor: 'apagado' })}
@@ -122,7 +125,13 @@ export function emendarApps(raiz) {
     const caixa = frase.getBoundingClientRect(), px = 1074 / caixa.width;
     [...frase.querySelectorAll(':scope > .ip-ficha')].reduce((antes, f) => {
       const a = antes?.getBoundingClientRect(), b = f.getBoundingClientRect();
-      const inicio = a ? (a.right - caixa.left) * px + 48 : 0;
+      let inicio = 0;
+      if (a) { // depois da vírgula ou do "ou" que ficou na linha de cima
+        const meio = document.createRange();
+        meio.setStartAfter(antes); meio.setEndBefore(f);
+        const fim = Math.max(a.right, ...[...meio.getClientRects()].filter((r) => r.top < a.bottom - 2).map((r) => r.right));
+        inicio = (fim - caixa.left) * px + 20;
+      }
       if (a && b.top > a.bottom - 2 && inicio < 960 && f.firstElementChild && !f.classList.contains('ip-ficha--mais')) {
         const ponta = document.createElement('i');
         ponta.className = 'ip-ponta'; ponta.style.left = `${inicio}px`; ponta.style.top = `${(a.top - caixa.top) * px}px`;
@@ -134,7 +143,7 @@ export function emendarApps(raiz) {
 }
 const listaDeApps = (ids) => ids.map((id, i) => html`${i ? (i === ids.length - 1 ? ' ou ' : ', ') : ''}${app(id)}`);
 
-const filtro = (alvo, tirar = true) => html`<hr class="ip-grosso"><div class="ip-linha ip-filtro"><span class="${alvo ? 'ip-toque ip-toque--linha' : ''}">${ficha('Mensagem')} contém ${ficha('R$')}</span>${tirar ? tr('menos', 'azul') : ''}</div>
+const filtro = (alvo, tirar = true) => html`<hr class="ip-grosso"><div class="ip-linha ip-filtro"><span>${alvo ? toque(ficha('Mensagem')) : ficha('Mensagem')} contém ${ficha('R$')}</span>${tirar ? tr('menos', 'azul') : ''}</div>
   <hr><div class="ip-linha ip-azul">${tr('maiscirculo', 'azul')}<span>Adicionar Filtro</span></div>`;
 /** A automação: `ids` são os bancos; `alvo` diz onde vai o anel (app, seta, lista ou filtro). */
 const automacao = (ids, { alvo = '', comFiltro = true, tirar = true, so = false } = {}) => (so ? html`<div class="ip-bloco">${filtro(false, false)}</div>` : html`<div class="ip-bloco"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${tr('sino', 'vermelho')}</i>Quando eu receber uma notificação do app ${ids.length
@@ -163,8 +172,8 @@ const enderecoEm = (linhas, { estilo = '', cursor = false, alvo = false } = {}) 
   ${linhas.slice(1).map((l, i) => html`<p class="ip-url__linha ${i === linhas.length - 2 ? 'ip-url__fim' : ''}"><span class="${alvo ? 'ip-toque' : ''}">${l}${cursor && i === linhas.length - 2 ? html`<i class="ip-cursor"></i>` : ''}</span>${i === linhas.length - 2 ? tr('setacirculo', 'azul') : ''}</p>`)}
   ${linhas.length ? '' : html`<p class="ip-url__linha ip-url__fim ip-url__vazio"><span class="${alvo ? 'ip-toque' : ''}"><i class="ip-cursor"></i>URL</span>${tr('setacirculo', 'azul')}</p>`}</div>`;
 const DE_EXEMPLO = ['https://', 'example.com'];
-/** O endereço de verdade é secreto: no lugar do código vão pontos. */
-const DO_VARD = ['https://', 'firestore.googleapis.com/v1/', 'projects/financas-pessoais-mauro/', 'databases/(default)/documents/', 'caixa/', '•••••••••••••••••••••••••••••/', '••••••••••••••••••'];
+/** Um endereço inventado, no formato do de verdade, que é secreto. */
+const DO_VARD = ['https://', 'firestore.googleapis.com/v1/', 'projects/financas-pessoais-vard/', 'databases/(default)/documents/', 'caixa/', 'Xk4TqLf9ZbR2iNc7VhJl8Pdtf3a/', 'exemplo2k7m4x9p3w'];
 const atalho = (ids, url, alvo = '') => editor(350, html`${receber}${automacao(ids, { alvo, tirar: false })}${textoDaIA()}${fio}${url}`, { cab: cabVard });
 
 /** O editor aberto, com os bancos que a IA achou. */
@@ -193,21 +202,24 @@ export const respondeu = () => pronto('', barra(), html`${fio}<div class="ip-blo
     }
   },
   "createTime" :
-"2026-12-24T07:53:52.804868Z",
+"2026-03-13T07:29:52.804868Z",
   "name" : "projects\\/</div>`, -158);
 
 // ---------- A notificação do banco e o Vard ----------
 
-/** A Carteira do Vard com um movimento para conferir. */
-export const chegouNoVard = (nome) => tela(html`${cx(48, 168, 120, 120, 999, 'vlinha')}${tx(nome.charAt(0), 108, 229, { p: 500, meio: true })}${tx(`Olá, ${nome}!`, 217, 229, { t: 52, p: 500 })}
+/** A Carteira do Vard com um movimento para conferir. Sem nome, só a saudação. */
+export const chegouNoVard = (nome, foto) => tela(html`${cx(48, 168, 120, 120, 999, 'vlinha')}${foto ? html`<img class="ip-foto" src="${foto}" alt="" referrerpolicy="no-referrer">` : tx(nome.charAt(0), 108, 229, { p: 500, meio: true })}${tx(nome ? `Olá, ${nome}!` : 'Olá!', 217, 229, { t: 52, p: 500 })}
   ${cx(48, 378, 1074, 210, 74, 'texto')}${cx(90, 423, 120, 120, 999, 'pagina')}${em(121, 452, seguro('<svg class="ip-svg" width="60" height="60" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'))}<b class="ip-conta">1</b>
   ${tx('1 movimento do banco', 254, 455, { t: 48, p: 500, cor: 'pagina' })}${tx('Toque para conferir e lançar', 252, 520, { t: 40, cor: 'vsub' })}${em(1034, 462, seguro('<svg class="ip-svg ip-svg--claro" width="42" height="42" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>'))}
   ${tx('Carteira', 48, 690, { t: 104, p: 600 })}${cx(48, 798, 1074, 410, 74, 'vlinha')}${tx('Você tem hoje', 108, 882, { t: 42, cor: 'fraco' })}${cx(108, 950, 560, 84, 24, 'vfio')}${cx(108, 1090, 380, 40, 14, 'vfio')}
   ${[[48, 1244], [603, 1244], [48, 1646], [603, 1646]].map(([x, y]) => html`${cx(x, y, 519, 366, 74, 'vlinha')}${cx(x + 48, y + 50, 98, 98, 999, 'vfio')}${cx(x + 48, y + 180, 170, 34, 12, 'vfio')}${cx(x + 48, y + 254, 290, 46, 14, 'vfio')}`)}${anel(48, 378, 1074, 210, 74)}${estado}`, 'ip-vard-app');
 
-/** A tela bloqueada com o aviso de um banco. */
-export const avisoDoBanco = (id) => tela(html`${tx('quinta-feira, 24 de dezembro', 585, 340, { t: 60, p: 600, meio: true, cor: 'branco' })}${tx('9:41', 585, 500, { t: 280, p: 600, meio: true, cor: 'branco' })}
-  <div class="ip-banner"><i class="ip-banner__ic">${marcaDoApp(id)}</i><b>Pix recebido</b><small>agora</small><p>Você recebeu R$ 25,00 de Ana.</p></div>${estado}`, 'ip-bloqueio');
+const botaoRedondo = (x, desenho) => html`<div class="ip-cx ip-redondo" style="${lugar(x, 2208, 174, 174)}">${seguro(`<svg width="100" height="100" viewBox="0 0 100 100" fill-rule="evenodd">${desenho}</svg>`)}</div>`;
+/** A tela bloqueada com o aviso de um banco. Como no iPhone, sem a hora pequena no alto. */
+export const avisoDoBanco = (id) => tela(html`${tx('Sex. 13 de mar.', 585, 310, { t: 66, p: 600, meio: true, cor: 'branco' })}${tx('04:29', 585, 500, { t: 280, p: 600, meio: true, cor: 'branco' })}
+  <div class="ip-banner"><i class="ip-banner__ic">${marcaDoApp(id)}</i><b>Pix recebido</b><small>agora</small><p>Você recebeu R$ 289,00 de Isabella.</p></div>
+  ${cx(885, 117, 165, 7, 4, 'traco')}${botaoRedondo(138, '<path d="M29 20h42v9H29zM29 33h42c0 9-8 12-8 20v32q0 7-7 7H44q-7 0-7-7V53c0-8-8-11-8-20Zm21 23a6.5 6.5 0 0 0-6.5 6.500v9a6.5 6.5 0 0 0 13 0v-9A6.5 6.5 0 0 0 50 56Zm0 9.500a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Z"/>')}
+  ${botaoRedondo(858, '<path d="M17 28h13l5-6q2-2 5-2h20q3 0 5 2l5 6h13q9 0 9 9v36q0 9-9 9H17q-9 0-9-9V37q0-9 9-9Zm33 7a19 19 0 1 0 0 38 19 19 0 0 0 0-38Zm0 7a12 12 0 1 1 0 24 12 12 0 0 1 0-24Zm29-6a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z"/>')}${cx(377, 2493, 417, 15, 8, 'branco')}${icones}`, 'ip-bloqueio');
 
 // ---------- O caminho à mão ----------
 

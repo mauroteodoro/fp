@@ -4,6 +4,7 @@
 import { html, seguro, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { BANCOS } from '../dados/bancos.js';
+import { nomeDaPessoa, fotoDaPessoa } from '../ui/avatar.js';
 import { ehCofrinho } from '../motor/contas.js';
 import { enderecoDaCaixa } from '../dados/caixa.js';
 import * as ip from './iphone.js';
@@ -17,7 +18,11 @@ const ABRIR_ATALHOS = 'shortcuts://';
 const EXEMPLO = 'https://example.com';
 
 // no iPhone o app da XP aparece só como "Investimentos" (visto em 24/12/2026)
-const APPS = Object.keys(BANCOS).filter((id) => !BANCOS[id].icone).map(ip.nomeDoApp);
+const APPS = Object.keys(BANCOS).filter((id) => !BANCOS[id].icone).map((id) => (id === 'bb' ? 'Banco do Brasil (ou BB)' : ip.nomeDoApp(id)));
+const primeiroNome = (dados) => {
+  const p = String(nomeDaPessoa(dados) || '').trim().split(/\s+/)[0];
+  return p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1);
+};
 
 /** O pedido que a pessoa cola na IA do Atalhos: os bancos do Vard, e entram só os que
  *  ela tem. A IA costuma deixar "Entrada do Atalho" no lugar de App; não precisa trocar:
@@ -46,28 +51,27 @@ const APAGANDO = ['https://example.', 'https://exam', 'https://e', 'https', 'h',
  *  `levar` é o texto que a pessoa copia para colar no Atalhos: [nome, texto]. */
 export function passosDoAtalho(dados) {
   const meus = [...new Set(dados.contas.filter((c) => !ehCofrinho(c) && BANCOS[c.banco] && !BANCOS[c.banco].icone).map((c) => c.banco))];
-  const ids = ['carteira', ...(meus.length ? meus : ['itau', 'inter'])];
-  const nomes = ids.map((id) => (id === 'carteira' ? 'Carteira' : ip.nomeDoApp(id)));
-  const endereco = [['Seu endereço', enderecoDaCaixa(dados)]];
-  const bancos = ids.slice(1, 9);
-  const nome = String(dados.perfil?.nome || 'você').trim().split(/\s+/)[0];
+  const ids = meus.length ? meus : ['itau', 'inter'];
+  const nomes = ids.map(ip.nomeDoApp);
+  const endereco = [['Seu endereço', enderecoDaCaixa(dados), 'https://firestore…/••••••']]; // o de verdade só vai para a cópia
+  const bancos = ids.slice(0, 8);
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
   return {
     ia: [
       { titulo: 'Deixe os bancos avisarem', texto: 'O Vard lê as notificações de compra e Pix. Se estiverem desligadas, nada chega. Confira em Ajustes, Notificações, no app de cada banco.', cenas: [
         { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'O banco avisa no iPhone', longe: true, tempo: 3200, sobe: true },
-        { cena: () => ip.chegouNoVard(nome), diz: 'O Vard mostra para você confirmar', tempo: 2400 }] },
+        { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Vard mostra para você confirmar', tempo: 2400 }] },
       { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho.', levar: ['pedido', PEDIDO], outro: 'mao', cenas: [
         { cena: ip.biblioteca, diz: 'Toque no +', longe: true, tempo: 2000 },
         { cena: () => ip.descrever(), diz: 'Toque no campo de baixo', tempo: 1700, sobe: true },
         { cena: () => ip.descrever('colar'), diz: 'Toque em Colar', tempo: 1500 },
         { cena: () => ip.descrever('escrito', PEDIDO), diz: 'Toque na seta para enviar', tempo: 2000 },
-        { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500 },
-        ...['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'].map((t) => ({ cena: () => ip.esperar(t), longe: true, tempo: 1300 })),
+        { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500,
+          frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'] },
         { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', longe: true, tempo: 2800 }] },
       { titulo: 'Troque o endereço', texto: 'É por ele que o atalho fala com o seu Vard. Não mostre a ninguém.', levar: ['endereço', endereco[0][1]], cenas: [
         { cena: () => ip.montado(), diz: 'Toque em Editar', longe: true, tempo: 1800 },
-        { cena: () => ip.verBancos(bancos), diz: 'Faltou um banco seu? Toque no +. O da XP se chama Investimentos', tempo: 4200, espia: true },
+        { cena: () => ip.verBancos(bancos), diz: 'Faltou algum banco seu? Toque no +', tempo: 3200, espia: true },
         { cena: () => ip.acharEndereco(bancos), diz: 'Desça e toque em example.com', rola: true, seco: true, tempo: 1500 },
         { cena: () => ip.apagarEndereco('https://example.com'), diz: 'Apague tudo', sobe: true, fica: true, olha: 0.6, tempo: 1300 },
         ...APAGANDO.map((t, i) => ({ cena: () => ip.apagarEndereco(t), seco: true, segura: true, olha: 0.6, tempo: 190, solta: i === APAGANDO.length - 1 })),
@@ -99,7 +103,7 @@ export function passosDoAtalho(dados) {
   };
 }
 
-const copiavel = ([rotulo, texto]) => html`<div class="guia__copia"><span><small>${rotulo}</small><code>${texto}</code></span>
+const copiavel = ([rotulo, texto, aVista = texto]) => html`<div class="guia__copia"><span><small>${rotulo}</small><code>${aVista}</code></span>
   <button type="button" class="botao botao--vidro botao--p" data-copiar="${texto}" aria-label="Copiar ${rotulo.toLowerCase()}"><span class="rot">Copiar</span></button></div>`;
 
 const TROCAR = { mao: 'Meu iPhone não tem esse campo', ia: 'Fazer pela IA do iPhone' };
@@ -122,7 +126,7 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
   document.querySelector('.guia')?.remove();
   if (!guiaEmUso()) [LUGAR, MODO].forEach((c) => localStorage.removeItem(c));
   const caminhos = passosDoAtalho(dados);
-  const nomeDaPessoa = String(dados.perfil?.nome || '').trim().split(/\s+/)[0];
+  const nome = primeiroNome(dados);
   let modo = localStorage.getItem(MODO) === 'mao' ? 'mao' : 'ia';
   const foco = document.activeElement;
   const el = document.createElement('div');
@@ -133,10 +137,12 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
 
   const lugar = () => Math.min(Math.max(Number(ler(LUGAR, {})[modo]) || 0, 0), caminhos[modo].length - 1);
   let filme;
-  const legenda = (t) => { const l = el.querySelector('.guia__legenda'); l.textContent = t; l.classList.remove('guia__legenda--ok'); };
+  let recado = false; // a resposta do Conferir fica na legenda; o filme segue sem ela
+  const legenda = (t) => { if (!recado) el.querySelector('.guia__legenda').textContent = t; };
   const desenhar = () => {
     const passos = caminhos[modo], n = lugar(), p = passos[n];
     guardar(ABERTO, Date.now());
+    recado = false;
     montar(el, html`<div class="guia__topo"><div class="guia__trilho" aria-hidden="true">${passos.map((_, i) => html`<i class="${i <= n ? 'feito' : ''}"></i>`)}</div>
         <button type="button" class="botao-ic" data-guia-fechar aria-label="Fechar">${icone('fechar', 20)}</button></div>
       <div class="guia__falas" aria-live="polite">${passos.map((x, i) => fala(x, i, passos.length, i === n))}</div>
@@ -154,7 +160,7 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
     filme.parar();
     montar(el, html`<div class="guia__festa"><div class="guia__selo" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i style="--a:${Math.round(i * 360 / 14)}deg;--d:${i % 2 ? 92 : 116}px"></i>`)}
         <svg viewBox="0 0 48 48"><path d="M14 25.5 21 32.5 35 17"/></svg></div>
-      <h2 tabindex="-1">${nomeDaPessoa ? `Parabéns, ${nomeDaPessoa}!` : 'Parabéns!'}</h2>
+      <h2 tabindex="-1">${nome ? `Parabéns, ${nome}!` : 'Parabéns!'}</h2>
       <p class="guia__festa-diz">O Vard está ligado aos seus bancos.</p>
       <p>Na próxima compra ou Pix que o banco avisar, o movimento aparece na Carteira. É só confirmar.</p></div>
       <button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`);
@@ -188,7 +194,7 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
       try { await navigator.clipboard.writeText(b.dataset.copiar); avisar('Copiado.', 'sucesso'); } catch { avisar('Não deu para copiar. Segure o dedo no texto.', 'erro'); }
     } else if (b.hasAttribute('data-guia-conferir')) {
       const nota = el.querySelector('.guia__legenda');
-      filme.pausar(true); b.disabled = true; legenda('Conferindo…');
+      b.disabled = true; recado = true; nota.textContent = 'Conferindo…';
       const r = await conferir();
       if (!el.isConnected || !nota.isConnected) return;
       b.disabled = false;
