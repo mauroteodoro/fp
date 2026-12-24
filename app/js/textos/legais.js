@@ -7,7 +7,7 @@
 export const VERSAO = '2026-12-24';
 
 /** Quem responde pelo Vard. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
-export const RESPONSAVEL = { nome: '', documento: '', email: '' };
+export const RESPONSAVEL = { nome: 'Mauro Teodoro dos Santos Júnior', documento: '', email: '' };
 
 const quem = [RESPONSAVEL.nome || '[a preencher: nome do responsável]', RESPONSAVEL.documento].filter(Boolean).join(', ');
 const email = RESPONSAVEL.email || '[a preencher: e-mail de contato]';
