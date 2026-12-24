@@ -13,7 +13,7 @@ import { nomeMes } from '../motor/datas.js';
 import { previstasDoMes } from '../motor/recebimentos.js';
 import { abrirRecebimento } from './recebimento.js';
 import { criarDetalhe } from './detalhe.js';
-import { abrirLancamento } from './lancamento.js';
+import { abrirLancamento, botoesLancar } from './lancamento.js';
 
 const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const ABAS = {
@@ -144,7 +144,7 @@ export function telaExtrato(dados, hoje = new Date()) {
     <div data-abas>${abas(dados, hoje)}</div>
     <div data-lista class="ext-listas">${listas(dados, hoje)}</div>
   </section>
-  <button type="button" class="botao-novo" data-novo aria-label="Novo lançamento">${icone('mais', 20)}<span class="rot">Novo</span></button>`;
+  ${botoesLancar(html`data-novo`)}`;
 }
 
 /** Monta o extrato em `raiz` e liga os eventos. Redesenha a si mesmo depois de gravar. */
@@ -180,7 +180,7 @@ export function montarExtrato(alvo, dados) {
     } else if (d.abrir) det.abrir(d.abrir);
     else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: atualizar });
     else if (alvo.hasAttribute('data-novo')) {
-      abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', aoSalvar: atualizar });
+      abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', falando: alvo.hasAttribute('data-falar'), aoSalvar: atualizar });
     } else if (alvo.hasAttribute('data-olho')) {
       alternarOcultos();
       montar($('[data-resumo]', raiz), resumo(dados, hoje()));

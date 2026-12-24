@@ -40,10 +40,18 @@ html { scrollbar-gutter: stable; }
 .folha__topo [data-fechar], .folha__topo [data-folha-voltar] { flex: none; }
 .folha__topo--volta > :nth-child(2) { margin-right: auto; }
 /* Lançar falando */
-.lanc-titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--vao); }
-.lanc-titulo .folha__titulo { min-width: 0; }
-.lanc-titulo .ini-mais { flex: none; margin-top: 14px; }
-.voz { display: grid; justify-items: center; gap: var(--vao); padding: 16px; border-radius: 20px; border: 1px solid var(--borda-forte); text-align: center; font-size: 14px; }
+.lanc-voz { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 18px 12px 12px; border-radius: 24px; text-align: left; background: var(--tinta); color: var(--sobre-tinta); transition: transform .2s var(--mola); }
+.lanc-voz:active { transform: scale(.98); }
+.lanc-voz__mic { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: var(--sobre-tinta); color: var(--tinta); }
+.lanc-voz__txt { min-width: 0; display: grid; gap: 2px; }
+.lanc-voz__txt b { font-size: 17px; font-weight: 500; }
+.lanc-voz__txt small { font-size: 13.5px; opacity: .72; }
+.form-lanc:has([data-voz-caixa] .voz) .lanc-voz { display: none; }
+.voz__pergunta { font-size: 17px; font-weight: 500; }
+/* O título e o X acompanham a rolagem do formulário */
+.folha:has(.form-lanc[data-form] > .folha__topo) { padding-top: 0; }
+.form-lanc[data-form] > .folha__topo { position: sticky; top: 0; z-index: 3; margin: 0 -22px; padding: 14px 22px 8px; background: var(--folha); }
+.voz { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--vao); padding: 16px; border-radius: 20px; border: 1px solid var(--borda-forte); text-align: center; font-size: 14px; }
 .voz__bola { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); }
 .voz--ouvindo .voz__bola { box-shadow: 0 0 0 0 rgba(var(--perda-rgb), .5); animation: voz-onda 1.4s infinite; }
 @keyframes voz-onda { to { box-shadow: 0 0 0 14px rgba(var(--perda-rgb), 0); } }

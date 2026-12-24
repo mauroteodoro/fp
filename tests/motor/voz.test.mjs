@@ -86,3 +86,21 @@ test('categoria dita, vencimento e “ainda não paguei” são respeitados', ()
   assert.equal(falar('entrada do cinema 30 reais').natureza, 'Despesa');
   assert.equal(falar('remédio 60 reais amanhã').dataLancamento, '24/12/2026');
 });
+
+test('nomes que o ditado escreve errado voltam como a pessoa já escreveu', () => {
+  const antes = { ...dados, lancamentos: [{ id: 1, descricao: 'Almoço Artefacto', categoria: 'Alimentação', tipo: 'Despesa' }] };
+  const d = (t) => entenderFala(t, antes, new Date(2026, 11, 23));
+  for (const dito of ['festa da artefacto', 'festa da Artefato', 'festa da arte facto', 'festa da arte fato']) assert.equal(d(`${dito} 25 reais`).descricao, 'Festa da Artefacto', dito);
+  assert.equal(d('carteira nova 25 reais no pix do Nu bank').contaId, 'n');
+  assert.equal(falar('festa da arte moderna 25 reais').descricao, 'Festa da arte moderna');
+});
+
+test('fala incompleta diz o que falta, em vez de ser recusada', () => {
+  const p = (t, natureza) => entenderFala(t, dados, new Date(2026, 11, 23), { parcial: true, natureza });
+  assert.deepEqual([p('festa da artefacto').descricao, p('festa da artefacto').falta, p('festa da artefacto').valor], ['Festa da artefacto', 'valor', 0]);
+  assert.equal(p('25 reais no pix').falta, 'descricao');
+  assert.deepEqual([p('festa da artefacto, 25 reais no pix').falta, p('festa da artefacto, 25 reais no pix').descricao], ['', 'Festa da artefacto']);
+  assert.equal(p('no pix'), null);
+  assert.equal(p('bolo 80 reais', 'Receita').natureza, 'Receita');
+  assert.equal(p('gastei 80 reais com bolo', 'Receita').natureza, 'Despesa');
+});
