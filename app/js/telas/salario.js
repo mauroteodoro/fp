@@ -1,4 +1,4 @@
-// Salário: o simulador de holerite do norte. Três abas: o mês (o que cai na conta
+// Simulador (até dez/2026, "Salário"): projeta ganhos e descontos de cada mês. Três abas: o mês (o que cai na conta
 // e o recibo), o 13º do ano e o ano mês a mês. Todo mês já vem calculado com o
 // Perfil e entra sozinho no Início e no Extrato; o que a pessoa muda num mês é
 // gravado na hora, só naquele mês ou dele em diante. Tocar numa linha mostra a
@@ -13,10 +13,11 @@ import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interru
 import { calcularFolha, entradaDoMes, salvarProjecao, zerarProjecao, salvarDecimo, recalcularSalvos, feriasNoAno, QTD_DESCONTOS } from '../motor/holerite.js';
 import { explicarLinha } from '../motor/explicacoes.js';
 import { limparParametros, mediaDoAno, mediaDasFerias } from '../motor/decimo.js';
-import { aplicarEmDiante, descontosDoPerfil, comDesconto, chaveISO, faixasExtra, ganhaComissao, ehHorista, TIPOS_DESCONTO, FRETADO_MAXIMO } from '../motor/trabalho.js';
+import { recebeVariado, aplicarEmDiante, descontosDoPerfil, comDesconto, chaveISO, faixasExtra, ganhaComissao, ehHorista, TIPOS_DESCONTO, FRETADO_MAXIMO } from '../motor/trabalho.js';
 import { paraNumero, arredondar, formatarMoeda, formatarNumero } from '../motor/dinheiro.js';
 import { chaveMesBarra, dataBR, dataISO, diasNoMes, nomeMes, nomeMesCurto } from '../motor/datas.js';
 import { gravarRaiz } from '../dados/gravacao.js';
+import { montarGanhos } from './ganhos.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 import { abrirRegrasNoPerfil } from './perfil.js';
 
@@ -111,9 +112,9 @@ function avisoDaMedia(calc, dados) {
 function abaMes(dados) {
   const e = entradaDoMes(dados, estado.ano, estado.mes);
   if (!(e.bruto > 0 || e.comissao > 0)) {
-    return html`<div class="sal-comece"><h2>Comece pelo seu salário</h2>
-      <p class="suave">Com ele no Perfil, o Vard calcula sozinho o que cai em cada mês.</p>
-      <a class="botao botao--branco" href="#/perfil"><span class="rot">Ir para o Perfil</span></a></div>`;
+    return html`<div class="sal-comece"><h2>Comece por quanto você ganha</h2>
+      <p class="suave">Com isso no Perfil, o Vard calcula sozinho o que cai em cada mês.</p>
+      <a class="botao botao--branco" href="#/perfil/guia"><span class="rot">Começar</span></a></div>`;
   }
   const calc = calcularFolha(e, dados, estado.ano, estado.mes);
   const de = (...g) => calc.linhas.filter((l) => g.includes(l.grupo));
@@ -128,7 +129,7 @@ function abaMes(dados) {
   ${bloco('descontos', pj ? 'Custos' : 'Descontos', de('faltas', 'impostos', 'vale', 'beneficios', 'outros'), { editar: 'descontos' })}
   ${bloco('ferias', 'Férias', de('ferias'), { editar: 'ferias' })}
   ${bloco('decimo', '13º salário', de('decimo'), { editar: 'decimo', rotulo: 'Ver o 13º' })}
-  <p class="ini-nota">${pj ? '' : html`Paga o trabalho de ${nomeMes(ap.mes)}, com a hora calculada por ${nHoras(e.horas)} h. A empresa ainda deposita ${valor(calc.fgts)} no seu FGTS. `}Toque em qualquer linha para ver a conta ou trocar o valor.${calc.det.provisoria ? ` INSS e IRRF de ${estado.ano} ainda não saíram: o cálculo usa os de 2026.` : ''}</p>
+  <p class="ini-nota">${pj ? '' : html`Paga o trabalho de ${nomeMes(ap.mes)}, com a hora calculada por ${nHoras(e.horas)} h. A empresa ainda deposita ${valor(calc.fgts)} no seu FGTS. `}Toque em qualquer linha para ver a conta ou trocar o valor.${!pj && calc.det.provisoria ? ` INSS e IRRF de ${estado.ano} ainda não saíram: o cálculo usa os de 2026.` : ''}</p>
   ${pj ? '' : html`<p class="ini-nota">É uma estimativa: sua empresa pode arredondar ou calcular diferente. <button type="button" class="sal-link" data-regras>Ajustar às regras da empresa</button></p>`}
   <div class="sal-acoes">
     <button type="button" class="botao botao--vidro" data-recibo>${icone('documento', 18)}<span class="rot">Recibo em PDF</span></button>
@@ -219,7 +220,7 @@ export function telaSalario(dados, hoje = new Date()) {
   return html`
   <section class="extrato salario">
     <header class="extrato__topo">
-      <h1 class="extrato__titulo">Salário</h1>
+      <h1 class="extrato__titulo">Simulador</h1>
       <button type="button" class="ext-hoje" data-mes="hoje" ${atual ? html`hidden aria-hidden="true" tabindex="-1"` : ''}>${icone('calendario', 16)}<span class="rot">Hoje</span></button>
     </header>
     <div class="ext-abas sal-abas" role="tablist" aria-label="Ver">
@@ -402,6 +403,7 @@ function imprimirRecibo(dados) {
 // ---------- Interação ----------
 
 export function montarSalario(alvo, dados) {
+  if (recebeVariado(dados.perfil)) { montarGanhos(alvo, dados); return; }
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
   let folha = null;

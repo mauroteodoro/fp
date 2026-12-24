@@ -13,7 +13,7 @@ import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interru
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { TONS } from '../motor/assistente.js';
 import { tomAtual, escolherTom } from '../ui/tom.js';
-import { salarioVigente, percentualDoVale, salvarTrabalho, aplicarEmDiante, descontosDoPerfil, comDesconto, valorDoDesconto, horasNoMes, horasNoturnasPorDia, faixasExtra, ganhaComissao, comissaoPadrao, ehHorista, chaveISO, JORNADAS, TIPOS_DESCONTO, FRETADO_MAXIMO, PCT_VALE_PADRAO } from '../motor/trabalho.js';
+import { recebeVariado, mediaDoPJ, salarioVigente, percentualDoVale, salvarTrabalho, aplicarEmDiante, descontosDoPerfil, comDesconto, valorDoDesconto, horasNoMes, horasNoturnasPorDia, faixasExtra, ganhaComissao, comissaoPadrao, ehHorista, chaveISO, JORNADAS, TIPOS_DESCONTO, FRETADO_MAXIMO, PCT_VALE_PADRAO } from '../motor/trabalho.js';
 import { recalcularSalvos } from '../motor/holerite.js';
 import { CIDADES, diaMarcadoDoVale } from '../motor/calendario.js';
 import { paraNumero, arredondar } from '../motor/dinheiro.js';
@@ -31,6 +31,10 @@ const DIAS = Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`]);
 const HORAS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).map((h) => [h, h]);
 
 const ehPJ = (p) => p.regime === 'PJ';
+/** Já disse como trabalha? Conta nova vem com CLT de fábrica, sem ninguém ter escolhido. */
+const jaEscolheu = (p) => !!(p.norte?.regimeEscolhido || p.norte?.guia || paraNumero(p.salario) > 0);
+const REGIMES = [['CLT', 'Carteira assinada (CLT)', 'Salário com descontos, vale, férias e 13º.'], ['PJ', 'PJ ou autônomo', 'Recebo pelo que faturo, sem holerite.']];
+const RECEBE = [['variado', 'Dias e valores variados', 'Fecho negócios e lanço cada recebimento.'], ['fixo', 'Contrato fixo por mês', 'O mesmo valor, no mesmo dia.']];
 const temVale = (p) => percentualDoVale(p) > 0;
 
 // ---------- O que cada linha mostra ----------
@@ -44,10 +48,12 @@ function resumos(dados, hoje) {
   const horaDoMes = salario / horasNoMes(p.horas, hoje.getFullYear(), hoje.getMonth());
   const jornada = JORNADAS.find(([h]) => h === String(paraNumero(p.horas) || 220));
   return [
-    ['salario', ehPJ(p) ? 'Faturamento' : 'Salário bruto', salario > 0 ? (ehHorista(p) && !ehPJ(p) ? html`${valor(horaDoMes)} por hora` : valor(salario)) : ganhaComissao(p) ? 'Só comissão' : html`<em class="per-falta">Preencher</em>`],
-    ['contrato', 'Contrato', ehPJ(p) ? 'Autônomo (PJ)' : `CLT, ${jornada ? jornada[1].toLowerCase() : `${nHoras(p.horas)} h por mês`}`],
-    ['pagamento', 'Dia do salário', n.diaSalario > 0 ? `Dia ${n.diaSalario}` : '5º dia útil'],
-    ...(ehPJ(p) ? [] : [
+    ['regime', 'Como trabalha', !jaEscolheu(p) ? html`<em class="per-falta">Escolher</em>` : ehPJ(p) ? 'PJ ou autônomo' : 'CLT'],
+    ehPJ(p) ? ['ganhos', 'Como recebe', recebeVariado(p) ? (mediaDoPJ(p) > 0 ? html`Varia, média de ${valor(mediaDoPJ(p))}` : 'Dias e valores variados') : salario > 0 ? html`${valor(salario)}, ${n.diaSalario > 0 ? `dia ${n.diaSalario}` : '5º dia útil'}` : html`<em class="per-falta">Preencher</em>`]
+      : ['salario', !jaEscolheu(p) ? 'Quanto ganha' : 'Salário bruto', salario > 0 ? (ehHorista(p) ? html`${valor(horaDoMes)} por hora` : valor(salario)) : ganhaComissao(p) ? 'Só comissão' : html`<em class="per-falta">Preencher</em>`],
+    ...(ehPJ(p) ? [['profissao', 'Profissão', n.profissao || 'Opcional']] : [
+      ['contrato', 'Contrato', jornada ? jornada[1] : `${nHoras(p.horas)} h por mês`],
+      ['pagamento', 'Dia do salário', n.diaSalario > 0 ? `Dia ${n.diaSalario}` : '5º dia útil'],
       ['vale', 'Vale', !temVale(p) ? 'Não recebo' : html`${n.tipoVale === 'valor' && paraNumero(n.valorVale) > 0 ? valor(paraNumero(n.valorVale)) : `${nHoras(percentualDoVale(p))}%`}, dia ${diaMarcadoDoVale(p)}`],
       ['adicionais', 'Adicionais', adicionais || 'Nenhum'],
       ['regras', 'Regras da empresa', resumoDasRegras(p)],
@@ -111,7 +117,7 @@ export function telaPerfil(dados, hoje = new Date()) {
       <span><b>${nomeDaPessoa(dados)}</b><small>${c.email}</small><small class="per-editar">Editar nome e foto</small></span>${icone('seta', 18)}
     </button>
     ${dados.perfil.norte?.guia ? '' : html`
-    <div class="per-guia"><p>${salarioVigente(dados.perfil, hoje.getFullYear(), hoje.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o norte calcula o que cai em cada mês.'}</p>
+    <div class="per-guia"><p>${salarioVigente(dados.perfil, hoje.getFullYear(), hoje.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Vard calcula o que cai em cada mês.'}</p>
       <button type="button" class="botao botao--branco botao--p" data-guia><span class="rot">Começar</span></button></div>`}
     <section class="per-bloco">
       <header class="ini-secao__topo"><h2>Trabalho</h2></header>
@@ -132,24 +138,41 @@ export function telaPerfil(dados, hoje = new Date()) {
 
 // ---------- Folhas ----------
 
+/** Opções grandes, uma embaixo da outra, com uma frase cada. */
+const escolhas = (nome, rotulo, opcoes, atual) => html`<div class="per-regimes" role="radiogroup" aria-label="${rotulo}">${opcoes.map(([v, t, s]) => html`
+  <label class="per-regime"><input type="radio" name="${nome}" value="${v}" ${v === atual ? 'checked' : ''}><span><b>${t}</b><small>${s}</small></span><i aria-hidden="true">${icone('pagar', 16)}</i></label>`)}</div>`;
+
 const FOLHAS = {
+  regime: (d, _h, op) => folhaForm('regime', 'Como você trabalha?', escolhas('regime', 'Como você trabalha', REGIMES, !jaEscolheu(d.perfil) ? null : ehPJ(d.perfil) ? 'PJ' : 'CLT'),
+  { ...op, intro: op.guia ? 'As próximas perguntas dependem desta.' : '' }),
   salario: (d, hoje, op) => {
     const atual = salarioVigente(d.perfil, hoje.getFullYear(), hoje.getMonth());
     const futuro = (d.perfil.norte?.reajustes || []).find((r) => r.desde > mesSeguinteISO());
-    return folhaForm('salario', ehPJ(d.perfil) ? 'Faturamento mensal' : 'Salário bruto', html`
-      ${ehHorista(d.perfil) && !ehPJ(d.perfil) ? campoMoeda('valorHora', 'Valor da hora, sem descontos', atual / horasNoMes(d.perfil.horas, hoje.getFullYear(), hoje.getMonth())) : campoMoeda('salario', 'Valor por mês, sem descontos', atual)}
+    return folhaForm('salario', 'Salário bruto', html`
+      ${ehHorista(d.perfil) ? campoMoeda('valorHora', 'Valor da hora, sem descontos', atual / horasNoMes(d.perfil.horas, hoje.getFullYear(), hoje.getMonth())) : campoMoeda('salario', 'Valor por mês, sem descontos', atual)}
       ${atual > 0 && !op.guia ? aPartirDe('Vale a partir do pagamento de') : ''}`, { ...op, intro: futuro ? html`Já tem um reajuste marcado: ${valor(futuro.valor)} em ${mesPorExtenso(futuro.desde)}.` : '' });
   },
+  // PJ não tem dia do salário: quem fecha negócios lança cada um; o contrato fixo se repete.
+  ganhos: (d, hoje, op) => {
+    const n = d.perfil.norte || {}, atual = salarioVigente(d.perfil, hoje.getFullYear(), hoje.getMonth());
+    const como = n.recebePJ || (op.guia || !(atual > 0) ? 'variado' : 'fixo');
+    return folhaForm('ganhos', 'Como você recebe?', html`
+      ${escolhas('recebePJ', 'Como você recebe', RECEBE, como)}
+      <div data-se-variado ${como === 'variado' ? '' : 'hidden'}>${campoMoeda('mediaPJ', 'Média por mês (opcional)', paraNumero(n.mediaPJ), { dica: 'Só para prever os próximos meses. O que vale é cada recebimento que você lançar.' })}</div>
+      <div class="sal-grupo" data-se-fixo ${como === 'fixo' ? '' : 'hidden'}>
+        ${campoMoeda('salario', 'Valor por mês', atual)}
+        ${campoLista('diaSalario', 'Cai na conta', [[0, '5º dia útil'], ...DIAS], n.diaSalario || 0)}
+      </div>`, op);
+  },
+  profissao: (d, _h, op) => folhaForm('profissao', 'Profissão', html`
+    ${campoTexto('profissao', 'O que você faz (opcional)', d.perfil.norte?.profissao, 'Fotografia, aulas, entregas')}`, { ...op, intro: 'Ajuda o assistente a entender o seu trabalho: vai no resumo que a IA lê. Sem ela, nada muda no app.' }),
   contrato: (d, _h, op) => {
     const p = d.perfil, h = String(paraNumero(p.horas) || 220);
     const jornadas = JORNADAS.some(([v]) => v === h) ? JORNADAS : [[h, `${nHoras(p.horas)} horas por mês`], ...JORNADAS];
     const agora = new Date();
     return folhaForm('contrato', 'Contrato', html`
-      ${campoSegmento('Regime', 'regime', [['CLT', 'CLT'], ['PJ', 'Autônomo (PJ)']], ehPJ(p) ? 'PJ' : 'CLT')}
-      <div class="sal-grupo" data-clt ${ehPJ(p) ? 'hidden' : ''}>
-        ${campoLista('horas', 'Jornada', jornadas, h, `No tempo integral, a lei divide o salário por ${horasNoMes(220, agora.getFullYear(), agora.getMonth())} horas hoje (42 h por semana) e por 200 a partir de dezembro de 2027 (40 h).`)}
-        <label class="campo"><span>Entrou na empresa em (opcional)</span><input type="date" name="admissao" value="${p.norte?.admissao || ''}"></label>
-      </div>
+      ${campoLista('horas', 'Jornada', jornadas, h, `No tempo integral, a lei divide o salário por ${horasNoMes(220, agora.getFullYear(), agora.getMonth())} horas hoje (42 h por semana) e por 200 a partir de dezembro de 2027 (40 h).`)}
+      <label class="campo"><span>Entrou na empresa em (opcional)</span><input type="date" name="admissao" value="${p.norte?.admissao || ''}"></label>
       ${campoLista('cidade', 'Cidade em que trabalha', CIDADES.map((c) => [c, c.replace(' - SP', '')]), p.cidade || CIDADES[0], 'Os feriados dela contam no descanso das horas extras.')}`, op);
   },
   pagamento: (d, _h, op) => folhaForm('pagamento', 'Dia do salário', html`
@@ -201,8 +224,10 @@ const FOLHAS = {
     <p class="suave pequeno">O Sincerão zoa e fala palavrão. Dá para trocar depois em Configurações.</p>`, op),
 };
 const DICA_INSALUBRIDADE = 'Calculada sobre o salário mínimo.';
-const PASSOS = ['salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes', 'tom'];
-const passosDaPessoa = (p) => (ehPJ(p) ? [...PASSOS.slice(0, 3), 'tom'] : PASSOS);
+// O regime vem primeiro: é ele que decide o resto.
+const PASSOS = ['regime', 'salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes', 'tom'];
+const PASSOS_PJ = ['regime', 'ganhos', 'tom'];
+const passosDaPessoa = (p) => (ehPJ(p) ? PASSOS_PJ : PASSOS);
 
 function folhaDesconto(d, lista, hoje) {
   const novo = !d;
@@ -255,7 +280,12 @@ function lerFolha(id, form, perfil = {}) {
       const hoje = new Date();
       return { salario: arredondar(paraNumero(v('valorHora')) * horasNoMes(perfil.horas, hoje.getFullYear(), hoje.getMonth())) };
     }
-    case 'contrato': return { regime: marcado('regime'), horas: v('horas'), admissao: v('admissao'), cidade: v('cidade') };
+    case 'regime': return { regime: marcado('regime'), regimeEscolhido: true };
+    case 'ganhos': return marcado('recebePJ') === 'fixo'
+      ? { recebePJ: 'fixo', salario: paraNumero(v('salario')), diaSalario: Number(v('diaSalario')) }
+      : { recebePJ: 'variado', mediaPJ: paraNumero(v('mediaPJ')) };
+    case 'profissao': return { profissao: v('profissao').trim().slice(0, 40) };
+    case 'contrato': return { horas: v('horas'), admissao: v('admissao'), cidade: v('cidade') };
     case 'pagamento': return { diaSalario: Number(v('diaSalario')) };
     case 'vale': return {
       temVale: el.temVale.checked ? 'Sim' : 'Não', tipoVale: marcado('tipoVale'), pctVale: Math.min(100, paraNumero(v('pctVale'))) || PCT_VALE_PADRAO,
@@ -311,7 +341,10 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   function acertar(form) {
     const el = form.elements;
     const mostrar = (sel, sim) => { const x = form.querySelector(sel); if (x) x.hidden = !sim; };
-    if (el.regime) mostrar('[data-clt]', form.querySelector('[name=regime]:checked').value !== 'PJ');
+    if (el.recebePJ) {
+      const fixo = form.querySelector('[name=recebePJ]:checked').value === 'fixo';
+      mostrar('[data-se-variado]', !fixo); mostrar('[data-se-fixo]', fixo);
+    }
     if (el.temVale) {
       mostrar('[data-se-vale]', el.temVale.checked);
       const fixo = form.querySelector('[name=tipoVale]:checked').value === 'valor';
@@ -395,13 +428,17 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
 
   async function salvarFolha(id, form) {
     const f = lerFolha(id, form, dados.perfil);
+    if (id === 'regime' && !f.regime) { avisar('Escolha como você trabalha.', 'erro'); return false; }
+    // quem passa a ser PJ começa sem valor calculado: o salário da CLT não é o faturamento dele
+    if (id === 'regime' && f.regime === 'PJ' && !ehPJ(dados.perfil) && !dados.perfil.norte?.recebePJ) f.recebePJ = 'variado';
     if (id === 'salario' && !(f.salario > 0) && !ganhaComissao(dados.perfil)) { avisar('Digite o valor do salário.', 'erro'); return false; }
+    if (f.recebePJ === 'fixo' && !(f.salario > 0)) { avisar('Digite o valor do contrato.', 'erro'); return false; }
     const desde = form.elements.desde?.value || mesSeguinteISO();
     const ultimo = passo !== null && passo === passosDaPessoa({ ...dados.perfil, ...f }).length - 1;
     if (ultimo) f.guia = true;
     const { norte: _n, ...perfilBruto } = dados.perfil;
     const campos = salvarTrabalho({ ...f, nome: nomeDaPessoa(dados) }, { ...dados, perfilBruto }, desde);
-    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? 'Pronto. O Vard já calculou os seus meses.' : '');
+    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? (recebeVariado(dados.perfil) ? 'Pronto. Agora é só lançar o que você recebe.' : 'Pronto. O Vard já calculou os seus meses.') : '');
   }
 
   async function salvarDesconto(form, encerrar) {

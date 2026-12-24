@@ -14,7 +14,7 @@ import { lancamentosDoMes, contaComoDespesa } from './mes.js';
 import { ehReceita, estaPagoNoMes } from './saldos.js';
 import { recebimentosCalculados } from './holerite.js';
 import { origemDoLancamento } from './calendario.js';
-import { percentualDoVale } from './trabalho.js';
+import { percentualDoVale, recebeVariado } from './trabalho.js';
 
 /** Nome de cada saldo; é o que fica no campo `origem` dos gastos. */
 export const SALDOS = { salario: 'Salário', vale: 'Vale', ferias: 'Férias', decimo: '13º', bonus: 'Bônus' };
@@ -47,7 +47,8 @@ export function entradasDoTrabalho(dados, ano, mes) {
   const livres = [];
   const candidatos = new Map();
   for (const l of receitas) {
-    const tipo = l.recebimento || tipoPeloTexto(l.descricao) || tipoPeloTexto(l.subcategoria) || tipoPeloTexto(l.categoria);
+    // no PJ, uma entrada chamada "Faturamento" é a mesma que o simulador já conta
+    const tipo = l.recebimento || (dados.perfil?.regime === 'PJ' && /\bfaturamento\b/.test(semAcento(l.descricao)) ? 'salario' : null) || tipoPeloTexto(l.descricao) || tipoPeloTexto(l.subcategoria) || tipoPeloTexto(l.categoria);
     const r = calculadas.find((x) => x.tipo === tipo);
     if (r) candidatos.set(r, [...(candidatos.get(r) || []), l]); else if (!tipo) livres.push(l);
   }
@@ -80,6 +81,14 @@ export function entradasDoTrabalho(dados, ano, mes) {
   return { lista, ids: new Set(lista.flatMap((r) => r.lancados.map((l) => String(l.id)))) };
 }
 
+/** O que o PJ de dias variados lançou como recebimento no mês, no formato das entradas acima. */
+export function recebimentosLancados(dados, ano, mes) {
+  return lancamentosDoMes(dados.lancamentos || [], ano, mes)
+    .filter((l) => ehReceita(l) && !l.isAjuste && (!l.isTransferencia || l.isTerceiro))
+    .map((l) => ({ tipo: 'salario', chave: String(l.id), nome: l.descricao || 'Recebimento', valor: paraNumero(l.valor), previsto: paraNumero(l.valor), data: lerDataBR(l.vencimento || l.dataLancamento), lancados: [l], marcado: null, recebido: estaPagoNoMes(l, ano, mes) }))
+    .sort((a, b) => (a.data || 0) - (b.data || 0));
+}
+
 /** As que ainda não têm lançamento, no formato do extrato. */
 export function previstasDoMes(dados, ano, mes) {
   return entradasDoTrabalho(dados, ano, mes).lista.filter((r) => !r.lancados.length);
@@ -104,7 +113,9 @@ export function marcarRecebido(recebimentos = {}, ano, mes, tipo, dataTexto) {
  */
 export function saldosDoMes(dados, ano, mes) {
   const { perfil = {} } = dados;
-  const { lista, ids } = entradasDoTrabalho(dados, ano, mes);
+  const variado = recebeVariado(perfil);
+  const { lista, ids } = variado ? { lista: recebimentosLancados(dados, ano, mes), ids: new Set() } : entradasDoTrabalho(dados, ano, mes);
+  if (variado) for (const r of lista) ids.add(String(r.lancados[0].id));
   const comVale = percentualDoVale(perfil) > 0;
   const doMes = lancamentosDoMes(dados.lancamentos || [], ano, mes);
   const saldos = new Map();
@@ -112,7 +123,7 @@ export function saldosDoMes(dados, ano, mes) {
     if (!saldos.has(tipo)) saldos.set(tipo, { tipo, nome: SALDOS[tipo], data: r?.data || null, valor: 0, extras: 0, guardado: 0, gasto: 0, pago: 0, itens: [], entradas: [] });
     return saldos.get(tipo);
   };
-  if (lista.length) { abrir('salario'); if (comVale) abrir('vale'); }
+  if (lista.length || (variado && doMes.some(contaComoDespesa))) { abrir('salario'); if (comVale) abrir('vale'); }
   for (const r of lista) {
     const s = abrir(r.tipo, r);
     s.data ||= r.data;
@@ -120,6 +131,7 @@ export function saldosDoMes(dados, ano, mes) {
     s.entradas.push(r);
   }
   if (!saldos.size) return [];
+  if (variado) saldos.get('salario').data = (lista.find((r) => !r.recebido) || lista.at(-1))?.data || null; // o próximo a cair
 
   const guardados = dados.recebimentos?.[chaveMesBarra(ano, mes)]?.guardado || {};
   for (const s of saldos.values()) s.guardado = paraNumero(guardados[s.tipo]);

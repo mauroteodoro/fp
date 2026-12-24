@@ -112,12 +112,12 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.locator('.folha .mais').count() === 1, `${n}: do assistente volta a Mais`);
     await fecharFolha(pg);
     // passo a passo do Perfil: a seta volta um passo
-    await pg.evaluate(() => { location.hash = '#/perfil/guia'; }); await pg.waitForSelector('[data-form-folha=salario]'); await espera(pg);
+    await pg.evaluate(() => { location.hash = '#/perfil/guia'; }); await pg.waitForSelector('[data-form-folha=regime]'); await espera(pg);
     conferir(await setaFolha(pg) === 0, `${n}: primeiro passo sem seta`);
-    await pg.click('.folha [type=submit]'); await pg.waitForSelector('[data-form-folha=contrato]'); await espera(pg);
+    await pg.click('.folha [type=submit]'); await pg.waitForSelector('[data-form-folha=salario]'); await espera(pg);
     await print(pg, `${tema}-${largura}-9-guia`);
     await voltarFolha(pg);
-    conferir(await pg.locator('[data-form-folha=salario]').count() === 1 && await setaFolha(pg) === 0, `${n}: volta um passo`);
+    conferir(await pg.locator('[data-form-folha=regime]').count() === 1 && await setaFolha(pg) === 0, `${n}: volta um passo`);
     await ctx.close();
   }
 

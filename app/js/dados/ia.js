@@ -9,6 +9,7 @@ import { porCategoria, resumoDoMes } from '../motor/analise.js';
 import { projecaoMensal } from '../motor/projecao.js';
 import { projecaoPorDinheiro, ganhoPorHora, mesDaPergunta } from '../motor/consultas.js';
 import { saldosDoMes } from '../motor/recebimentos.js';
+import { recebeVariado } from '../motor/trabalho.js';
 import { faturaAtual, faturaDoMes, limiteUsado } from '../motor/cartoes.js';
 import { contasPorBanco } from '../motor/contas.js';
 import { listaDeCategorias } from './categorias.js';
@@ -119,7 +120,9 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
   });
   const pagar = p.meses[0].despesas.filter((x) => !x.reserva && !x.meta);
   const hora = ganhoPorHora(dados, hoje);
+  const pj = dados.perfil?.regime === 'PJ', profissao = pj ? String(dados.perfil.norte?.profissao || '').replace(/\s+/g, ' ').slice(0, 40) : '';
   return [
+    pj ? `Trabalha como PJ ou autônomo${profissao ? ` (${profissao})` : ''}: não tem salário CLT, vale, férias nem 13º${recebeVariado(dados.perfil) ? '; recebe em dias e valores variados' : ''}.` : '',
     `Saldo total: ${dinheiro(p.hoje.total)}. Guardado em cofrinhos: ${dinheiro(p.hoje.guardado)}. Separado para metas: ${dinheiro(p.hoje.paraMetas)}.`,
     `Pode gastar agora sem nenhum mês ficar no vermelho: ${dinheiro(p.podeGastar)} (mês mais apertado: ${nomeMes(p.mesMaisApertado.mes)}).`,
     `Por banco: ${lista(contasPorBanco(dados.contas, p.hoje.saldos).map((g) => `${BANCOS[g.banco]?.nome || 'Outras'} ${dinheiro(g.total)}`))}.`,

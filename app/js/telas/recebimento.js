@@ -42,7 +42,7 @@ export function abrirRecebimento(dados, { ano, mes, tipo, aoMudar, sobre = false
         ${noMes ? html`<button type="button" class="botao botao--branco" data-lancar>${icone('pagar', 18)}<span class="rot">Efetivar: já recebi</span></button>` : ''}
         <button type="button" class="botao botao--vidro" data-mudar>${icone('editar', 18)}<span class="rot">Editar valor, data ou conta</span></button>
         ${jaDevia ? html`<button type="button" class="botao botao--vidro" data-incluso><span class="rot">Já está no saldo da conta</span></button>` : ''}`}
-      <button type="button" class="botao botao--fantasma" data-salario>${icone('dinheiro', 18)}<span class="rot">Ver o cálculo no Salário</span></button>
+      <button type="button" class="botao botao--fantasma" data-salario>${icone('dinheiro', 18)}<span class="rot">Ver o cálculo no Simulador</span></button>
     </div>`;
 
   // Efetivar soma no saldo da conta; editar só troca o previsto deste mês.
