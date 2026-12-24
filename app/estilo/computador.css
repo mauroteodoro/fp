@@ -63,10 +63,10 @@
   .cal-seta:hover, .voltar-tela button:hover { background: color-mix(in srgb, var(--texto) 7%, var(--cartao)); }
 
   /* Duas colunas. --a: a da esquerda; o número grande sempre fica nela. */
-  .com-barra :is(.inicio:not(.contas, .conf), .extrato--mes, .salario, .analise, .ritmo, .cq, .conf:has(> .col), .bkp, .extrato > .sobre, .perfil) { display: grid; grid-template-columns: var(--a, 380px) minmax(0, 1fr); column-gap: var(--vao); row-gap: 0; align-items: start; }
+  .com-barra :is(.inicio:not(.contas, .conf), .extrato--mes, .salario, .analise, .ritmo, .cq, .conf:has(> .col), .bkp, .extrato > .sobre:not(.legal), .perfil) { display: grid; grid-template-columns: var(--a, 380px) minmax(0, 1fr); column-gap: var(--vao); row-gap: 0; align-items: start; }
   .com-barra :is(.inicio, .extrato--mes, .salario, .analise, .ritmo, .cq, .conf, .bkp, .perfil) > .extrato__topo { grid-column: 1 / -1; }
   .com-barra .inicio, .com-barra .analise { --a: minmax(0, 1.75fr); }
-  .com-barra :is(.conf, .cq, .perfil, .bkp, .extrato > .sobre) { --a: minmax(0, 1fr); }
+  .com-barra :is(.conf, .cq, .perfil, .bkp, .extrato > .sobre:not(.legal)) { --a: minmax(0, 1fr); }
 
   /* O que no celular é lista solta, aqui é cartão: na tela larga, linha sem moldura se perde */
   .com-barra :is(.extrato--mes, .salario, .ritmo) .ext-grupo, .com-barra .sal-bloco, .com-barra .per-bloco,
@@ -204,6 +204,11 @@
   .com-barra .categorias { gap: 0; }
   .com-barra .extrato > .sobre { column-gap: 56px; }
   .com-barra .extrato > .sobre .col { display: grid; gap: 12px; }
+  /* texto longo se lê numa coluna só */
+  .com-barra .extrato > .legal { max-width: 720px; }
+  /* o convite da pesquisa: uma faixa na largura do conteúdo, com os botões à direita */
+  .com-barra .pesq-convite { width: calc(100% - 72px); max-width: calc(var(--largura-conteudo) - 72px); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .com-barra .pesq-convite > div { flex: none; }
   .com-barra .sobre__marca { justify-items: start; }
 
   /* ===== Janelas: abrem do lado direito, com o cabeçalho rente às bordas delas ===== */
@@ -232,6 +237,7 @@
   :root { --lado: 216px; }
   .com-barra :is(.extrato--mes, .salario) { --a: 340px; }
   .com-barra :is(.cabecalho, .extrato, .inicio, .voltar-tela, .cheg-aviso) { padding-inline: 24px; }
+  .com-barra .pesq-convite { width: calc(100% - 48px); }
   .com-barra .inicio { --a: minmax(0, 1.4fr); }
   .com-barra :is(.ini-tiles, .ini-faturas) > :nth-child(n) { grid-column: span 3; }
   .com-barra :is(.ini-tiles, .ini-faturas) > :last-child:nth-child(odd) { grid-column: 1 / -1; }

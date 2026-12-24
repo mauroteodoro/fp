@@ -4,7 +4,7 @@
 const { preparar } = require('./comum.cjs');
 
 const MENU = ['inicio', 'extrato', 'salario', 'analise', 'calendario', 'investimentos', 'contas', 'cartoes', 'metas', 'conquistas', 'ajustes'];
-const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoes'];
+const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoes', 'termos', 'privacidade'];
 
 (async () => {
   const t = await preparar(process.argv[2]);
