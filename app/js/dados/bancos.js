@@ -6,7 +6,7 @@ export const BANCOS = {
   caixa: { nome: 'Caixa' }, pagbank: { nome: 'PagBank' },
   bradesco: { nome: 'Bradesco' }, santander: { nome: 'Santander' },
   nubank: { nome: 'Nubank' }, original: { nome: 'Original' }, picpay: { nome: 'PicPay' },
-  c6: { nome: 'C6 Bank' }, bb: { nome: 'Banco do Brasil' }, next: { nome: 'Next' }, xp: { nome: 'XP' }, rico: { nome: 'Rico' },
+  c6: { nome: 'C6 Bank' }, bb: { nome: 'Banco do Brasil' }, next: { nome: 'Next' }, btg: { nome: 'BTG' }, xp: { nome: 'XP' }, rico: { nome: 'Rico' },
   carteira: { nome: 'Carteira Física', icone: 'dinheiro' }, outros: { nome: 'Outra Conta', icone: 'carteira' },
 };
 
@@ -23,7 +23,7 @@ export function preCarregarLogos() {
 }
 
 /** Ordem em que os bancos aparecem para escolher. */
-export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'nubank', 'original', 'picpay', 'c6', 'bb', 'next', 'xp', 'rico', 'carteira', 'outros'];
+export const BANCOS_ORDEM = ['revolut', 'inter', 'mp', 'itau', 'caixa', 'pagbank', 'bradesco', 'santander', 'nubank', 'original', 'picpay', 'c6', 'bb', 'next', 'btg', 'xp', 'rico', 'carteira', 'outros'];
 
 /**
  * Logo do banco nas listas: só a marca oficial, em PNG sem fundo (gerado por

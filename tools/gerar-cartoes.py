@@ -446,6 +446,48 @@ def rico_virtual():
     c += visa(350, 222, 52, '#fff', 'Infinite')
     salva('rico-virtual', 428, 270, c, d)
 
+# ---------------- BTG Pactual ----------------
+# Medidas tiradas da imagem do cartão no app do BTG (o cartão tem 1155 px de largura nela).
+BTG_D = re.search(r'<path[^>]*?\sd="([^"]+)"', open(f'{REPO}/assets/bancos/icones/btg.svg').read()).group(1)
+# "pactual", letra por letra, em traço de espessura única como no logotipo
+PACTUAL = ('M861 549V418C861 366 879 343 924 343S987 366 987 418 969 493 924 493 861 470 861 418'
+           'M1034 344H1074C1121 344 1141 364 1141 412V448M1141 448C1141 413 1123 403 1083 403S1025 413 1025 448 1043 493 1083 493 1141 483 1141 448'
+           'M1286 344H1253C1203 344 1182 368 1182 418S1203 493 1253 493H1286M1321 295V440C1321 479 1337 493 1372 493H1396M1321 344H1396'
+           'M1429 336V432C1429 475 1447 493 1486 493S1543 475 1543 432V336'
+           'M1591 344H1633C1680 344 1700 364 1700 412V448M1700 448C1700 413 1682 403 1642 403S1584 413 1584 448 1602 493 1642 493 1700 483 1700 448'
+           'M1745 274V501')
+def btg_logo(x, y, w, cor):
+    """O logotipo inteiro, na horizontal: (x, y) é o canto de cima à esquerda, w a largura."""
+    k = w / 1711  # largura do logotipo no traçado
+    return (f'<g transform="translate({f2(x)} {f2(y)}) scale({k:.5f}) translate(-43.5 -53.5)"><g transform="translate(377 386.7) scale(2.2745) translate(-238.35 -255.67)">'
+            f'<path fill="{cor}" fill-rule="evenodd" d="{BTG_D}"/></g><path fill="none" stroke="{cor}" stroke-width="16.5" d="{PACTUAL}"/></g>')
+def btg_frente(cor_onda):
+    """Chip e aproximação, no mesmo lugar em todos os cartões do BTG."""
+    return chip(50, 97, 55, 41) + onda(127, 117, 28, cor_onda)
+def btg(nome, cores, cor, cor_onda):
+    """Gold e Platinum: o arco grande some para a esquerda e passa por trás da bandeira."""
+    k = 428 / 1155
+    X, Y = lambda v: (v - 67) * k, lambda v: (v - 45) * k
+    forca = [(620, 0), (634, .01), (695, .042), (767, .088), (844, .152), (921, .24), (992, .335), (1054, .41), (1101, .455), (1141, .5)]
+    d = grad('f', [(0, cores[0]), (1, cores[1])], 0, 0, 1, 0) + grad('arco', [(f2((x - 620) / 521), cor, o) for x, o in forca], f2(X(620)), 0, f2(X(1141)), 0, True)
+    c = R('url(#f)') + f'<circle cx="{f2(X(843.7))}" cy="{f2(Y(410.5))}" r="{f2(297.2*k)}" fill="none" stroke="url(#arco)" stroke-width="{f2(5.8*k)}"/>'
+    c += btg_logo(X(630.9), Y(323.4), 427.75 * k, cor) + btg_frente(cor_onda) + master(366, 207, 25)
+    salva(nome, 428, 270, c, d)
+def btg_black():
+    # no lugar do arco, uma lente azul que acende para a direita
+    d = grad('l', [(0, '#061c2d'), (.12, '#051e31'), (.5, '#06253b'), (.78, '#072f4a'), (1, '#0c3a5c')], 246, 0, 402, 0, True)
+    c = R('#061c2d') + '<circle cx="288.5" cy="135" r="113.5" fill="url(#l)"/>'
+    c += btg_logo(209, 103.2, 158.5, '#bccde9') + btg_frente('#5b6b7a') + master(366, 207, 25, 'cinza', cor_palavra='#c3c4c6')
+    salva('btg-black', 428, 270, c, d)
+def btg_ultrablue():
+    # azul escovado: claro numa faixa que desce da direita para a esquerda, escuro no canto de baixo
+    d = (grad('f', [(0, '#0f2b53'), (.2, '#153869'), (.42, '#28508a'), (.55, '#1f457b'), (.7, '#103160'), (.82, '#091f41'), (1, '#061a36')], 0, 0, 206, 388, True)
+         + grad('e', [(0, '#0a2348', .55), (1, '#0a2348', 0)], 0, 0, 110, 0, True))
+    c = R('url(#f)') + R('url(#e)') + riscos(900, 428, 270, '#a9c8f5', .085, 11) + riscos(450, 428, 270, '#020c1e', .16, 12)
+    c += T('Ultrablue', 45, 57, 17, 'sr', '#e3eaf6', 0, larg=67) + btg_logo(269, 31.5, 139.5, '#dbe6f8')
+    c += btg_frente('#e3eaf6') + master(366, 207, 25, 'cinza', cor_palavra='#d5d9e0')
+    salva('btg-ultrablue', 428, 270, c, d)
+
 sx()
 premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 207, 25, 'cor'))
 RAIO[0] = 'em-pe'; FREE and santander_free(); RAIO[0] = 'deitado'
@@ -456,6 +498,9 @@ roxinho(); ultravioleta()
 pp_card(); pp_platinum()
 RAIO[0] = 'deitado'
 xp_visa(); xp_one(); rico_virtual()
+btg('btg-platinum', ('#405263', '#4a5c6b'), '#d6dfe1', '#a3aeb8')
+btg('btg-gold', ('#001f87', '#122e8d'), '#eef1fa', '#98a2cc')
+btg_black(); btg_ultrablue()
 mc_cor = master(366, 207, 25)
 original('original-verde', '#015c2b', '#019244', '#35b56a4d', mc_cor)
 original('original-gold', '#7b6231', '#9a7942', '#f1dca040', mc_cor)
