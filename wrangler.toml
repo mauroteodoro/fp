@@ -18,5 +18,5 @@ run_worker_first = ["/ia", "/ouvir", "/bolsa"] # o resto sai direto, sem passar 
 [ai]
 binding = "AI"
 
-# as cotações da bolsa (servidor/bolsa.js) pedem o segredo BRAPI_TOKEN, a chave
-# grátis de brapi.dev. Ele fica só no painel da Cloudflare, nunca aqui.
+# o Ibovespa (servidor/bolsa.js) pede o segredo BRAPI_TOKEN, a chave grátis de
+# brapi.dev. Ele fica só no painel da Cloudflare, nunca aqui.

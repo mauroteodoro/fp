@@ -2,15 +2,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import servidor from '../../servidor/app.js';
-import { resumir, validade, cotacoes, esquecer } from '../../servidor/bolsa.js';
+import { resumir, nomeCurto, validade, cotacoes, esquecer } from '../../servidor/bolsa.js';
 import { procurar, maisNegociados, alternar, acompanhados, quando } from '../../app/js/motor/bolsa.js';
 
-const cru = (symbol, longName, subType, lastPrice, changePercent = 1) => ({ symbol, longName, subType, quote: { lastPrice, changePercent } });
-const CRUS = [cru('PETR4', 'Petróleo Brasileiro S.A.', 'stock', 30), cru('PETR4F', 'Petróleo', 'stock', 30), cru('MXRF11', 'Maxi Renda FII', 'fii', 9.5, null), cru('XXXX3', 'Sem preço', 'stock', null), cru('B3SA3', 'B3 S.A. Bolsa Brasil', 'stock', 12, -2)];
+const cru = (stock, name, subType, close, change = 1, volume = 10) => ({ stock, name, subType, close, change, volume, type: subType === 'stock' ? 'stock' : 'fund' });
+const CRUS = [cru('B3SA3', 'B3 S.A. - BRASIL. BOLSA. BALCÃO', 'stock', 12, -2), cru('PETR4', 'PETROLEO BRASILEIRO S.A. PETROBRAS', 'stock', 30, 1, 1000), cru('PETR4F', 'PETROLEO', 'stock', 30), cru('MXRF11', 'MAXI RENDA FUNDO DE INVESTIMENTO IMOBILIÁRIO - FII - RESPONSABILIDADE LIMITADA', 'fii', 9.5, null, 100), cru('IBOV11', 'IBOV11', null, 160000), cru('XXXX3', 'Sem preço', 'stock', null)];
 
-test('o servidor fica só com papéis negociáveis e com preço', () => {
-  assert.deepEqual(resumir(CRUS).map((x) => [x.c, x.t, x.p, x.v]), [['PETR4', 'acao', 30, 1], ['MXRF11', 'fii', 9.5, null], ['B3SA3', 'acao', 12, -2]]);
+test('o servidor fica só com papéis negociáveis e com preço, por dinheiro movimentado', () => {
+  assert.deepEqual(resumir(CRUS).map((x) => [x.c, x.n, x.t, x.p, x.v]), [
+    ['PETR4', 'Petroleo Brasileiro S.A. Petrobras', 'acao', 30, 1], ['MXRF11', 'Maxi Renda', 'fii', 9.5, null], ['B3SA3', 'B3 S.A. - Brasil. Bolsa. Balcão', 'acao', 12, -2]]);
   assert.deepEqual(resumir(null), []);
+  assert.equal(nomeCurto('AAPL34', 'AAPL34'), '');
 });
 
 test('no pregão a cotação vale meia hora; fechado, bem mais, sem passar da abertura', () => {
@@ -24,16 +26,16 @@ test('uma consulta serve a todos até vencer, e o Ibovespa faltando não derruba
   const original = globalThis.fetch, agora = Date.parse('2026-12-23T15:00:00-03:00');
   let vezes = 0;
   globalThis.fetch = async (url, o) => {
-    assert.equal(o.headers.Authorization, 'Bearer segredo');
-    if (url.includes('BVSP')) return new Response('', { status: 500 });
+    if (url.includes('BVSP')) { assert.equal(o.headers.Authorization, 'Bearer segredo'); return new Response('', { status: 500 }); }
+    assert.equal(o.headers.Authorization, undefined);
     vezes += 1;
-    return Response.json({ results: CRUS, requestedAt: new Date(agora).toISOString() });
+    return Response.json({ stocks: CRUS }, { headers: { Age: '60' } });
   };
   try {
     esquecer();
     const a = await cotacoes('segredo', { agora });
-    assert.deepEqual([a.papeis.length, a.ibovespa, a.em], [3, null, agora]);
-    await cotacoes('segredo', { agora: agora + 60000 });
+    assert.deepEqual([a.papeis.length, a.ibovespa, a.em], [3, null, agora - 60000]);
+    await cotacoes('', { agora: agora + 60000 });
     assert.equal(vezes, 1);
     await cotacoes('segredo', { agora: agora + 31 * 60000 });
     assert.equal(vezes, 2);

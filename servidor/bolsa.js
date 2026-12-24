@@ -1,7 +1,8 @@
-// As cotações da bolsa (brapi.dev). Uma consulta traz todos os papéis de uma vez e
-// serve para todo mundo: o plano grátis dá mil consultas por mês e muda os preços a
-// cada 30 minutos, então o que veio fica guardado até valer a pena perguntar de novo.
-// A chave fica no segredo BRAPI_TOKEN da Cloudflare, nunca no app.
+// As cotações da bolsa (brapi.dev). Uma consulta traz os papéis todos de uma vez e
+// serve para todo mundo; os preços mudam lá a cada 30 minutos, então o que veio fica
+// guardado até valer a pena perguntar de novo. A lista é aberta; o Ibovespa pede a
+// chave grátis (mil consultas por mês), que fica no segredo BRAPI_TOKEN da Cloudflare,
+// nunca no app. Sem ela, a bolsa funciona e só o Ibovespa não aparece.
 const ORIGEM = 'https://brapi.dev/api';
 const MEIA_HORA = 30 * 60;
 const FECHADA = 12 * 60 * 60;
@@ -22,21 +23,32 @@ export function validade(agora = Date.now()) {
 const TIPOS = { fii: 'fii', etf: 'etf', bdr: 'bdr', stock: 'acao', unit: 'acao' };
 const numero = (x) => (x === null || x === undefined || x === '' || !Number.isFinite(Number(x)) ? null : Number(x));
 
-/** Só o que o app mostra, do mais negociado para o menos: { c: código, n: nome, t: tipo, p: preço, v: variação % }. */
+const FORMALIDADES = /\b(fundos? de investimentos? imobili[áa]rios?|(de )?responsabilidade limitada|resp\.? limitada|fii)\b/gi;
+const LIGACAO = /^(de|da|do|das|dos|e|em)$/i;
+/** O nome vem em maiúsculas e com a parte jurídica: "KINEA RENDIMENTOS… RESPONSABILIDADE LIMITADA" vira "Kinea Rendimentos". */
+export function nomeCurto(nome, codigo) {
+  const limpo = String(nome || '').replace(FORMALIDADES, ' ').replace(/\s+/g, ' ').replace(/(\s*-)+\s*$|^\s*(-\s*)+/g, '').replace(/( -)+ /g, ' - ').trim();
+  if (!limpo || limpo === codigo) return '';
+  return limpo.split(' ').map((p, i) => (i && LIGACAO.test(p) ? p.toLowerCase() : /^[A-ZÀ-Ý]{4,}[,.]?$/.test(p) ? p[0] + p.slice(1).toLowerCase() : p)).join(' ').slice(0, 80);
+}
+
+/** Só o que o app mostra, de quem movimenta mais dinheiro para quem movimenta menos: { c: código, n: nome, t: tipo, p: preço, v: variação % }. */
 export function resumir(lista) {
-  return (Array.isArray(lista) ? lista : []).map((x) => ({
-    c: String(x?.symbol || ''), n: String(x?.longName || x?.name || '').slice(0, 80), t: TIPOS[x?.subType] || (x?.assetType === 'fund' ? 'fundo' : 'acao'),
-    p: numero(x?.quote?.lastPrice), v: numero(x?.quote?.changePercent),
-  })).filter((x) => PAPEL.test(x.c) && x.p > 0);
+  return (Array.isArray(lista) ? lista : [])
+    // o IBOV11 é só a referência das opções do índice, não se compra
+    .filter((x) => PAPEL.test(x?.stock) && x.stock !== 'IBOV11' && x.subType !== 'warrant' && numero(x.close) > 0)
+    .sort((a, b) => b.close * b.volume - a.close * a.volume)
+    .map((x) => ({ c: x.stock, n: nomeCurto(x.name, x.stock), t: TIPOS[x.subType] || (x.type === 'fund' ? 'fundo' : 'acao'), p: numero(x.close), v: numero(x.change) }));
 }
 
 async function consultar(caminho, chave, agora) {
   const r = await fetch(ORIGEM + caminho, {
-    headers: { Authorization: `Bearer ${chave}` }, signal: AbortSignal.timeout(ESPERA),
+    headers: chave ? { Authorization: `Bearer ${chave}` } : {}, signal: AbortSignal.timeout(ESPERA),
     cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': validade(agora), '300-599': 0 } },
   });
   if (!r.ok) throw Object.assign(new Error(`brapi ${r.status}`), { name: `brapi ${r.status}` });
-  return r.json();
+  // a resposta pode ter saído do que a Cloudflare guardou: `Age` diz há quantos segundos
+  return { corpo: await r.json(), em: agora - (Number(r.headers.get('Age')) || 0) * 1000 };
 }
 
 let guardada = null; // { ate, dados }
@@ -46,16 +58,15 @@ export const esquecer = () => { guardada = null; };
 export async function cotacoes(chave, { agora = Date.now() } = {}) {
   if (guardada && agora < guardada.ate) return guardada.dados;
   const [papeis, indice] = await Promise.allSettled([
-    consultar('/v2/tickers?sortBy=volume&sortOrder=desc&limit=2000', chave, agora),
-    consultar('/quote/%5EBVSP', chave, agora),
+    consultar('/quote/list?sortBy=volume&sortOrder=desc&limit=2000', '', agora),
+    chave ? consultar('/quote/%5EBVSP', chave, agora) : null,
   ]);
   if (papeis.status === 'rejected') throw papeis.reason;
-  const lista = resumir(papeis.value.results);
+  const lista = resumir(papeis.value.corpo.stocks);
   if (!lista.length) throw Object.assign(new Error('brapi vazia'), { name: 'brapi vazia' });
-  const i = indice.value?.results?.[0];
+  const i = indice.value?.corpo.results?.[0];
   const p = numero(i?.regularMarketPrice);
-  // a resposta pode ter saído do que a Cloudflare guardou: a hora que vale é a de lá
-  const em = Date.parse(papeis.value.requestedAt) || agora;
+  const { em } = papeis.value;
   const dados = { em, ibovespa: p > 0 ? { p, v: numero(i.regularMarketChangePercent) } : null, papeis: lista };
   guardada = { ate: Math.max(agora + 60000, em + validade(em) * 1000), dados };
   return dados;

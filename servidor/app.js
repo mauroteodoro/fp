@@ -230,7 +230,6 @@ async function ia(pedido, env) {
 async function bolsa(pedido, env) {
   const { nao } = await receber(pedido, 100);
   if (nao) return nao;
-  if (!env.BRAPI_TOKEN) return responder({ erro: 'chave' }, 503);
   try { return responder(await cotacoes(env.BRAPI_TOKEN)); } catch (e) {
     console.warn('bolsa', String(e?.name || 'erro'));
     return responder({ erro: 'bolsa' }, 502);

@@ -34,7 +34,7 @@ export function montarBolsa(alvo, dados) {
     return html`<div class="inv-cartao">
       <div class="bol-topo"><span class="suave" role="status">${estado}</span>
         <button type="button" class="bol-atualizar" data-atualizar ${buscando ? 'disabled' : ''}>${icone('repetir', 16)}<span class="rot">Atualizar</span></button></div>
-      <div class="bol-ibov"><span class="suave">Ibovespa</span><div><b>${i ? Math.round(i.p).toLocaleString('pt-BR') : '–'}</b>${i ? variacao(i.v) : ''}</div></div>
+      ${i ? html`<div class="bol-ibov"><span class="suave">Ibovespa</span><div><b>${Math.round(i.p).toLocaleString('pt-BR')}</b>${variacao(i.v)}</div></div>` : ''}
     </div>`;
   };
 
@@ -56,7 +56,7 @@ export function montarBolsa(alvo, dados) {
   montar(raiz, html`<div data-topo>${topo()}</div>
     <label class="busca__campo bol-busca">${icone('busca', 18)}<input type="search" name="papel" placeholder="Ação ou fundo" autocomplete="off" autocapitalize="characters" enterkeyhint="search" aria-label="Buscar ação ou fundo"></label>
     <div data-corpo>${corpo()}</div>
-    <p class="inv-nota suave">Cotações da B3 com até 30 minutos de atraso, por brapi.dev. Não é recomendação de investimento.</p>`);
+    <p class="inv-nota suave">Preços do último pregão da B3, com até 30 minutos de atraso, por brapi.dev. Não é recomendação de investimento.</p>`);
   const desenharTopo = () => montar($('[data-topo]', raiz), topo());
   const desenharCorpo = () => montar($('[data-corpo]', raiz), corpo());
 
@@ -79,7 +79,7 @@ export function montarBolsa(alvo, dados) {
       const x = papel(c), meu = acompanhados(dados.bolsa).includes(c);
       return html`${topoFolha(c)}
       <p class="suave">${x ? `${x.n && x.n !== c ? `${x.n} · ` : ''}${TIPOS[x.t]}` : 'Sem cotação agora'}</p>
-      ${x ? html`<div class="bol-preco"><b>${formatarMoeda(x.p)}</b>${variacao(x.v)}</div><p class="suave pequeno">Variação do dia. Atualizado ${quando(cot.em)}.</p>` : ''}
+      ${x ? html`<div class="bol-preco"><b>${formatarMoeda(x.p)}</b>${variacao(x.v)}</div><p class="suave pequeno">Variação do último pregão. Atualizado ${quando(cot.em)}.</p>` : ''}
       <div class="folha__acoes"><button type="button" class="botao ${meu ? '' : 'botao--branco'}" data-acompanhar>${meu ? 'Deixar de acompanhar' : 'Acompanhar'}</button></div>`;
     };
     abrirFolha(conteudo, {
