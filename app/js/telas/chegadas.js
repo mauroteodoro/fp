@@ -159,6 +159,30 @@ async function ligarComAviso(dados) {
   return false;
 }
 
+const SEGURANCA = [
+  ['O atalho só lê a notificação', 'Ele não entra no app do banco e não sabe a sua senha. Manda só as notificações dos apps que você escolheu.'],
+  ['O endereço só recebe', 'É único e sorteado para você. Por ele não dá para ver os seus dados nem movimentar dinheiro.'],
+  ['Nada é lançado sozinho', 'Você confere cada movimento. Depois de lançado ou ignorado, o texto do banco é apagado.'],
+  ['Você para quando quiser', 'Em Desligar, o endereço deixa de funcionar na hora.'],
+];
+const seguranca = () => html`<details class="cheg-seguro"><summary><span>É seguro?</span>${icone('baixo', 16)}</summary>
+    <ul>${SEGURANCA.map(([t, d]) => html`<li><b>${t}</b><small>${d}</small></li>`)}</ul></details>`;
+
+/** Trocar e desligar param o atalho na hora: só depois de a pessoa ler isso. */
+const PERGUNTAS = {
+  trocar: ['Trocar o endereço?', 'O atalho para de funcionar na hora e só volta quando você colar nele o endereço novo. Troque só se alguém viu o seu.', 'Trocar'],
+  desligar: ['Desligar as notificações?', 'O atalho para de funcionar na hora. Para ligar de novo, será preciso colar nele um endereço novo.', 'Desligar'],
+};
+function perguntar(dados, qual, fazer) {
+  const [titulo, texto, botao] = PERGUNTAS[qual];
+  const n = daVez(dados).length;
+  const folha = abrirFolha(html`${topoFolha(titulo)}
+    <p class="suave">${texto}${n ? html` <b>${n === 1 ? 'O movimento que falta confirmar some' : `Os ${n} movimentos que faltam confirmar somem`} da lista.</b>` : ''}</p>
+    <div class="folha__acoes"><button type="button" class="botao botao--perigo-cheio" data-sim>${botao}</button><button type="button" class="botao botao--vidro" data-fechar>Voltar</button></div>`, {
+    rotulo: titulo, aoClicar: (e) => { if (e.target.closest('[data-sim]')) { folha.fechar(); fazer(); } },
+  });
+}
+
 export function montarNotificacoes(caixa, dados) {
   const raiz = document.createElement('div');
   caixa.replaceChildren(raiz);
@@ -169,6 +193,7 @@ export function montarNotificacoes(caixa, dados) {
   const desenhar = () => montar(raiz, html`<section class="inicio conf cheg-tela">
     <header class="extrato__topo"><h1 class="extrato__titulo">Notificações</h1></header>
     <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar. Se as notificações do banco estiverem desligadas no iPhone, nada chega aqui.</p>
+    ${seguranca()}
     ${chaveDaCaixa(dados) ? html`<p class="cheg-estado" data-resultado role="status">${estado()}</p>
       <button type="button" class="botao botao--branco" data-guia-abrir>Ver o passo a passo</button>
       ${linhaNumero(dados)}
@@ -215,11 +240,12 @@ export function montarNotificacoes(caixa, dados) {
     else if (b.hasAttribute('data-ligar')) { await mudar(b, ligarCaixa); if (chaveDaCaixa(dados)) guiar(); }
     else if (b.hasAttribute('data-copiar-endereco')) {
       try { await navigator.clipboard.writeText(enderecoDoAtalho(dados)); avisar('Copiado. Não mostre a ninguém.', 'sucesso'); } catch { avisar('Não deu para copiar. Tente de novo.', 'erro'); }
-    } else if (b.hasAttribute('data-trocar')) {
+    } else if (b.hasAttribute('data-trocar')) perguntar(dados, 'trocar', async () => {
       const ligado = numeroLigado(dados);
       await mudar(b, ligarCaixa, 'Endereço trocado. Atualize o atalho.');
       if (ligado && !numeroLigado(dados)) { await ligarComAviso(dados); if (raiz.isConnected) desenhar(); }
-    } else if (b.hasAttribute('data-desligar')) { await desligarNumero(); mudar(b, desligarCaixa, 'Desligado.'); }
+    });
+    else if (b.hasAttribute('data-desligar')) perguntar(dados, 'desligar', async () => { await desligarNumero(); mudar(b, desligarCaixa, 'Desligado.'); });
     else if (b.hasAttribute('data-testar')) {
       const res = raiz.querySelector('[data-resultado]');
       b.disabled = true; res.textContent = 'Conferindo…';

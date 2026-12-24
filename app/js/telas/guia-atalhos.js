@@ -69,7 +69,7 @@ export function passosDoAtalho(dados) {
         { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500,
           frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'], horaNoFim: '04:30' },
         { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', longe: true, tempo: 2800 }] },
-      { titulo: 'Troque o endereço', texto: 'É por ele que o atalho fala com o seu Vard. Não mostre a ninguém.', levar: ['endereço', endereco[0][1]], cenas: [
+      { titulo: 'Troque o endereço', texto: 'Ele só recebe avisos: ninguém vê os seus dados nem mexe no banco por ele. Mesmo assim, não mostre a ninguém.', levar: ['endereço', endereco[0][1]], cenas: [
         { cena: () => ip.montado(), diz: 'Toque em Editar', longe: true, tempo: 1800 },
         { cena: () => ip.verBancos(bancos), diz: 'Faltou algum banco seu? Toque no +', tempo: 3200, espia: true },
         { cena: () => ip.acharEndereco(bancos), diz: 'Desça e toque em example.com', rola: true, seco: true, tempo: 1500 },

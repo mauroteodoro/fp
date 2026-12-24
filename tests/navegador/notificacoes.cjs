@@ -27,10 +27,9 @@ const TEXTOS = [
       return r.fulfill({ headers: cors, json: caixa.length ? { documents: caixa } : {} });
     });
     // o servidor de avisos (servidor/) também é falso: repassa para a mesma caixa
-    const casa = 'https://vard.exemplo.workers.dev', servidor = { aparelhos: [], visto: null, saiu: 0, ultimo: null };
+    const casa = 'https://avisos.vard-app.workers.dev', servidor = { aparelhos: [], visto: null, saiu: 0, ultimo: null };
     const comServidor = async (ctx) => {
       await rotas(ctx);
-      await ctx.route('**/js/dados/servidor.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const SERVIDOR = '${casa}';` }));
       await ctx.route(`${casa}/**`, async (r) => {
         const q = r.request(), caminho = new URL(q.url()).pathname;
         const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
@@ -56,6 +55,7 @@ const TEXTOS = [
     };
     const { pg, ctx } = await t.abrir({ tema, largura, tela: 'ajustes', rotas: comServidor, ignorar: /status of 403/ });
     await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('[data-ligar]');
+    await pg.click('.cheg-seguro summary'); await t.semVazar(pg, '.cheg-tela', `seguro ${largura}`); await t.print(pg, `seguro-${tema}-${largura}`, true);
     await pg.click('[data-ligar]'); await pg.waitForSelector('.guia');
     // o passo a passo: nada muda de lugar, o anel aparece inteiro e o texto cabe
     const ativa = '.guia__fala:not(.guia__fala--some)';
@@ -175,6 +175,16 @@ const TEXTOS = [
     await pg.evaluate(() => { location.hash = '#/notificacoes'; }); await pg.waitForSelector('[data-testar]');
     await pg.evaluate(() => { console.warn = () => {}; });
     await pg.click('[data-testar]'); await pg.waitForFunction(() => /permissão/.test(document.querySelector('[data-resultado]').textContent));
+    // trocar e desligar só depois de confirmar
+    const chave = () => pg.evaluate(() => window.__gravacoes.filter(([, , d]) => d && 'caixaNotificacoes' in d).length);
+    const antesDaTroca = await chave();
+    await pg.click('[data-trocar]'); await pg.waitForSelector('[data-sim]'); await pg.waitForTimeout(400);
+    await t.semVazar(pg, '.folha', `trocar ${largura}`); await t.print(pg, `trocar-${tema}-${largura}`);
+    await t.fecharFolha(pg);
+    t.conferir(await chave() === antesDaTroca, 'trocou sem confirmar');
+    await pg.click('[data-trocar]'); await pg.click('[data-sim]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForSelector('[data-copiar-endereco], [data-numero]:checked');
+    t.conferir(await chave() === antesDaTroca + 1, 'confirmou e não trocou');
+    await pg.click('[data-desligar]'); await pg.click('[data-sim]'); await pg.waitForSelector('[data-ligar]');
     await ctx.close();
   }
   await t.terminar();
