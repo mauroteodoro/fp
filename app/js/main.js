@@ -216,7 +216,7 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 
 const semDados = (d) => !d.existe && !d.brutos.despesas.size && !d.brutos.contas.length;
 
-/** Entrou com Google ou Apple e não há nada salvo: talvez os dados estejam no e-mail. */
+/** Entrou com Google e não há nada salvo: talvez os dados estejam no e-mail. */
 function perguntarContaAntiga() {
   montar(norte, html`<section class="escolha">
     <h1>Você já usava o Vard?</h1>

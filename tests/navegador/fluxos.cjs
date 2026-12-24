@@ -1,4 +1,4 @@
-// Percorre o que as telas gravam: login (Google, Apple e e-mail), passo a passo
+// Percorre o que as telas gravam: login (Google e e-mail), passo a passo
 // do Perfil, valores do mês, férias, saldos do Início e lançamento por saldo.
 // Firebase falso; data fixa: 21/12/2026.
 // Uso: node tests/navegador/fluxos.cjs <pasta-de-saida>
@@ -15,7 +15,7 @@ const { preparar } = require('./comum.cjs');
   // ---------- Login ----------
   for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
     const { ctx, pg } = await abrir({ tema, largura, entrar: false });
-    conferir((await textos(pg, '.login__provs button')).join('|') === 'Continuar com Google|Continuar com Apple|Continuar com e-mail', 'ordem do login errada');
+    conferir((await textos(pg, '.login__provs button')).join('|') === 'Continuar com Google|Continuar com e-mail', 'ordem do login errada');
     await semVazar(pg, '.login__caixa', `login ${largura}`);
     await print(pg, `login-${tema}`);
     await ctx.close();
@@ -29,7 +29,7 @@ const { preparar } = require('./comum.cjs');
   }
   { // Google desligado no Firebase: aviso claro.
     const { ctx, pg } = await abrir({ entrar: false, popup: 'desligado' });
-    await pg.click('[data-prov=apple]'); await pg.waitForSelector('.login__erro:not([hidden])');
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('.login__erro:not([hidden])');
     console.log('desligado:', await texto(pg, '.login__erro'));
     await ctx.close();
   }

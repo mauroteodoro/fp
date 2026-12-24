@@ -5,7 +5,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
-  GoogleAuthProvider, OAuthProvider, signInWithPopup, linkWithPopup, linkWithCredential, deleteUser,
+  GoogleAuthProvider, signInWithPopup, linkWithPopup, linkWithCredential, deleteUser,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, collection, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
@@ -26,17 +26,16 @@ const storage = getStorage(app);
 auth.languageCode = 'pt';
 
 // ---------- Entrar ----------
-// Google e Apple abrem numa janela (o redirecionamento não funciona fora do
-// domínio do Firebase nos navegadores de hoje). Cada um precisa estar ligado em
+// O Google abre numa janela (o redirecionamento não funciona fora do
+// domínio do Firebase nos navegadores de hoje). Precisa estar ligado em
 // Firebase > Authentication > Método de login.
 const PROVEDORES = {
   google: () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return p; },
-  apple: () => { const p = new OAuthProvider('apple.com'); p.addScope('email'); p.addScope('name'); return p; },
 };
-const ID_PROVEDOR = { google: 'google.com', apple: 'apple.com' };
-const CLASSE = { google: GoogleAuthProvider, apple: OAuthProvider };
+const ID_PROVEDOR = { google: 'google.com' };
+const CLASSE = { google: GoogleAuthProvider };
 
-/** Credencial do Google ou da Apple esperando a pessoa entrar com o e-mail para ser conectada. */
+/** Credencial do Google esperando a pessoa entrar com o e-mail para ser conectada. */
 let pendente = null;
 export const conexaoPendente = () => pendente?.provedor || null;
 
@@ -44,7 +43,7 @@ export const aoMudarSessao = (fn) => onAuthStateChanged(auth, fn);
 export const sair = () => { pendente = null; return signOut(auth); };
 export const recuperarSenha = (email) => sendPasswordResetEmail(auth, email);
 
-/** Entra com e-mail e, se havia uma conta Google ou Apple esperando, conecta as duas. */
+/** Entra com e-mail e, se havia uma conta Google esperando, conecta as duas. */
 export async function entrar(email, senha) {
   const r = await signInWithEmailAndPassword(auth, email, senha);
   if (!pendente) return { conectou: null };
@@ -72,13 +71,13 @@ export async function entrarCom(provedor) {
   }
 }
 
-/** Conecta Google ou Apple à conta que já está aberta: os dados continuam os mesmos. */
+/** Conecta Google à conta que já está aberta: os dados continuam os mesmos. */
 export async function conectar(provedor) {
   await linkWithPopup(auth.currentUser, PROVEDORES[provedor]());
 }
 
 /**
- * Entrou com Google ou Apple, mas os dados estão na conta de e-mail: desfaz o
+ * Entrou com Google, mas os dados estão na conta de e-mail: desfaz o
  * acesso vazio que acabou de nascer (senão ele impede de conectar as duas) e
  * volta ao login, com a credencial guardada. Só apaga um acesso criado agora.
  */

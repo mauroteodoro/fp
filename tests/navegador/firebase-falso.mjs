@@ -58,7 +58,6 @@ const FOTO = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3
 const PROVS = {
   password: { providerId: 'password', email: 'mauro@exemplo.com', photoURL: null },
   'google.com': { providerId: 'google.com', email: 'mauro@exemplo.com', displayName: 'Mauro Teodoro', photoURL: FOTO },
-  'apple.com': { providerId: 'apple.com', email: 'mauro@exemplo.com', photoURL: null },
 };
 const criar = (uid, provs) => ({ uid, email: 'mauro@exemplo.com', providerData: provs.map((p) => PROVS[p]), metadata: { creationTime: new Date().toUTCString() } });
 const auth = { currentUser: null };
@@ -78,7 +77,7 @@ export async function signInWithEmailAndPassword(_a, _email, senha) {
   return { user: u };
 }
 class Provedor { constructor(id = 'google.com') { this.providerId = id; } setCustomParameters() {} addScope() {} static credentialFromResult(r) { return { id: r.providerId }; } static credentialFromError(e) { return { id: e.prov }; } }
-export { Provedor as GoogleAuthProvider, Provedor as OAuthProvider };
+export { Provedor as GoogleAuthProvider };
 // 'falso:popup' escolhe o que a janela faz: 'nova' (conta sem dados), 'existe' (e-mail com senha), 'desligado' ou a conta de sempre.
 export async function signInWithPopup(_a, prov) {
   const modo = sessionStorage.getItem('falso:popup');

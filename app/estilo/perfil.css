@@ -59,7 +59,7 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 .per-passos i.ok { background: var(--tinta); }
 .campo small.suave { line-height: 1.4; }
 
-/* Login: Google e Apple primeiro, e-mail por último */
+/* Login: Google primeiro, e-mail por último */
 .login__provs { display: grid; gap: 10px; margin-top: 4px; }
 .login__provs[hidden], .login__email[hidden], .login__prov[hidden] { display: none; }
 .login__prov { width: 100%; gap: 10px; background: var(--cartao); color: var(--texto); border: 1px solid var(--borda-forte); }
