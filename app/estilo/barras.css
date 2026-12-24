@@ -87,7 +87,7 @@ body.com-folha .barra-telas { visibility: hidden; }
 .trocando-tema *, .trocando-tema *::before, .trocando-tema *::after { transition: none !important; }
 
 /* O vidro do cabeçalho passa um pouco da largura útil quando há barra de rolagem. */
-body { overflow-x: clip; }
+html, body { overflow-x: clip; } /* nos dois: só no body, a página ainda rolava de lado */
 
 /* Jeito de app: sem zoom por duplo toque (o de pinça é travado em js/ui/app-nativo.js). */
 html { touch-action: manipulation; }

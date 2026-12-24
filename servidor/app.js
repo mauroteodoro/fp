@@ -1,5 +1,5 @@
 // O servidor do app (https://app.vard-app.workers.dev). Os arquivos saem direto
-// dos "assets"; só /ia (a IA do assistente) e /ouvir (a fala vira texto) passam por aqui, na Cloudflare
+// dos "assets"; só /ia (a IA do assistente), /ouvir (a fala vira texto) e /bolsa (as cotações) passam por aqui, na Cloudflare
 // (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra).
 //
 // O que chega: a conversa, a fala e os números que o app montou no aparelho. Nada é
@@ -7,6 +7,8 @@
 // (developers.cloudflare.com/workers-ai/privacy). Só quem está na própria conta
 // do Vard consegue usar. As instruções e as ferramentas moram aqui, para este
 // endereço não virar uma IA aberta para outros usos.
+import { cotacoes } from './bolsa.js';
+
 const PROJETO = 'financas-pessoais-mauro';
 const CHAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MODELOS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/zai-org/glm-4.7-flash'];
@@ -225,9 +227,19 @@ async function ia(pedido, env) {
   try { return responder(await conversar(env.AI, corpo)); } catch (e) { return falhou('ia', e); }
 }
 
+async function bolsa(pedido, env) {
+  const { nao } = await receber(pedido, 100);
+  if (nao) return nao;
+  if (!env.BRAPI_TOKEN) return responder({ erro: 'chave' }, 503);
+  try { return responder(await cotacoes(env.BRAPI_TOKEN)); } catch (e) {
+    console.warn('bolsa', String(e?.name || 'erro'));
+    return responder({ erro: 'bolsa' }, 502);
+  }
+}
+
 export default {
   fetch(pedido, env) {
-    const porta = { '/ia': ia, '/ouvir': fala }[new URL(pedido.url).pathname];
+    const porta = { '/ia': ia, '/ouvir': fala, '/bolsa': bolsa }[new URL(pedido.url).pathname];
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },
 };

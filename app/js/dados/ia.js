@@ -148,7 +148,8 @@ export function lembrar(dados, pergunta, resposta) {
   conversa.mensagens = [...conversa.mensagens, { role: 'user', content: pergunta }, { role: 'assistant', content: resposta.slice(0, FALA) }].slice(-FALAS);
 }
 
-async function chamar(endereco, corpo, tipo) {
+/** Uma porta do servidor do app, com o crachá de quem está na conta. */
+export async function chamar(endereco, corpo, tipo) {
   const token = await usuarioAtual().getIdToken();
   const r = await fetch(endereco, {
     method: 'POST', signal: AbortSignal.timeout(ESPERA),

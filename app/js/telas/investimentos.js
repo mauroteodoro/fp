@@ -8,6 +8,8 @@ import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
 import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { comparar } from '../motor/investimentos.js';
 import { carregarTaxas, taxasGuardadas } from '../dados/taxas.js';
+import { segmento } from '../ui/campos.js';
+import { montarBolsa } from './bolsa.js';
 
 // A simulação vale só enquanto o app está aberto (sessionStorage): passa por trocas de
 // tela e pela atualização automática, e some quando a pessoa fecha o app.
@@ -31,9 +33,22 @@ const curta = (data, k) => {
   return k === 'ipca' ? `até ${nomeMesCurto(d.getMonth())}/${d.getFullYear()}` : data.slice(0, 5);
 };
 
+let parte = 'renda'; // a parte aberta por último vale enquanto o app está aberto
+
+/** A tela: renda fixa (a calculadora) ou bolsa. */
 export function montarInvestimentos(alvo, dados) {
+  montar(alvo, html`<div class="investimentos"><section class="extrato">
+    <header class="extrato__topo"><h1 class="extrato__titulo">Investimentos</h1></header>
+    <div class="inv-partes" aria-label="O que ver">${segmento('parte', [['renda', 'Renda fixa'], ['bolsa', 'Bolsa']], parte)}</div>
+    <div data-parte></div>
+  </section></div>`);
+  const mostrar = () => (parte === 'bolsa' ? montarBolsa : montarCalculadora)($('[data-parte]', alvo), dados);
+  $('.inv-partes', alvo).addEventListener('change', (e) => { parte = e.target.value; mostrar(); });
+  mostrar();
+}
+
+function montarCalculadora(alvo) {
   const raiz = document.createElement('div');
-  raiz.className = 'investimentos';
   alvo.replaceChildren(raiz);
   const form = lerForm();
   let taxas = taxasGuardadas();
@@ -83,8 +98,6 @@ export function montarInvestimentos(alvo, dados) {
   const chips = () => PRAZOS.map(([m, t]) => html`<button type="button" data-prazo="${m}" aria-pressed="${form.meses === m}">${t}</button>`);
 
   montar(raiz, html`
-  <section class="extrato">
-    <header class="extrato__topo"><h1 class="extrato__titulo">Investimentos</h1></header>
     <div data-quadro>${quadro()}</div>
     <form class="inv-cartao inv-form form-lanc" novalidate>
       ${campoMoeda('inicial', 'Quanto você tem para começar', form.inicial)}
@@ -104,8 +117,7 @@ export function montarInvestimentos(alvo, dados) {
       </details>
     </form>
     <div data-resultado aria-live="polite">${resultado()}</div>
-    <p class="inv-nota suave">Estimativa com as taxas de hoje até o fim do prazo. IR pela tabela regressiva; não conta taxa de corretora. Não é recomendação de investimento.</p>
-  </section>`);
+    <p class="inv-nota suave">Estimativa com as taxas de hoje até o fim do prazo. IR pela tabela regressiva; não conta taxa de corretora. Não é recomendação de investimento.</p>`);
 
   const redesenhar = () => {
     montar($('[data-resultado]', raiz), resultado());
