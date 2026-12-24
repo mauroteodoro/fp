@@ -11,7 +11,8 @@ import { FORMAS } from '../motor/cartoes.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { prepararChegadas } from '../motor/notificacao.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa } from '../dados/caixa.js';
+import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa, enderecoDoAtalho } from '../dados/caixa.js';
+import { temNumero, podeNumero, numeroLigado, numeroNegado, atalhoAtualizado, ligarNumero, desligarNumero, acertarNumero } from '../dados/numero.js';
 import { abrirLancamento } from './lancamento.js';
 import { abrirGuia, guiaEmUso } from './guia-atalhos.js';
 
@@ -46,6 +47,7 @@ export async function buscarChegadas(dados, { agora = false } = {}) {
     const { descartar } = prepararChegadas(novos, dados);
     itens = novos.filter((i) => !descartar.includes(i.id));
     descartar.forEach((id) => { resolvidas.add(id); tirarDaCaixa(dados, id).catch(() => {}); });
+    acertarNumero(dados, daVez(dados).length);
     return itens.map((i) => i.id).join() !== antes;
   } catch (e) {
     console.warn('Norte: caixa de notificações', e?.status || e);
@@ -91,6 +93,7 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
   const resolver = (id) => {
     resolvidas.add(id);
     itens = itens.filter((i) => i.id !== id);
+    acertarNumero(dados, daVez(dados).length);
     tirarDaCaixa(dados, id).catch((e) => console.warn('Norte: caixa', e?.code || e));
   };
   const lancar = async (xs) => {
@@ -133,6 +136,29 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
 
 // ---------- Tela que ensina a ligar ----------
 
+/** O interruptor do número no ícone, com o que falta para ele funcionar. */
+function linhaNumero(dados) {
+  if (!temNumero()) return '';
+  const ligado = numeroLigado(dados);
+  const falta = !podeNumero() ? 'Abra o Vard pelo ícone na tela de início para ligar'
+    : numeroNegado() ? 'Para ligar, libere em Ajustes, Notificações, Vard' : 'Quantos movimentos faltam confirmar';
+  return html`<label class="interruptor"><span><b>Número no ícone do app</b><small>${falta}</small></span><input type="checkbox" data-numero ${ligado ? 'checked' : ''} ${podeNumero() && !numeroNegado() ? '' : 'disabled'}><i></i></label>
+    ${ligado && !atalhoAtualizado(dados) ? html`<div class="cheg-trocar"><p>Falta um passo: no app Atalhos, abra o atalho Vard, toque no endereço, apague e cole o novo.</p>
+      <button type="button" class="botao botao--vidro" data-copiar-endereco>Copiar o endereço novo</button></div>` : ''}`;
+}
+
+/** Liga o número a partir de um toque e diz o que aconteceu. */
+async function ligarComAviso(dados) {
+  try {
+    if (await ligarNumero(dados)) { avisar('Número no ícone ligado.', 'sucesso'); return true; }
+    avisar('O iPhone não deu a permissão.', 'erro');
+  } catch (e) {
+    console.warn('Norte: número no ícone', e?.status || e);
+    avisar('Não deu para ligar agora. Confira a conexão.', 'erro');
+  }
+  return false;
+}
+
 export function montarNotificacoes(caixa, dados) {
   const raiz = document.createElement('div');
   caixa.replaceChildren(raiz);
@@ -145,6 +171,7 @@ export function montarNotificacoes(caixa, dados) {
     <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar. Se as notificações do banco estiverem desligadas no iPhone, nada chega aqui.</p>
     ${chaveDaCaixa(dados) ? html`<p class="cheg-estado" data-resultado role="status">${estado()}</p>
       <button type="button" class="botao botao--branco" data-guia-abrir>Ver o passo a passo</button>
+      ${linhaNumero(dados)}
       <div class="cheg-tela__fim"><button type="button" data-testar>Testar</button><button type="button" data-trocar>Trocar o endereço</button><button type="button" data-desligar>Desligar</button></div>`
       : html`<button type="button" class="botao botao--branco" data-ligar>Começar</button>`}
   </section>`);
@@ -164,7 +191,7 @@ export function montarNotificacoes(caixa, dados) {
       return { ok: false, texto: erro?.status === 403 ? 'O Vard ainda não tem permissão para receber: falta publicar a regra no Firebase.' : 'Não deu para testar agora. Confira a conexão.' };
     }
   };
-  const guiar = () => abrirGuia(dados, { conferir, aoFechar: () => { if (raiz.isConnected) desenhar(); } });
+  const guiar = () => abrirGuia(dados, { conferir, ligarNumero: temNumero() && podeNumero() && !numeroNegado() && !numeroLigado(dados) ? () => ligarComAviso(dados) : null, aoFechar: () => { if (raiz.isConnected) desenhar(); } });
   desenhar();
   if (chaveDaCaixa(dados) && guiaEmUso()) guiar();
 
@@ -175,13 +202,24 @@ export function montarNotificacoes(caixa, dados) {
       avisar('Não foi possível salvar. Confira a conexão.', 'erro'); b.disabled = false;
     }
   };
+  raiz.addEventListener('change', async (e) => {
+    if (!e.target.matches('[data-numero]')) return;
+    e.target.disabled = true;
+    if (e.target.checked) await ligarComAviso(dados); else await desligarNumero();
+    if (raiz.isConnected) desenhar();
+  });
   raiz.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-guia-abrir')) guiar();
     else if (b.hasAttribute('data-ligar')) { await mudar(b, ligarCaixa); if (chaveDaCaixa(dados)) guiar(); }
-    else if (b.hasAttribute('data-trocar')) mudar(b, ligarCaixa, 'Endereço trocado. Atualize o atalho.');
-    else if (b.hasAttribute('data-desligar')) mudar(b, desligarCaixa, 'Desligado.');
+    else if (b.hasAttribute('data-copiar-endereco')) {
+      try { await navigator.clipboard.writeText(enderecoDoAtalho(dados)); avisar('Copiado. Não mostre a ninguém.', 'sucesso'); } catch { avisar('Não deu para copiar. Tente de novo.', 'erro'); }
+    } else if (b.hasAttribute('data-trocar')) {
+      const ligado = numeroLigado(dados);
+      await mudar(b, ligarCaixa, 'Endereço trocado. Atualize o atalho.');
+      if (ligado && !numeroLigado(dados)) { await ligarComAviso(dados); if (raiz.isConnected) desenhar(); }
+    } else if (b.hasAttribute('data-desligar')) { await desligarNumero(); mudar(b, desligarCaixa, 'Desligado.'); }
     else if (b.hasAttribute('data-testar')) {
       const res = raiz.querySelector('[data-resultado]');
       b.disabled = true; res.textContent = 'Conferindo…';

@@ -26,7 +26,35 @@ const TEXTOS = [
       t.conferir(q.headers().authorization === 'Bearer token-falso', 'leitura sem a conta');
       return r.fulfill({ headers: cors, json: caixa.length ? { documents: caixa } : {} });
     });
-    const { pg, ctx } = await t.abrir({ tema, largura, tela: 'ajustes', rotas, ignorar: /status of 403/ });
+    // o servidor de avisos (servidor/) também é falso: repassa para a mesma caixa
+    const casa = 'https://vard.exemplo.workers.dev', servidor = { aparelhos: [], visto: null, saiu: 0, ultimo: null };
+    const comServidor = async (ctx) => {
+      await rotas(ctx);
+      await ctx.route('**/js/dados/servidor.js', (r) => r.fulfill({ contentType: 'text/javascript', body: `export const SERVIDOR = '${casa}';` }));
+      await ctx.route(`${casa}/**`, async (r) => {
+        const q = r.request(), caminho = new URL(q.url()).pathname;
+        const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+        if (q.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+        if (caminho === '/chave') return r.fulfill({ headers: cors, json: { chave: 'BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8' } });
+        const [, acao] = caminho.match(/^\/teste\/[a-z0-9]{32}(?:\/(\w+))?$/) || t.conferir(false, `servidor: ${caminho}`) || [];
+        const corpo = q.postDataJSON();
+        if (acao === 'visto') servidor.visto = corpo.n;
+        else if (acao === 'sair') servidor.saiu++;
+        else if (acao === 'aparelho') { servidor.aparelhos.push(corpo); return r.fulfill({ headers: cors, json: { ok: true, ultimo: servidor.ultimo } }); }
+        else { if (proibido) return r.fulfill({ status: 403, headers: cors, json: {} }); return r.fulfill({ headers: cors, json: por(corpo.fields.texto.stringValue) }); }
+        return r.fulfill({ headers: cors, json: { ok: true } });
+      });
+      // o navegador de teste não tem permissão, inscrição nem ícone: ficam de mentira
+      await ctx.addInitScript(() => {
+        window.PushManager ||= class {};
+        window.Notification = class { static permission = localStorage.getItem('falso:permissao') || 'default'; static async requestPermission() { this.permission = 'granted'; localStorage.setItem('falso:permissao', 'granted'); return 'granted'; } };
+        navigator.setAppBadge = async (n) => { window.__icone = n; };
+        navigator.clearAppBadge = async () => { window.__icone = 0; };
+        let inscricao = null;
+        navigator.serviceWorker.getRegistration = async () => ({ getNotifications: async () => [], pushManager: { getSubscription: async () => inscricao, subscribe: async (o) => (inscricao = { endpoint: 'https://web.push.apple.com/x', options: o, toJSON: () => ({ endpoint: 'https://web.push.apple.com/x', keys: { p256dh: 'a', auth: 'b' } }) }) } });
+      });
+    };
+    const { pg, ctx } = await t.abrir({ tema, largura, tela: 'ajustes', rotas: comServidor, ignorar: /status of 403/ });
     await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('[data-ligar]');
     await pg.click('[data-ligar]'); await pg.waitForSelector('.guia');
     // o passo a passo: nada muda de lugar, o anel aparece inteiro e o texto cabe
@@ -97,7 +125,16 @@ const TEXTOS = [
     await pg.click('[data-guia-conferir]'); await pg.waitForSelector('.guia__festa'); await pg.waitForTimeout(1300);
     t.conferir(/Parabéns, Mauro!/.test(await t.texto(pg, '.guia__festa')), 'faltou a comemoração');
     await t.semVazar(pg, '.guia', `festa ${largura}`); await t.print(pg, `guia-festa-${tema}-${largura}`);
-    await pg.click('[data-guia-fechar]'); await pg.waitForSelector('.guia', { state: 'detached' });
+    await pg.click('[data-guia-numero]'); await pg.waitForSelector('.guia', { state: 'detached' });
+    t.conferir(servidor.aparelhos.length > 0 && await pg.isChecked('[data-numero]'), 'o número não ficou ligado');
+    await t.semVazar(pg, '.cheg-tela', `número ${largura}`); await t.print(pg, `numero-trocar-${tema}-${largura}`, true);
+    await pg.click('[data-copiar-endereco]');
+    t.conferir((await copiado()).startsWith(`${casa}/teste/`), 'não copiou o endereço do servidor');
+    servidor.ultimo = Date.now(); // o atalho já fala com o servidor
+    await pg.click('.interruptor:has([data-numero])'); await pg.waitForFunction(() => !document.querySelector('[data-numero]').checked && !document.querySelector('[data-numero]').disabled);
+    t.conferir(servidor.saiu === 1, 'desligar não avisou o servidor');
+    await pg.click('.interruptor:has([data-numero])'); await pg.waitForFunction(() => document.querySelector('[data-numero]').checked && !document.querySelector('[data-numero]').disabled);
+    t.conferir(await pg.locator('[data-copiar-endereco]').count() === 0, 'ainda pede para trocar o endereço');
     t.conferir(/Funcionando/.test(await t.texto(pg, '[data-resultado]')), 'a tela não diz que funciona');
     await t.semVazar(pg, '.cheg-tela', `tela ${largura}`);
     await t.print(pg, `notificacoes-tela-${tema}-${largura}`, true);
@@ -109,6 +146,7 @@ const TEXTOS = [
     await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // voltou ao app
     await pg.waitForSelector('.cheg-aviso');
     t.conferir(/4 movimentos/.test(await t.texto(pg, '.cheg-aviso')), 'a propaganda entrou na conta');
+    await pg.waitForFunction(() => window.__icone === 4);
     await t.semVazar(pg, '.cheg-aviso', `aviso ${largura}`);
     await t.print(pg, `notificacoes-carteira-${tema}-${largura}`);
     await pg.click('[data-chegadas]'); await pg.waitForSelector('.cheg'); await pg.waitForTimeout(400);
@@ -129,6 +167,9 @@ const TEXTOS = [
     t.conferir(JSON.stringify(novas) === JSON.stringify([['Posto Shell', 45.9, 'debito', 'Despesa'], ['Joao Souza', 80, '', 'Receita'], ['Maria da Silva', 50, 'pix', 'Despesa']]), `gravou ${JSON.stringify(novas)}`);
     t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 8, 'não limpou a caixa');
     t.conferir(await pg.locator('.cheg-aviso').count() === 0, 'aviso ficou depois de conferir tudo');
+
+    await pg.waitForFunction(() => window.__icone === 0); await pg.waitForTimeout(300);
+    t.conferir(servidor.visto === 0, `servidor ficou com ${servidor.visto}`);
 
     proibido = true;
     await pg.evaluate(() => { location.hash = '#/notificacoes'; }); await pg.waitForSelector('[data-testar]');

@@ -23,6 +23,10 @@
 .guia__outro { min-height: 44px; font-size: 13.5px; text-align: left; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }
 .guia__passar { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; }
 .guia__passar [disabled] { opacity: .4; }
+.interruptor:has(input:disabled) { cursor: default; }
+.interruptor:has([data-numero]:disabled) i { opacity: .5; }
+.cheg-trocar { display: grid; gap: 10px; }
+.cheg-trocar p { font-size: 14.5px; line-height: 1.4; color: var(--texto-2); }
 .cheg-estado { font-size: 15px; font-weight: 600; }
 .guia__legenda { min-height: 44px; display: grid; place-items: center; font-size: 15.5px; font-weight: 500; line-height: 1.35; text-align: center; text-wrap: balance; }
 .guia__legenda--ok { font-size: 14px; }
@@ -42,6 +46,7 @@
 .guia__selo i:nth-child(3n) { background: #35C759; border-radius: 3px; }
 .guia__selo i:nth-child(3n + 1) { background: #0088FE; }
 .guia__concluir { width: 100%; }
+.guia__fim { display: grid; gap: 10px; }
 @keyframes guia-sobe { from { transform: translateY(14px); opacity: 0; } }
 @keyframes guia-pula { from { transform: scale(.4); opacity: 0; } }
 @keyframes guia-risca { from { stroke-dashoffset: 34; } to { stroke-dashoffset: 0; } }
