@@ -123,7 +123,6 @@ const URL_CURTA = 'https://firestore…';
 export const trocarEndereco = () => editor(420, html`${blocoTexto(linhaDoTexto('entradinha'))}${fio}${envio(toque(ficha(EXEMPLO)))}`, { cab: cabVard });
 export const rodarAMao = () => editor(380, envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'Arquivo')}`, 'abaixo'), { cab: cabVard, rodape: barra(true) });
 export const marcarBancos = (id) => editor(351, html`${automacao([id], { alvo: 'mais' })}${blocoTexto(linhaDoTexto('entradinha'))}`, { cab: cabVard });
-export const conferirTexto = () => editor(420, html`${blocoTexto(html`${toque(variavel('App', 'entradinha'), 'ip-toque--var')} | ${variavel('Título', 'entradinha')} | ${variavel('Corpo', 'entradinha')}`)}${fio}${envio(ficha(EXEMPLO))}`, { cab: cabVard });
 export const rodar = () => editor(330, html`${blocoTexto(linhaDoTexto('entradinha'))}${fio}${envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'JSON')}${corpoJson}`, 'abaixo')}`, { cab: cabVard, rodape: barra(true) });
 
 // ---------- O caminho à mão ----------

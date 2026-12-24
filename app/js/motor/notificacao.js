@@ -50,6 +50,7 @@ function arrumar(nome) {
 }
 
 function acharBanco(app, texto) {
+  if (semAcento(app) === 'bb') return 'bb';
   for (const onde of [semAcento(app), semAcento(texto)]) {
     for (const [id, b] of Object.entries(BANCOS)) {
       if (!b.icone && new RegExp(`\\b${semAcento(b.nome).replace(' bank', '')}\\b`).test(onde)) return id;
@@ -98,6 +99,8 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
   if (!nome) avisos.push('Confira a descrição');
   const eu = semAcento(dados.perfil?.nome).split(' ').filter(Boolean);
   if (eu.length > 1 && semAcento(nome).startsWith(`${eu[0]} ${eu[1]}`)) avisos.push('Parece transferência entre contas suas');
+  // o Itaú manda só o primeiro nome: pode ser a própria pessoa ou um xará
+  else if (eu.length && semAcento(nome) === eu[0]) avisos.push('Se foi você, é transferência entre contas suas');
 
   const cat = nome && sugerirCategoria(nome, { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita });
   const f = rascunho(dados, {

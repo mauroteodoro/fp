@@ -15,11 +15,14 @@ const VALE = 60 * 60 * 1000;
 const ABRIR_ATALHOS = 'shortcuts://';
 const EXEMPLO = 'https://example.com';
 
-/** O pedido que a pessoa cola na IA do Atalhos. Não cita app nenhum (cada um tem os
- *  seus bancos) e usa as palavras da tela do Atalhos para App, Título e Corpo. */
+const APPS = Object.keys(BANCOS).filter((id) => !BANCOS[id].icone).map((id) => (id === 'xp' ? 'XP' : ip.nomeDoApp(id))); // a IA não acha "XP Investimentos"
+
+/** O pedido que a pessoa cola na IA do Atalhos: os bancos do Vard, e entram só os que
+ *  ela tem. A IA costuma deixar "Entrada do Atalho" no lugar de App; não precisa trocar:
+ *  numa notificação de verdade (Itaú, 24/12/2026) ela trouxe o nome do banco. */
 export const PEDIDO = `Crie um atalho chamado Vard, com uma automação do tipo Notificação.
 
-Gatilho: quando eu receber uma notificação de um app. Me pergunte qual app. Filtro: Mensagem contém "R$".
+Gatilho: quando eu receber uma notificação de qualquer um destes apps: ${APPS.join(', ')}. Procure cada um pelo nome exato e adicione todos os que estão instalados neste iPhone. Pule os que não estão instalados, sem me perguntar. Filtro: Mensagem contém "R$".
 
 O atalho tem só duas ações:
 
@@ -46,11 +49,10 @@ export function passosDoAtalho(dados) {
     ia: [
       criar,
       { titulo: 'Cole o pedido', texto: 'Copie, cole no campo Descrever um atalho e envie.', copiar: [['Pedido pronto', PEDIDO]], outro: 'mao', tela: ip.descrever },
-      { titulo: 'Toque em Editar', texto: 'O iPhone monta tudo sozinho. Se perguntar qual app, escolha um banco seu. No resumo, toque em Editar.', tela: ip.montado },
-      { titulo: 'Marque os seus bancos', texto: `Toque no + e marque os outros apps de banco que você usa${meus.length ? `: ${juntar(nomes.slice(1))}` : ''}.`, tela: () => ip.marcarBancos(ids[1]) },
-      { titulo: 'Confira o Texto', texto: 'Tem que estar App, Título e Corpo. Se o primeiro for Entrada do Atalho, toque nele, escolha o Tipo Notificação e, em Obter, App.', tela: ip.conferirTexto },
+      { titulo: 'Toque em Editar', texto: 'O iPhone monta tudo sozinho. Se perguntar por um app, escolha o do seu banco. No resumo, toque em Editar.', tela: ip.montado },
+      { titulo: 'Confira os seus bancos', texto: `Veja se estão todos${meus.length ? `: ${juntar(nomes.slice(1))}` : ''}. Para pôr ou tirar um, toque no +.`, tela: () => ip.marcarBancos(ids[1]) },
       { titulo: 'Troque o endereço', texto: `Toque em ${EXEMPLO.slice(8)}, apague e cole o seu. Não mostre este endereço a ninguém.`, copiar: endereco, tela: ip.trocarEndereco },
-      { titulo: 'Faça o teste', texto: 'Toque em ▶ e em Permitir Sempre. Depois volte aqui e toque em Conferir.', abrir: true, tela: ip.rodar },
+      { titulo: 'Faça o teste', texto: 'Toque em ▶ e em Permitir. Depois volte aqui e toque em Conferir.', abrir: true, tela: ip.rodar },
     ],
     mao: [
       { ...criar, texto: 'Abra o app Atalhos e toque no + de baixo. Se ele perguntar o que o atalho faz, toque em Editar.', outro: 'ia' },
@@ -66,7 +68,7 @@ export function passosDoAtalho(dados) {
       { titulo: 'Troque GET por POST', texto: 'Toque na seta depois do endereço. Em Método, toque em GET e escolha POST.', tela: ip.escolherPost },
       { titulo: 'Troque JSON por Arquivo', texto: 'Em Pedir Corpo, escolha Arquivo. Na linha de baixo, escolha a variável Texto.', aproximado: true, tela: ip.escolherArquivo },
       { titulo: 'Dê o nome Vard', texto: 'Toque no nome lá em cima e em Renomear.', copiar: [['Nome', 'Vard']], tela: ip.renomear },
-      { titulo: 'Faça o teste', texto: 'Toque em ▶ e em Permitir Sempre. Depois volte aqui e toque em Conferir.', abrir: true, aproximado: true, tela: ip.rodarAMao },
+      { titulo: 'Faça o teste', texto: 'Toque em ▶ e em Permitir. Depois volte aqui e toque em Conferir.', abrir: true, aproximado: true, tela: ip.rodarAMao },
     ],
   };
 }

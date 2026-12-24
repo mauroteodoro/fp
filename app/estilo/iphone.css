@@ -79,7 +79,6 @@
 .ip-frase .ip-toque .ip-ficha { margin-top: 0; }
 .ip-anel, .ip-toque::after { border: 10px solid #FF9500; pointer-events: none; animation: guia-toque 1.6s ease-in-out infinite; }
 .ip-toque::after { content: ''; position: absolute; inset: -16px; border-radius: inherit; }
-.ip-toque--var { border-radius: 17px; line-height: 0; }
 .ip-toque--valor::after { inset: -4px -26px; }
 @keyframes guia-toque { 50% { box-shadow: 0 0 0 16px rgba(255,149,0,.26); } }
 @media (prefers-reduced-motion: reduce) { .ip-anel, .ip-toque::after { animation: none; box-shadow: 0 0 0 12px rgba(255,149,0,.24); } }

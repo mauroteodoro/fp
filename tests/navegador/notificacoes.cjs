@@ -35,7 +35,7 @@ const TEXTOS = [
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
     for (const modo of ['ia', 'mao']) {
       if (modo === 'mao') {
-        for (let i = 0; i < 5; i++) await pg.click('.guia__passar .botao--vidro');
+        while (!await pg.locator(`${ativa} [data-guia-modo=mao]`).count()) await pg.click('.guia__passar .botao--vidro');
         await pg.click(`${ativa} [data-guia-modo=mao]`);
       }
       const total = Number((await t.texto(pg, `${ativa} small`)).match(/de (\d+)/)[1]);
