@@ -1,22 +1,18 @@
 // Assistente: responde no aparelho, só grava depois do Confirmar e, com a IA
-// ligada (módulos falsos no lugar do Firebase AI Logic), usa as ferramentas.
+// ligada (servidor falso), usa as ferramentas e não manda nome nem e-mail.
 const { preparar } = require('./comum.cjs');
 
-const js = (body) => ({ contentType: 'text/javascript', body });
-const IA_FALSA = async (ctx) => {
-  await ctx.route('**/app/js/dados/ia-config.js', (r) => r.fulfill(js("export const CHAVE_APP_CHECK = 'teste'; export const MODELO = 'falso';")));
-  await ctx.route('**/13.5.1/firebase-app.js', (r) => r.fulfill(js('export const initializeApp = () => ({});')));
-  await ctx.route('**/13.5.1/firebase-app-check.js', (r) => r.fulfill(js('export const initializeAppCheck = () => {}; export class ReCaptchaEnterpriseProvider {}')));
-  await ctx.route('**/13.5.1/firebase-ai.js', (r) => r.fulfill(js(`
-    export class GoogleAIBackend {}
-    export const getAI = () => ({});
-    const x = (o) => o; export const Schema = { object: x, string: x, number: x, integer: x, boolean: x };
-    export const getGenerativeModel = () => ({ startChat: () => ({ async sendMessage(m) {
-      if (typeof m === 'string') return { response: { functionCalls: () => [{ name: 'consultar_periodo', args: { de: '2026-12-01', ate: '2026-12-31' } }], text: () => '' } };
-      window.__ferramenta = m[0].functionResponse.response;
-      return { response: { functionCalls: () => undefined, text: () => 'Resposta da IA' } };
-    } }) });`)));
-};
+// o servidor (servidor/app.js) de mentira: na 1ª volta pede uma ferramenta, na 2ª responde
+const pedidos = [];
+const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
+  const corpo = r.request().postDataJSON();
+  pedidos.push({ corpo, conta: r.request().headers().authorization });
+  const ultima = corpo.conversa.at(-1), pergunta = corpo.conversa.findLast((m) => m.role === 'user').content;
+  if (/acabou/.test(pergunta)) return r.fulfill({ status: 429, json: { erro: 'cota' } });
+  if (/padaria/.test(pergunta)) return r.fulfill({ json: { texto: '', pedidos: [{ id: 'b', nome: 'preparar_lancamento', args: '{"natureza":"Despesa","descricao":"Pão","valor":12}' }] } });
+  if (ultima.role === 'user') return r.fulfill({ json: { texto: '', pedidos: [{ id: 'a', nome: 'consultar_periodo', args: '{"de":"2026-12-01","ate":"2026-12-31"}' }] } });
+  return r.fulfill({ json: { texto: 'Resposta da **IA**', pedidos: [] } });
+});
 
 (async () => {
   const t = await preparar(process.argv[2]);
@@ -44,12 +40,25 @@ const IA_FALSA = async (ctx) => {
     await t.fecharFolha(pg);
     await ctx.close();
   }
-  const { pg } = await t.abrir({ rotas: IA_FALSA });
+  const { pg } = await t.abrir({ rotas: IA_FALSA, ignorar: /status of 429/ });
   await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
+  const enviar = async (q) => { await pg.fill('.as-caixa input', q); await pg.press('.as-caixa input', 'Enter'); await pg.waitForTimeout(700); };
+  await enviar('quanto posso gastar?');
+  t.conferir(!pedidos.length, 'desligada, a IA não pode receber nada');
   await pg.click('.as .interruptor');
-  await pg.fill('.as-caixa input', 'como foi meu mês?'); await pg.press('.as-caixa input', 'Enter');
-  await pg.waitForTimeout(800);
+  await t.semVazar(pg, '.as', 'IA ligada');
+  await enviar('como foi meu mês?');
   t.conferir(/Resposta da IA/.test(await t.texto(pg, '.as-falas')), 'IA não respondeu');
-  t.conferir(await pg.evaluate(() => window.__ferramenta?.gasto_ate_hoje > 0), 'ferramenta sem números');
+  const [primeiro, segundo] = pedidos;
+  t.conferir(primeiro.conta === 'Bearer token-falso', 'sem o crachá da pessoa');
+  t.conferir(/Pode gastar agora[^\n]*R\$/.test(primeiro.corpo.contexto) && /Metas: Viagem/.test(primeiro.corpo.contexto), `contexto: ${primeiro.corpo.contexto}`);
+  t.conferir(JSON.parse(segundo.corpo.conversa.at(-1).content).gasto_ate_hoje > 0, 'ferramenta sem números');
+  t.conferir(!/mauro|exemplo\.com/i.test(JSON.stringify(pedidos.map((p) => p.corpo))), 'nome ou e-mail foi para a IA');
+  await t.print(pg, 'ia-resposta');
+  await enviar('comprei pão na padaria por 12');
+  t.conferir(await pg.locator('[data-confirmar]').count() === 1, 'lançamento da IA pede confirmação');
+  await enviar('acabou a cota? quanto gastei este mês?');
+  t.conferir(/você gastou R\$/.test(await t.texto(pg, '.as-falas')), 'sem a IA, o app responde sozinho');
+  if (process.env.VER) console.log(primeiro.corpo.contexto);
   await t.terminar();
 })();
