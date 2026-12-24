@@ -8,7 +8,7 @@
   content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
   background: var(--vidro-fume);
   -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
-  opacity: 0; transition: opacity .25s var(--suave);
+  opacity: 0; transition: opacity .25s var(--suave), background-color .25s;
   pointer-events: none;
 }
 .rolou .cabecalho::before { opacity: 1; }
@@ -21,7 +21,7 @@
   position: fixed; z-index: 25; left: 0; right: 0; bottom: 0; height: var(--barra-telas-h);
   display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start;
   padding: 17px max(8px, calc(50% - 260px)) var(--barra-telas-folga);
-  background: var(--vidro-barra);
+  background: var(--vidro-barra); transition: background-color .25s;
   -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
 }
 .barra-telas__item {
@@ -55,6 +55,11 @@ body.com-folha .barra-telas { visibility: hidden; }
 @media (prefers-reduced-transparency: reduce) {
   .cabecalho::before, .barra-telas { background: var(--noite); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* Troca de tema (js/ui/tema.js): barras opacas e cores sem transição própria, para
+   nada de trás aparecer e a tela nova já surgir pronta. No fim o vidro volta suave. */
+.trocando-tema .cabecalho::before, .trocando-tema .barra-telas { background: var(--noite); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.trocando-tema *, .trocando-tema *::before, .trocando-tema *::after { transition: none !important; }
 
 /* O vidro do cabeçalho passa um pouco da largura útil quando há barra de rolagem. */
 body { overflow-x: clip; }

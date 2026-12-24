@@ -21,27 +21,34 @@
 .cal-sobra { display: flex; align-items: center; gap: 8px; margin: 12px 0 -6px; padding-top: 8px; border-top: 1px solid var(--borda-forte); font-size: 14px; color: var(--texto-2); }
 .cal-sobra b { margin-left: auto; font-size: 17px; font-weight: 600; }
 
-.cal-grade { padding: 12px 6px 10px; }
-.cal-semana, .cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
-.cal-semana { margin-bottom: 4px; font-size: 11.5px; color: var(--texto-3); text-align: center; }
-.cal-dia { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 66px; min-width: 0; padding: 3px 1px 4px; border-radius: 12px; border: 1.5px solid transparent; color: var(--texto); transition: background .2s, border-color .2s; }
-.cal-dia > b { align-self: center; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13.5px; font-weight: 500; }
-.cal-dia--folga > b { color: var(--texto-3); }
-.cal-dia--hoje > b { background: var(--tinta); color: var(--sobre-tinta); }
-.cal-dia--atrasado { background: rgba(var(--perda-rgb), .07); }
-.cal-dia[aria-pressed="true"] { border-color: var(--tinta); background: var(--sutil); }
-.cal-v { display: block; font-style: normal; font-size: 10px; font-weight: 600; line-height: 13px; border-radius: 5px; border: 1px solid transparent; text-align: center; white-space: nowrap; overflow: hidden; letter-spacing: -.02em; }
+/* A grade vai de ponta a ponta do cartão; um fio separa cada dia. */
+.cal-grade { overflow: hidden; }
+.cal-semana, .cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-semana { padding: 12px 0 8px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--texto-2); text-align: center; }
+.cal-dias { grid-auto-rows: 1fr; border-bottom: 1px solid var(--borda-forte); }
+.cal-dia, .cal-fora { position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 72px; min-width: 0; padding: 5px 3px 6px; border-top: 1px solid var(--borda-forte); color: var(--texto); }
+.cal-dias > :not(:nth-child(7n + 1)) { border-left: 1px solid var(--borda-forte); }
+.cal-dia > b, .cal-fora > b { align-self: center; flex: none; width: 26px; height: 26px; margin-bottom: 1px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 500; }
+.cal-fora > b { color: var(--texto-3); font-weight: 400; opacity: .6; }
+/* Domingo e feriado: fundo de leve, com o número tão legível quanto os outros */
+.cal-dia--folga { background: var(--sutil); }
+.cal-dia--atrasado { background: rgba(var(--perda-rgb), .1); }
+.cal-dia--hoje > b { background: var(--tinta); color: var(--sobre-tinta); font-weight: 600; }
+/* O dia escolhido: moldura por cima dos fios, sem mexer no tamanho */
+.cal-dia[aria-pressed="true"]::after { content: ''; position: absolute; inset: -1px; border: 2px solid var(--tinta); border-radius: 10px; pointer-events: none; }
+.cal-dia:focus-visible { outline-offset: -4px; }
+.cal-v { display: block; font-style: normal; font-size: 11px; font-weight: 600; line-height: 14px; border-radius: 5px; border: 1px solid transparent; text-align: center; white-space: nowrap; overflow: hidden; letter-spacing: -.03em; }
 .cal-v--entra { color: var(--ganho); background: rgba(var(--ganho-rgb), .14); }
 .cal-v--sai { color: var(--perda); background: rgba(var(--perda-rgb), .12); }
 .cal-v--prog { background: none; border-style: dashed; border-color: currentColor; }
 .ocultar-valores .cal-v { color: var(--texto); }
-.cal-legenda { display: flex; justify-content: center; gap: 18px; margin-top: 8px; font-size: 12px; color: var(--texto-2); }
+.cal-legenda { display: flex; justify-content: center; gap: 18px; padding: 12px; font-size: 12px; color: var(--texto-2); }
 .cal-legenda span { display: flex; align-items: center; gap: 6px; }
-.cal-amostra { width: 14px; height: 10px; border-radius: 3px; background: var(--sutil-forte); border: 1px solid transparent; }
+.cal-amostra { width: 14px; height: 10px; border-radius: 3px; background: var(--texto-3); border: 1px solid transparent; }
 .cal-amostra--prog { background: none; border: 1px dashed var(--texto-2); }
 
 .cal-amostra--atraso { background: rgba(var(--perda-rgb), .25); }
-@media (max-width: 359px) { .cal-resumo__lados { gap: 10px; } .cal-lado__total { font-size: 18px; } .cal-lado__parte { display: grid; } }
+@media (max-width: 359px) { .cal-dia, .cal-fora { padding-inline: 2px; } .cal-v { font-size: 10px; } .cal-resumo__lados { gap: 10px; } .cal-lado__total { font-size: 18px; } .cal-lado__parte { display: grid; } }
 
 .cal-lancar { width: 100%; margin-top: var(--vao); }
 

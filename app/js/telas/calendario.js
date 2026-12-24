@@ -14,6 +14,7 @@ import { abrirRecebimento } from './recebimento.js';
 import { abrirLancamento } from './lancamento.js';
 
 const SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 let vista = 'mes';
 let escolhido = null; // { ano, mes, dia }
@@ -71,10 +72,13 @@ function grade(agenda, ativo, hoje, nomesFeriado) {
       ${marca('sai', '−', d.saiu, false)}${marca('sai', '−', d.vaiSair, true)}
     </button>`;
   });
+  // As pontas da grade mostram os dias dos meses vizinhos, só como referência.
+  const fora = (de, n) => Array.from({ length: n }, (_, i) => html`<span class="cal-fora" aria-hidden="true"><b>${new Date(estado.ano, estado.mes, de + i).getDate()}</b></span>`);
+  const total = celulas.length;
   return html`
   <div class="cal-cartao cal-grade">
-    <div class="cal-semana" aria-hidden="true">${['D', 'S', 'T', 'Q', 'Q', 'S', 'S'].map((s) => html`<span>${s}</span>`)}</div>
-    <div class="cal-dias">${Array.from({ length: inicio }, () => html`<span></span>`)}${celulas}</div>
+    <div class="cal-semana" aria-hidden="true">${CURTOS.map((s) => html`<span>${s}</span>`)}</div>
+    <div class="cal-dias">${fora(1 - inicio, inicio)}${celulas}${fora(total + 1, (7 - ((inicio + total) % 7)) % 7)}</div>
     <p class="cal-legenda"><span><i class="cal-amostra"></i>Já foi</span><span><i class="cal-amostra cal-amostra--prog"></i>Programado</span><span><i class="cal-amostra cal-amostra--atraso"></i>Atrasado</span></p>
   </div>`;
 }
