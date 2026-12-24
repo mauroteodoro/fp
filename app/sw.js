@@ -3,7 +3,7 @@
 //
 // Cada publicação tem o próprio cache, reconhecida pela marca do index.html, que
 // muda a cada publicação: X-Versao (tools/publicar.mjs) ou, sem ela, ETag ou data.
-// Ao abrir, a marca é conferida na rede: se mudou, todos os arquivos são buscados de
+// Ao abrir, o primeiro quadro sai do aparelho e a marca é conferida na rede: se mudou, todos os arquivos são buscados de
 // novo; se não, saem do aparelho na hora. Com o app aberto, a página pede para
 // conferir (js/ui/atualizacao.js).
 // Nada dos dados da pessoa passa por aqui: só os arquivos do app e bibliotecas.
@@ -38,23 +38,59 @@ async function trocarPara(resposta) {
   await guardarMeta(meta);
 }
 
-async function abrirPagina() {
-  const meta = await lerMeta();
+/** Enquanto a página nova é escolhida, os arquivos esperam para saírem todos da mesma versão. */
+let escolhendo = Promise.resolve();
+
+/** Onde termina o primeiro quadro da abertura no index.html, ou 0. */
+function fimDoQuadro(texto) {
+  const i = texto.indexOf('class="abertura-inicial"');
+  const f = i < 0 ? -1 : texto.indexOf('</div>', i);
+  return f < 0 ? 0 : f + '</div>'.length;
+}
+
+/** O index.html da rede, se chegar a tempo e responder bem; já troca de versão se for outra. */
+async function daRede(meta) {
   const rede = buscarInicio();
   rede.catch(() => {});
-  let r = null;
   try {
-    r = await (meta ? Promise.race([rede, new Promise((ok) => setTimeout(ok, ESPERA, null))]) : rede);
-  } catch { /* sem rede */ }
-  if (r?.ok) {
-    if (!meta || meta.marca !== marcaDe(r)) await trocarPara(r.clone());
+    const r = await Promise.race([rede, new Promise((ok) => setTimeout(ok, ESPERA, null))]);
+    if (!r?.ok) return null;
+    if (meta.marca !== marcaDe(r)) await trocarPara(r.clone());
+    return await r.text();
+  } catch { return null; }
+}
+
+/**
+ * O primeiro quadro (fundo e V) sai do aparelho na hora: enquanto a página não pinta,
+ * o iPhone mostra uma janela vazia de outra cor, que se vê como uma piscada. O resto
+ * vem em seguida, já da versão que acabou de ser conferida na rede.
+ */
+async function abrirPagina() {
+  const meta = await lerMeta();
+  const guardada = meta && await (await caches.open(meta.cache)).match(INICIO);
+  if (!guardada) {
+    const r = await buscarInicio();
+    if (r.ok) await trocarPara(r.clone());
     return r;
   }
-  const guardada = meta && await (await caches.open(meta.cache)).match(INICIO);
-  return guardada || r || rede;
+  const texto = await guardada.text();
+  const corte = fimDoQuadro(texto);
+  const nova = daRede(meta);
+  escolhendo = nova.then(() => {});
+  const letras = new TextEncoder();
+  const corpo = new ReadableStream({
+    async start(saida) {
+      if (corte) saida.enqueue(letras.encode(texto.slice(0, corte)));
+      const t = await nova, c = t ? fimDoQuadro(t) : 0;
+      saida.enqueue(letras.encode(c && corte ? t.slice(c) : texto.slice(corte)));
+      saida.close();
+    },
+  });
+  return new Response(corpo, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
 }
 
 async function arquivo(pedido) {
+  await escolhendo;
   const meta = await lerMeta();
   const cache = meta && await caches.open(meta.cache);
   const guardado = await cache?.match(pedido);

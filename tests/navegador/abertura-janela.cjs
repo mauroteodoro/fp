@@ -18,7 +18,7 @@ const servidor = http.createServer((q, r) => {
   fs.createReadStream(a).pipe(r);
 }).listen(0);
 
-const FUNDO = { claro: [242, 239, 232], escuro: [18, 18, 18] };
+const FUNDO = { claro: [242, 239, 232], escuro: [0, 0, 0] };
 const perto = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 3);
 /** PNG → { cor(x, y), alto(limite) } lido no próprio navegador. */
 const LER = async (b64) => {
@@ -52,10 +52,7 @@ const LER = async (b64) => {
       const ainda = await pg.evaluate(() => document.body.classList.contains('abertura-cobre') || !document.querySelector('.abertura') && !!document.querySelector('.abertura-inicial'));
       if (!antes.cobre || !ainda) { if (cresceu && !antes.cobre) break; continue; }
       const q = await leitor.evaluate(LER, foto);
-      // a cor do alto da tela: no escuro ela sai do preto e clareia até a do app
-      const alto = q.baixo[0];
-      if (tema === 'claro' ? !perto(alto, FUNDO.claro) : alto[0] > FUNDO.escuro[0]) erros.push(`${nome}: fundo ${alto} aos ${Date.now() - t0} ms`);
-      if (!q.baixo.every((c) => perto(c, alto))) erros.push(`${nome}: cor diferente embaixo aos ${Date.now() - t0} ms: ${q.baixo.find((c) => !perto(c, alto))}`);
+      if (!q.baixo.every((c) => perto(c, FUNDO[tema]))) erros.push(`${nome}: cor diferente aos ${Date.now() - t0} ms: ${q.baixo.find((c) => !perto(c, FUNDO[tema]))}`);
       if (q.base > 0) bases.push(q.base);
     }
     // a pedra de baixo assenta uma vez só, e a palavra inteira apoia na mesma linha

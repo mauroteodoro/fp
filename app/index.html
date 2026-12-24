@@ -14,11 +14,15 @@
          Instalado no iPhone não há theme-color: ele pintaria em volta da janela um tom diferente do da página. */
       var meta = function (nome, valor) { var m = document.createElement('meta'); m.name = nome; m.content = valor; document.head.appendChild(m); };
       meta('color-scheme', t === 'claro' ? 'light' : 'dark');
-      if (!navigator.standalone) meta('theme-color', t === 'claro' ? '#F2EFE8' : '#121212');
-      /* O iPhone lança o app instalado numa tela preta. No escuro a página nasce preta também e
-         clareia aos poucos (js/ui/abertura.js): o cinza logo depois do preto era uma piscada. */
-      var n = performance.getEntriesByType('navigation')[0];
-      if (!n || n.type !== 'reload') document.documentElement.classList.add('do-preto');
+      if (!navigator.standalone) meta('theme-color', t === 'claro' ? '#F2EFE8' : '#000000');
+      /* A tela que o iPhone mostra antes de o app pintar, na cor do tema. Ele a guarda ao "Adicionar à Tela de Início".
+         Uma imagem lisa por tamanho de tela: tools/gerar-inicio.py. */
+      if (/iPhone/.test(navigator.userAgent)) {
+        var l = document.createElement('link'), d = devicePixelRatio;
+        l.rel = 'apple-touch-startup-image';
+        l.href = 'marca/inicio/' + t + '-' + Math.min(screen.width, screen.height) * d + 'x' + Math.max(screen.width, screen.height) * d + '.png';
+        document.head.appendChild(l);
+      }
       /* A abertura toca uma vez por sessão: marca já, para o V aparecer na hora. */
       try {
         if (!sessionStorage.getItem('norte:abertura-vista') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -30,14 +34,14 @@
     })();
   </script>
   <style>
-    /* A cor da janela já no primeiro quadro: o que sobrar fora da página nunca aparece em outra cor. */
+    /* No escuro o fundo do app é o mesmo preto da tela em que o iPhone abre os apps: assim nada muda de tom ao abrir.
+       A cor da janela já no primeiro quadro: o que sobrar fora da página nunca aparece em outra cor. */
     html, body { background-color: #F2EFE8; color-scheme: light; }
-    html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #121212; color-scheme: dark; }
-    [data-tema="escuro"].do-preto, [data-tema="escuro"].do-preto :is(body, .abertura-inicial) { background-color: var(--clareia, #000) !important; }
+    html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #000000; color-scheme: dark; }
     /* Primeiro quadro da abertura (js/ui/abertura.js assume daqui). Se o app não carregar, sai sozinho. */
     .abertura-inicial { display: none; }
     .vai-abrir .abertura-inicial, .abre-direto .abertura-inicial { --w: min(62vw, 300px); display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 49; background: #F2EFE8; color: #2A2622; animation: abertura-desiste 0s 8s forwards; }
-    [data-tema="escuro"] .abertura-inicial { background: #121212 !important; color: #F4F1EA !important; }
+    [data-tema="escuro"] .abertura-inicial { background: #000000 !important; color: #F4F1EA !important; }
     .abre-direto .abertura-inicial { animation-delay: 3s; }
     .abre-direto .abertura-inicial svg { display: none; }
     /* as três pedras do V caem uma sobre a outra, já no lugar que ele ocupa na palavra */

@@ -4,9 +4,10 @@
 //   2. pronto o V, as outras letras completam "Vard";
 //   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
 //   4. o V dá lugar à foto da pessoa (ou às iniciais).
-// Do passo 2 em diante, um canvas transparente e um relógio só. O fundo nunca
-// fica meio transparente (ver `surgir`); no escuro, nasce preto como a tela em que o
-// iPhone lança o app e clareia uma vez só, devagar, enquanto as letras chegam (`clarear`).
+// Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
+// mesmo, do primeiro quadro ao último, e nunca fica meio transparente: ver `surgir`.
+// Com o app bloqueado (ui/bloqueio.js), a palavra não se recolhe: sobe e para no
+// lugar do "Vard" que fica acima de "Digite seu PIN".
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 import { PEDRAS, LETRAS, SIMBOLO, LOGOTIPO } from './marca.js';
 
@@ -56,36 +57,11 @@ export function surgir(ms, { de = 0, ate = 1, curva: easing = 'ease-out' } = {})
 }
 
 /**
- * No escuro, leva o fundo do preto do lançamento à cor do app, um tom de cada vez e sem
- * nunca voltar. Quadro a quadro, e não com transição do CSS: se o aparelho engasgar, a
- * transição salta os tons que faltam de uma vez, e isso se vê como uma piscada.
- */
-let clareou = null;
-function clarear(ms) {
-  const raiz = document.documentElement;
-  return clareou ??= new Promise((ok) => {
-    const TONS = 18; // de #000000 a #121212 (--noite)
-    let tom = 0, antes = 0;
-    const andar = (agora) => {
-      if (raiz.dataset.tema !== 'escuro' || !raiz.classList.contains('do-preto') || tom >= TONS) {
-        raiz.classList.remove('do-preto'); raiz.style.removeProperty('--clareia'); ok(); return;
-      }
-      tom = Math.min(TONS, tom + (antes ? Math.min(1, ((agora - antes) / ms) * TONS) : 0));
-      antes = agora;
-      const t = Math.round(tom);
-      raiz.style.setProperty('--clareia', `rgb(${t}, ${t}, ${t})`);
-      requestAnimationFrame(andar);
-    };
-    andar(0);
-  });
-}
-
-/**
  * Sem a cena (o app se atualizou ou o iPhone recarregou a página): o fundo liso
  * cobre a montagem e sai de uma vez, com o conteúdo surgindo. Se demorar, mostra o "Carregando".
  */
 if (document.documentElement.classList.contains('abre-direto')) {
-  Promise.race([pagina, new Promise((ok) => setTimeout(ok, 1500))]).then(() => clarear(300)).then(() => {
+  Promise.race([pagina, new Promise((ok) => setTimeout(ok, 1500))]).then(() => {
     const capa = document.querySelector('.abertura-inicial');
     if (!capa) return;
     surgir(220);
@@ -157,15 +133,21 @@ export function tocarAbertura(alvo, revelar = []) {
   const MOSTRA = RECOLHE + 200;          // a saudação e os botões entram
   const FIM = RECOLHE + 340;
 
+  // com o app bloqueado, a palavra inteira pousa na da porta e fica
+  const porta = document.querySelector('.bloqueio--porta .logotipo');
+  if (porta) porta.style.visibility = 'hidden';
+  const pousa = () => !!porta?.isConnected;
+  const ACABA = porta ? NO_ALTO + 60 : FIM;
+
   let destino = null; // medido na hora de subir, com a página já montada
   const medir = () => {
-    const r = alvo ? alvo.getBoundingClientRect() : null;
+    const quem = porta || alvo, r = quem ? quem.getBoundingClientRect() : null;
     return r && r.width ? r : { left: 20, top: 16, height: 30 };
   };
 
   function desenhar(t) {
     const sobe = suave(trecho(t, SOBE, NO_ALTO - SOBE));
-    const volta = suave(trecho(t, RECOLHE, FIM - RECOLHE));
+    const volta = porta ? 0 : suave(trecho(t, RECOLHE, FIM - RECOLHE));
     if (sobe > 0 && !destino) destino = medir();
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -174,7 +156,11 @@ export function tocarAbertura(alvo, revelar = []) {
 
     // no alto a palavra é um pouco maior que o V que fica; ao se recolher, chega ao tamanho dele
     let s = k, px = x0, py = y0;
-    if (destino) {
+    if (destino && porta) {
+      s = k + (destino.height / LOGOTIPO.altura - k) * sobe;
+      px = x0 + (destino.left - x0) * sobe;
+      py = y0 + (destino.top - y0) * sobe;
+    } else if (destino) {
       const fica = destino.height / SIMBOLO.altura;
       const noAlto = fica * (1.25 - 0.25 * volta);
       const cx = destino.left + (SIMBOLO.largura * fica) / 2, cy = destino.top + destino.height / 2;
@@ -207,7 +193,7 @@ export function tocarAbertura(alvo, revelar = []) {
     document.body.append(inicial);
   }
   // o conteúdo surge enquanto a palavra sobe; o fundo só dá lugar ao da página, igual
-  let desfazendo = false, claro = false;
+  let desfazendo = false;
   const desfazer = () => {
     desfazendo = true;
     surgir(380, { curva: 'cubic-bezier(.45, 0, .2, 1)' });
@@ -230,21 +216,21 @@ export function tocarAbertura(alvo, revelar = []) {
       // se o aparelho engasgar, a cena espera: nunca salta um pedaço
       tempo += antes ? Math.min(34, agora - antes) : 0;
       antes = agora;
-      if (!pronta || !claro) tempo = Math.min(tempo, SOBE);
+      if (!pronta) tempo = Math.min(tempo, SOBE);
       desenhar(tempo);
       if (pronta && tempo >= PRONTA + 60) document.body.classList.remove('abertura-cobre');
-      if (!desfazendo && claro && tempo >= SOBE + 340) desfazer();
-      if (!mostrou && tempo >= MOSTRA) {
+      if (!desfazendo && tempo >= SOBE + 340) desfazer();
+      if (porta && !pousa()) { ok(); return; } // o rosto abriu o app no meio da cena
+      if (!mostrou && (porta || tempo >= MOSTRA)) {
         mostrou = true;
         revelar.forEach((r, i) => {
           r.style.transition = `opacity .5s ease ${i * 90}ms`;
           r.style.opacity = '1';
         });
       }
-      if (tempo < FIM) quadro = requestAnimationFrame(andar); else ok();
+      if (tempo < ACABA) quadro = requestAnimationFrame(andar); else ok();
     };
     empilhado.then(() => {
-      clarear(800).then(() => { claro = true; });
       desenhar(0); // o mesmo V, no mesmo lugar: a troca não se vê
       // as pedras do HTML só saem depois que o canvas já foi para a tela
       requestAnimationFrame(() => requestAnimationFrame(() => inicial.replaceChildren()));
@@ -254,12 +240,12 @@ export function tocarAbertura(alvo, revelar = []) {
   camada.addEventListener('pointerdown', pular);
   acabou = fim.then(() => {
     cancelAnimationFrame(quadro);
-    clarear(300); // se um toque pulou a cena antes da hora
     document.body.classList.remove('abertura-cobre');
     // o vidro das barras só volta com a cena encerrada
     setTimeout(() => document.body.classList.remove('com-abertura'), 500);
     revelar.forEach((r) => { r.style.opacity = ''; r.style.transition = ''; });
     if (alvo) alvo.style.visibility = '';
+    if (porta) porta.style.visibility = '';
     camada.remove();
     inicial.remove();
   });

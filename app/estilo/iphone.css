@@ -141,7 +141,7 @@
 .ip-banner b { font-size: 48px; font-weight: 600; line-height: 60px; }
 .ip-banner small { font-size: 42px; line-height: 60px; opacity: .55; }
 .ip-banner p { grid-column: 2 / 4; font-size: 48px; line-height: 62px; }
-.ip-vard-app { --ip-pagina: #121212; --ip-texto: #F4F1EA; --ip-vlinha: #222; --ip-vfio: #333; --ip-vsub: #55534D; font-family: var(--fonte, inherit); }
+.ip-vard-app { --ip-pagina: #000000; --ip-texto: #F4F1EA; --ip-vlinha: #222; --ip-vfio: #333; --ip-vsub: #55534D; font-family: var(--fonte, inherit); }
 [data-tema="claro"] .ip-vard-app { --ip-pagina: #F1EEE7; --ip-texto: #26231F; --ip-vlinha: #FBFAF7; --ip-vfio: #E6E2D9; --ip-vsub: #BDB8AD; }
 .ip-foto { position: absolute; left: 48px; top: 168px; width: 120px; height: 120px; border-radius: 50%; object-fit: cover; }
 .ip-conta { position: absolute; left: 172px; top: 408px; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; font-size: 36px; font-weight: 600; line-height: 1; letter-spacing: 0; color: #fff; background: #E5484D; }

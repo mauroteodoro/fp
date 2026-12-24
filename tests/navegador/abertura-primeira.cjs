@@ -16,7 +16,7 @@ const servidor = http.createServer((q, r) => {
 
 (async () => {
   const b = await chromium.launch(); const erros = [];
-  await Promise.all([['claro', 'light', '#F2EFE8'], ['escuro', 'dark', '#121212']].map(async ([tema, esquema, cor]) => {
+  await Promise.all([['claro', 'light', '#F2EFE8'], ['escuro', 'dark', '#000000']].map(async ([tema, esquema, cor]) => {
     for (const instalado of [true, false]) {
       const nome = `${tema}, ${instalado ? 'instalado' : 'no navegador'}`;
       // o modo do aparelho é o contrário do tema do app: o do app é que vale
