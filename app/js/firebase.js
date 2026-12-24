@@ -105,6 +105,9 @@ export function dadosDaConta(u) {
 }
 export const usuarioAtual = () => auth.currentUser;
 
+/** Endereço dos documentos na API REST (usada pela caixa das notificações, dados/caixa.js). */
+export const enderecoDocumentos = `https://firestore.googleapis.com/v1/projects/${app.options?.projectId || 'financas-pessoais-mauro'}/databases/(default)/documents`;
+
 /** Leitura do Firestore, nada além disso. */
 export const ler = {
   documento: (...caminho) => getDoc(doc(db, ...caminho)),

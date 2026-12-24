@@ -277,7 +277,7 @@ function mascaraMoeda(input) {
  * `sobre`: abre por cima da folha atual, com seta para voltar a ela.
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
-export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, falando = false } = {}) {
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, falando = false, inicial = null } = {}) {
   let anexos = item ? anexosDoDoc(item) : [];
   let anexosMudaram = false;
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
@@ -437,6 +437,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   });
   preparar(folha);
   const desenharGaleria = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });
+  if (inicial) preencher(folha, inicial); // rascunho pronto para conferir
   if (falando) escutar(folha);
   if (escolherArquivo) folha.corpo.querySelector('[data-adicionar-anexo]')?.click();
   return folha;

@@ -33,6 +33,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
     </a>
     <div class="conf__grupo">
       ${linha('#/categorias', icone('etiqueta', 20), 'Categorias')}
+      ${linha('#/notificacoes', icone('sino', 20), 'Notificações do banco')}
       ${linha('#/backup', icone('documento', 20), 'Backup')}
       ${linha('#/sobre', logo(18), 'Sobre o Vard')}
     </div>

@@ -97,3 +97,34 @@
 @media (min-width: 900px) { .voltar-tela button { top: 26px; } }
 @media (max-width: 374px) { .voltar-tela ~ * .extrato__titulo { font-size: 28px; } .conf__temas { gap: 8px; } .conf__temas button { font-size: 13px; } }
 @media (max-width: 345px) { .voltar-tela ~ * .extrato__topo { gap: 8px; } .voltar-tela ~ * .extrato__titulo { font-size: 24px; } }
+
+/* O que chegou do banco (telas/chegadas.js) */
+.cheg-aviso { max-width: 720px; margin: 0 auto; padding: 14px 16px 0; }
+.cheg-aviso button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 18px 14px 14px; border-radius: 24px; text-align: left; background: var(--tinta); color: var(--sobre-tinta); }
+.cheg-aviso button > span:not(.cheg-aviso__ic) { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cheg-aviso__ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--sobre-tinta); color: var(--tinta); }
+.cheg-aviso b { font-size: 15.5px; font-weight: 500; }
+.cheg-aviso small { font-size: 13px; opacity: .72; }
+.cheg-lista { display: grid; margin-top: 4px; }
+.cheg { display: grid; gap: 10px; padding: 16px 0; min-width: 0; }
+.cheg + .cheg { border-top: 1px solid var(--borda); }
+.cheg__topo { display: flex; align-items: center; gap: 12px; }
+.cheg__topo > b { flex: none; font-weight: 500; white-space: nowrap; }
+.cheg__txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cheg__txt b { font-weight: 500; overflow-wrap: anywhere; }
+.cheg__txt small { font-size: 13px; color: var(--texto-2); }
+.cheg__original { font-size: 13px; color: var(--texto-2); overflow-wrap: anywhere; }
+.cheg__alerta { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--atencao); }
+.cheg__acoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cheg__acoes .botao { padding: 0 8px; }
+.cheg-passos { display: grid; gap: var(--vao); list-style: none; counter-reset: passo; }
+.cheg-passos > li { counter-increment: passo; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px 20px; border-radius: 24px; background: var(--cartao); }
+.cheg-passos > li > b { font-size: 16px; font-weight: 600; }
+.cheg-passos > li > b::before { content: counter(passo) ". "; }
+.cheg-passos p { font-size: 14.5px; color: var(--texto-2); }
+.cheg-copia { display: flex; align-items: center; gap: 12px; }
+.cheg-copia > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.cheg-copia small { font-size: 12.5px; color: var(--texto-2); }
+.cheg-copia code { font-size: 14px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
+.cheg-tela__fim { display: flex; justify-content: space-between; }
+.cheg-tela__fim button { min-height: 44px; font-size: 13.5px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }
