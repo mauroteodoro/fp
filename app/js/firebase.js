@@ -6,6 +6,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   GoogleAuthProvider, signInWithPopup, linkWithPopup, linkWithCredential, deleteUser,
+  EmailAuthProvider, reauthenticateWithPopup, reauthenticateWithCredential,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, collection, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
@@ -85,6 +86,21 @@ export async function trocarPelaContaDeEmail() {
   if (nasceuAgora && !senha) await deleteUser(u);
   else { pendente = null; await signOut(auth); }
 }
+
+/**
+ * Prova de novo quem é, antes de apagar a conta: 'google' (chamar direto do toque,
+ * porque abre janela) ou 'senha'. O Firebase só apaga um acesso confirmado há pouco.
+ */
+export async function confirmarAcesso(jeito, senha) {
+  const u = auth.currentUser;
+  if (jeito === 'senha') { await reauthenticateWithCredential(u, EmailAuthProvider.credential(u.email, senha)); return; }
+  const p = PROVEDORES[jeito]();
+  const { email } = dadosDaConta(u);
+  if (email) p.setCustomParameters({ login_hint: email });
+  await reauthenticateWithPopup(u, p);
+}
+/** Apaga o acesso em si (o login). Os dados precisam ter saído antes: depois disso ninguém mais alcança. */
+export const apagarAcesso = () => { pendente = null; return deleteUser(auth.currentUser); };
 
 /** O que o Norte mostra de quem entrou: nome, e-mail, foto e contas conectadas. */
 export function dadosDaConta(u) {
