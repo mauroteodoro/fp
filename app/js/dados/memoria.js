@@ -6,7 +6,7 @@ import * as motor from '../motor/aprender.js';
 const chave = () => `norte:aprendido:${usuarioAtual()?.uid || ''}`;
 let lida = { de: null, memoria: new Map() };
 
-function memoria() {
+export function memoria() {
   const de = chave();
   if (lida.de !== de) {
     let m = new Map();
@@ -17,8 +17,8 @@ function memoria() {
 }
 const guardar = () => { try { localStorage.setItem(chave(), JSON.stringify([...memoria()])); } catch { /* sem armazenamento */ } };
 
-export const recordar = (pergunta, tom) => motor.recordar(memoria(), pergunta, tom);
-export const quantasAprendidas = () => memoria().size;
+export const quantasAprendidas = () => [...memoria().values()].filter((m) => !m.nao).length;
+export function recusar(pergunta) { motor.recusar(memoria(), pergunta); guardar(); }
 export function aprender(pergunta, licao, hoje) { if (motor.aprender(memoria(), pergunta, licao, hoje)) guardar(); }
 export function esquecer(pergunta) { if (motor.esquecer(memoria(), pergunta)) guardar(); }
 export function esquecerTudo() { memoria().clear(); guardar(); }
