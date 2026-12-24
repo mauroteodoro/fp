@@ -25,6 +25,9 @@
 .guia__passar [disabled] { opacity: .4; }
 .interruptor:has(input:disabled) { cursor: default; }
 .interruptor:has([data-numero]:disabled) i { opacity: .5; }
+.cheg-lembrete { display: grid; gap: 4px; padding: 0 2px; }
+.cheg-lembrete b { font-size: 15px; font-weight: 500; }
+.cheg-lembrete p { font-size: 14px; line-height: 1.45; color: var(--texto-2); }
 .cheg-seguro { padding: 0 14px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); }
 .cheg-seguro summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-size: 15px; list-style: none; cursor: pointer; }
 .cheg-seguro summary::-webkit-details-marker { display: none; }

@@ -176,6 +176,11 @@ const TEXTOS = [
     await t.semVazar(pg, '.folha', `lista ${largura}`);
     await t.print(pg, `notificacoes-lista-${tema}-${largura}`);
 
+    // a propaganda fica à parte, com o motivo, e dá para apagar
+    await pg.click('.folha [data-barradas]'); await pg.waitForFunction(() => /Propaganda/.test(document.querySelector('.folha .cheg')?.textContent)); await pg.waitForTimeout(400);
+    await t.semVazar(pg, '.folha', `barradas ${largura}`); await t.print(pg, `barradas-${tema}-${largura}`);
+    await pg.click('[data-folha-voltar]'); await pg.waitForSelector('[data-lancar]');
+
     const gravadas = () => pg.evaluate(() => window.__gravacoes.filter(([, c]) => /despesas/.test(c)).map(([, , d]) => [d.descricao, Number(d.valor), d.forma || '', d.natureza]));
     const antes = (await gravadas()).length;
     // editar abre o formulário preenchido
@@ -188,11 +193,35 @@ const TEXTOS = [
     await pg.click('[data-lancar-todas]'); await pg.waitForSelector('.folha', { state: 'detached' });
     const novas = (await gravadas()).slice(antes);
     t.conferir(JSON.stringify(novas) === JSON.stringify([['Posto Shell', 45.9, 'debito', 'Despesa'], ['Joao Souza', 80, '', 'Receita'], ['Maria da Silva', 50, 'pix', 'Despesa']]), `gravou ${JSON.stringify(novas)}`);
-    t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 8, 'não limpou a caixa');
+    t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 7, 'não limpou a caixa');
     t.conferir(await pg.locator('.cheg-aviso').count() === 0, 'aviso ficou depois de conferir tudo');
 
     await pg.waitForFunction(() => window.__icone === 0); await pg.waitForTimeout(300);
     t.conferir(servidor.visto === 0, `servidor ficou com ${servidor.visto}`);
+
+    // só a propaganda na caixa: nada na Carteira, e o caminho para vê-la é a tela Notificações
+    await pg.evaluate(() => { location.hash = '#/notificacoes'; }); await pg.waitForSelector('.cheg-tela [data-barradas]');
+    await t.semVazar(pg, '.cheg-tela', `tela com barradas ${largura}`); await t.print(pg, `notificacoes-barradas-${tema}-${largura}`, true);
+    await pg.click('[data-barradas]'); await pg.click('.folha [data-ignorar]'); await pg.waitForSelector('.folha', { state: 'detached' });
+    t.conferir(await pg.locator('[data-barradas]').count() === 0, 'a barrada apagada continua');
+
+    // dúvida e banco sem conta não têm Lançar; sem conta, só salva depois de escolher
+    caixa = []; por('PagBank | Novidade | R$ 50,00 esperando por você', 30); por('PagBank | Compra aprovada | Compra no crédito de R$ 30,00 aprovada em PADARIA SOL', 31);
+    por('PagBank | 🚨 Não perca seu cashback! | Ainda dá tempo de atingir seu desafio mensal de R$ 2.310,00 em vendas, cadastrar sua chave Pix e ganhar R$ 10,00 de cashback exclusivo.', 32);
+    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
+    await pg.clock.fastForward(21000); await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await pg.waitForSelector('.cheg-aviso');
+    t.conferir(/2 movimentos/.test(await t.texto(pg, '.cheg-aviso')), 'a propaganda do PagBank entrou na conta');
+    await pg.click('[data-chegadas]'); await pg.waitForSelector('.cheg'); await pg.waitForTimeout(400);
+    t.conferir(await pg.locator('[data-lancar]').count() === 0, 'dúvida com Lançar');
+    await t.semVazar(pg, '.folha', `dúvida ${largura}`); await t.print(pg, `notificacoes-duvida-${tema}-${largura}`);
+    await pg.locator('.cheg', { hasText: 'Padaria Sol' }).locator('[data-editar]').click(); await pg.waitForSelector('.form-lanc');
+    t.conferir(await pg.$eval('.form-lanc', (f) => f.elements.contaId.value === '' && !f.elements.contaId.closest('.campo').hidden), 'veio uma conta escolhida');
+    const antesDela = (await gravadas()).length;
+    await pg.click('.form-lanc [type=submit]'); await pg.waitForFunction(() => /Escolha a conta/.test(document.querySelector('#avisos')?.textContent));
+    t.conferir((await gravadas()).length === antesDela, 'salvou sem conta');
+    await t.print(pg, `sem-conta-${tema}-${largura}`);
+    await pg.selectOption('.form-lanc [name=contaId]', { index: 1 }); await pg.click('.form-lanc [type=submit]');
+    await pg.waitForFunction((n) => window.__gravacoes.filter(([, c]) => /despesas/.test(c)).length > n, antesDela);
 
     proibido = true;
     await pg.evaluate(() => { location.hash = '#/notificacoes'; }); await pg.waitForSelector('[data-testar]');
