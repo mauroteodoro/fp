@@ -13,7 +13,8 @@ import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { perguntarIA, transcrever, lembrar, iaLigada, voltaDaIA } from '../dados/ia.js';
-import { recordar, esquecer } from '../dados/memoria.js';
+import { memoria, recusar } from '../dados/memoria.js';
+import { entender } from '../motor/entender.js';
 import { tomAtual } from '../ui/tom.js';
 import { ligarFala } from '../ui/falar.js';
 
@@ -82,11 +83,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     desenhar();
     const tom = tomAtual();
     // o app responde primeiro: é na hora, exato e não gasta a cota da IA
-    let doApp = responder(texto, dados, { tom, ctx: conversa.ctx });
-    // a mesma pergunta que a IA já ensinou a responder: agora o app faz sozinho
-    const sabe = !querIA && !doApp.rascunho && recordar(texto, tom);
-    if (sabe?.texto) doApp = { texto: sabe.texto, certo: true, ctx: {} };
-    else if (sabe) { const r2 = responder(sabe.forma, dados, { tom }); if (r2.certo && !r2.rascunho) doApp = r2; else esquecer(texto); }
+    const opcoes = { tom, ctx: conversa.ctx };
+    const doApp = querIA ? responder(texto, dados, opcoes) : entender(texto, dados, { ...opcoes, memoria: memoria() });
     // "e em fevereiro?" depois de uma resposta da IA é continuação da conversa com ela
     const segueIA = conversa.porIA && !conversa.ctx?.espera && /^\s*(e|mas|ent[ãa]o|por ?qu[eê])\b/i.test(texto) && !doApp.rascunho;
     let r = null;
@@ -132,7 +130,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       else if (b.hasAttribute('data-falar-aqui')) falarAqui();
       else if (b.dataset.naoEra) {
         const { pergunta } = conversa.falas[Number(b.dataset.naoEra)];
-        esquecer(pergunta);
+        recusar(pergunta);
         enviar(pergunta, { querIA: true });
       } else if (b.dataset.confirmar) confirmar(Number(b.dataset.confirmar), b);
       else if (b.dataset.cancelar) { conversa.falas[Number(b.dataset.cancelar)].estado = 'cancelado'; desenhar(); }

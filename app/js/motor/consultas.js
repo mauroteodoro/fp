@@ -13,6 +13,7 @@ import { horasNoMes, recebeVariado } from './trabalho.js';
 import { falar, CUIDADO } from './frases.js';
 import { conceito } from './conceitos.js';
 import { dinheiro, semAcento, lerValor, totais, comparar } from './assistente.js';
+import { analisar } from './analises.js';
 
 const MES = { janeiro: 0, jan: 0, fevereiro: 1, fev: 1, marco: 2, mar: 2, abril: 3, abr: 3, maio: 4, mai: 4, junho: 5, jun: 5, julho: 6, jul: 6, agosto: 7, ago: 7, setembro: 8, set: 8, outubro: 9, out: 9, novembro: 10, nov: 10, dezembro: 11, dez: 11 };
 const RE_MES = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|(?:jan|fev|mar|abr|mai|jun|jul|ago|set|out|nov|dez)(?=[ /?.!]|$))(?:(?: de |\/| )(\d{4}|\d{2})\b)?/;
@@ -39,7 +40,8 @@ export function mesDaPergunta(t, hoje) {
     if (x[2]) return { ano: x[2].length === 2 ? 2000 + Number(x[2]) : Number(x[2]), mes, citado: true };
     const frente = (mes - m + 12) % 12;
     const passado = /\b(sobrou|faltou|ficou|foi|foram|recebi|caiu|fechou|gastei|passado)\b/.test(t);
-    return de(agora + (frente > 8 || (passado && frente > 0) ? frente - 12 : frente));
+    const resumo = /\b(resumo|balanco|panorama)\b/.test(t) && frente > 2; // o resumo de agosto, em dezembro, é o que passou
+    return de(agora + (frente > 8 || resumo || (passado && frente > 0) ? frente - 12 : frente));
   }
   if ((x = t.match(/\b(0?[1-9]|1[0-2])\/(20\d{2})\b/))) return { ano: Number(x[2]), mes: Number(x[1]) - 1, citado: true };
   if ((x = t.match(/daqui a (\d{1,2}|um|dois|tres) mes/))) return de(agora + (Number(x[1]) || { um: 1, dois: 2, tres: 3 }[x[1]]));
@@ -412,6 +414,9 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
 
   const explica = conceito(t);
   if (explica) return ok('conceito', explica);
+
+  const analise = analisar(t, dados, { hoje, tom });
+  if (analise) return ok(...analise);
 
   if (PERGUNTA_APP.test(t) && !/\bcomo (esta|estou|to|ta|vai|vou|fica|ficam|anda|foi|fui|sera)\b/.test(t)) {
     const r = APP.find(([re]) => re.test(t));

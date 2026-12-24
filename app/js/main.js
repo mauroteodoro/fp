@@ -2,7 +2,7 @@
 // Extrato, Simulador, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
-import { aoMudarSessao, sair, dadosDaConta, acessoUsado, trocarPelaContaDeEmail, gravando } from './firebase.js';
+import { aoMudarSessao, sair, dadosDaConta, acessoUsado, gravando } from './firebase.js';
 import { carregarDados } from './dados/repositorio.js';
 import { montarCabecalho, definirNome, definirAvatar } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
@@ -265,24 +265,6 @@ document.addEventListener('touchstart', () => {}, { passive: true });
 
 const semDados = (d) => !d.existe && !d.brutos.despesas.size && !d.brutos.contas.length;
 
-/** Entrou com Google e não há nada salvo: talvez os dados estejam no e-mail. */
-function perguntarContaAntiga() {
-  montar(norte, html`<section class="escolha">
-    <h1>Você já usava o Vard?</h1>
-    <p class="suave">Esta conta ainda não tem nada salvo. Se seus dados estão num acesso com e-mail e senha, entre com ele uma vez e as duas contas ficam ligadas.</p>
-    <button type="button" class="botao botao--branco" data-antiga>Já uso, com e-mail e senha</button>
-    <button type="button" class="botao botao--vidro" data-nova>É a minha primeira vez</button></section>`);
-  norte.querySelector('[data-nova]').onclick = () => { history.replaceState(history.state, '', '#/perfil/guia'); mostrarTela(); };
-  norte.querySelector('[data-antiga]').onclick = async (e) => {
-    e.target.disabled = true;
-    try { await trocarPelaContaDeEmail(); } catch (erro) {
-      console.warn('Norte: troca de conta', erro?.code);
-      avisar('Não deu certo. Saia e entre com o e-mail.', 'erro');
-      e.target.disabled = false;
-    }
-  };
-}
-
 /** Faturas com débito automático que venceram saem da conta ao abrir o app. */
 async function debitar(dados) {
   try {
@@ -306,10 +288,12 @@ app.addEventListener('click', (e) => {
     },
   });
 });
+/** Passou pelo login agora (e não voltou com a conta já aberta). */
+let veioDoLogin = false;
 carregando();
 aoMudarSessao(async (usuario) => {
   if (enderecoAntigo()) { telaMudou(norte); paginaPronta(); return; }
-  if (!usuario) { dadosAtuais = null; esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  if (!usuario) { veioDoLogin = true; dadosAtuais = null; esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {
     const dados = await carregarDados(usuario.uid);
@@ -320,7 +304,9 @@ aoMudarSessao(async (usuario) => {
     // sem nome cadastrado, não usa o começo do e-mail como nome
     definirNome(app, dados.perfil?.nome || dados.conta.nome);
     definirAvatar(app, dados);
-    if (semDados(dados) && !dados.conta.senha) { perguntarContaAntiga(); paginaPronta(); return; }
+    // conta nova: direto ao passo a passo
+    if (veioDoLogin && semDados(dados)) history.replaceState(history.state, '', '#/perfil/guia');
+    veioDoLogin = false;
     mostrarTela();
     paginaPronta();
     telaPronta();
