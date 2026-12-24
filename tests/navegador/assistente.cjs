@@ -83,10 +83,10 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   t.conferir(/O que mais pesa/.test(await t.texto(pg, '.as-falas')), 'sem a IA, o app responde sozinho');
   // desligada em Configurações, nada sai do aparelho
   await t.fecharFolha(pg);
-  await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('.conf__ia');
+  await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('.conf__ia:has([data-ia])');
   t.conferir(/já aprendeu 1 pergunta/.test(await t.texto(pg, '[data-aprendidas]')), 'não mostra o que aprendeu');
   await t.semVazar(pg, '.conf', 'configurações com a IA'); await t.print(pg, 'configuracoes-ia', true);
-  await pg.click('[data-esquecer]'); await pg.click('.conf__ia');
+  await pg.click('[data-esquecer]'); await pg.click('.conf__ia:has([data-ia])');
   await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('[data-assistente]');
   await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
   antes = pedidos.length;

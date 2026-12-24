@@ -54,6 +54,16 @@ function resumos(dados, hoje) {
   ];
 }
 
+/** Só o acesso usado para entrar (`c.usado`); sem saber qual foi, o Google antes do e-mail. */
+function acessos(c) {
+  const usado = c.usado || (c.conectadas[0] ?? (c.senha ? 'senha' : ''));
+  const ok = html`<b class="per-ok">${icone('pagar', 14)}<span class="rot">Conectado</span></b>`;
+  if (NOME_PROVEDOR[usado]) return html`<li class="per-linha">${SIMBOLO[usado]}<span>${NOME_PROVEDOR[usado]}</span>${ok}</li>`;
+  // quem entrou com e-mail e ainda não tem o Google pode passar a usar ele
+  return html`${usado ? html`<li class="per-linha">${icone('carta', 20)}<span>E-mail e senha</span>${ok}</li>` : ''}
+    ${Object.entries(NOME_PROVEDOR).filter(([id]) => !c.conectadas.includes(id)).map(([id, nome]) => html`<li><button type="button" class="per-linha" data-conectar="${id}">${SIMBOLO[id]}<span>Entrar com ${nome}</span><b>Conectar</b>${icone('seta', 16)}</button></li>`)}`;
+}
+
 const linha = (attr, id, rotulo, v, extra = '') => html`
   <li><button type="button" class="per-linha" data-${attr}="${id}">${extra}<span>${rotulo}</span><b>${v}</b>${icone('seta', 16)}</button></li>`;
 
@@ -93,12 +103,8 @@ export function telaPerfil(dados, hoje = new Date()) {
     </section>
     ${ehPJ(dados.perfil) ? '' : blocoDescontos(dados, hoje)}
     <section class="per-bloco">
-      <header class="ini-secao__topo"><h2>Entrar com</h2></header>
-      <ul class="per-lista">${Object.entries(NOME_PROVEDOR).map(([id, nome]) => (c.conectadas.includes(id)
-        ? html`<li class="per-linha">${SIMBOLO[id]}<span>${nome}</span><b class="per-ok">${icone('pagar', 14)}<span class="rot">Conectado</span></b></li>`
-        : html`<li><button type="button" class="per-linha" data-conectar="${id}">${SIMBOLO[id]}<span>${nome}</span><b>Conectar</b>${icone('seta', 16)}</button></li>`))}
-        ${c.senha ? html`<li class="per-linha">${icone('carta', 20)}<span>E-mail e senha</span><b class="per-ok">${icone('pagar', 14)}<span class="rot">Conectado</span></b></li>` : ''}
-      </ul>
+      <header class="ini-secao__topo"><h2>Você entrou com</h2></header>
+      <ul class="per-lista">${acessos(c)}</ul>
     </section>
     <section class="per-bloco">
       <header class="ini-secao__topo"><h2>Aparência</h2></header>
@@ -427,7 +433,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
       b.disabled = true;
       try {
         await conectar(d.conectar);
-        dados.conta = dadosDaConta(usuarioAtual());
+        dados.conta = { ...dadosDaConta(usuarioAtual()), usado: d.conectar };
         avisar(`Conta ${NOME_PROVEDOR[d.conectar]} conectada.`, 'sucesso');
         renderizar();
       } catch (erro) {

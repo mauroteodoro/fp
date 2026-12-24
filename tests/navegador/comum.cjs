@@ -64,7 +64,7 @@ async function preparar(pasta) {
       const lista = document.documentElement.scrollWidth > larg ? [`página com ${document.documentElement.scrollWidth}`] : [];
       document.querySelectorAll(`${s} *`).forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (el.closest('.sr, .so-leitor, .cc__brilho, .cc-fila, .cc-carrossel, .as-sugestoes')) return;
+        if (el.closest('.sr, .so-leitor, .cc__brilho, .med__luz, .cc-fila, .cc-carrossel, .as-sugestoes')) return;
         if (r.width && (r.right > larg + 0.5 || r.left < -0.5)) lista.push(`${el.tagName}.${el.getAttribute('class') || ''}`);
       });
       return lista.slice(0, 5);

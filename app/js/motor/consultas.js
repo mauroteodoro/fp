@@ -367,6 +367,8 @@ const APP = [
   [/reserva pessoal/, 'A reserva pessoal fica em Mais, Metas. É um valor por mês que você separa para gastar com você; ele não aparece em “pode gastar”.'],
   [/tema|modo (escuro|claro|noturno)/, 'O sol e a lua no alto da tela trocam o tema. Em Configurações você pode deixar igual ao do celular.'],
   [/\btom\b|sincerao|acolhedor|jeito (que voce|de falar)/, 'Toque na sua foto, no alto: em Configurações você escolhe entre Acolhedor e Sincerão.'],
+  [/\bpontos?\b|\bnivel|medalha|conquista|desafio/, 'Em Mais, Conquistas: seu nível, de onde veio cada ponto, os próximos desafios e as medalhas. Cada lançamento vale 10 pontos, cada dia da sua melhor sequência 20, cada checkpoint 30 e cada meta 50.'],
+  [/\bpin\b|face ?id|biometria|bloque|senha (do|no|para abrir o) app/, 'Toque na sua foto, no alto: em Configurações, Segurança, você liga o PIN e, se o aparelho tiver, o Face ID.'],
   [/backup|copia de seguranca|export/, 'Toque na sua foto, no alto, e depois em Backup.'],
   [/notificac|atalho/, 'Toque na sua foto, no alto, e depois em Notificações do banco. O passo a passo mostra como o iPhone manda as compras para cá.'],
   [/categoria/, 'Toque na sua foto, no alto, e depois em Categorias.'],
