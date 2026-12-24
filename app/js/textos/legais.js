@@ -148,7 +148,7 @@ export const PRIVACIDADE = {
       'No lançamento por voz, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',
     ]],
     ['Notificações do banco', [
-      'Se você ligar essa função, o app Atalhos do iPhone manda ao Vard o texto das notificações que você escolher. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
+      'Se você ligar essa função, o app Atalhos do iPhone manda ao Vard o texto das notificações que você escolher. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
       'Dá para desligar em Configurações, Notificações do banco.',
     ]],
     ['Pesquisa de público', [
