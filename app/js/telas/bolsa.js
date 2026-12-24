@@ -26,6 +26,15 @@ export function montarBolsa(alvo, dados) {
   let cot = cotacoesGuardadas(), buscando = false, falhou = false, tipo = 'acao', texto = '';
   const papel = (c) => cot?.papeis.find((x) => x.c === c);
 
+  // os pontos do Ibovespa pedem uma chave em toda fonte que dá para usar; sem ela, o maior
+  // fundo que acompanha o índice mostra o rumo da bolsa, dito com todas as letras
+  const fundoDoIndice = () => {
+    const x = papel('BOVA11');
+    return x ? html`<button type="button" class="bol-ibov bol-ibov--fundo" data-papel="${x.c}"><span class="suave">BOVA11, fundo que acompanha o Ibovespa</span>
+      <span class="bol-ibov__valor"><b>${formatarMoeda(x.p)}</b>${variacao(x.v)}</span>
+      <small class="suave">É o preço do fundo, não os pontos do índice. A variação dos dois pode ser um pouco diferente.</small></button>` : '';
+  };
+
   const topo = () => {
     const i = cot?.ibovespa;
     const estado = buscando ? 'Buscando as cotações…'
@@ -34,7 +43,7 @@ export function montarBolsa(alvo, dados) {
     return html`<div class="inv-cartao">
       <div class="bol-topo"><span class="suave" role="status">${estado}</span>
         <button type="button" class="bol-atualizar" data-atualizar ${buscando ? 'disabled' : ''}>${icone('repetir', 16)}<span class="rot">Atualizar</span></button></div>
-      ${i ? html`<div class="bol-ibov"><span class="suave">Ibovespa</span><div><b>${Math.round(i.p).toLocaleString('pt-BR')}</b>${variacao(i.v)}</div></div>` : ''}
+      ${i ? html`<div class="bol-ibov"><span class="suave">Ibovespa</span><div class="bol-ibov__valor"><b>${Math.round(i.p).toLocaleString('pt-BR')}</b>${variacao(i.v)}</div></div>` : fundoDoIndice()}
     </div>`;
   };
 

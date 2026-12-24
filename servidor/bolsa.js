@@ -2,7 +2,7 @@
 // serve para todo mundo; os preços mudam lá a cada 30 minutos, então o que veio fica
 // guardado até valer a pena perguntar de novo. A lista é aberta; o Ibovespa pede a
 // chave grátis (mil consultas por mês), que fica no segredo BRAPI_TOKEN da Cloudflare,
-// nunca no app. Sem ela, a bolsa funciona e só o Ibovespa não aparece.
+// nunca no app. Sem ela, a bolsa funciona e a tela mostra o BOVA11 no lugar do Ibovespa.
 const ORIGEM = 'https://brapi.dev/api';
 const MEIA_HORA = 30 * 60;
 const FECHADA = 12 * 60 * 60;

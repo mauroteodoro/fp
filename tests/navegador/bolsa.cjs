@@ -6,6 +6,7 @@ const { taxasFalsas } = require('./taxas-falsas.cjs');
 const papeis = [
   { c: 'TEST4', n: 'Companhia Exemplo de Energia e Saneamento do Estado S.A.', t: 'acao', p: 1234.56, v: 1.23 }, { c: 'ABCD3', n: 'Abecê Alimentos', t: 'acao', p: 9.9, v: -2.5 },
   ...['EFGH3', 'IJKL4', 'MNOP3', 'QRST3'].map((c, i) => ({ c, n: `Empresa ${i + 1}`, t: 'acao', p: 10 + i, v: 0 })),
+  { c: 'BOVA11', n: 'Ishares Ibovespa', t: 'etf', p: 150.25, v: -0.4 },
   { c: 'FUND11', n: 'Fundo Exemplo FII', t: 'fii', p: 98.7, v: null },
 ];
 
@@ -59,5 +60,18 @@ const papeis = [
     conferir(await pg.locator('.bolsa').count() === 0, `${n}: volta à renda fixa`);
     await ctx.close();
   }));
+  // Sem os pontos do Ibovespa, entra o fundo que o acompanha, dito como fundo
+  const { ctx, pg } = await abrir({ tema: 'claro', largura: 320, rotas: async (c) => {
+    await taxasFalsas(c);
+    await c.route('**/bolsa', (r) => r.fulfill({ json: { em: Date.parse('2026-12-21T09:50:00-03:00'), ibovespa: null, papeis } }));
+  } });
+  await pg.evaluate(() => { location.hash = '#/investimentos'; });
+  await pg.click('.inv-partes label:has(input[value=bolsa])'); await pg.waitForSelector('.bol-ibov--fundo');
+  const fundo = await texto(pg, '.bol-ibov');
+  conferir(/BOVA11, fundo.*150,25.*−0,40%.*não os pontos/.test(fundo), `BOVA11 no lugar do Ibovespa (${fundo})`);
+  await semVazar(pg, '.investimentos', 'BOVA11');
+  await print(pg, 'bolsa-bova11');
+  await pg.click('.bol-ibov--fundo'); await pg.waitForSelector('[data-acompanhar]');
+  await ctx.close();
   await terminar();
 })().catch((e) => { console.error(e); process.exit(1); });
