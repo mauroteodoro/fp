@@ -13,7 +13,7 @@ import { prepararChegadas } from '../motor/notificacao.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa } from '../dados/caixa.js';
 import { abrirLancamento } from './lancamento.js';
-import { guiaAtalhos, irParaPasso } from './guia-atalhos.js';
+import { abrirGuia, guiaEmUso } from './guia-atalhos.js';
 
 let itens = [];      // o que está na caixa
 let dono = null;
@@ -136,19 +136,41 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
 export function montarNotificacoes(caixa, dados) {
   const raiz = document.createElement('div');
   caixa.replaceChildren(raiz);
+  const estado = () => {
+    const contato = ultimoContato(dados);
+    return contato ? `Funcionando. Último envio: ${hora(new Date(contato))}.` : 'Falta criar o atalho no iPhone.';
+  };
   const desenhar = () => montar(raiz, html`<section class="inicio conf cheg-tela">
     <header class="extrato__topo"><h1 class="extrato__titulo">Notificações</h1></header>
     <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar.</p>
-    ${chaveDaCaixa(dados) ? html`<div data-guia-caixa>${guiaAtalhos(dados)}</div>
-      <p class="suave pequeno" data-resultado role="status"></p>
+    ${chaveDaCaixa(dados) ? html`<p class="cheg-estado" data-resultado role="status">${estado()}</p>
+      <button type="button" class="botao botao--branco" data-guia-abrir>Ver o passo a passo</button>
       <div class="cheg-tela__fim"><button type="button" data-testar>Testar</button><button type="button" data-trocar>Trocar o endereço</button><button type="button" data-desligar>Desligar</button></div>`
       : html`<button type="button" class="botao botao--branco" data-ligar>Começar</button>`}
   </section>`);
+  /** Manda um texto de teste e vê se o Atalhos já falou com o Vard. */
+  const conferir = async () => {
+    try {
+      const id = await deixarNaCaixa(dados, `${TESTE}Teste do Vard`);
+      const recebidos = await lerCaixa(dados);
+      await tirarDaCaixa(dados, id);
+      anotarContato(dados, recebidos);
+      const contato = ultimoContato(dados);
+      if (!recebidos.some((i) => i.id === id)) return { ok: false, texto: 'O teste foi enviado, mas não chegou. Tente de novo.' };
+      return contato ? { ok: true, texto: `Tudo certo: o atalho falou com o Vard em ${hora(new Date(contato))}.` }
+        : { ok: false, texto: 'O Vard está pronto. O atalho ainda não mandou nada.' };
+    } catch (erro) {
+      console.warn('Norte: teste da caixa', erro?.status || erro);
+      return { ok: false, texto: erro?.status === 403 ? 'O Vard ainda não tem permissão para receber: falta publicar a regra no Firebase.' : 'Não deu para testar agora. Confira a conexão.' };
+    }
+  };
+  const guiar = () => abrirGuia(dados, { conferir, aoFechar: () => { if (raiz.isConnected) desenhar(); } });
   desenhar();
+  if (chaveDaCaixa(dados) && guiaEmUso()) guiar();
 
   const mudar = async (b, fazer, texto) => {
     b.disabled = true;
-    try { await fazer(dados); avisar(texto, 'sucesso'); desenhar(); } catch (e) {
+    try { await fazer(dados); if (texto) avisar(texto, 'sucesso'); desenhar(); } catch (e) {
       console.error('Norte: falha ao gravar', e);
       avisar('Não foi possível salvar. Confira a conexão.', 'erro'); b.disabled = false;
     }
@@ -156,33 +178,14 @@ export function montarNotificacoes(caixa, dados) {
   raiz.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.guia) {
-      irParaPasso(b.dataset.guia);
-      const guia = raiz.querySelector('[data-guia-caixa]');
-      montar(guia, guiaAtalhos(dados));
-      guia.querySelector('h2').focus({ preventScroll: true });
-      if (guia.getBoundingClientRect().top < 80) guia.scrollIntoView();
-    } else if (b.dataset.copiar) {
-      try { await navigator.clipboard.writeText(b.dataset.copiar); avisar('Copiado.', 'sucesso'); } catch { avisar('Não deu para copiar. Segure o dedo no texto.', 'erro'); }
-    } else if (b.hasAttribute('data-ligar')) mudar(b, ligarCaixa, 'Endereço criado.');
+    if (b.hasAttribute('data-guia-abrir')) guiar();
+    else if (b.hasAttribute('data-ligar')) { await mudar(b, ligarCaixa); if (chaveDaCaixa(dados)) guiar(); }
     else if (b.hasAttribute('data-trocar')) mudar(b, ligarCaixa, 'Endereço trocado. Atualize o atalho.');
     else if (b.hasAttribute('data-desligar')) mudar(b, desligarCaixa, 'Desligado.');
     else if (b.hasAttribute('data-testar')) {
       const res = raiz.querySelector('[data-resultado]');
       b.disabled = true; res.textContent = 'Conferindo…';
-      try {
-        const id = await deixarNaCaixa(dados, `${TESTE}Teste do Vard`);
-        const recebidos = await lerCaixa(dados);
-        await tirarDaCaixa(dados, id);
-        anotarContato(dados, recebidos);
-        const contato = ultimoContato(dados);
-        res.textContent = !recebidos.some((i) => i.id === id) ? 'O teste foi enviado, mas não chegou. Tente de novo.'
-          : contato ? `Tudo certo: o atalho falou com o Vard em ${hora(new Date(contato))}.`
-            : 'O Vard está pronto para receber. O atalho ainda não mandou nada.';
-      } catch (erro) {
-        console.warn('Norte: teste da caixa', erro?.status || erro);
-        res.textContent = erro?.status === 403 ? 'O Vard ainda não tem permissão para receber: falta publicar a regra no Firebase.' : 'Não deu para testar agora. Confira a conexão.';
-      } finally { b.disabled = false; res.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+      res.textContent = (await conferir()).texto; b.disabled = false;
     }
   });
 }

@@ -1,0 +1,85 @@
+/* As telas do Atalhos (telas/iphone.js) nas medidas e nas cores dos prints reais.
+   O tema escuro dos blocos do editor é estimado: só há print deles no claro. */
+.ip { position: relative; overflow: hidden; min-height: 0; border-radius: 26px; box-shadow: 0 0 0 1px var(--borda); background: var(--ip-pagina); }
+.ip, .ip-tela {
+  --ip-texto: #fff; --ip-pagina: #000; --ip-vidro: #1F1F1F; --ip-anel-vidro: #3A3A3C; --ip-seta: #262629; --ip-fraco: #98989F; --ip-sub: #A2A2AA; --ip-apagado: #8E8E93; --ip-morto: #55555A;
+  --ip-azul: #0091FF; --ip-vermelho: #FF4245; --ip-branco: #fff; --ip-cartao: #1C1C1E; --ip-ficha: #0D2A42; --ip-grosso: #2C2C2E; --ip-fio: #3A3A3C; --ip-frente: #7C7C80; --ip-x: #48484A;
+  --ip-painel: #232324; --ip-barra: #232324; --ip-busca: #333334; --ip-alca: #4F4F4F; --ip-linha: #363638; --ip-info: #48484A; --ip-marca: #AEAEB4; --ip-marcatxt: #fff; --ip-menu: #202020;
+  --ip-teclado: #1C1C1D; --ip-tecla: #434343; --ip-cartaoia: linear-gradient(#4A6BCA, #4667C8); --ip-tocaia: #738DD8; --ip-ponto: #B4C3EC;
+  --ip-roxo1: #C884F6; --ip-roxo2: #AE6BDC; --ip-laranja1: #FD9371; --ip-laranja2: #FD7A59; --ip-verdeq1: #3EDB64; --ip-verdeq2: #27C24A; --ip-azulq1: #5B7CDE; --ip-azulq2: #4263C5; --ip-violeta1: #9361CE; --ip-violeta2: #7A48B5;
+}
+[data-tema="claro"] :is(.ip, .ip-tela) {
+  --ip-texto: #000; --ip-pagina: #F2F2F6; --ip-vidro: #F7F7FA; --ip-anel-vidro: #C4C4CA; --ip-seta: #DEDEE3; --ip-fraco: #808087; --ip-sub: #7D7D80; --ip-apagado: #808087; --ip-morto: #B5B5BA;
+  --ip-azul: #0088FE; --ip-vermelho: #FE373C; --ip-cartao: #fff; --ip-ficha: #ECF6FF; --ip-grosso: #EEEEEF; --ip-fio: #D8D8DB; --ip-frente: #8A8A8E; --ip-x: #DCDCDD;
+  --ip-painel: #F2F2F5; --ip-barra: #E9E9EE; --ip-busca: #D8D8DD; --ip-alca: #C5C5C9; --ip-linha: #fff; --ip-info: #F2F2F6; --ip-marca: #808087; --ip-menu: #F7F8FF;
+  --ip-teclado: #E0E1E8; --ip-tecla: #fff;
+  --ip-roxo1: #D591FF; --ip-roxo2: #BC78E9; --ip-laranja1: #FF9B7C; --ip-laranja2: #FF8363; --ip-verdeq1: #56E574; --ip-verdeq2: #3ECC5A; --ip-violeta1: #9F6BDF; --ip-violeta2: #8652C4;
+}
+[data-tema="claro"] .ip-lisa { --ip-pagina: #FDFDFE; }
+.ip-tela { position: absolute; top: 0; left: 0; width: 1170px; height: 2532px; overflow: hidden; transform-origin: 0 0; font: 400 51px/100px -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; letter-spacing: -.012em; color: var(--ip-texto); background: var(--ip-pagina); }
+.ip-tela i { font-style: normal; }
+.ip-atras { background: #B8B8BA; }
+[data-tema="escuro"] .ip-atras { background: #111; }
+.ip-em, .ip-tx, .ip-cx, .ip-anel { position: absolute; }
+.ip-em { line-height: 0; }
+.ip-tx { white-space: nowrap; line-height: 100px; }
+.ip-tr { display: inline-block; flex: none; -webkit-mask: url(../guia/tracos.png) var(--p) no-repeat; mask: url(../guia/tracos.png) var(--p) no-repeat; }
+.ip-ic { display: inline-block; flex: none; background: url(../guia/icones.webp) no-repeat; }
+.ip-logo { display: inline-grid; place-items: center; width: 54px; height: 54px; border-radius: 13px; background: #fff; box-shadow: inset 0 0 0 2px rgba(0,0,0,.08); overflow: hidden; }
+.ip-logo img { width: 44px; height: 44px; object-fit: contain; }
+.ip-vidro { box-shadow: inset 0 0 0 2px var(--ip-anel-vidro), 0 12px 48px rgba(0,0,0,.07); }
+.ip-bateria { position: absolute; left: 1007px; top: 57px; width: 75px; height: 41px; border-radius: 14px; background: var(--ip-texto); }
+.ip-bateria::after { content: ''; position: absolute; right: -9px; top: 13px; width: 6px; height: 15px; border-radius: 0 6px 6px 0; background: var(--ip-texto); opacity: .4; }
+
+.ip-quadro { position: absolute; border-radius: 74px; color: #fff; box-shadow: 0 18px 40px rgba(0,0,0,.06); }
+.ip-quadro > span { position: absolute; left: 48px; top: 42px; line-height: 0; }
+.ip-quadro > b { position: absolute; right: 47px; top: 44px; display: grid; place-items: center; width: 86px; height: 86px; border-radius: 50%; background: rgba(255,255,255,.24); }
+.ip-quadro > p { position: absolute; left: 48px; bottom: 39px; font-size: 51px; font-weight: 600; line-height: 65px; }
+.ip-bola { position: absolute; width: 65px; height: 65px; border: 5px solid var(--ip-apagado); border-radius: 50%; }
+.ip-pergunta { border-radius: 200px; background: radial-gradient(90% 90% at 50% 75%, rgba(40,200,80,.22), transparent 72%); box-shadow: inset 0 0 0 3px var(--ip-anel-vidro); }
+.ip-cartaoia { box-shadow: 0 0 0 4px rgba(255,255,255,.75), 0 0 0 7px rgba(70,103,200,.35); }
+.ip-brilho { position: absolute; left: 0; top: 1100px; width: 1170px; height: 900px; background: radial-gradient(50% 50% at 50% 35%, rgba(70,103,200,.16), transparent); }
+
+.ip-topo { position: absolute; inset: 0 0 auto; height: 302px; background: var(--ip-pagina); border-bottom: 2px solid var(--ip-fio); }
+.ip-nome { position: absolute; left: 585px; top: 171px; transform: translateX(-50%); display: flex; align-items: center; gap: 20px; height: 72px; white-space: nowrap; }
+.ip-nome b { font-weight: 600; }
+.ip-nome > i:last-child { display: grid; place-items: center; width: 52px; height: 52px; margin-left: 5px; border-radius: 50%; background: var(--ip-seta); }
+.ip-rolo { position: absolute; left: 48px; width: 1074px; }
+.ip-bloco { position: relative; margin-bottom: 60px; border-radius: 100px; background: var(--ip-cartao); box-shadow: 0 8px 40px rgba(0,0,0,.035); }
+.ip-frase { position: relative; padding: 36px 44px 33px 48px; font-size: 60px; font-weight: 500; line-height: 97px; }
+.ip-marca { display: inline-block; width: 101px; line-height: 0; vertical-align: -13px; }
+.ip-marca > .ip-ic { vertical-align: -5px; }
+.ip-marca > .ip-tr { margin-left: 8px; }
+.ip-x { float: right; display: grid; place-items: center; width: 66px; height: 66px; margin: 15px 5px 0 30px; border-radius: 50%; background: var(--ip-x); }
+.ip-ficha { display: inline-flex; align-items: center; gap: 14px; height: 81px; padding: 0 19px; border-radius: 24px; white-space: nowrap; line-height: 81px; vertical-align: -20px; color: var(--ip-azul); background: var(--ip-ficha); }
+.ip-frase .ip-ficha { vertical-align: middle; margin-top: -8px; }
+.ip-ficha--mais { padding: 0 22px; }
+.ip-ficha--vazia { opacity: .55; }
+.ip-bloco hr { height: 3px; margin: 0; border: 0; background: var(--ip-fio); opacity: .75; }
+.ip-bloco .ip-grosso { height: 6px; background: var(--ip-grosso); opacity: 1; }
+.ip-linha { display: flex; align-items: center; justify-content: space-between; min-height: 133px; padding: 0 48px; }
+.ip-linha b { font-weight: 400; color: var(--ip-azul); }
+.ip-filtro > span { display: flex; align-items: center; gap: 24px; }
+.ip-filtro { padding-left: 39px; font-size: 60px; font-weight: 500; }
+.ip-azul { justify-content: flex-start; gap: 29px; color: var(--ip-azul); }
+.ip-campo > span { flex: none; width: 325px; margin-left: 34px; }
+.ip-campo > b { flex: 1; }
+.ip-tira, .ip-poe { flex: none; position: relative; width: 66px; height: 66px; border-radius: 50%; background: linear-gradient(#fff, #fff) center / 32px 6px no-repeat #FE373C; }
+.ip-poe { background: linear-gradient(#fff, #fff) center / 32px 6px no-repeat, linear-gradient(#fff, #fff) center / 6px 32px no-repeat #35C759; }
+.ip-pega { width: 64px; height: 34px; border-block: 5px solid #C5C5C6; background: linear-gradient(#C5C5C6, #C5C5C6) center / 100% 5px no-repeat; }
+.ip-apagado { justify-content: flex-start; color: var(--ip-fraco); }
+.ip-apagado > span { width: auto; }
+.ip-texto { min-height: 234px; padding: 26px 48px 40px; font-size: 48px; line-height: 74px; overflow-wrap: anywhere; }
+.ip-var { display: inline-flex; align-items: center; gap: 10px; height: 60px; padding: 0 15px; border-radius: 17px; white-space: nowrap; font-size: 40px; font-weight: 600; line-height: 60px; vertical-align: -14px; color: var(--ip-azul); background: var(--ip-ficha); }
+.ip-fio { display: block; width: 6px; height: 30px; margin: -60px auto 0; background: #A5A5AA; }
+
+/* onde tocar */
+.ip-toque { position: relative; display: inline-block; border-radius: 40px; line-height: inherit; }
+.ip-toque--linha { display: block; }
+.ip-frase .ip-toque { margin-left: 10px; margin-right: 10px; line-height: 0; vertical-align: middle; margin-top: -8px; }
+.ip-frase .ip-toque .ip-ficha { margin-top: 0; }
+.ip-anel, .ip-toque::after { border: 10px solid #FF9500; pointer-events: none; animation: guia-toque 1.6s ease-in-out infinite; }
+.ip-toque::after { content: ''; position: absolute; inset: -16px; border-radius: inherit; }
+.ip-toque--valor::after { inset: -4px -26px; }
+@keyframes guia-toque { 50% { box-shadow: 0 0 0 16px rgba(255,149,0,.26); } }
+@media (prefers-reduced-motion: reduce) { .ip-anel, .ip-toque::after { animation: none; box-shadow: 0 0 0 12px rgba(255,149,0,.24); } }
