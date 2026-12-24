@@ -13,11 +13,11 @@ Cada merge na `main` vai para o ar pela Cloudflare (`wrangler.toml`), em https:/
 ## Organização
 
 - `app/js/motor/`: cálculos sem tela (dinheiro, datas, saldos, INSS/IRRF, calendário).
-- `app/js/dados/`: leitura do Firestore e adaptação dos dados. Toda gravação passa por `gravacao.js`, que faz um backup antes da primeira gravação da sessão.
+- `app/js/dados/`: leitura do Firestore e adaptação dos dados. Toda gravação passa por `gravacao.js`, que faz um backup antes da primeira gravação da sessão. As três coleções ficam guardadas no aparelho (`copia.js`, IndexedDB); cada gravação registra no documento principal o que tocou (`registro.js`), e a abertura lê só isso. Gravação nova que não passe por `gravacao.js` precisa registrar também.
 - `app/js/telas/` e `app/js/ui/`: telas e componentes; `app/estilo/`: visual (tokens em `tokens.css`).
 - `app/js/textos/legais.js`: Termos de Uso e Política de Privacidade. Mudou para onde um dado vai, muda aqui, com uma `VERSAO` nova.
 - `servidor/pesquisa.js`: a pesquisa de público, sem nome nem e-mail. Os totais só abrem para o e-mail do segredo `DONO` (`npx wrangler secret put DONO`).
 - `tests/motor/`: testes dos cálculos (`npm test`, só precisa do Node 20+). Alguns comparam com o código do app antigo, guardado em `tests/legado/` só para isso.
 - `firestore-caixa.rules`: trecho que as regras do Firestore precisam ter para o Vard receber as notificações do banco pelo app Atalhos.
-- `tests/navegador/`: conferências das telas com Firebase falso (precisam do Playwright).
+- `tests/navegador/`: conferências das telas com Firebase falso (precisam do Playwright). `sincronia.cjs` usa dois aparelhos na mesma conta e conta as leituras.
 - `app/sw.js` e `app/js/ui/atualizacao.js`: o app percebe cada publicação e se atualiza sozinho. Em `localhost` ficam desligados, para o cache não atrapalhar (`localStorage['norte:sw'] = 1` liga).

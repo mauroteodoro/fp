@@ -20,7 +20,7 @@ fs.rmSync(saida, { recursive: true, force: true });
 fs.mkdirSync(para('app'), { recursive: true });
 
 // arquivos que vão como estão
-for (const p of ['assets', 'app/marca', 'app/guia', 'app/fonte', 'app/manifest.webmanifest']) fs.cpSync(de(p), para(p), { recursive: true });
+for (const p of ['assets', 'app/marca', 'app/guia', 'app/fonte', 'app/listas', 'app/manifest.webmanifest']) fs.cpSync(de(p), para(p), { recursive: true });
 
 const comum = { bundle: true, minify: true, legalComments: 'none', banner: { js: DIREITOS, css: DIREITOS }, logLevel: 'warning', charset: 'utf8' };
 await build({ ...comum, entryPoints: [de('app/js/main.js')], outfile: para('app/js/main.js'), format: 'esm', target: 'es2022', external: ['https://*'], banner: { js: DIREITOS } });
@@ -34,6 +34,10 @@ await build({
   ...comum, banner: { css: DIREITOS }, external: ['*.png', '*.webp', '*.woff2'], outfile: para('app/estilo/vard.css'),
   stdin: { contents: estilos.map((e) => `@import "./${e}";`).join('\n'), loader: 'css', resolveDir: de('app') },
 });
+// a página dos links de e-mail usa os mesmos estilos
+await build({ ...comum, entryPoints: [de('app/conta/conta.js')], outfile: para('app/conta/conta.js'), format: 'esm', target: 'es2022', banner: { js: DIREITOS } });
+fs.writeFileSync(para('app/conta/index.html'), fs.readFileSync(de('app/conta/index.html'), 'utf8')
+  .replace(/( *<link rel="stylesheet" href="\.\.\/estilo\/[\w-]+\.css">\n)+/, '  <link rel="stylesheet" href="../estilo/vard.css">\n').replace(/<!--[\s\S]*?-->\n?/g, ''));
 let primeiro = true;
 pagina = pagina.replace(ESTILO, () => { const r = primeiro ? '  <link rel="stylesheet" href="estilo/vard.css">\n' : ''; primeiro = false; return r; })
   .replace(/<!--[\s\S]*?-->\n?/g, '');

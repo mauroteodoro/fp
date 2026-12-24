@@ -37,4 +37,5 @@ os PNG de `transparente/`. Nos cartões, "inter" e "Revolut" são vetor (`assets
 ## Só a marca, sem fundo (`logos/`, 23/dez/2026)
 
 O Norte usa `logos/<id>.png`: a marca oficial sem quadrado atrás, gerada por
-`tools/gerar-logos.cjs`. No tema escuro a da Revolut é invertida pelo CSS.
+`tools/gerar-logos.cjs`. No tema escuro a da Revolut é invertida pelo CSS e a do BTG
+(24/12/2026, arte do Open Finance) fica branca.

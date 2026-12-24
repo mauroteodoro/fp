@@ -5,6 +5,8 @@
 // A memória (e a tela) muda na hora; o envio segue por trás, em dados/fila.js.
 // Se o Firebase recusar, a memória volta ao que era e a pessoa é avisada.
 import { ler, escrever } from '../firebase.js';
+import { listarDocumentos } from './listar.js';
+import { passoReler } from './registro.js';
 import { normalizarRecorrenteLegado } from '../motor/saldos.js';
 import { carimboAgora } from '../motor/acoes.js';
 import { adaptarLancamento, adaptarConta, ordenarContas } from './adaptador.js';
@@ -37,16 +39,14 @@ export function montarSnapshot(dados) {
 }
 
 export async function listarBackups(uid) {
-  const snap = await ler.colecao('userData', uid, 'backups');
-  // sem conexão, o Firebase responde uma lista vazia do cache: isso não é "não há backups"
-  if (snap.metadata?.fromCache) throw Object.assign(new Error('sem conexão'), { code: 'unavailable' });
-  const lista = [];
-  snap.forEach((d) => { const v = d.data(); lista.push({ id: v.id, nome: v.nome, data: v.data, resumo: v.resumo || {} }); });
+  // só a ficha: o conteúdo de cada um tem centenas de KB e não é preciso para a lista
+  const lista = (await listarDocumentos(['userData', uid, 'backups'], ['id', 'nome', 'data', 'resumo'])).map(({ id, campos }) => ({ id: campos.id ?? id, nome: campos.nome, data: campos.data, resumo: campos.resumo || {} }));
   return lista.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
 }
 
 async function criarBackup(dados, nome, snapshot = montarSnapshot(dados)) {
   const id = Date.now().toString();
+  const ficha = { id, nome };
   await escrever.documento(['userData', dados.uid, 'backups', id], {
     id,
     data: carimboAgora(),
@@ -54,11 +54,12 @@ async function criarBackup(dados, nome, snapshot = montarSnapshot(dados)) {
     resumo: { despesas: snapshot.bancoDeDados.length, contas: snapshot.contasGlobais.length, categorias: snapshot.categoriasGlobais.length },
     dados: JSON.stringify(snapshot),
   });
+  return ficha;
 }
 
 /** Mesma faxina do app atual; o backup "Antes do Norte" mais recente nunca sai. */
-async function limparAntigos(uid, protegerTambem = null) {
-  const lista = await listarBackups(uid);
+async function limparAntigos(uid, { protegerTambem = null, lista } = {}) {
+  lista ||= await listarBackups(uid);
   const protegido = lista.find((b) => b.nome === NOME_BACKUP_NORTE)?.id;
   const remover = new Set();
   lista.filter((b) => b.nome === 'Automático').slice(MAX_AUTOMATICOS).forEach((b) => remover.add(b.id));
@@ -93,9 +94,9 @@ export function garantirBackup(dados) {
     if (!lista.some((b) => b.nome === NOME_BACKUP_NORTE)) nome = NOME_BACKUP_NORTE;
     else if (Date.now() - parseInt(lista[0].id, 10) > UM_DIA) nome = 'Automático';
     if (!nome) { lembrarBackup(dados.uid, parseInt(lista[0].id, 10)); return; }
-    await insistir(() => criarBackup(dados, nome, retrato));
+    const novo = await insistir(() => criarBackup(dados, nome, retrato));
     lembrarBackup(dados.uid, Date.now());
-    limparAntigos(dados.uid).catch(() => { /* a faxina fica para a próxima */ });
+    limparAntigos(dados.uid, { lista: [novo, ...lista] }).catch(() => { /* a faxina fica para a próxima */ });
   })().catch((e) => { backupGarantido = null; throw e; });
   return backupGarantido;
 }
@@ -260,6 +261,9 @@ export async function restaurarBackup(dados, id) {
   await criarBackup(dados, 'Segurança (pré-restauração)');
   const despesas = (s.bancoDeDados || []).map(normalizarRecorrenteLegado).filter((d) => d && d.id !== undefined && d.id !== null);
   const categorias = (s.categoriasGlobais || []).filter((c) => c && c.id !== undefined);
+  // os aparelhos releem tudo: avisado antes (se parar no meio) e de novo no fim
+  const avisar = () => escrever.juntos([passoReler(dados.uid)]);
+  await avisar();
   for (const d of despesas) await escrever.documento(['userData', dados.uid, 'despesas', String(d.id)], d);
   for (const c of categorias) await escrever.documento(['userData', dados.uid, 'categorias', String(c.id)], c);
   const ficam = new Set(despesas.map((d) => String(d.id)));
@@ -277,5 +281,6 @@ export async function restaurarBackup(dados, id) {
   if (s.orcamentosGlobais) campos.orcamentos = s.orcamentosGlobais;
   if (s.norte) Object.assign(campos, s.norte);
   await escrever.campos(['userData', dados.uid], campos);
-  await limparAntigos(dados.uid, String(id));
+  await avisar();
+  await limparAntigos(dados.uid, { protegerTambem: String(id) });
 }

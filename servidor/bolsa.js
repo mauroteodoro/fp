@@ -1,5 +1,5 @@
-// As cotações da bolsa (brapi.dev). Uma consulta traz os papéis todos de uma vez e
-// serve para todo mundo; os preços mudam lá a cada 30 minutos, então o que veio fica
+// As cotações da bolsa (brapi.dev). Duas páginas trazem os papéis todos e
+// servem para todo mundo; os preços mudam lá a cada 30 minutos, então o que veio fica
 // guardado até valer a pena perguntar de novo. A lista é aberta; o Ibovespa pede a
 // chave grátis (mil consultas por mês), que fica no segredo BRAPI_TOKEN da Cloudflare,
 // nunca no app. Sem ela, a bolsa funciona e a tela mostra o BOVA11 no lugar do Ibovespa.
@@ -7,7 +7,7 @@ const ORIGEM = 'https://brapi.dev/api';
 const MEIA_HORA = 30 * 60;
 const FECHADA = 12 * 60 * 60;
 const ESPERA = 12000;
-const PAPEL = /^[A-Z][A-Z0-9]{3}\d{1,2}$/; // deixa de fora o fracionário (PETR4F)
+const PAPEL = /^[A-Z0-9]{4}\d{1,2}B?$/; // deixa de fora o fracionário (PETR4F)
 
 /** Por quantos segundos a cotação pedida em `agora` vale: pregão de segunda a sexta, das 10h às 18h30 de Brasília. */
 export function validade(agora = Date.now()) {
@@ -57,17 +57,19 @@ export const esquecer = () => { guardada = null; };
 /** { em, ibovespa: { p, v } | null, papeis }. `em` é a hora em que a cotação foi buscada lá. */
 export async function cotacoes(chave, { agora = Date.now() } = {}) {
   if (guardada && agora < guardada.ate) return guardada.dados;
-  const [papeis, indice] = await Promise.allSettled([
-    consultar('/quote/list?sortBy=volume&sortOrder=desc&limit=2000', '', agora),
+  const pagina = (n) => consultar(`/quote/list?sortBy=volume&sortOrder=desc&limit=2000&page=${n}`, '', agora);
+  const [papeis, resto, indice] = await Promise.allSettled([
+    pagina(1), pagina(2),
     chave ? consultar('/quote/%5EBVSP', chave, agora) : null,
   ]);
   if (papeis.status === 'rejected') throw papeis.reason;
-  const lista = resumir(papeis.value.corpo.stocks);
+  // a segunda página traz os menos negociados: sem ela, a bolsa abre assim mesmo e tenta de novo logo
+  const lista = resumir([...(papeis.value.corpo.stocks || []), ...(resto.value?.corpo.stocks || [])]);
   if (!lista.length) throw Object.assign(new Error('brapi vazia'), { name: 'brapi vazia' });
   const i = indice.value?.corpo.results?.[0];
   const p = numero(i?.regularMarketPrice);
   const { em } = papeis.value;
   const dados = { em, ibovespa: p > 0 ? { p, v: numero(i.regularMarketChangePercent) } : null, papeis: lista };
-  guardada = { ate: Math.max(agora + 60000, em + validade(em) * 1000), dados };
+  guardada = { ate: resto.value ? Math.max(agora + 60000, em + validade(em) * 1000) : agora + 60000, dados };
   return dados;
 }

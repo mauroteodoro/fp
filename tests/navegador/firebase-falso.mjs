@@ -122,22 +122,46 @@ export const doc = (_db, ...p) => ({ caminho: p.join('/') });
 export const collection = (_db, ...p) => ({ caminho: p.join('/') });
 export async function getDoc(ref) {
   const p = ref.caminho.split('/');
-  const d = DADOS[ref.caminho] ?? (DADOS[p.slice(0, -1).join('/')] || []).find?.((x) => String(x.id) === p[p.length - 1]);
-  return { exists: () => !!d, data: () => structuredClone(d) };
+  const d = DADOS[ref.caminho] ?? (DADOS[p.slice(0, -1).join('/')] || []).find?.((x) => nomeDoc(x) === p[p.length - 1]);
+  return { exists: () => !!d, data: () => { const { __doc, ...x } = structuredClone(d); return x; } };
 }
 export async function getDocs(ref) { const l = DADOS[ref.caminho] || []; return { empty: !l.length, forEach: (fn) => l.forEach((d) => fn({ id: nomeDoc(d), data: () => { const { __doc, ...x } = structuredClone(d); return x; } })) }; }
 export { getDoc as getDocFromServer, getDocs as getDocsFromServer };
+export const getCountFromServer = async (ref) => ({ data: () => ({ count: (DADOS[ref.caminho] || []).length }) });
+/** O valor num caminho com pontos ('mudancas.lista.x'), lido ou trocado. */
+const noCaminho = (o, k) => k.split('.').reduce((a, p) => a?.[p], o);
+function trocarNoCaminho(o, k, v) { const ps = k.split('.'), fim = ps.pop(); ps.reduce((a, p) => (a[p] ||= {}), o)[fim] = structuredClone(v); }
+export function writeBatch() {
+  const passos = [];
+  return {
+    set: (...a) => { passos.push(() => setDoc(...a)); },
+    delete: (ref) => { passos.push(() => deleteDoc(ref)); },
+    commit: () => Promise.all(passos.map((p) => p())),
+  };
+}
+// A lista de backups vem pela REST, só com a ficha de cada um (os pedidos com `resumo`).
+const buscarDeVerdade = window.fetch.bind(window);
+const paraRest = (v) => (v && typeof v === 'object' ? { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, paraRest(x)])) } } : Number.isInteger(v) ? { integerValue: String(v) } : { stringValue: String(v) });
+window.fetch = async (alvo, opcoes) => {
+  const u = String(alvo?.url || alvo);
+  if (!u.startsWith('https://firestore.googleapis.com/') || !u.includes('/backups?') || !u.includes('fieldPaths=resumo')) return buscarDeVerdade(alvo, opcoes);
+  const lista = await getDocs({ caminho: u.split('/documents/')[1].split('?')[0] });
+  const documents = [];
+  lista.forEach((d) => { const { dados, ...ficha } = d.data(); documents.push({ name: `x/${d.id}`, fields: paraRest(ficha).mapValue.fields }); });
+  return new Response(JSON.stringify({ documents }));
+};
 // `__doc`: nome do documento quando é diferente do `id` de dentro (lançamentos antigos)
 const nomeDoc = (d) => d.__doc ?? String(d.id);
 const pai = (caminho) => caminho.split('/').slice(0, -1).join('/');
 const idDe = (caminho) => caminho.split('/').pop();
 export async function setDoc(ref, dados, opcoes) {
   if (sessionStorage.getItem('falso:falhar')) throw new Error('falha simulada');
-  window.__gravacoes.push(['setDoc', ref.caminho, structuredClone(dados), opcoes ? structuredClone(opcoes) : undefined]);
+  // o registro do que mudou (dados/registro.js) vai junto de cada gravação; não conta como mais uma
+  if (!opcoes?.mergeFields?.every((k) => k.startsWith('mudancas'))) window.__gravacoes.push(['setDoc', ref.caminho, structuredClone(dados), opcoes ? structuredClone(opcoes) : undefined]);
   if (opcoes?.mergeFields) {
     // Documento raiz (userData/{uid}): troca só os campos pedidos, inteiros.
     const atual = (DADOS[ref.caminho] ||= {});
-    for (const k of opcoes.mergeFields) atual[k] = structuredClone(dados[k]);
+    for (const k of opcoes.mergeFields) trocarNoCaminho(atual, k, noCaminho(dados, k));
     return;
   }
   const lista = (DADOS[pai(ref.caminho)] ||= []);

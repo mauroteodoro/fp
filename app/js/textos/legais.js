@@ -115,8 +115,9 @@ export const PRIVACIDADE = {
       'Nunca pedimos senha de banco, número completo de cartão ou código de segurança. Não coloque esses dados em descrições nem em comprovantes.',
       'Alguns registros podem revelar assuntos delicados, como gastos com saúde, doações religiosas ou pensão. Registrar ou não é escolha sua, e usamos isso só para mostrar as suas finanças a você.',
     ]],
-    ['O que fica só no seu aparelho', [
+    ['O que fica no seu aparelho', [
       'O PIN (guardado embaralhado), a escolha de tema, o jeito do assistente falar e o que ele aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Vard nunca os recebe.',
+      'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus lançamentos, contas e categorias, para o app abrir mais rápido. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
       'O app usa o armazenamento do navegador para funcionar. Não usa cookies de propaganda nem ferramentas que medem o seu comportamento.',
     ]],
     ['Para que usamos e com que base na lei', [
