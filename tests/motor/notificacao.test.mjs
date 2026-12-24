@@ -32,9 +32,10 @@ test('compra, Pix e entrada: valor, loja, conta e forma', () => {
   assert.deepEqual([p.descricao, p.parcelas, p.tipo, p.cartaoId, p.vencimento, p.pago], ['Magazine Luiza', 3, 'A Prazo', 'x', '12/01/2027', false]);
 });
 
-test('recusada, fatura, propaganda e sem valor são descartadas', () => {
+test('recusada, fatura e propaganda são barradas com o motivo; sem valor é descartada', () => {
   for (const t of ['Itaú | Compra não aprovada | Compra de R$ 45,90 em POSTO SHELL não foi aprovada', 'Itaú | Sua fatura fechou | Valor R$ 1.200,00 vence dia 12',
-    'Inter | Oferta | Ganhe até R$ 50,00 de cashback', 'Vard | Teste | Teste do Vard', '']) assert.equal(ler(t), null, t);
+    'Inter | Oferta | Ganhe até R$ 50,00 de cashback']) assert.deepEqual([ler(t).tipo, !!ler(t).motivo], ['barrada', true], t);
+  for (const t of ['Vard | Teste | Teste do Vard', '']) assert.equal(ler(t), null, t);
 });
 
 test('na dúvida, avisa em vez de adivinhar', () => {
@@ -60,4 +61,30 @@ test('Pix de verdade do Itaú (24/12/2026): acha banco e valor e lembra que pode
   assert.match(r.avisos.join(), /Se foi você/);
   assert.equal(ler('BB | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'bb');
   assert.equal(ler('Investimentos | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'xp');
+});
+
+test('banco sem conta no Vard: não chuta a conta nem o cartão de outro', () => {
+  const r = ler('PagBank | Compra aprovada | Compra no crédito de R$ 30,00 aprovada em PADARIA SOL');
+  assert.deepEqual([r.banco, r.semConta, r.f.contaId, r.f.cartaoId], ['pagbank', true, '', '']);
+  assert.match(r.avisos.join(), /não tem conta PagBank/);
+  assert.equal(ler('Inter | Pix enviado | Você enviou um Pix de R$ 50,00 para ANA').semConta, false);
+});
+
+test('barradas ficam 7 dias, no máximo 30, fora da lista', () => {
+  const de = (id, dias) => ({ id, texto: 'Inter | Oferta | Ganhe até R$ 50,00 de cashback', quando: new Date(+quando - dias * 86400000) });
+  const r = prepararChegadas([de('nova', 1), de('velha', 8)], dados, quando);
+  assert.deepEqual([r.lista, r.barradas.map((x) => x.id), r.descartar], [[], ['nova'], ['velha']]);
+  const muitas = prepararChegadas(Array.from({ length: 32 }, (_, i) => de(`m${i}`, i / 10)), dados, quando);
+  assert.deepEqual([muitas.barradas.length, muitas.descartar.sort()], [30, ['m30', 'm31']]);
+});
+
+test('envio, no jeito de cada banco: é saída, com valor e quem recebeu', async () => {
+  const fonte = await import('node:fs').then((fs) => fs.readFileSync(new URL('./peneira.test.mjs', import.meta.url), 'utf8'));
+  const envios = [...fonte.split('// avisos de envio')[1].split('];')[0].matchAll(/^  '(.+)',$/gm)].map((m) => m[1]);
+  assert.ok(envios.length > 12);
+  for (const t of envios) {
+    const { f, tipo } = ler(t);
+    assert.deepEqual([tipo, f.natureza, f.valor], ['movimento', 'Despesa', 50], t);
+    assert.match(f.descricao, /^Ana/i, t);
+  }
 });

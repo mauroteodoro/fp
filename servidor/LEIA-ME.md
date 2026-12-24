@@ -6,6 +6,7 @@ dia, os envios falham, mas nada é cobrado.
 
 - `worker.js`: recebe a notificação do app Atalhos, guarda na caixa do Firestore e avisa os aparelhos.
 - `aviso.js`: o texto do aviso, a cifra e a assinatura do Web Push. Testes: `tests/motor/aviso.test.mjs`.
+- O que conta como movimento vem de `app/js/motor/peneira.js`, a mesma peneira do app: mudou lá, publicar este servidor de novo.
 - As chaves de assinatura nascem no próprio servidor na primeira chamada e nunca saem dele. Apagar o Worker apaga as chaves: o app cadastra os aparelhos de novo quando for aberto.
 
 O endereço publicado fica em `app/js/dados/servidor.js`. Vazio, o atalho fala direto com o Firestore e o número não aparece.
