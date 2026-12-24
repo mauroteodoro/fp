@@ -10,6 +10,7 @@ import { lerDataBR, nomeMes } from './datas.js';
 import { paraNumero, arredondar } from './dinheiro.js';
 import { ehCofrinho } from './contas.js';
 import { horasNoMes, recebeVariado } from './trabalho.js';
+import { perfilEm } from './fases.js';
 import { falar, CUIDADO } from './frases.js';
 import { conceito } from './conceitos.js';
 import { dinheiro, semAcento, lerValor, totais, comparar } from './assistente.js';
@@ -56,9 +57,10 @@ const nomeCompleto = ({ ano, mes }, hoje) => `${nomeMes(mes)}${ano !== hoje.getF
 
 /** Quanto a pessoa ganha por hora trabalhada (líquido do mês), ou 0 sem salário ou no PJ. */
 export function ganhoPorHora(dados, hoje) {
-  if (dados.perfil?.regime === 'PJ') return 0; // PJ não tem jornada
+  const perfil = perfilEm(dados.perfil, hoje.getFullYear(), hoje.getMonth());
+  if (perfil?.regime === 'PJ') return 0; // PJ não tem jornada
   const ganho = saldosDoMes(dados, hoje.getFullYear(), hoje.getMonth()).flatMap((s) => s.entradas).filter((e) => ['salario', 'vale'].includes(e.tipo)).reduce((s, e) => s + e.valor, 0);
-  const horas = horasNoMes(dados.perfil?.horas, hoje.getFullYear(), hoje.getMonth());
+  const horas = horasNoMes(perfil?.horas, hoje.getFullYear(), hoje.getMonth());
   return ganho > 0 && horas > 0 ? ganho / horas : 0;
 }
 
@@ -120,9 +122,10 @@ function respostaDinheiro(t, tipo, dados, hoje, tom) {
   }
   const nome = nomeCompleto(onde, hoje);
   if (!existe(s)) {
-    if (tipo === 'salario' && recebeVariado(dados.perfil)) return SEM_RECEBIMENTO(onde.citado ? ` em ${nome}` : '');
-    if (!saldosDoMes(dados, onde.ano, onde.mes).length && !(paraNumero(dados.perfil?.salario) > 0)) return 'Ainda não sei quanto você ganha. Preencha isso em Configurações, no seu perfil, e eu calculo o que cai em cada mês.';
-    return `Não há ${{ salario: dados.perfil?.regime === 'PJ' ? 'faturamento previsto' : 'salário previsto', vale: 'vale previsto', ferias: 'férias previstas', decimo: '13º previsto', bonus: 'bônus previsto' }[tipo]} ${onde.citado ? `em ${nome}` : 'nos próximos meses'}.${tipo === 'ferias' || tipo === 'bonus' ? ` Se for ter, acrescente na tela Simulador, no mês certo: entra sozinho no extrato e na projeção.` : ''}`;
+    const perfil = perfilEm(dados.perfil, onde.ano, onde.mes);
+    if (tipo === 'salario' && recebeVariado(perfil)) return SEM_RECEBIMENTO(onde.citado ? ` em ${nome}` : '');
+    if (!saldosDoMes(dados, onde.ano, onde.mes).length && !(paraNumero(perfil?.salario) > 0)) return 'Ainda não sei quanto você ganha. Preencha isso em Configurações, no seu perfil, e eu calculo o que cai em cada mês.';
+    return `Não há ${{ salario: perfil?.regime === 'PJ' ? 'faturamento previsto' : 'salário previsto', vale: 'vale previsto', ferias: 'férias previstas', decimo: '13º previsto', bonus: 'bônus previsto' }[tipo]} ${onde.citado ? `em ${nome}` : 'nos próximos meses'}.${tipo === 'ferias' || tipo === 'bonus' ? ` Se for ter, acrescente na tela Simulador, no mês certo: entra sozinho no extrato e na projeção.` : ''}`;
   }
   const v = dinheiro(s.valor);
   const quando = s.data ? `dia ${curta(s.data)}` : 'sem data';
@@ -264,7 +267,7 @@ function respostaJuntar(t, dados, hoje, tom) {
 function respostaProximaEntrada(dados, hoje) {
   const h = zero(hoje);
   const lista = [0, 1, 2].flatMap((k) => { const d = new Date(h.getFullYear(), h.getMonth() + k, 1); return saldosDoMes(dados, d.getFullYear(), d.getMonth()).flatMap((s) => s.entradas); }).filter((e) => !e.recebido && e.data >= h).sort((a, b) => a.data - b.data).slice(0, 3);
-  if (!lista.length && recebeVariado(dados.perfil)) return SEM_RECEBIMENTO(' para os próximos meses');
+  if (!lista.length && recebeVariado(perfilEm(dados.perfil, h.getFullYear(), h.getMonth()))) return SEM_RECEBIMENTO(' para os próximos meses');
   if (!lista.length) return 'Não há nenhum recebimento previsto. Preencha quanto você ganha no seu perfil para eu calcular.';
   const dias = Math.round((lista[0].data - h) / 864e5);
   return juntar(`${dias ? `${dias === 1 ? 'Falta' : 'Faltam'} ${plural(dias, 'dia', 'dias')}` : 'É hoje'}: ${lista[0].nome}, ${dinheiro(lista[0].valor)}, dia ${curta(lista[0].data)}.`, lista.length > 1 ? 'Depois:' : '', ...lista.slice(1).map((e) => `• ${e.nome}: ${dinheiro(e.valor)} (${curta(e.data)})`));
@@ -339,10 +342,11 @@ function respostaGuardado(dados, hoje) {
 
 function respostaRenda(t, dados, hoje) {
   const o = mesDaPergunta(t, hoje);
+  const perfil = perfilEm(dados.perfil, o.ano, o.mes);
   const entradas = saldosDoMes(dados, o.ano, o.mes).flatMap((s) => s.entradas);
-  if (!entradas.length && recebeVariado(dados.perfil)) return SEM_RECEBIMENTO(` em ${nomeCompleto(o, hoje)}`);
+  if (!entradas.length && recebeVariado(perfil)) return SEM_RECEBIMENTO(` em ${nomeCompleto(o, hoje)}`);
   if (!entradas.length) return 'Ainda não sei quanto você ganha. Preencha isso no seu perfil, e eu calculo o líquido de cada mês.';
-  return juntar(`Em ${nomeCompleto(o, hoje)} você recebe ${dinheiro(arredondar(entradas.reduce((s, e) => s + e.valor, 0)))}${dados.perfil?.regime === 'PJ' ? '' : ' líquidos'}:`, ...entradas.map((e) => `• ${e.nome}: ${dinheiro(e.valor)} (dia ${curta(e.data)})`));
+  return juntar(`Em ${nomeCompleto(o, hoje)} você recebe ${dinheiro(arredondar(entradas.reduce((s, e) => s + e.valor, 0)))}${perfil?.regime === 'PJ' ? '' : ' líquidos'}:`, ...entradas.map((e) => `• ${e.nome}: ${dinheiro(e.valor)} (dia ${curta(e.data)})`));
 }
 
 /** Para onde o dinheiro está indo: entradas, saídas e as maiores categorias do mês. */

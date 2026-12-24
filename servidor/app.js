@@ -1,13 +1,14 @@
 // O servidor do app (https://app.vard-app.workers.dev). Os arquivos saem direto
 // dos "assets"; só /ia (a IA do assistente) e /ouvir (a fala vira texto), na Cloudflare
-// (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra), e /pesquisa
-// (a pesquisa de público, servidor/pesquisa.js) passam por aqui.
+// (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra), /bolsa (as
+// cotações, servidor/bolsa.js) e /pesquisa (a pesquisa de público, servidor/pesquisa.js) passam por aqui.
 //
 // O que chega: a conversa, a fala e os números que o app montou no aparelho. Nada é
 // guardado nem registrado aqui, e a Cloudflare não treina modelos com isso
 // (developers.cloudflare.com/workers-ai/privacy). Só quem está na própria conta
 // do Vard consegue usar. As instruções e as ferramentas moram aqui, para este
 // endereço não virar uma IA aberta para outros usos.
+import { cotacoes } from './bolsa.js';
 import { atenderPesquisa } from './pesquisa.js';
 
 export { Pesquisa } from './pesquisa.js';
@@ -240,9 +241,18 @@ async function pesquisa(pedido, env) {
   return atenderPesquisa(pedido, env, cracha);
 }
 
+async function bolsa(pedido, env) {
+  const { nao } = await receber(pedido, 100);
+  if (nao) return nao;
+  try { return responder(await cotacoes(env.BRAPI_TOKEN)); } catch (e) {
+    console.warn('bolsa', String(e?.name || 'erro'));
+    return responder({ erro: 'bolsa' }, 502);
+  }
+}
+
 export default {
   fetch(pedido, env) {
-    const porta = { '/ia': ia, '/ouvir': fala, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa }[new URL(pedido.url).pathname];
+    const porta = { '/ia': ia, '/ouvir': fala, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa }[new URL(pedido.url).pathname];
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },
 };

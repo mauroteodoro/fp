@@ -16,7 +16,7 @@ const MAX_AUTOMATICOS = 3;
 const UM_DIA = 24 * 60 * 60 * 1000;
 export const NOME_BACKUP_NORTE = 'Antes do Norte';
 
-const CAMPOS_NORTE = ['metas', 'reservaPessoal', 'decimoTerceiro', 'perfilNorte', 'recebimentos', 'cartoes'];
+const CAMPOS_NORTE = ['metas', 'reservaPessoal', 'decimoTerceiro', 'perfilNorte', 'recebimentos', 'cartoes', 'bolsa'];
 
 let backupGarantido = null;
 

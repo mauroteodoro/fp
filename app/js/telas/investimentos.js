@@ -1,13 +1,15 @@
 // Calculadora de investimentos (dez/2026): quanto o dinheiro vira em cada
-// aplicação comum, com as taxas do Banco Central consultadas na hora.
+// aplicação comum, com as taxas do Banco Central, que o app mantém em dia sozinho.
 import { html, montar, $ } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
-import { campoMoeda, campoNumero, formatarDigitacao } from '../ui/campos.js';
+import { campoMoeda, campoNumero, segmento, formatarDigitacao } from '../ui/campos.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
 import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { comparar } from '../motor/investimentos.js';
-import { carregarTaxas, taxasGuardadas } from '../dados/taxas.js';
+import { quando } from '../motor/bolsa.js';
+import { taxasAgora, aoMudarTaxas } from '../dados/taxas.js';
+import { montarBolsa } from './bolsa.js';
 
 // A simulação vale só enquanto o app está aberto (sessionStorage): passa por trocas de
 // tela e pela atualização automática, e some quando a pessoa fecha o app.
@@ -31,27 +33,48 @@ const curta = (data, k) => {
   return k === 'ipca' ? `até ${nomeMesCurto(d.getMonth())}/${d.getFullYear()}` : data.slice(0, 5);
 };
 
+const AVISO = 1500; // o Banco Central responde em menos de 1 s: o aviso fica o tempo de ler
+
+/** De onde vêm as taxas e de quando são. Só diz "atualizado" quando as quatro responderam. */
+function situacao(taxas, consultando) {
+  if (consultando || (!taxas.em && !taxas.faltam.length)) return 'Consultando o Banco Central…';
+  const ultima = taxas.em ? ` Última atualização: ${quando(taxas.em)}.` : '';
+  if (taxas.faltam.length) {
+    const nomes = TAXAS.filter(([k]) => taxas.faltam.includes(k)).map(([, nome]) => nome);
+    return `Banco Central sem resposta${nomes.length < TAXAS.length ? ` para ${nomes.join(', ')}` : ''}. O app vai tentar de novo sozinho.${ultima}`;
+  }
+  return `Banco Central. Atualizado ${quando(taxas.em).replace(/^(?=\d)/, 'em ')}`;
+}
+
+let parte = 'renda'; // a parte aberta por último vale enquanto o app está aberto
+
+/** A tela: renda fixa (a calculadora) ou bolsa. */
 export function montarInvestimentos(alvo, dados) {
+  montar(alvo, html`<div class="investimentos"><section class="extrato">
+    <header class="extrato__topo"><h1 class="extrato__titulo">Investimentos</h1></header>
+    <div class="inv-partes" aria-label="O que ver">${segmento('parte', [['renda', 'Renda fixa'], ['bolsa', 'Bolsa']], parte)}</div>
+    <div data-parte></div>
+  </section></div>`);
+  const mostrar = () => (parte === 'bolsa' ? montarBolsa : montarCalculadora)($('[data-parte]', alvo), dados);
+  $('.inv-partes', alvo).addEventListener('change', (e) => { parte = e.target.value; mostrar(); });
+  mostrar();
+}
+
+function montarCalculadora(alvo) {
   const raiz = document.createElement('div');
-  raiz.className = 'investimentos';
   alvo.replaceChildren(raiz);
   const form = lerForm();
-  let taxas = taxasGuardadas();
+  let taxas = taxasAgora();
   const aMao = {}; // taxas que a pessoa trocou nesta visita
-  let consultando = true;
+  let consultando = taxas.consultando;
 
   const usadas = () => Object.fromEntries(TAXAS.map(([k]) => [k, aMao[k] ?? taxas[k]?.v]));
 
   const quadro = () => {
     const u = usadas();
-    const datas = TAXAS.map(([k]) => taxas[k]?.data).filter(Boolean);
-    const estado = consultando ? 'Consultando o Banco Central…'
-      : taxas.falhou ? (datas.length ? 'Sem resposta do Banco Central agora. Valendo a última consulta.' : 'Sem resposta do Banco Central. Digite as taxas abaixo.')
-        : 'Banco Central';
     return html`
     <div class="inv-cartao">
-      <div class="inv-taxas__topo"><span class="suave" role="status">${estado}</span>
-        <button type="button" class="inv-atualizar" data-atualizar ${consultando ? 'disabled' : ''}>${icone('repetir', 16)}<span class="rot">Atualizar</span></button></div>
+      <p class="inv-taxas__topo suave" role="status">${situacao(taxas, consultando)}</p>
       <dl class="inv-taxas">${TAXAS.map(([k, nome, unidade]) => html`
         <div><dt>${nome}</dt><dd><b>${Number.isFinite(u[k]) ? `${pct(u[k], k === 'poupanca' ? 4 : 2)}%` : '–'}</b><small>${unidade}</small><small>${aMao[k] !== undefined ? 'digitada' : curta(taxas[k]?.data, k)}</small></dd></div>`)}
       </dl>
@@ -83,8 +106,6 @@ export function montarInvestimentos(alvo, dados) {
   const chips = () => PRAZOS.map(([m, t]) => html`<button type="button" data-prazo="${m}" aria-pressed="${form.meses === m}">${t}</button>`);
 
   montar(raiz, html`
-  <section class="extrato">
-    <header class="extrato__topo"><h1 class="extrato__titulo">Investimentos</h1></header>
     <div data-quadro>${quadro()}</div>
     <form class="inv-cartao inv-form form-lanc" novalidate>
       ${campoMoeda('inicial', 'Quanto você tem para começar', form.inicial)}
@@ -104,8 +125,7 @@ export function montarInvestimentos(alvo, dados) {
       </details>
     </form>
     <div data-resultado aria-live="polite">${resultado()}</div>
-    <p class="inv-nota suave">Estimativa com as taxas de hoje até o fim do prazo. IR pela tabela regressiva; não conta taxa de corretora. Não é recomendação de investimento.</p>
-  </section>`);
+    <p class="inv-nota suave">Estimativa com as taxas de hoje até o fim do prazo. IR pela tabela regressiva; não conta taxa de corretora. Não é recomendação de investimento.</p>`);
 
   const redesenhar = () => {
     montar($('[data-resultado]', raiz), resultado());
@@ -113,13 +133,21 @@ export function montarInvestimentos(alvo, dados) {
   };
   const tudo = () => { montar($('[data-quadro]', raiz), quadro()); redesenhar(); };
 
-  async function buscar(forcar) {
-    consultando = true;
+  // o aviso de consulta aparece por um tempo mínimo, mesmo quando a resposta chega antes
+  let desde = Date.now();
+  let espera = 0;
+  const receber = () => {
+    if (!raiz.isConnected) { parar(); clearTimeout(espera); return; }
+    clearTimeout(espera);
+    const novas = taxasAgora();
+    const falta = desde + AVISO - Date.now();
+    if (!novas.consultando && consultando && falta > 0) { espera = setTimeout(receber, falta); return; }
+    if (novas.consultando && !consultando) desde = Date.now();
+    taxas = novas;
+    consultando = novas.consultando;
     tudo();
-    taxas = await carregarTaxas({ forcar });
-    consultando = false;
-    if (raiz.isConnected) tudo();
-  }
+  };
+  const parar = aoMudarTaxas(receber);
 
   const formEl = $('form', raiz);
   formEl.addEventListener('submit', (e) => e.preventDefault());
@@ -138,14 +166,11 @@ export function montarInvestimentos(alvo, dados) {
     redesenhar();
   });
   raiz.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-prazo],[data-atualizar]');
+    const b = e.target.closest('[data-prazo]');
     if (!b) return;
-    if (b.dataset.prazo) {
-      form.meses = Number(b.dataset.prazo);
-      formEl.elements.meses.value = formatarNumero(form.meses).replace(/,00$/, '');
-      guardarForm(form);
-      redesenhar();
-    } else buscar(true);
+    form.meses = Number(b.dataset.prazo);
+    formEl.elements.meses.value = formatarNumero(form.meses).replace(/,00$/, '');
+    guardarForm(form);
+    redesenhar();
   });
-  buscar(false);
 }

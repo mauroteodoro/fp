@@ -107,8 +107,8 @@ export const PRIVACIDADE = {
     ['Que dados o Vard guarda', [
       [
         'Conta: nome, e-mail, foto (se você usar o Google ou escolher uma) e a data em que aceitou os termos. A senha é cuidada pelo Google Firebase e nós não a vemos.',
-        'Perfil de trabalho: tipo de contrato, salário ou ganhos, profissão (se você informar), jornada, cidade, vale, adicionais, dependentes, descontos e regras da empresa.',
-        'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas e conquistas.',
+        'Perfil de trabalho: tipo de contrato (o atual e os anteriores), salário ou ganhos, profissão (se você informar), jornada, cidade, vale, adicionais, dependentes, descontos e regras da empresa.',
+        'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas, conquistas e as ações que você acompanha na Bolsa.',
         'Comprovantes: as fotos e os PDFs que você anexa.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
       ],
@@ -137,6 +137,7 @@ export const PRIVACIDADE = {
         'Apple, Google, Mozilla ou Microsoft: entrega do número no ícone do app, se você ligar essa função.',
       ],
       'O app também consulta taxas no Banco Central, sem enviar nenhum dado seu.',
+      'Se você abrir a Bolsa, em Investimentos, os gráficos são carregados pelo seu aparelho direto da TradingView, uma empresa de fora do Brasil. Ela recebe o endereço IP, o endereço da página e o papel que está no gráfico, e segue a política de privacidade dela. O Vard não envia a ela seu nome, seu e-mail nem seus registros. Os preços da B3 vêm da brapi.dev pelo nosso servidor, e ela não recebe nada seu.',
       'Esses serviços também registram dados técnicos de acesso, como endereço IP e horário, para segurança e funcionamento.',
     ]],
     ['O assistente e a sua voz', [
@@ -155,7 +156,7 @@ export const PRIVACIDADE = {
       'Usamos os totais para conhecer o público e melhorar o app. Você pode mudar ou retirar as respostas quando quiser, em Configurações, Pesquisa de público.',
     ]],
     ['Dados fora do Brasil', [
-      'Google e Cloudflare podem guardar ou processar dados em outros países. Nesses casos, a transferência segue as regras da LGPD e as garantias dos contratos dessas empresas.',
+      'Google e Cloudflare, e a TradingView se você abrir a Bolsa, podem guardar ou processar dados em outros países. Nesses casos, a transferência segue as regras da LGPD e as garantias dos contratos dessas empresas.',
     ]],
     ['Por quanto tempo', [
       'Guardamos os seus dados enquanto a conta existir. Ao apagar um lançamento, ele sai da tela, mas pode continuar nas cópias de segurança da sua conta até elas serem trocadas por outras. Um comprovante tirado de um lançamento também continua guardado na conta.',

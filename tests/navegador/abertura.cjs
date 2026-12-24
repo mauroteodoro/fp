@@ -28,6 +28,7 @@ const servidor = http.createServer((req, res) => {
       const dirVideo = path.join(saida, `video-${nome}-${tema}`);
       const ctx = await navegador.newContext({ viewport: vp, deviceScaleFactor: 1, recordVideo: { dir: dirVideo, size: vp } });
       await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+      await require('./taxas-falsas.cjs').taxasFalsas(ctx);
       await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
       const pg = await ctx.newPage();
       pg.on('pageerror', (e) => erros.push(e.message));

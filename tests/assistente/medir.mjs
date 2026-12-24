@@ -19,7 +19,7 @@ const perguntar = (t) => entender(t, dados, { hoje });
 export function lerFrases(nomes = fs.readdirSync(pasta).filter((f) => f.endsWith('.txt'))) {
   return nomes.flatMap((f) => fs.readFileSync(new URL(f, pasta), 'utf8').split('\n')).filter((l) => l && l[0] !== '#').flatMap((l) => {
     const [conta, frases] = l.split(/ = /);
-    return [...(conta === 'IA' ? [] : [conta]), ...frases.split('|')].map((f) => ({ conta, frase: f.trim() }));
+    return [...(/^(IA|CONVERSA)/.test(conta) ? [] : [conta]), ...frases.split('|')].map((f) => ({ conta, frase: f.trim() }));
   });
 }
 
@@ -27,6 +27,7 @@ let semente = 11;
 const sorte = (l) => { semente = (semente * 48271) % 2147483647; return l[semente % l.length]; };
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro'];
 const ASSUNTOS = { mercado: ['mercado', 'uber', 'gasolina', 'ifood', 'farmácia', 'cinema'], uber: ['uber', 'ifood', 'mercado'], ifood: ['ifood', 'uber', 'mercado'] };
+const OLA = ['', '', 'oi, ', 'e aí, ', 'mano, ', 'olá! ', 'então, ', 'cara, ', 'bom dia, '], SOBRA = ['', '', '?', '!', '??', ' hein?', ', cara', ' mano'];
 const COMECOS = ['', '', '', 'oi, ', 'mano, ', 'me diz aí, ', 'por favor, ', 'cara, ', 'e aí, ', 'então, ', 'nossa, ', 'olá, ', 'quero saber '];
 const FINAIS = ['', '', '?', '?', '??', ' aí', ' por favor', ' hein?', ' pra mim', ', me fala', ' agora?'];
 const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -46,7 +47,8 @@ export function variar({ conta, frase }) {
   const trocar = (t) => { let r = t; trocas.forEach(([a], i) => { r = r.replace(new RegExp(`(?<![\\wà-ú])${a}(?![\\wà-ú])`, 'gi'), `§${i}§`); }); return r.replace(/§(\d+)§/g, (_, i) => trocas[i][1]); };
   let f = trocar(frase).replace(/\?+$/, '');
   for (const [re, para] of CURTAS) if (conta !== 'IA' && sorte([0, 0, 0, 1])) f = f.replace(re, para);
-  f = sorte(COMECOS) + f + sorte(FINAIS);
+  const papo = conta.startsWith('CONVERSA');
+  f = sorte(papo ? OLA : COMECOS) + f + sorte(papo ? SOBRA : FINAIS);
   if (sorte([0, 1])) f = semAcento(f);
   if (sorte([0, 0, 1])) f = f.charAt(0).toUpperCase() + f.slice(1);
   return { conta: conta === 'IA' ? conta : trocar(conta), frase: f };
@@ -60,6 +62,10 @@ export function medir(casos) {
     const a = perguntar(frase);
     const respondeu = a.certo || a.rascunho;
     if (conta === 'IA') { if (respondeu) r.erradas.push([frase, conta, a.texto]); else r.ia += 1; continue; }
+    if (conta.startsWith('CONVERSA')) { // só cumprimento e bate-papo: vale o tipo da conversa
+      if (a.papo === conta.split(' ')[1]) r.certas += 1; else if (respondeu) r.erradas.push([frase, conta, a.texto]); else { r.ia += 1; r.foiParaIA.push([frase, conta]); }
+      continue;
+    }
     if (!respondeu) { r.ia += 1; r.foiParaIA.push([frase, conta]); continue; }
     if (!espera.has(conta)) espera.set(conta, perguntar(conta));
     const e = espera.get(conta);

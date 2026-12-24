@@ -4,6 +4,7 @@
 // fixas de 2026 em todos os anos).
 
 import { dataISO, diasNoMes, lerDataBR } from './datas.js';
+import { perfilEm } from './fases.js';
 
 export const CIDADE_PADRAO = 'Iperó - SP';
 export const CIDADES = [CIDADE_PADRAO, 'Sorocaba - SP', 'Itu - SP', 'Votorantim - SP', 'Salto de Pirapora - SP', 'Outra cidade de SP', 'Outro estado'];
@@ -129,9 +130,10 @@ export const dataDoVale = (perfil, ano, mes) => diaDoVale(ano, mes, perfil?.cida
  */
 export function origemDoLancamento(dataStr, perfil = {}, natureza = 'Despesa', override = null) {
   if (override && override !== 'Auto') return override;
+  const d = lerDataBR(dataStr);
+  if (d) perfil = perfilEm(perfil, d.getFullYear(), d.getMonth());
   if (perfil.regime === 'PJ') return natureza === 'Receita' ? 'Recebimento' : 'Caixa';
   if (perfil.temVale === 'Não') return 'Salário';
-  const d = lerDataBR(dataStr);
   if (!d) return 'Salário';
   const salario = dataDoSalario(perfil, d.getFullYear(), d.getMonth());
   const vale = dataDoVale(perfil, d.getFullYear(), d.getMonth());

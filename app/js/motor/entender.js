@@ -7,14 +7,18 @@ import { responder, semAcento } from './assistente.js';
 import { recordar, ehRecusada } from './aprender.js';
 import { traduzir } from './traduzir.js';
 import { lerPedido, passaDoApp } from './pedidos.js';
+import { falaDele, semConversa } from './conversa.js';
 
 /** Tem valor, mas é pergunta: não vira lançamento. */
-const PERGUNTA = /^\W*(?:\w+,? )?(da (?:pra|para)|posso|quant[oa]s?|qual|quais|consigo|cabe|aguento|sera)\b/;
+const PERGUNTA = /^\W*(?:quero saber (?:se )?|\w+,? )?(da (?:pra|para)|posso|quant[oa]s?|qual|quais|consigo|cabe|aguento|sera)\b/;
 const FRASE_INTEIRA = /^(conceito|app|cuidado|quem|vard|privacidade|conta|juntando)$/;
 
 export function entender(texto, dados, { hoje = new Date(), tom = 'acolhedor', ctx = {}, memoria = new Map() } = {}) {
   const r = responder(texto, dados, { hoje, tom, ctx });
   if (ctx.espera) return r;
+  const pergunta = !r.papo && !r.rascunho && semConversa(texto);
+  if (pergunta) return entender(pergunta, dados, { hoje, tom, ctx, memoria });
+  if (!r.conversa && falaDele(semAcento(texto))) return { ...r, texto: 'Essa eu não entendi.', certo: false };
   const tentar = (forma) => { const x = responder(forma, dados, { hoje, tom, ctx }); return x.certo && !x.rascunho && !x.conversa ? x : null; };
   const pedido = r.conversa && !r.rascunho ? '' : lerPedido(texto, dados);
   // "dá pra torrar 500" é pergunta, não gasto

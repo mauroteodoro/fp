@@ -67,7 +67,9 @@ const { preparar } = require('./comum.cjs');
     await fecharFolha(pg); await pg.waitForSelector('[data-confirmar-email]'); await semVazar(pg, '.perfil', `perfil novo ${largura}`);
     await pg.locator('[data-confirmar-email]').scrollIntoViewIfNeeded(); await pg.waitForTimeout(3700); await print(pg, `perfil-confirmar-${tema}`);
     await pg.click('[data-confirmar-email]'); await pg.waitForFunction(() => window.__confirmacoes.length === 2);
-    await pg.evaluate(() => { window.__confirmouEmail = true; location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await ir(pg, 'perfil');
+    // Confirmou fora do app e voltou: com o Perfil aberto ou vindo de outra tela, o lembrete some.
+    if (tema === 'claro') await pg.evaluate(() => { window.__confirmouEmail = true; document.dispatchEvent(new Event('visibilitychange')); });
+    else { await pg.evaluate(() => { window.__confirmouEmail = true; location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await ir(pg, 'perfil'); }
     await pg.waitForSelector('[data-confirmar-email]', { state: 'detached' });
     // Saiu: volta à mesma tela da primeira vez.
     await pg.click('[data-sair-conta]'); await pg.waitForSelector('.login');

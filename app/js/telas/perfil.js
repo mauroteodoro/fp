@@ -9,15 +9,18 @@ import { abrirFolha } from '../ui/folha.js';
 import { aoTocar } from '../ui/toque.js';
 import { escolherArquivos } from '../ui/arquivos.js';
 import { avatar, nomeDaPessoa, reduzirFoto } from '../ui/avatar.js';
-import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, formatarDigitacao, nHoras } from '../ui/campos.js';
+import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, topoFolha, formatarDigitacao, nHoras } from '../ui/campos.js';
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { TONS } from '../motor/assistente.js';
 import { tomAtual, escolherTom } from '../ui/tom.js';
 import { recebeVariado, mediaDoPJ, salarioVigente, percentualDoVale, salvarTrabalho, aplicarEmDiante, descontosDoPerfil, comDesconto, valorDoDesconto, horasNoMes, horasNoturnasPorDia, faixasExtra, ganhaComissao, comissaoPadrao, ehHorista, chaveISO, JORNADAS, TIPOS_DESCONTO, FRETADO_MAXIMO, PCT_VALE_PADRAO } from '../motor/trabalho.js';
+import { dadosEm, dadosAtuais, fasesDe, indiceDoMes, inicioDaAtual, momentoDaAtual, primeiraTroca, mesISO, juntarNaAtual, trocarRegime, desfazerTroca } from '../motor/fases.js';
+import { estado } from '../ui/estado.js';
+import { verMesNoSalario } from './salario.js';
 import { recalcularSalvos } from '../motor/holerite.js';
 import { CIDADES, diaMarcadoDoVale } from '../motor/calendario.js';
 import { paraNumero, arredondar } from '../motor/dinheiro.js';
-import { nomeMes } from '../motor/datas.js';
+import { nomeMes, lerDataBR } from '../motor/datas.js';
 import { gravarRaiz } from '../dados/gravacao.js';
 import { conectar, reenviarConfirmacao, emailConfirmado, sair, usuarioAtual, dadosDaConta } from '../firebase.js';
 import { NOME_PROVEDOR, SIMBOLO, mensagemDeLogin } from './login.js';
@@ -25,8 +28,9 @@ import { NOME_PROVEDOR, SIMBOLO, mensagemDeLogin } from './login.js';
 const mesPorExtenso = (iso) => { const [a, m] = iso.split('-').map(Number); return `${nomeMes(m - 1)} de ${a}`; };
 const mesSeguinteISO = (n = 0, base = new Date()) => { const d = new Date(base.getFullYear(), base.getMonth() + n, 1); return chaveISO(d.getFullYear(), d.getMonth()); };
 /** Meses para escolher a partir de quando algo vale. */
-const opcoesDeMes = () => Array.from({ length: 14 }, (_, i) => mesSeguinteISO(i - 1)).map((m) => [m, mesPorExtenso(m)]);
-const aPartirDe = (rotulo = 'Vale a partir de') => campoLista('desde', rotulo, opcoesDeMes(), mesSeguinteISO());
+const opcoesDeMes = (inicio) => Array.from({ length: 14 }, (_, i) => mesSeguinteISO(i - 1)).filter((m) => !inicio || m >= inicio).map((m) => [m, mesPorExtenso(m)]);
+/** `inicio`: primeiro mês da fase atual, para quem já trocou de regime. */
+const aPartirDe = (inicio, rotulo = 'Vale a partir de') => campoLista('desde', rotulo, opcoesDeMes(inicio), mesSeguinteISO());
 const DIAS = Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`]);
 const HORAS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).map((h) => [h, h]);
 
@@ -35,6 +39,10 @@ const ehPJ = (p) => p.regime === 'PJ';
 const jaEscolheu = (p) => !!(p.norte?.regimeEscolhido || p.norte?.guia || paraNumero(p.salario) > 0);
 const REGIMES = [['CLT', 'Carteira assinada (CLT)', 'Salário com descontos, vale, férias e 13º.'], ['PJ', 'PJ ou autônomo', 'Recebo pelo que faturo, sem holerite.']];
 const RECEBE = [['variado', 'Dias e valores variados', 'Fecho negócios e lanço cada recebimento.'], ['fixo', 'Contrato fixo por mês', 'O mesmo valor, no mesmo dia.']];
+const nomeRegime = (p) => (ehPJ(p) ? 'PJ ou autônomo' : 'CLT');
+/** Já tem o que guardar? Quem só marcou o regime e não preencheu nada troca sem deixar histórico. */
+const temHistorico = (d) => !!d.perfilNorte.fases?.length || (jaEscolheu(d.perfil) && (Object.keys(d.configHolerite).length > 0 || paraNumero(d.perfil.salario) > 0
+  || (ehPJ(d.perfil) ? d.lancamentos.some((l) => (l.natureza || l.tipo) === 'Receita') : ganhaComissao(d.perfil))));
 const temVale = (p) => percentualDoVale(p) > 0;
 
 // ---------- O que cada linha mostra ----------
@@ -48,7 +56,7 @@ function resumos(dados, hoje) {
   const horaDoMes = salario / horasNoMes(p.horas, hoje.getFullYear(), hoje.getMonth());
   const jornada = JORNADAS.find(([h]) => h === String(paraNumero(p.horas) || 220));
   return [
-    ['regime', 'Como trabalha', !jaEscolheu(p) ? html`<em class="per-falta">Escolher</em>` : ehPJ(p) ? 'PJ ou autônomo' : 'CLT'],
+    ['regime', 'Como trabalha', !jaEscolheu(p) ? html`<em class="per-falta">Escolher</em>` : nomeRegime(p)],
     ehPJ(p) ? ['ganhos', 'Como recebe', recebeVariado(p) ? (mediaDoPJ(p) > 0 ? html`Varia, média de ${valor(mediaDoPJ(p))}` : 'Dias e valores variados') : salario > 0 ? html`${valor(salario)}, ${n.diaSalario > 0 ? `dia ${n.diaSalario}` : '5º dia útil'}` : html`<em class="per-falta">Preencher</em>`]
       : ['salario', !jaEscolheu(p) ? 'Quanto ganha' : 'Salário bruto', salario > 0 ? (ehHorista(p) ? html`${valor(horaDoMes)} por hora` : valor(salario)) : ganhaComissao(p) ? 'Só comissão' : html`<em class="per-falta">Preencher</em>`],
     ...(ehPJ(p) ? [['profissao', 'Profissão', n.profissao || 'Opcional']] : [
@@ -82,7 +90,7 @@ function acessos(c) {
   if (NOME_PROVEDOR[usado]) return html`<li class="per-linha">${SIMBOLO[usado]}<span>${NOME_PROVEDOR[usado]}</span>${ok}</li>`;
   // quem entrou com e-mail e ainda não tem o Google pode passar a usar ele
   return html`${usado ? html`<li class="per-linha">${icone('carta', 20)}<span>E-mail e senha</span>${ok}</li>` : ''}
-    ${usado === 'senha' && !c.confirmado ? html`<li><button type="button" class="per-linha" data-confirmar-email>${icone('alerta', 20)}<span>Confirme seu e-mail<small>Toque no link que mandamos. Veja também o spam.</small></span><b>Reenviar</b></button></li>` : ''}
+    ${usado === 'senha' && !c.confirmado ? html`<li><button type="button" class="per-linha" data-confirmar-email>${icone('alerta', 20)}<span>Confirme seu e-mail<small>Toque no link do e-mail (veja o spam) e volte para cá. Este aviso some sozinho.</small></span><b>Reenviar</b></button></li>` : ''}
     ${Object.entries(NOME_PROVEDOR).filter(([id]) => !c.conectadas.includes(id)).map(([id, nome]) => html`<li><button type="button" class="per-linha" data-conectar="${id}">${SIMBOLO[id]}<span>Entrar com ${nome}</span><b>Conectar</b>${icone('seta', 16)}</button></li>`)}`;
 }
 
@@ -106,7 +114,27 @@ function blocoDescontos(dados, hoje) {
   </section>`;
 }
 
-export function telaPerfil(dados, hoje = new Date()) {
+/** Cada regime que já valeu, do mais novo para o mais antigo. O que passou não muda mais. */
+function blocoHistorico(dados, hoje) {
+  const fases = fasesDe(dados.perfil);
+  if (!fases.length) return '';
+  const inicio = inicioDaAtual(dados.perfil);
+  const agora = hoje.getFullYear() * 12 + hoje.getMonth();
+  const futuro = indiceDoMes(inicio) > agora;
+  const valendo = fases.findIndex((f) => agora <= indiceDoMes(f.ate)); // -1: a atual
+  const quando = (i) => (valendo < 0 || i < valendo ? '' : i === valendo ? 'Agora' : 'Em breve');
+  return html`
+  <section class="per-bloco">
+    <header class="ini-secao__topo"><h2>Histórico de trabalho</h2></header>
+    <ul class="per-lista">
+      <li class="per-linha"><span>${nomeRegime(dados.perfil)}<small>${futuro ? 'Começa em' : 'Desde'} ${mesPorExtenso(inicio)}</small></span><b class="per-quando">${futuro ? 'Em breve' : 'Agora'}</b></li>
+      ${fases.map((f, i) => html`<li><button type="button" class="per-linha" data-fase="${i}"><span>${nomeRegime(f.perfil)}<small>${i ? `De ${mesPorExtenso(mesISO(indiceDoMes(fases[i - 1].ate) + 1))} até` : 'Até'} ${mesPorExtenso(f.ate)}</small></span><b class="per-quando">${quando(i)}</b>${icone('seta', 16)}</button></li>`).reverse()}
+    </ul>
+  </section>`;
+}
+
+export function telaPerfil(todos, hoje = new Date()) {
+  const dados = dadosAtuais(todos), quando = momentoDaAtual(todos.perfil, hoje);
   const c = dados.conta || { conectadas: [] };
   const tema = preferenciaTema();
   return html`
@@ -117,13 +145,14 @@ export function telaPerfil(dados, hoje = new Date()) {
       <span><b>${nomeDaPessoa(dados)}</b><small>${c.email}</small><small class="per-editar">Editar nome e foto</small></span>${icone('seta', 18)}
     </button>
     ${dados.perfil.norte?.guia ? '' : html`
-    <div class="per-guia"><p>${salarioVigente(dados.perfil, hoje.getFullYear(), hoje.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Vard calcula o que cai em cada mês.'}</p>
+    <div class="per-guia"><p>${salarioVigente(dados.perfil, quando.getFullYear(), quando.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Vard calcula o que cai em cada mês.'}</p>
       <button type="button" class="botao botao--branco botao--p" data-guia><span class="rot">Começar</span></button></div>`}
     <section class="per-bloco">
       <header class="ini-secao__topo"><h2>Trabalho</h2></header>
-      <ul class="per-lista">${resumos(dados, hoje).map(([id, r, v]) => linha('folha', id, r, v))}</ul>
+      <ul class="per-lista">${resumos(dados, quando).map(([id, r, v]) => linha('folha', id, r, v))}</ul>
     </section>
-    ${ehPJ(dados.perfil) ? '' : blocoDescontos(dados, hoje)}
+    ${ehPJ(dados.perfil) ? '' : blocoDescontos(dados, quando)}
+    ${blocoHistorico(todos, hoje)}
     <section class="per-bloco">
       <header class="ini-secao__topo"><h2>Você entrou com</h2></header>
       <ul class="per-lista">${acessos(c)}</ul>
@@ -142,15 +171,38 @@ export function telaPerfil(dados, hoje = new Date()) {
 const escolhas = (nome, rotulo, opcoes, atual) => html`<div class="per-regimes" role="radiogroup" aria-label="${rotulo}">${opcoes.map(([v, t, s]) => html`
   <label class="per-regime"><input type="radio" name="${nome}" value="${v}" ${v === atual ? 'checked' : ''}><span><b>${t}</b><small>${s}</small></span><i aria-hidden="true">${icone('pagar', 16)}</i></label>`)}</div>`;
 
+/** Mudou de regime de verdade: escolhe o mês, e o que veio antes fica guardado. */
+function blocoTroca(d) {
+  if (!temHistorico(d)) return '';
+  const hoje = new Date(), minimo = primeiraTroca({ norte: d.perfilNorte }); // `d.perfil` é só a fase atual
+  const agora = hoje.getFullYear() * 12 + hoje.getMonth();
+  const de = Math.max(agora - 12, minimo ? indiceDoMes(minimo) : 0);
+  const meses = Array.from({ length: Math.max(7, agora + 7 - de) }, (_, i) => mesISO(de + i)).map((m) => [m, mesPorExtenso(m)]);
+  const opcoes = minimo ? meses : [...meses, ['sempre', 'Sempre foi assim (marquei errado)']];
+  return html`<div class="per-troca" data-se-troca data-era="${ehPJ(d.perfil) ? 'PJ' : 'CLT'}" hidden>
+    ${campoLista('desdeRegime', ehPJ(d.perfil) ? 'O primeiro salário cai em' : 'Começo a receber como PJ em', opcoes, mesISO(Math.max(agora + 1, de)))}
+    <p class="sal-previa" data-nota-troca role="status"></p></div>`;
+}
+/** O que acontece com cada parte, para o mês escolhido. */
+function notaDaTroca(era, desde, lancamentos) {
+  if (desde === 'sempre') return 'Corrige o regime em todos os meses, sem guardar histórico.';
+  const antes = mesPorExtenso(mesISO(indiceDoMes(desde) - 1));
+  const depois = lancamentos.filter((l) => l.recebimento && l.recebimento !== 'outro' && !l.pago && lerDataBR(l.vencimento) >= new Date(Number(desde.slice(0, 4)), Number(desde.slice(5)) - 1, 1));
+  const aviso = depois.length ? ` No extrato já há ${depois.length === 1 ? 'uma entrada lançada' : `${depois.length} entradas lançadas`} depois disso (${[...new Set(depois.map((l) => l.descricao))].join(', ')}): apague se não for cair.` : '';
+  return (era === 'PJ'
+    ? `Até ${antes} fica tudo como está, com o que você recebeu como PJ. De ${mesPorExtenso(desde)} em diante o Vard calcula salário, vale, férias e 13º.`
+    : `Até ${antes} fica tudo como está: salário, vale, férias, 13º e o que você ajustou no Simulador. De ${mesPorExtenso(desde)} em diante vale o jeito do PJ. O acerto da saída da empresa você lança como entrada quando cair.`) + aviso;
+}
+
 const FOLHAS = {
-  regime: (d, _h, op) => folhaForm('regime', 'Como você trabalha?', escolhas('regime', 'Como você trabalha', REGIMES, !jaEscolheu(d.perfil) ? null : ehPJ(d.perfil) ? 'PJ' : 'CLT'),
+  regime: (d, _h, op) => folhaForm('regime', 'Como você trabalha?', html`${escolhas('regime', 'Como você trabalha', REGIMES, !jaEscolheu(d.perfil) ? null : ehPJ(d.perfil) ? 'PJ' : 'CLT')}${blocoTroca(d)}`,
   { ...op, intro: op.guia ? 'As próximas perguntas dependem desta.' : '' }),
   salario: (d, hoje, op) => {
     const atual = salarioVigente(d.perfil, hoje.getFullYear(), hoje.getMonth());
     const futuro = (d.perfil.norte?.reajustes || []).find((r) => r.desde > mesSeguinteISO());
     return folhaForm('salario', 'Salário bruto', html`
       ${ehHorista(d.perfil) ? campoMoeda('valorHora', 'Valor da hora, sem descontos', atual / horasNoMes(d.perfil.horas, hoje.getFullYear(), hoje.getMonth())) : campoMoeda('salario', 'Valor por mês, sem descontos', atual)}
-      ${atual > 0 && !op.guia ? aPartirDe('Vale a partir do pagamento de') : ''}`, { ...op, intro: futuro ? html`Já tem um reajuste marcado: ${valor(futuro.valor)} em ${mesPorExtenso(futuro.desde)}.` : '' });
+      ${atual > 0 && !op.guia ? aPartirDe(op.inicio, 'Vale a partir do pagamento de') : ''}`, { ...op, intro: futuro ? html`Já tem um reajuste marcado: ${valor(futuro.valor)} em ${mesPorExtenso(futuro.desde)}.` : '' });
   },
   // PJ não tem dia do salário: quem fecha negócios lança cada um; o contrato fixo se repete.
   ganhos: (d, hoje, op) => {
@@ -227,9 +279,10 @@ const DICA_INSALUBRIDADE = 'Calculada sobre o salário mínimo.';
 // O regime vem primeiro: é ele que decide o resto.
 const PASSOS = ['regime', 'salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes', 'tom'];
 const PASSOS_PJ = ['regime', 'ganhos', 'tom'];
-const passosDaPessoa = (p) => (ehPJ(p) ? PASSOS_PJ : PASSOS);
+/** Quem acabou de trocar de regime já disse qual é, e o tom do assistente não mudou. */
+const passosDaPessoa = (p) => { const l = ehPJ(p) ? PASSOS_PJ : PASSOS; return fasesDe(p).length ? l.filter((x) => x !== 'regime' && x !== 'tom') : l; };
 
-function folhaDesconto(d, lista, hoje) {
+function folhaDesconto(d, lista, hoje, inicio) {
   const novo = !d;
   const usados = new Set(lista.map((x) => x.tipo));
   const tipos = Object.entries(TIPOS_DESCONTO).filter(([t]) => t === 'outro' || !usados.has(t));
@@ -242,11 +295,33 @@ function folhaDesconto(d, lista, hoje) {
     <div data-se-outro ${tipo === 'outro' ? '' : 'hidden'}>${campoTexto('nome', 'Nome', d?.tipo === 'outro' ? d.nome : '', 'Farmácia')}</div>
     <div data-se-valor ${tipo === 'fretadoPct' ? 'hidden' : ''}>${campoMoeda('valor', 'Valor por mês', tipo === 'fretadoPct' ? 0 : agora)}</div>
     <div data-se-pct ${tipo === 'fretadoPct' ? '' : 'hidden'}>${campoNumero('pct', 'Percentual do salário', tipo === 'fretadoPct' ? agora : 0, '%', { dica: `A lei permite até ${FRETADO_MAXIMO}%.` })}</div>
-    ${aPartirDe()}
+    ${aPartirDe(inicio)}
     ${historia.length ? html`<ul class="per-historia">${historia.map((v) => html`<li><span>${mesPorExtenso(v.desde)}</span><b>${v.valor > 0 ? valorTexto(d, v.valor) : 'Encerrado'}</b></li>`)}</ul>` : ''}`,
   { rodape: novo ? '' : html`<button type="button" class="botao botao--fantasma botao--perigo" data-encerrar="${d.id}"><span class="rot">Encerrar a partir do mês escolhido</span></button>`,
     intro: novo ? '' : 'O valor novo vale do mês escolhido em diante. O que já passou não muda.' });
 }
+
+/** Como era o trabalho numa fase que acabou: só para ver. A última troca pode ser desfeita. */
+function folhaFase(dados, i) {
+  const fases = fasesDe(dados.perfil), f = fases[i];
+  const fim = indiceDoMes(f.ate), quando = new Date(Math.floor(fim / 12), fim % 12, 1);
+  const d = dadosEm(dados, quando.getFullYear(), quando.getMonth());
+  const descontos = ehPJ(d.perfil) ? [] : descontosDoPerfil(d.perfil, d.configHolerite, quando.getFullYear(), quando.getMonth())
+    .map((x) => [x.nome || TIPOS_DESCONTO[x.tipo], valorDoDesconto(x, quando.getFullYear(), quando.getMonth()), x]).filter(([, v]) => v > 0);
+  return html`
+  ${topoFolha(nomeRegime(d.perfil))}
+  <p class="suave">Até ${mesPorExtenso(f.ate)}. O que valia nesta época continua valendo nos meses dela.</p>
+  <ul class="per-lista per-fase">${resumos(d, quando).filter(([id]) => id !== 'regime').map(([, r, v]) => html`<li class="per-linha"><span>${r}</span><b>${v}</b></li>`)}
+    ${descontos.map(([nome, v, x]) => html`<li class="per-linha"><span>${nome}</span><b>${valorTexto(x, v)}</b></li>`)}</ul>
+  <div class="folha__acoes">
+    <button type="button" class="botao botao--branco" data-ver-fase="${fim}">${icone('dinheiro', 18)}<span class="rot">Ver no Simulador</span></button>
+    ${i === fases.length - 1 ? html`<button type="button" class="botao botao--fantasma" data-desfazer>${icone('repetir', 16)}<span class="rot">Desfazer a mudança para ${ehPJ(dados.perfil) ? 'PJ' : 'CLT'}</span></button>` : ''}
+  </div>`;
+}
+const confirmarDesfazer = (dados) => html`
+  ${topoFolha(`Voltar para ${ehPJ(fasesDe(dados.perfil).at(-1).perfil) ? 'PJ' : 'CLT'}?`)}
+  <p class="suave">O período ${ehPJ(dados.perfil) ? 'como PJ' : 'como CLT'} sai do Perfil e do Simulador, com o que você preencheu nele. O anterior volta como estava. Seus lançamentos não mudam.</p>
+  <div class="folha__acoes"><button type="button" class="botao botao--branco" data-confirmar-desfazer><span class="rot">Desfazer a mudança</span></button></div>`;
 
 const folhaPessoa = (dados) => folhaForm('pessoa', 'Você', html`
   <div class="per-foto">${avatar(dados, 'avatar--gg')}
@@ -320,6 +395,10 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
   let folha = null;
+  /** A fase que o Perfil edita: a atual, ou a que está marcada para começar. */
+  const atual = () => dadosAtuais(dados);
+  const quando = () => momentoDaAtual(dados.perfil);
+  const inicio = () => inicioDaAtual(dados.perfil);
   let passo = null; // passo a passo em andamento: índice, ou null
   const renderizar = () => { montar(raiz, telaPerfil(dados, new Date())); aoMudar?.(); };
 
@@ -333,9 +412,8 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   /** Junta os meses já ajustados, refeitos com o que mudou, aos campos a gravar. */
   function comMesesRefeitos(campos, desde) {
     const [a, m] = desde.split('-').map(Number);
-    const ctx = { ...dados, ...campos, perfil: { ...dados.perfil, ...(campos.perfil || {}), norte: campos.perfilNorte } };
-    if (!Object.keys(ctx.configHolerite).length) return campos;
-    return { ...campos, ...recalcularSalvos(ctx, a, m - 1) };
+    const ctx = { ...atual(), ...campos, perfil: { ...dados.perfil, ...(campos.perfil || {}), norte: campos.perfilNorte } };
+    return juntarNaAtual(dados, Object.keys(ctx.configHolerite).length ? { ...campos, ...recalcularSalvos(ctx, a, m - 1) } : campos);
   }
 
   function acertar(form) {
@@ -344,6 +422,12 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (el.recebePJ) {
       const fixo = form.querySelector('[name=recebePJ]:checked').value === 'fixo';
       mostrar('[data-se-variado]', !fixo); mostrar('[data-se-fixo]', fixo);
+    }
+    const troca = form.querySelector('[data-se-troca]');
+    if (troca) {
+      const mudou = form.querySelector('[name=regime]:checked')?.value !== troca.dataset.era;
+      troca.hidden = !mudou;
+      troca.querySelector('[data-nota-troca]').textContent = notaDaTroca(troca.dataset.era, el.desdeRegime.value, dados.lancamentos);
     }
     if (el.temVale) {
       mostrar('[data-se-vale]', el.temVale.checked);
@@ -392,8 +476,8 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     passo = i;
     const caixa = folha && document.body.contains(folha.el) ? folha.el.querySelector('.folha') : null;
     const antes = caixa?.offsetHeight;
-    abrir(FOLHAS[passos[i]](dados, new Date(), { guia: true, botao: i === passos.length - 1 ? 'Concluir' : 'Continuar' }), 'Seus dados');
-    folha.corpo.querySelector('form').insertAdjacentHTML('afterbegin', html`<div class="per-passos" role="img" aria-label="Passo ${i + 1} de ${passos.length}">${passos.map((_, k) => html`<i class="${k <= i ? 'ok' : ''}"></i>`)}</div>`.__html);
+    abrir(FOLHAS[passos[i]](atual(), quando(), { guia: true, botao: i === passos.length - 1 ? 'Concluir' : 'Continuar' }), 'Seus dados');
+    if (passos.length > 1) folha.corpo.querySelector('form').insertAdjacentHTML('afterbegin', html`<div class="per-passos" role="img" aria-label="Passo ${i + 1} de ${passos.length}">${passos.map((_, k) => html`<i class="${k <= i ? 'ok' : ''}"></i>`)}</div>`.__html);
     folha.aoVoltar(i > 0 ? () => abrirPasso(i - 1, -1) : null);
     folha.el.classList.add('guia');
     const folhaEl = folha.el.querySelector('.folha');
@@ -426,24 +510,32 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     foco.querySelector('[data-comecar]').focus({ preventScroll: true });
   }
 
+  let trocou = false;
   async function salvarFolha(id, form) {
-    const f = lerFolha(id, form, dados.perfil);
+    const f = lerFolha(id, form, atual().perfil);
     if (id === 'regime' && !f.regime) { avisar('Escolha como você trabalha.', 'erro'); return false; }
+    const troca = id === 'regime' ? form.querySelector('[data-se-troca]') : null;
+    const mes = troca && troca.dataset.era !== f.regime ? form.elements.desdeRegime.value : 'sempre';
+    if (mes !== 'sempre') {
+      trocou = await gravar(trocarRegime(dados, f.regime, mes), `${f.regime === 'PJ' ? 'PJ' : 'CLT'} a partir de ${mesPorExtenso(mes)}. O que veio antes está guardado.`);
+      return trocou;
+    }
     // quem passa a ser PJ começa sem valor calculado: o salário da CLT não é o faturamento dele
     if (id === 'regime' && f.regime === 'PJ' && !ehPJ(dados.perfil) && !dados.perfil.norte?.recebePJ) f.recebePJ = 'variado';
     if (id === 'salario' && !(f.salario > 0) && !ganhaComissao(dados.perfil)) { avisar('Digite o valor do salário.', 'erro'); return false; }
     if (f.recebePJ === 'fixo' && !(f.salario > 0)) { avisar('Digite o valor do contrato.', 'erro'); return false; }
-    const desde = form.elements.desde?.value || mesSeguinteISO();
+    // no passo a passo de uma fase nova, o que se responde vale desde o começo dela
+    const desde = form.elements.desde?.value || (passo !== null && inicio()) || [mesSeguinteISO(), inicio() || ''].sort().at(-1);
     const ultimo = passo !== null && passo === passosDaPessoa({ ...dados.perfil, ...f }).length - 1;
     if (ultimo) f.guia = true;
     const { norte: _n, ...perfilBruto } = dados.perfil;
-    const campos = salvarTrabalho({ ...f, nome: nomeDaPessoa(dados) }, { ...dados, perfilBruto }, desde);
+    const campos = salvarTrabalho({ ...f, nome: nomeDaPessoa(dados) }, { ...atual(), perfilBruto }, desde);
     return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? (recebeVariado(dados.perfil) ? 'Pronto. Agora é só lançar o que você recebe.' : 'Pronto. O Vard já calculou os seus meses.') : '');
   }
 
   async function salvarDesconto(form, encerrar) {
-    const el = form.elements, hoje = new Date();
-    const lista = descontosDoPerfil(dados.perfil, dados.configHolerite, hoje.getFullYear(), hoje.getMonth());
+    const el = form.elements, hoje = quando(), d = atual();
+    const lista = descontosDoPerfil(d.perfil, d.configHolerite, hoje.getFullYear(), hoje.getMonth());
     const antes = lista.find((d) => d.id === el.id.value);
     const tipo = el.tipo.value;
     const nome = tipo === 'outro' ? el.nome.value.trim() : TIPOS_DESCONTO[tipo];
@@ -454,7 +546,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     const desde = el.desde.value;
     const [a, m] = desde.split('-').map(Number);
     const nova = comDesconto(lista, { id: antes?.id || (tipo === 'outro' ? `d${Date.now()}` : tipo), tipo, nome }, v, desde);
-    const campos = aplicarEmDiante({ perfil: dados.perfil, perfilNorte: dados.perfilNorte, configHolerite: dados.configHolerite }, { descontos: nova }, a, m - 1);
+    const campos = aplicarEmDiante({ perfil: d.perfil, perfilNorte: dados.perfilNorte, configHolerite: d.configHolerite }, { descontos: nova }, a, m - 1);
     return gravar(comMesesRefeitos(campos, desde), encerrar ? `${nome} encerrado em ${mesPorExtenso(desde)}.` : `${nome} vale a partir de ${mesPorExtenso(desde)}.`);
   }
 
@@ -473,6 +565,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (saindo) await saindo.finished.catch(() => {});
     saindo?.cancel();
     if (!ok) { botao.disabled = false; return; }
+    if (trocou) { trocou = false; abrirPasso(0); return; } // o novo regime tem as perguntas dele
     if (passo !== null && passo < passosDaPessoa(dados.perfil).length - 1) { abrirPasso(passo + 1); return; }
     passo = null;
     renderizar();
@@ -494,7 +587,16 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-tirar-foto')) mudarFoto('');
-    else if (b.dataset.encerrar) {
+    else if (b.dataset.verFase) {
+      estado.ano = Math.floor(b.dataset.verFase / 12); estado.mes = b.dataset.verFase % 12;
+      verMesNoSalario();
+      folha.fechar();
+      location.hash = '#/salario';
+    } else if (b.hasAttribute('data-desfazer')) folha.avancar(confirmarDesfazer(dados));
+    else if (b.hasAttribute('data-confirmar-desfazer')) {
+      b.disabled = true;
+      if (await gravar(desfazerTroca(dados), 'Mudança desfeita.')) { folha?.fechar(); renderizar(); } else b.disabled = false;
+    } else if (b.dataset.encerrar) {
       b.disabled = true;
       if (await salvarDesconto(b.form, true)) { folha?.fechar(); renderizar(); } else b.disabled = false;
     }
@@ -509,11 +611,12 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.folha) abrir(FOLHAS[d.folha](dados, new Date(), {}), 'Editar');
+    if (d.folha) abrir(FOLHAS[d.folha](atual(), quando(), { inicio: inicio() }), 'Editar');
+    else if (d.fase) abrir(folhaFase(dados, Number(d.fase)), 'Histórico de trabalho');
     else if (d.desconto !== undefined) {
-      const hoje = new Date();
-      const lista = descontosDoPerfil(dados.perfil, dados.configHolerite, hoje.getFullYear(), hoje.getMonth());
-      abrir(folhaDesconto(lista.find((x) => x.id === d.desconto), lista, hoje), 'Desconto');
+      const hoje = quando(), x = atual();
+      const lista = descontosDoPerfil(x.perfil, x.configHolerite, hoje.getFullYear(), hoje.getMonth());
+      abrir(folhaDesconto(lista.find((y) => y.id === d.desconto), lista, hoje, inicio()), 'Desconto');
     } else if (b.hasAttribute('data-pessoa')) abrir(folhaPessoa(dados), 'Você');
     else if (b.hasAttribute('data-guia')) abrirPasso(0);
     else if (b.hasAttribute('data-sair-conta')) sair();
@@ -540,9 +643,26 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     }
   });
   renderizar();
-  // o link é aberto fora do app: confere se já foi, e aí o lembrete some
+  // o link é aberto fora do app: confere ao abrir o Perfil e a cada volta para ele
   if (dados.conta && !dados.conta.confirmado && !dados.conta.conectadas.length) {
-    emailConfirmado().then((sim) => { if (sim) { dados.conta.confirmado = true; if (raiz.isConnected) renderizar(); } }).catch(() => {});
+    let conferindo = false;
+    const conferir = async (voltou) => {
+      if (!raiz.isConnected || dados.conta.confirmado) { parar(); return; }
+      if (document.hidden || conferindo) return;
+      conferindo = true;
+      try {
+        if (await emailConfirmado()) {
+          parar();
+          dados.conta.confirmado = true;
+          if (raiz.isConnected) { renderizar(); if (voltou) avisar('E-mail confirmado.', 'sucesso'); }
+        }
+      } catch { /* sem conexão: confere na próxima volta */ } finally { conferindo = false; }
+    };
+    const aoVoltar = () => conferir(true);
+    const parar = () => { document.removeEventListener('visibilitychange', aoVoltar); removeEventListener('focus', aoVoltar); };
+    document.addEventListener('visibilitychange', aoVoltar);
+    addEventListener('focus', aoVoltar);
+    conferir(false);
   }
-  if (regrasPedidas) { regrasPedidas = false; abrir(FOLHAS.regras(dados, new Date(), {}), 'Editar'); } else if (abrirGuia) abrirPasso(0); else convidar();
+  if (regrasPedidas) { regrasPedidas = false; abrir(FOLHAS.regras(atual(), quando(), {}), 'Editar'); } else if (abrirGuia) abrirPasso(0); else convidar();
 }
