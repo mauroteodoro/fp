@@ -33,7 +33,7 @@ const anel = (x, y, w, h, r = 999) => html`<div class="ip-anel" style="${lugar(x
 const toque = (conteudo, classe = '') => html`<span class="ip-toque ${classe}">${conteudo}</span>`;
 
 const tela = (conteudo, classe = '') => html`<div class="ip-tela ${classe}">${conteudo}</div>`;
-const icones = html`${em(855, 56, tr('sinal'))}${em(931, 56, tr('wifi'))}<span class="ip-bateria">100${seguro('<svg width="13" height="22" viewBox="0 0 13 22"><path d="M8.4 0 0 12.4h5.2L4.4 22 13 9H7.6Z"/></svg>')}</span>`;
+const icones = html`${em(855, 56, tr('sinal'))}${em(931, 56, tr('wifi'))}<span class="ip-bateria">29</span>`;
 const estado = html`<b class="ip-hora">04:29</b>${icones}`;
 const vidro = (x, y, t, nome, dx, dy) => html`${cx(x, y, t, t, 999, 'vidro', 'ip-vidro')}${em(x + dx, y + dy, tr(nome))}`;
 const voltar = (x = 60) => vidro(x, 141, 132, 'voltar', 35, 29);
