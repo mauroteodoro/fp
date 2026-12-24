@@ -64,7 +64,9 @@ const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
     await pg.click('[data-ver-mes="0"]'); await pg.waitForSelector('.cal-fita');
     conferir(/Janeiro 2026/.test(await texto(pg, '.cal-titulo')), `${n}: do ano para o mês`);
 
-    await pg.evaluate(() => { location.hash = '#/investimentos'; }); await pg.waitForSelector('.inv-lista');
+    await pg.evaluate(() => { location.hash = '#/investimentos'; }); await pg.waitForSelector('.inv-vazio');
+    await print(pg, `${n}-3-investimentos-vazio`, true);
+    await pg.fill('[name=inicial]', '100000'); await pg.waitForSelector('.inv-lista');
     const quadro = await texto(pg, '.inv-taxas');
     conferir(/10,00%/.test(quadro) && /9,90%/.test(quadro) && /0,6000%/.test(quadro), `${n}: taxas do BC (${quadro})`);
     conferir(await pg.locator('.inv-lista li').count() === 4, `${n}: quatro comparações`);
@@ -75,12 +77,36 @@ const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
     conferir(await pg.locator('.inv-lista li').count() === 5, `${n}: IPCA+ entrou`);
     await semVazar(pg, '.investimentos', `${n} investimentos`);
     await print(pg, `${n}-3-investimentos`, true);
+    // A simulação passa por outra tela e pela recarga (o app se atualizando)…
+    const simulacao = (p) => p.$$eval('[name=inicial],[name=meses],[name=ipcaMais]', (els) => els.map((e) => e.value).join('|'));
+    const feita = await simulacao(pg);
+    await pg.evaluate(() => { location.hash = '#/extrato'; }); await pg.waitForSelector('.investimentos', { state: 'detached' });
+    await pg.evaluate(() => { location.hash = '#/investimentos'; }); await pg.waitForSelector('.inv-lista');
+    conferir(feita === '1.000,00|60|7' && await simulacao(pg) === feita, `${n}: a simulação ficou ao trocar de tela (${feita} / ${await simulacao(pg)})`);
+    const entrarDeNovo = async (p) => {
+      await p.waitForSelector('.login, .barra-telas');
+      if (await p.locator('.login').count()) {
+        await p.click('[data-email]'); await p.fill('input[name=email]', 'mauro@exemplo.com'); await p.fill('input[name=senha]', 'certa');
+        await p.click('.login [type=submit]');
+      }
+      await p.waitForSelector('.barra-telas');
+      await p.evaluate(() => { location.hash = '#/investimentos'; }); await p.waitForSelector('.investimentos');
+    };
+    await pg.reload(); await entrarDeNovo(pg);
+    conferir(await simulacao(pg) === feita, `${n}: a simulação ficou na recarga (${await simulacao(pg)})`);
+    // …mas some quando o app é fechado e aberto de novo, mesmo a guardada pela versão antiga
+    const endereco = pg.url();
+    await pg.evaluate(() => localStorage.setItem('norte:investir', '{"inicial":5000,"meses":24}'));
+    const outra = await ctx.newPage(); await pg.close();
+    await outra.goto(endereco); await entrarDeNovo(outra);
+    conferir(await simulacao(outra) === '|12|' && await outra.locator('.inv-vazio').count() === 1, `${n}: fechou e abriu, zerou (${await simulacao(outra)})`);
     await ctx.close();
   }));
   // Banco Central fora do ar: avisa e deixa digitar
   const { ctx, pg } = await abrir({ tela: 'investimentos', rotas: bcb(false), entrar: true });
   await pg.evaluate(() => { location.hash = '#/investimentos'; });
   await pg.waitForFunction(() => /Sem resposta/.test(document.querySelector('.inv-taxas__topo')?.textContent || ''));
+  await pg.fill('[name=inicial]', '100000');
   await pg.click('.inv-ajustes summary');
   await pg.fill('[name=taxa-selic]', '10');
   conferir(await pg.locator('.inv-lista li').count() === 1, 'sem rede: compara com a taxa digitada');
