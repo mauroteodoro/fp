@@ -37,7 +37,8 @@ const sw = await transform(fs.readFileSync(de('app/sw.js'), 'utf8'), { minify: t
 fs.writeFileSync(para('app/sw.js'), sw.code);
 fs.writeFileSync(para('index.html'), fs.readFileSync(de('index.html'), 'utf8').replace(/ *<!--[\s\S]*?-->\n?/g, ''));
 
-// a marca da versão entra no index.html: mudou qualquer arquivo, muda o ETag dele
+// a marca da versão vai no cabeçalho X-Versao, que o app/sw.js confere: mudou
+// qualquer arquivo, muda a marca. (A Cloudflare tira o ETag das páginas comprimidas.)
 const todos = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? todos(path.join(d, f.name)) : [path.join(d, f.name)])).sort();
 const soma = createHash('sha256').update(pagina);
 for (const f of todos(saida)) soma.update(path.relative(saida, f)).update(fs.readFileSync(f));
@@ -49,6 +50,7 @@ fs.writeFileSync(para('_headers'), `/*
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
 /app/
+  X-Versao: ${versao}
   X-Publicado: ${new Date().toUTCString()}
 `);
 fs.writeFileSync(para('robots.txt'), 'User-agent: *\nDisallow: /\n');
