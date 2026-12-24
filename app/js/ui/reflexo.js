@@ -8,7 +8,7 @@ const limitar = (v) => Math.max(-1, Math.min(1, v));
 function pintar() {
   quadro = 0;
   document.documentElement.classList.add('reflexo-vivo');
-  for (const el of document.querySelectorAll('.cc')) {
+  for (const el of document.querySelectorAll('.cc:not(.lq .cc)')) {
     el.style.setProperty('--gx', x.toFixed(3));
     el.style.setProperty('--gy', y.toFixed(3));
   }
@@ -26,8 +26,8 @@ function aoInclinar(e) {
   pedirQuadro();
 }
 
-const DESLIZA = '.cc-carrossel, .cc-fila';
-const emFoco = () => document.querySelector('.cc');
+const DESLIZA = '.cc-carrossel, .cc-fila, .lq';
+const emFoco = () => document.querySelector('.cc:not(.lq .cc)');
 const pedirQuadro = () => { if (!quadro && emFoco()) quadro = requestAnimationFrame(pintar); };
 
 // Sem o sensor (no iPhone ele exige um aviso de permissão a cada abertura, e o

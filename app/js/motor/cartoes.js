@@ -24,7 +24,7 @@ export function salvarCartao(f, cartoes = [], { agora = Date.now() } = {}) {
   if (final.length !== 4) return { erro: 'Informe os 4 últimos números do cartão.' };
   const cartao = {
     id: f.id || `cartao_${agora}`, tipo, contaId: f.contaId, final,
-    nome: String(f.nome || '').trim(), bandeira: BANDEIRAS[f.bandeira] ? f.bandeira : 'outra', cor: CORES[f.cor] ? f.cor : 'grafite',
+    nome: String(f.nome || '').trim(), apelido: String(f.apelido || '').replace(/\s+/g, ' ').trim().slice(0, 24), bandeira: BANDEIRAS[f.bandeira] ? f.bandeira : 'outra', cor: CORES[f.cor] ? f.cor : 'grafite',
     estilo: /^[a-z]{0,20}$/.test(f.estilo || '') ? f.estilo || '' : '',
   };
   if (tipo === 'credito') {

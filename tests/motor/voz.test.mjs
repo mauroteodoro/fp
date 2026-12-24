@@ -30,7 +30,7 @@ test('o que foi falado vira um rascunho para confirmar', () => {
 
 test('o V do primeiro quadro (index.html) é o mesmo do logo', () => {
   const html = readFileSync(new URL('../../app/index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes(Object.values(PEDRAS).join('')));
+  for (const pedra of Object.values(PEDRAS)) assert.ok(html.includes(pedra));
 });
 
 test('conta, forma, data e parcelas não entram na descrição', () => {

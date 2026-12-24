@@ -70,6 +70,6 @@ export function montarCabecalho(raiz) {
     const conta = raiz.querySelector('.conta-botao');
     conta.classList.add('com-v');
     tocarAbertura(conta.querySelector('.logo'), [raiz.querySelector('.cabecalho__nome'), raiz.querySelector('.cabecalho__acoes')])
-      .then(() => setTimeout(() => conta.classList.remove('com-v'), 450));
+      .then(() => setTimeout(() => conta.classList.remove('com-v'), 60));
   }
 }

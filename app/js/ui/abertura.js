@@ -1,12 +1,12 @@
-// Abertura do Vard (dez/2026, pedida pelo Mauro: minimalista, sem enfeite):
-//   1. o V espera, num tom claro, no meio da tela. O primeiro quadro é HTML puro
-//      (app/index.html), para aparecer na hora, antes de os módulos carregarem;
-//   2. a linha do caminho sobe do pé da tela até ele;
-//   3. quando encosta, o V inteiro escurece de uma vez (só dois tons, pedido do Mauro);
-//   4. o V sobe ao cabeçalho e a página aparece.
-// Um canvas, um relógio só; nada depende de imagem ou animação do navegador.
+// Abertura do Vard (24/dez/2026, pedida pelo Mauro):
+//   1. as três pedras do V se empilham, já à esquerda, no lugar que ele ocupa na
+//      palavra. É HTML e CSS puros (app/index.html), para começar na hora;
+//   2. pronto o V, as outras letras completam "Vard";
+//   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
+//   4. o V dá lugar à foto da pessoa (ou às iniciais).
+// Do passo 2 em diante, um canvas e um relógio só; nada depende de imagem.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
-import { PEDRAS, SIMBOLO } from './marca.js';
+import { PEDRAS, LETRAS, SIMBOLO, LOGOTIPO } from './marca.js';
 
 const CHAVE = 'norte:abertura-vista';
 
@@ -26,11 +26,12 @@ function curva(x1, y1, x2, y2) {
 }
 
 const suave = curva(0.45, 0, 0.2, 1);
+const chega = curva(0.2, 0.8, 0.3, 1);
 
 /** Quanto já andou um trecho que começa em `de` e dura `dur` (0 a 1). */
 const trecho = (agora, de, dur) => Math.min(1, Math.max(0, (agora - de) / dur));
 
-// o caminho só começa quando a página de trás já foi montada: montar no meio
+// a palavra só sobe quando a página de trás já foi montada: montar no meio
 // da cena fazia o desenho engasgar
 let liberar = () => {};
 const pagina = new Promise((ok) => { liberar = ok; });
@@ -43,14 +44,6 @@ export function paginaPronta() {
 export function deveTocarAbertura() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
   try { return !sessionStorage.getItem(CHAVE); } catch { return true; }
-}
-
-/** Pontos de uma curva de Bézier, para a linha avançar por eles. */
-function curvaDoCaminho(a, b, c, d, n = 120) {
-  return Array.from({ length: n + 1 }, (_, i) => {
-    const t = i / n, u = 1 - t;
-    return [0, 1].map((e) => u * u * u * a[e] + 3 * u * u * t * b[e] + 3 * u * t * t * c[e] + t * t * t * d[e]);
-  });
 }
 
 /**
@@ -82,22 +75,23 @@ export function tocarAbertura(alvo, revelar = []) {
   tela.style.width = `${vw}px`;
   tela.style.height = `${vh}px`;
   const g = tela.getContext('2d');
-  const claro = getComputedStyle(document.documentElement).getPropertyValue('--v-claro').trim() || '#C6C3BC';
 
-  const alto = 96; // altura do V no meio da tela
-  const k = alto / SIMBOLO.altura;
-  const x0 = (vw - SIMBOLO.largura * k) / 2;
-  const y0 = vh * 0.45 - alto / 2;
-  const formas = Object.fromEntries(Object.entries(PEDRAS).map(([n, d]) => [n, new Path2D(d)]));
-  // a linha do caminho: uma curva só, do pé da tela até a base do V
-  const trilha = curvaDoCaminho([vw * 0.5, vh + 4], [vw * 0.2, vh * 0.8], [vw * 0.78, vh * 0.68], [vw / 2, y0 + alto + 10]);
+  // a palavra no meio da tela: as mesmas medidas do primeiro quadro (app/index.html)
+  const largura = Math.min(vw * 0.62, 300);
+  const k = largura / LOGOTIPO.largura;
+  const x0 = (vw - largura) / 2;
+  const y0 = caixa.height * 0.45 - largura * 0.16133;
+  const pedras = Object.values(PEDRAS).map((d) => new Path2D(d));
+  const letras = Object.values(LETRAS).map((d) => new Path2D(d));
 
-  // tempos (ms)
-  const INICIO = 150, ANDA = 1100;
-  const TOQUE = INICIO + ANDA;           // a linha chega: o V acende
-  const SOBE = TOQUE + 750;              // um instante aceso, e sobe
-  const MOSTRA = SOBE + 450;             // o nome e os botões entram
-  const FIM = SOBE + 800;
+  // tempos (ms), contados do V pronto
+  const LETRA = 90;                      // de uma letra para a outra
+  const PRONTA = 2 * LETRA + 380;        // a palavra completa
+  const SOBE = PRONTA + 320;             // um instante parada, e sobe
+  const NO_ALTO = SOBE + 640;
+  const RECOLHE = NO_ALTO + 90;          // as letras voltam para o V
+  const MOSTRA = RECOLHE + 200;          // a saudação e os botões entram
+  const FIM = RECOLHE + 340;
 
   let destino = null; // medido na hora de subir, com a página já montada
   const medir = () => {
@@ -106,59 +100,68 @@ export function tocarAbertura(alvo, revelar = []) {
   };
 
   function desenhar(t) {
-    const sobe = suave(trecho(t, SOBE, 700));
+    const sobe = suave(trecho(t, SOBE, NO_ALTO - SOBE));
+    const volta = suave(trecho(t, RECOLHE, FIM - RECOLHE));
     if (sobe > 0 && !destino) destino = medir();
 
-    // o fundo se desfaz enquanto o V sobe
+    // o fundo se desfaz enquanto a palavra sobe
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, vw, vh);
-    g.globalAlpha = 1 - suave(trecho(t, SOBE + 100, 650));
+    g.globalAlpha = 1 - suave(trecho(t, SOBE + 340, 380));
     g.fillStyle = fundo;
     g.fillRect(0, 0, vw, vh);
-
-    // a linha: avança até o V e, na saída, se recolhe atrás dele
-    const ate = Math.round(suave(trecho(t, INICIO, ANDA)) * (trilha.length - 1));
-    const de = Math.round(suave(trecho(t, SOBE - 300, 550)) * (trilha.length - 1));
-    if (ate > de) {
-      g.globalAlpha = 1;
-      g.strokeStyle = cor;
-      g.lineWidth = 2;
-      g.lineCap = g.lineJoin = 'round';
-      g.beginPath();
-      trilha.slice(de, ate + 1).forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y));
-      g.stroke();
-    }
-
-    // o V: claro enquanto espera; escuro no instante em que a linha encosta
-    const para = destino || { left: x0, top: y0, height: alto };
-    const s = k + (para.height / SIMBOLO.altura - k) * sobe;
-    const px = x0 + (para.left - x0) * sobe;
-    const py = y0 + (para.top - y0) * sobe;
     g.globalAlpha = 1;
-    g.fillStyle = t >= TOQUE ? cor : claro;
+    g.fillStyle = cor;
+
+    // no alto a palavra é um pouco maior que o V que fica; ao se recolher, chega ao tamanho dele
+    let s = k, px = x0, py = y0;
+    if (destino) {
+      const fica = destino.height / SIMBOLO.altura;
+      const noAlto = fica * (1.25 - 0.25 * volta);
+      const cx = destino.left + (SIMBOLO.largura * fica) / 2, cy = destino.top + destino.height / 2;
+      s = k + (noAlto - k) * sobe;
+      px = x0 + (cx - (SIMBOLO.largura * noAlto) / 2 - x0) * sobe;
+      py = y0 + (cy - (SIMBOLO.altura * noAlto) / 2 - y0) * sobe;
+    }
     g.setTransform(dpr * s, 0, 0, dpr * s, dpr * px, dpr * py);
-    Object.values(formas).forEach((forma) => g.fill(forma));
+    pedras.forEach((forma) => g.fill(forma));
+    letras.forEach((forma, i) => {
+      const vem = chega(trecho(t, i * LETRA, 380));
+      g.globalAlpha = Math.max(0, vem * (1 - volta * 1.5));
+      if (!g.globalAlpha) return;
+      const dx = (vem - 1) * 150 - volta * (420 + i * 420);
+      g.translate(dx, 0);
+      g.fill(forma);
+      g.translate(-dx, 0);
+    });
     g.globalAlpha = 1;
   }
 
   revelar.forEach((r) => { r.style.opacity = '0'; r.style.transition = 'none'; });
   if (alvo) alvo.style.visibility = 'hidden';
 
+  const inicial = document.querySelector('.abertura-inicial');
+  // as pedras seguem caindo no HTML; o canvas entra quando a última assenta
+  const empilhado = Promise.race([
+    Promise.all([...(inicial?.querySelectorAll('svg') || [])].flatMap((x) => x.getAnimations?.() || []).map((a) => a.finished)).catch(() => {}),
+    new Promise((ok) => setTimeout(ok, 1500)),
+  ]);
+
   let quadro = 0;
   let pular = () => {};
   const fim = new Promise((ok) => {
     let antes = 0, tempo = 0, mostrou = false, pronta = false;
     // sem rede, não fica esperando para sempre
-    Promise.race([pagina, new Promise((r) => setTimeout(r, 1500))]).then(() => { pronta = true; });
+    Promise.race([pagina, new Promise((r) => setTimeout(r, 2500))]).then(() => { pronta = true; });
     pular = ok;
     const andar = (agora) => {
       // se o aparelho engasgar, a cena espera: nunca salta um pedaço
       tempo += antes ? Math.min(34, agora - antes) : 0;
       antes = agora;
-      if (!pronta) tempo = Math.min(tempo, INICIO);
+      if (!pronta) tempo = Math.min(tempo, SOBE);
       desenhar(tempo);
       // o menu de baixo só entra com o fundo já transparente (antes ele piscava)
-      if (tempo >= MOSTRA) document.body.classList.remove('com-abertura');
+      if (tempo >= NO_ALTO) document.body.classList.remove('com-abertura');
       if (!mostrou && tempo >= MOSTRA) {
         mostrou = true;
         revelar.forEach((r, i) => {
@@ -168,11 +171,13 @@ export function tocarAbertura(alvo, revelar = []) {
       }
       if (tempo < FIM) quadro = requestAnimationFrame(andar); else ok();
     };
-    desenhar(0); // o primeiro quadro já cobre a página
-    document.querySelector('.abertura-inicial')?.remove(); // o canvas assume sem piscar
-    quadro = requestAnimationFrame(andar);
+    empilhado.then(() => {
+      desenhar(0); // o mesmo V, no mesmo lugar: a troca não se vê
+      inicial?.remove();
+      quadro = requestAnimationFrame(andar);
+    });
   });
-  camada.addEventListener('pointerdown', () => pular());
+  camada.addEventListener('pointerdown', () => { inicial?.remove(); pular(); });
   return fim.then(() => {
     cancelAnimationFrame(quadro);
     document.body.classList.remove('com-abertura');

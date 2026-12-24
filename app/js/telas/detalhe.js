@@ -12,7 +12,7 @@ import { estado } from '../ui/estado.js';
 import { nomeMes, chaveMesCompacta } from '../motor/datas.js';
 import { origemDoLancamento } from '../motor/calendario.js';
 import { alternarPago, podeAlternarPago } from '../motor/acoes.js';
-import { gravarLancamentos, gravarMudancas, aplicarNaMemoria } from '../dados/gravacao.js';
+import { gravarLancamentos, gravarMudancas } from '../dados/gravacao.js';
 import { entradasDoTrabalho } from '../motor/recebimentos.js';
 import { FORMAS } from '../motor/cartoes.js';
 import { apagarLancamento, encerrarFixa, reativarFixa } from '../motor/lancamentos.js';
@@ -30,7 +30,7 @@ function detalhe(l, dados) {
   const campos = [
     ['Vencimento', l.vencimento],
     ['Conta', conta],
-    ['Pago com', l.forma ? [FORMAS[l.forma], (dados.cartoes || []).filter((c) => c.id === l.cartaoId).map((c) => `•••• ${c.final}`)[0]].filter(Boolean).join(' ') : null],
+    ['Pago com', l.forma ? [FORMAS[l.forma], (dados.cartoes || []).filter((c) => c.id === l.cartaoId).map((c) => `${c.apelido ? `${c.apelido} ` : ''}•••• ${c.final}`)[0]].filter(Boolean).join(' ') : null],
     ['Categoria', [l.categoria, l.subcategoria].filter(Boolean).join(' › ')],
     ['Sai de', l._receita ? null : origem],
     ['Parcela', l.totalParcelas ? `${l.parcelaAtual} de ${l.totalParcelas}` : null],
@@ -170,18 +170,14 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
     if (!doc) { avisar('Este lançamento não pode ser alterado aqui.', 'erro'); return; }
     const novos = alternarPago(doc, todos(), chaveMesCompacta(estado.ano, estado.mes));
     if (!novos.length) return;
-    const antes = novos.map((n) => bruto(n.id));
     gravando = true;
-    aplicarNaMemoria(dados, novos); // mostra na hora; desfaz se a gravação falhar
-    atualizar();
     try {
       await gravarLancamentos(dados, novos);
+      atualizar();
       const l = itemPorId(id);
       if (l) avisar(l._pago ? `${l.descricao || 'Lançamento'} marcado como ${l._receita ? 'recebido' : 'pago'}.` : 'Pagamento desmarcado.', 'sucesso');
     } catch (erro) {
       console.error('Norte: falha ao gravar', erro);
-      aplicarNaMemoria(dados, antes);
-      atualizar();
       avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro');
     } finally { gravando = false; }
   }

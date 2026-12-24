@@ -354,7 +354,7 @@ function respostaFaturas(dados, hoje) {
     const a = faturaDoMes(dados.lancamentos, c, ant.getFullYear(), ant.getMonth(), hoje);
     const f = a.aberto > 0 ? a : faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes, hoje);
     const banco = BANCOS[dados.contas.find((x) => x.id === c.contaId)?.banco]?.nome || 'Cartão';
-    return `• ${banco} final ${c.final}: ${dinheiro(f.aberto)}, vence ${curta(f.vencimento)}`;
+    return `• ${banco}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}: ${dinheiro(f.aberto)}, vence ${curta(f.vencimento)}`;
   }));
 }
 

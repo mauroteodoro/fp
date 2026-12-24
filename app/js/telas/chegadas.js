@@ -10,6 +10,7 @@ import { nomeMesCurto } from '../motor/datas.js';
 import { FORMAS } from '../motor/cartoes.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { prepararChegadas } from '../motor/notificacao.js';
+import { entregue } from '../dados/fila.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa, enderecoDoAtalho, ultimoEnvio } from '../dados/caixa.js';
 import { temNumero, podeNumero, numeroLigado, numeroNegado, atalhoAtualizado, marcarAtualizado, ligarNumero, desligarNumero, acertarNumero } from '../dados/numero.js';
@@ -103,20 +104,23 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
       ${lista.length ? html`<ul class="cheg-lista">${lista.map((x) => linha(dados, x))}</ul>` : html`<p class="suave">Tudo conferido.</p>`}
       ${certas.length > 1 ? html`<div class="folha__acoes"><button type="button" class="botao botao--branco" data-lancar-todas>Lançar ${certas.length === lista.length ? 'todos' : `os ${certas.length} sem dúvida`}</button></div>` : ''}`;
   };
-  const resolver = (id) => {
+  const resolver = (id, doc) => {
     resolvidas.add(id);
     itens = itens.filter((i) => i.id !== id);
     acertarNumero(dados, daVez(dados).length);
-    tirarDaCaixa(dados, id).catch((e) => console.warn('Norte: caixa', e?.code || e));
+    // a notificação só sai da caixa depois que o lançamento chegou ao Firebase
+    entregue().then(() => (!doc || dados.brutos.despesas.has(String(doc.id)) ? tirarDaCaixa(dados, id) : null)).catch((e) => console.warn('Norte: caixa', e?.code || e));
   };
   const lancar = async (xs) => {
+    const primeiro = new Map();
     const docs = xs.flatMap((x, i) => {
       const r = criarLancamento(x.f, { perfil: dados.perfil, idBase: Date.now() + i * 1000 });
       if (r.erro) throw new Error(r.erro);
+      primeiro.set(x.id, r.docs[0]);
       return r.docs;
     });
     await gravarMudancas(dados, { docs });
-    xs.forEach((x) => resolver(x.id));
+    xs.forEach((x) => resolver(x.id, primeiro.get(x.id)));
   };
   const depois = () => { aoMudar?.(); if (daVez(dados).length) folha.refazer(); else folha.fechar(); };
 

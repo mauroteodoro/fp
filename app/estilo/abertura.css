@@ -1,10 +1,7 @@
-/* Abertura (ver js/ui/abertura.js): dois canvas em tela cheia (fundo e desenho). */
+/* Abertura (ver js/ui/abertura.js): um canvas em tela cheia, por cima do primeiro quadro (index.html). */
 /* No iPhone (app na tela de início) a altura fixa pode nascer sem a faixa do
    relógio: a camada passa da tela, e o menu só sobe quando ela já está
    transparente (body.com-abertura), deslizando em vez de piscar. */
-/* Os dois únicos tons do V da abertura: este, claro, e a tinta do tema. */
-:root { --v-claro: #4A4946; }
-[data-tema="claro"] { --v-claro: #C6C3BC; }
 .barra-telas { transition: transform .5s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
 body.com-abertura .barra-telas { visibility: hidden; transform: translateY(calc(100% + 40px)); }
 .abertura { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + env(safe-area-inset-top, 0px)); z-index: 50; cursor: pointer; overflow: hidden; color: var(--tinta); }

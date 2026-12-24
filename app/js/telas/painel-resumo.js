@@ -77,7 +77,7 @@ function cartaoDaFatura(dados, c, hoje) {
   const f = faturaEmFoco(dados, c, hoje);
   return html`<button type="button" class="ini-vidro ini-fatura" data-cartao="${c.id}">
     <span class="ini-fatura__topo">${selo(conta ? bancoValido(conta) : 'outros')}<b>•••• ${c.final}</b></span>${seta()}
-    <span class="ini-vidro__rotulo">${SITUACAO[f.situacao] || 'Fatura atual'}</span>
+    <span class="ini-vidro__rotulo">${c.apelido ? `${c.apelido} · ` : ''}${SITUACAO[f.situacao] || 'Fatura atual'}</span>
     <b class="ini-fatura__valor">${valor(f.aberto)}</b>
     <small>Vence ${f.vencimento.getDate()} de ${nomeMes(f.vencimento.getMonth())}</small>
   </button>`;
