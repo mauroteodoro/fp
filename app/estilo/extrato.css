@@ -35,6 +35,7 @@
 .ext-olho { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--texto-2); }
 .ext-olho:hover { color: var(--texto); background: var(--sutil); }
 .ext-saldo__valor { font-size: 40px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; margin: 0 0 14px; }
+.ext-saldo__nota { margin: -8px 0 16px; font-size: 13px; line-height: 1.4; color: var(--texto-2); }
 .ext-saldo__valor .centavos { font-size: 20px; color: var(--texto-2); margin-left: 1px; }
 .ext-saldo__valor.negativo { color: var(--perda); }
 .ext-saldo__partes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }

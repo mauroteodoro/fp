@@ -488,6 +488,75 @@ def btg_ultrablue():
     c += btg_frente('#e3eaf6') + master(366, 207, 25, 'cinza', cor_palavra='#d5d9e0')
     salva('btg-ultrablue', 428, 270, c, d)
 
+# ---------------- Neon, Agibank, BMG e Pan ----------------
+# Medidas tiradas das imagens dos próprios bancos (apps na App Store e sites, dez/2026).
+NEON = arquivo(f'{REPO}/tools/neon-logo.svg')
+def neon_card():
+    """O cartão de plástico: verde-água em cima, azul embaixo, com o nome quase na borda."""
+    W, H = 360, 570
+    d = grad('f', [(0, '#00d9ca'), (.22, '#00cfcd'), (.5, '#00a9d0'), (.78, '#007fc8'), (1, '#0066c0')], 150, 0, 210, 570, True)
+    c = R('url(#f)', W, H) + visa(36, 74, 98, '#fff', 'Gold') + chip(176, 53, 52, 71, 'prata', 'pads', True) + onda(272, 88, 34, '#fff')
+    c += logo(NEON, 113, 499, 224, 52, '#fff')
+    salva('neon-gold', W, H, c, d)
+def neon_virtual():
+    d = grad('f', [(0, '#12f0ee'), (.3, '#17c0ec'), (.62, '#1a86e4'), (1, '#0b58c4')], 30, 280, 330, -40, True)
+    c = R('url(#f)') + logo(NEON, 25, 48.5, 146, 33.7, '#fff') + chip(30, 112, 52, 40) + onda(111, 132, 28, '#fff') + visa(332, 215, 72, '#fff')
+    salva('neon-virtual', 428, 270, c, d)
+
+AGI = arquivo(f'{REPO}/assets/bancos/icones/agibank.svg')
+def agi(nome, cores, consignado):
+    d = grad('f', cores, 428, 0, 90, 330, True)
+    c = R('url(#f)') + chip(30, 95, 56, 41, 'ouro') + onda(111, 115, 29, '#fff') + master(366, 207, 25)
+    if consignado: c += logo(arquivo(f'{REPO}/tools/agi-consignado.svg'), 188, 31, 212, 37.6)
+    else:
+        vb, m = AGI
+        c += logo((vb, m.replace('#0068ff', '#fff')), 314, 32, 72, 52)
+    salva(nome, 428, 270, c, d)
+
+BMG_D = re.findall(r'<path[^>]*?\sd="([^"]+)"', open(f'{REPO}/assets/bancos/icones/bmg.svg').read())
+def bmg_marca(x, y, k, cor_a, cor_b):
+    """As duas peças do símbolo: (x, y) é o canto de cima à esquerda, k a escala."""
+    return (f'<g transform="translate({f2(x)} {f2(y)}) scale({k:.4f}) translate(-160 -106.67)"><path fill="{cor_a}" d="{BMG_D[1]}"/>'
+            f'<path fill="{cor_b}" d="{BMG_D[0]}"/></g>')
+def elo_novo(x, y, w):
+    """A marca nova da Elo, prateada, medida no cartão do BMG: (x, y) é o canto de cima à esquerda."""
+    d = ('M44 222H136A190 192 0 0 1 506 296H212A118 120 0 0 0 425 326L482 380A190 192 0 0 1 134 296H44Z M212 222H428A118 120 0 0 0 212 222Z'
+         'M555 66H639V367H781V446H630A75 75 0 0 1 555 371Z M1172 222H1262V296H1172A192 192 0 1 1 1172 222Z M1097 257A114 114 0 1 0 869 257A114 114 0 0 0 1097 257Z')
+    g = grad('elo', [(0, '#d8d5d6'), (.24, '#cbdde5'), (.45, '#9fb3bd'), (.62, '#b9bdc1'), (.9, '#cfccd3'), (1, '#c8d9e3')], 44, 0, 1262, 0, True)
+    return f'<g transform="translate({x} {y}) scale({w/1218:.5f}) translate(-44 -66)"><defs>{g}</defs><path fill="url(#elo)" fill-rule="evenodd" d="{d}"/></g>'
+def bmg(nome, base, brilho, cor_b, forca):
+    W, H = 360, 570
+    d = grad('m', [(0, brilho, 0), (.5, brilho, forca), (1, brilho, 0)], 0, 106, 0, 410, True)
+    c = R(base, W, H) + bmg_marca(-16.5, -26.6, 1.955, 'url(#m)', 'url(#m)')
+    c += chip(180, 63, 52, 71, 'prata', 'pads', True) + onda(284, 99, 45, '#fff')
+    c += bmg_marca(93, 217, .1722, '#fff', cor_b) + logo(arquivo(f'{REPO}/tools/bmg-nome.svg'), 134.5, 209, 131, 79.2)
+    c += elo_novo(204.9, 484, 135.4) + ''.join(T(l, x, 550, 17.6, 's', '#fff', 0, 'middle') for l, x in zip('MAIS', (277.1, 297.5, 312.6, 326.6)))
+    salva(nome, W, H, c, d)
+
+PAN_D = re.findall(r'<path[^>]*?\sd="([^"]+)"', open(f'{REPO}/assets/bancos/icones/pan.svg').read())
+def pan_marca(x, y, w, letra, quadrado):
+    k = w / 149.6
+    return f'<g transform="translate({x} {y}) scale({k:.4f}) translate(-181 -121)"><path fill="{letra}" d="{PAN_D[0]}"/><path fill="{quadrado}" d="{PAN_D[1]}"/></g>'
+def pan(nome, cor, quadrado):
+    W, H = 360, 570
+    c = R(cor, W, H) + pan_marca(44, 44.6, 41, '#fff', quadrado) + chip(180, 61, 52, 71, 'prata', 'pads', True) + onda(272, 96, 34, '#fff') + master(98, 470, 34)
+    salva(nome, W, H, c)
+def pan_estelar():
+    """Metade céu azul, metade noite estrelada, como no cartão de plástico."""
+    W, H = 360, 570
+    d = grad('f', [(0, '#00a4ec'), (.16, '#0093da'), (.36, '#0068a6'), (.52, '#033a62'), (.68, '#0a2136'), (1, '#0b1119')], 0, 0, 360, 0, True)
+    r = random.Random(23); p = []
+    for _ in range(330):   # poeira de estrelas, mais densa do lado da noite
+        x = 360 - abs(r.gauss(0, 95)); y = r.uniform(0, H)
+        if x > 120: p.append(f'<circle cx="{f2(x)}" cy="{f2(y)}" r="{f2(r.uniform(.3, 1.05))}" fill="{r.choice(["#fff", "#cfe6ff", "#ffe2bd"])}" opacity="{f2(r.uniform(.25, .85))}"/>')
+    d += radial('b', [(0, '#fff', .9), (.1, '#d9ecff', .5), (.35, '#8cc4f5', .14), (1, '#8cc4f5', 0)], 0, 0, 16)
+    raios = 'M0-15Q.25-.25 15 0 .25.25 0 15-.25.25-15 0-.25-.25 0-15Z'
+    for x, y, k in ((317, 339, 1.15), (234, 370, 1.2), (213, 290, .9), (280, 176, .9), (281, 234, 1), (262, 246, .5), (326, 141, .7), (302, 218, .45), (190, 330, .45), (247, 222, .4), (346, 48, .6), (276, 20, .5), (335, 455, .8), (296, 418, .5)):
+        p.append(f'<g transform="translate({x} {y}) scale({k})"><circle r="16" fill="url(#b)"/><path d="{raios}" fill="#fff" opacity=".6"/><path d="{raios}" transform="rotate(45) scale(.5)" fill="#fff" opacity=".5"/><circle r="1.7" fill="#fff"/></g>')
+    c = R('url(#f)', W, H) + ''.join(p) + chip(180, 61, 52, 71, 'prata', 'pads', True) + onda(272, 96, 34, '#fff')
+    c += pan_marca(26, 436, 59, '#fff', '#fff') + master(275, 487, 34)
+    salva('pan-estelar', W, H, c, d)
+
 sx()
 premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 207, 25, 'cor'))
 RAIO[0] = 'em-pe'; FREE and santander_free(); RAIO[0] = 'deitado'
@@ -501,6 +570,14 @@ xp_visa(); xp_one(); rico_virtual()
 btg('btg-platinum', ('#405263', '#4a5c6b'), '#d6dfe1', '#a3aeb8')
 btg('btg-gold', ('#001f87', '#122e8d'), '#eef1fa', '#98a2cc')
 btg_black(); btg_ultrablue()
+neon_virtual()
+agi('agibank-azul', [(0, '#2583ff'), (.35, '#0a65f2'), (.7, '#0257ea'), (1, '#014fdf')], False)
+agi('agibank-consignado', [(0, '#2cc96d'), (.35, '#17b457'), (.7, '#0cab4c'), (1, '#04a344')], True)
+RAIO[0] = 'em-pe'
+neon_card()
+bmg('bmg-mais', '#f26322', '#fff', '#462a71', .25); bmg('bmg-consignado', '#37404e', '#fff', '#f26322', .1)
+pan('pan-azul', '#00b0ff', '#16181d'); pan('pan-grafite', '#3b404b', '#00b0ff'); pan_estelar()
+RAIO[0] = 'deitado'
 mc_cor = master(366, 207, 25)
 original('original-verde', '#015c2b', '#019244', '#35b56a4d', mc_cor)
 original('original-gold', '#7b6231', '#9a7942', '#f1dca040', mc_cor)

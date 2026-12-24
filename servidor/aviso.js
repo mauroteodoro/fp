@@ -4,10 +4,8 @@ export const APP = 'https://app.vard-app.workers.dev/app/';
 /** De onde o Vard pode falar com este servidor, e o que o aviso abre em cada caso. */
 export const ENDERECOS = { 'https://app.vard-app.workers.dev': APP, 'https://mauroteodoro.github.io': 'https://mauroteodoro.github.io/fp/app/' };
 
-const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-/** A mesma peneira do app (motor/notificacao.js): propaganda e compra recusada não contam. */
-export const NAO_FOI = /\brecusad|\bnegad|\bnao (?:foi )?(?:autorizad|aprovad|realizad|concluid)|\bfalhou|\bcancelad|\bagendad|\bsaldo insuficiente|\bfatura\b|\bcodigo\b|\bemprestimo|\boferta|\bpre-?aprovad|\bate r\$|\bcupom|\blimite (?:de|do) .*(?:aument|dispon)|\bpeca (?:ja|agora)|\baproveite/;
-export const ehMovimento = (texto) => /(?:R\$|BRL)\s*\d*[1-9]/i.test(String(texto).replace(/[.,]/g, '')) && !NAO_FOI.test(semAcento(texto));
+/** A mesma peneira do app: propaganda e compra recusada não contam. */
+export { ehMovimento } from '../app/js/motor/peneira.js';
 
 /** O que o próprio Vard manda quando a pessoa toca em Testar ou Conferir. */
 export const ehTeste = (texto) => texto.startsWith('Vard | Teste | ');

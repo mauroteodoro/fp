@@ -8,10 +8,10 @@ import { sugerirCategoria } from './categorizar.js';
 import { ehCofrinho } from './contas.js';
 import { dataBR, lerDataBR } from './datas.js';
 import { paraNumero } from './dinheiro.js';
+import { peneirar, separarApp } from './peneira.js';
 
-const GASTO = /\bcompra|\bcomprou|\bgastou|\bpagou|\bpagamento|\bdebito|\bpix (?:foi )?(?:enviado|realizado|feito)|\b(?:enviou|transferiu)\b|\btransferencia (?:via |por )?(?:pix )?(?:foi )?(?:enviada|realizada|feita)|\bsaque|\btransacao/;
-const ENTRADA = /\brecebeu|\brecebid[oa]|\brecebemos|\bte (?:enviou|mandou|transferiu)|\benviou (?:um pix )?para voce|\bcaiu na (?:sua )?conta|\bdeposito|\bcreditad[oa]|\bestorn|\breembols/;
-const NAO_FOI = /\brecusad|\bnegad|\bnao (?:foi )?(?:autorizad|aprovad|realizad|concluid)|\bfalhou|\bcancelad|\bagendad|\bsaldo insuficiente|\bfatura\b|\bcodigo\b|\bemprestimo|\boferta|\bpre-?aprovad|\bate r\$|\bcupom|\blimite (?:de|do) .*(?:aument|dispon)|\bpeca (?:ja|agora)|\baproveite/;
+const GASTO = /\bcompra|\bcomprou|\bgastou|\bpagou|\bpagamento|\bdebito|\bpix (?:foi )?(?:enviado|realizado|feito)|\b(?:enviou|transferiu)\b|\btransferencia (?:via |por )?(?:pix )?(?:foi )?(?:enviada|realizada|feita)|\bsaque|\btransacao|\bdebitad|\bboleto|\brecarga/;
+const ENTRADA = /\brecebeu|\brecebid[oa]|\brecebemos|\bte (?:enviou|mandou|transferiu)|\benviou (?:um pix )?para voce|\bcaiu na (?:sua )?conta|\bdeposito|\bcreditad[oa]|\bestorn|\breembols|\bvenda\b.{0,60}(?:aprovad|realizad|recebid|confirmad)|\bvoce vendeu/;
 
 const DINHEIRO = /(?:R\$|BRL)\s*(\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d+(?:[.,]\d{2})?)/gi;
 const numero = (t) => (/^\d+\.\d{2}$/.test(t) ? Number(t) : paraNumero(t));
@@ -50,7 +50,7 @@ function arrumar(nome) {
 }
 
 function acharBanco(app, texto) {
-  const noIphone = { bb: 'bb', investimentos: 'xp' }[semAcento(app).trim()]; // o nome do app não é o do banco
+  const noIphone = { bb: 'bb', investimentos: 'xp', agi: 'agibank' }[semAcento(app).trim()]; // o nome do app não é o do banco
   if (noIphone) return noIphone;
   for (const onde of [semAcento(app), semAcento(texto)]) {
     for (const [id, b] of Object.entries(BANCOS)) {
@@ -61,20 +61,19 @@ function acharBanco(app, texto) {
 }
 
 /**
- * Devolve null quando a notificação não tem valor ou não é um movimento
- * (propaganda, compra recusada, aviso de fatura), ou { f, banco, texto, avisos }. `f` é o
- * rascunho; `avisos` diz o que conferir antes de lançar.
+ * Devolve { f, banco, texto, avisos, tipo, motivo, semConta } ou null quando não há o
+ * que lançar. `f` é o rascunho; `avisos` diz o que conferir; `tipo` e `motivo` vêm da
+ * peneira (motor/peneira.js); `semConta`: o banco não tem conta no Vard, a pessoa escolhe.
  */
 export function lerNotificacao(bruto, dados, quando = new Date()) {
-  const partes = String(bruto || '').normalize('NFC').split(/\s*\|\s*/).map((p) => p.trim());
-  const app = partes.length > 1 ? partes[0] : '';
-  const texto = (partes.length > 1 ? partes.slice(1) : partes).filter(Boolean).join(' | ');
+  const { app, texto } = separarApp(bruto);
+  const { tipo, motivo } = peneirar(texto);
+  if (tipo === 'nada') return null;
   const t = semAcento(texto);
-  const achado = acharValor(texto);
-  if (!achado || NAO_FOI.test(t)) return null;
-  const receita = ENTRADA.test(t) && !/\bcompra\b.*\baprovad/.test(t);
+  const achado = acharValor(texto) || { valor: 0, fim: 0 };
+  const receita = ENTRADA.test(t) && (/\bestorn|\breembols/.test(t) || !/\bcompra\b.*\baprovad/.test(t));
 
-  const avisos = !receita && !GASTO.test(t) ? ['Não reconheci esta notificação'] : [];
+  const avisos = tipo === 'duvida' ? [motivo] : !receita && !GASTO.test(t) ? ['Não reconheci esta notificação'] : [];
   const banco = acharBanco(app, texto);
   const contas = dados.contas.filter((c) => c.banco === banco && !ehCofrinho(c));
   const final = t.match(/(?:final|terminado em|\*{2,}|•+)\s*(\d{4})\b/)?.[1];
@@ -89,10 +88,10 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
     if (tipos.size !== 1) avisos.push('Confira se foi débito ou crédito');
   }
   const contaId = cartao?.contaId || contas[0]?.id;
-  if (!contaId) avisos.push('Confira a conta');
+  if (!contaId) avisos.push(banco ? `Você não tem conta ${BANCOS[banco].nome} no Vard` : 'Escolha a conta');
   const doBanco = (dados.cartoes || []).filter((c) => c.tipo === forma && contas.some((x) => x.id === c.contaId));
   const usado = cartao || (doBanco.length === 1 ? doBanco[0] : null);
-  if (forma === 'credito' && !usado) avisos.push(doBanco.length ? 'Escolha o cartão' : 'Cadastre este cartão para cair na fatura');
+  if (contaId && forma === 'credito' && !usado) avisos.push(doBanco.length ? 'Escolha o cartão' : 'Cadastre este cartão para cair na fatura');
 
   // sem "em" nem "para", o que vem logo depois do valor costuma ser a loja ("R$ 19,90 NETFLIX")
   const solto = texto.slice(achado.fim).match(/^[\s:–-]*([\p{L}\p{N}*][^|.;,]{1,39}?)\s*(?:[|.;,]|$)/u)?.[1] || '';
@@ -108,7 +107,9 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
     natureza: receita ? 'Receita' : 'Despesa', descricao: nome || (receita ? 'Pix recebido' : forma === 'pix' ? 'Pix enviado' : 'Compra'),
     valor: achado.valor, ...(cat || {}), contaId, forma, cartaoId: usado?.id, parcelas, data: dataBR(quando),
   }, '', quando);
-  return { f, banco, texto, avisos };
+  // nunca chutar uma conta de outro banco
+  if (!contaId) Object.assign(f, { contaId: '', cartaoId: '' });
+  return { f, banco, texto, avisos, tipo, motivo, semConta: !contaId };
 }
 
 const DIA = 24 * 60 * 60 * 1000;
@@ -117,25 +118,29 @@ export function jaLancado(f, dados) {
   const dia = lerDataBR(f.dataLancamento);
   return dados.lancamentos.some((l) => {
     const d = lerDataBR(l.dataLancamento);
-    return d && Math.abs(paraNumero(l.valor) - f.valor) < 0.005 && l.contaId === f.contaId
+    return d && Math.abs(paraNumero(l.valor) - f.valor) < 0.005 && (!f.contaId || l.contaId === f.contaId)
       && (l.natureza === 'Receita' || l.tipo === 'Receita') === (f.natureza === 'Receita') && Math.abs(d - dia) <= 2 * DIA;
   });
 }
 
+const DIAS_BARRADA = 7, MAX_BARRADAS = 30;
 /**
  * As notificações guardadas ({ id, texto, quando: Date }) viram a lista para
- * conferir, da mais nova para a mais antiga. `descartar`: as que não são gasto
- * nem entrada.
+ * conferir, da mais nova para a mais antiga. `barradas`: as que não são movimento,
+ * guardadas por uns dias para a pessoa poder ver; `descartar`: as que podem sumir.
  */
-export function prepararChegadas(itens, dados) {
-  const lista = [], descartar = [];
+export function prepararChegadas(itens, dados, agora = new Date()) {
+  const lista = [], barradas = [], descartar = [];
   for (const item of [...itens].sort((a, b) => a.quando - b.quando)) {
     const r = lerNotificacao(item.texto, dados, item.quando);
-    if (!r) { descartar.push(item.id); continue; }
+    if (!r || (r.tipo === 'barrada' && agora - item.quando > DIAS_BARRADA * DIA)) { descartar.push(item.id); continue; }
+    const x = { ...r, id: item.id, quando: item.quando };
+    if (r.tipo === 'barrada') { barradas.unshift(x); continue; }
     if (jaLancado(r.f, dados)) r.avisos.unshift('Parece que já foi lançado');
     // o banco e a Carteira do iPhone podem avisar da mesma compra
-    else if (lista.some((x) => x.f.valor === r.f.valor && x.f.natureza === r.f.natureza && item.quando - x.quando < 10 * 60 * 1000)) r.avisos.unshift('Pode ser repetida');
-    lista.unshift({ ...r, id: item.id, quando: item.quando });
+    else if (lista.some((y) => y.f.valor === r.f.valor && y.f.natureza === r.f.natureza && item.quando - y.quando < 10 * 60 * 1000)) r.avisos.unshift('Pode ser repetida');
+    lista.unshift(x);
   }
-  return { lista, descartar };
+  descartar.push(...barradas.splice(MAX_BARRADAS).map((x) => x.id));
+  return { lista, barradas, descartar };
 }

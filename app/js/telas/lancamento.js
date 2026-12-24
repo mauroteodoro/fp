@@ -337,6 +337,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
 
   async function salvar(form, folha) {
     if (salvando) return;
+    if (form.elements.contaId && !form.elements.contaId.value) { form.elements.contaId.scrollIntoView({ block: 'center' }); avisar('Escolha a conta.', 'erro'); return; }
     const f = lerForm(form);
     let r;
     if (form.dataset.form === 'transferencia') {
@@ -381,9 +382,15 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     el().subcategoria.innerHTML = opcoesSub(dados, f.categoria, f.subcategoria).__html;
     el().subcategoria.dataset.cat = f.categoria;
     avisar_('categoria');
-    el().contaId.value = f.contaId;
-    avisar_('contaId');
-    if (f.forma) marcar('forma', f.forma);
+    if (f.contaId) { el().contaId.value = f.contaId; avisar_('contaId'); if (f.forma) marcar('forma', f.forma); } else {
+      // não se sabe a conta: nada vem escolhido, nem um cartão que decida por ela
+      el().contaId.insertAdjacentHTML('afterbegin', '<option value="" disabled>Escolha a conta</option>');
+      el().contaId.value = '';
+      el().contaId.closest('.campo').hidden = false;
+      const forma = form.querySelector('[data-forma]');
+      if (forma) forma.outerHTML = blocoForma(dados, f.forma === 'pix' ? 'pix' : '', '').__html;
+      atualizarVisiveis(form, dados);
+    }
     if (f.cartaoId && el().cartaoId) { el().cartaoId.value = f.cartaoId; avisar_('cartaoId'); }
     if (f.tipo !== 'À Vista') marcar('tipo', f.tipo === 'Recorrente' ? TIPOS.fixa : TIPOS.parcelado);
     if (f.tipo === 'A Prazo') el().parcelas.value = f.parcelas;
