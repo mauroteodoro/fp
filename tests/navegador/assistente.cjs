@@ -72,6 +72,10 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   await pg.click('[data-nao-era]'); await pg.waitForTimeout(700);
   t.conferir(pedidos.length > antes + 1, '"Não era isso" não chamou a IA');
   await enviar('vou me enrolar em março?'); // esqueceu a errada e aprende de novo
+  // conversa simples, repetida: o app responde sozinho, sempre com outra frase e sem "Não era isso"
+  const naIA = pedidos.length, ditas = [];
+  for (const q of ['Oi, tudo bem?', 'Como você está?', 'Como você está?']) { await enviar(q); ditas.push(await t.texto(pg, '.as-fala:last-child')); }
+  t.conferir(pedidos.length === naIA && new Set(ditas).size === 3 && !/Resumo|R\$|não entendi|Não era isso/.test(ditas.join()), `conversa simples: ${ditas.join(' | ')}`);
   // sem valor, o assistente pergunta e prepara, sem mandar a pessoa ao "+"
   antes = pedidos.length;
   await enviar('vou ter uma nova despesa de academia a partir de março'); await enviar('150');
