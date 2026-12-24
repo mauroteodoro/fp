@@ -21,6 +21,8 @@ const LOGOS = {
   original: semBranco(ler('assets/bancos/icones/original.svg')),
   pagbank: semBranco(ler('assets/bancos/icones/pagbank.svg')),
   btg: ler('assets/bancos/icones/btg.svg').replace(/<rect[^>]*\/>/, '').replace('viewBox="0 0 512 512"', 'viewBox="90 90 332 332"').replace('fill="white"', 'fill="#195AB4"'),
+  pan: ler('assets/bancos/icones/pan.svg'), neon: ler('assets/bancos/icones/neon.svg'),
+  agibank: ler('assets/bancos/icones/agibank.svg'), bmg: ler('assets/bancos/icones/bmg.svg'),
   // BB: o símbolo sem o fundo amarelo; C6: o "C6"; XP: as letras do quadrado oficial
   bb: ler('assets/bancos/icones/bb.svg').replace(/<rect[^>]*\/>/, ''),
   c6: ler('assets/bancos/icones/c6.svg'),

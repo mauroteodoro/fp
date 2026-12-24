@@ -61,4 +61,6 @@ test('Pix de verdade do Itaú (24/12/2026): acha banco e valor e lembra que pode
   assert.equal(ler('BB | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'bb');
   assert.equal(ler('Investimentos | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'xp');
   assert.equal(ler('BTG Pactual | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'btg');
+  assert.equal(ler('Neon | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'neon');
+  assert.equal(ler('Agi | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'agibank');
 });
