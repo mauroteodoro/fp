@@ -36,6 +36,7 @@ import { nomeMes, diasNoMes } from './datas.js';
 import { lancamentosDoMes } from './mes.js';
 import { entradasDoTrabalho, recebimentosLancados } from './recebimentos.js';
 import { mediaDoPJ } from './trabalho.js';
+import { perfilEm } from './fases.js';
 import { ehReceita, estaPagoNoMes, saldoDaConta, CONTA_PADRAO } from './saldos.js';
 import { ehCofrinho } from './contas.js';
 
@@ -167,7 +168,7 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     const holerite = trabalho.lista.filter((r) => !r.lancados.length && !r.recebido && (!atual || r.data >= dia0)).map(({ tipo, nome, valor, data }) => ({ tipo, nome, valor, data }));
 
     // PJ que recebe em dias variados: nos meses seguintes, o que falta lançar para a média dele.
-    const media = atual ? 0 : mediaDoPJ(dados.perfil);
+    const media = atual ? 0 : mediaDoPJ(perfilEm(dados.perfil, ano, mes));
     if (media > 0) {
       const falta = arredondar(media - recebimentosLancados(dados, ano, mes).reduce((s, r) => s + r.valor, 0));
       if (falta > 0.005) holerite.push({ tipo: 'media', nome: 'Pela sua média', valor: falta, data: new Date(ano, mes, diasNoMes(ano, mes)) });

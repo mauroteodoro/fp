@@ -15,6 +15,7 @@ import { ehReceita, estaPagoNoMes } from './saldos.js';
 import { recebimentosCalculados } from './holerite.js';
 import { origemDoLancamento } from './calendario.js';
 import { percentualDoVale, recebeVariado } from './trabalho.js';
+import { dadosEm } from './fases.js';
 
 /** Nome de cada saldo; é o que fica no campo `origem` dos gastos. */
 export const SALDOS = { salario: 'Salário', vale: 'Vale', ferias: 'Férias', decimo: '13º', bonus: 'Bônus' };
@@ -41,6 +42,7 @@ const dias = (a, b) => Math.abs(a - b) / 864e5;
  * Em `ids` vão os lançamentos que são uma delas.
  */
 export function entradasDoTrabalho(dados, ano, mes) {
+  dados = dadosEm(dados, ano, mes);
   const calculadas = recebimentosCalculados(dados, ano, mes).map((r) => ({ ...r, chave: `${r.tipo}`, lancados: [] }));
   const receitas = lancamentosDoMes(dados.lancamentos || [], ano, mes)
     .filter((l) => ehReceita(l) && !l.isAjuste && !l.isTransferencia && l.recebimento !== 'outro');
@@ -112,6 +114,7 @@ export function marcarRecebido(recebimentos = {}, ano, mes, tipo, dataTexto) {
  * Cada um: { tipo, nome, data, valor, extras, guardado, gasto, pago, aPagar, saldo, itens, entradas }.
  */
 export function saldosDoMes(dados, ano, mes) {
+  dados = dadosEm(dados, ano, mes);
   const { perfil = {} } = dados;
   const variado = recebeVariado(perfil);
   const { lista, ids } = variado ? { lista: recebimentosLancados(dados, ano, mes), ids: new Set() } : entradasDoTrabalho(dados, ano, mes);

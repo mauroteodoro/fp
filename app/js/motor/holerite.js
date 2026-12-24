@@ -14,6 +14,7 @@ import { chaveMesBarra, diasNoMes, nomeMes, dataBR, dataISO } from './datas.js';
 import { paraNumero, arredondar } from './dinheiro.js';
 import { calcularDecimo, valorDaMedia, mediaDasFerias, mediaDoAno, limparParametros } from './decimo.js';
 import { recebeVariado, salarioVigente, fixosDoPerfil, percentualDoVale, valorDoVale, avosPelaAdmissao, trabalhavaEm, horasNoMes, adicionaisCheios, noitesNoMes, faixasExtra, descansoPorSexto, comissaoPadrao, ehHorista, admissaoDe } from './trabalho.js';
+import { dadosEm } from './fases.js';
 
 export const QTD_DESCONTOS = 5;
 
@@ -518,6 +519,7 @@ export function recalcularSalvos(dados, ano, mes) {
  * [] sem salário no Perfil ou para o PJ que recebe em dias variados. Projeção salva só com totais (sem o bruto) usa os totais.
  */
 export function recebimentosCalculados(dados, ano, mes) {
+  dados = dadosEm(dados, ano, mes);
   const { perfil = {}, configHolerite = {}, saldoBaseMensal = {} } = dados;
   if (recebeVariado(perfil)) return [];
   const doHolerite = (a, m) => {
