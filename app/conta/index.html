@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <!-- Aonde levam os links dos e-mails do Firebase (confirmar o e-mail e criar senha nova).
+       O endereço desta página fica no Firebase, em Authentication, Modelos. Ver conta.js. -->
+  <script>
+    /* O tema escolhido no app; em outro navegador, o do aparelho. */
+    (function () {
+      var p; try { p = localStorage.getItem('norte:tema'); } catch (e) {}
+      if (p !== 'claro' && p !== 'escuro') p = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+      document.documentElement.dataset.tema = p;
+      var m = document.createElement('meta'); m.name = 'theme-color'; m.content = p === 'claro' ? '#F2EFE8' : '#000000'; document.head.appendChild(m);
+    })();
+  </script>
+  <style>
+    html, body { background-color: #F2EFE8; }
+    html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #000000; }
+  </style>
+  <title>Vard</title>
+  <link rel="icon" href="../marca/vard.svg?v=8" type="image/svg+xml">
+  <link rel="stylesheet" href="../estilo/tokens.css">
+  <link rel="stylesheet" href="../estilo/base.css">
+  <link rel="stylesheet" href="../estilo/tema-claro.css">
+  <link rel="stylesheet" href="../estilo/componentes.css">
+  <link rel="stylesheet" href="../estilo/folhas.css">
+  <link rel="stylesheet" href="../estilo/perfil.css">
+  <link rel="stylesheet" href="../estilo/gestao.css">
+  <script type="module" src="conta.js"></script>
+</head>
+<body>
+  <main class="login">
+    <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
+    <div class="login__caixa vidro">
+      <div class="login__marca" data-marca></div>
+      <div class="login__modo" data-area aria-live="polite"><p class="suave">Abrindo…</p></div>
+    </div>
+  </main>
+  <noscript>Esta página precisa de JavaScript.</noscript>
+</body>
+</html>
