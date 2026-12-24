@@ -2,10 +2,12 @@
 // e, por fim, o que ficou neste aparelho. Não tem volta nem backup. O acesso só sai
 // quando uma nova leitura mostra que não sobrou nada: sem ele, ninguém mais alcança
 // os dados para apagar.
-import { usuarioAtual, enderecoDocumentos, escrever, apagarAcesso, SUBCOLECOES } from '../firebase.js';
+import { escrever, apagarAcesso, SUBCOLECOES } from '../firebase.js';
 import { entregue } from './fila.js';
 import { chaveDaCaixa } from './caixa.js';
 import { desligarNumero } from './numero.js';
+import { limparCopias } from './copia.js';
+import { listarDocumentos } from './listar.js';
 
 const POR_VEZ = 20;
 const ESPERA_MAX = 60 * 1000;
@@ -16,23 +18,8 @@ const comLimite = (promessa) => {
   return Promise.race([promessa, limite]).finally(() => clearTimeout(relogio));
 };
 
-/**
- * Os caminhos dos documentos de uma coleção. Pela REST porque ela responde sempre do
- * servidor (sem conexão, o Firebase devolve uma lista vazia) e sem baixar o conteúdo.
- */
-async function listar(caminho) {
-  const nomes = [];
-  let pagina = '';
-  do {
-    const token = await usuarioAtual().getIdToken();
-    const r = await comLimite(fetch(`${enderecoDocumentos}/${caminho.join('/')}?pageSize=300&mask.fieldPaths=id${pagina && `&pageToken=${encodeURIComponent(pagina)}`}`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }));
-    if (!r.ok) throw new Error(`${caminho[2] || caminho[0]} ${r.status}`);
-    const { documents = [], nextPageToken = '' } = await r.json();
-    nomes.push(...documents.map((d) => [...caminho, decodeURIComponent(d.name.split('/').pop())]));
-    pagina = nextPageToken;
-  } while (pagina);
-  return nomes;
-}
+/** Os caminhos dos documentos de uma coleção, sem baixar o conteúdo. */
+const listar = async (caminho) => (await comLimite(listarDocumentos(caminho, ['id']))).map((d) => [...caminho, d.id]);
 
 /** `aoAndar(feitos, total)` conta o caminho. Lança erro se algo não saiu; dá para chamar de novo. */
 export async function apagarConta(dados, aoAndar = () => {}) {
@@ -61,5 +48,6 @@ export async function apagarConta(dados, aoAndar = () => {}) {
   }
   await desligarNumero();
   await comLimite(apagarAcesso());
+  await limparCopias();
   try { localStorage.clear(); sessionStorage.clear(); } catch { /* sem armazenamento */ }
 }

@@ -10,7 +10,7 @@ import {
   createUserWithEmailAndPassword, updateProfile, sendEmailVerification,
   signInWithCredential, initializeAuth, inMemoryPersistence,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, getDocFromServer, collection, getDocs, getDocsFromServer, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, getDocFromServer, collection, getDocs, getDocsFromServer, getCountFromServer, setDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyAGMWr0bZyNhiuquF1RKS-OnP_-76n1cjo',
@@ -175,6 +175,13 @@ export const ler = {
   documento: (...caminho) => getDoc(doc(db, ...caminho)),
   colecao: (...caminho) => getDocs(collection(db, ...caminho)),
 };
+/** Sempre do servidor: sem conexão dá erro, em vez de uma lista vazia. */
+export const lerDoServidor = {
+  documento: (...caminho) => getDocFromServer(doc(db, ...caminho)),
+  colecao: (...caminho) => getDocsFromServer(collection(db, ...caminho)),
+  /** Quantos documentos há na coleção (conta como uma leitura a cada mil). */
+  quantos: async (...caminho) => (await getCountFromServer(collection(db, ...caminho))).data().count,
+};
 
 /** Quantas gravações estão a caminho: a atualização automática espera por elas. */
 let aCaminho = 0;
@@ -187,4 +194,15 @@ export const escrever = {
   apagar: (caminho) => contar(deleteDoc(doc(db, ...caminho))),
   /** Troca só os campos dados (cada um inteiro) e mantém o resto do documento. */
   campos: (caminho, campos) => contar(setDoc(doc(db, ...caminho), campos, { mergeFields: Object.keys(campos) })),
+  /** Vários de uma vez: ou chegam todos, ou nenhum. `so`: caminhos a trocar num passo de campos. */
+  juntos: (passos) => {
+    const lote = writeBatch(db);
+    for (const { tipo, caminho, dados, so } of passos) {
+      const ref = doc(db, ...caminho);
+      if (tipo === 'apagar') lote.delete(ref);
+      else if (tipo === 'campos') lote.set(ref, dados, { mergeFields: so || Object.keys(dados) });
+      else lote.set(ref, dados);
+    }
+    return contar(lote.commit());
+  },
 };
