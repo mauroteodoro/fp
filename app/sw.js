@@ -1,10 +1,11 @@
 // Deixa o Vard sempre na última versão publicada, sem esperar o navegador
 // desistir do que guardou, e abre com o que está no aparelho se a rede falhar.
 //
-// Cada publicação tem o próprio cache, reconhecida pela marca (ETag ou data) do
-// index.html, que muda a cada publicação (tools/publicar.mjs). Ao abrir, a marca é conferida na rede:
-// se mudou, todos os arquivos são buscados de novo; se não, saem do aparelho na
-// hora. Com o app aberto, a página pede para conferir (js/ui/atualizacao.js).
+// Cada publicação tem o próprio cache, reconhecida pela marca do index.html, que
+// muda a cada publicação: X-Versao (tools/publicar.mjs) ou, sem ela, ETag ou data.
+// Ao abrir, a marca é conferida na rede: se mudou, todos os arquivos são buscados de
+// novo; se não, saem do aparelho na hora. Com o app aberto, a página pede para
+// conferir (js/ui/atualizacao.js).
 // Nada dos dados da pessoa passa por aqui: só os arquivos do app e bibliotecas.
 const PREFIXO = 'vard-';
 const META = 'vard-meta';
@@ -17,7 +18,7 @@ const ENTRE_VARREDURAS = 10 * 60 * 1000;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
-const marcaDe = (r) => r.headers.get('etag')?.replace(/^W\//, '') || r.headers.get('last-modified') || '';
+const marcaDe = (r) => r.headers.get('x-versao') || r.headers.get('etag')?.replace(/^W\//, '') || r.headers.get('last-modified') || '';
 /** Quando foi publicado: a Cloudflare não manda a data, então ela vai em X-Publicado. */
 const dataDe = (r) => r.headers.get('x-publicado') || r.headers.get('last-modified');
 const nomeDo = (marca) => `${PREFIXO}v-${marca.replace(/[^\w.-]/g, '')}`;

@@ -21,6 +21,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     const etag = `"p${marcaMuda ? versao : 1}-${fs.statSync(arq).size}"`;
     if (lento) await new Promise((r) => setTimeout(r, lento));
     const cab = { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream', 'Cache-Control': 'max-age=600', ETag: etag, 'Last-Modified': new Date(Date.UTC(2026, 11, 24, 4, versao)).toUTCString() };
+    if (process.env.RAIZ) { delete cab.ETag; cab['X-Publicado'] = cab['Last-Modified']; delete cab['Last-Modified']; cab['X-Versao'] = `v${marcaMuda ? versao : 1}`; } // como a Cloudflare responde
     if (marcaMuda && req.headers['if-none-match'] === etag) { res.writeHead(304, cab); res.end(); return; }
     let corpo = fs.readFileSync(arq);
     if (arq.endsWith(process.env.RAIZ ? 'js/main.js' : 'dados/bancos.js')) corpo = Buffer.concat([corpo, Buffer.from(`\nglobalThis.__publicacao = ${versao};\n`)]);
