@@ -61,7 +61,7 @@ const { preparar } = require('./comum.cjs');
     conferir(/já tem conta/.test(await erro()) && await pg.inputValue('[name=email]') === 'mauro@exemplo.com', 'e-mail repetido: ' + await erro());
     await print(pg, `login-repetido-${tema}`);
     await pg.click('[data-criar]'); await pg.fill('[name=nome]', 'Ana Souza'); await pg.fill('[name=email]', 'ana@exemplo.com'); await pg.fill('[name=senha]', 'segredo-longo');
-    await pg.click('.login [type=submit]'); await pg.waitForSelector('.folha [name=salario]'); await pg.waitForTimeout(500);
+    await pg.click('.login [type=submit]'); await pg.waitForSelector('.folha [name=regime]', { state: 'attached' }); await pg.waitForTimeout(500);
     conferir(/Ana/.test(await texto(pg, '.cabecalho')), 'cabeçalho sem o nome: ' + await texto(pg, '.cabecalho'));
     conferir(await pg.evaluate(() => window.__confirmacoes.join()) === 'ana@exemplo.com', 'não mandou a confirmação');
     await fecharFolha(pg); await pg.waitForSelector('[data-confirmar-email]'); await semVazar(pg, '.perfil', `perfil novo ${largura}`);
@@ -110,7 +110,7 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForTimeout(200);
     await ir(pg, 'perfil');
     if (await pg.$('.per-guia')) {
-      await pg.click('.per-foco [data-comecar]'); await pg.waitForSelector('.folha-fundo.guia [data-form-folha=salario]');
+      await pg.click('.per-foco [data-comecar]'); await pg.waitForSelector('.folha-fundo.guia [data-form-folha=regime]');
       conferir(!(await pg.$('.per-foco')), 'destaque ficou por cima do passo a passo');
     }
     await ctx.close();
@@ -122,6 +122,11 @@ const { preparar } = require('./comum.cjs');
     await pg.click('[data-prov=google]'); await pg.waitForSelector('.folha form');
     conferir(!/já usava/i.test(await texto(pg, '#norte')), 'a pergunta voltou'); await pg.waitForTimeout(400);
     await print(pg, 'guia-1');
+    // conta nova: a primeira pergunta é como a pessoa trabalha, sem nada marcado
+    conferir(await pg.$('[data-form-folha=regime]') && !(await pg.$('.folha [name=regime]:checked')), 'o regime não veio primeiro, ou veio marcado');
+    await pg.click('.folha [type=submit]'); await pg.waitForTimeout(400);
+    conferir(await pg.$('[data-form-folha=regime]'), 'passou sem regime');
+    await pg.click('.folha .per-regime:has([value=CLT])'); await pg.click('.folha [type=submit]'); await pg.waitForSelector('[data-form-folha=salario]'); await pg.waitForTimeout(400);
     await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
     conferir(await pg.$('[data-form-folha=salario]'), 'passou sem salário');
     await pg.fill('.folha [name=salario]', '400000');

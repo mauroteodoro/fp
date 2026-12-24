@@ -79,15 +79,15 @@ Exemplo: "Você gastou R$ 612,00 em delivery. São cinco dias de trabalho entreg
 };
 
 const APP = `Como o app funciona, para explicar quando perguntarem:
-- Barra de baixo: Carteira (saldo, bancos, faturas, categorias), Extrato (lançamentos do mês), Salário (holerite, vale, 13º, férias), Análise (gráficos) e Mais (Calendário, Investimentos, Contas, Cartões, Metas, Assistente).
+- Barra de baixo: Carteira (saldo, bancos, faturas, categorias), Extrato (lançamentos do mês), Simulador (holerite, vale, 13º, férias), Análise (gráficos) e Mais (Calendário, Investimentos, Contas, Cartões, Metas, Assistente).
 - Novo lançamento: botão "+" ou "Falar" (ditar) na Carteira. Tocar num lançamento do Extrato abre o detalhe, para marcar como pago, editar, apagar ou anexar comprovante. A lupa no alto busca.
 - Cartões: passar o dedo, tocar num deles para ver fatura, limite e pagar. Compra no crédito entra na fatura e só sai da conta no vencimento.
-- Salário, vale, férias e 13º calculados na tela Salário entram sozinhos no Extrato, em Entradas, no mês e no dia configurados. Quando caem, a pessoa toca e escolhe Efetivar; também pode editar valor, data e conta.
-- Extrato e Salário mostram "Quanto sobra" de cada dinheiro do mês, contando as despesas ainda não pagas.
+- Salário, vale, férias e 13º calculados na tela Simulador entram sozinhos no Extrato, em Entradas, no mês e no dia configurados. Quando caem, a pessoa toca e escolhe Efetivar; também pode editar valor, data e conta.
+- Extrato e Simulador mostram "Quanto sobra" de cada dinheiro do mês, contando as despesas ainda não pagas.
 - Metas: guardar dinheiro para algo, separando valores das contas. O que está separado não conta em "pode gastar".
 - Tocar na foto, no alto, abre Configurações: tema, tom do assistente, notificações do banco, categorias, backup e perfil.`;
 
-const APP_CURTO = 'O app tem Carteira, Extrato, Salário, Análise e Mais (Calendário, Investimentos, Contas, Cartões, Metas, Assistente). Configurações: tocar na foto.';
+const APP_CURTO = 'O app tem Carteira, Extrato, Simulador, Análise e Mais (Calendário, Investimentos, Contas, Cartões, Metas, Assistente). Configurações: tocar na foto.';
 
 function instrucao({ tom, hoje, contexto, app }) {
   return `Você é o assistente de finanças pessoais de um aplicativo chamado Vard. Vard é o nome do aplicativo, não o seu: você não tem nome, é "o assistente". Responda em português do Brasil, direto e curto (até 5 frases), sem markdown, sem tabelas. ${TOM[tom] || TOM.acolhedor}

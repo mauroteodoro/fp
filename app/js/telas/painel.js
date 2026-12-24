@@ -19,7 +19,7 @@ import { nomeMes, nomeMesCurto, lerDataBR } from '../motor/datas.js';
 import { BANCOS, BANCOS_ORDEM, logoDoBanco } from '../dados/bancos.js';
 import { gravarContas, gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
 import { saldosDoMes, marcarGuardado, SALDOS, EXTRAS } from '../motor/recebimentos.js';
-import { salarioVigente } from '../motor/trabalho.js';
+import { salarioVigente, recebeVariado, comissaoPadrao } from '../motor/trabalho.js';
 import { selo, bancoValido } from '../ui/selo.js';
 import { mascara, topoFolha } from '../ui/campos.js';
 import { abrirRecebimento } from './recebimento.js';
@@ -73,7 +73,8 @@ const temGuardado = (dados) => {
 /** Meses à frente (ou atrás) de hoje que os cartões mostram. */
 let deslocamento = 0;
 const mesDosSaldos = (hoje) => { const d = new Date(hoje.getFullYear(), hoje.getMonth() + deslocamento, 1); return { ano: d.getFullYear(), mes: d.getMonth() }; };
-const quando = (s, hoje) => {
+const quando = (s, hoje, variado) => {
+  if (variado) { const n = s.entradas.length; return n ? `${n} ${n === 1 ? 'recebimento' : 'recebimentos'}` : 'Nada lançado'; }
   if (!s.data) return 'Sem data';
   const caiu = s.entradas.length > 0 && s.entradas.every((e) => e.recebido);
   return `${caiu || s.data < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate()) ? 'Caiu' : 'Cai'} ${s.data.getDate()} ${nomeMesCurto(s.data.getMonth())}`;
@@ -83,7 +84,7 @@ const quando = (s, hoje) => {
 const DE = { salario: 'do salário', vale: 'do vale', ferias: 'das férias', decimo: 'do 13º', bonus: 'do bônus' };
 const rotuloSaldo = (s) => (valoresOcultos() ? 'Saldo' : s.saldo < -0.005 ? `Gastou além ${s.nome === 'Faturamento' ? 'do faturamento' : DE[s.tipo]}` : 'Sobra');
 
-function cartaoSaldo(s, hoje) {
+function cartaoSaldo(s, hoje, variado) {
   const total = arredondarTela(s.valor + s.extras);
   // a barra mostra o que resta, como uma bateria: a cor avisa quando está acabando
   const resta = total > 0 ? Math.max(0, Math.min(1, (total - s.gasto - s.guardado) / total)) : 0;
@@ -91,20 +92,26 @@ function cartaoSaldo(s, hoje) {
   const falta = s.saldo < -0.005 && !valoresOcultos();
   return html`
   <li><button type="button" class="ini-saldo" data-saldo="${s.tipo}">
-    <span class="ini-saldo__topo"><b>${s.nome}</b><small>${quando(s, hoje)}</small></span>
+    <span class="ini-saldo__topo"><b>${s.nome}</b><small>${quando(s, hoje, variado)}</small></span>
     <span class="ini-saldo__valor"><small>${rotuloSaldo(s)}</small><b class="${falta ? 'sai' : 'entra'}">${valor(Math.abs(s.saldo))}</b></span>
     <span class="ini-meta__barra ${valoresOcultos() ? '' : `ini-resta ini-resta--${nivel}`}" aria-hidden="true"><i style="width:${valoresOcultos() ? 0 : nivel === 'fim' && s.saldo < 0.005 ? 100 : (resta * 100).toFixed(1)}%"></i></span>
     <small class="ini-saldo__conta">Gastos ${valor(s.gasto)}</small>
   </button></li>`;
 }
 
+/** PJ que recebe em dias variados e ainda não lançou nada no mês. */
+export const conviteRecebimento = () => html`
+  <div class="per-guia"><p>Fechou um negócio? Lance o valor e o dia em que ele cai.</p>
+    <button type="button" class="botao botao--branco botao--p" data-novo-global data-entrada><span class="rot">Lançar</span></button></div>`;
+
 function blocoSaldos(dados, hoje) {
   const { ano, mes } = mesDosSaldos(hoje);
   const saldos = saldosDoMes(dados, ano, mes);
-  const semSalario = !(salarioVigente(dados.perfil, ano, mes) > 0);
+  const variado = recebeVariado(dados.perfil);
+  const semSalario = !variado && !(salarioVigente(dados.perfil, ano, mes) > 0 || comissaoPadrao(dados.perfil) > 0);
   if (!saldos.length && semSalario && !deslocamento) {
     return html`
-    <section class="ini-secao"><div class="per-guia"><p>Diga quanto você ganha e veja quanto sobra do salário e do vale.</p>
+    <section class="ini-secao"><div class="per-guia"><p>Diga quanto você ganha e veja quanto sobra em cada mês.</p>
       <a class="botao botao--branco botao--p" href="#/perfil/guia"><span class="rot">Começar</span></a></div></section>`;
   }
   const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
@@ -116,7 +123,8 @@ function blocoSaldos(dados, hoje) {
       <h2 id="ini-saldos-titulo">${Maiuscula(nomeMes(mes))}${ano !== hoje.getFullYear() ? html` <small>${ano}</small>` : ''}</h2>
       <span class="ini-setas"><button type="button" class="ext-mes__seta" data-saldos="-1" aria-label="Mês anterior">${icone('voltar', 18)}</button><button type="button" class="ext-mes__seta" data-saldos="1" aria-label="Próximo mês">${icone('seta', 18)}</button></span>
     </header>
-    ${saldos.length ? html`<ul class="ini-saldos">${saldos.map((s) => cartaoSaldo(s, hoje))}</ul>` : html`<p class="ini-nota">Sem salário neste mês.</p>`}
+    ${saldos.length ? html`<ul class="ini-saldos">${saldos.map((s) => cartaoSaldo(s, hoje, variado))}</ul>` : variado ? '' : html`<p class="ini-nota">Nada a receber neste mês.</p>`}
+    ${variado && !saldos.some((s) => s.entradas.length) ? conviteRecebimento() : ''}
     ${pergunta ? html`<button type="button" class="ini-pergunta" data-recebeu="${pergunta.tipo}">${icone('ajuda', 18)}<span>${pergunta.nome} já caiu na conta?</span>${icone('seta', 16)}</button>` : ''}
     ${guardar && temGuardado(dados) ? html`<button type="button" class="ini-pergunta" data-guardar="${guardar.tipo}">${icone('alvo', 18)}<span>Já guardou parte ${DE[guardar.tipo]}?</span>${icone('seta', 16)}</button>` : ''}
   </section>`;
@@ -297,7 +305,7 @@ export function detalheMes(m, { noExtrato = false } = {}) {
   <h2 class="folha__titulo">${nomeDoMes(m)} de ${m.ano}</h2>
   <p class="suave pequeno">${m.fim >= 0 ? `Fica para ${proximoMes(m)}` : `Falta no fim de ${nomeMes(m.mes)}`}</p>
   <div class="folha__valor ${m.fim < 0 ? 'sai' : ''}">${valorGrande(m.fim)}</div>
-  ${m.considerado ? html`<p class="ini-explica">${frase(explicarMes(m))}</p>` : html`<p class="ini-explica">Nenhuma entrada lançada para este mês. Preencha o salário no Perfil ou lance as receitas para a conta ficar completa.</p>`}
+  ${m.considerado ? html`<p class="ini-explica">${frase(explicarMes(m))}</p>` : html`<p class="ini-explica">Nenhuma entrada lançada para este mês. Preencha quanto você ganha no Perfil ou lance as receitas para a conta ficar completa.</p>`}
   <dl class="ini-conta-mes">
     <div><dt>${m.atual ? 'Livre hoje' : `Veio de ${ant}`}</dt><dd>${m.atual ? valor(m.inicio) : comSinal(m.inicio)}</dd></div>
     <div><dt>${m.atual ? 'Ainda entra' : 'Entradas do mês'}</dt><dd>${comSinal(m.entradas)}</dd></div>

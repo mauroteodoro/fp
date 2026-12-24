@@ -107,7 +107,7 @@ export const PRIVACIDADE = {
     ['Que dados o Vard guarda', [
       [
         'Conta: nome, e-mail, foto (se você usar o Google ou escolher uma) e a data em que aceitou os termos. A senha é cuidada pelo Google Firebase e nós não a vemos.',
-        'Perfil de trabalho: tipo de contrato, salário, jornada, cidade, vale, adicionais, dependentes e descontos.',
+        'Perfil de trabalho: tipo de contrato, salário ou ganhos, profissão (se você informar), jornada, cidade, vale, adicionais, dependentes, descontos e regras da empresa.',
         'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas e conquistas.',
         'Comprovantes: as fotos e os PDFs que você anexa.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
@@ -140,7 +140,7 @@ export const PRIVACIDADE = {
       'Esses serviços também registram dados técnicos de acesso, como endereço IP e horário, para segurança e funcionamento.',
     ]],
     ['O assistente e a sua voz', [
-      'Quando o app não sabe responder sozinho, a sua pergunta segue para a inteligência artificial da Cloudflare com o resumo financeiro necessário: saldos, gastos por categoria, contas a pagar, faturas e metas. Seu nome de cadastro e seu e-mail não vão junto. Nomes que você escreveu em perguntas, contas ou lançamentos podem ir.',
+      'Quando o app não sabe responder sozinho, a sua pergunta segue para a inteligência artificial da Cloudflare com o resumo financeiro necessário: saldos, gastos por categoria, contas a pagar, faturas, metas e a profissão, se você informou. Seu nome de cadastro e seu e-mail não vão junto. Nomes que você escreveu em perguntas, contas ou lançamentos podem ir.',
       'Se você falar com o assistente, o áudio vai para a Cloudflare só para virar texto. O Vard não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
       'Para desligar a inteligência artificial: Configurações, IA no assistente.',
       'No lançamento por voz, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',

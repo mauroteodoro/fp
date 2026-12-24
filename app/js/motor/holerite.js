@@ -12,8 +12,8 @@ import { detalharINSS, detalharIRRF, detalharPLR, tabelaProvisoria } from './imp
 import { calendarioDoMes, dataDoSalario, dataDoVale, diaMarcadoDoVale, ultimoDiaDeBanco, feriados, diasDeSegundaASexta, CIDADE_PADRAO } from './calendario.js';
 import { chaveMesBarra, diasNoMes, nomeMes, dataBR, dataISO } from './datas.js';
 import { paraNumero, arredondar } from './dinheiro.js';
-import { calcularDecimo, valorDaMedia, mediaDasFerias, limparParametros } from './decimo.js';
-import { salarioVigente, fixosDoPerfil, percentualDoVale, valorDoVale, avosPelaAdmissao, trabalhavaEm, horasNoMes, adicionaisCheios } from './trabalho.js';
+import { calcularDecimo, valorDaMedia, mediaDasFerias, mediaDoAno, limparParametros } from './decimo.js';
+import { recebeVariado, salarioVigente, fixosDoPerfil, percentualDoVale, valorDoVale, avosPelaAdmissao, trabalhavaEm, horasNoMes, adicionaisCheios, noitesNoMes, faixasExtra, descansoPorSexto, comissaoPadrao, ehHorista, admissaoDe } from './trabalho.js';
 
 export const QTD_DESCONTOS = 5;
 
@@ -29,16 +29,33 @@ function diasDeFerias(cfg, ano, mes) {
   return { dias, noMes: dias - sobra, sobra, comercial: Math.max(0, Math.min(dias, 30 - (inicio - 1))) };
 }
 
-/** Quantos dias, de 30, a pessoa trabalhou no mês (férias tiram dias). */
-export function diasTrabalhadosDoMes(configHolerite, ano, mes) {
+/** Dias do mês antes de a pessoa entrar na empresa (0 se ela já estava nele). */
+const diasAntesDaAdmissao = (perfil, ano, mes) => {
+  const ad = admissaoDe(perfil);
+  return ad && ad.ano === ano && ad.mes === mes ? ad.dia - 1 : 0;
+};
+
+/**
+ * Quantos dias, de 30, a pessoa trabalhou no mês: férias e os dias antes da admissão
+ * não contam. O mês do mensalista tem sempre 30 dias (CLT, art. 64), até o de 31.
+ */
+export function diasTrabalhadosDoMes(configHolerite, ano, mes, perfil) {
   const ant = mesAnterior(ano, mes);
   const cfgAnt = configHolerite?.[chaveMesBarra(ant.ano, ant.mes)];
   const cfg = configHolerite?.[chaveMesBarra(ano, mes)];
-  return Math.max(0, 30 - diasDeFerias(cfgAnt, ant.ano, ant.mes).sobra - (diasDeFerias(cfg, ano, mes).comercial || 0));
+  const antes = Math.min(29, diasAntesDaAdmissao(perfil, ano, mes));
+  return Math.max(0, 30 - antes - diasDeFerias(cfgAnt, ant.ano, ant.mes).sobra - (diasDeFerias(cfg, ano, mes).comercial || 0));
 }
 
-/** Média de horas extras das férias gravada na projeção (só os campos usados). */
-const CAMPOS_MEDIA = { media50: 'feriasMedia50', media100: 'feriasMedia100', mediaValor: 'feriasMediaValor' };
+/** Dias que o horista recebe no mês: os do calendário (28 a 31), menos férias e admissão. */
+function diasDoHorista(configHolerite, ano, mes, perfil) {
+  const ant = mesAnterior(ano, mes);
+  const sobra = diasDeFerias(configHolerite?.[chaveMesBarra(ant.ano, ant.mes)], ant.ano, ant.mes).sobra;
+  return Math.max(0, diasNoMes(ano, mes) - diasAntesDaAdmissao(perfil, ano, mes) - sobra - diasDeFerias(configHolerite?.[chaveMesBarra(ano, mes)], ano, mes).noMes);
+}
+
+/** Médias das férias gravadas na projeção (só os campos usados). */
+const CAMPOS_MEDIA = { media50: 'feriasMedia50', media100: 'feriasMedia100', media3: 'feriasMedia3', mediaComissao: 'feriasMediaComissao', mediaValor: 'feriasMediaValor' };
 const mediasDeFerias = (hol) => Object.fromEntries(Object.entries(CAMPOS_MEDIA).filter(([, c]) => paraNumero(hol[c]) > 0).map(([k, c]) => [k, paraNumero(hol[c])]));
 
 function feriasDaProjecao(hol) {
@@ -69,7 +86,9 @@ export function entradaDoMes({ configHolerite = {}, perfil = {} }, ano, mes) {
     bruto: paraNumero(hol?.bruto ?? salarioVigente(perfil, ano, mes)),
     horas: horasNoMes(hol?.horasMensais || perfil.horas, apurado.ano, apurado.mes),
     convMed: campo('convMed'), convOdo: campo('convOdo'), fretadoPct: campo('fretadoPct'), pensao: campo('pensao'),
-    ext50: paraNumero(hol?.ext50), ext100: paraNumero(hol?.ext100),
+    ext50: paraNumero(hol?.ext50), ext100: paraNumero(hol?.ext100), ext3: paraNumero(hol?.ext3),
+    comissao: paraNumero(hol?.comissao ?? comissaoPadrao(perfil)),
+    faltas: paraNumero(hol?.faltas), faltasSemanas: paraNumero(hol?.faltasSemanas), atrasos: paraNumero(hol?.atrasos),
     bonusNome: hol?.bonusNome || '', bonusVal: paraNumero(hol?.bonusVal),
     bonusTipo: hol?.bonusTipo || 'salario', bonusDia: parseInt(hol?.bonusDia, 10) || 0,
     descontos,
@@ -96,15 +115,21 @@ export function motivoDoVale(ano, mes, cidade = CIDADE_PADRAO, perfil = { cidade
   return motivos.length ? `${motivos.join(' e ')}, por isso foi antecipado` : null;
 }
 
-/** Salário com os adicionais fixos: a base das férias e do 13º. */
-const comAdicionais = (perfil, bruto, horas, ano) => arredondar(bruto + adicionaisCheios(perfil, bruto, horas, { ano }).total);
+/** Salário com os adicionais fixos (a base das férias e do 13º) e o valor da hora que paga as extras. */
+function comAdicionais(perfil, bruto, horas, ano) {
+  const ad = adicionaisCheios(perfil, bruto, horas, { ano });
+  return { bruto: arredondar(bruto + ad.total), hora: ad.hora, horas };
+}
 
 /** Férias que começam em (ano, mes): valores, impostos e a parte de cada mês. */
-function calcularFerias(f, { bruto, horas, manual = {} }, { perfil, configHolerite }, ano, mes) {
+function calcularFerias(f, { bruto, hora, horas, manual = {} }, { perfil, configHolerite }, ano, mes) {
   const dias = Math.min(30, parseInt(f.dias, 10) || 30);
   const inicio = parseInt(f.inicio, 10) || 1;
   const vendidos = Math.min(10, 30 - dias, parseInt(f.vendidos, 10) || 0);
-  const media = valorDaMedia(f, { bruto, horas }, mediaDasFerias(configHolerite, ano, mes).meses, perfil.cidade || CIDADE_PADRAO).total;
+  // A média de horas extras só entra quando a pessoa pede; a de comissão faz parte do salário dela.
+  const auto = mediaDasFerias(configHolerite, ano, mes, perfil, inicio);
+  const contaMedia = valorDaMedia({ ...f, mediaComissao: f.mediaComissao ?? auto.mediaComissao }, { bruto, hora, horas }, auto.meses, perfil);
+  const media = contaMedia.total;
   const valor = arredondar((bruto / 30) * dias);
   const valorMedia = arredondar((media / 30) * dias);
   const terco = arredondar((valor + valorMedia) / 3);
@@ -123,7 +148,7 @@ function calcularFerias(f, { bruto, horas, manual = {} }, { perfil, configHoleri
   const data = ultimoDiaDeBanco(new Date(ano, mes, inicio - 2), perfil.cidade || CIDADE_PADRAO);
   const detIRRF = detalharIRRF({ rendimento: tributavel, inss, dependentes: perfil.dependentes, pensao: 0 }, { ano: data.getFullYear(), mes: data.getMonth() });
   const irrf = manual.irrfFerias ?? detIRRF.valor;
-  return { dias, inicio, vendidos, bruto, valor, valorMedia, terco, abono, tercoAbono, tributavel, partes, inss, irrf, detIRRF, data, liquido: arredondar(tributavel + abono + tercoAbono - inss - irrf) };
+  return { dias, inicio, vendidos, bruto, media: contaMedia, valor, valorMedia, terco, abono, tercoAbono, tributavel, partes, inss, irrf, detIRRF, data, liquido: arredondar(tributavel + abono + tercoAbono - inss - irrf) };
 }
 
 /** Parte das férias que cai no mês trabalhado (ano, mes), de um ou dois holerites. */
@@ -134,8 +159,10 @@ function feriasNaCompetencia(ctx, ano, mes) {
     if (!hol?.temFerias) continue;
     const bruto = paraNumero(hol.bruto ?? salarioVigente(ctx.perfil, m.ano, m.mes));
     const horas = horasNoMes(hol.horasMensais || ctx.perfil.horas, m.ano, m.mes);
-    const f = calcularFerias(feriasDaProjecao(hol), { bruto: comAdicionais(ctx.perfil, bruto, horas, m.ano), horas }, ctx, m.ano, m.mes);
-    for (const p of f.partes) if (p.ano === ano && p.mes === mes) { total.base += p.base; total.inss += p.det.valor; }
+    const f = calcularFerias(feriasDaProjecao(hol), { ...comAdicionais(ctx.perfil, bruto, horas, m.ano), manual: hol.manual }, ctx, m.ano, m.mes);
+    // Abate o que saiu de verdade nas férias, também quando a pessoa corrigiu o valor.
+    const calculado = f.partes.reduce((s, p) => s + p.det.valor, 0);
+    for (const p of f.partes) if (p.ano === ano && p.mes === mes) { total.base += p.base; total.inss += calculado > 0 ? f.inss * (p.det.valor / calculado) : 0; }
   }
   return { base: arredondar(total.base), inss: arredondar(total.inss) };
 }
@@ -147,7 +174,8 @@ function parcelaNasFerias({ configHolerite, perfil, decimoTerceiro }, ano) {
     if (!hol?.temFerias || !hol.feriasAdiantar13) continue;
     const bruto = paraNumero(hol.bruto ?? salarioVigente(perfil, ano, mes));
     const horas = horasNoMes(hol.horasMensais || perfil.horas, ano, mes);
-    const d = calcularDecimo({ bruto: comAdicionais(perfil, bruto, horas, ano), horas }, decimoTerceiro?.[ano], { perfil, avosPadrao: avosPelaAdmissao(perfil, ano) }, ano);
+    const avosPadrao = avosPelaAdmissao(perfil, ano);
+    const d = calcularDecimo(comAdicionais(perfil, bruto, horas, ano), decimoTerceiro?.[ano], { perfil, avosPadrao, comissao: mediaDoAno(configHolerite, ano, avosPadrao, perfil).mediaComissao }, ano);
     return { ano, mes, valor: hol.manual?.liqDecimo ?? d.parcela1 };
   }
   return null;
@@ -193,6 +221,7 @@ export function calcularFolha(e, dados, ano, mes) {
   const cM = clt ? paraNumero(e.convMed) : 0, cO = clt ? paraNumero(e.convOdo) : 0;
   const fP = paraNumero(e.fretadoPct), pensao = clt ? paraNumero(e.pensao) : 0;
   const he50 = paraNumero(e.ext50), he100 = paraNumero(e.ext100);
+  const comissaoMes = clt ? paraNumero(e.comissao) : 0;
   const bN = e.bonusNome || '', bV = paraNumero(e.bonusVal);
   const bTipo = e.bonusTipo || 'salario', bDia = parseInt(e.bonusDia, 10) || 0;
   const dU = paraNumero(e.diasUteis), dNU = paraNumero(e.diasNaoUteis);
@@ -219,27 +248,44 @@ export function calcularFolha(e, dados, ano, mes) {
     if (sB + bV > 0) recebimentos.push({ tipo: 'salario', nome: 'Faturamento', valor: arredondar(proventos - descontos), data: dataSalario });
   } else {
     // Salário do mês trabalhado; férias no mês anterior tiram dias dele.
-    const dias = diasTrabalhadosDoMes(configHolerite, ant.ano, ant.mes);
+    const dias = diasTrabalhadosDoMes(configHolerite, ant.ano, ant.mes, perfil);
     det.dias = dias;
-    const sBMes = arredondar((sB / 30) * dias);
+    const horista = ehHorista(perfil);
+    const diasSalario = horista ? diasDoHorista(configHolerite, ant.ano, ant.mes, perfil) : dias;
+    const diasCheios = horista ? det.diasDoMes = diasNoMes(ant.ano, ant.mes) : 30;
+    Object.assign(det, { horista, diasSalario, incompleto: diasSalario < diasCheios, entrou: diasAntesDaAdmissao(perfil, ant.ano, ant.mes) > 0 });
+    const sBMes = arredondar((sB / 30) * diasSalario);
     const uteis5x2 = diasDeSegundaASexta(ant.ano, ant.mes, cidade);
-    const ad = adicionaisCheios(perfil, sB, hM, { ano: ant.ano, diasNoite: uteis5x2 });
-    const periculosidade = v('periculosidade', (ad.periculosidade / 30) * dias), insalubridade = v('insalubridade', (ad.insalubridade / 30) * dias);
+    const diasNoite = noitesNoMes(perfil, diasNoMes(ant.ano, ant.mes), uteis5x2);
+    const ad = adicionaisCheios(perfil, sB, hM, { ano: ant.ano, diasNoite });
+    const tempo = v('tempo', (ad.tempo / 30) * diasSalario);
+    const periculosidade = v('periculosidade', (ad.periculosidade / 30) * diasSalario), insalubridade = v('insalubridade', (ad.insalubridade / 30) * dias);
     const noturno = v('noturno', (ad.noturno / 30) * dias);
-    det.adicionais = { ...ad, diasNoite: uteis5x2 };
+    det.adicionais = { ...ad, diasNoite };
     const vH = ad.hora;
     det.hora = vH;
-    const vH50 = v('ext50', vH * 1.5 * he50), vH100 = v('ext100', vH * 2 * he100);
-    const extras = vH50 + vH100;
+    // Sobre a comissão, a hora extra paga só o adicional, pela comissão média por hora (Súmula 340 do TST).
+    const faixas = faixasExtra(perfil).map((f) => ({ ...f, horas: paraNumero(e[f.campo]) }));
+    const horasExtras = faixas.reduce((s, f) => s + f.horas, 0);
+    const horasTrabalhadas = (hM / 30) * dU + horasExtras;
+    const horaComissao = comissaoMes > 0 && horasExtras > 0 ? comissaoMes / horasTrabalhadas : 0;
+    for (const f of faixas) f.valor = v(f.campo, (vH * (1 + f.pct / 100) + horaComissao * (f.pct / 100)) * f.horas);
+    const extras = arredondar(faixas.reduce((s, f) => s + f.valor, 0));
+    const comissao = v('comissao', comissaoMes);
+    // Falta sem justificativa: o dia e o descanso da semana (Lei 605/1949, art. 6º).
+    const porDia = (sB + ad.tempo + ad.periculosidade + ad.insalubridade) / 30;
+    const nFaltas = paraNumero(e.faltas), semanas = nFaltas > 0 ? Math.min(nFaltas, paraNumero(e.faltasSemanas) || 1) : 0;
+    const faltas = v('faltas', porDia * (nFaltas + semanas)), atrasos = v('atrasos', vH * paraNumero(e.atrasos));
+    det.faltas = { dias: nFaltas, semanas, porDia, horas: paraNumero(e.atrasos) };
     // Descanso sobre o que varia: pelos dias do mês ou um sexto (Portaria MTE 2.041/2026).
-    const sexto = perfil.norte?.dsr === 'sexto';
-    const variavel = extras + noturno;
+    const sexto = descansoPorSexto(perfil, ant.ano, ant.mes);
+    const variavel = extras + noturno + comissao;
     const dsr = v('dsr', sexto ? variavel / 6 : dU > 0 ? (variavel / dU) * dNU : 0);
-    det.extras = { he50, he100, valor: extras, noturno, sexto };
+    det.extras = { faixas, horasTrabalhadas, horaComissao, comissao, valor: extras, noturno, sexto };
 
     // Bônus: no salário (INSS e IRRF), PLR (tabela própria) ou sem imposto.
     const bonusNoSalario = bTipo === 'salario' ? bV : 0;
-    const base = arredondar(sBMes + periculosidade + insalubridade + noturno + extras + dsr + bonusNoSalario);
+    const base = arredondar(Math.max(0, sBMes + tempo + periculosidade + insalubridade + noturno + extras + comissao + dsr - faltas - atrasos) + bonusNoSalario);
     const comFerias = feriasNaCompetencia(ctx, ant.ano, ant.mes);
     const contaINSS = (b) => {
       const d = detalharINSS(arredondar(b + comFerias.base), ant);
@@ -259,10 +305,12 @@ export function calcularFolha(e, dados, ano, mes) {
     det.vale = { pct, fixo, dias, bruto: sB };
     if (pct > 0) {
       const valeAnterior = salvos[chaveMesBarra(ant.ano, ant.mes)]?.manual?.valeCredito;
-      vale = v('vale', valeAnterior ?? valorDoVale(perfil, sB, dias));
+      // No mês em que entrou na empresa a pessoa não recebeu vale: não há o que descontar.
+      const recebeuVale = trabalhavaEm(perfil, ant.ano, ant.mes);
+      vale = v('vale', valeAnterior ?? (recebeuVale ? valorDoVale(perfil, sB, dias) : 0));
       const seg = mesSeguinte(ano, mes);
       const brutoAgora = paraNumero(salvos[chaveMesBarra(seg.ano, seg.mes)]?.bruto) || salarioVigente(perfil, seg.ano, seg.mes) || sB;
-      const diasAgora = diasTrabalhadosDoMes(configHolerite, ano, mes);
+      const diasAgora = diasTrabalhadosDoMes(configHolerite, ano, mes, perfil);
       valeCredito = v('valeCredito', valorDoVale(perfil, brutoAgora, diasAgora));
       det.valeCredito = { pct, fixo, dias: diasAgora, bruto: brutoAgora };
     }
@@ -274,8 +322,8 @@ export function calcularFolha(e, dados, ano, mes) {
     const brutoNov = mes === 11 ? paraNumero(salvos[chaveMesBarra(ano, 10)]?.bruto ?? sB) : sB;
     const avosPadrao = avosPelaAdmissao(perfil, ano);
     const horas13 = horasNoMes(hM, ano, mes);
-    decimo = calcularDecimo({ bruto: comAdicionais(perfil, sB, horas13, ano), horas: horas13 }, decimoTerceiro?.[ano], {
-      perfil, manual, avosPadrao, brutoParcela1: comAdicionais(perfil, brutoNov, horas13, ano), comFerias: !!adiantada,
+    decimo = calcularDecimo(comAdicionais(perfil, sB, horas13, ano), decimoTerceiro?.[ano], {
+      perfil, manual, avosPadrao, brutoParcela1: comAdicionais(perfil, brutoNov, horas13, ano).bruto, comissao: mediaDoAno(configHolerite, ano, avosPadrao, perfil).mediaComissao, comFerias: !!adiantada,
       parcela1Salva: adiantada ? adiantada.valor : mes === 11 ? salvos[chaveMesBarra(ano, 10)]?.valor13 : 0,
     }, ano);
     calculado.inss13 = decimo.detINSS.valor; calculado.irrf13 = decimo.detIRRF.valor;
@@ -288,22 +336,24 @@ export function calcularFolha(e, dados, ano, mes) {
     v13 = arredondar(v13P1 + v13P2 - inss13 - irrf13);
 
     if (e.ferias?.ativa) {
-      ferias = calcularFerias(e.ferias, { bruto: comAdicionais(perfil, sB, horasNoMes(hM, ano, mes), ano), horas: horasNoMes(hM, ano, mes), manual }, ctx, ano, mes);
+      ferias = calcularFerias(e.ferias, { ...comAdicionais(perfil, sB, horasNoMes(hM, ano, mes), ano), manual }, ctx, ano, mes);
       calculado.inssFerias = arredondar(ferias.partes.reduce((s, p) => s + p.det.valor, 0));
       calculado.irrfFerias = ferias.detIRRF.valor;
     }
 
-    linha('salario', dias < 30 ? `Salário (${dias} de 30 dias em ${nomeMes(ant.mes).toLowerCase()})` : 'Salário base', true, sBMes, 'salario');
+    const emMes = nomeMes(ant.mes).toLowerCase();
+    linha('salario', horista ? `Salário (${diasSalario} dias em ${emMes})` : det.incompleto ? `Salário (${dias} de 30 dias em ${emMes})` : 'Salário base', true, sBMes, 'salario');
+    linha('tempo', 'Adicional por tempo de serviço', true, tempo, 'salario');
     linha('periculosidade', 'Periculosidade', true, periculosidade, 'salario');
     linha('insalubridade', 'Insalubridade', true, insalubridade, 'salario');
     linha('noturno', 'Adicional noturno', true, noturno, 'salario');
-    linha('ext50', 'Horas extras 50%', true, vH50, 'extras');
-    linha('ext100', 'Horas extras 100%', true, vH100, 'extras');
-    linha('dsr', extras > 0 ? 'DSR sobre extras' : 'DSR sobre adicional noturno', true, dsr, 'extras');
+    linha('comissao', 'Comissão', true, comissao, 'salario');
+    for (const f of faixas) linha(f.campo, `Horas extras ${f.pct}%`, true, f.valor, 'extras');
+    linha('dsr', [extras, noturno, comissao].filter((x) => x > 0).length > 1 ? 'DSR sobre o que variou' : comissao > 0 ? 'DSR sobre comissão' : extras > 0 ? 'DSR sobre extras' : 'DSR sobre adicional noturno', true, dsr, 'extras');
     linha('bonus', bN || (bTipo === 'plr' ? 'PLR' : 'Bônus'), true, bV, 'bonus');
     if (ferias) {
       linha('ferias', `Férias (${ferias.dias} dias)`, true, ferias.valor, 'ferias');
-      linha('feriasMedia', 'Média de horas extras nas férias', true, ferias.valorMedia, 'ferias');
+      linha('feriasMedia', ferias.media.comissao > 0 ? 'Médias nas férias' : 'Média de horas extras nas férias', true, ferias.valorMedia, 'ferias');
       linha('feriasTerco', '1/3 constitucional', true, ferias.terco, 'ferias');
       linha('abono', `Dias vendidos (${ferias.vendidos})`, true, ferias.abono, 'ferias');
       linha('abonoTerco', '1/3 dos dias vendidos', true, ferias.tercoAbono, 'ferias');
@@ -314,6 +364,8 @@ export function calcularFolha(e, dados, ano, mes) {
     linha('decimo2', '13º salário (2ª parcela)', true, v13P2, 'decimo');
     linha('inss13', 'INSS sobre 13º', false, inss13, 'decimo');
     linha('irrf13', 'IRRF sobre 13º', false, irrf13, 'decimo');
+    linha('faltas', nFaltas === 1 ? 'Falta e descanso' : 'Faltas e descanso', false, faltas, 'faltas');
+    linha('atrasos', 'Atrasos', false, atrasos, 'faltas');
     linha('inss', 'INSS', false, inss, 'impostos');
     linha('irrf', 'IRRF', false, irrf, 'impostos');
     linha('irrfPLR', 'IRRF da PLR', false, irrfPLR, 'impostos');
@@ -353,7 +405,7 @@ export function calcularFolha(e, dados, ano, mes) {
       const calc = p.campo === 'valeCredito' ? calculado.valeCredito ?? 0 : p.valor;
       const valor = manual[p.campo] ?? p.valor;
       if (valor <= 0.005 && p.tipo !== 'salario') continue;
-      if (p.tipo === 'salario' && !(sB > 0)) continue;
+      if (p.tipo === 'salario' && !(sB + comissao > 0)) continue;
       recebimentos.push({ ...p, valor, calculado: calc, editado: manual[p.campo] !== undefined });
       if (p.campo === 'valeCredito') { valeCredito = valor; continue; }
       const dif = arredondar(valor - p.valor);
@@ -364,7 +416,7 @@ export function calcularFolha(e, dados, ano, mes) {
     }
     proventos = soma('provento'); descontos = soma('desconto');
     impostos = arredondar(inss + irrf + irrfPLR + inss13 + irrf13 + (ferias ? ferias.inss + ferias.irrf : 0));
-    fgts = arredondar((base + comFerias.base) * 0.08);
+    fgts = arredondar((base + comFerias.base + v13P1 + v13P2) * 0.08);
   }
   recebimentos.sort((a, b) => a.data - b.data);
   const liquido = arredondar(proventos - descontos);
@@ -418,6 +470,8 @@ export function salvarProjecao(calc, e, { perfil = {}, configHolerite = {}, sald
   }
   // Campos do Norte: só entram quando usados (o app antigo ignora).
   if (paraNumero(e.pensao) > 0) sim.pensao = paraNumero(e.pensao);
+  if (!pj) for (const k of ['ext3', 'faltas', 'faltasSemanas', 'atrasos']) if (paraNumero(e[k]) > 0) sim[k] = paraNumero(e[k]);
+  if (!pj && Math.abs(paraNumero(e.comissao) - comissaoPadrao(perfil)) > 0.004) sim.comissao = paraNumero(e.comissao);
   if (e.bonusTipo && e.bonusTipo !== 'salario') sim.bonusTipo = e.bonusTipo;
   if (e.bonusDia > 0) sim.bonusDia = e.bonusDia;
   if (!pj && Object.keys(e.manual || {}).length) sim.manual = { ...e.manual };
@@ -461,10 +515,11 @@ export function recalcularSalvos(dados, ano, mes) {
 /**
  * O que cai na conta por causa dos holerites do mês, na ordem das datas.
  * Férias pagas no fim do mês anterior aparecem no mês em que caem. Devolve
- * [] sem salário no Perfil. Projeção salva só com totais (sem o bruto) usa os totais.
+ * [] sem salário no Perfil ou para o PJ que recebe em dias variados. Projeção salva só com totais (sem o bruto) usa os totais.
  */
 export function recebimentosCalculados(dados, ano, mes) {
   const { perfil = {}, configHolerite = {}, saldoBaseMensal = {} } = dados;
+  if (recebeVariado(perfil)) return [];
   const doHolerite = (a, m) => {
     if (!trabalhavaEm(perfil, a, m)) return [];
     const chave = chaveMesBarra(a, m);
@@ -481,7 +536,7 @@ export function recebimentosCalculados(dados, ano, mes) {
       ].filter((r) => r.valor > 0.005).map((r) => ({ ...r, calculado: r.valor, editado: false }));
     }
     const e = entradaDoMes(dados, a, m);
-    return e.bruto > 0 ? calcularFolha(e, dados, a, m).recebimentos : [];
+    return e.bruto > 0 || e.comissao > 0 ? calcularFolha(e, dados, a, m).recebimentos : [];
   };
   const prox = mesSeguinte(ano, mes);
   const cai = (r) => r.data.getFullYear() === ano && r.data.getMonth() === mes;
