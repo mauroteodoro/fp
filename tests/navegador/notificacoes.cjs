@@ -13,7 +13,7 @@ const TEXTOS = [
 
 (async () => {
   const t = await preparar(process.argv[2]);
-  for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
+  for (const [tema, largura] of [['claro', 390], ['escuro', 320]].filter(([x]) => !process.env.TEMA || x === process.env.TEMA)) {
     let caixa = [], proibido = false, n = 0;
     const por = (texto, min = 0) => { const d = { name: `x/caixa/teste/k/item${++n}`, fields: { texto: { stringValue: texto } }, createTime: new Date(Date.UTC(2026, 11, 21, 12, min)).toISOString() }; caixa.push(d); return d; };
     const rotas = (ctx) => ctx.route('https://firestore.googleapis.com/**', async (r) => {
@@ -29,31 +29,59 @@ const TEXTOS = [
     const { pg, ctx } = await t.abrir({ tema, largura, tela: 'ajustes', rotas, ignorar: /status of 403/ });
     await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('[data-ligar]');
     await pg.click('[data-ligar]'); await pg.waitForSelector('.guia');
-    // o passo a passo: cada desenho cabe na moldura e mostra onde tocar
-    const total = Number((await t.texto(pg, '.guia__fala small')).match(/de (\d+)/)[1]);
-    for (let i = 1; i <= total; i++) {
-      t.conferir((await t.texto(pg, '.guia__fala small')) === `Passo ${i} de ${total}`, `esperava o passo ${i}`);
-      await t.semVazar(pg, '.cheg-tela', `passo ${i} ${largura}`);
-      const fora = await pg.evaluate(() => {
-        const cel = document.querySelector('.cel'), m = cel.getBoundingClientRect();
-        const aneis = [...cel.querySelectorAll('.cel-alvo')];
-        const cortado = aneis.some((a) => { const r = a.getBoundingClientRect(); return r.left < m.left + 3 || r.right > m.right - 3 || r.top < m.top + 3 || r.bottom > m.bottom - 3; });
-        const texto = [...cel.querySelectorAll('.cel-linha, .cel-campo, .cel-bloco, .cel-quadro, .cel-menu, .cel-texto')].some((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
-        return [!aneis.length && 'sem anel', cortado && 'anel cortado', texto && 'texto passa da peça'].filter(Boolean).join();
-      });
-      t.conferir(!fora, `passo ${i} ${largura}: ${fora}`);
-      await t.print(pg, `guia-${tema}-${largura}-${String(i).padStart(2, '0')}`);
-      if (i === 5) { // foi ao Atalhos e o app recarregou: volta no mesmo passo
-        await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('a[href="#/notificacoes"]');
-        await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('.guia');
+    // o passo a passo: nada muda de lugar, o anel aparece inteiro e o texto cabe
+    const ativa = '.guia__fala:not(.guia__fala--some)';
+    const copiado = () => pg.evaluate(() => navigator.clipboard.readText());
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+    for (const modo of ['ia', 'mao']) {
+      if (modo === 'mao') {
+        for (let i = 0; i < 5; i++) await pg.click('.guia__passar .botao--vidro');
+        await pg.click(`${ativa} [data-guia-modo=mao]`);
       }
-      if (i < total) await pg.click('.guia .botao--branco');
+      const total = Number((await t.texto(pg, `${ativa} small`)).match(/de (\d+)/)[1]);
+      let botoes = '';
+      for (let i = 1; i <= total; i++) {
+        t.conferir((await t.texto(pg, `${ativa} small`)) === `Passo ${i} de ${total}`, `${modo}: esperava o passo ${i}`);
+        await t.semVazar(pg, '.guia', `${modo} ${i} ${largura}`);
+        const v = await pg.evaluate(() => {
+          const r = (s) => document.querySelector(s).getBoundingClientRect();
+          const ip = document.querySelector('.ip'), m = ip.getBoundingClientRect(), tela = document.querySelector('.ip-tela').getBoundingClientRect(), v = [];
+          const aneis = [...ip.querySelectorAll('.ip-anel, .ip-toque')].map((a) => a.getBoundingClientRect());
+          if (!aneis.length) v.push('sem anel');
+          if (aneis.some((a) => a.left < m.left || a.right > m.right || a.top < m.top + 3 || a.bottom > m.bottom - 3)) v.push('anel cortado');
+          if (tela.top > m.top + 1 || tela.bottom < m.bottom - 1) v.push('moldura com vazio');
+          if (m.height < 200) v.push(`desenho com ${Math.round(m.height)} px`);
+          if ([...ip.querySelectorAll('.ip-bloco, .ip-frase, .ip-linha')].some((e) => e.scrollWidth > e.clientWidth + 1)) v.push('texto passa da peça');
+          const b = r('.guia__passar');
+          if (b.bottom > innerHeight) v.push('botões fora da tela');
+          return { falhas: v.join(), botoes: [...document.querySelectorAll('.guia__passar button')].map((x) => [x.offsetLeft, x.offsetTop, x.offsetWidth, x.offsetHeight]).join('|') };
+        });
+        t.conferir(!v.falhas, `${modo} ${i} ${largura}: ${v.falhas}`);
+        t.conferir(!botoes || v.botoes === botoes, `${modo} ${i} ${largura}: os botões saíram do lugar`);
+        botoes = v.botoes;
+        await t.print(pg, `guia-${modo}-${tema}-${largura}-${String(i).padStart(2, '0')}`);
+        if (modo === 'ia' && i === 2) {
+          await pg.click(`${ativa} [data-copiar]`);
+          const pedido = await copiado();
+          t.conferir(/app Carteira/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
+        }
+        if (modo === 'ia' && i === 5) { // foi ao Atalhos e o app recarregou: volta no mesmo passo
+          await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('a[href="#/notificacoes"]');
+          await pg.evaluate(() => localStorage.setItem('norte:guia-aberto', String(Date.now())));
+          await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('.guia');
+        }
+        if (i < total) await pg.click('.guia__passar .botao--branco');
+      }
     }
-    const resultado = (re) => pg.waitForFunction((x) => new RegExp(x).test(document.querySelector('[data-resultado]').textContent), re);
-    await pg.click('[data-testar]'); await resultado('ainda não mandou');
+    const nota = (re) => pg.waitForFunction((x) => new RegExp(x).test(document.querySelector('.guia__nota').textContent), re);
+    await pg.click('[data-guia-conferir]'); await nota('ainda não mandou');
     por(' |  | '); // o atalho rodado à mão, sem notificação
-    await pg.click('[data-testar]'); await resultado('Tudo certo');
+    await pg.click('[data-guia-conferir]'); await nota('Tudo certo');
+    await pg.click('[data-guia-fechar]'); await pg.waitForSelector('.guia', { state: 'detached' });
+    t.conferir(/Funcionando/.test(await t.texto(pg, '[data-resultado]')), 'a tela não diz que funciona');
+    await t.semVazar(pg, '.cheg-tela', `tela ${largura}`);
     await t.print(pg, `notificacoes-tela-${tema}-${largura}`, true);
+    await pg.click('[data-testar]'); await pg.waitForFunction(() => /Tudo certo/.test(document.querySelector('[data-resultado]').textContent));
 
     caixa = []; TEXTOS.forEach((x, i) => por(x, i));
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
@@ -79,7 +107,7 @@ const TEXTOS = [
     await pg.click('[data-lancar-todas]'); await pg.waitForSelector('.folha', { state: 'detached' });
     const novas = (await gravadas()).slice(antes);
     t.conferir(JSON.stringify(novas) === JSON.stringify([['Posto Shell', 45.9, 'debito', 'Despesa'], ['Joao Souza', 80, '', 'Receita'], ['Maria da Silva', 50, 'pix', 'Despesa']]), `gravou ${JSON.stringify(novas)}`);
-    t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 7, 'não limpou a caixa');
+    t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 8, 'não limpou a caixa');
     t.conferir(await pg.locator('.cheg-aviso').count() === 0, 'aviso ficou depois de conferir tudo');
 
     proibido = true;
