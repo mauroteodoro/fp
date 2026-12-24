@@ -17,6 +17,7 @@ import { BANCOS } from '../dados/bancos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { falar } from './frases.js';
 import { consultar, cuidado, emTrabalho, mesDaPergunta } from './consultas.js';
+import { lerPeriodoLongo } from './periodos.js';
 
 export const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const centavos = (n) => Math.round(n * 100) / 100;
@@ -41,6 +42,8 @@ export function lerPeriodo(t, hoje = new Date()) {
   const futuro = /\b(vou|vai|vao|proximo|que vem)\b/.test(t);
   const um = (d, nome) => ({ de: d, ate: d, nome, tipo: 'dias' });
   const faixa = (de, ate, nome) => ({ de, ate, nome: nome || `de ${curta(de)} a ${curta(ate)}`, tipo: 'dias' });
+  const longo = lerPeriodoLongo(t, hoje);
+  if (longo) return longo;
   let x;
   if (/\banteontem\b/.test(t)) return um(mais(h, -2), 'anteontem');
   if (/\bontem\b/.test(t)) return um(mais(h, -1), 'ontem');
@@ -175,16 +178,16 @@ export function comparar(dados, periodo, hoje, filtro) {
 
 // ---------- Filtro ("com mercado", "no Itaú") ----------
 
-const APELIDOS = { delivery: /delivery|ifood|i-food|lanche|rappi/, combustivel: /gasolina|combustivel|etanol|alcool|diesel/, aplicativo: /\buber\b|\b99\b|aplicativo/, mercado: /\bmercado\b(?! pago)|supermercado/, assinaturas: /assinatura/ };
+const APELIDOS = { delivery: /delivery|ifood|i-food|lanche|rappi/, combustivel: /gasolina|combustivel|etanol|alcool|diesel|abastec\w*/, aplicativo: /\buber\b|\b99\b|aplicativo/, mercado: /\bmercado\b(?! pago)|supermercado/, assinaturas: /assinatura/ };
 const NOME_HABITO = { delivery: 'delivery e lanches', combustivel: 'combustível', aplicativo: 'carro por aplicativo', mercado: 'mercado', assinaturas: 'assinaturas' };
 
 export function lerFiltro(t, dados) {
   t = t.replace(/\bcomidas?\b/, 'alimentacao').replace(/\bremedios?\b/, 'saude').replace(/\b(roupas?|sapatos?|tenis)\b/, (x) => (listaDeCategorias(dados).some((c) => semAcento(c.nome) === 'vestuario') ? 'vestuario' : x));
-  for (const [id, re] of Object.entries(APELIDOS)) if (re.test(t)) return { nome: NOME_HABITO[id], passa: (l) => habitoDe(l)?.id === id };
+  for (const [id, re] of Object.entries(APELIDOS)) if (re.test(t)) return { nome: NOME_HABITO[id], dito: t.match(re)[0], passa: (l) => habitoDe(l)?.id === id };
   const cats = listaDeCategorias(dados);
   for (const c of cats) for (const s of c.subcategorias || []) {
     const n = semAcento(s);
-    if (n.length > 3 && t.includes(n)) return { nome: s.toLowerCase(), passa: (l) => semAcento(l.subcategoria) === n };
+    if (n.length > 3 && t.includes(n)) return { nome: s.toLowerCase(), passa: (l) => semAcento(l.subcategoria) === n || (!l.subcategoria && semAcento(l.descricao).includes(n)) };
   }
   for (const c of cats) {
     const n = semAcento(c.nome);
@@ -192,6 +195,8 @@ export function lerFiltro(t, dados) {
   }
   const banco = lerBanco(t, dados);
   if (banco) return { nome: banco.nome, onde: true, passa: (l) => banco.ids.includes(l.contaId || 'c_padrao') };
+  const pago = !/fatura|limite/.test(t) && t.match(/\b(?:no|em|via|por|pelo|com|de|cartao de) (pix|debito|credito|dinheiro vivo|especie)\b/);
+  if (pago) { const id = { pix: 'pix', debito: 'debito', credito: 'credito' }[pago[1]] || 'dinheiro'; return { nome: { pix: 'Pix', debito: 'débito', credito: 'cartão de crédito', dinheiro: 'dinheiro vivo' }[id], onde: true, dito: pago[1], passa: (l) => l.forma === id }; }
   const vale = t.match(/\bvale[ -]?(refeicao|alimentacao|transporte|combustivel)\b/);
   if (vale) return { nome: `vale-${vale[1].replace('cao', 'ção')}`, passa: (l) => { const x = semAcento(`${l.descricao} ${l.subcategoria}`); return x.includes('vale') && x.includes(vale[1]); } };
   t = t.replace(/\b(com|no|na|em|de) (?:o|a|os|as|meu|minha|meus|minhas) /g, '$1 ');
@@ -203,7 +208,7 @@ export function lerFiltro(t, dados) {
   }
   return null;
 }
-const NAO_E_TERMO = new RegExp(`^(${MESES.join('|')}|mes|meses|semana|ano|dia|dias|hoje|ontem|anteontem|total|geral|conta|casa|que|tudo|ultim[oa]s?|passad[oa]|esse|este|essa|esta|\\d+|quanto|meu|minha|resumo|compras?|gastos?|dinheiro|credito|debito|pix)$`);
+const NAO_E_TERMO = new RegExp(`^(${MESES.join('|')}|bimestre|trimestre|quadrimestre|semestre|quinzena|(?:primeir|segund|terceir|quart|quint|sext)[oa]|fim|final|media|comparacao|relacao|anterior|retrasad[oa]|dinheiro|mes|meses|semana|ano|dia|dias|hoje|ontem|anteontem|total|geral|conta|casa|que|tudo|ultim[oa]s?|passad[oa]|esse|este|essa|esta|\\d+|quanto|meu|minha|resumo|compras?|gastos?|dinheiro|credito|debito|pix)$`);
 
 /** O banco ou a conta citada: { nome, ids }. */
 function lerBanco(t, dados) {
@@ -502,7 +507,7 @@ const RE_INICIO = /\b(?:a partir|a come[çc]ar|come[çc]ando|come[çc]a) (?:de|d
 
 /** Pediu para lançar e não disse o valor: o que falta perguntar, sem mandar a pessoa para outra tela. */
 function pedidoSemValor(t) {
-  if (/\?|\b(quanto|quantos|quais|qual|onde|quando|como|posso|devo|apag|exclu|edit)/.test(t) || lerValor(t)) return false;
+  if (/\?|\b(quanto|quantos|quantas|quais|qual|onde|quando|como|posso|devo|apag|exclu|edit)/.test(t) || lerValor(t)) return false;
   return VEM_GASTO.test(t) || (VERBO_LANCA.test(t) && /\b(gasto|despesa|conta|compra|entrada|receita|lancamento|mensalidade|assinatura)\b/.test(t));
 }
 
@@ -510,7 +515,7 @@ function lerLancamento(fala, dados, hoje) {
   const { resto: original, observacao } = separar(fala, dados);
   const t = semAcento(original);
   const entrada = VERBO_ENTRADA.test(t) && !VERBO_SAIDA.test(t);
-  const pergunta = /\?|\b(quanto|quantos|quais|qual|onde|quando|como|posso|devo)\b/.test(t);
+  const pergunta = /\?|\b(quanto|quantos|quantas|quais|qual|onde|quando|como|posso|devo)\b/.test(t);
   if (pergunta || !(VERBO_SAIDA.test(t) || VERBO_ENTRADA.test(t) || VERBO_LANCA.test(t) || VEM_GASTO.test(t) || RE_INICIO.test(original))) return null;
   const v = lerValor(t);
   if (!v) return null;
@@ -628,7 +633,7 @@ const PERGUNTA_NOME = 'Do que é? Por exemplo: academia, aluguel, presente.';
 /** Pedido de opinião, motivo ou plano: aí a conversa vale mais que o número. */
 const pedeConversa = (t) => /por ?que\b|explic|\bacha\b|opini|conselho|ideia|planej|estrateg|me ajud|\be se\b(?! eu (comprar|gastar))|deveria|melhor (forma|jeito)|o que (eu )?(faco|devo)/.test(t);
 const RE_QUANDO = new RegExp(`\\b(?:(?:em|de|do|no) )?(?:${RE_MES}(?: de \\d{4})?|mes que vem|proximo mes|mes passado|(?:este|esse|neste|nesse) mes)\\b`);
-const CONHECIDAS = new RegExp(`^(${MESES.join('|')}|a|o|as|os|e|eu|me|meu|meus|minha|minhas|de|da|do|das|dos|em|no|na|nos|nas|ate|com|para|pra|por|pelo|pela|um|uma|que|qual|quais|quanto|quantos|quanta|onde|como|ja|ainda|so|mais|maior|maiores|total|geral|tudo|foi|foram|fui|esta|estou|to|ta|estao|tenho|tem|ha|hoje|ontem|anteontem|amanha|agora|dia|dias|semana|semanas|mes|meses|ano|passad[oa]|ultim[oa]s?|proxim[oa]s?|este|esse|neste|nesse|essa|nesta|nessa|vem|entre|desde|gast[a-z]*|pag[a-z]*|compr[a-z]*|despesas?|saiu|sair|saida|saidas|entr[a-z]*|receb[a-z]*|ganh[a-z]*|receitas?|renda|resumo|balanco|panorama|saldo|contas?|banco|bancos|dinheiro|reais|fatura|faturas|cartao|cartoes|credito|debito|pix|limite|disponivel|posso|pode|folga|vou|vai|vao|voce|vc|diz|diga|mostra|mostre|ver|quero|saber|favor|anda|indo|lista|categoria|categorias|valor|\\d.*)$`);
+const CONHECIDAS = new RegExp(`^(${MESES.join('|')}|a|o|as|os|e|eu|me|meu|meus|minha|minhas|de|da|do|das|dos|em|no|na|nos|nas|ate|com|para|pra|por|pelo|pela|um|uma|que|qual|quais|quanto|quantos|quanta|onde|como|ja|ainda|so|mais|maior|maiores|total|geral|tudo|foi|foram|fui|esta|estou|to|ta|estao|tenho|tem|ha|hoje|ontem|anteontem|amanha|agora|dia|dias|semana|semanas|mes|meses|ano|bimestre|trimestre|quadrimestre|semestre|quinzena|primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|fim|final|passad[oa]|anterior|ultim[oa]s?|proxim[oa]s?|este|esse|neste|nesse|deste|desse|desta|dessa|essa|nesta|nessa|vem|entre|desde|gast[a-z]*|pag[a-z]*|compr[a-z]*|despesas?|saiu|sair|saida|saidas|entr[a-z]*|receb[a-z]*|ganh[a-z]*|receitas?|renda|resumo|balanco|panorama|saldo|contas?|banco|bancos|dinheiro|reais|fatura|faturas|cartao|cartoes|credito|debito|pix|limite|disponivel|posso|pode|folga|vou|vai|vao|voce|vc|diz|diga|mostra|mostre|ver|quero|saber|favor|anda|indo|lista|categoria|categorias|valor|\\d.*)$`);
 /** Toda palavra do pedido foi entendida? Se sobrou alguma, a resposta pode não ser sobre ela. */
 function conhece(t, filtro, dados) {
   const nomes = semAcento([filtro?.nome || '', ...dados.contas.map((c) => c.nome), ...Object.values(BANCOS).map((b) => b.nome)].join(' '));
@@ -672,7 +677,7 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   const c = consultar(pedido, dados, { hoje, tom, filtro }) || (segue ? consultar(`${ctx.pergunta} ${t}`, dados, { hoje, tom, filtro }) : null);
   if (c) {
     const guarda = /^dinheiro|^mes$|^pagar$/.test(c.assunto);
-    return { texto: c.texto, entendeu: true, certo: c.certo && (c.assunto === 'conceito' || !pedeConversa(t)), ctx: { assunto: null, pergunta: guarda ? (segue && !/^e d/.test(t) ? ctx.pergunta : t.replace(RE_QUANDO, ' ')) : null, quando } };
+    return { texto: c.texto, entendeu: true, certo: c.certo && (c.assunto === 'conceito' || !pedeConversa(t)), assunto: c.assunto, ctx: { assunto: null, pergunta: guarda ? (segue && !/^e d/.test(t) ? ctx.pergunta : t.replace(RE_QUANDO, ' ')) : null, quando } };
   }
   const mesAtual = mesInteiro(hoje.getFullYear(), hoje.getMonth(), 'neste mês');
   let assunto = null;
@@ -681,12 +686,13 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   else if (/fatura|limite do cartao/.test(t)) assunto = 'fatura';
   else if (/resumo|balanco|panorama|como (eu )?(estou|to|ta|fui|foi|anda)/.test(t)) assunto = 'resumo';
   else if (/saldo|quanto (eu )?(tenho|tem)\b|quanto ha\b/.test(t)) assunto = 'saldo';
+  else if (/\bgastei\b.*\b(ganhei|recebi)\b|\b(ganhei|recebi)\b.*\bgastei\b/.test(t)) assunto = 'resumo';
   else if (/entrou|recebi|ganhei|\b(vai|vao) cair\b|\bcaiu\b|entradas?\b|receitas?\b|renda\b|vou receber|vai entrar/.test(t)) assunto = 'entradas';
   else if (/maior(es)? (gasto|despesa|compra)|onde .*(gast|foi|indo)|em que .*gast|gastando mais/.test(t)) assunto = 'onde';
   else if (/gast|saiu|paguei|despesa|torrei|quanto foi|vou pagar|a pagar/.test(t)) assunto = 'gastos';
   else if (periodo && ctx.assunto && t.length < 40) assunto = ctx.assunto;
   else if (periodo || (filtro && ctx.assunto && t.length < 25)) assunto = ctx.assunto || (filtro ? 'gastos' : 'resumo');
-  if (!assunto && !/\?|\b(quanto|quantos|quais|qual|onde|quando|como|quem|posso|devo|por ?que)\b/.test(t) && t.length < 80) {
+  if (!assunto && !/\?|\b(quanto|quantos|quantas|quais|qual|onde|quando|como|quem|posso|devo|por ?que)\b/.test(t) && t.length < 80) {
     // "gasolina 50": sem verbo, mas é um gasto
     const f_ = entenderFala(original, dados, hoje);
     if (f_ && !f_.falta) return feito('Confere antes de eu salvar:', { rascunho: f_, certo: true });
@@ -696,7 +702,9 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   const p = periodo || (/^e\b/.test(t) && ctx.periodo) || mesAtual;
   const f = filtro || (/^e\b/.test(t) && !filtro && periodo ? ctx.filtro : null);
   ctx = { assunto, periodo: p, filtro: f };
-  const certo = assunto !== 'dicas' && !pedeConversa(t) && conhece(t, f, dados);
+  // "tô de boa em fevereiro?": uma palavra solta que não é gasto nenhum não vira "gastos com boa"
+  const chute = f && /^“/.test(f.nome) && assunto === 'gastos' && !/gast|saiu|pag|despesa|torrei|compr/.test(t);
+  const certo = !chute && assunto !== 'dicas' && !pedeConversa(t) && conhece(t, f, dados);
   const feitoCerto = (texto) => ({ texto, entendeu: true, certo, ctx });
   if (assunto === 'dicas') return feitoCerto(dicas(dados, hoje, tom));
   if (assunto === 'pode') return feitoCerto(respostaPodeGastar(dados, hoje, tom));

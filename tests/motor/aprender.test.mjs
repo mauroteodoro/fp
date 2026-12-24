@@ -28,7 +28,7 @@ test('na dúvida, não aprende nem usa', () => {
   assert.equal(recordar(m, 'o que não é uma debênture', 'acolhedor'), null);
   esquecer(m, 'o que é uma debênture');
   assert.equal(m.size, 0);
-  for (let i = 0; i < MAXIMO + 5; i++) aprender(m, `pergunta ${String.fromCharCode(97 + (i % 26))}${String.fromCharCode(97 + Math.floor(i / 26))} nova`, { forma: 'saldo' }, hoje);
+  for (let i = 0; i < MAXIMO + 5; i++) aprender(m, `pergunta z${String.fromCharCode(97 + (i % 26))}x${String.fromCharCode(97 + Math.floor(i / 26))}q nova`, { forma: 'saldo' }, hoje);
   assert.equal(m.size, MAXIMO);
 });
 
