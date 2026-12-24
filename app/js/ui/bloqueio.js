@@ -3,6 +3,7 @@
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
 import { logotipo } from './marca.js';
+import { surgir } from './abertura.js';
 import * as pin from '../dados/pin.js';
 
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
@@ -49,9 +50,8 @@ function teclado({ titulo, texto = '', aoCompletar, confere = false, biometria, 
     clearTimeout(relogio);
     removeEventListener('keydown', tecla, true);
     parados.forEach((x) => { x.inert = false; });
-    el.style.pointerEvents = 'none';
-    const sai = el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 200, easing: 'ease-out', fill: 'forwards' });
-    sai.finished.finally(() => el.remove());
+    el.remove();
+    surgir(200);
     aoFechar?.();
   };
   async function por(n) {

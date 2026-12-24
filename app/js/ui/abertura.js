@@ -5,8 +5,7 @@
 //   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
 //   4. o V dá lugar à foto da pessoa (ou às iniciais).
 // Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
-// mesmo, do primeiro quadro ao último (a camada do index.html), e só a opacidade
-// dele muda: trocar de fundo no meio fazia a parte de baixo piscar no iPhone.
+// mesmo, do primeiro quadro ao último, e nunca fica meio transparente: ver `surgir`.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 import { PEDRAS, LETRAS, SIMBOLO, LOGOTIPO } from './marca.js';
 
@@ -43,29 +42,40 @@ export function paginaPronta() {
   Promise.race([letra, new Promise((ok) => setTimeout(ok, 800))]).then(() => requestAnimationFrame(() => requestAnimationFrame(liberar)));
 }
 
+/** O que tem desenho na tela, sem os fundos lisos que a cobrem inteira. */
+const conteudo = () => document.querySelectorAll('#norte > :not(.barra-telas), .barra-telas > *, .bloqueio > *');
+/**
+ * A tela aparece (ou some, com `de` 1 e `ate` 0) pelo conteúdo. Nunca pelo fundo:
+ * desfazer uma camada lisa sobre outra da mesma cor arredonda a mistura ora para um
+ * tom, ora para o vizinho. No escuro cada tom pesa, e a tela inteira piscava.
+ */
+export function surgir(ms, { de = 0, ate = 1, curva: easing = 'ease-out' } = {}) {
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : ms;
+  return Promise.all([...conteudo()].map((el) => el.animate([{ opacity: de }, { opacity: ate }], { duration, easing, fill: ate ? 'none' : 'forwards' }).finished.catch(() => {})));
+}
+
 /**
  * Sem a cena (o app se atualizou ou o iPhone recarregou a página): o fundo liso
- * cobre a montagem e se desfaz uma vez só. Se demorar, mostra o "Carregando".
+ * cobre a montagem e sai de uma vez, com o conteúdo surgindo. Se demorar, mostra o "Carregando".
  */
 if (document.documentElement.classList.contains('abre-direto')) {
   Promise.race([pagina, new Promise((ok) => setTimeout(ok, 1500))]).then(() => {
     const capa = document.querySelector('.abertura-inicial');
     if (!capa) return;
-    capa.style.pointerEvents = 'none';
-    capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 220, easing: 'ease-out', fill: 'forwards' }).finished.finally(() => {
-      capa.remove();
-      document.documentElement.classList.remove('abre-direto');
-    });
+    surgir(220);
+    capa.remove();
+    document.documentElement.classList.remove('abre-direto');
   });
 }
 
 /** Cobre a tela com o fundo antes de recarregar, para a troca de versão não piscar. */
 export function cobrirTela() {
-  const capa = document.createElement('div');
-  capa.className = 'abertura-inicial abertura-inicial--so-fundo';
-  capa.style.display = 'block';
-  document.body.append(capa);
-  return capa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
+  return surgir(160, { de: 1, ate: 0, curva: 'ease-in' }).then(() => {
+    const capa = document.createElement('div');
+    capa.className = 'abertura-inicial abertura-inicial--so-fundo';
+    capa.style.display = 'block';
+    document.body.append(capa);
+  });
 }
 
 let acabou = Promise.resolve();
@@ -170,11 +180,12 @@ export function tocarAbertura(alvo, revelar = []) {
     inicial.className = 'abertura-inicial abertura-inicial--so-fundo';
     document.body.append(inicial);
   }
-  // o fundo se desfaz enquanto a palavra sobe
+  // o conteúdo surge enquanto a palavra sobe; o fundo só dá lugar ao da página, igual
   let desfazendo = false;
   const desfazer = () => {
     desfazendo = true;
-    inicial.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' });
+    surgir(380, { curva: 'cubic-bezier(.45, 0, .2, 1)' });
+    inicial.style.visibility = 'hidden';
   };
   // as pedras seguem caindo no HTML; o canvas entra quando a última assenta
   const empilhado = Promise.race([
