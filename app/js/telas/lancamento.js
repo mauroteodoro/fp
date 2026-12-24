@@ -6,6 +6,7 @@ import { nomeDoModelo } from '../ui/cartao-visual.js';
 import { html, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
+import { topoFolha } from '../ui/campos.js';
 import { estado } from '../ui/estado.js';
 import { lerDataBR, dataBR, dataISO, diasNoMes, nomeMes } from '../motor/datas.js';
 import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
@@ -147,8 +148,8 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   return html`
   <form class="form-lanc" data-form="lancamento" data-natureza="${natureza}" ${editando ? html`data-editando="1"` : ''} novalidate>
     ${editando ? '' : abasNovo(natureza === 'Receita' ? 'entrada' : 'saida')}
-    <div class="lanc-titulo"><h2 class="folha__titulo">${editando ? 'Editar lançamento' : receita ? 'Nova entrada' : 'Novo gasto'}</h2>
-      ${editando ? '' : html`<button type="button" class="ini-mais" data-voz>${icone('microfone', 16)}<span class="rot">Falar</span></button>`}</div>
+    ${editando ? topoFolha('Editar lançamento') : html`<div class="lanc-titulo"><h2 class="folha__titulo">${receita ? 'Nova entrada' : 'Novo gasto'}</h2>
+      <button type="button" class="ini-mais" data-voz>${icone('microfone', 16)}<span class="rot">Falar</span></button></div>`}
     ${editando ? '' : html`<div data-voz-caixa></div>`}
     ${campoValor(item ? paraNumero(item.valor) : 0)}
     ${campo('Descrição', html`<input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required>`)}
@@ -267,9 +268,10 @@ function mascaraMoeda(input) {
 
 /**
  * Abre o formulário. `modo`: 'saida' | 'entrada' | 'transferencia' | 'editar'.
+ * `sobre`: abre por cima da folha atual, com seta para voltar a ela.
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
-export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null } = {}) {
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false } = {}) {
   let anexos = item ? anexosDoDoc(item) : [];
   let anexosMudaram = false;
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
@@ -384,6 +386,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
 
   const folha = abrirFolha(montarForm(modo), {
     rotulo: modo === 'editar' ? 'Editar lançamento' : 'Novo lançamento',
+    sobre,
     aoClicar: (e, fl) => {
       const aba = e.target.closest('[data-aba]');
       if (aba) { calar(); fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); return; }

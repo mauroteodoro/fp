@@ -11,6 +11,7 @@ import { montarInicio, montarContas } from './telas/painel.js';
 import { montarSalario } from './telas/salario.js';
 import { montarMetas } from './telas/metas.js';
 import { montarAnalise } from './telas/analise.js';
+import { montarRitmo } from './telas/ritmo.js';
 import { montarCartoes } from './telas/cartoes.js';
 import { montarCalendario } from './telas/calendario.js';
 import { montarInvestimentos } from './telas/investimentos.js';
@@ -60,7 +61,7 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', ajustes: 'Configurações' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', ajustes: 'Configurações' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -96,9 +97,9 @@ function abrirMais() {
     aoClicar: (e) => {
       const b = e.target.closest('.mais__item');
       if (!b) return;
+      if (b.hasAttribute('data-assistente-mais')) { conversar({ sobre: true }); return; }
       folha.fechar();
-      if (b.hasAttribute('data-assistente-mais')) conversar();
-      else location.hash = `#/${b.dataset.ir}`;
+      location.hash = `#/${b.dataset.ir}`;
     },
   });
 }
@@ -114,7 +115,12 @@ function mostrarTela() {
   else if (atual === 'metas') montarMetas(caixa, dadosAtuais);
   else if (atual === 'calendario') montarCalendario(caixa, dadosAtuais);
   else if (atual === 'investimentos') montarInvestimentos(caixa, dadosAtuais);
-  else if (atual === 'analise') montarAnalise(caixa, dadosAtuais);
+  else if (atual === 'ritmo') montarRitmo(caixa, dadosAtuais);
+  else if (atual === 'analise') {
+    const mesAtual = location.hash === '#/analise/mes';
+    if (mesAtual) history.replaceState(history.state, '', '#/analise');
+    montarAnalise(caixa, dadosAtuais, { mesAtual });
+  }
   else if (atual === 'cartoes') montarCartoes(caixa, dadosAtuais);
   else if (atual === 'contas') montarContas(caixa, dadosAtuais);
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
@@ -126,7 +132,8 @@ function mostrarTela() {
     if (guia) history.replaceState(history.state, '', '#/perfil');
     montarPerfil(caixa, dadosAtuais, { abrirGuia: guia, aoMudar: atualizarBarra });
   } else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
-  if (!NA_BARRA.some(([x]) => x === atual)) {
+  // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
+  if (!NA_BARRA.some(([x]) => x === atual) || (history.state?.de && atual !== 'inicio')) {
     caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela"><button type="button" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
   }
   if (atual === 'inicio' || atual === 'analise') {
@@ -138,13 +145,15 @@ function mostrarTela() {
   scrollTo(0, 0);
 }
 /** Redesenha a tela quando o assistente salva algo, sem fechar a conversa. */
-const conversar = () => abrirAssistente(dadosAtuais, { aoMudar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
+const conversar = (opcoes) => abrirAssistente(dadosAtuais, { ...opcoes, aoMudar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
 // O caminho andado dentro do app: cada tela aberta tem um número no histórico.
 // Voltar e avançar (botão ou dedo) só passam pelo que já foi aberto.
 history.scrollRestoration = 'manual';
 let pos = history.state?.i ?? 0;
 let ultima = pos;
-history.replaceState({ i: pos }, '');
+history.replaceState({ ...history.state, i: pos }, '');
+/** O toque que está trocando de tela foi na barra? (então não há "de onde veio") */
+let pelaBarra = false;
 /** Como cada tela ficou ao sair dela, para a prévia do gesto e a volta no mesmo ponto. */
 const fotos = new Map();
 function fotografar() {
@@ -158,10 +167,11 @@ function fotografar() {
 /** Acerta a posição depois de trocar o endereço. Devolve true se foi voltar/avançar. */
 function registrar() {
   const i = history.state?.i;
-  if (i !== undefined) { pos = i; ultima = Math.max(ultima, pos); return true; }
+  if (i !== undefined) { pelaBarra = false; pos = i; ultima = Math.max(ultima, pos); return true; }
   pos += 1;
   ultima = pos;
-  history.replaceState({ i: pos }, '');
+  history.replaceState({ i: pos, de: !pelaBarra }, '');
+  pelaBarra = false;
   for (const k of fotos.keys()) if (k >= pos) fotos.delete(k);
   return false;
 }
@@ -209,7 +219,9 @@ addEventListener('hashchange', () => {
 // o destaque muda no instante do toque, antes de a tela ser montada
 norte.addEventListener('click', (e) => {
   const a = e.target.closest('.barra-telas a');
-  if (a) marcarAba(a.parentElement, a.getAttribute('href').slice(2));
+  if (!a) return;
+  pelaBarra = a.getAttribute('href') !== location.hash;
+  marcarAba(a.parentElement, a.getAttribute('href').slice(2));
 });
 // o Safari do iPhone só mostra o botão afundando se houver um ouvinte de toque
 document.addEventListener('touchstart', () => {}, { passive: true });

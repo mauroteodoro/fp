@@ -36,7 +36,7 @@ function cartaoConfirmar(dados, fala, i) {
 const balao = (dados, fala, i) => html`<li class="as-fala as-fala--${fala.de}">
   <p>${ocultar(fala.texto)}</p>${fala.rascunho ? cartaoConfirmar(dados, fala, i) : ''}</li>`;
 
-export function abrirAssistente(dados, { aoMudar } = {}) {
+export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   if (conversa.dono !== dados) conversa = { dono: dados, falas: [], ctx: {} };
   if (!conversa.falas.length) conversa.falas.push({ de: 'ele', texto: falar(tomAtual(), 'oi') });
   let ocupado = false;
@@ -97,6 +97,7 @@ export function abrirAssistente(dados, { aoMudar } = {}) {
   }
 
   folha = abrirFolha(conteudo(), {
+    sobre,
     rotulo: 'Assistente',
     aoClicar: (e) => {
       const b = e.target.closest('button');

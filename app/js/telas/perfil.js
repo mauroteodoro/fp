@@ -295,19 +295,20 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
    * Passo do tutorial: o fundo fica escuro o tempo todo (sem piscar), o conteúdo
    * entra deslizando e a altura da folha acompanha, sem pulo.
    */
-  function abrirPasso(i) {
+  function abrirPasso(i, lado = 1) {
     const passos = passosDaPessoa(dados.perfil);
     passo = i;
     const caixa = folha && document.body.contains(folha.el) ? folha.el.querySelector('.folha') : null;
     const antes = caixa?.offsetHeight;
     abrir(FOLHAS[passos[i]](dados, new Date(), { guia: true, botao: i === passos.length - 1 ? 'Concluir' : 'Continuar' }), 'Seus dados');
     folha.corpo.querySelector('form').insertAdjacentHTML('afterbegin', html`<div class="per-passos" role="img" aria-label="Passo ${i + 1} de ${passos.length}">${passos.map((_, k) => html`<i class="${k <= i ? 'ok' : ''}"></i>`)}</div>`.__html);
+    folha.aoVoltar(i > 0 ? () => abrirPasso(i - 1, -1) : null);
     folha.el.classList.add('guia');
     const folhaEl = folha.el.querySelector('.folha');
     if (antes && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const tempo = { duration: 280, easing: 'cubic-bezier(.22, .9, .28, 1)' };
       folhaEl.animate([{ height: `${antes}px` }, { height: `${folhaEl.offsetHeight}px` }], tempo);
-      folha.corpo.animate([{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], tempo);
+      folha.corpo.animate([{ opacity: 0, transform: `translateX(${28 * lado}px)` }, { opacity: 1, transform: 'none' }], tempo);
     }
   }
 

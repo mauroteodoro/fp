@@ -1,37 +1,84 @@
 // Folha: painel que sobe de baixo no celular e abre na lateral no computador.
-// Uma folha por vez; abrir outra troca o conteúdo. Fecha pelo X, tocando fora,
+// Uma folha à vista por vez. Quem abre um passo a mais (`avancar`, ou outra folha
+// com `sobre`) ganha a seta de voltar no alto; o X fecha tudo. Fecha pelo X, tocando fora,
 // com Esc ou, no celular, arrastando a folha para baixo quando ela está no topo. Com a folha aberta, a tela de trás não rola.
 import { montar } from './dom.js';
+import { icone } from './icones.js';
 
 let atual = null;
 
 /**
  * Abre uma folha com `conteudo` (html``). `aoClicar(evento, folha)` recebe os
- * cliques de dentro. Devolve { el, fechar, trocar }.
+ * cliques de dentro. Com `sobre`, a folha aberta espera por baixo e a seta volta
+ * a ela. Devolve { el, corpo, fechar, trocar, avancar, voltar, aoVoltar, refazer }.
+ * O conteúdo pode ser uma função: aí ele é refeito com os dados de agora ao
+ * voltar e em refazer().
  */
-export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe' } = {}) {
-  fecharFolha(true);
+export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe', sobre = false } = {}) {
+  const anterior = sobre ? atual : null;
+  if (!anterior) fecharFolha(true);
   const fundo = document.createElement('div');
-  fundo.className = 'folha-fundo';
+  fundo.className = `folha-fundo${anterior ? ' folha-fundo--sobre' : ''}`;
   fundo.innerHTML = `<div class="folha" role="dialog" aria-modal="true"><div class="folha__corpo"></div></div>`;
   fundo.querySelector('.folha').setAttribute('aria-label', rotulo);
   const corpo = fundo.querySelector('.folha__corpo');
-  montar(corpo, conteudo);
+  const caixa = fundo.querySelector('.folha');
+  const pilha = []; // passos de dentro desta folha: { fazer, nos, rolagem }
+  let fazer = conteudo, voltarProprio = null;
+  const porSeta = () => {
+    const topo = corpo.querySelector('.folha__topo');
+    if (!topo || topo.querySelector('[data-folha-voltar]') || !(pilha.length || voltarProprio || anterior)) return;
+    topo.classList.add('folha__topo--volta');
+    topo.insertAdjacentHTML('afterbegin', `<button type="button" class="botao-ic botao-ic--p" data-folha-voltar aria-label="Voltar">${icone('voltar', 18).__html}</button>`);
+  };
+  const desenhar = (novo) => { fazer = novo; montar(corpo, typeof novo === 'function' ? novo() : novo); porSeta(); };
   const aoTeclar = (e) => { if (e.key === 'Escape') fecharFolha(); };
   const folha = {
     el: fundo,
     corpo,
-    trocar: (novo) => { montar(corpo, novo); fundo.querySelector('.folha').scrollTop = 0; },
+    /** Troca o conteúdo no mesmo passo. `manterRolagem` para só atualizar o que se vê. */
+    trocar: (novo, { manterRolagem = false } = {}) => { desenhar(novo); if (!manterRolagem) caixa.scrollTop = 0; },
+    /** Abre um passo a mais; a seta volta ao conteúdo de agora, como ele ficou. */
+    avancar: (novo) => {
+      pilha.push({ fazer, nos: [...corpo.childNodes], rolagem: caixa.scrollTop });
+      corpo.replaceChildren();
+      desenhar(novo);
+      caixa.scrollTop = 0;
+    },
+    voltar: () => {
+      const p = pilha.pop();
+      if (p) {
+        if (typeof p.fazer === 'function') desenhar(p.fazer); else { fazer = p.fazer; corpo.replaceChildren(...p.nos); }
+        caixa.scrollTop = p.rolagem;
+      } else if (voltarProprio) voltarProprio();
+      else if (anterior) {
+        folha._limpar();
+        anterior.el.classList.add('folha-fundo--parada'); // reaparece sem repetir a entrada
+        fundo.replaceWith(anterior.el);
+        atual = anterior;
+        anterior._rolar();
+      } else fecharFolha();
+    },
+    /** A seta deste conteúdo chama `fn` (passo a passo que cuida da própria ordem). */
+    aoVoltar: (fn) => { voltarProprio = fn; corpo.querySelector('[data-folha-voltar]')?.remove(); porSeta(); },
+    /** Redesenha com os dados de agora, se o conteúdo for uma função. */
+    refazer: () => { if (typeof fazer === 'function') { const y = caixa.scrollTop; desenhar(fazer); caixa.scrollTop = y; } },
+    _anterior: anterior,
+    _rolar: () => { caixa.scrollTop = rolagem; },
+    _guardar: () => { rolagem = caixa.scrollTop; },
     fechar: () => fecharFolha(),
     _limpar: () => { document.removeEventListener('keydown', aoTeclar); aoFechar?.(); },
   };
+  let rolagem = 0;
+  desenhar(conteudo);
   fundo.addEventListener('click', (e) => {
+    if (e.target.closest('[data-folha-voltar]')) { folha.voltar(); return; }
     if (e.target === fundo || e.target.closest('button[data-fechar]')) { fecharFolha(); return; }
     aoClicar?.(e, folha);
   });
   document.addEventListener('keydown', aoTeclar);
   ligarArraste(fundo, fundo.querySelector('.folha'));
-  document.body.append(fundo);
+  if (anterior) { anterior._guardar(); anterior.el.replaceWith(fundo); } else document.body.append(fundo);
   document.body.classList.add('com-folha');
   document.documentElement.classList.add('com-folha');
   atual = folha;
@@ -41,7 +88,7 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe' } 
 export function fecharFolha(imediato = false) {
   if (!atual) return;
   const f = atual; atual = null;
-  f._limpar();
+  for (let x = f; x; x = x._anterior) x._limpar(); // as que esperavam por baixo também se vão
   document.body.classList.remove('com-folha');
   document.documentElement.classList.remove('com-folha');
   if (imediato) { f.el.remove(); return; }

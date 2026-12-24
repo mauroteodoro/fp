@@ -21,6 +21,8 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
 // Cada folha: como abrir (a partir da tela indicada) e um nome para o print.
 const SO = process.env.SO;
+// TEMA e LARGURA rodam só uma combinação (dá para rodar várias ao mesmo tempo)
+const { TEMA, LARGURA } = process.env;
 const FOLHAS = [
   ['metas', 'meta', async (pg) => pg.click('[data-meta]')],
   ['metas', 'editar-meta', async (pg) => { await pg.click('[data-meta]'); await pg.waitForSelector('[data-editar-meta]'); await pg.click('[data-editar-meta]'); }],
@@ -59,6 +61,7 @@ const FOLHAS = [
   const url = `http://localhost:${servidor.address().port}/app/`;
   for (const tema of ['claro', 'escuro']) {
     for (const largura of [320, 360, 390]) {
+      if ((TEMA && tema !== TEMA) || (LARGURA && largura !== Number(LARGURA))) continue;
       const tag = `${tema}-${largura}`;
       const ctx = await navegador.newContext({ viewport: { width: largura, height: 780 }, deviceScaleFactor: 2, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
       await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));

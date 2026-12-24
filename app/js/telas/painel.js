@@ -390,7 +390,7 @@ function confirmarApagar(c) {
   <p class="suave">Os lançamentos dela continuam existindo, mas deixam de contar no saldo. Um backup é feito antes.</p>
   <div class="folha__acoes">
     <button type="button" class="botao botao--perigo-cheio" data-confirmar-apagar="${c.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
-    <button type="button" class="botao botao--vidro" data-conta="${c.id}">Voltar</button>
+    <button type="button" class="botao botao--vidro" data-folha-voltar>Voltar</button>
   </div>`;
 }
 
@@ -449,8 +449,9 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     }
   }
 
+  /** `conteudo` como função é refeito ao voltar, com os saldos de agora. */
   const abrir = (conteudo, rotulo) => {
-    if (folha && document.body.contains(folha.el)) { folha.trocar(conteudo); return; }
+    if (folha && document.body.contains(folha.el)) { folha.avancar(conteudo); return; }
     folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
     folha.corpo.addEventListener('input', (e) => {
       if (e.target.matches('[data-moeda]')) mascara(e.target);
@@ -515,17 +516,21 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     }
   }
 
+  const folhaDaConta = (id) => () => html`${detalheConta(contaComSaldo(id), proj())}${cartoesDasContas(dados, [id])}`;
+  /** Algo mudou numa folha aberta por cima: a tela e a folha de baixo acompanham. */
+  const aoMudarPorCima = () => { renderizar(); folha?.refazer(); };
+
   async function aoClicarFolha(e, fl) {
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.conta) abrir(html`${detalheConta(contaComSaldo(d.conta), proj())}${cartoesDasContas(dados, [d.conta])}`, 'Conta');
-    else if (d.cartao) { fl.fechar(); abrirCartao(dados, d.cartao, { aoMudar: renderizar }); }
-    else if (d.novoCartao !== undefined) { fl.fechar(); abrirFormCartao(dados, { contaId: d.novoCartao, aoMudar: renderizar }); }
-    else if (d.recebeu) receber(d.recebeu);
+    if (d.conta) abrir(folhaDaConta(d.conta), 'Conta');
+    else if (d.cartao) abrirCartao(dados, d.cartao, { aoMudar: aoMudarPorCima, sobre: true });
+    else if (d.novoCartao !== undefined) abrirFormCartao(dados, { contaId: d.novoCartao, aoMudar: aoMudarPorCima, sobre: true });
+    else if (d.recebeu) receber(d.recebeu, true);
     else if (d.mover) abrirMover(d.mover);
     else if (d.guardar) abrirGuardar(d.guardar);
-    else if (b.hasAttribute('data-todos-meses')) { todosOsMeses = !todosOsMeses; abrir(folhaMeses(proj()), 'Meses'); }
+    else if (b.hasAttribute('data-todos-meses')) { todosOsMeses = !todosOsMeses; fl.trocar(folhaMeses(proj())); }
     else if (d.mesProj) { const p = proj(); abrir(detalheMes(p.meses[Number(d.mesProj)], p), 'Mês'); }
     else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');
     else if (d.atualizar) abrir(formAtualizar(contaComSaldo(d.atualizar)), 'Atualizar saldo');
@@ -546,7 +551,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     } else if (b.hasAttribute('data-sinal')) b.textContent = b.textContent === '−' ? '+' : '−';
   }
 
-  const receber = (tipo) => abrirRecebimento(dados, { ...mesDosSaldos(hoje()), tipo, aoMudar: renderizar });
+  const receber = (tipo, sobre = false) => abrirRecebimento(dados, { ...mesDosSaldos(hoje()), tipo, sobre, aoMudar: renderizar });
   const saldosAgora = () => { const m = mesDosSaldos(hoje()); return { m, lista: saldosDoMes(dados, m.ano, m.mes) }; };
   const abrirMover = (tipo) => { const { m, lista } = saldosAgora(); abrir(formMover(tipo, lista, m.mes), 'Gastos'); };
   const abrirGuardar = (tipo) => {
@@ -559,8 +564,8 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.conta) abrir(html`${detalheConta(contaComSaldo(d.conta), proj())}${cartoesDasContas(dados, [d.conta])}`, 'Conta');
-    else if (d.banco) abrir(detalheBanco(d.banco, dados, proj()), 'Banco');
+    if (d.conta) abrir(folhaDaConta(d.conta), 'Conta');
+    else if (d.banco) abrir(() => detalheBanco(d.banco, dados, proj()), 'Banco');
     else if (d.cartao) abrirCartao(dados, d.cartao, { aoMudar: renderizar });
     else if (b.hasAttribute('data-parcelas')) abrir(folhaParcelas(dados), 'Parcelamentos');
     else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');

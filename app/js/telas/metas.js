@@ -189,7 +189,7 @@ export function montarMetas(alvo, dados) {
   }
 
   const abrir = (conteudo, rotulo) => {
-    if (folha && document.body.contains(folha.el)) folha.trocar(conteudo);
+    if (folha && document.body.contains(folha.el)) folha.avancar(conteudo);
     else {
       folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
       folha.corpo.addEventListener('input', (e) => {

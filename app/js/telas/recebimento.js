@@ -18,7 +18,7 @@ import { verMesNoSalario } from './salario.js';
 const inicioDoDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 
 /** Abre a entrada `tipo` do mês. `aoMudar()` redesenha a tela depois de gravar. */
-export function abrirRecebimento(dados, { ano, mes, tipo, aoMudar }) {
+export function abrirRecebimento(dados, { ano, mes, tipo, aoMudar, sobre = false }) {
   const achar = () => entradasDoTrabalho(dados, ano, mes).lista.find((r) => r.tipo === tipo);
   const r = achar();
   if (!r) return;
@@ -42,10 +42,11 @@ export function abrirRecebimento(dados, { ano, mes, tipo, aoMudar }) {
 
   const folha = abrirFolha(resumo(), {
     rotulo: r.nome,
+    sobre,
     aoClicar: async (e, fl) => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.hasAttribute('data-lancar')) fl.trocar(lancar());
+      if (b.hasAttribute('data-lancar')) fl.avancar(lancar());
       else if (b.hasAttribute('data-salario')) {
         estado.ano = r.holerite.ano; estado.mes = r.holerite.mes;
         verMesNoSalario();
