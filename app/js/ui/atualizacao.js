@@ -1,6 +1,7 @@
 // O app se atualiza sozinho: pergunta ao app/sw.js se saiu versão nova (ao abrir,
-// ao voltar para o app e de tempos em tempos) e recarrega na mesma tela. Nunca com
-// uma janela aberta, algo sendo digitado ou gravado: aí espera a pessoa terminar.
+// ao voltar para o app e de tempos em tempos) e recarrega na mesma tela depois de um
+// minuto sem toque. Nunca com uma janela aberta, algo sendo digitado ou gravado, nem
+// na hora em que a pessoa volta ao app: recarregar ali é uma piscada bem na abertura.
 import { avisar } from './dom.js';
 import { cobrirTela } from './abertura.js';
 
@@ -38,18 +39,16 @@ const emUso = () => ocupado() || digitou
   || !!document.querySelector('.folha-fundo, .calc-fundo, .opc-fundo, .visor, .guia, .per-foco, .abertura, .bloqueio')
   || !!document.activeElement?.matches('input, textarea, select');
 
-/** `voltou`: a pessoa acabou de voltar ao app, o melhor momento para trocar. */
-function tentar(voltou = false) {
+function tentar() {
   if (!pendente || document.hidden || emUso()) return;
-  if (!voltou && Date.now() - ultimoToque < PARADO) return;
+  if (Date.now() - ultimoToque < PARADO) return;
   if (Date.now() - (ultimaRecarga()?.em || 0) < 60 * 1000) return; // nunca em ciclo
   recarregar();
 }
 
-async function conferir(voltou = false) {
-  const inicio = Date.now();
+async function conferir() {
   if (!pendente) pendente = !!(await procurarVersao()).nova;
-  tentar(voltou && ultimoToque < inicio); // já mexeu no app? então não é mais "acabou de voltar"
+  tentar();
 }
 
 /** Depois de recarregar por atualização: volta ao ponto da tela e avisa. */
@@ -80,7 +79,7 @@ export async function ligarAtualizacao(estaOcupado) {
     return;
   }
   setTimeout(() => conferir(), 4000);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; ultimoToque = Date.now(); conferir(); });
   setInterval(() => { if (!document.hidden) conferir(); }, DE_TEMPOS_EM_TEMPOS);
   setInterval(() => tentar(), 5000);
 }

@@ -41,6 +41,8 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   const abrir = async () => { await pg.goto('about:blank'); await pg.goto(url); await pg.waitForSelector('.inicio'); };
   // "voltar para o app": o mesmo aviso que o iPhone dá
   const voltarAoApp = () => pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  // a pessoa largou o app aberto por mais de um minuto
+  const largar = () => pg.evaluate(() => { const d = Date.now; Date.now = () => d() + 61000; });
   const esquecerRecarga = () => pg.evaluate(() => sessionStorage.removeItem('norte:atualizou'));
 
   await abrir();
@@ -62,10 +64,12 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   conferir(await noAr() === 2 && await pg.inputValue('.folha [name=descricao]') === 'Feira', 'com lançamento sendo digitado, não recarrega');
   await pg.keyboard.press('Escape'); await pg.waitForSelector('.folha', { state: 'detached' });
   await pg.mouse.move(0, 0);
-  await voltarAoApp();
+  await voltarAoApp(); await pg.waitForTimeout(6500);
+  conferir(await noAr() === 2, 'ao voltar para o app, não recarrega na cara da pessoa');
+  await largar();
   await pg.waitForFunction(() => globalThis.__publicacao === 3).catch(() => {});
   await pg.waitForSelector('.aviso').catch(() => {});
-  conferir(await noAr() === 3 && await pg.evaluate(() => location.hash) === '#/extrato', 'ao voltar para o app, atualiza na mesma tela');
+  conferir(await noAr() === 3 && await pg.evaluate(() => location.hash) === '#/extrato', 'com o app parado, atualiza na mesma tela');
   conferir((await pg.textContent('#avisos').catch(() => '')).includes('Vard atualizado'), 'avisa que atualizou');
 
   versao = 4;
@@ -86,7 +90,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     const c = await caches.open('vard-meta'); const [k] = await c.keys(); const m = await (await c.match(k)).json();
     await c.put(k, new Response(JSON.stringify({ ...m, varrida: 0 })));
   });
-  versao = 6; await envelhecer(); await voltarAoApp();
+  versao = 6; await envelhecer(); await voltarAoApp(); await pg.waitForTimeout(500); await largar();
   await pg.waitForFunction(() => globalThis.__publicacao === 6).catch(() => {});
   conferir(await noAr() === 6, 'percebe arquivo novo mesmo com a marca igual');
 
