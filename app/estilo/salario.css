@@ -80,3 +80,7 @@
   #impressao .liquido td { font-size: 18px; font-weight: 600; border-bottom: 0; padding-top: 14px; }
   #impressao small { color: #777; }
 }
+
+/* A que fase do trabalho o mês pertence (só para quem já trocou de regime) */
+.sal-fase { margin-top: 6px; text-align: center; font-size: 13px; color: var(--texto-2); }
+.sal-fase b { font-weight: 500; color: var(--texto); }

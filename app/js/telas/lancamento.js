@@ -15,6 +15,7 @@ import { gravarMudancas } from '../dados/gravacao.js';
 import { faturaDaCompra, ultimaForma, FORMAS } from '../motor/cartoes.js';
 import { origensDoMes, SALDOS } from '../motor/recebimentos.js';
 import { recebeVariado } from '../motor/trabalho.js';
+import { perfilEm } from '../motor/fases.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { sugerirCategoria } from '../motor/categorizar.js';
 import { entenderFala } from '../motor/assistente.js';
@@ -143,6 +144,8 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   const dia = pedido || diaPadrao();
   const tipo = item ? (item.isRecorrente ? TIPOS.fixa : item.totalParcelas ? TIPOS.parcelado : TIPOS.avista) : TIPOS.avista;
   const venc = item ? (item.vencimento || item.vencimentoOriginal) : dataBR(dia);
+  const quando = lerDataBR(venc) || dia;
+  const trabalho = perfilEm(dados.perfil, quando.getFullYear(), quando.getMonth()); // o regime do mês do lançamento
   const ultimoDia = diasNoMes(estado.ano, estado.mes);
   const pagamento = item ? { forma: item.forma || '', cartaoId: item.cartaoId || '' } : ultimaForma(dados.lancamentos, null);
   const doMes = `${estado.ano}-${String(estado.mes + 1).padStart(2, '0')}`;
@@ -181,7 +184,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
       ? campo('Aplicar em', segmento('escopo', [['unica', 'Só esta parcela'], ['seguintes', 'Esta e as próximas']], 'unica')) : ''}
     ${editando ? '' : interruptor('pago', receita ? 'Já recebi' : 'Já paguei', false, tipo === TIPOS.parcelado ? 'Vale para a 1ª parcela' : '')}
     ${editando && (item.pago || item.dataEfetivacao) ? campo('Data do pagamento', html`<input name="dataEfetivacao" type="date" value="${brParaISO(item.dataEfetivacao)}">`) : ''}
-    ${receita && recebeVariado(dados.perfil) ? html`<input type="checkbox" name="compoeResumo" checked hidden>` : receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, dados.perfil?.regime === 'PJ' ? 'Soma no faturamento do mês' : 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem, venc)}
+    ${receita && recebeVariado(trabalho) ? html`<input type="checkbox" name="compoeResumo" checked hidden>` : receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, trabalho?.regime === 'PJ' ? 'Soma no faturamento do mês' : 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem, venc)}
     ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional">${item?.observacao || ''}</textarea>`)}
     <div class="campo"><span>Comprovantes</span><div data-galeria>${galeria(anexos)}</div></div>
     ${editando ? html`<p class="dica suave pequeno">${icone('calendario', 14)} O vencimento fica em ${nomeMes(estado.mes)} de ${estado.ano}, o mês que você está vendo.</p>` : ''}

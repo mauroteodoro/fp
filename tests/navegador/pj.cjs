@@ -78,7 +78,8 @@ const { preparar } = require('./comum.cjs');
     conferir(await texto(pg, '.salario h1') === 'Simulador' && /4\.500,00/.test(await texto(pg, '.salario')) && !/INSS|13º/.test(await texto(pg, '.salario')), `${n}: contrato fixo em Ganhos`);
 
     // e de volta para CLT
-    await ir(pg, 'perfil', '.perfil'); await pg.click('[data-folha=regime]'); await espera(pg); await marcar(pg, 'CLT'); await enviar(pg);
+    await ir(pg, 'perfil', '.perfil'); await pg.click('[data-folha=regime]'); await espera(pg); await marcar(pg, 'CLT');
+    await pg.selectOption('.folha [name=desdeRegime]', 'sempre'); await enviar(pg); // marcou errado: sem histórico (a troca de verdade está em troca-regime.cjs)
     conferir((await textos(pg, '[data-folha] > span')).includes('Vale'), `${n}: não voltou para CLT`);
     await ctx.close();
   }
