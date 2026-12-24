@@ -1,6 +1,7 @@
 // A bolsa em Investimentos, com o servidor respondido pelo teste (papéis e valores inventados).
 // Uso: node tests/navegador/bolsa.cjs <pasta-de-saida>
 const { preparar } = require('./comum.cjs');
+const { taxasFalsas } = require('./taxas-falsas.cjs');
 
 const papeis = [
   { c: 'TEST4', n: 'Companhia Exemplo de Energia e Saneamento do Estado S.A.', t: 'acao', p: 1234.56, v: 1.23 }, { c: 'ABCD3', n: 'Abecê Alimentos', t: 'acao', p: 9.9, v: -2.5 },
@@ -15,7 +16,7 @@ const papeis = [
     const n = `bolsa-${tema}-${largura}`;
     let vezes = 0, cai = false, em = Date.parse('2026-12-21T09:50:00-03:00');
     const { ctx, pg } = await abrir({ tema, largura, ignorar: /502/, rotas: async (c) => {
-      await c.route('https://api.bcb.gov.br/**', (r) => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[{"data":"21/12/2026","valor":"1"}]' }));
+      await taxasFalsas(c);
       await c.route('**/bolsa', (r) => { vezes += 1; return cai ? r.fulfill({ status: 502, json: { erro: 'bolsa' } }) : r.fulfill({ json: { em, ibovespa: { p: 123456.7, v: -0.42 }, papeis } }); });
     } });
     await pg.evaluate(() => { location.hash = '#/investimentos'; });

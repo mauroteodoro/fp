@@ -32,8 +32,8 @@ export function montarBolsa(alvo, dados) {
       : falhou ? (cot ? `Sem resposta agora. Cotações de ${quando(cot.em)}` : 'Sem resposta da bolsa agora')
         : cot ? `Atualizado ${quando(cot.em)}` : '';
     return html`<div class="inv-cartao">
-      <div class="inv-taxas__topo"><span class="suave" role="status">${estado}</span>
-        <button type="button" class="inv-atualizar" data-atualizar ${buscando ? 'disabled' : ''}>${icone('repetir', 16)}<span class="rot">Atualizar</span></button></div>
+      <div class="bol-topo"><span class="suave" role="status">${estado}</span>
+        <button type="button" class="bol-atualizar" data-atualizar ${buscando ? 'disabled' : ''}>${icone('repetir', 16)}<span class="rot">Atualizar</span></button></div>
       <div class="bol-ibov"><span class="suave">Ibovespa</span><div><b>${i ? Math.round(i.p).toLocaleString('pt-BR') : '–'}</b>${i ? variacao(i.v) : ''}</div></div>
     </div>`;
   };

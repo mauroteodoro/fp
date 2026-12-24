@@ -26,6 +26,7 @@ const servidor = http.createServer((req, res) => {
   async function pagina(opcoes) {
     const ctx = await navegador.newContext(opcoes);
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+    await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     const p = await ctx.newPage();
     await p.clock.setFixedTime(new Date(2026, 11, 12, 10));
     p.on('pageerror', (e) => erros.push(e.message));

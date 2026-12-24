@@ -41,6 +41,7 @@ const LER = async (b64) => {
     const nome = `${tema}, janela cresce em ${cresce} ms`;
     const ctx = await b.newContext({ viewport: { width: 390, height: 797 }, screen: { width: 390, height: 844 } });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+    await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     await ctx.addInitScript((t) => { Object.defineProperty(navigator, 'standalone', { value: true }); localStorage.setItem('norte:tema', t); sessionStorage.setItem('falso:logado', 'teste'); }, tema);
     const pg = await ctx.newPage(); pg.on('pageerror', (e) => erros.push(`${nome}: ${e.message}`));
     await pg.goto(`http://localhost:${servidor.address().port}/app/`, { waitUntil: 'commit' });
