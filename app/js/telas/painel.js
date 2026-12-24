@@ -19,7 +19,7 @@ import { nomeMes, nomeMesCurto, lerDataBR } from '../motor/datas.js';
 import { BANCOS, BANCOS_ORDEM, logoDoBanco } from '../dados/bancos.js';
 import { gravarContas, gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
 import { saldosDoMes, marcarGuardado, SALDOS, EXTRAS } from '../motor/recebimentos.js';
-import { salarioVigente, recebeVariado } from '../motor/trabalho.js';
+import { salarioVigente, recebeVariado, comissaoPadrao } from '../motor/trabalho.js';
 import { selo, bancoValido } from '../ui/selo.js';
 import { mascara, topoFolha } from '../ui/campos.js';
 import { abrirRecebimento } from './recebimento.js';
@@ -108,7 +108,7 @@ function blocoSaldos(dados, hoje) {
   const { ano, mes } = mesDosSaldos(hoje);
   const saldos = saldosDoMes(dados, ano, mes);
   const variado = recebeVariado(dados.perfil);
-  const semSalario = !variado && !(salarioVigente(dados.perfil, ano, mes) > 0);
+  const semSalario = !variado && !(salarioVigente(dados.perfil, ano, mes) > 0 || comissaoPadrao(dados.perfil) > 0);
   if (!saldos.length && semSalario && !deslocamento) {
     return html`
     <section class="ini-secao"><div class="per-guia"><p>Diga quanto você ganha e veja quanto sobra em cada mês.</p>

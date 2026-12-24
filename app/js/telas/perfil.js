@@ -13,10 +13,10 @@ import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interru
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { TONS } from '../motor/assistente.js';
 import { tomAtual, escolherTom } from '../ui/tom.js';
-import { recebeVariado, mediaDoPJ, salarioVigente, percentualDoVale, salvarTrabalho, aplicarEmDiante, descontosDoPerfil, comDesconto, valorDoDesconto, horasNoMes, horasNoturnasPorDia, chaveISO, JORNADAS, TIPOS_DESCONTO, FRETADO_MAXIMO, PCT_VALE_PADRAO } from '../motor/trabalho.js';
+import { recebeVariado, mediaDoPJ, salarioVigente, percentualDoVale, salvarTrabalho, aplicarEmDiante, descontosDoPerfil, comDesconto, valorDoDesconto, horasNoMes, horasNoturnasPorDia, faixasExtra, ganhaComissao, comissaoPadrao, ehHorista, chaveISO, JORNADAS, TIPOS_DESCONTO, FRETADO_MAXIMO, PCT_VALE_PADRAO } from '../motor/trabalho.js';
 import { recalcularSalvos } from '../motor/holerite.js';
 import { CIDADES, diaMarcadoDoVale } from '../motor/calendario.js';
-import { paraNumero } from '../motor/dinheiro.js';
+import { paraNumero, arredondar } from '../motor/dinheiro.js';
 import { nomeMes } from '../motor/datas.js';
 import { gravarRaiz } from '../dados/gravacao.js';
 import { conectar, reenviarConfirmacao, emailConfirmado, sair, usuarioAtual, dadosDaConta } from '../firebase.js';
@@ -43,22 +43,37 @@ function resumos(dados, hoje) {
   const p = dados.perfil, n = p.norte || {};
   const salario = salarioVigente(p, hoje.getFullYear(), hoje.getMonth());
   const ad = n.adicionais || {};
-  const adicionais = [ad.noturno && 'Noturno', ad.periculosidade && 'Periculosidade', !ad.periculosidade && ad.insalubridade && `Insalubridade ${ad.insalubridade}%`].filter(Boolean).join(', ');
+  const adicionais = [ad.noturno && 'Noturno', ad.periculosidade && 'Periculosidade', !ad.periculosidade && ad.insalubridade && `Insalubridade ${ad.insalubridade}%`, ad.tempo && `Tempo de serviço ${nHoras(ad.tempo)}%`].filter(Boolean).join(', ');
   const dep = parseInt(p.dependentes, 10) || 0;
+  const horaDoMes = salario / horasNoMes(p.horas, hoje.getFullYear(), hoje.getMonth());
   const jornada = JORNADAS.find(([h]) => h === String(paraNumero(p.horas) || 220));
   return [
     ['regime', 'Como trabalha', !jaEscolheu(p) ? html`<em class="per-falta">Escolher</em>` : ehPJ(p) ? 'PJ ou autônomo' : 'CLT'],
     ehPJ(p) ? ['ganhos', 'Como recebe', recebeVariado(p) ? (mediaDoPJ(p) > 0 ? html`Varia, média de ${valor(mediaDoPJ(p))}` : 'Dias e valores variados') : salario > 0 ? html`${valor(salario)}, ${n.diaSalario > 0 ? `dia ${n.diaSalario}` : '5º dia útil'}` : html`<em class="per-falta">Preencher</em>`]
-      : ['salario', !jaEscolheu(p) ? 'Quanto ganha' : 'Salário bruto', salario > 0 ? valor(salario) : html`<em class="per-falta">Preencher</em>`],
+      : ['salario', !jaEscolheu(p) ? 'Quanto ganha' : 'Salário bruto', salario > 0 ? (ehHorista(p) ? html`${valor(horaDoMes)} por hora` : valor(salario)) : ganhaComissao(p) ? 'Só comissão' : html`<em class="per-falta">Preencher</em>`],
     ...(ehPJ(p) ? [['profissao', 'Profissão', n.profissao || 'Opcional']] : [
       ['contrato', 'Contrato', jornada ? jornada[1] : `${nHoras(p.horas)} h por mês`],
       ['pagamento', 'Dia do salário', n.diaSalario > 0 ? `Dia ${n.diaSalario}` : '5º dia útil'],
       ['vale', 'Vale', !temVale(p) ? 'Não recebo' : html`${n.tipoVale === 'valor' && paraNumero(n.valorVale) > 0 ? valor(paraNumero(n.valorVale)) : `${nHoras(percentualDoVale(p))}%`}, dia ${diaMarcadoDoVale(p)}`],
       ['adicionais', 'Adicionais', adicionais || 'Nenhum'],
+      ['regras', 'Regras da empresa', resumoDasRegras(p)],
       ['dependentes', 'Dependentes', dep ? String(dep) : 'Nenhum'],
     ]),
   ];
 }
+
+/** O que a empresa faz diferente do padrão da lei. */
+function resumoDasRegras(p) {
+  const r = p.norte?.regras || {};
+  const [a, b, c] = faixasExtra(p);
+  return [
+    r.recebe === 'hora' && 'Por hora', r.comissao && 'Comissão',
+    (a.pct !== 50 || b.pct !== 100 || c) && `Extra ${[a, b, c].filter(Boolean).map((f) => `${f.pct}%`).join(', ')}`,
+    p.norte?.dsr === 'dias' && 'DSR pelos dias',
+  ].filter(Boolean).join(', ') || 'Padrão da lei';
+}
+/** Opções de percentual, com o da pessoa se ele não estiver na lista. */
+const percentuais = (lista, atual) => [...new Set([...lista, atual])].sort((x, y) => x - y).map((v) => [v, `${nHoras(v)}%`]);
 
 /** Só o acesso usado para entrar (`c.usado`); sem saber qual foi, o Google antes do e-mail. */
 function acessos(c) {
@@ -134,7 +149,7 @@ const FOLHAS = {
     const atual = salarioVigente(d.perfil, hoje.getFullYear(), hoje.getMonth());
     const futuro = (d.perfil.norte?.reajustes || []).find((r) => r.desde > mesSeguinteISO());
     return folhaForm('salario', 'Salário bruto', html`
-      ${campoMoeda('salario', 'Valor por mês, sem descontos', atual)}
+      ${ehHorista(d.perfil) ? campoMoeda('valorHora', 'Valor da hora, sem descontos', atual / horasNoMes(d.perfil.horas, hoje.getFullYear(), hoje.getMonth())) : campoMoeda('salario', 'Valor por mês, sem descontos', atual)}
       ${atual > 0 && !op.guia ? aPartirDe('Vale a partir do pagamento de') : ''}`, { ...op, intro: futuro ? html`Já tem um reajuste marcado: ${valor(futuro.valor)} em ${mesPorExtenso(futuro.desde)}.` : '' });
   },
   // PJ não tem dia do salário: quem fecha negócios lança cada um; o contrato fixo se repete.
@@ -181,11 +196,26 @@ const FOLHAS = {
       <div class="sal-grupo per-sub" data-se-noturno ${a.noturno ? '' : 'hidden'}>
         <div class="duas">${campoLista('entrada', 'Entrada', HORAS, no.entrada || '22:00')}${campoLista('saida', 'Saída', HORAS, no.saida || '06:00')}</div>
         <div class="duas">${campoLista('intervalo', 'Pausa na noite', [[0, 'Sem pausa'], [30, '30 min'], [60, '1 hora']], no.intervalo ?? 60)}${campoLista('pctNoite', 'Adicional', [20, 25, 30, 35, 40, 50].map((v) => [v, `${v}%`]), no.pct || 20)}</div>
+        <div class="duas">${campoLista('escalaNoite', 'Escala', [['5x2', 'Segunda a sexta'], ['12x36', '12x36']], no.escala || '5x2')}${campoLista('horaNoite', 'Hora da noite', [['reduzida', '52min30 (lei)'], ['cheia', '60 min (convenção)']], no.reduzida === false ? 'cheia' : 'reduzida')}</div>
         <p class="suave pequeno" data-horas-noite></p>
       </div>
       ${interruptor('periculosidade', 'Periculosidade', !!a.periculosidade, '30% do salário')}
       ${campoLista('insalubridade', 'Insalubridade', [[0, 'Não recebo'], [10, 'Grau mínimo, 10%'], [20, 'Grau médio, 20%'], [40, 'Grau máximo, 40%']], a.insalubridade || 0, DICA_INSALUBRIDADE)}
-      ${campoLista('dsr', 'Descanso sobre horas extras', [['dias', 'Pelos dias do mês (mais comum)'], ['sexto', 'Um sexto (regra do Ministério do Trabalho)']], n.dsr || 'dias', 'Na dúvida, compare com a linha DSR do seu holerite.')}`, op);
+      <div data-se-insalubre ${a.insalubridade ? '' : 'hidden'}>${campoLista('baseIns', 'Calculada sobre', [['minimo', 'Salário mínimo (lei)'], ['salario', 'Meu salário (convenção)']], a.baseIns || 'minimo')}</div>
+      ${campoNumero('tempo', 'Tempo de serviço', a.tempo, '% do salário', { dica: 'Anuênio ou triênio, se a sua convenção paga.' })}`, op);
+  },
+  regras: (d, _h, op) => {
+    const n = d.perfil.norte || {}, r = n.regras || {}, [a, b, c] = faixasExtra(d.perfil);
+    return folhaForm('regras', 'Regras da empresa', html`
+      ${campoSegmento('Seu salário é combinado', 'recebe', [['mes', 'Por mês'], ['hora', 'Por hora']], r.recebe === 'hora' ? 'hora' : 'mes')}
+      <p class="suave pequeno">Por hora, o valor muda com os dias do mês. Olhe a linha do salário no holerite: se traz um número de horas diferente a cada mês, é por hora.</p>
+      ${interruptor('comissao', 'Ganho comissão', !!r.comissao, 'Ela também entra no descanso, nas férias e no 13º')}
+      <div class="sal-grupo per-sub" data-se-comissao ${r.comissao ? '' : 'hidden'}>${campoMoeda('comissaoMes', 'Quanto costuma dar por mês', comissaoPadrao(d.perfil), { dica: 'Serve de previsão. Em cada mês você troca pelo valor certo.' })}</div>
+      <h3 class="ini-sub">Horas extras</h3>
+      <div class="duas">${campoLista('pct50', 'Em dia comum', percentuais([50, 55, 60, 65, 70, 75, 80, 90, 100], a.pct), a.pct)}${campoLista('pct100', 'Domingo e feriado', percentuais([100, 110, 120, 130, 150, 200], b.pct), b.pct)}</div>
+      ${campoLista('pct3', 'Mais algum percentual', [[0, 'Não tem'], ...percentuais([60, 70, 75, 80, 90, 100, 120, 150], c?.pct || 60)], c?.pct || 0, 'No holerite aparece junto do nome, como “Hora extra 60%”. Também está na convenção coletiva.')}
+      ${campoLista('dsr', 'Descanso (DSR) sobre o que você ganha a mais', [[n.dsr === 'sexto' ? 'sexto' : '', 'Um sexto (regra atual)'], ['dias', 'Pelos domingos e feriados do mês']], n.dsr || '', 'Procure “DSR” ou “Reflexo” no holerite. Se for a hora extra dividida por 6, é um sexto.')}`,
+    { ...op, intro: 'Já vem com o que manda a lei. Mude só o que for diferente no seu holerite; na dúvida, deixe como está ou pergunte ao RH.' });
   },
   dependentes: (d, _h, op) => folhaForm('dependentes', 'Dependentes', html`
     ${campoLista('dependentes', 'No seu Imposto de Renda', Array.from({ length: 11 }, (_, i) => [i, i ? String(i) : 'Nenhum']), parseInt(d.perfil.dependentes, 10) || 0, 'Filhos, cônjuge e outros que a empresa já tem no cadastro. A pensão alimentícia fica nos descontos.')}`, op),
@@ -240,12 +270,16 @@ function acertarInsalubridade(lista, comPericulosidade) {
 }
 
 /** Lê a folha e devolve só os campos que ela tem, no formato de salvarTrabalho. */
-function lerFolha(id, form) {
+function lerFolha(id, form, perfil = {}) {
   const el = form.elements;
   const v = (n) => el[n]?.value;
   const marcado = (n) => form.querySelector(`[name=${n}]:checked`)?.value;
   switch (id) {
-    case 'salario': return { salario: paraNumero(v('salario')) };
+    case 'salario': {
+      if (!el.valorHora) return { salario: paraNumero(v('salario')) };
+      const hoje = new Date();
+      return { salario: arredondar(paraNumero(v('valorHora')) * horasNoMes(perfil.horas, hoje.getFullYear(), hoje.getMonth())) };
+    }
     case 'regime': return { regime: marcado('regime'), regimeEscolhido: true };
     case 'ganhos': return marcado('recebePJ') === 'fixo'
       ? { recebePJ: 'fixo', salario: paraNumero(v('salario')), diaSalario: Number(v('diaSalario')) }
@@ -257,12 +291,19 @@ function lerFolha(id, form) {
       temVale: el.temVale.checked ? 'Sim' : 'Não', tipoVale: marcado('tipoVale'), pctVale: Math.min(100, paraNumero(v('pctVale'))) || PCT_VALE_PADRAO,
       valorVale: paraNumero(v('valorVale')), diaVale: Number(v('diaVale')), valeFerias: v('valeFerias'),
     };
-    case 'adicionais': return {
+    case 'regras': return {
       dsr: v('dsr'),
+      regras: {
+        recebe: marcado('recebe'), comissao: el.comissao.checked, comissaoMes: paraNumero(v('comissaoMes')),
+        pct50: Number(v('pct50')), pct100: Number(v('pct100')), pct3: Number(v('pct3')),
+      },
+    };
+    case 'adicionais': return {
       adicionais: {
         periculosidade: el.periculosidade.checked,
         insalubridade: el.periculosidade.checked ? 0 : Number(v('insalubridade')),
-        noturno: el.noturno.checked ? { entrada: v('entrada'), saida: v('saida'), intervalo: Number(v('intervalo')), pct: Number(v('pctNoite')) } : null,
+        baseIns: v('baseIns'), tempo: Math.min(100, paraNumero(v('tempo'))),
+        noturno: el.noturno.checked ? { entrada: v('entrada'), saida: v('saida'), intervalo: Number(v('intervalo')), pct: Number(v('pctNoite')), escala: v('escalaNoite'), reduzida: v('horaNoite') !== 'cheia' } : null,
       },
     };
     case 'dependentes': return { dependentes: v('dependentes') };
@@ -270,6 +311,10 @@ function lerFolha(id, form) {
     default: return {};
   }
 }
+
+let regrasPedidas = false;
+/** Vai ao Perfil já com as regras da empresa abertas (vindo do simulador). */
+export function abrirRegrasNoPerfil() { regrasPedidas = true; location.hash = '#/perfil'; }
 
 export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   const raiz = document.createElement('div');
@@ -308,9 +353,14 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (el.noturno) {
       mostrar('[data-se-noturno]', el.noturno.checked);
       acertarInsalubridade(el.insalubridade, el.periculosidade.checked);
-      const h = horasNoturnasPorDia({ entrada: el.entrada.value, saida: el.saida.value, intervalo: el.intervalo.value });
-      form.querySelector('[data-horas-noite]').textContent = h ? `São ${nHoras(h)} horas noturnas por dia: cada 52min30 conta como uma hora.` : 'Este horário não tem horas noturnas.';
+      // Com periculosidade ela fica desligada no lugar, para a folha não mudar de altura.
+      mostrar('[data-se-insalubre]', (el.insalubridade.disabled ? el.insalubridade.dataset.antes || '0' : el.insalubridade.value) !== '0');
+      el.baseIns.disabled = el.insalubridade.disabled;
+      const reduzida = el.horaNoite.value !== 'cheia';
+      const h = horasNoturnasPorDia({ entrada: el.entrada.value, saida: el.saida.value, intervalo: el.intervalo.value, escala: el.escalaNoite.value, reduzida });
+      form.querySelector('[data-horas-noite]').textContent = h ? `São ${nHoras(h)} horas noturnas por dia${reduzida ? ': cada 52min30 conta como uma hora' : ''}.` : 'Este horário não tem horas noturnas.';
     }
+    if (form.dataset.formFolha === 'regras') mostrar('[data-se-comissao]', el.comissao.checked);
     if (form.dataset.formFolha === 'desconto') {
       const t = el.tipo.value;
       mostrar('[data-se-outro]', t === 'outro'); mostrar('[data-se-pct]', t === 'fretadoPct'); mostrar('[data-se-valor]', t !== 'fretadoPct');
@@ -377,11 +427,11 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   }
 
   async function salvarFolha(id, form) {
-    const f = lerFolha(id, form);
+    const f = lerFolha(id, form, dados.perfil);
     if (id === 'regime' && !f.regime) { avisar('Escolha como você trabalha.', 'erro'); return false; }
     // quem passa a ser PJ começa sem valor calculado: o salário da CLT não é o faturamento dele
     if (id === 'regime' && f.regime === 'PJ' && !ehPJ(dados.perfil) && !dados.perfil.norte?.recebePJ) f.recebePJ = 'variado';
-    if (id === 'salario' && !(f.salario > 0)) { avisar('Digite o valor do salário.', 'erro'); return false; }
+    if (id === 'salario' && !(f.salario > 0) && !ganhaComissao(dados.perfil)) { avisar('Digite o valor do salário.', 'erro'); return false; }
     if (f.recebePJ === 'fixo' && !(f.salario > 0)) { avisar('Digite o valor do contrato.', 'erro'); return false; }
     const desde = form.elements.desde?.value || mesSeguinteISO();
     const ultimo = passo !== null && passo === passosDaPessoa({ ...dados.perfil, ...f }).length - 1;
@@ -494,5 +544,5 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   if (dados.conta && !dados.conta.confirmado && !dados.conta.conectadas.length) {
     emailConfirmado().then((sim) => { if (sim) { dados.conta.confirmado = true; if (raiz.isConnected) renderizar(); } }).catch(() => {});
   }
-  if (abrirGuia) abrirPasso(0); else convidar();
+  if (regrasPedidas) { regrasPedidas = false; abrir(FOLHAS.regras(dados, new Date(), {}), 'Editar'); } else if (abrirGuia) abrirPasso(0); else convidar();
 }
