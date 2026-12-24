@@ -92,7 +92,7 @@ export function parcelasEmAberto(dados) {
 
 function cartaoDeParcelas(abertas) {
   const total = centavos(abertas.reduce((s, l) => s + paraNumero(l.valor), 0));
-  return html`<button type="button" class="ini-vidro ini-fatura" data-parcelas>
+  return html`<button type="button" class="ini-vidro ini-fatura ini-fatura--parcelas" data-parcelas>
     <span class="ini-fatura__topo"><span class="selo selo--icone">${icone('repetir', 18)}</span></span>${seta()}
     <span class="ini-vidro__rotulo">Parcelamentos</span>
     <b class="ini-fatura__valor">${valor(total)}</b>

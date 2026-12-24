@@ -13,3 +13,4 @@ Não há build. Basta servir a pasta com qualquer servidor estático, por exempl
 - `app/js/telas/` e `app/js/ui/`: telas e componentes; `app/estilo/`: visual (tokens em `tokens.css`).
 - `tests/motor/`: testes dos cálculos (`npm test`, só precisa do Node 20+). Alguns comparam com o código do app antigo, guardado em `tests/legado/` só para isso.
 - `tests/navegador/`: conferências das telas com Firebase falso (precisam do Playwright).
+- `app/sw.js` e `app/js/ui/atualizacao.js`: o app percebe cada publicação e se atualiza sozinho. Em `localhost` ficam desligados, para o cache não atrapalhar (`localStorage['norte:sw'] = 1` liga).

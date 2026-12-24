@@ -8,6 +8,7 @@ import { ritmoDoMes } from '../motor/analise.js';
 import { nomeMes } from '../motor/datas.js';
 import { seloRitmo, graficoRitmo } from './painel-resumo.js';
 import { linhaExtrato } from './extrato.js';
+import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
 import { criarDetalhe } from './detalhe.js';
 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -19,12 +20,16 @@ function nomeDoDia(dia, hoje) {
   return `${SEMANA[new Date(hoje.getFullYear(), hoje.getMonth(), dia).getDay()]}, ${dia}`;
 }
 
-const grupo = (titulo, total, itens, contas, nota = '') => html`
+const grupo = (titulo, total, itens, dados, nota = '') => {
+  const categorias = listaDeCategorias(dados);
+  const desenho = (l) => iconeDaCategoria(categorias.find((c) => c.nome === l.categoria) || l.categoria);
+  return html`
   <section class="ext-grupo">
     <header class="ext-grupo__topo"><h2><span class="rot">${titulo}</span></h2><span class="num">${valor(total)}</span></header>
     ${nota}
-    <ul class="ext-lista">${itens.map((l) => linhaExtrato(l, contas))}</ul>
+    <ul class="ext-lista">${itens.map((l) => linhaExtrato(l, dados.contas, desenho(l)))}</ul>
   </section>`;
+};
 
 export function telaRitmo(dados, hoje = new Date()) {
   const r = ritmoDoMes(dados, hoje);
@@ -38,9 +43,9 @@ export function telaRitmo(dados, hoje = new Date()) {
       ${seloRitmo(r)}
       ${graficoRitmo(r, hoje)}
     </div>
-    ${comGasto.map((d) => grupo(nomeDoDia(d.dia, hoje), d.valor, d.itens, dados.contas))}
+    ${comGasto.map((d) => grupo(nomeDoDia(d.dia, hoje), d.valor, d.itens, dados))}
     ${comGasto.length ? '' : html`<p class="ext-grupo__vazio">Nenhum gasto até hoje.</p>`}
-    ${r.porVir.itens.length ? grupo('Ainda vão vencer', r.porVir.valor, r.porVir.itens, dados.contas,
+    ${r.porVir.itens.length ? grupo('Ainda vão vencer', r.porVir.valor, r.porVir.itens, dados,
       html`<p class="suave pequeno ritmo__nota">Com eles, ${mes} fecha em ${valor(r.total)}.</p>`) : ''}
   </section>`;
 }

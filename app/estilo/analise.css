@@ -21,7 +21,7 @@
 .ana-rosca__meio { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2px; text-align: center; padding: 0 52px; }
 .ana-rosca__meio b { font-size: 26px; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; }
 .ana-rosca__meio small { color: var(--texto-2); font-size: 12.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ana-cats { display: grid; gap: 2px; }
+.ana-cats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .ana-cat { width: 100%; display: flex; align-items: center; gap: 12px; padding: 8px 0; text-align: left; animation: ana-sobe .45s var(--suave) var(--atraso) both; }
 .ana-cat__corpo { flex: 1; min-width: 0; display: grid; gap: 7px; }
 .ana-cat__linha { display: flex; justify-content: space-between; gap: 10px; font-size: 14.5px; }
@@ -41,7 +41,7 @@
 .ana-habito .ana-selo { background: none; padding: 0; justify-content: flex-start; font-size: 11.5px; }
 .ana-maiores li, .ana-itens li, .ana-metas li { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
 .ana-maiores li + li, .ana-itens li + li, .ana-metas li + li { border-top: 1px solid var(--borda); }
-.ana-maiores li > span, .ana-itens li > span, .ana-metas li > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
+:is(.ana-maiores, .ana-itens, .ana-metas) li > span:not(.valor) { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ana-maiores b, .ana-itens b, .ana-metas b { font-weight: 500; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ana-maiores small, .ana-itens small, .ana-metas small { color: var(--texto-2); font-size: 12.5px; }
 .ana-maiores i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); display: grid; place-items: center; font-style: normal; font-size: 12.5px; }

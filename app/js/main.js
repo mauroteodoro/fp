@@ -2,7 +2,7 @@
 // Extrato, Salário, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
-import { aoMudarSessao, sair, dadosDaConta, trocarPelaContaDeEmail } from './firebase.js';
+import { aoMudarSessao, sair, dadosDaConta, trocarPelaContaDeEmail, gravando } from './firebase.js';
 import { carregarDados } from './dados/repositorio.js';
 import { montarCabecalho, definirNome, definirAvatar } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
@@ -39,6 +39,7 @@ import { ligarBarras } from './ui/barras.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { paginaPronta } from './ui/abertura.js';
 import { preCarregarLogos } from './dados/bancos.js';
+import { ligarAtualizacao, telaPronta } from './ui/atualizacao.js';
 
 aplicarTema();
 preCarregarLogos();
@@ -46,6 +47,8 @@ aplicarOcultos();
 travarZoom();
 ligarBarras();
 ligarCalculadora();
+// sem dados na tela a pessoa está entrando na conta: não recarrega no meio
+ligarAtualizacao(() => gravando() || !dadosAtuais);
 ligarOpcoes();
 const app = document.getElementById('app');
 montarCabecalho(app);
@@ -285,6 +288,7 @@ aoMudarSessao(async (usuario) => {
     if (semDados(dados) && !dados.conta.senha) { perguntarContaAntiga(); paginaPronta(); return; }
     mostrarTela();
     paginaPronta();
+    telaPronta();
     await debitar(dados);
   } catch (e) { falha(e); paginaPronta(); }
 });
