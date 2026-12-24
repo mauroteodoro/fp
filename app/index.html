@@ -13,6 +13,10 @@
       var t = p === 'sistema' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : p;
       document.documentElement.dataset.tema = t;
       document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#F2EFE8' : '#121212';
+      /* O iPhone lança o app instalado numa tela preta. No escuro a página nasce preta também e
+         clareia aos poucos (js/ui/abertura.js): o cinza logo depois do preto era uma piscada. */
+      var n = performance.getEntriesByType('navigation')[0];
+      if (!n || n.type !== 'reload') document.documentElement.classList.add('do-preto');
       /* A abertura toca uma vez por sessão: marca já, para o V aparecer na hora. */
       try {
         if (!sessionStorage.getItem('norte:abertura-vista') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -27,6 +31,7 @@
     /* A cor da janela já no primeiro quadro: o que sobrar fora da página nunca aparece em outra cor. */
     html, body { background-color: #F2EFE8; }
     html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #121212; }
+    [data-tema="escuro"].do-preto, [data-tema="escuro"].do-preto :is(body, .abertura-inicial) { background-color: var(--clareia, #000) !important; }
     /* Primeiro quadro da abertura (js/ui/abertura.js assume daqui). Se o app não carregar, sai sozinho. */
     .abertura-inicial { display: none; }
     .vai-abrir .abertura-inicial, .abre-direto .abertura-inicial { --w: min(62vw, 300px); display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 49; background: #F2EFE8; color: #2A2622; animation: abertura-desiste 0s 8s forwards; }
