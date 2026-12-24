@@ -382,7 +382,7 @@ function descricaoDe(original, trechoValor, contas = [], categorias = []) {
   const DA = '(?:(?:a|o|minha|meu) )?';
   const ALVO = `${DA}(?:(?:conta|cart[ãa]o|banco)(?: corrente| poupan[çc]a)?(?: de (?:cr[ée]dito|d[ée]bito))?(?: (?:do|da|no|na|de))? )?`;
   const escapa = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const AMBIGUOS = /^(caixa|original|next|inter|carteira|outros?)$/i; // também são palavras comuns
+  const AMBIGUOS = /^(caixa|original|next|inter|neon|pan|carteira|outros?)$/i; // também são palavras comuns
   const nomes = [...new Set([...Object.values(BANCOS).filter((b) => !b.icone).map((b) => b.nome), 'C6', 'BTG Pactual', ...contas.map((c) => c.nome)])]
     .filter((n) => n && n.length > 1).sort((x, y) => y.length - x.length);
   for (const n of nomes) {

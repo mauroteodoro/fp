@@ -39,3 +39,7 @@ os PNG de `transparente/`. Nos cartões, "inter" e "Revolut" são vetor (`assets
 O Norte usa `logos/<id>.png`: a marca oficial sem quadrado atrás, gerada por
 `tools/gerar-logos.cjs`. No tema escuro a da Revolut é invertida pelo CSS e a do BTG
 (24/12/2026, arte do Open Finance) fica branca.
+
+Pan, Neon, Agibank e BMG (24/12/2026) vêm da mesma coleção (`icones/<id>.svg`). A do BMG fica
+dentro do círculo laranja, como a do Itaú, e a do Pan fica branca no tema escuro.
+Will Bank (liquidado pelo Banco Central em 01/2026) e iti (sem contas novas) ficaram de fora.
