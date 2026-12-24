@@ -90,7 +90,7 @@ function acessos(c) {
   if (NOME_PROVEDOR[usado]) return html`<li class="per-linha">${SIMBOLO[usado]}<span>${NOME_PROVEDOR[usado]}</span>${ok}</li>`;
   // quem entrou com e-mail e ainda não tem o Google pode passar a usar ele
   return html`${usado ? html`<li class="per-linha">${icone('carta', 20)}<span>E-mail e senha</span>${ok}</li>` : ''}
-    ${usado === 'senha' && !c.confirmado ? html`<li><button type="button" class="per-linha" data-confirmar-email>${icone('alerta', 20)}<span>Confirme seu e-mail<small>Toque no link que mandamos. Veja também o spam.</small></span><b>Reenviar</b></button></li>` : ''}
+    ${usado === 'senha' && !c.confirmado ? html`<li><button type="button" class="per-linha" data-confirmar-email>${icone('alerta', 20)}<span>Confirme seu e-mail<small>Toque no link do e-mail (veja o spam) e volte para cá. Este aviso some sozinho.</small></span><b>Reenviar</b></button></li>` : ''}
     ${Object.entries(NOME_PROVEDOR).filter(([id]) => !c.conectadas.includes(id)).map(([id, nome]) => html`<li><button type="button" class="per-linha" data-conectar="${id}">${SIMBOLO[id]}<span>Entrar com ${nome}</span><b>Conectar</b>${icone('seta', 16)}</button></li>`)}`;
 }
 
@@ -643,9 +643,26 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     }
   });
   renderizar();
-  // o link é aberto fora do app: confere se já foi, e aí o lembrete some
+  // o link é aberto fora do app: confere ao abrir o Perfil e a cada volta para ele
   if (dados.conta && !dados.conta.confirmado && !dados.conta.conectadas.length) {
-    emailConfirmado().then((sim) => { if (sim) { dados.conta.confirmado = true; if (raiz.isConnected) renderizar(); } }).catch(() => {});
+    let conferindo = false;
+    const conferir = async (voltou) => {
+      if (!raiz.isConnected || dados.conta.confirmado) { parar(); return; }
+      if (document.hidden || conferindo) return;
+      conferindo = true;
+      try {
+        if (await emailConfirmado()) {
+          parar();
+          dados.conta.confirmado = true;
+          if (raiz.isConnected) { renderizar(); if (voltou) avisar('E-mail confirmado.', 'sucesso'); }
+        }
+      } catch { /* sem conexão: confere na próxima volta */ } finally { conferindo = false; }
+    };
+    const aoVoltar = () => conferir(true);
+    const parar = () => { document.removeEventListener('visibilitychange', aoVoltar); removeEventListener('focus', aoVoltar); };
+    document.addEventListener('visibilitychange', aoVoltar);
+    addEventListener('focus', aoVoltar);
+    conferir(false);
   }
   if (regrasPedidas) { regrasPedidas = false; abrir(FOLHAS.regras(atual(), quando(), {}), 'Editar'); } else if (abrirGuia) abrirPasso(0); else convidar();
 }
