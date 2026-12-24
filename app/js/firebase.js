@@ -8,20 +8,17 @@ import {
   GoogleAuthProvider, signInWithPopup, linkWithPopup, linkWithCredential, deleteUser,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, collection, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-import { getStorage, ref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyAGMWr0bZyNhiuquF1RKS-OnP_-76n1cjo',
   authDomain: 'financas-pessoais-mauro.firebaseapp.com',
   projectId: 'financas-pessoais-mauro',
-  storageBucket: 'financas-pessoais-mauro.firebasestorage.app',
   messagingSenderId: '186869635998',
   appId: '1:186869635998:web:b903b899944a98853d148f',
 });
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
-const storage = getStorage(app);
 
 auth.languageCode = 'pt';
 
@@ -126,10 +123,3 @@ export const escrever = {
   /** Troca só os campos dados (cada um inteiro) e mantém o resto do documento. */
   campos: (caminho, campos) => contar(setDoc(doc(db, ...caminho), campos, { mergeFields: Object.keys(campos) })),
 };
-
-/** Envia um arquivo (data URL) para o Storage e devolve a URL pública. Mesma pasta do app atual. */
-export async function enviarArquivo(caminho, dataUrl) {
-  const r = ref(storage, caminho);
-  await contar(uploadString(r, dataUrl, 'data_url'));
-  return getDownloadURL(r);
-}

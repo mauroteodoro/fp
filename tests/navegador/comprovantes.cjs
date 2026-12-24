@@ -8,9 +8,9 @@ const { preparar } = require('./comum.cjs');
   const t = await preparar(process.argv[2]);
   const { abrir, conferir, texto, semVazar, fecharFolha, print, terminar, falso } = t;
   // o envio espera window.__soltar() quando window.__segurar está ligado
-  const marca = 'export async function uploadString(r, dataUrl) {';
+  const marca = 'export async function setDoc(ref, dados, opcoes) {';
   conferir(falso.includes(marca), 'os dados falsos mudaram');
-  const dados = falso.replace(marca, `${marca}\n  if (window.__segurar) await new Promise((ok) => { window.__soltar = ok; });`);
+  const dados = falso.replace(marca, `${marca}\n  if (window.__segurar && ref.caminho.includes('/anexos/')) await new Promise((ok) => { window.__soltar = ok; });`);
   const espera = (pg, ms = 350) => pg.waitForTimeout(ms);
   const soltar = (pg) => pg.evaluate(() => { window.__segurar = false; window.__soltar(); });
   const segurar = (pg) => pg.evaluate(() => { window.__segurar = true; });
@@ -64,6 +64,17 @@ const { preparar } = require('./comum.cjs');
     await pg.click('.folha [data-remover-anexo="0"]');
     await pg.waitForFunction(() => document.querySelectorAll('.folha .comp__ver').length === 2);
 
+    // --- guardado em partes no Firestore, com a miniatura fora do lançamento, e volta inteiro
+    const partes = await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'setDoc' && c.includes('/anexos/')).map(([, c, d]) => [c, JSON.stringify(d).length]));
+    conferir(partes.length >= 6 && partes.every(([c, tam]) => c.startsWith('userData/teste/anexos/') && tam < 1e6), `${n}: partes ${JSON.stringify(partes)}`);
+    const doLanc = await pg.evaluate(() => window.__gravacoes.filter((g) => g[2]?.anexos?.length).pop()[2].anexos);
+    conferir(JSON.stringify(doLanc[0]).length < 400, `${n}: o lançamento ficou pesado para o backup`);
+    await pg.click('.folha .comp__ver'); await pg.waitForFunction(() => document.querySelector('.visor img')?.naturalWidth > 300);
+    const [img, botao] = await pg.evaluate(() => ['.visor img', '.visor__abrir'].map((q) => { const r = document.querySelector(q).getBoundingClientRect(); return [r.top, r.bottom, r.height]; }));
+    conferir(img[0] >= 0 && img[1] <= botao[0] && botao[2] < 60, `${n}: a foto cobre o botão`);
+    await espera(pg, 500); await print(pg, `${n}-visor`);
+    await pg.click('.visor__fechar'); await pg.waitForSelector('.visor', { state: 'detached' });
+
     // --- fecha no meio do envio e abre outro: vai para o lançamento certo
     await segurar(pg);
     await (await tocar()).setFiles([arq('c.png')]);
@@ -93,6 +104,15 @@ const { preparar } = require('./comum.cjs');
     conferir(await girando(pg) === 0, `${n}: giro preso depois do erro`);
     await (await tocar('pdf')).setFiles([arq('x.pdf', 'application/pdf', Buffer.from('%PDF-1.4'))]);
     await pg.waitForFunction(() => document.querySelectorAll('.folha .comp__ver').length === 2);
+    // PDF grande vai em várias partes e volta igual
+    const grande = Buffer.alloc(2.5e6, 'abcdefg'); grande.write('%PDF-1.4');
+    await (await tocar('pdf')).setFiles([arq('conta.pdf', 'application/pdf', grande)]);
+    await pg.waitForFunction(() => document.querySelectorAll('.folha .comp__ver').length === 3);
+    await pg.locator('.folha .comp__ver').last().click(); await pg.waitForSelector('.visor__pdf + *, .visor__abrir');
+    const volta = await pg.$eval('.visor__abrir', async (e) => { const b = await (await fetch(e.href)).arrayBuffer(); const h = await crypto.subtle.digest('SHA-256', b); return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, '0')).join(''); });
+    conferir(volta === require('crypto').createHash('sha256').update(grande).digest('hex'), `${n}: o PDF voltou diferente`);
+    await espera(pg, 500); await print(pg, `${n}-visor-pdf`);
+    await pg.click('.visor__fechar'); await pg.waitForSelector('.visor', { state: 'detached' });
     // internet parada: desiste, avisa e libera
     await pg.evaluate(() => { window.__soltar = null; }); await segurar(pg);
     await (await tocar()).setFiles([arq('d.png')]);
