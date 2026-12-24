@@ -2,7 +2,8 @@
 // sucedem como na gravação de verdade. Um dedo toca onde a pessoa vai tocar e a
 // câmera acompanha. Cada cena: { cena, diz, tempo?, longe?, seco?, rola?, sobe?,
 // olha? (altura da câmera, 0 a 1), espia? (aponta sem tocar), frases? (textos que
-// passam na mesma tela, sem parar a luz) }. No fim, some por um instante e recomeça.
+// passam na mesma tela, sem parar a luz), hora? e
+// horaNoFim? (o relógio do alto; a segunda entra com a última frase) }. No fim, some por um instante e recomeça.
 import { html, montar } from '../ui/dom.js';
 import { LARGURA, ALTURA, emendarApps } from './iphone.js';
 
@@ -59,6 +60,8 @@ export function tocarFilme(caixa, cenas, aoDizer) {
   };
   const porDedo = (p) => { dedo.style.left = `${p.x * 100}%`; dedo.style.top = `${p.y * 100}%`; };
 
+  const acertarHora = (camada, hora) => { const h = camada.querySelector('.ip-hora'); if (h && hora) h.textContent = hora; };
+
   /** Troca a tela e devolve o lugar do toque. */
   const mostrar = (n, parado = false) => {
     const c = cenas[n], antes = tela.querySelector('.filme__camada:not(.filme__camada--sai)');
@@ -67,6 +70,7 @@ export function tocarFilme(caixa, cenas, aoDizer) {
     montar(camada, c.cena());
     tela.insertBefore(camada, dedo);
     emendarApps(camada);
+    acertarHora(camada, c.hora);
     if (parado || c.seco || !antes) tela.querySelectorAll('.filme__camada').forEach((x) => x !== camada && x.remove());
     else { antes.classList.add('filme__camada--sai'); setTimeout(() => antes.remove(), 420); }
     if (c.rola) {
@@ -90,7 +94,7 @@ export function tocarFilme(caixa, cenas, aoDizer) {
     const p = c.seco && c.segura ? null : lugarDoToque(camada);
     if (!(c.seco && c.segura)) { olharPara(c, p); camera(); }
     if (c.frases) {
-      for (const texto of c.frases) { await espera(c.tempo); await dizer(camada, texto); }
+      for (const texto of c.frases) { await espera(c.tempo); await dizer(camada, texto); if (texto === c.frases.at(-1)) acertarHora(camada, c.horaNoFim); }
       await espera(c.tempo);
     } else if (p && !c.espia) {
       await espera(Math.max((c.tempo ?? 1500) - 700, 300));
