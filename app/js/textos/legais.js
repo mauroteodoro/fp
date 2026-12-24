@@ -6,11 +6,10 @@
 /** O dia em que estes textos passam a valer (AAAA-MM-DD). */
 export const VERSAO = '2026-12-24';
 
-/** Quem responde pelo Vard. Vazio aparece marcado como "a preencher": não publicar assim. */
+/** Quem responde pelo Vard. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
 export const RESPONSAVEL = { nome: '', documento: '', email: '' };
 
-const quem = RESPONSAVEL.nome || '[a preencher: nome do responsável]';
-const documento = RESPONSAVEL.documento || '[a preencher: CPF ou CNPJ]';
+const quem = [RESPONSAVEL.nome || '[a preencher: nome do responsável]', RESPONSAVEL.documento].filter(Boolean).join(', ');
 const email = RESPONSAVEL.email || '[a preencher: e-mail de contato]';
 
 export const TERMOS = {
@@ -23,7 +22,7 @@ export const TERMOS = {
   ],
   secoes: [
     ['Quem oferece o Vard', [
-      `O Vard é oferecido por ${quem}, ${documento}, que nestes termos aparece como "nós". Para falar com a gente, escreva para ${email}.`,
+      `O Vard é oferecido por ${quem}, que nestes termos aparece como "nós". Para falar com a gente, escreva para ${email}.`,
     ]],
     ['Quando estes termos valem', [
       'Ao criar uma conta ou entrar com o Google, você concorda com estes Termos de Uso e confirma que leu a Política de Privacidade. Guardamos na sua conta a data e a versão que você aceitou.',
@@ -103,7 +102,7 @@ export const PRIVACIDADE = {
   ],
   secoes: [
     ['Quem cuida dos seus dados', [
-      `O controlador dos seus dados, segundo a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018), é ${quem}, ${documento}. O canal para qualquer assunto de privacidade é ${email}.`,
+      `O controlador dos seus dados, segundo a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018), é ${quem}. O canal para qualquer assunto de privacidade é ${email}.`,
     ]],
     ['Que dados o Vard guarda', [
       [

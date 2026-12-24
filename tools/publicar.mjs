@@ -8,7 +8,7 @@ import path from 'node:path';
 import { RESPONSAVEL } from '../app/js/textos/legais.js';
 
 // na Cloudflare, não vai para o ar com os Termos sem dono: a versão anterior continua valendo
-if (process.env.WORKERS_CI && Object.values(RESPONSAVEL).some((v) => !v)) throw new Error('falta preencher RESPONSAVEL em app/js/textos/legais.js');
+if (process.env.WORKERS_CI && !(RESPONSAVEL.nome && RESPONSAVEL.email)) throw new Error('falta o nome ou o e-mail de RESPONSAVEL em app/js/textos/legais.js');
 
 const raiz = path.resolve(import.meta.dirname, '..');
 const saida = path.join(raiz, 'publicado');
