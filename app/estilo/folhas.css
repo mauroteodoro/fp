@@ -104,6 +104,7 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 .campo select, .campo textarea, .campo input[type=date], .campo input[type=number] { width: 100%; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; font-size: 16px; color: var(--texto); outline: none; transition: border-color .2s, box-shadow .2s; }
 .campo select, .campo input[type=date], .campo input[type=number] { height: 50px; }
 .campo select option { background: var(--folha); }
+.campo select:disabled { opacity: .45; cursor: not-allowed; }
 .campo textarea { padding: 12px 14px; resize: vertical; min-height: 56px; }
 .campo select:focus, .campo textarea:focus, .campo input[type=date]:focus, .campo input[type=number]:focus { border-color: rgba(var(--acento-rgb),.7); box-shadow: 0 0 0 4px rgba(var(--acento-rgb),.18); }
 .campo input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(.6); }
