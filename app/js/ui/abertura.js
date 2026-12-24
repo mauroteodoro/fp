@@ -53,7 +53,12 @@ const conteudo = () => document.querySelectorAll('#norte > :not(.barra-telas), .
  */
 export function surgir(ms, { de = 0, ate = 1, curva: easing = 'ease-out' } = {}) {
   const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : ms;
-  return Promise.all([...conteudo()].map((el) => el.animate([{ opacity: de }, { opacity: ate }], { duration, easing, fill: ate ? 'none' : 'forwards' }).finished.catch(() => {})));
+  return Promise.all([...conteudo()].map((el) => {
+    // escondido também no estilo: se o iPhone atrasar o começo da animação, o que se vê é o fundo, nunca a tela pronta por um quadro
+    if (ate) el.style.opacity = '0';
+    const anima = el.animate([{ opacity: de }, { opacity: ate }], { duration, easing, fill: 'forwards' });
+    return anima.finished.catch(() => {}).then(() => { if (ate) { el.style.opacity = ''; anima.cancel(); } });
+  }));
 }
 
 /**
@@ -61,7 +66,7 @@ export function surgir(ms, { de = 0, ate = 1, curva: easing = 'ease-out' } = {})
  * cobre a montagem e sai de uma vez, com o conteúdo surgindo. Se demorar, mostra o "Carregando".
  */
 if (document.documentElement.classList.contains('abre-direto')) {
-  Promise.race([pagina, new Promise((ok) => setTimeout(ok, 1500))]).then(() => {
+  Promise.race([pagina, new Promise((ok) => setTimeout(ok, 2500))]).then(() => {
     const capa = document.querySelector('.abertura-inicial');
     if (!capa) return;
     surgir(220);
@@ -210,7 +215,7 @@ export function tocarAbertura(alvo, revelar = []) {
   const fim = new Promise((ok) => {
     let antes = 0, tempo = 0, mostrou = false, pronta = false;
     // sem rede, não fica esperando para sempre
-    Promise.race([pagina, new Promise((r) => setTimeout(r, 2500))]).then(() => { pronta = true; });
+    Promise.race([pagina, new Promise((r) => setTimeout(r, 5000))]).then(() => { pronta = true; });
     pular = ok;
     const andar = (agora) => {
       // se o aparelho engasgar, a cena espera: nunca salta um pedaço
@@ -218,6 +223,8 @@ export function tocarAbertura(alvo, revelar = []) {
       antes = agora;
       if (!pronta) tempo = Math.min(tempo, SOBE);
       desenhar(tempo);
+      // as pedras do HTML só saem bem depois que o canvas já foi para a tela (o V fica parado até subir)
+      if (tempo >= 300 && inicial.firstChild) inicial.replaceChildren();
       if (pronta && tempo >= PRONTA + 60) document.body.classList.remove('abertura-cobre');
       if (!desfazendo && tempo >= SOBE + 340) desfazer();
       if (porta && !pousa()) { ok(); return; } // o rosto abriu o app no meio da cena
@@ -232,8 +239,6 @@ export function tocarAbertura(alvo, revelar = []) {
     };
     empilhado.then(() => {
       desenhar(0); // o mesmo V, no mesmo lugar: a troca não se vê
-      // as pedras do HTML só saem depois que o canvas já foi para a tela
-      requestAnimationFrame(() => requestAnimationFrame(() => inicial.replaceChildren()));
       quadro = requestAnimationFrame(andar);
     });
   });
@@ -241,8 +246,11 @@ export function tocarAbertura(alvo, revelar = []) {
   acabou = fim.then(() => {
     cancelAnimationFrame(quadro);
     document.body.classList.remove('abertura-cobre');
-    // o vidro das barras só volta com a cena encerrada
-    setTimeout(() => document.body.classList.remove('com-abertura'), 500);
+    // o vidro das barras só volta quando a pessoa mexe: ligado com a tela parada, muda o tom delas à vista
+    const mexeu = new AbortController();
+    for (const ev of ['pointerdown', 'touchstart', 'wheel', 'scroll', 'keydown']) {
+      addEventListener(ev, () => { mexeu.abort(); document.body.classList.remove('com-abertura'); }, { passive: true, capture: true, signal: mexeu.signal });
+    }
     revelar.forEach((r) => { r.style.opacity = ''; r.style.transition = ''; });
     if (alvo) alvo.style.visibility = '';
     if (porta) porta.style.visibility = '';

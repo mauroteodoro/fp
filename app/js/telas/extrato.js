@@ -13,6 +13,8 @@ import { nomeMes } from '../motor/datas.js';
 import { previstasDoMes } from '../motor/recebimentos.js';
 import { abrirRecebimento } from './recebimento.js';
 import { projecaoMensal, porqueDiferente } from '../motor/projecao.js';
+import { daSobraAoSaldo } from '../motor/conciliar.js';
+import { topoFolha } from '../ui/campos.js';
 import { detalheMes } from './painel.js';
 import { abrirFolha } from '../ui/folha.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
@@ -101,22 +103,63 @@ function avisoProjecao(dados, hoje, saldo) {
     <span><b>${d.titulo}</b><small>${d.partes.map((p, i) => (typeof p === 'string' ? (i ? p : maiuscula(p)) : valor(p.v)))}. Termina em <span class="${m.fim < 0 ? 'sai' : 'entra'}">${valor(m.fim)}</span>.</small></span>${icone('seta', 16)}</button>`;
 }
 
+/** "Sobra de dezembro": a palavra saldo fica só para o que há nas contas. */
+const rotuloMes = (n, mes) => (valoresOcultos() ? `Resultado de ${nomeMes(mes)}` : n < -0.005 ? `Falta em ${nomeMes(mes)}` : `Sobra de ${nomeMes(mes)}`);
+
+const ehMesAtual = (hoje) => estado.ano === hoje.getFullYear() && estado.mes === hoje.getMonth();
+
+/** No mês atual: quanto há nas contas e por que não é igual à sobra do mês. */
+function avisoContas(dados, hoje) {
+  if (!ehMesAtual(hoje) || !dados.contas.length) return '';
+  const c = daSobraAoSaldo(dados, hoje);
+  if (Math.abs(c.diferenca) < 0.005) return '';
+  return html`<button type="button" class="ext-porque" data-contas-hoje>
+    <span><b>Nas suas contas hoje: ${valor(c.total)}</b><small>${valoresOcultos() ? 'Veja por que é diferente do mês' : html`${valor(Math.abs(c.diferenca))} a ${c.diferenca > 0 ? 'mais' : 'menos'} que o resultado do mês. Veja por quê`}</small></span>${icone('seta', 16)}</button>`;
+}
+
+const PARTES = {
+  inicial: 'Saldo que você informou ao criar as contas',
+  outrosMeses: 'Lançamentos de outros meses',
+  ajustes: 'Ajustes de saldo feitos neste mês',
+  marcados: 'Recebimentos que já estavam no saldo',
+  resto: 'Outras movimentações',
+};
+
+/** A conta inteira, do saldo do mês até o que há nas contas. */
+function detalheContas(c) {
+  const nome = nomeMes(c.mes);
+  const linha = (n) => html`<span class="${n < 0 ? 'sai' : 'entra'}">${n < 0 ? '−' : '+'}${valor(Math.abs(n))}</span>`;
+  return html`
+    ${topoFolha('Por que é diferente?')}
+    <p class="ini-explica">O resultado de ${nome} olha só para o mês: o que entra menos o que sai. O que há nas contas junta tudo, inclusive dinheiro de antes e ajustes de saldo.</p>
+    <dl class="ini-conta-mes">
+      <div><dt>${rotuloMes(c.sobra, c.mes)}</dt><dd>${linha(c.sobra)}</dd></div>
+      ${c.aReceber > 0.005 ? html`<div><dt>Ainda não entrou</dt><dd>${linha(-c.aReceber)}</dd></div>` : ''}
+      ${c.aPagar > 0.005 ? html`<div><dt>Ainda não saiu</dt><dd>${linha(c.aPagar)}</dd></div>` : ''}
+      ${Math.abs(c.deFora) > 0.005 ? html`<div><dt>Fora da conta de ${nome}</dt><dd>${linha(c.deFora)}</dd></div>` : ''}
+      ${c.partes.map((x) => html`<div class="ini-conta-mes__sub"><dt>${PARTES[x.tipo]}</dt><dd>${x.valor < 0 ? '−' : '+'}${valor(Math.abs(x.valor))}</dd></div>`)}
+      <div class="ini-conta-mes__total"><dt>Nas suas contas hoje</dt><dd class="${c.total < 0 ? 'sai' : ''}">${valor(c.total)}</dd></div>
+    </dl>`;
+}
+
 function resumo(dados, hoje) {
   const { totais: t } = doMes(dados, hoje);
   const oculto = valoresOcultos();
   return html`
   <div class="ext-saldo">
     <div class="ext-saldo__topo">
-      <span>Saldo de ${nomeMes(estado.mes)}</span>
+      <span>${rotuloMes(t.saldo, estado.mes)}</span>
       <button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>
     </div>
-    <div class="ext-saldo__valor ${t.saldo < 0 ? 'negativo' : ''}">${valorGrande(t.saldo)}</div>
+    <div class="ext-saldo__valor ${t.saldo < 0 ? 'negativo' : ''}">${valorGrande(Math.abs(t.saldo))}</div>
+    <p class="ext-saldo__nota">O que entra menos o que sai neste mês, pago ou não</p>
     <dl class="ext-saldo__partes">
       <div class="entra"><dt>${icone('entrada', 14)}<span class="rot">Entradas</span></dt><dd>${valor(t.entradas)}</dd></div>
       <div class="sai"><dt>${icone('saida', 14)}<span class="rot">Saídas</span></dt><dd>${valor(t.saidas)}</dd></div>
       <div><dt>Falta pagar</dt><dd>${valor(t.aPagar)}</dd></div>
     </dl>
   </div>
+  ${avisoContas(dados, hoje)}
   ${avisoProjecao(dados, hoje, t.saldo)}
   ${blocoProjecao(dados, estado.ano, estado.mes)}`;
 }
@@ -193,7 +236,7 @@ export function montarExtrato(alvo, dados) {
   const det = criarDetalhe(dados, { itemPorId, atualizar, renderizar: atualizar });
 
   raiz.addEventListener('click', (e) => {
-    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-projecao],[data-porque],[data-novo],[data-olho]');
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-projecao],[data-porque],[data-contas-hoje],[data-novo],[data-olho]');
     if (!alvo) return;
     const d = alvo.dataset;
     if (d.mes) {
@@ -206,6 +249,7 @@ export function montarExtrato(alvo, dados) {
     } else if (d.abrir) det.abrir(d.abrir);
     else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: atualizar });
     else if (alvo.hasAttribute('data-porque')) abrirFolha(detalheMes(mesProjetado(dados, hoje()), { noExtrato: true }), { rotulo: 'Projeção do mês' });
+    else if (alvo.hasAttribute('data-contas-hoje')) abrirFolha(detalheContas(daSobraAoSaldo(dados, hoje())), { rotulo: 'Por que é diferente' });
     else if (d.projecao) abrirProjecao(dados, { ano: estado.ano, mes: estado.mes, tipo: d.projecao });
     else if (alvo.hasAttribute('data-novo')) {
       abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', falando: alvo.hasAttribute('data-falar'), aoSalvar: atualizar });

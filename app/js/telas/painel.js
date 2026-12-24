@@ -49,7 +49,9 @@ function blocoHoje(dados, p) {
         <span>Você tem hoje</span>
       </div>
       <div class="ini-hoje__valor ${h.total < 0 && !oculto ? 'negativo' : ''}">${valorGrande(h.total)}</div>
-      ${guardado > 0.005 ? html`<p class="ini-hoje__guardado">${valor(guardado)} guardados</p>` : ''}
+      ${guardado > 0.005 ? html`<button type="button" class="ini-partes" data-partes aria-label="Ver o que está livre e o que está guardado">
+        <span><small>Livre</small><b class="${h.livre < 0 ? 'sai' : ''}">${valor(h.livre)}</b></span>
+        <span><small>Guardado</small><b>${valor(guardado)}</b></span>${icone('seta', 16)}</button>` : ''}
     </div>
     <ul class="ini-tiles">
       ${grupos.map((g) => {
@@ -61,6 +63,23 @@ function blocoHoje(dados, p) {
       ${grupos.length ? '' : html`<li class="ini-tiles__novo ini-tiles__longo"><a class="ini-tile ini-tile--novo" href="#/contas">${icone('mais', 22)}<small>Adicionar uma conta</small></a></li>`}
     </ul>
   </div>`;
+}
+
+/** O total de hoje aberto: livre + cada meta + cada cofrinho. */
+function detalheHoje(dados, p) {
+  const h = p.hoje;
+  const cofres = dados.contas.filter(ehCofrinho).map((c) => ({ nome: c.nome, valor: arredondarTela((h.saldos.get(c.id) || 0) - (h.comprometido.get(c.id) || 0)) }));
+  const linhas = [...p.metas.map((m) => ({ nome: m.nome, tipo: 'meta', valor: m.guardado })), ...cofres.map((c) => ({ ...c, tipo: 'cofrinho' }))].filter((x) => Math.abs(x.valor) > 0.005);
+  return html`
+  ${topoFolha('Você tem hoje')}
+  <div class="folha__valor ${h.total < 0 && !valoresOcultos() ? 'sai' : ''}">${valorGrande(h.total)}</div>
+  <p class="ini-explica">É a soma de todas as suas contas. Uma parte está livre e a outra você já guardou.</p>
+  <dl class="ini-conta-mes">
+    <div><dt>Livre</dt><dd class="${h.livre < 0 ? 'sai' : ''}">${valor(h.livre)}</dd></div>
+    <div><dt>Guardado</dt><dd>${valor(arredondarTela(h.paraMetas + h.cofrinhosLivres))}</dd></div>
+    ${linhas.map((x) => html`<div class="ini-conta-mes__sub"><dt>${x.nome}<small>${x.tipo}</small></dt><dd>${valor(x.valor)}</dd></div>`)}
+    <div class="ini-conta-mes__total"><dt>Total nas contas</dt><dd>${valor(h.total)}</dd></div>
+  </dl>`;
 }
 
 // ---------- Salário, vale e os outros dinheiros do mês ----------
@@ -601,6 +620,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
       abrir(detalheSaldo(lista.find((x) => x.tipo === d.saldo), m, lista.filter((x) => EXTRAS.includes(x.tipo))), 'Saldo');
     } else if (d.recebeu) receber(d.recebeu);
     else if (d.guardar) abrirGuardar(d.guardar);
+    else if (b.hasAttribute('data-partes')) abrir(detalheHoje(dados, proj()), 'Você tem hoje');
     else if (b.hasAttribute('data-gastar')) abrir(detalheGastar(proj()), 'Pode gastar');
     else if (b.hasAttribute('data-meses')) { todosOsMeses = false; abrir(folhaMeses(proj()), 'Meses'); }
     else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }
