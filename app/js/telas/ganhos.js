@@ -1,12 +1,14 @@
 // O Simulador de quem é PJ e recebe em dias e valores variados. Não
 // há holerite: mostra o que ele lançou no mês (a receber e recebido), quanto
-// sobra depois das despesas e o ano. A média do Perfil só entra na previsão.
+// sobra depois das despesas. A média do Perfil só entra na previsão. A aba Ano, que
+// pode ter os dois regimes, fica em salario.js.
 import { html, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
-import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
+import { estado, simulador, mudarMes, voltarParaHoje } from '../ui/estado.js';
 import { recebimentosLancados } from '../motor/recebimentos.js';
 import { mediaDoPJ } from '../motor/trabalho.js';
+import { perfilEm } from '../motor/fases.js';
 import { item } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
@@ -16,7 +18,6 @@ import { conviteRecebimento } from './painel.js';
 
 const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const total = (lista) => lista.reduce((s, r) => s + r.valor, 0);
-let aba = 'mes';
 
 const topo = (rotulo, v) => {
   const oculto = valoresOcultos();
@@ -38,7 +39,7 @@ function grupo(titulo, lista, dados, hoje) {
 
 function abaMes(dados, hoje) {
   const lista = recebimentosLancados(dados, estado.ano, estado.mes);
-  const media = mediaDoPJ(dados.perfil);
+  const media = mediaDoPJ(perfilEm(dados.perfil, estado.ano, estado.mes));
   const futuro = estado.ano * 12 + estado.mes > hoje.getFullYear() * 12 + hoje.getMonth();
   return html`
   ${topo(`Seus ganhos em ${nomeMes(estado.mes)}`, total(lista))}
@@ -50,50 +51,19 @@ function abaMes(dados, hoje) {
     : 'Se quiser prever os próximos meses, informe uma média no Perfil.'}</p>`;
 }
 
-function abaAno(dados, hoje) {
-  const { ano } = estado, media = mediaDoPJ(dados.perfil);
-  const agora = hoje.getFullYear() * 12 + hoje.getMonth();
-  const meses = Array.from({ length: 12 }, (_, mes) => {
-    const lista = recebimentosLancados(dados, ano, mes), t = total(lista);
-    const pelaMedia = ano * 12 + mes > agora && t < media;
-    return { mes, valor: pelaMedia ? media : t, texto: pelaMedia ? 'Pela sua média' : lista.length ? `${lista.length} ${lista.length === 1 ? 'recebimento' : 'recebimentos'}` : 'Nada lançado' };
-  });
-  return html`
-  ${topo(`Seu ano de ${ano}`, total(meses))}
-  <ul class="ini-meses">${meses.map((m) => html`
-    <li><button type="button" class="ini-mes" data-ir-mes="${m.mes}">
-      <span class="ini-mes__nome"><b>${maiuscula(nomeMes(m.mes))}</b>${ano * 12 + m.mes === agora ? html`<em class="ini-mes__etq">Agora</em>` : ''}</span>
-      <span class="ini-mes__fim">${valor(m.valor)}</span>
-      <span class="ini-mes__conta">${m.texto}</span>
-      <span class="ini-mes__seta" aria-hidden="true">${icone('seta', 16)}</span>
-    </button></li>`)}</ul>`;
-}
-
-export function telaGanhos(dados, hoje = new Date()) {
-  const porAno = aba === 'ano';
-  const atual = estado.ano === hoje.getFullYear() && (porAno || estado.mes === hoje.getMonth());
+export function telaGanhos(dados, topoDaTela, hoje = new Date()) {
   return html`
   <section class="extrato salario">
-    <header class="extrato__topo">
-      <h1 class="extrato__titulo">Simulador</h1>
-      <button type="button" class="ext-hoje" data-mes="hoje" ${atual ? html`hidden aria-hidden="true" tabindex="-1"` : ''}>${icone('calendario', 16)}<span class="rot">Hoje</span></button>
-    </header>
-    <div class="ext-abas sal-abas" role="tablist" aria-label="Ver">
-      ${[['mes', 'Mês'], ['ano', 'Ano']].map(([id, nome]) => html`<button type="button" role="tab" class="ext-aba" data-aba="${id}" aria-selected="${id === aba}">${nome}</button>`)}
-    </div>
-    <div class="ext-mes" role="group" aria-label="${porAno ? 'Ano exibido' : 'Mês exibido'}">
-      <button type="button" class="ext-mes__seta" data-mes="-1" aria-label="${porAno ? 'Ano anterior' : 'Mês anterior'}">${icone('voltar', 20)}</button>
-      <span class="ext-mes__nome" aria-live="polite">${porAno ? estado.ano : html`${maiuscula(nomeMes(estado.mes))} <span class="suave">${estado.ano}</span>`}</span>
-      <button type="button" class="ext-mes__seta" data-mes="1" aria-label="${porAno ? 'Próximo ano' : 'Próximo mês'}">${icone('seta', 20)}</button>
-    </div>
-    ${porAno ? abaAno(dados, hoje) : abaMes(dados, hoje)}
+    ${topoDaTela}
+    ${abaMes(dados, hoje)}
   </section>`;
 }
 
-export function montarGanhos(alvo, dados) {
+/** `topo()` é o cabeçalho do Simulador; `trocou()` diz se o mês pedido é de outra tela (e a abre). */
+export function montarGanhos(alvo, dados, { topo: topoDaTela, trocou }) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
-  const renderizar = () => montar(raiz, telaGanhos(dados, new Date()));
+  const renderizar = () => { if (!trocou()) montar(raiz, telaGanhos(dados, topoDaTela(), new Date())); };
   const itemPorId = (id) => {
     const l = dados.lancamentos.find((x) => String(x.id) === String(id));
     return l && item(l, estado.ano, estado.mes, new Date());
@@ -104,10 +74,9 @@ export function montarGanhos(alvo, dados) {
     if (!b) return;
     const d = b.dataset;
     if (d.mes) {
-      if (d.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(d.mes) * (aba === 'mes' ? 1 : 12));
+      if (d.mes === 'hoje') voltarParaHoje(); else mudarMes(Number(d.mes));
       renderizar();
-    } else if (d.aba) { aba = d.aba; renderizar(); }
-    else if (d.irMes) { estado.mes = Number(d.irMes); aba = 'mes'; renderizar(); scrollTo(0, 0); }
+    } else if (d.aba) { simulador.aba = d.aba; renderizar(); }
     else if (d.abrir) det.abrir(d.abrir);
     else if (d.projecao) abrirProjecao(dados, { ano: estado.ano, mes: estado.mes, tipo: d.projecao });
     else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }

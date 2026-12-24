@@ -9,6 +9,7 @@ import { valoresOcultos } from '../ui/valores.js';
 import { responder, rascunho, descreverRascunho, falar, SUGESTOES } from '../motor/assistente.js';
 import { arrumarFala } from '../motor/fala.js';
 import { corrigirNomes } from '../motor/vocabulario.js';
+import { perfilEm } from '../motor/fases.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
@@ -58,7 +59,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       <ul class="as-falas" aria-live="polite"></ul>
       ${avisarIA ? html`<p class="as-sobre-ia">Quando o app não sabe, a IA responde. Vão a pergunta e um resumo das suas contas, sem seu nome nem e-mail. Dá para desligar em Configurações.</p>` : ''}
       <div class="as-pe">
-        <div class="as-sugestoes">${SUGESTOES.map((s, i) => (i === 0 && dados.perfil?.regime === 'PJ' ? 'Quanto eu recebo este mês?' : s)).map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
+        <div class="as-sugestoes">${SUGESTOES.map((s, i) => (i === 0 && perfilEm(dados.perfil, new Date().getFullYear(), new Date().getMonth())?.regime === 'PJ' ? 'Quanto eu recebo este mês?' : s)).map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
         <form class="as-caixa">
           <div class="as-campo"><textarea name="pergunta" rows="1" autocomplete="off" enterkeyhint="send" placeholder="Pergunte ou diga um gasto" aria-label="Mensagem para o assistente" maxlength="${MAXIMO}"></textarea>
             <button type="button" class="as-mic" data-falar-aqui aria-label="Falar">${icone('microfone', 20)}</button></div>

@@ -111,7 +111,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
       // Autônomo: sem INSS nem 13º.
       await pg.evaluate(() => { location.hash = '#/perfil'; }); await abrirFolha(pg, '[data-folha=regime]');
-      await pg.click('.folha .per-regime:has([value=PJ])'); await enviar(pg);
+      await pg.click('.folha .per-regime:has([value=PJ])'); await pg.selectOption('.folha [name=desdeRegime]', 'sempre'); await enviar(pg);
       await abrirFolha(pg, '[data-folha=ganhos]'); await pg.click('.folha .per-regime:has([value=fixo])'); await enviar(pg);
       await pg.click('.barra-telas a[href="#/salario"]'); await pg.waitForSelector('.salario'); await pg.waitForTimeout(200);
       conferir(/Faturamento/.test(await texto(pg, '.salario')) && !(await pg.$('[data-aba=decimo]')) && !(await pg.$('[data-linha=inss]')), 'PJ errado');

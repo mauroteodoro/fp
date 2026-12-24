@@ -86,3 +86,7 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 .per-regime:has(input:checked) { border-color: var(--tinta); box-shadow: inset 0 0 0 1px var(--tinta); }
 .per-regime:has(input:checked) i { background: var(--tinta); border-color: var(--tinta); color: var(--sobre-tinta); }
 .per-regime:has(input:focus-visible) { outline: 2px solid var(--gelo); outline-offset: 2px; }
+
+/* A partir de que mês o outro regime vale (só depois de marcar um diferente) */
+.per-troca:not([hidden]) { display: grid; gap: 12px; }
+.per-linha > .per-quando { flex: none; white-space: nowrap; }
