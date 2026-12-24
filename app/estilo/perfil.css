@@ -67,7 +67,7 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 .login__ou::before, .login__ou::after { content: ''; flex: 1; height: 1px; background: var(--borda-forte); }
 .login__modo > .botao--branco { width: 100%; margin-top: 0; }
 .login__troca { text-align: center; font-size: 14.5px; color: var(--texto-2); }
-.login__troca button { color: var(--texto); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; padding: 10px 4px; }
+.login__troca button { color: var(--texto); font: inherit; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; padding: 10px 4px; white-space: nowrap; }
 .login__prov { width: 100%; gap: 10px; background: var(--cartao); color: var(--texto); border: 1px solid var(--borda-forte); }
 .login__prov:hover { background: var(--sutil); }
 .login__prov:disabled { opacity: .55; }
@@ -90,3 +90,11 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 /* A partir de que mês o outro regime vale (só depois de marcar um diferente) */
 .per-troca:not([hidden]) { display: grid; gap: 12px; }
 .per-linha > .per-quando { flex: none; white-space: nowrap; }
+
+/* Página dos links de e-mail (conta/) */
+.conta-ok { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); }
+[data-area] > .titulo { outline: none; }
+[data-area] > .suave { line-height: 1.5; }
+[data-area] > .suave b { font-weight: 500; color: var(--texto); overflow-wrap: anywhere; }
+[data-area] .login__troca a { color: var(--texto); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; padding: 10px 4px; white-space: nowrap; }
+@media (max-width: 359px) { [data-area] > .titulo { font-size: 23px; } }
