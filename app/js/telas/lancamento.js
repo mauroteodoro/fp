@@ -381,6 +381,9 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     el().vencimento.value = brParaISO(f.vencimento);
     avisar_('vencimento');
     if (el().pago) el().pago.checked = f.pago;
+    // a observação ditada; falar de novo troca a anterior, mas não apaga o que foi digitado
+    const obs = el().observacao;
+    if (f.observacao || obs.value === obs.dataset.falada) obs.value = obs.dataset.falada = f.observacao;
     avisar_('valor', 'input');
     fl.corpo.querySelector('[data-voz-caixa]').innerHTML = '<p class="voz__pronto" role="status">Preenchido. Confira e toque em Salvar.</p>';
   }

@@ -53,3 +53,36 @@ test('conta, forma, data e parcelas não entram na descrição', () => {
   const f = d('combustível, R$ 25 com a conta do Mercado Pago no débito');
   assert.deepEqual([f.valor, f.categoria, f.contaId, f.forma], [25, 'Transporte', 'mp', 'debito']);
 });
+
+test('descrição, observação, conta, forma e valor vão cada um para o seu campo', () => {
+  const contas = [...dados.contas, { id: 'i', nome: 'Inter', banco: 'inter' }];
+  const d = (t) => entenderFala(t, { ...dados, contas }, new Date(2026, 11, 23));
+  const f = d('Combustível R$25 festa Artefacto no Pix com o Banco Inter nas observações coloque que o pagamento será feito para minha mãe');
+  assert.deepEqual([f.descricao, f.observacao, f.valor, f.forma, f.contaId, f.categoria, f.subcategoria],
+    ['Combustível - Festa Artefacto', 'Pagar a minha mãe', 25, 'pix', 'i', 'Transporte', 'Combustível']);
+  const casos = {
+    'Combustível R$ 25,00 festa Artefacto no Pix com o banco Inter. Nas observações, coloque que o pagamento será feito para a minha mãe.': ['Combustível - Festa Artefacto', 'Pagar a minha mãe'],
+    'combustível festa Artefacto vinte e cinco reais no pix do Inter observação pagar minha mãe': ['Combustível - Festa Artefacto', 'Pagar minha mãe'],
+    'coloca aí combustível 25 reais, festa Artefacto, observação: pagar minha mãe, no Pix com o Banco Inter': ['Combustível - Festa Artefacto', 'Pagar minha mãe'],
+    'nas observações coloque pagar minha mãe, combustível 25 reais festa Artefacto no Pix do Inter': ['Combustível - Festa Artefacto', 'Pagar minha mãe'],
+    '25 reais de combustível no pix do Inter e coloca nas observações que eu vou pagar pro João': ['Combustível', 'Pagar ao João'],
+    'mercado 40 reais com pão e leite no Pix do Inter e anota que foi para o churrasco': ['Mercado com pão e leite', 'Foi para o churrasco'],
+    'almoço 50 reais com a família no pix do Inter': ['Almoço com a família', ''],
+    'telefone novo 900 reais no pix do Inter': ['Telefone novo', ''],
+    'sofá 1200 reais no pix do Inter observação faltam duas parcelas de 100 reais': ['Sofá', 'Faltam duas parcelas de 100 reais'],
+  };
+  for (const [fala, esperado] of Object.entries(casos)) {
+    const r = d(fala);
+    assert.deepEqual([r.descricao, r.observacao, r.contaId, r.forma], [...esperado, 'i', 'pix'], fala);
+  }
+  assert.equal(d('almoço 50 reais com a família').categoria, 'Alimentação');
+});
+
+test('categoria dita, vencimento e “ainda não paguei” são respeitados', () => {
+  const p = falar('presente 80 reais aniversário do João categoria lazer');
+  assert.deepEqual([p.descricao, p.categoria], ['Presente - Aniversário do João', 'Lazer']);
+  const c = falar('conta de luz 120 reais vence dia 10 ainda não paguei');
+  assert.deepEqual([c.descricao, c.dataLancamento, c.vencimento, c.pago], ['Conta de luz', '23/12/2026', '10/01/2027', false]);
+  assert.equal(falar('entrada do cinema 30 reais').natureza, 'Despesa');
+  assert.equal(falar('remédio 60 reais amanhã').dataLancamento, '24/12/2026');
+});
