@@ -16,8 +16,7 @@ const { preparar } = require('./comum.cjs');
   for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
     const n = `${tema}-${largura}`;
     const { ctx, pg } = await abrir({ tema, largura, entrar: false, popup: 'nova' });
-    await pg.click('[data-prov=google]'); await pg.waitForSelector('.escolha');
-    await pg.click('[data-nova]'); await pg.waitForSelector('[data-form-folha=regime]'); await espera(pg);
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('[data-form-folha=regime]'); await espera(pg);
     await print(pg, `${n}-1-regime`); await semVazar(pg, '.folha', `${n} regime`);
     await marcar(pg, 'PJ');
     await passo(pg, 'ganhos');

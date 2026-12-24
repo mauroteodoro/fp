@@ -61,7 +61,7 @@ const { preparar } = require('./comum.cjs');
     conferir(/já tem conta/.test(await erro()) && await pg.inputValue('[name=email]') === 'mauro@exemplo.com', 'e-mail repetido: ' + await erro());
     await print(pg, `login-repetido-${tema}`);
     await pg.click('[data-criar]'); await pg.fill('[name=nome]', 'Ana Souza'); await pg.fill('[name=email]', 'ana@exemplo.com'); await pg.fill('[name=senha]', 'segredo-longo');
-    await pg.click('.login [type=submit]'); await pg.waitForSelector('.folha [name=salario]'); await pg.waitForTimeout(500);
+    await pg.click('.login [type=submit]'); await pg.waitForSelector('.folha [name=regime]', { state: 'attached' }); await pg.waitForTimeout(500);
     conferir(/Ana/.test(await texto(pg, '.cabecalho')), 'cabeçalho sem o nome: ' + await texto(pg, '.cabecalho'));
     conferir(await pg.evaluate(() => window.__confirmacoes.join()) === 'ana@exemplo.com', 'não mandou a confirmação');
     await fecharFolha(pg); await pg.waitForSelector('[data-confirmar-email]'); await semVazar(pg, '.perfil', `perfil novo ${largura}`);
