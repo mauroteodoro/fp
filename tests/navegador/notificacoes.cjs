@@ -28,10 +28,32 @@ const TEXTOS = [
     });
     const { pg, ctx } = await t.abrir({ tema, largura, tela: 'ajustes', rotas, ignorar: /status of 403/ });
     await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('[data-ligar]');
-    await pg.click('[data-ligar]'); await pg.waitForSelector('.cheg-passos');
-    await t.semVazar(pg, '.cheg-tela', `passos ${largura}`);
-    await t.print(pg, `notificacoes-passos-${tema}-${largura}`, true);
-    await pg.click('[data-testar]'); await pg.waitForFunction(() => /Funcionou/.test(document.querySelector('[data-resultado]').textContent));
+    await pg.click('[data-ligar]'); await pg.waitForSelector('.guia');
+    // o passo a passo: cada desenho cabe na moldura e mostra onde tocar
+    const total = Number((await t.texto(pg, '.guia__fala small')).match(/de (\d+)/)[1]);
+    for (let i = 1; i <= total; i++) {
+      t.conferir((await t.texto(pg, '.guia__fala small')) === `Passo ${i} de ${total}`, `esperava o passo ${i}`);
+      await t.semVazar(pg, '.cheg-tela', `passo ${i} ${largura}`);
+      const fora = await pg.evaluate(() => {
+        const cel = document.querySelector('.cel'), m = cel.getBoundingClientRect();
+        const aneis = [...cel.querySelectorAll('.cel-alvo')];
+        const cortado = aneis.some((a) => { const r = a.getBoundingClientRect(); return r.left < m.left + 3 || r.right > m.right - 3 || r.top < m.top + 3 || r.bottom > m.bottom - 3; });
+        const texto = [...cel.querySelectorAll('.cel-linha, .cel-campo, .cel-bloco, .cel-quadro, .cel-menu, .cel-texto')].some((e) => e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1);
+        return [!aneis.length && 'sem anel', cortado && 'anel cortado', texto && 'texto passa da peça'].filter(Boolean).join();
+      });
+      t.conferir(!fora, `passo ${i} ${largura}: ${fora}`);
+      await t.print(pg, `guia-${tema}-${largura}-${String(i).padStart(2, '0')}`);
+      if (i === 5) { // foi ao Atalhos e o app recarregou: volta no mesmo passo
+        await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('a[href="#/notificacoes"]');
+        await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('.guia');
+      }
+      if (i < total) await pg.click('.guia .botao--branco');
+    }
+    const resultado = (re) => pg.waitForFunction((x) => new RegExp(x).test(document.querySelector('[data-resultado]').textContent), re);
+    await pg.click('[data-testar]'); await resultado('ainda não mandou');
+    por(' |  | '); // o atalho rodado à mão, sem notificação
+    await pg.click('[data-testar]'); await resultado('Tudo certo');
+    await t.print(pg, `notificacoes-tela-${tema}-${largura}`, true);
 
     caixa = []; TEXTOS.forEach((x, i) => por(x, i));
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
@@ -57,7 +79,7 @@ const TEXTOS = [
     await pg.click('[data-lancar-todas]'); await pg.waitForSelector('.folha', { state: 'detached' });
     const novas = (await gravadas()).slice(antes);
     t.conferir(JSON.stringify(novas) === JSON.stringify([['Posto Shell', 45.9, 'debito', 'Despesa'], ['Joao Souza', 80, '', 'Receita'], ['Maria da Silva', 50, 'pix', 'Despesa']]), `gravou ${JSON.stringify(novas)}`);
-    t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 6, 'não limpou a caixa');
+    t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 7, 'não limpou a caixa');
     t.conferir(await pg.locator('.cheg-aviso').count() === 0, 'aviso ficou depois de conferir tudo');
 
     proibido = true;
