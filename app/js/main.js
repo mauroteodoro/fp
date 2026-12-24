@@ -16,7 +16,8 @@ import { montarCartoes } from './telas/cartoes.js';
 import { montarCalendario } from './telas/calendario.js';
 import { montarInvestimentos } from './telas/investimentos.js';
 import { debitosAutomaticos } from './motor/cartoes.js';
-import { gravarMudancas } from './dados/gravacao.js';
+import { gravarMudancas, reenviarPendentes } from './dados/gravacao.js';
+import { temPendentes } from './dados/fila.js';
 import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
@@ -41,6 +42,7 @@ import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { paginaPronta } from './ui/abertura.js';
+import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
 import { ligarAtualizacao, telaPronta } from './ui/atualizacao.js';
 
@@ -51,7 +53,7 @@ travarZoom();
 ligarBarras();
 ligarCalculadora();
 // sem dados na tela a pessoa está entrando na conta: não recarrega no meio
-ligarAtualizacao(() => gravando() || !dadosAtuais);
+ligarAtualizacao(() => gravando() || temPendentes() || !dadosAtuais);
 ligarOpcoes();
 const app = document.getElementById('app');
 montarCabecalho(app);
@@ -159,6 +161,12 @@ function mostrarTela() {
 }
 /** Refaz a tela no mesmo ponto da rolagem. */
 const refazerTela = () => { const y = scrollY; mostrarTela(); scrollTo(0, y); };
+// o Firebase recebe por trás (dados/fila.js); aqui só chega o que deu errado
+addEventListener('vard:nao-salvou', () => {
+  avisar('Não foi possível salvar a última mudança. Ela foi desfeita; confira a conexão e tente de novo.', 'erro');
+  if (!folhaAberta()) refazerTela();
+});
+addEventListener('vard:sem-rede', () => avisar('Sem conexão. Está guardado no aparelho e será enviado quando ela voltar.'));
 /** O que o banco avisou enquanto o app estava fechado. */
 async function conferirChegadas() {
   if (!dadosAtuais || document.hidden) return;
@@ -302,6 +310,7 @@ aoMudarSessao(async (usuario) => {
     const dados = await carregarDados(usuario.uid);
     dados.conta = dadosDaConta(usuario);
     dadosAtuais = dados;
+    reenviarPendentes(dados);
     // sem nome cadastrado, não usa o começo do e-mail como nome
     definirNome(app, dados.perfil?.nome || dados.conta.nome);
     definirAvatar(app, dados);
@@ -311,5 +320,7 @@ aoMudarSessao(async (usuario) => {
     telaPronta();
     await debitar(dados);
     conferirChegadas();
+    // com a tela já pronta e o aparelho à toa, as artes dos cartões ficam na memória
+    setTimeout(preCarregarCartoes, 2500);
   } catch (e) { falha(e); paginaPronta(); }
 });

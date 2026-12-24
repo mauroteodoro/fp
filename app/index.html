@@ -25,9 +25,11 @@
   <style>
     /* Primeiro quadro da abertura (js/ui/abertura.js assume daqui). Se o app não carregar, sai sozinho. */
     .abertura-inicial { display: none; }
-    .vai-abrir .abertura-inicial { display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + env(safe-area-inset-top, 0px)); min-height: var(--alto-tela, 0px); z-index: 49; background: #F2EFE8; color: #C6C3BC; animation: abertura-desiste 0s 8s forwards; }
-    .vai-abrir[data-tema="escuro"] .abertura-inicial { background: #121212; color: #4A4946; }
-    .abertura-inicial svg { position: absolute; top: calc(45% - 48px); left: calc(50% - 50.45px); }
+    .vai-abrir .abertura-inicial { --w: min(62vw, 300px); display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + env(safe-area-inset-top, 0px)); min-height: var(--alto-tela, 0px); z-index: 49; background: #F2EFE8; color: #2A2622; animation: abertura-desiste 0s 8s forwards; }
+    .vai-abrir[data-tema="escuro"] .abertura-inicial { background: #121212; color: #F4F1EA; }
+    /* as três pedras do V caem uma sobre a outra, já no lugar que ele ocupa na palavra */
+    .abertura-inicial svg { position: absolute; width: var(--w); height: calc(var(--w) * .32266); top: calc(45% - var(--w) * .16133); left: calc(50% - var(--w) / 2); overflow: visible; will-change: transform; animation: pedra .46s calc(var(--i) * .22s + .06s) both; }
+    @keyframes pedra { 0% { transform: translateY(-58px); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 35% { opacity: 1; } 62% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 78% { transform: translateY(-3px); animation-timing-function: cubic-bezier(.5, 0, .8, .4); } 100% { transform: none; opacity: 1; } }
     @keyframes abertura-desiste { to { visibility: hidden; } }
   </style>
   <title>Vard</title>
@@ -68,7 +70,7 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <div class="abertura-inicial" aria-hidden="true"><svg width="100.9" height="96" viewBox="0 0 680 647" fill="currentColor"><path d="M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6ZM204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8ZM18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z"/></svg></div>
+  <div class="abertura-inicial" aria-hidden="true"><svg style="--i:0" viewBox="0 0 2030 655" fill="currentColor"><path d="M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6Z"/></svg><svg style="--i:1" viewBox="0 0 2030 655" fill="currentColor"><path d="M204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8Z"/></svg><svg style="--i:2" viewBox="0 0 2030 655" fill="currentColor"><path d="M18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z"/></svg></div>
   <div id="app"></div>
   <noscript>O Vard precisa de JavaScript para funcionar.</noscript>
 </body>

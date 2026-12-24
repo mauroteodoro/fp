@@ -8,11 +8,12 @@
 }
 .cabecalho__marca { min-width: 0; display: flex; align-items: center; gap: 16px; color: var(--texto); }
 .cabecalho__nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; font-weight: 600; letter-spacing: .01em; }
-.conta-botao { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--cartao); color: var(--texto); }
+.conta-botao { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--cartao); color: var(--texto); transition: background-color .3s var(--suave); }
 .conta-botao [data-avatar], .conta-botao .logo { grid-area: 1 / 1; transition: opacity .4s var(--suave); }
 .conta-botao [data-avatar] { display: block; width: 40px; height: 40px; }
 .conta-botao .avatar--topo { width: 40px; height: 40px; font-size: 13px; font-weight: 600; color: var(--texto-2); background: none; }
 .conta-botao .logo { opacity: 0; pointer-events: none; }
+.conta-botao.com-v { background: none; }
 .conta-botao.com-v .logo { opacity: 1; }
 .conta-botao.com-v [data-avatar] { opacity: 0; }
 @media (min-width: 900px) { .cabecalho { padding: 22px 32px; } }

@@ -6,10 +6,11 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
-import { topoFolha, folhaForm, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
+import { topoFolha, folhaForm, campoTexto, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido, selo } from '../ui/selo.js';
 import { pedidoDeConta } from '../ui/estado.js';
-import { cartaoVisual, formatoDe, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo } from '../ui/cartao-visual.js';
+import { cartaoVisual, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo, preCarregarCartoes } from '../ui/cartao-visual.js';
+import { ligarLeque } from '../ui/leque.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
@@ -17,6 +18,9 @@ import { nomeMes, dataBR } from '../motor/datas.js';
 import { ehCofrinho } from '../motor/contas.js';
 import { semAcento } from '../motor/busca.js';
 import { gravarRaiz, gravarMudancas } from '../dados/gravacao.js';
+
+/** "Nubank Ultravioleta", o nome do cartão. */
+const nomeDoCartao = (dados, c) => [nomeDoBanco(contaDe(dados, c)), nomeDoModelo(bancoDe(dados, c), c.estilo)].filter(Boolean).join(' ');
 
 const SITUACAO = { vazia: 'Sem compras', aberta: 'Aberta', fechada: 'Fechada', atrasada: 'Atrasada', paga: 'Paga' };
 
@@ -41,6 +45,7 @@ function opcoesDeBanco(dados, atual) {
 const semConta = (id) => String(id).startsWith('novo:');
 const bancoDe = (dados, c) => bancoValido(contaDe(dados, c) || {});
 const donoDe = (dados) => dados.perfil?.nome || dados.conta?.nome || '';
+const finalNoCartao = (v) => String(v).padStart(4, '•').slice(-4);
 const nomeDoBanco = (conta) => (conta ? BANCOS[bancoValido(conta)]?.nome || conta.nome : 'Conta');
 
 /** Cartões das contas dadas, para a folha do banco no Painel. */
@@ -50,13 +55,14 @@ export function cartoesDasContas(dados, ids) {
   const meus = (dados.cartoes || []).filter((c) => ids.includes(c.contaId));
   return html`<section class="cc-da-conta"><header class="ini-secao__topo"><h3>Cartões</h3>
       <button type="button" class="ini-mais" data-novo-cartao="${ids[0]}">${icone('mais', 14)}<span class="rot">Cartão</span></button></header>
-    ${meus.length ? html`<div class="cc-fila">${meus.map((c, i) => html`<button type="button" class="cc-botao ${formatoDe(bancoDe(dados, c), c.estilo) === 'em-pe' ? 'cc-botao--em-pe' : ''}" data-cartao="${c.id}" aria-label="Cartão final ${c.final}">${cartaoVisual(c, contaDe(dados, c), { atraso: i * 90, dono: donoDe(dados) })}</button>`)}</div>`
+    ${meus.length ? html`<div class="cc-fila">${meus.map((c, i) => html`<button type="button" class="cc-botao" data-cartao="${c.id}" aria-label="Cartão final ${c.final}">${cartaoVisual(c, contaDe(dados, c), { atraso: i * 90, dono: donoDe(dados) })}</button>`)}</div>`
     : html`<p class="suave pequeno">Nenhum cartão nesta conta ainda.</p>`}</section>`;
 }
 
 // ---------- Cadastro ----------
 
 export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre = false } = {}) {
+  preCarregarCartoes();
   const bancos = opcoesDeBanco(dados, cartao?.contaId || contaId);
   // começa pelo banco: só vem escolhido se veio de dentro de um, ou se há um só
   const meus = bancos.filter(([id]) => !semConta(id));
@@ -84,6 +90,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     <div class="cc-dados" data-dados>
     ${campoSegmento('Tipo', 'tipo', [['credito', 'Crédito'], ['debito', 'Débito']], c.tipo)}
     ${campoNumero('final', '4 últimos números', '', '', { exemplo: '1234' })}
+    ${campoTexto('apelido', 'Apelido (opcional)', c.apelido, 'Ex.: cartão da Ana, viagens')}
     ${campoLista('bandeira', 'Bandeira', Object.entries(BANDEIRAS), c.bandeira)}
     <div data-so-credito>
       <div class="duas">
@@ -100,6 +107,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   final.value = c.final;
   final.maxLength = 4;
   final.inputMode = 'numeric';
+  form.elements.apelido.maxLength = 24;
   const ler = () => ({
     ...Object.fromEntries(new FormData(form)), id: cartao?.id,
     limite: paraNumero(form.elements.limite.value || '0'), debitoAutomatico: form.elements.debitoAutomatico.checked,
@@ -140,8 +148,8 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     if (!estilosDoBanco(banco).some(([id]) => id === f.estilo)) form.elements.estilo.value = '';
     const cor = cartao?.contaId === f.contaId ? cartao.cor : corDoBanco(banco);
     form.querySelector('.cc-escolha__dica').hidden = estilosDoBanco(banco).length < 2;
-    montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide ${formatoDe(banco, estilo) === 'em-pe' ? 'cc-slide--em-pe' : ''}">${cartaoVisual(
-      { ...f, cor, estilo, bandeira: bandeiraMexida ? f.bandeira : bandeiraDoEstilo(banco, f.tipo, estilo), final: String(f.final).padStart(4, '•').slice(-4) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
+    montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide">${cartaoVisual(
+      { ...f, cor, estilo, bandeira: bandeiraMexida ? f.bandeira : bandeiraDoEstilo(banco, f.tipo, estilo), final: finalNoCartao(f.final) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
     const i = indice();
     marcar(i);
     trilho.scrollLeft = centro(trilho.children[i]);
@@ -166,7 +174,8 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   form.addEventListener('input', (e) => {
     if (e.target === final) final.value = final.value.replace(/\D/g, '').slice(0, 4);
     if (e.target.matches('[data-moeda]')) mascara(e.target);
-    if (e.target.name === 'final') previa();
+    // só os números mudam: refazer os cartões a cada tecla fazia a imagem piscar
+    if (e.target === final) trilho.querySelectorAll('.cc-final').forEach((x) => { x.textContent = `•••• ${finalNoCartao(final.value)}`; });
   });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'bandeira') bandeiraMexida = true;
@@ -204,7 +213,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
 
 // ---------- Um cartão: limite, fatura e pagamento ----------
 
-function corpoCartao(dados, c, ref, confirmando) {
+function mioloCartao(dados, c, ref, confirmando) {
   const conta = contaDe(dados, c);
   const credito = c.tipo === 'credito';
   let miolo;
@@ -238,19 +247,21 @@ function corpoCartao(dados, c, ref, confirmando) {
     miolo = html`<p class="suave pequeno cc-vazia">O débito sai da conta ${conta?.nome || ''} na hora. ${meus.length ? 'Últimas compras:' : 'Nenhuma compra ainda.'}</p>
       <ul class="ana-itens">${meus.map((l) => html`<li><span><b>${l.descricao}</b><small>${l.dataLancamento || ''}</small></span>${valor(paraNumero(l.valor))}</li>`)}</ul>`;
   }
-  return html`${topoFolha([nomeDoBanco(conta), nomeDoModelo(bancoDe(dados, c), c.estilo)].filter(Boolean).join(' '))}
-    <div class="cc-previa">${cartaoVisual(c, conta, { dono: donoDe(dados) })}</div>
-    ${miolo}
+  return html`${miolo}
     <div class="folha__acoes"><div class="acoes-linha">
       <button type="button" class="botao botao--vidro" data-editar-cartao>${icone('editar', 18)}<span class="rot">Editar</span></button>
       <button type="button" class="botao botao--vidro botao--perigo" data-apagar-cartao>${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
     </div></div>`;
 }
 
-export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
-  const acharCartao = () => (dados.cartoes || []).find((c) => c.id === id);
-  let cartao = acharCartao();
-  if (!cartao) return;
+/**
+ * O que se faz com um cartão (trocar de fatura, pagar, editar, apagar), igual na
+ * janela e na tela Cartões. `refazer()` redesenha o miolo; `sair()` tira de vista.
+ */
+function controlarCartao(dados, id, { refazer, sair, aoMudar, sobre = false }) {
+  const achar = () => (dados.cartoes || []).find((c) => c.id === id);
+  const cartao = achar();
+  if (!cartao) return null;
   let ref = cartao.tipo === 'credito' ? faturaAtual(cartao) : null;
   // abre na fatura que pede atenção: a anterior, se ainda não foi paga
   if (ref) {
@@ -258,58 +269,71 @@ export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
     if (faturaDoMes(dados.lancamentos, cartao, ant.getFullYear(), ant.getMonth()).aberto > 0) ref = { ano: ant.getFullYear(), mes: ant.getMonth() };
   }
   let confirmando = false, apagando = false, gravando = false;
-  const folha = abrirFolha(corpoCartao(dados, cartao, ref, false), {
-    rotulo: `Cartão final ${cartao.final}`,
-    sobre,
-    aoClicar: async (e, fl) => {
+  const falhou = (erro) => { console.error('Norte: falha ao gravar', erro); avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro'); };
+  return {
+    miolo: () => mioloCartao(dados, achar() || cartao, ref, confirmando),
+    async clicar(e, corpo) {
       const b = e.target.closest('button');
       if (!b || gravando) return;
-      const redesenhar = () => {
-        fl.corpo.classList.add('cc-parada'); // trocar de fatura não repete a entrada do cartão
-        fl.trocar(corpoCartao(dados, cartao, ref, confirmando), { manterRolagem: true });
-      };
       if (b.dataset.fatura) {
         const d = new Date(ref.ano, ref.mes + Number(b.dataset.fatura), 1);
-        ref = { ano: d.getFullYear(), mes: d.getMonth() }; confirmando = false; redesenhar();
-      } else if (b.hasAttribute('data-pagar-fatura')) { confirmando = true; redesenhar(); } else if (b.hasAttribute('data-confirmar-fatura')) {
-        const docs = pagarFatura(dados.lancamentos, dados.brutos.despesas, cartao, ref.ano, ref.mes, fl.corpo.querySelector('[name=contaPagar]').value);
+        ref = { ano: d.getFullYear(), mes: d.getMonth() }; confirmando = false; refazer();
+      } else if (b.hasAttribute('data-pagar-fatura')) { confirmando = true; refazer(); } else if (b.hasAttribute('data-confirmar-fatura')) {
+        const docs = pagarFatura(dados.lancamentos, dados.brutos.despesas, cartao, ref.ano, ref.mes, corpo.querySelector('[name=contaPagar]').value);
         gravando = true; b.disabled = true;
         try {
           await gravarMudancas(dados, { docs });
           avisar(`Fatura de ${nomeMes(ref.mes)} paga.`, 'sucesso');
-          confirmando = false; redesenhar(); aoMudar?.();
-        } catch (erro) {
-          console.error('Norte: falha ao gravar', erro);
-          avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro');
-          b.disabled = false;
-        } finally { gravando = false; }
+          confirmando = false; refazer(); aoMudar?.();
+        } catch (erro) { falhou(erro); b.disabled = false; } finally { gravando = false; }
       } else if (b.hasAttribute('data-editar-cartao')) {
-        abrirFormCartao(dados, { cartao, aoMudar, sobre: true });
+        abrirFormCartao(dados, { cartao: achar(), aoMudar, sobre });
       } else if (b.hasAttribute('data-apagar-cartao')) {
         if (!apagando) { apagando = true; b.querySelector('.rot').textContent = 'Tocar de novo para apagar'; return; }
         gravando = true;
         try {
           await gravarRaiz(dados, { cartoes: dados.cartoes.filter((c) => c.id !== id) });
           avisar('Cartão apagado. Os lançamentos continuam no extrato.', 'sucesso');
-          fl.fechar(); aoMudar?.();
-        } catch (erro) {
-          console.error('Norte: falha ao gravar', erro);
-          avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro');
-        } finally { gravando = false; }
+          sair(); aoMudar?.();
+        } catch (erro) { falhou(erro); } finally { gravando = false; }
       }
     },
+  };
+}
+
+export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
+  const cartao = (dados.cartoes || []).find((c) => c.id === id);
+  if (!cartao) return;
+  let folha = null;
+  const controle = controlarCartao(dados, id, {
+    aoMudar, sobre: true,
+    refazer: () => {
+      folha.corpo.classList.add('cc-parada'); // trocar de fatura não repete a entrada do cartão
+      folha.trocar(corpo(), { manterRolagem: true });
+    },
+    sair: () => folha.fechar(),
   });
+  const corpo = () => html`${topoFolha(cartao.apelido || nomeDoCartao(dados, cartao))}
+    <div class="cc-previa">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados) })}</div>
+    ${controle.miolo()}`;
+  folha = abrirFolha(corpo(), { rotulo: `Cartão final ${cartao.final}`, sobre, aoClicar: (e, fl) => controle.clicar(e, fl.corpo) });
   return folha;
 }
 
-// ---------- A tela com todos ----------
+// ---------- A tela com todos: o leque ----------
 
-function resumoDoCartao(dados, c) {
-  if (c.tipo !== 'credito') return html`<span class="cc-item__linha"><span>Débito</span><span>${contaDe(dados, c)?.nome || ''}</span></span>`;
-  const ref = faturaAtual(c);
-  const f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes);
-  return html`<span class="cc-item__linha"><span>Fatura de ${nomeMes(f.mes)}</span><b>${valor(f.total)}</b></span>
-    <span class="cc-item__linha cc-item__linha--2"><span>vence ${dataBR(f.vencimento).slice(0, 5)}</span>${c.limite > 0 ? html`<span>disponível ${valor(Math.max(0, c.limite - limiteUsado(dados.lancamentos, c)))}</span>` : ''}</span>`;
+/** A fatura de agora em uma linha, para a lista embaixo do leque. */
+function linhaDoCartao(dados, c) {
+  const nome = nomeDoCartao(dados, c);
+  let direita = html`<small>Débito</small>`;
+  if (c.tipo === 'credito') {
+    const ref = faturaAtual(c);
+    const f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes);
+    direita = html`<b>${valor(f.total)}</b><small>vence ${dataBR(f.vencimento).slice(0, 5)}</small>`;
+  }
+  return html`<li><button type="button" class="cc-item" data-cartao="${c.id}">${selo(bancoDe(dados, c))}
+    <span class="cc-item__nome"><b>${c.apelido || nome}</b><small>${c.apelido ? `${nome} ` : ''}•••• ${c.final}</small></span>
+    <span class="cc-item__valor">${direita}</span></button></li>`;
 }
 
 export function telaCartoes(dados) {
@@ -317,8 +341,10 @@ export function telaCartoes(dados) {
   return html`<section class="extrato cartoes">
     <header class="extrato__topo"><h1 class="extrato__titulo">Cartões</h1>
       <button type="button" class="ini-mais" data-novo-cartao="">${icone('mais', 16)}<span class="rot">Cartão</span></button></header>
-    ${cartoes.length ? html`<ul class="cc-lista">${cartoes.map((c, i) => html`<li><button type="button" class="cc-item" data-cartao="${c.id}" aria-label="Cartão final ${c.final}">
-        ${cartaoVisual(c, contaDe(dados, c), { atraso: i * 110, dono: donoDe(dados) })}${resumoDoCartao(dados, c)}</button></li>`)}</ul>`
+    ${cartoes.length ? html`
+      <div class="lq" data-leque>${cartoes.map((c) => html`<div class="lq-c" role="button" tabindex="0" aria-expanded="false" aria-label="${`Cartão ${c.apelido || nomeDoCartao(dados, c)}, final ${c.final}`}">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}</div>
+      <p class="lq-legenda" data-legenda aria-live="polite"></p>
+      <div data-abaixo></div>`
     : html`<div class="sal-comece"><h2>Seus cartões aqui</h2>
       <p class="suave">Cadastre os de débito e crédito. No crédito, cada compra entra na fatura certa e só sai da conta no vencimento.</p>
       <button type="button" class="botao botao--branco" data-novo-cartao=""><span class="rot">Cadastrar um cartão</span></button></div>`}
@@ -328,12 +354,46 @@ export function telaCartoes(dados) {
 export function montarCartoes(alvo, dados) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
-  const renderizar = () => montar(raiz, telaCartoes(dados));
+  let leque = null, controle = null, abertoId = null;
+  const lista = () => dados.cartoes || [];
+
+  /** Embaixo do leque: a lista ou, com um cartão deitado, as informações dele. */
+  function abaixo(entrando = true) {
+    const caixa = raiz.querySelector('[data-abaixo]');
+    if (!caixa) return;
+    montar(caixa, controle ? html`<div class="cc-aberto ${entrando ? 'cc-entrando' : ''}">${controle.miolo()}</div>`
+      : html`<ul class="cc-lista ${entrando ? 'cc-entrando' : ''}">${lista().map((c) => linhaDoCartao(dados, c))}</ul>`);
+  }
+  function legenda(i) {
+    const c = abertoId ? lista().find((x) => x.id === abertoId) : lista()[i];
+    const nome = c && nomeDoCartao(dados, c);
+    montar(raiz.querySelector('[data-legenda]'), c ? html`<b>${c.apelido || nome}</b><span>${c.apelido ? `${nome} ` : ''}•••• ${c.final}</span>`
+      : html`<span>Passe o dedo sobre os cartões e toque em um</span>`);
+  }
+  function escolher(i) {
+    const c = i === null ? null : lista()[i];
+    abertoId = c?.id || null;
+    controle = c ? controlarCartao(dados, c.id, { refazer: () => abaixo(false), sair: () => { abertoId = null; }, aoMudar: () => renderizar(false) }) : null;
+    abaixo();
+    legenda(null);
+  }
+  function renderizar(entrada = true) {
+    leque?.parar();
+    montar(raiz, telaCartoes(dados));
+    const palco = raiz.querySelector('[data-leque]');
+    if (!palco) return;
+    // um cartão só já abre deitado: não há o que passar com o dedo
+    const i = lista().findIndex((c) => c.id === abertoId);
+    const inicial = i >= 0 ? i : lista().length === 1 ? 0 : null;
+    leque = ligarLeque(palco, { aberto: inicial, entrada, aoFocar: legenda, aoAbrir: escolher });
+    if (inicial === null) { abertoId = null; controle = null; abaixo(entrada); legenda(null); } else if (entrada || !controle) escolher(inicial);
+    else { abaixo(false); legenda(null); }
+  }
   raiz.addEventListener('click', (e) => {
     const b = e.target.closest('[data-cartao],[data-novo-cartao]');
-    if (!b) return;
-    if (b.dataset.cartao) abrirCartao(dados, b.dataset.cartao, { aoMudar: renderizar });
-    else abrirFormCartao(dados, { aoMudar: renderizar });
+    if (b?.dataset.cartao) { leque.abrir(lista().findIndex((c) => c.id === b.dataset.cartao)); scrollTo({ top: 0, behavior: 'smooth' }); } else if (b) {
+      abrirFormCartao(dados, { aoMudar: () => { abertoId = null; renderizar(); } });
+    } else if (controle && e.target.closest('.cc-aberto')) controle.clicar(e, raiz.querySelector('.cc-aberto'));
   });
   renderizar();
 }

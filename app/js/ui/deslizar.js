@@ -2,7 +2,7 @@
 // a esquerda, só refaz o que foi voltado (nunca abre tela nova). Enquanto o dedo
 // anda, a tela de destino aparece junto, como no "voltar" do iPhone.
 
-const NAO_PUXA = 'input, select, textarea, .folha, .folha-fundo, .barra-telas, .lancar, .cc-fila, .cc-carrossel, .as-sugestoes';
+const NAO_PUXA = 'input, select, textarea, .folha, .folha-fundo, .barra-telas, .lancar, .cc-fila, .cc-carrossel, .lq, .as-sugestoes';
 const CURVA = 'transform .26s cubic-bezier(.22,.9,.28,1)';
 
 /** Rola para os lados por conta própria? Então o gesto é dele. */

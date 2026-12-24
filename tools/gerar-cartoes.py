@@ -1,12 +1,11 @@
 # Gera a arte vetorial de cada cartão (assets/cartoes/arte/*.svg).
-# Uso: python3 tools/gerar-cartoes.py . <node_modules com simple-icons, payment-icons e logos-bancos-br> <imagem do Santander Free>
-# Depende de fontTools, numpy, opencv e das fontes em FD.
+# Uso: python3 tools/gerar-cartoes.py . <node_modules com simple-icons, payment-icons e logos-bancos-br>
+# Depende de fontTools e das fontes em FD.
 import sys, re, os, random, math
-import numpy as np, cv2
 from fontTools.ttLib import TTFont
 from fontTools.pens.svgPathPen import SVGPathPen
 
-REPO, NPM, FREE = sys.argv[1:4]
+REPO, NPM = sys.argv[1:3]
 OUT = f'{REPO}/assets/cartoes/arte'
 os.makedirs(OUT, exist_ok=True)
 FD = '/mnt/skills/examples/canvas-design/canvas-fonts/'
@@ -64,8 +63,8 @@ def onda(x, y, h, cor='#fff', op=1):
 
 def master(cx, cy, r, modo='cor', palavra=True, cor_palavra='#fff'):
     """O símbolo da Mastercard, sempre igual: colorido ou prata, com o nome embaixo.
-    O tamanho é o mesmo em todos os cartões deitados (25) e em pé (34)."""
-    r = 25 if RAIO[0] == 'deitado' else 34
+    O tamanho é o mesmo em todos os cartões."""
+    r = 25
     d = r * .63; a, b = f2(cx - d), f2(cx + d)
     yi = math.sqrt(r*r - d*d)
     lente = f'M{f2(cx)} {f2(cy-yi)}A{r} {r} 0 0 1 {f2(cx)} {f2(cy+yi)}A{r} {r} 0 0 1 {f2(cx)} {f2(cy-yi)}Z'
@@ -78,8 +77,6 @@ def master(cx, cy, r, modo='cor', palavra=True, cor_palavra='#fff'):
              f'<path d="{lente}" fill="#bbbdc0"/>'
              f'<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="{f2(r*.035)}"><circle cx="{a}" cy="{cy}" r="{r}"/><circle cx="{b}" cy="{cy}" r="{r}"/></g>')
     return s + T('mastercard', cx, cy + r * 1.58, r * .74, 'r', cor_palavra, 0, 'middle', larg=r * 3)
-
-RAIO = ['deitado']
 
 VISA_D = re.search(r'class="cc-visa"[^>]*><path d="([^"]+)"', open(f'{REPO}/app/js/ui/cartao-visual.js').read()).group(1)
 def visa(x, y, w, fill='#fff', nivel=None, nivel_fonte='r', nx=None):
@@ -191,27 +188,12 @@ def aadvantage():
 
 
 def santander_free():
-    W, H = 360, 570
-    im = cv2.imread(FREE); im = cv2.resize(im, (W * 3, H * 3), interpolation=cv2.INTER_CUBIC)
-    im = cv2.bilateralFilter(im, 9, 40, 7)
-    b, g, r = [im[:, :, i].astype(int) for i in range(3)]
-    area = np.zeros(r.shape, np.uint8); area[150 * 3:, :] = 1
-    camadas = [('#e81e2c', (r > 130) & (r - g > 60) & (b < 120)), ('#f0217a', (r > 150) & (r - g > 70) & (b >= 110) & (b < 225)),
-               ('#2fb6ea', (b > 140) & (b - r > 40)), ('#c21a4a', (r > 75) & (r <= 140) & (r - g > 40))]
-    c = R('#1b1a1b', W, H)
-    for cor, m in camadas[::-1]:
-        m = (m.astype(np.uint8) & area) * 255
-        m = (cv2.GaussianBlur(m, (0, 0), 1.6) > 110).astype(np.uint8)
-        cs, _ = cv2.findContours(m, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_SIMPLE)
-        d = ''
-        for k in cs:
-            if cv2.contourArea(k) < 30: continue
-            p = cv2.approxPolyDP(k, 1.4, True)[:, 0] / 3
-            d += 'M' + 'L'.join(f'{x:.1f} {y:.1f}' for x, y in p) + 'Z'
-        c += f'<path fill="{cor}" fill-rule="evenodd" d="{d}"/>'
-    c += chama(32, 34, 57, '#ea1d25') + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(281, 98, 48)
-    salva('santander-free', W, H, c)
-
+    # a pintura é a do cartão de verdade, deitada junto com ele
+    d = grad('e', [(0, '#000'), (1, '#fff')], 114, 0, 190, 0, True) + '<mask id="m"><rect width="428" height="267" fill="url(#e)"/></mask>'
+    pintura = arquivo(f'{REPO}/tools/santander-free-mancha.svg')[1]
+    c = R('#1b1a1b') + f'<g mask="url(#m)"><g transform="translate(0 270) rotate(-90) scale(.75)">{pintura}</g></g>'
+    c += santander(28, 28, 108) + chip(48, 93, 55, 43) + visa(352, 226, 50, '#fff')
+    salva('santander-free', 428, 270, c, d)
 # ---------------- Bradesco ----------------
 # os cartões da página oficial do banco saem de tools/gerar-bradesco.py
 
@@ -219,59 +201,17 @@ def santander_free():
 # ---------------- Caixa ----------------
 
 # ---------------- Itaú ----------------
-def nivel_master(cx, cy, r, modo, texto, cor='#fff', palavra=True, pal_cor=None):
-    return master(cx, cy, r, modo, True, pal_cor or cor) + T(texto, cx, cy + 34 * 2.45, 21, 'r', cor, 0, 'middle')
-def personnalite(x_c, y, s, cor='#fff'):
-    """O selo Itaú, o fio laranja e o nome."""
-    return itau(x_c - s / 2, y, s, '#e9e9e9', '#1d1d1f') + f'<path stroke="#d9632c" stroke-width="2" d="M{x_c-72} {y+s+13}h144"/>' + T('Personnalité', x_c, y + s + 44, 24, 'r', cor, .3, 'middle', larg=150)
-
 def signature():
-    W, H = 360, 570
-    linhas = ''.join(f'M0 {y}h360' for y in range(3, 570, 8))
+    linhas = ''.join(f'M0 {y}h428' for y in range(3, 270, 6))
     d = grad('f', [(0, '#0f1f52'), (.6, '#0c1844'), (1, '#070f2e')]) + grad('p', METAL_PRATA, 0, 0, 0, 1)
-    c = R('url(#f)', W, H) + f'<path d="{linhas}" stroke="#5d79c4" stroke-opacity=".3" stroke-width="2.6" fill="none"/>'
-    c += visa(23, 60, 127, 'url(#p)', 'Signature') + chip(179, 57, 58, 74, 'prata', 'pads', True) + onda(266, 95, 32, '#d6d9e2')
-    c += personnalite(172, 443, 56, '#d9dbe2')
-    salva('itau-signature', W, H, c, d)
-def personblack():
-    W, H = 360, 570
-    c = R('#2a2a2b', W, H) + riscos(500, W, H, '#fff', .05, 5, 90)
-    c += nivel_master(84, 76, 34, 'cinza', 'black', '#8d8e91', True, '#c9cacc') + chip(172, 44, 62, 79, 'prata', 'pads', True)
-    c += personnalite(115, 390, 56)
-    salva('itau-personblack', W, H, c)
-def theone():
-    W, H = 360, 570
-    c = R('#08080a', W, H)
-    arcos = ''.join(f'M{188-r} 0C{188-r} {r*.55} {188-r*.55} {r} 188 {r}' for r in range(52, 190, 22))
-    c += f'<path d="{arcos}M188 150V180M210 0V160M232 17H360M232 17V150M254 40H360M254 40V130" fill="none" stroke="#8c7748" stroke-opacity=".62" stroke-width="1.4"/>'
-    c += chip(179, 63, 57, 75, 'prata', 'pads', True) + onda(300, 98, 44, '#a8905c')
-    c += T('the', 19, 176, 25, 'r', '#b39a62') + T('one', 19, 199, 27, 'b', '#b39a62')
-    c += master(81, 498, 34, 'cinza')
-    c += '<rect x="241" y="449" width="101" height="101" fill="#8d7438"/><rect x="245" y="453" width="93" height="93" fill="none" stroke="#2a2210" stroke-width="1"/>'
-    c += itau(274, 462, 34, '#cbb271', '#191408') + T('Personnalité', 291, 515, 15, 'r', '#171206', 0, 'middle', larg=88)
-    salva('itau-theone', W, H, c)
+    c = R('url(#f)') + f'<path d="{linhas}" stroke="#5d79c4" stroke-opacity=".28" stroke-width="2" fill="none"/>'
+    c += itau(30, 24, 38, '#e9e9e9', '#1d1d1f') + '<path stroke="#d9632c" stroke-width="1.6" d="M80 28v30"/>' + T('Personnalité', 92, 49, 20, 'r', '#d9dbe2', .3)
+    c += chip(48, 93, 55, 43) + onda(133, 114, 30, '#d6d9e2') + visa(310, 206, 88, 'url(#p)', 'Signature')
+    salva('itau-signature', 428, 270, c, d)
 def uniclass():
-    W, H = 360, 570
-    c = R('url(#f)', W, H) + nivel_master(88, 80, 34, 'cor', 'platinum', '#fff')
-    c += chip(177, 66, 57, 74, 'prata', 'pads', True) + f'<g transform="rotate(-90 318 101)">{T("Uniclass", 318, 112, 33, "r", "#fff", .4, "middle")}</g>'
-    c += itau(91, 399, 80, '#fff', '#0433a8')
-    salva('itau-uniclass', W, H, c, grad('f', [(0, '#063cb8'), (1, '#032a93')], 0, 0, 1, 1))
-def azul():
-    W, H = 360, 570
-    d = (grad('f', [(0, '#b5d0e0'), (.3, '#dde5e8'), (1, '#eef0ea')], 0, 0, 1, .12, False) + radial('l', [(0, '#fff'), (.2, '#cfe4ff', .8), (1, '#cfe4ff', 0)], 64, 50, 46, .4))
-    c = R('url(#f)', W, H) + nivel_master(88, 80, 34, 'cinza', 'skyline', '#86888c', True, '#9a9c9f')
-    c += chip(181, 61, 57, 74, 'prata', 'pads', True) + onda(266, 98, 32, '#9a9c9f')
-    c += T('Azul', 25, 541, 55, 's', '#14224a', 0, larg=116)
-    mapa = [(10,0,9,6),(20,2,10,7),(0,8,12,9),(13,9,13,10),(27,10,12,8),(6,18,9,7),(16,20,14,9),(31,19,8,8),(22,30,10,7),(17,37,8,6),(12,18,4,5),(33,1,5,5),(28,38,5,5)]
-    c += ''.join(f'<rect x="{155+x}" y="{497+y}" width="{w-1}" height="{h-1}" fill="#14224a"/>' for x, y, w, h in mapa)
-    c += itau(283, 488, 59, '#1b2457')
-    salva('itau-azul', W, H, c, d)
-def pda():
-    W, H = 360, 570
-    c = R('#121213', W, H) + nivel_master(88, 80, 34, 'cinza', 'black', '#d2d3d5', True) + chip(180, 60, 57, 73, 'prata', 'pads', True) + onda(272, 96, 34)
-    c += '<g fill="none" stroke="#fff" stroke-width="1.7"><path d="M31 509C29 476 50 438 71 439C90 440 101 474 97 489C91 512 50 517 31 509Z"/><path d="M65 509C62 494 79 466 100 468C118 470 133 494 130 508C118 518 79 517 65 509Z"/></g>'
-    c += T('Pão de Açúcar', 24, 538, 17, 'wi', '#fff', 0, larg=112) + itau(290, 494, 52, '#f2f2f2', '#141415')
-    salva('itau-pda', W, H, c)
+    c = R('url(#f)') + itau(30, 24, 42, '#fff', '#0433a8') + T('Uniclass', 398, 52, 25, 'r', '#fff', .3, 'end')
+    c += chip(48, 93, 55, 43) + master(366, 188, 25) + T('platinum', 366, 248, 15, 'r', '#fff', 0, 'middle')
+    salva('itau-uniclass', 428, 270, c, grad('f', [(0, '#063cb8'), (1, '#032a93')], 0, 0, 1, 1))
 def worldlegend():
     r = random.Random(4)
     pontos = ''.join(f'<circle cx="{r.uniform(0,428):.1f}" cy="{r.uniform(0,270):.1f}" r="{r.choice([.4,.5,.6,.7,.8,1.1,1.6])}" fill="{r.choice(["#8d8d8a","#6f6f6d","#b0b0ac","#fff"])}"/>' for _ in range(1300))
@@ -281,25 +221,18 @@ def worldlegend():
     salva('itau-worldlegend', 428, 270, c)
 
 # ---------------- Nubank, Inter ----------------
-NU_D = None
 def nu(x, y, w, fill):
-    s = open(f'{NPM}/nu.svg').read()
-    vb, m = re.search(r'viewBox="([^"]+)"', s).group(1), s[s.index('>') + 1:s.rindex('</svg>')]
-    m = m.replace('stroke="#fff"', f'stroke="{fill}"').replace('fill="#fff"', f'fill="{fill}"')
     return si('nubank', x, f2(y - w*.22), w, w, fill)
-    return f'<svg x="{x}" y="{y}" width="{w}" height="{f2(w*14.2/25)}" viewBox="{vb}" overflow="visible">{m}</svg>'
 def roxinho():
-    W, H = 360, 570
-    d = (grad('f', [(0, '#7a22c4'), (.35, '#9a35ea'), (.7, '#a843f4'), (1, '#8a2bd6')], 0, 1, .7, 0) + radial('l', [(0, '#c46bff', .65), (1, '#c46bff', 0)], 200, 160, 290))
-    c = R('url(#f)', W, H) + R('url(#l)', W, H) + master(95, 80, 34, 'cor') + chip(188, 62, 57, 76, 'prata', 'curva', True)
-    c += nu(40, 466, 112, '#e9ddf6')
-    salva('nubank-roxinho', W, H, c, d)
+    d = (grad('f', [(0, '#7a22c4'), (.35, '#9a35ea'), (.7, '#a843f4'), (1, '#8a2bd6')], 0, 1, 1, 0) + radial('l', [(0, '#c46bff', .65), (1, '#c46bff', 0)], 250, 110, 230))
+    c = R('url(#f)') + R('url(#l)') + nu(30, 28, 70, '#e9ddf6') + chip(48, 93, 55, 43) + master(366, 207, 25)
+    salva('nubank-roxinho', 428, 270, c, d)
 def ultravioleta():
-    W, H = 360, 570
-    d = (grad('f', [(0, '#1d0a3c'), (.45, '#2c0f57'), (1, '#10031f')], 0, 0, 1, 0) + radial('l', [(0, '#6a32a8', .85), (1, '#6a32a8', 0)], 130, 270, 250, 1.3) + grad('n', [(0, '#e4dcf2'), (1, '#8d7bb0')], 0, 0, 0, 1))
-    c = R('url(#f)', W, H) + R('url(#l)', W, H) + chip(186, 61, 57, 75, 'prata', 'curva', True) + nu(42, 466, 112, 'url(#n)')
-    salva('nubank-ultravioleta', W, H, c, d)
-
+    # as luzes vêm da foto do cartão: violeta no alto à esquerda, quase preto do outro lado
+    d = (grad('f', [(0, '#4a2a8c'), (.42, '#361a72'), (.75, '#170a35'), (1, '#0a0417')], 0, .3, 1, .75)
+         + radial('l', [(0, '#6a45b4', .7), (1, '#6a45b4', 0)], 110, 60, 250) + grad('n', [(0, '#f0ebfa'), (1, '#a796cc')], 0, 0, 0, 1))
+    c = R('url(#f)') + R('url(#l)') + nu(30, 28, 70, 'url(#n)') + chip(48, 93, 55, 43)
+    salva('nubank-ultravioleta', 428, 270, c, d)
 # ---------------- Original ----------------
 def cubo(x, y, r, cor, sw):
     h = r * .5
@@ -353,36 +286,28 @@ def epic(x, y, cor):
     return (T('epic', x, y, 47, 'r', cor, 0, larg=80) + f'<rect x="{x+87}" y="{y-27}" width="8" height="8" fill="none" stroke="{cor}" stroke-width="2.2"/>'
             + picpay(x + 45, y + 18, 45, cor))
 def pp_platinum():
-    W, H = 360, 570
-    d = grad('f', [(0, '#00d872'), (.5, '#00e88c'), (1, '#00c776')], 0, 0, .6, 1)
-    c = R('url(#f)', W, H) + T('platinum', 30, 54, 23, 'r', '#062b18') + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#062b18')
-    c += picpay(30, 528, 128, '#062b18') + master(283, 498, 34)
-    salva('picpay-platinum', W, H, c, d)
+    d = grad('f', [(0, '#00d872'), (.5, '#00e88c'), (1, '#00c776')], 0, 0, 1, 1)
+    c = R('url(#f)') + picpay(30, 54, 92, '#062b18') + T('platinum', 398, 50, 19, 'r', '#062b18', 0, 'end')
+    c += chip(48, 93, 55, 43) + onda(133, 114, 30, '#062b18') + master(366, 207, 25)
+    salva('picpay-platinum', 428, 270, c, d)
 def pp_card():
-    W, H = 360, 570
-    d = grad('f', [(0, '#00c96a'), (.35, '#009c4c'), (.65, '#046330'), (1, '#033b1d')], 0, 0, .35, 1)
-    c = R('url(#f)', W, H) + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#04150c')
-    c += picpay(30, 528, 128, '#04150c') + master(283, 498, 34)
-    salva('picpay-card', W, H, c, d)
-
+    d = grad('f', [(0, '#00c96a'), (.35, '#009c4c'), (.65, '#046330'), (1, '#033b1d')], 0, 0, 1, .7)
+    c = R('url(#f)') + picpay(30, 54, 92, '#04150c') + chip(48, 93, 55, 43) + onda(133, 114, 30, '#04150c') + master(366, 207, 25)
+    salva('picpay-card', 428, 270, c, d)
 # C6, Next, XP e Rico: a partir das imagens dos próprios apps na App Store (dez/2026).
 def c6_carbon():
-    W, H = 360, 570
     d = grad('f', [(0, '#1c1c1e'), (.5, '#141416'), (1, '#1a1a1c')], 0, 0, 1, 1)
     d += '<pattern id="trama" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.5" height="2.5" fill="#fff" fill-opacity=".035"/></pattern>'
-    c = R('url(#f)', W, H) + R('url(#trama)', W, H)
-    c += T('Carbon', 28, 45, 21, 's', '#e9e9ea') + T('Black', 101, 45, 21, 'sr', '#c4c5c7')
-    c += chip(182, 57, 52, 71, 'prata', 'pads', True) + onda(268, 92, 32, '#e4e5e7')
-    c += logo(arquivo(f'{REPO}/tools/c6bank-logo.svg'), 176, 472, 157, 41, '#a9abaf') + master(83, 494, 34, 'prata')
-    salva('c6-carbon', W, H, c, d)
+    c = R('url(#f)') + R('url(#trama)') + T('Carbon', 30, 48, 17, 's', '#e9e9ea') + T('Black', 89, 48, 17, 'sr', '#c4c5c7')
+    c += logo(arquivo(f'{REPO}/tools/c6bank-logo.svg'), 286, 28, 112, 29, '#a9abaf')
+    c += chip(48, 93, 55, 43) + onda(133, 114, 30, '#e4e5e7') + master(366, 207, 25, 'prata')
+    salva('c6-carbon', 428, 270, c, d)
 def next_visa():
-    W, H = 360, 570
-    d = grad('f', [(0, '#12f86a'), (.55, '#00ef5f'), (1, '#00dc55')], 0, 0, .7, 1)
-    c = R('url(#f)', W, H) + logo(arquivo(f'{REPO}/tools/next-logo.svg'), 33, 30, 98, 50, '#fff')
-    c += chip(176, 69, 52, 71, 'prata', 'pads', True) + onda(262, 104, 32, '#fff')
-    c += '<path d="M285 158L89 355L74 282L235 409Z" fill="none" stroke="#0b0b0b" stroke-width="12.5" stroke-linejoin="round" stroke-linecap="round"/>'
-    c += visa(222, 507, 100, '#fff')
-    salva('next-visa', W, H, c, d)
+    d = grad('f', [(0, '#12f86a'), (.55, '#00ef5f'), (1, '#00dc55')], 0, 0, 1, .7)
+    c = R('url(#f)') + logo(arquivo(f'{REPO}/tools/next-logo.svg'), 28, 22, 76, 39, '#fff')
+    c += '<path transform="translate(108 -87) scale(.78)" d="M285 158L89 355L74 282L235 409Z" fill="none" stroke="#0b0b0b" stroke-width="12.5" stroke-linejoin="round" stroke-linecap="round"/>'
+    c += chip(48, 93, 55, 43) + onda(133, 114, 30, '#fff') + visa(336, 220, 64, '#fff')
+    salva('next-visa', 428, 270, c, d)
 def xp_visa():
     d = '<clipPath id="faixa"><path d="M196 0C262 22 318 74 352 140C376 188 398 214 428 228V0ZM318 270C350 236 388 214 428 208V270Z"/></clipPath>'
     d += grad('v', [(0, '#fff', 0), (.55, '#fff', .5), (1, '#fff', .14)], 190, 130, 428, 20, True)
@@ -406,26 +331,23 @@ def xp_one():
     salva('xp-one', 428, 270, c, d)
 def rico_visa():
     # o cartão físico, da foto da página da Rico que ele mandou
-    W, H = 360, 570
-    d = grad('f', [(0, '#4b5999'), (.7, '#475595'), (1, '#3d4a86')], 0, 0, .5, 1) + grad('p', METAL_PRATA)
-    c = R('url(#f)', W, H) + visa(30, 66, 127, 'url(#p)') + T('Infinite', 157, 132, 22, 'r', '#b9bdcc', 0, 'end')
-    c += chip(192, 59.5, 52, 71, 'prata', 'pads', True) + onda(294, 95, 46, '#e6e8ef')
-    c += logo(arquivo(f'{REPO}/tools/rico-logo.svg'), 44, 453, 172, 82, '#ff5200')
-    salva('rico-visa', W, H, c, d)
+    d = grad('f', [(0, '#4b5999'), (.7, '#475595'), (1, '#3d4a86')], 0, 0, 1, .5) + grad('p', METAL_PRATA)
+    c = R('url(#f)') + logo(arquivo(f'{REPO}/tools/rico-logo.svg'), 30, 20, 98, 47, '#ff5200')
+    c += chip(48, 93, 55, 43) + onda(133, 114, 32, '#e6e8ef') + visa(312, 206, 86, 'url(#p)', 'Infinite')
+    salva('rico-visa', 428, 270, c, d)
 # Ourocard (Banco do Brasil): os quatro da imagem que ele mandou
 def ourocard(nome, fundo_def, ouro, linha, nivel=None):
-    W, H = 360, 570
     d = fundo_def + grad('o', [(0, ouro[0]), (.35, ouro[1]), (.55, ouro[2]), (.75, ouro[0]), (1, ouro[1])], 0, 0, 1, .4)
     vb, m = arquivo(f'{REPO}/assets/bancos/icones/bb.svg')
     m = re.sub(r'<rect[^>]*/>', '', m).replace('#465EFF', 'url(#o)')
-    c = R('url(#f)', W, H) + f'<svg x="26" y="26" width="62" height="62" viewBox="90 90 332 332">{m}</svg>'
-    c += logo(arquivo(f'{REPO}/tools/ourocard-logo.svg'), 213, 39, 128, 34, 'url(#o)')
-    pontos = ' '.join(f2(v) for v in linha)
-    c += f'<g transform="scale({360/286:.5f})"><path d="M{f2(linha[0])} {f2(linha[1])}L{f2(linha[2])} {f2(linha[3])}Q{f2(linha[4])} {f2(linha[5])} {f2(linha[6])} {f2(linha[7])}L{f2(linha[8])} {f2(linha[9])}" fill="none" stroke="url(#o)" stroke-width="1.7"/></g>'
-    c += chip(124, 434.5, 52, 71, 'champanhe', 'pads', True)
-    if nivel: c += visa(225, 488, 112, 'url(#o)', nivel)
-    else: c += visa(219, 513, 123, 'url(#o)')
-    salva(f'bb-{nome}', W, H, c, d)
+    c = R('url(#f)') + f'<svg x="26" y="22" width="44" height="44" viewBox="90 90 332 332">{m}</svg>'
+    c += logo(arquivo(f'{REPO}/tools/ourocard-logo.svg'), 294, 30, 106, 28, 'url(#o)')
+    # o fio do cartão, medido na foto em pé (286 x 453) e deitado junto
+    p = [f2(v * (428 / 286 if k % 2 == 0 else 270 / 453)) for k, v in enumerate(linha)]
+    c += f'<path d="M{p[0]} {p[1]}L{p[2]} {p[3]}Q{p[4]} {p[5]} {p[6]} {p[7]}L{p[8]} {p[9]}" fill="none" stroke="url(#o)" stroke-width="1.9"/>'
+    c += chip(48, 93, 55, 43, 'champanhe')
+    c += visa(322, 208, 78, 'url(#o)', nivel) if nivel else visa(318, 216, 82, 'url(#o)')
+    salva(f'bb-{nome}', 428, 270, c, d)
 def ourocards():
     ouro = ('#a8854a', '#c9ad78', '#e8dcc0')
     ourocard('ourocard', grad('f', [(0, '#fcfc30'), (1, '#fcfc30')]), ouro, (0, 357, 150, 257, 170, 247, 189, 257, 286, 323))
@@ -450,13 +372,11 @@ def rico_virtual():
 
 sx()
 premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 207, 25, 'cor'))
-RAIO[0] = 'em-pe'; santander_free(); RAIO[0] = 'deitado'
-RAIO[0] = 'em-pe'
+santander_free()
 c6_carbon(); next_visa(); rico_visa(); ourocards()
 signature(); uniclass()
-roxinho()
+roxinho(); ultravioleta()
 pp_card(); pp_platinum()
-RAIO[0] = 'deitado'
 xp_visa(); xp_one(); rico_virtual()
 mc_cor = master(366, 207, 25)
 original('original-verde', '#015c2b', '#019244', '#35b56a4d', mc_cor)

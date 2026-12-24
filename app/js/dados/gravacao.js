@@ -2,10 +2,13 @@
 // 1) Antes da primeira gravação, faz um backup completo na mesma subcoleção
 //    "backups" que o app atual usa (dá para restaurar pelo app atual).
 // 2) Grava o documento inteiro, no mesmo formato do app atual.
+// A memória (e a tela) muda na hora; o envio segue por trás, em dados/fila.js.
+// Se o Firebase recusar, a memória volta ao que era e a pessoa é avisada.
 import { ler, escrever } from '../firebase.js';
 import { normalizarRecorrenteLegado } from '../motor/saldos.js';
 import { carimboAgora } from '../motor/acoes.js';
 import { adaptarLancamento, adaptarConta, ordenarContas } from './adaptador.js';
+import { enfileirar, insistir, naoEnviados, entregue } from './fila.js';
 
 // Mesmas cotas do app atual (js/features/dados.js).
 const MAX_BACKUPS = 10;
@@ -22,8 +25,8 @@ export function montarSnapshot(dados) {
   const b = dados.brutos;
   return {
     bancoDeDados: [...b.despesas.values()].map(normalizarRecorrenteLegado),
-    categoriasGlobais: b.categorias,
-    contasGlobais: b.contas,
+    categoriasGlobais: [...b.categorias],
+    contasGlobais: [...b.contas],
     meuPerfil: b.raiz.perfil || (({ norte: _norte, ...p }) => p)(dados.perfil),
     configHoleriteGlobal: b.raiz.configHolerite || {},
     saldoBaseMensalGlobal: b.raiz.saldoBaseMensal || {},
@@ -35,13 +38,14 @@ export function montarSnapshot(dados) {
 
 export async function listarBackups(uid) {
   const snap = await ler.colecao('userData', uid, 'backups');
+  // sem conexão, o Firebase responde uma lista vazia do cache: isso não é "não há backups"
+  if (snap.metadata?.fromCache) throw Object.assign(new Error('sem conexão'), { code: 'unavailable' });
   const lista = [];
   snap.forEach((d) => { const v = d.data(); lista.push({ id: v.id, nome: v.nome, data: v.data, resumo: v.resumo || {} }); });
   return lista.sort((a, b) => parseInt(b.id, 10) - parseInt(a.id, 10));
 }
 
-async function criarBackup(dados, nome) {
-  const snapshot = montarSnapshot(dados);
+async function criarBackup(dados, nome, snapshot = montarSnapshot(dados)) {
   const id = Date.now().toString();
   await escrever.documento(['userData', dados.uid, 'backups', id], {
     id,
@@ -66,30 +70,107 @@ async function limparAntigos(uid, protegerTambem = null) {
   }
 }
 
+// Data do último backup, lembrada no aparelho: baixar a lista inteira (vários MB)
+// a cada abertura do app era o que fazia o primeiro "Salvar" demorar.
+const chaveBackup = (uid) => `norte:ultimo-backup:${uid}`;
+const lembrarBackup = (uid, quando) => { try { localStorage.setItem(chaveBackup(uid), String(quando)); } catch { /* sem armazenamento */ } };
+const esquecerBackup = (uid) => { backupGarantido = null; try { localStorage.removeItem(chaveBackup(uid)); } catch { /* sem armazenamento */ } };
+const backupRecente = (uid) => { try { return Date.now() - Number(localStorage.getItem(chaveBackup(uid)) || 0) < UM_DIA; } catch { return false; } };
+
 /**
  * Garante um backup antes da primeira gravação da sessão: o "Antes do Norte"
  * na primeira vez; depois, um "Automático" se o último tiver mais de 24 h.
+ * O retrato é tirado na chamada, antes de a mudança entrar na memória.
  * Se o backup falhar, a gravação NÃO acontece.
  */
 export function garantirBackup(dados) {
-  backupGarantido ??= (async () => {
-    const lista = await listarBackups(dados.uid);
-    if (!lista.some((b) => b.nome === NOME_BACKUP_NORTE)) await criarBackup(dados, NOME_BACKUP_NORTE);
-    else if (!lista.length || Date.now() - parseInt(lista[0].id, 10) > UM_DIA) await criarBackup(dados, 'Automático');
-    else return;
-    await limparAntigos(dados.uid);
+  if (!backupGarantido && backupRecente(dados.uid)) backupGarantido = Promise.resolve();
+  if (backupGarantido) return backupGarantido;
+  const retrato = montarSnapshot(dados);
+  backupGarantido = (async () => {
+    const lista = await insistir(() => listarBackups(dados.uid));
+    let nome = null;
+    if (!lista.some((b) => b.nome === NOME_BACKUP_NORTE)) nome = NOME_BACKUP_NORTE;
+    else if (Date.now() - parseInt(lista[0].id, 10) > UM_DIA) nome = 'Automático';
+    if (!nome) { lembrarBackup(dados.uid, parseInt(lista[0].id, 10)); return; }
+    await insistir(() => criarBackup(dados, nome, retrato));
+    lembrarBackup(dados.uid, Date.now());
+    limparAntigos(dados.uid).catch(() => { /* a faxina fica para a próxima */ });
   })().catch((e) => { backupGarantido = null; throw e; });
   return backupGarantido;
 }
 
-/** Grava lançamentos (documentos crus) e atualiza a cópia em memória. */
-export async function gravarLancamentos(dados, docs) {
-  if (!docs.length) return;
-  await garantirBackup(dados);
-  for (const d of docs) {
-    await escrever.documento(['userData', dados.uid, 'despesas', String(d.id)], d);
+// ---------- A mudança na memória ----------
+
+const refazerContas = (dados) => { dados.contas.splice(0, dados.contas.length, ...ordenarContas(dados.brutos.contas.map(adaptarConta))); };
+
+/** Troca (ou tira, com `novo` nulo) um item de uma lista pelo id. Devolve o que havia. */
+function trocarNaLista(lista, id, novo) {
+  const i = lista.findIndex((x) => String(x.id) === String(id));
+  const antes = i >= 0 ? lista[i] : null;
+  if (novo && i >= 0) lista[i] = novo; else if (novo) lista.push(novo); else if (i >= 0) lista.splice(i, 1);
+  return antes;
+}
+const itemNaMemoria = (dados, colecao, id) => (colecao === 'despesas' ? dados.brutos.despesas.get(String(id)) : dados.brutos[colecao].find((x) => String(x.id) === String(id))) || null;
+function porItem(dados, colecao, id, novo) {
+  if (colecao === 'despesas') { if (novo) aplicarNaMemoria(dados, [novo]); else removerDaMemoria(dados, [id]); return; }
+  trocarNaLista(dados.brutos[colecao], id, novo);
+  if (colecao === 'contas') refazerContas(dados); else dados.categorias = dados.brutos.categorias;
+}
+function porCampos(dados, campos) {
+  for (const [k, v] of Object.entries(campos)) {
+    dados.brutos.raiz[k] = v;
+    if (v !== undefined) dados[k] = k === 'perfil' ? { ...dados.perfil, ...v } : v;
   }
-  aplicarNaMemoria(dados, docs);
+  if (campos.perfilNorte) dados.perfil = { ...dados.perfil, norte: campos.perfilNorte };
+}
+
+/** Aplica os passos na memória e devolve como desfazer (só o que ninguém mudou depois). */
+function aplicarPassos(dados, passos) {
+  const voltas = passos.map((p) => {
+    if (p.tipo === 'campos') {
+      const antes = Object.fromEntries(Object.keys(p.dados).map((k) => [k, [dados.brutos.raiz[k], dados[k]]]));
+      porCampos(dados, p.dados);
+      return () => {
+        for (const [k, [bruto, valor]] of Object.entries(antes)) {
+          if (dados.brutos.raiz[k] !== p.dados[k]) continue;
+          if (bruto === undefined) delete dados.brutos.raiz[k]; else dados.brutos.raiz[k] = bruto;
+          dados[k] = valor;
+          if (k === 'perfilNorte') dados.perfil = { ...dados.perfil, norte: valor || {} };
+        }
+      };
+    }
+    const [, , colecao, id] = p.caminho;
+    const antes = itemNaMemoria(dados, colecao, id);
+    const novo = p.tipo === 'apagar' ? null : p.dados;
+    porItem(dados, colecao, id, novo);
+    return () => { if (itemNaMemoria(dados, colecao, id) === novo) porItem(dados, colecao, id, antes); };
+  });
+  return () => voltas.reverse().forEach((v) => v());
+}
+
+function despachar(dados, passos, id) {
+  if (!passos.length) return;
+  const backup = garantirBackup(dados);
+  backup.catch(() => { /* quem trata é a fila */ });
+  const desfazer = aplicarPassos(dados, passos);
+  enfileirar(dados.uid, passos, { antes: () => backup, desfazer, id });
+}
+const passosDe = (dados, colecao, docs, apagar) => [
+  ...docs.map((d) => ({ tipo: 'documento', caminho: ['userData', dados.uid, colecao, String(d.id)], dados: d })),
+  ...apagar.map((id) => ({ tipo: 'apagar', caminho: ['userData', dados.uid, colecao, String(id)] })),
+];
+
+/** Mudanças do último uso que não chegaram ao Firebase: entram na tela e seguem. */
+export function reenviarPendentes(dados) {
+  const lista = naoEnviados(dados.uid);
+  lista.forEach((o) => despachar(dados, o.passos, o.id));
+  return lista.length;
+}
+
+/** Grava lançamentos (documentos crus). */
+export async function gravarLancamentos(dados, docs) {
+  despachar(dados, passosDe(dados, 'despesas', docs, []));
 }
 
 /** Troca os lançamentos na memória (crus e adaptados) sem recarregar. */
@@ -107,12 +188,7 @@ export function aplicarNaMemoria(dados, docs) {
  * `docs`: documentos crus a gravar; `apagar`: ids a remover.
  */
 export async function gravarMudancas(dados, { docs = [], apagar = [] }) {
-  if (!docs.length && !apagar.length) return;
-  await garantirBackup(dados);
-  for (const d of docs) await escrever.documento(['userData', dados.uid, 'despesas', String(d.id)], d);
-  for (const id of apagar) await escrever.apagar(['userData', dados.uid, 'despesas', String(id)]);
-  aplicarNaMemoria(dados, docs);
-  removerDaMemoria(dados, apagar);
+  despachar(dados, passosDe(dados, 'despesas', docs, apagar));
 }
 
 export function removerDaMemoria(dados, ids) {
@@ -121,24 +197,12 @@ export function removerDaMemoria(dados, ids) {
   for (let i = dados.lancamentos.length - 1; i >= 0; i--) if (fora.has(String(dados.lancamentos[i].id))) dados.lancamentos.splice(i, 1);
 }
 
-/** Grava/apaga contas (subcoleção contas), com backup antes, e atualiza a memória. */
+/** Grava/apaga contas (subcoleção contas). */
 export async function gravarContas(dados, { docs = [], apagar = [] }) {
   if (!docs.length && !apagar.length) return;
   // Sem contas salvas, o app atual grava a Carteira Física padrão; fazemos o mesmo.
   if (!dados.brutos.contas.length && !docs.some((c) => c.id === 'c_padrao')) docs = [{ id: 'c_padrao', nome: 'Carteira Física', saldoInicial: 0 }, ...docs];
-  await garantirBackup(dados);
-  for (const c of docs) await escrever.documento(['userData', dados.uid, 'contas', String(c.id)], c);
-  for (const id of apagar) await escrever.apagar(['userData', dados.uid, 'contas', String(id)]);
-  const brutas = dados.brutos.contas;
-  for (const c of docs) {
-    const i = brutas.findIndex((x) => x.id === c.id);
-    if (i >= 0) brutas[i] = c; else brutas.push(c);
-  }
-  for (const id of apagar) {
-    const i = brutas.findIndex((x) => x.id === id);
-    if (i >= 0) brutas.splice(i, 1);
-  }
-  dados.contas.splice(0, dados.contas.length, ...ordenarContas(brutas.map(adaptarConta)));
+  despachar(dados, passosDe(dados, 'contas', docs, apagar));
 }
 
 /** Campos do documento principal que o Norte pode gravar (mesmos do syncToFirebase do app atual). */
@@ -153,13 +217,7 @@ export async function gravarRaiz(dados, campos) {
   const chaves = Object.keys(campos);
   if (!chaves.length) return;
   if (chaves.some((k) => !CAMPOS_RAIZ.includes(k))) throw new Error(`Campo não permitido: ${chaves.join(', ')}`);
-  await garantirBackup(dados);
-  await escrever.campos(['userData', dados.uid], campos);
-  for (const k of chaves) {
-    dados.brutos.raiz[k] = campos[k];
-    dados[k] = k === 'perfil' ? { ...dados.perfil, ...campos[k] } : campos[k];
-  }
-  if (campos.perfilNorte) dados.perfil = { ...dados.perfil, norte: campos.perfilNorte };
+  despachar(dados, [{ tipo: 'campos', caminho: ['userData', dados.uid], dados: campos }]);
 }
 
 // ---------- Ajustes: categorias e backups ----------
@@ -172,28 +230,18 @@ export async function gravarCategorias(dados, { docs = [], apagar = [] }, padrao
     const ids = new Set(docs.map((c) => c.id).concat(apagar));
     docs = [...padrao.filter((c) => !ids.has(c.id)).map((c) => structuredClone(c)), ...docs];
   }
-  await garantirBackup(dados);
-  for (const c of docs) await escrever.documento(['userData', dados.uid, 'categorias', String(c.id)], c);
-  for (const id of apagar) await escrever.apagar(['userData', dados.uid, 'categorias', String(id)]);
-  const lista = dados.brutos.categorias;
-  for (const c of docs) {
-    const i = lista.findIndex((x) => x.id === c.id);
-    if (i >= 0) lista[i] = c; else lista.push(c);
-  }
-  for (const id of apagar) {
-    const i = lista.findIndex((x) => x.id === id);
-    if (i >= 0) lista.splice(i, 1);
-  }
-  dados.categorias = lista;
+  despachar(dados, passosDe(dados, 'categorias', docs, apagar));
 }
 
 /** Checkpoint manual, igual ao "Criar checkpoint" do app atual. */
 export async function criarBackupManual(dados, nome = 'Manual') {
+  await entregue();
   await criarBackup(dados, nome);
   await limparAntigos(dados.uid);
 }
 
 export async function apagarBackup(dados, id) {
+  esquecerBackup(dados.uid);
   await escrever.apagar(['userData', dados.uid, 'backups', String(id)]);
 }
 
@@ -205,6 +253,7 @@ export async function apagarBackup(dados, id) {
  * Grava primeiro e só depois apaga o que não existia no checkpoint.
  */
 export async function restaurarBackup(dados, id) {
+  await entregue();
   const snap = await ler.documento('userData', dados.uid, 'backups', String(id));
   if (!snap.exists()) throw new Error('Checkpoint não encontrado.');
   const s = JSON.parse(snap.data().dados);

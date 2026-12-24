@@ -87,7 +87,7 @@ const modelo = (dados, c) => {
   const nome = nomeDoModelo(bancoValido(dados.contas.find((x) => x.id === c.contaId) || {}), c.estilo);
   return nome ? ` ${nome}` : '';
 };
-const rotuloCartao = (dados, c) => `${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}${modelo(dados, c)} •••• ${c.final}`;
+const rotuloCartao = (dados, c) => `${c.apelido ? `${c.apelido} · ` : ''}${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}${modelo(dados, c)} •••• ${c.final}`;
 
 /** Pix, débito, crédito ou dinheiro; no débito e no crédito, qual cartão. */
 function blocoForma(dados, forma, cartaoId) {
