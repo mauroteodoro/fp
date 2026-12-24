@@ -1,5 +1,6 @@
-// O fundo da tela nunca muda de tom enquanto o app abre: nem um tom, que no escuro já
-// se vê como uma piscada da tela inteira. Filma a página quadro a quadro, com a
+// O fundo da tela não pisca enquanto o app abre. No claro, nunca muda. No escuro, nasce
+// preto (a tela em que o iPhone lança o app) e clareia até a cor do app sem dar um salto
+// nem voltar um tom. Filma a página quadro a quadro, com a
 // cena de abertura e sem ela.
 const { preparar } = require('./comum.cjs');
 
@@ -28,10 +29,17 @@ const { preparar } = require('./comum.cjs');
       await cdp.send('Page.stopScreencast'); cdp.off('Page.screencastFrame', guardar);
       const cores = []; for (const q of quadros) cores.push(await ler(q));
       // antes da primeira pintura da página, a janela ainda é do navegador
-      const de = cores.findIndex((c) => c.every((x) => x === fundo));
-      const fora = cores.slice(de).findIndex((c) => c.some((x) => x !== fundo));
-      t.conferir(de >= 0 && cores.length - de > 8, `${tema} ${nome}: poucos quadros (${cores.length})`);
-      t.conferir(fora < 0, `${tema} ${nome}: o fundo mudou no quadro ${de + fora} de ${cores.length}: ${cores[de + fora]}`);
+      const nasce = tema === 'escuro' ? '0,0,0' : fundo;
+      const de = cores.findIndex((c) => c.every((x) => x === nasce));
+      t.conferir(de >= 0 && cores.length - de > 8, `${tema} ${nome}: poucos quadros, ou o fundo não nasceu ${nasce} (${cores.length})`);
+      const tons = cores.slice(de);
+      const fora = tons.findIndex((c, i) => {
+        const tom = +c[0].split(',')[0], antes = i ? +tons[i - 1][0].split(',')[0] : tom;
+        return c.some((x) => x !== c[0]) || (tema === 'claro' ? c[0] !== fundo : tom < antes || tom - antes > 3);
+      });
+      t.conferir(fora < 0, `${tema} ${nome}: o fundo piscou no quadro ${de + fora} de ${cores.length}: ${tons[fora - 1]} -> ${tons[fora]}`);
+      t.conferir(tons.at(-1)?.[0] === fundo, `${tema} ${nome}: o fundo terminou em ${tons.at(-1)?.[0]}`);
+      if (process.env.VER) console.log(tema, nome, tons.map((c) => c[0].split(',')[0]).join(' '));
     }
     await ctx.close();
   }));

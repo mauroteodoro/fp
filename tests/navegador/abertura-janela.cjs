@@ -30,7 +30,7 @@ const LER = async (b64) => {
   const f = px(2, Math.round(c.height * 0.25));
   let base = -1; // última linha com desenho na faixa do meio
   for (let y = Math.round(c.height * 0.3); y < c.height * 0.62; y++) for (let x = 40; x < 340; x += 2) { const p = px(x, y); if (Math.abs(p[0] - f[0]) > 120) { base = y; break; } }
-  const baixo = []; for (let y = c.height - 110; y < c.height; y += 6) for (let x = 6; x < c.width; x += 24) baixo.push(px(x, y));
+  const baixo = [f]; for (let y = c.height - 110; y < c.height; y += 6) for (let x = 6; x < c.width; x += 24) baixo.push(px(x, y));
   return { base, baixo, alto: c.height };
 };
 
@@ -52,7 +52,10 @@ const LER = async (b64) => {
       const ainda = await pg.evaluate(() => document.body.classList.contains('abertura-cobre') || !document.querySelector('.abertura') && !!document.querySelector('.abertura-inicial'));
       if (!antes.cobre || !ainda) { if (cresceu && !antes.cobre) break; continue; }
       const q = await leitor.evaluate(LER, foto);
-      if (!q.baixo.every((c) => perto(c, FUNDO[tema]))) erros.push(`${nome}: cor diferente embaixo aos ${Date.now() - t0} ms: ${q.baixo.find((c) => !perto(c, FUNDO[tema]))}`);
+      // a cor do alto da tela: no escuro ela sai do preto e clareia até a do app
+      const alto = q.baixo[0];
+      if (tema === 'claro' ? !perto(alto, FUNDO.claro) : alto[0] > FUNDO.escuro[0]) erros.push(`${nome}: fundo ${alto} aos ${Date.now() - t0} ms`);
+      if (!q.baixo.every((c) => perto(c, alto))) erros.push(`${nome}: cor diferente embaixo aos ${Date.now() - t0} ms: ${q.baixo.find((c) => !perto(c, alto))}`);
       if (q.base > 0) bases.push(q.base);
     }
     // a pedra de baixo assenta uma vez só, e a palavra inteira apoia na mesma linha

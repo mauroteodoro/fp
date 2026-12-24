@@ -4,8 +4,9 @@
 //   2. pronto o V, as outras letras completam "Vard";
 //   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
 //   4. o V dá lugar à foto da pessoa (ou às iniciais).
-// Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
-// mesmo, do primeiro quadro ao último, e nunca fica meio transparente: ver `surgir`.
+// Do passo 2 em diante, um canvas transparente e um relógio só. O fundo nunca
+// fica meio transparente (ver `surgir`); no escuro, nasce preto como a tela em que o
+// iPhone lança o app e clareia uma vez só, devagar, enquanto as letras chegam (`clarear`).
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 import { PEDRAS, LETRAS, SIMBOLO, LOGOTIPO } from './marca.js';
 
@@ -55,11 +56,36 @@ export function surgir(ms, { de = 0, ate = 1, curva: easing = 'ease-out' } = {})
 }
 
 /**
+ * No escuro, leva o fundo do preto do lançamento à cor do app, um tom de cada vez e sem
+ * nunca voltar. Quadro a quadro, e não com transição do CSS: se o aparelho engasgar, a
+ * transição salta os tons que faltam de uma vez, e isso se vê como uma piscada.
+ */
+let clareou = null;
+function clarear(ms) {
+  const raiz = document.documentElement;
+  return clareou ??= new Promise((ok) => {
+    const TONS = 18; // de #000000 a #121212 (--noite)
+    let tom = 0, antes = 0;
+    const andar = (agora) => {
+      if (raiz.dataset.tema !== 'escuro' || !raiz.classList.contains('do-preto') || tom >= TONS) {
+        raiz.classList.remove('do-preto'); raiz.style.removeProperty('--clareia'); ok(); return;
+      }
+      tom = Math.min(TONS, tom + (antes ? Math.min(1, ((agora - antes) / ms) * TONS) : 0));
+      antes = agora;
+      const t = Math.round(tom);
+      raiz.style.setProperty('--clareia', `rgb(${t}, ${t}, ${t})`);
+      requestAnimationFrame(andar);
+    };
+    andar(0);
+  });
+}
+
+/**
  * Sem a cena (o app se atualizou ou o iPhone recarregou a página): o fundo liso
  * cobre a montagem e sai de uma vez, com o conteúdo surgindo. Se demorar, mostra o "Carregando".
  */
 if (document.documentElement.classList.contains('abre-direto')) {
-  Promise.race([pagina, new Promise((ok) => setTimeout(ok, 1500))]).then(() => {
+  Promise.race([pagina, new Promise((ok) => setTimeout(ok, 1500))]).then(() => clarear(300)).then(() => {
     const capa = document.querySelector('.abertura-inicial');
     if (!capa) return;
     surgir(220);
@@ -181,7 +207,7 @@ export function tocarAbertura(alvo, revelar = []) {
     document.body.append(inicial);
   }
   // o conteúdo surge enquanto a palavra sobe; o fundo só dá lugar ao da página, igual
-  let desfazendo = false;
+  let desfazendo = false, claro = false;
   const desfazer = () => {
     desfazendo = true;
     surgir(380, { curva: 'cubic-bezier(.45, 0, .2, 1)' });
@@ -204,10 +230,10 @@ export function tocarAbertura(alvo, revelar = []) {
       // se o aparelho engasgar, a cena espera: nunca salta um pedaço
       tempo += antes ? Math.min(34, agora - antes) : 0;
       antes = agora;
-      if (!pronta) tempo = Math.min(tempo, SOBE);
+      if (!pronta || !claro) tempo = Math.min(tempo, SOBE);
       desenhar(tempo);
       if (pronta && tempo >= PRONTA + 60) document.body.classList.remove('abertura-cobre');
-      if (!desfazendo && tempo >= SOBE + 340) desfazer();
+      if (!desfazendo && claro && tempo >= SOBE + 340) desfazer();
       if (!mostrou && tempo >= MOSTRA) {
         mostrou = true;
         revelar.forEach((r, i) => {
@@ -218,6 +244,7 @@ export function tocarAbertura(alvo, revelar = []) {
       if (tempo < FIM) quadro = requestAnimationFrame(andar); else ok();
     };
     empilhado.then(() => {
+      clarear(800).then(() => { claro = true; });
       desenhar(0); // o mesmo V, no mesmo lugar: a troca não se vê
       // as pedras do HTML só saem depois que o canvas já foi para a tela
       requestAnimationFrame(() => requestAnimationFrame(() => inicial.replaceChildren()));
@@ -227,6 +254,7 @@ export function tocarAbertura(alvo, revelar = []) {
   camada.addEventListener('pointerdown', pular);
   acabou = fim.then(() => {
     cancelAnimationFrame(quadro);
+    clarear(300); // se um toque pulou a cena antes da hora
     document.body.classList.remove('abertura-cobre');
     // o vidro das barras só volta com a cena encerrada
     setTimeout(() => document.body.classList.remove('com-abertura'), 500);
