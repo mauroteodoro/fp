@@ -15,7 +15,8 @@ import { separarObservacao } from './observacao.js';
 import { corrigirNomes } from './vocabulario.js';
 import { BANCOS } from '../dados/bancos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
-import { falar } from './frases.js';
+import { falar, conversar } from './frases.js';
+import { lerConversa } from './conversa.js';
 import { consultar, cuidado, emTrabalho, mesDaPergunta } from './consultas.js';
 import { lerPeriodoLongo } from './periodos.js';
 
@@ -664,9 +665,10 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   if (pedidoSemValor(t)) return feito('Qual é o valor? Me diga também do que é, se ainda não disse. Eu preparo e você só confirma.', { certo: true, ctx: { espera: original } });
   const novo = lerLancamento(original, dados, hoje);
   if (novo) return feito('Confere antes de eu salvar:', { rascunho: novo, certo: true });
-  if (/^(oi+|ola|eai|e ai|opa|fala|bom dia|boa tarde|boa noite|salve)\b[\s!.,]*(tudo bem)?[\s!?.]*$/.test(t)) return feito(falar(tom, 'oi'), { certo: true });
+  const papo = lerConversa(original.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ctx.papo);
+  if (papo) return feito(conversar(tom, papo, ctx.papo), { certo: true, papo, ctx: { ...ctx, papo } });
   if (/o que (voce |vc )?(faz|sabe|consegue)\b|como (voce |vc )?funciona|\bajuda\b$/.test(t)) return feito(AJUDA, { certo: true });
-  if (/obrigad|\bvaleu\b|\bshow\b$/.test(t) && t.length < 40) return feito(falar(tom, 'obrigado'), { certo: true });
+  if (/obrigad|\bvaleu\b(?! a pena)|\bshow\b$/.test(t) && t.length < 40 && !/\b(quant[oa]s?|qual|quais|onde|quando|posso)\b/.test(t)) return feito(falar(tom, 'obrigado'), { certo: true });
 
   const periodo = lerPeriodo(t, hoje);
   const filtro = lerFiltro(t, dados);

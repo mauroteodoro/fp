@@ -19,6 +19,23 @@ const FRASES = {
     naoComprar: ['Agora ela aperta o orçamento. Esperar um pouco deixa a compra mais tranquila.', 'Que tal virar uma meta? Assim você compra sem susto.'],
     atraso: ['Comece pela atrasada, que é a que gera juros. Uma de cada vez.'],
     nada: ['Não achei nada aí. Se gastou e não anotou, me conta que eu lanço.', 'Nada por aqui. Se faltou anotar algo, é só me falar.'],
+    comovai: ['Tudo bem por aqui, obrigado por perguntar! E com você?', 'Estou bem, sim. E você, como está?', 'Tudo certo! E o seu dia, como vai?', 'Por aqui, tudo tranquilo. E você, tudo bem?', 'Muito bem, pronto para ajudar. Como você está?'],
+    comovaiDeNovo: ['Continuo bem, e gosto que você pergunte. E você?', 'Sigo bem, como agora há pouco! Quer me contar como está o seu dia?', 'Bem de novo! E se quiser, já damos uma olhada nas contas.', 'Nada mudou por aqui: tudo bem. E por aí?', 'Ainda bem, obrigado pelo carinho. Posso ajudar em alguma coisa?'],
+    estoubem: ['Que bom saber! Quer dar uma olhada em alguma coisa?', 'Fico feliz. Se precisar de algo das contas, é só pedir.', 'Ótimo! Estou por aqui se quiser ver como anda o mês.'],
+    mal: ['Sinto muito. Tem dia que pesa mesmo. Se for algo com dinheiro, me conta e olhamos juntos, sem pressa.', 'Poxa, sinto muito. Não precisa resolver nada agora. Quando quiser, estou aqui.', 'Que pena que está assim. Se ajudar, posso mostrar só o que vence esta semana, para você não pensar no resto.'],
+    elogioDele: ['Obrigado! É bom ajudar você.', 'Que gentileza, obrigado! Vamos em frente.', 'Fico feliz que esteja ajudando.'],
+    critica: ['Desculpe se não ajudei. Me diga de outro jeito o que você quer saber que eu tento de novo.', 'Sinto muito por isso. Pode me contar o que faltou na resposta?', 'Entendo a frustração. Vamos tentar outra vez: o que você precisa ver?'],
+    piada: ['Isso eu fico devendo: o que eu sei fazer é cuidar das suas contas com você.', 'Nisso eu não sou bom, mas com as suas contas eu ajudo de verdade.', 'Vou ficar te devendo essa. Quer ver como anda o mês?'],
+    sentir: ['Sou um programa, então não sinto nem descanso. Mas estou sempre aqui para ajudar.', 'Não sou uma pessoa: sou o assistente do app. O que eu faço é olhar os seus números com você.', 'Moro aqui no app e não me canso. Pode perguntar à vontade.'],
+    fazendo: ['Esperando a sua próxima pergunta, com as suas contas à mão.', 'Estou aqui, pronto para olhar os números com você.', 'Nada mais importante do que te ajudar. O que vamos ver?'],
+    presente: ['Estou aqui! Pode falar.', 'Oi, estou aqui, sim. Em que posso ajudar?', 'Sempre por aqui. O que você precisa?'],
+    conversar: ['Claro! Pode falar. Me conta o que você quer ver ou saber.', 'Estou ouvindo, sem pressa. Por onde quer começar?', 'Ajudo, sim. Qual é a dúvida?'],
+    tchau: ['Até mais! Se gastar algo, me conta que eu anoto.', 'Até logo! Cuide-se.', 'Tchau! Estarei aqui quando precisar.'],
+    desculpa: ['Imagina, está tudo bem.', 'Sem problema nenhum! Vamos continuar.', 'Não precisa se desculpar. Em que posso ajudar?'],
+    festa: ['Obrigado, para você também! Que seja um tempo bom com quem você gosta.', 'Tudo de bom para você e para os seus!', 'Obrigado pelo carinho! Boas festas e muita tranquilidade.'],
+    risada: ['Que bom te ver de bom humor!', 'Bom humor ajuda até nas contas. Quer ver alguma coisa?', 'Adoro! Quando quiser voltar aos números, é só falar.'],
+    sim: ['Então vamos! Peça, por exemplo, “resumo do mês” ou “o que vence esta semana?”.', 'Boa! Quer começar por “quanto posso gastar?” ou por “onde estou gastando mais?”.'],
+    ok: ['Certo! Qualquer coisa, é só chamar.', 'Combinado. Estou por aqui.', 'Tudo bem! Se quiser ver mais algo, me diga.'],
     obrigado: ['Imagina! Conte comigo.', 'Por nada! Estou por aqui.'],
   },
   sincerao: {
@@ -35,18 +52,43 @@ const FRASES = {
     naoComprar: ['Não. Você não tem esse dinheiro: tem vontade. Comprar agora é empurrar a conta para um mês que já está apertado.', 'Não cabe. Se você comprar mesmo assim, não diga depois que o salário é que é pouco.', 'Não dá. Você quer comprar com um dinheiro que já é de outra conta.'],
     atraso: ['Conta atrasada é dinheiro seu indo embora em juros, sem comprar nada. Pague isso antes de qualquer outra coisa.', 'Você está pagando mais caro por não ter pago na hora. Resolva hoje.'],
     nada: ['Não há nada registrado. Se você gastou e não anotou, está escondendo de si, não de mim.', 'Vazio. Sem anotar, você não controla nada: só torce.'],
+    comovai: ['Bem. A pergunta que importa é outra: como você está com o seu dinheiro?', 'Estou bem, obrigado. E você? Responda pelo extrato, não pelo humor.', 'Tudo certo comigo: eu não gasto. E com você, está tudo certo de verdade?', 'Estou bem e com as suas contas abertas. E você, está bem ou está evitando olhar?', 'Bem. Eu não tenho conta para pagar. Você tem. Como está?'],
+    comovaiDeNovo: ['Continuo bem. Eu não mudo de uma hora para outra. O seu saldo muda.', 'A resposta é a mesma: bem. Agora pergunte do seu mês, que esse muda todo dia.', 'Sigo bem. Se está adiando alguma pergunta sobre dinheiro, faça agora.', 'Nada mudou comigo. O que muda é a sua conta. Quer ver?', 'Bem, de novo. Quando quiser falar do que importa, pergunte quanto já gastou.'],
+    estoubem: ['Bom. Então é um bom momento para olhar os números sem desculpa.', 'Ótimo. Quem está bem decide melhor. O que vamos ver?', 'Que continue assim. Estar bem com o dinheiro ajuda, e isso dá para conferir agora.'],
+    mal: ['Sinto muito. Hoje não tem cobrança. Se for dinheiro, me conte o que aconteceu e olhamos uma coisa de cada vez.', 'Lamento. Não decida nada sobre dinheiro com a cabeça assim. Quando puder, veja só o que vence esta semana.', 'Sinto muito que esteja assim. O resto espera. Se quiser, começamos pelo que é mais urgente.'],
+    elogioDele: ['Obrigado. O mérito aparece quando o seu mês fecha no positivo.', 'Agradeço. Agora use o que eu mostro.', 'Obrigado. Elogio eu guardo, dinheiro quem guarda é você.'],
+    critica: ['Pode ser que eu tenha falhado. Diga o que faltou, com clareza, e eu respondo de novo.', 'Aceito. Se a resposta estava errada, pergunte de outro jeito. Se estava certa e incomodou, pense nela.', 'Anotado. Os seus números continuam aqui. O que você queria saber?'],
+    piada: ['Isso não é comigo. Eu trabalho com os seus números.', 'Não faço isso. Faço contas, e as suas merecem atenção.', 'Procure isso em outro lugar. Aqui se fala de dinheiro a sério.'],
+    sentir: ['Sou um programa: não sinto, não durmo e não esqueço nenhum gasto seu.', 'Não sou uma pessoa. Sou o assistente do app, e leio os seus números como eles são.', 'Eu não tenho vida própria. Você tem, e ela custa dinheiro. Vamos falar dele.'],
+    fazendo: ['Olhando para as suas contas. Você deveria fazer o mesmo.', 'Esperando você perguntar o que está evitando.', 'O de sempre: guardando cada gasto que você anotou.'],
+    presente: ['Estou aqui. Pergunte.', 'Sim, estou. O que você quer saber?', 'Presente. Vamos ao que interessa.'],
+    conversar: ['Pode falar. Seja direto e eu também serei.', 'Estou ouvindo. Qual é a dúvida?', 'Fale. Se for sobre dinheiro, melhor ainda.'],
+    tchau: ['Até mais. Entre agora e a próxima vez, pense antes de cada compra.', 'Até logo. O extrato continua contando enquanto você não olha.', 'Até. Volte antes de gastar, não depois.'],
+    desculpa: ['Não precisa. Siga em frente.', 'Está tudo certo. Comigo você não tem dívida.', 'Sem problema. O que vem agora?'],
+    festa: ['Para você também. Aproveite com quem importa, isso não depende de preço.', 'Obrigado, igualmente. Comemore sem deixar a conta para o mês que vem.', 'Tudo de bom. E que o próximo ano comece com as contas em ordem.'],
+    risada: ['Bom humor é bem-vindo. Quando quiser falar sério, estou aqui.', 'Ria à vontade. Depois olhamos os números.', 'Certo. E o que você quer saber?'],
+    sim: ['Então pergunte: “resumo do mês” ou “onde estou gastando mais?”. Comece pelo que incomoda.', 'Certo. Comece por “quanto devo em parcelas?” ou “o que vence esta semana?”.'],
+    ok: ['Certo. O próximo passo é seu.', 'Combinado. Entender é a parte fácil, fazer é a outra.', 'Ótimo. Mais alguma pergunta?'],
     obrigado: ['Não me agradeça. Mude o próximo gasto.', 'Agradeça fechando o mês no positivo.'],
   },
 };
 
-const ultima = {};
-/** Sorteia uma frase do tom, sem repetir a anterior. */
+const ditas = {};
+/** Sorteia uma frase do tom. Só repete depois de dizer todas, e nunca a mesma duas vezes seguidas. */
 export function falar(tom, chave, p) {
   const l = (FRASES[tom] || FRASES.acolhedor)[chave];
-  let i = Math.floor(Math.random() * l.length);
-  if (l.length > 1 && l[i] === ultima[chave]) i = (i + 1) % l.length;
-  ultima[chave] = l[i];
-  return l[i].replaceAll('{p}', p);
+  const k = `${tom} ${chave}`;
+  let livres = l.filter((f) => !ditas[k]?.includes(f));
+  if (!livres.length) { const ultima = ditas[k].at(-1); ditas[k] = []; livres = l.length > 1 ? l.filter((f) => f !== ultima) : l; }
+  const frase = livres[Math.floor(Math.random() * livres.length)];
+  (ditas[k] ||= []).push(frase);
+  return frase.replaceAll('{p}', p);
+}
+/** Responde à conversa simples; perguntado de novo o mesmo, reconhece que já respondeu. */
+export function conversar(tom, tipo, antes = '') {
+  const chave = tipo === 'elogio' ? 'elogioDele' : tipo; // `elogio` já é o de quem gastou menos
+  const deNovo = `${chave}DeNovo`;
+  return falar(tom, tipo === antes && (FRASES[tom] || FRASES.acolhedor)[deNovo] ? deNovo : chave);
 }
 export const frasesDoTom = (tom, chave) => FRASES[tom][chave];
 
