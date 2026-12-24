@@ -9,7 +9,7 @@ import { formatarMoeda } from '../motor/dinheiro.js';
 import { TIPOS, procurar, maisNegociados, acompanhados, alternar, quando } from '../motor/bolsa.js';
 import { DESTAQUES, acaoEUA, daEUA, procurarEUA } from '../motor/bolsa-eua.js';
 import { desenharGrafico, evolucao, painel } from '../ui/grafico.js';
-import { cotacoesGuardadas, buscarCotacoes, estaVelha } from '../dados/bolsa.js';
+import { cotacoesGuardadas, buscarCotacoes, estaVelha, papeisEUA, carregarEUA } from '../dados/bolsa.js';
 import { gravarRaiz } from '../dados/gravacao.js';
 
 const variacao = (v) => {
@@ -40,6 +40,7 @@ function abrirDetalhe(dados, codigo, rotulo, dentro, grafico, aoMudar) {
   const meu = acompanhados(dados.bolsa).includes(codigo);
   const folha = abrirFolha(html`${topoFolha(rotulo)}${dentro}
     <div class="bol-grafico ${daEUA(codigo) ? 'bol-grafico--preco' : ''}" data-grafico></div>
+    <p class="suave pequeno bol-dica">Segure no gráfico e deslize: data e valor.</p>
     <div class="folha__acoes"><button type="button" class="botao ${meu ? '' : 'botao--branco'}" data-acompanhar>${meu ? 'Deixar de acompanhar' : 'Acompanhar'}</button></div>`, {
     rotulo,
     aoClicar: async (e, f) => {
@@ -65,8 +66,8 @@ function montarEUA(alvo, dados) {
       <div class="inv-cartao bol-cartao"><p class="suave bol-moeda">Preços em dólar (US$)</p><div class="bol-painel" data-painel></div></div></div>
     <p class="inv-nota suave">Preços e gráficos da TradingView, com atraso. Não é recomendação de investimento.</p>`);
   const desenhar = () => {
-    const buscando = !!texto.trim(), achados = procurarEUA(texto);
-    const meus = acompanhados(dados.bolsa).filter(daEUA).map(acaoEUA);
+    const buscando = !!texto.trim(), achados = procurarEUA(texto, papeisEUA());
+    const meus = acompanhados(dados.bolsa).filter(daEUA).map((s) => acaoEUA(s, papeisEUA()));
     $('[data-destaques]', raiz).hidden = buscando;
     montar($('[data-corpo]', raiz), buscando
       ? html`<div class="inv-cartao bol-cartao">${achados.length ? linhasEUA(achados) : html`<p class="suave bol-vazio">Nada encontrado para “${texto.trim()}”.</p>`}</div>`
@@ -74,13 +75,14 @@ function montarEUA(alvo, dados) {
         <div class="inv-cartao bol-cartao" data-meus>${meus.length ? linhasEUA(meus) : html`<p class="suave bol-vazio">Busque uma empresa e toque em Acompanhar.</p>`}</div>`);
   };
   desenhar();
+  carregarEUA().then((veio) => { if (veio && raiz.isConnected) desenhar(); });
   desenharGrafico($('[data-painel]', raiz), painel(DESTAQUES));
   raiz.addEventListener('input', (e) => { if (e.target.name === 'papel') { texto = e.target.value; desenhar(); } });
   raiz.addEventListener('click', (e) => {
     const s = e.target.closest('[data-papel]')?.dataset.papel;
     if (!s) return;
-    const x = acaoEUA(s);
-    abrirDetalhe(dados, s, x.c, html`<p class="suave">${x.n ? `${x.n} · ` : ''}Ação nos Estados Unidos, em dólar (US$)</p>`, evolucao(s), () => { if (raiz.isConnected) desenhar(); });
+    const x = acaoEUA(s, papeisEUA());
+    abrirDetalhe(dados, s, x.c, html`<p class="suave">${x.n ? `${x.n} · ` : ''}${x.etf ? 'ETF' : 'Ação'} nos Estados Unidos, em dólar (US$)</p>`, evolucao(s), () => { if (raiz.isConnected) desenhar(); });
   });
 }
 

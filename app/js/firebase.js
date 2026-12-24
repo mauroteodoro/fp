@@ -11,14 +11,9 @@ import {
   signInWithCredential, initializeAuth, inMemoryPersistence,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getFirestore, doc, getDoc, getDocFromServer, collection, getDocs, getDocsFromServer, getCountFromServer, setDoc, deleteDoc, writeBatch } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { PROJETO } from './dados/projeto.js';
 
-const app = initializeApp({
-  apiKey: 'AIzaSyAGMWr0bZyNhiuquF1RKS-OnP_-76n1cjo',
-  authDomain: 'financas-pessoais-mauro.firebaseapp.com',
-  projectId: 'financas-pessoais-mauro',
-  messagingSenderId: '186869635998',
-  appId: '1:186869635998:web:b903b899944a98853d148f',
-});
+const app = initializeApp(PROJETO);
 
 export const auth = getAuth(app);
 export const db = getFirestore(app);
