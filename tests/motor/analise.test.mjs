@@ -43,7 +43,7 @@ const base = (lancamentos) => ({ perfil: {}, contas: [], configHolerite: {}, rec
 
 test('ritmo: até hoje contra o mesmo dia do mês passado; o que vence depois fica à parte', () => {
   const dados = base([
-    doDia(1, '02/12/2026', 100), doDia(2, '24/12/2026', 50), doDia(3, '28/12/2026', 30),
+    doDia(1, '02/12/2026', 100), doDia(2, '24/12/2026', 50), { ...doDia(3, '28/12/2026', 30), pago: false },
     doDia(4, '10/11/2026', 200), doDia(5, '24/11/2026', 20), doDia(6, '25/11/2026', 999),
   ]);
   const hoje = new Date(2026, 11, 24);
@@ -64,4 +64,17 @@ test('ritmo: no último dia compara com o mês passado inteiro; em mês mais cur
   assert.deepEqual(mar30.antes, { mes: 1, dia: 28, gasto: 40 });
   const jan = ritmoDoMes(base([doDia(1, '05/12/2026', 40)]), new Date(2027, 0, 5));
   assert.deepEqual(jan.antes, { mes: 11, dia: 5, gasto: 40 });
+});
+
+test('ritmo: gasto já pago com vencimento mais à frente não aparece como a vencer', () => {
+  const hoje = new Date(2026, 11, 24);
+  const pagoAntes = { ...doDia(1, '28/12/2026', 30), dataPagamento: '20/12/2026 às 10:05' };
+  const fixa = { id: 2, descricao: 'Fixa', valor: '40', natureza: 'Despesa', isRecorrente: true, vencimentoOriginal: '30/10/2026', pagamentos: { 202612: '22/12/2026 às 09:00' } };
+  const r = ritmoDoMes(base([pagoAntes, fixa, doDia(3, '29/12/2026', 5)]), hoje);
+  assert.equal(r.porVir.valor, 0);
+  assert.equal(r.gasto, 75);
+  assert.deepEqual(r.dias.filter((d) => d.itens.length).map((d) => [d.dia, d.valor]), [[20, 30], [22, 40], [24, 5]]);
+  // o mês passado segue a mesma conta
+  const nov = ritmoDoMes(base([{ ...doDia(4, '28/11/2026', 60), dataPagamento: '10/11/2026 às 08:00' }, doDia(5, '29/11/2026', 7)]), hoje);
+  assert.equal(nov.antes.gasto, 60);
 });

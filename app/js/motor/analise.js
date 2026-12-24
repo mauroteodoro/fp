@@ -3,7 +3,7 @@
 // ajustes de saldo. Sem DOM e sem alterar os dados.
 import { extratoDoMes } from './extrato.js';
 import { previstasDoMes } from './recebimentos.js';
-import { diasNoMes } from './datas.js';
+import { diasNoMes, chaveMesCompacta, lerDataBR } from './datas.js';
 
 const centavos = (n) => Math.round(n * 100) / 100;
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -92,7 +92,7 @@ export function resumoDoAno(dados, ano, hoje = new Date()) {
 
 /**
  * O ritmo do mês: quanto já saiu até hoje, dia a dia, contra o mês passado no
- * mesmo dia. O que vence depois de hoje fica à parte (`porVir`), para os dois
+ * mesmo dia. O que ainda não foi pago e vence depois de hoje fica à parte (`porVir`), para os dois
  * totais da Carteira se explicarem: gasto + porVir.valor = gastos do mês.
  * `acumulado` e `acumuladoAntes` começam em 0 e têm um ponto por dia até hoje.
  */
@@ -100,7 +100,15 @@ export function ritmoDoMes(dados, hoje = new Date()) {
   const ano = hoje.getFullYear(), mes = hoje.getMonth(), dia = hoje.getDate();
   const antes = new Date(ano, mes - 1, 1);
   const ultimoAntes = diasNoMes(antes.getFullYear(), antes.getMonth());
-  const diaDe = (l) => l._data?.getDate() || 1;
+  // já pago, mas com vencimento depois de hoje: conta no dia em que foi pago, porque não falta pagar
+  const diaDe = (l) => {
+    const vence = l._data?.getDate() || 1;
+    if (!l._pago || vence <= dia) return vence;
+    const [a, m] = [l._data.getFullYear(), l._data.getMonth()];
+    const pagoEm = lerDataBR(l.isRecorrente ? l.pagamentos?.[chaveMesCompacta(a, m)] : l.dataPagamento);
+    if (pagoEm && pagoEm < l._data) return pagoEm < new Date(a, m, 1) ? 1 : pagoEm.getDate();
+    return a === ano && m === mes ? dia : vence; // sem a data do pagamento, neste mês vale hoje
+  };
   const porDia = (saidas) => {
     const dias = Array.from({ length: dia }, (_, i) => ({ dia: i + 1, valor: 0, itens: [] }));
     for (const l of saidas) {

@@ -6,15 +6,15 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande, animarContagens } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
-import { resumoDoMes, resumoDoAno, porCategoria, porTipo, habitos, variacao } from '../motor/analise.js';
+import { resumoDoMes, resumoDoAno, porCategoria, porTipo, habitos, variacao, ritmoDoMes } from '../motor/analise.js';
 import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
+import { CORES } from '../ui/cores-categorias.js';
 import { projecaoMensal } from '../motor/projecao.js';
 import { nomeMes, nomeMesCurto } from '../motor/datas.js';
 
 /** Onde a pessoa estava na Análise (vale enquanto o app está aberto). */
 const visao = { modo: 'mes', ano: null, mes: null, colunaDoAno: null };
 
-const CORES = ['#E8664A', '#F0A12B', '#4FB36A', '#D65F8E', '#2FA68A', '#9C6BB3', '#D9BE22', '#B08660', '#8C8A83'];
 /** Categorias da pessoa, para usar o ícone que ela escolheu. */
 let categorias = [];
 const iconeDe = (nome) => iconeDaCategoria(categorias.find((c) => c.nome === nome) || nome);
@@ -92,8 +92,11 @@ function telaDoMes(dados, hoje) {
   const ant = resumoDoMes(dados, d.getFullYear(), d.getMonth(), hoje);
   const cats = porCategoria(r.saidas);
   const nomeAntes = nomeMes(d.getMonth());
+  // o mesmo "ainda a vencer" do cartão da Carteira; tocar mostra quais são
+  const porVir = visao.ano === hoje.getFullYear() && visao.mes === hoje.getMonth() ? ritmoDoMes(dados, hoje).porVir.valor : 0;
   return html`${navegar(html`${maiuscula(nomeMes(visao.mes))} <span class="suave">${visao.ano}</span>`)}
-  <div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto, { contar: true })}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}</div>
+  <div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto, { contar: true })}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}
+    ${porVir > 0.005 ? html`<a class="ana-por-vir" href="#/ritmo"><span class="rot">${valor(porVir)} ainda a vencer</span>${icone('seta', 14)}</a>` : ''}</div>
   ${cats.length ? html`
     <section class="ana-bloco ana-bloco--graf">${rosca(cats)}${listaCategorias(cats)}</section>
     ${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
