@@ -10,9 +10,10 @@ const CHAVE = 'k'.repeat(32);
   const dados = t.falso.replace("'userData/teste': {", `'userData/teste': { caixaNotificacoes: '${CHAVE}',`);
   for (const [tema, largura, altura, jeito] of [['claro', 390, 844, 'senha'], ['escuro', 320, 568, 'google']]) {
     const nome = `${tema} ${largura}`;
-    let pg, semRede = false, paginas = 0;
+    let pg, semRede = false, paginas = 0, pesquisa = 0;
     // a lista de nomes (REST) lê os mesmos dados do Firebase falso, em páginas de 100
     const rotas = async (ctx) => {
+      await ctx.route(/\/pesquisa$/, (r) => { if (semRede) return r.abort(); if (r.request().method() === 'DELETE') pesquisa += 1; return r.fulfill({ json: { ok: true } }); });
       await ctx.route('https://avisos.vard-app.workers.dev/**', (r) => r.fulfill({ headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }, json: { ultimo: null } }));
       await ctx.route('https://firestore.googleapis.com/**', async (r) => {
       const q = r.request(), cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
@@ -89,6 +90,7 @@ const CHAVE = 'k'.repeat(32);
     t.conferir(sobrou.outra, `${nome}: mexeu em outra pessoa`);
     t.conferir(sobrou.acesso === 'teste', `${nome}: o acesso ficou`);
     t.conferir(!sobrou.local.length, `${nome}: ficou no aparelho ${sobrou.local}`);
+    t.conferir(pesquisa > 0, `${nome}: deixou as respostas da pesquisa`);
     t.conferir(paginas > 6, `${nome}: não leu todas as páginas`);
     await pg.click('[data-fim]'); await pg.waitForSelector('.login');
     await aberta.ctx.close();
