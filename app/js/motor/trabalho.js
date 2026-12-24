@@ -4,7 +4,9 @@
 // `perfil.norte`:
 //   { pctVale, tipoVale: 'pct'|'valor', valorVale, diaVale, valeFerias: 'quinze'|'proporcional',
 //     diaSalario, admissao: 'AAAA-MM-DD', reajustes: [{ desde: 'AAAA-MM', valor }], adicionais,
-//     dsr: 'dias'|'sexto', descontos, guia (viu o passo a passo), foto }
+//     dsr: 'dias'|'sexto' (vazio = o da lei em cada época), regras, descontos, guia, foto }
+// `regras` é o que muda de empresa para empresa (convenção coletiva):
+//   { recebe: 'mes'|'hora', comissao: bool, comissaoMes, pct50, pct100, pct3 }
 // Sem DOM e sem alterar o que recebe.
 
 import { paraNumero } from './dinheiro.js';
@@ -51,19 +53,52 @@ export const horasNoMes = (contrato, ano, mes) => Math.min(paraNumero(contrato) 
 /** Jornadas para escolher no Perfil (horas por mês → nome). */
 export const JORNADAS = [['220', 'Tempo integral'], ['200', '40 horas por semana'], ['180', '36 horas por semana'], ['150', '30 horas por semana'], ['130', '26 horas por semana'], ['125', '25 horas por semana'], ['100', '20 horas por semana']];
 
+// ---------- Regras da empresa ----------
+
+/** Quem recebe por hora ganha pelos dias de cada mês (28 a 31); o mensalista, sempre por 30. */
+export const ehHorista = (perfil) => perfil?.norte?.regras?.recebe === 'hora';
+export const ganhaComissao = (perfil) => perfil?.regime !== 'PJ' && !!perfil?.norte?.regras?.comissao;
+/** Comissão que a pessoa costuma ganhar num mês: vale onde ela não disse outra. */
+export const comissaoPadrao = (perfil) => (ganhaComissao(perfil) ? paraNumero(perfil.norte.regras.comissaoMes) : 0);
+
+/**
+ * Tipos de hora extra da pessoa. O mínimo da lei é 50% (Constituição, art. 7º, XVI) e
+ * o dobro em domingo e feriado; a convenção pode dar mais. Os nomes dos campos são os
+ * de sempre (`ext50`, `ext100`), mesmo com outro percentual.
+ */
+export function faixasExtra(perfil = {}) {
+  const r = perfil.norte?.regras || {};
+  const faixas = [
+    { campo: 'ext50', media: 'media50', pct: paraNumero(r.pct50) || 50 },
+    { campo: 'ext100', media: 'media100', pct: paraNumero(r.pct100) || 100 },
+  ];
+  if (paraNumero(r.pct3) > 0) faixas.push({ campo: 'ext3', media: 'media3', pct: paraNumero(r.pct3) });
+  return faixas;
+}
+
+/**
+ * Como o descanso (DSR) sobre o que varia é pago no mês trabalhado. Desde a Portaria
+ * MTE 2.041/2026 (art. 11, § 7º) é um sexto; antes, pelos dias úteis e de descanso do
+ * mês. O que a pessoa escolheu no Perfil vence. O mês da troca (dez/2026) usa a nova.
+ */
+export const descansoPorSexto = (perfil, ano, mes) => (perfil?.norte?.dsr ? perfil.norte.dsr === 'sexto' : ano * 12 + mes >= 2026 * 12 + 11);
+
 // ---------- Adicionais ----------
 
-/** Salário mínimo por ano, base da insalubridade; ano sem valor usa o último. */
-const MINIMO = { 2025: 1518, 2026: 1621 };
-const minimoDe = (ano) => MINIMO[Math.min(2026, Math.max(2025, ano))];
+/** Salário mínimo por ano (2027: Decreto 13.219/2026); ano sem valor usa o último. */
+const MINIMO = { 2025: 1518, 2026: 1621, 2027: 1743 };
+export const ULTIMO_MINIMO = 2027;
+const minimoDe = (ano) => MINIMO[Math.min(ULTIMO_MINIMO, Math.max(2025, ano))];
 const minutos = (h) => { const [a, b] = String(h || '').split(':').map(Number); return Number.isFinite(a) ? a * 60 + (b || 0) : null; };
 
 /**
  * Horas noturnas de um dia de trabalho: das 22h às 5h, contando 52min30 como uma
  * hora (CLT, art. 73). Quem faz a noite inteira e passa das 5h também recebe pelo
- * que segue (Súmula 60 do TST). `intervalo`: minutos de pausa dentro da noite.
+ * que segue (Súmula 60 do TST), menos na escala 12x36, em que o salário já cobre isso
+ * (CLT, art. 59-A). `intervalo`: minutos de pausa dentro da noite; `reduzida: false`:
+ * convenção que conta a hora da noite com 60 minutos.
  */
-export function horasNoturnasPorDia({ entrada, saida, intervalo = 0 } = {}) {
+export function horasNoturnasPorDia({ entrada, saida, intervalo = 0, escala, reduzida = true } = {}) {
   const ini = minutos(entrada), fimDoDia = minutos(saida);
   if (ini === null || fimDoDia === null) return 0;
   const fim = fimDoDia <= ini ? fimDoDia + 1440 : fimDoDia;
@@ -71,26 +106,33 @@ export function horasNoturnasPorDia({ entrada, saida, intervalo = 0 } = {}) {
   for (const noite of [-120, 1320]) { // 22h da véspera e 22h de hoje
     const a = Math.max(ini, noite), b = Math.min(fim, noite + 420);
     if (b <= a) continue;
-    total += (a === noite && fim > noite + 420 ? fim : b) - a;
+    total += (a === noite && fim > noite + 420 && escala !== '12x36' ? fim : b) - a;
   }
-  return Math.max(0, total - (parseInt(intervalo, 10) || 0)) / 52.5;
+  return Math.max(0, total - (parseInt(intervalo, 10) || 0)) / (reduzida ? 52.5 : 60);
 }
+
+/** Noites trabalhadas no mês: metade dos dias na escala 12x36; senão, as de segunda a sexta. */
+export const noitesNoMes = (perfil, diasDoMes, uteis5x2) => (perfil.norte?.adicionais?.noturno?.escala === '12x36' ? diasDoMes / 2 : uteis5x2);
 
 /**
  * Adicionais do Perfil (`norte.adicionais` = { periculosidade, insalubridade: 10|20|40,
- * noturno: { pct, entrada, saida, intervalo } }) num mês inteiro. Periculosidade é 30%
- * do salário; insalubridade, do salário mínimo; as duas não se somam (CLT, art. 193).
+ * baseIns: 'salario', tempo: %, noturno: { pct, entrada, saida, intervalo, escala, reduzida } })
+ * num mês inteiro. Periculosidade é 30% do salário; insalubridade, do salário mínimo (ou
+ * do salário, se a convenção disser); as duas não se somam (CLT, art. 193).
  */
-export function adicionaisCheios(perfil, bruto, horas, { ano, diasNoite = 21 }) {
+export function adicionaisCheios(perfil, bruto, horas, { ano, diasNoite = noitesNoMes(perfil, 30, 21) }) {
   const a = (perfil.regime !== 'PJ' && perfil.norte?.adicionais) || {};
   const periculosidade = a.periculosidade ? bruto * 0.3 : 0;
   const pctIns = periculosidade ? 0 : parseInt(a.insalubridade, 10) || 0;
-  const insalubridade = minimoDe(ano) * (pctIns / 100);
-  const hora = (bruto + periculosidade + insalubridade) / horas;
+  const baseIns = a.baseIns === 'salario' ? bruto : minimoDe(ano);
+  const insalubridade = baseIns * (pctIns / 100);
+  const pctTempo = paraNumero(a.tempo);
+  const tempo = bruto * (pctTempo / 100);
+  const hora = (bruto + tempo + periculosidade + insalubridade) / horas;
   const pctNoite = a.noturno ? paraNumero(a.noturno.pct) || 20 : 0;
   const horasNoite = a.noturno ? horasNoturnasPorDia(a.noturno) * diasNoite : 0;
   const noturno = hora * (pctNoite / 100) * horasNoite;
-  return { periculosidade, insalubridade, pctIns, minimo: minimoDe(ano), noturno, pctNoite, horasNoite, hora, total: periculosidade + insalubridade + noturno };
+  return { tempo, pctTempo, periculosidade, insalubridade, pctIns, baseIns, insPeloSalario: a.baseIns === 'salario', reduzida: a.noturno?.reduzida !== false, noturno, pctNoite, horasNoite, hora, total: tempo + periculosidade + insalubridade + noturno };
 }
 
 // ---------- Descontos de todo mês ----------
@@ -142,7 +184,8 @@ export function fixosDoPerfil(perfil = {}, configHolerite = {}, ano, mes) {
   return c ? { ...VAZIO, convMed: paraNumero(c.convMed), convOdo: paraNumero(c.convOdo), fretadoPct: paraNumero(c.fretadoPct), pensao: paraNumero(c.pensao) } : VAZIO;
 }
 
-const admissaoDe = (perfil) => { const [a, m, d] = String(perfil?.norte?.admissao || '').split('-').map(Number); return a && m && d ? { ano: a, mes: m - 1, dia: d } : null; };
+/** Data de admissão do Perfil ({ ano, mes, dia }) ou null. */
+export const admissaoDe = (perfil) => { const [a, m, d] = String(perfil?.norte?.admissao || '').split('-').map(Number); return a && m && d ? { ano: a, mes: m - 1, dia: d } : null; };
 
 /** Meses que contam para o 13º no ano: o da admissão conta com 15 dias ou mais. */
 export function avosPelaAdmissao(perfil, ano) {
@@ -200,7 +243,7 @@ export function aplicarEmDiante({ perfil, perfilNorte = {}, configHolerite = {} 
 }
 
 /** Campos do formulário que ficam em `perfilNorte`. */
-const DO_NORTE = ['pctVale', 'tipoVale', 'valorVale', 'diaVale', 'valeFerias', 'diaSalario', 'admissao', 'adicionais', 'dsr', 'guia'];
+const DO_NORTE = ['pctVale', 'tipoVale', 'valorVale', 'diaVale', 'valeFerias', 'diaSalario', 'admissao', 'adicionais', 'dsr', 'regras', 'guia'];
 
 /**
  * Salvar os dados do trabalho. `f` traz só o que mudou; o salário novo vale a
