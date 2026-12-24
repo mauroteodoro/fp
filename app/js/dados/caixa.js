@@ -16,6 +16,14 @@ const enderecoDaCaixa = (dados) => `${enderecoDocumentos}/caixa/${dados.uid}/${c
  *  endereço direto do Firestore, de quem criou o atalho antes, continua valendo. */
 export const enderecoDoAtalho = (dados) => (SERVIDOR ? `${SERVIDOR}/${dados.uid}/${chaveDaCaixa(dados)}` : enderecoDaCaixa(dados));
 
+/** Quando o atalho mandou algo pela última vez, segundo o servidor (ou null). */
+export async function ultimoEnvio(dados) {
+  if (!SERVIDOR || !chaveDaCaixa(dados)) return null;
+  const r = await fetch(`${enderecoDoAtalho(dados)}/estado`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  if (!r.ok) throw Object.assign(new Error(`servidor ${r.status}`), { status: r.status });
+  return (await r.json()).ultimo || null;
+}
+
 /** Liga (ou troca o endereço: o antigo para de funcionar na hora). */
 export const ligarCaixa = (dados) => gravarRaiz(dados, { caixaNotificacoes: sortear() });
 export const desligarCaixa = (dados) => gravarRaiz(dados, { caixaNotificacoes: '' });

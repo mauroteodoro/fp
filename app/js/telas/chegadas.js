@@ -11,8 +11,8 @@ import { FORMAS } from '../motor/cartoes.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { prepararChegadas } from '../motor/notificacao.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa, enderecoDoAtalho } from '../dados/caixa.js';
-import { temNumero, podeNumero, numeroLigado, numeroNegado, atalhoAtualizado, ligarNumero, desligarNumero, acertarNumero } from '../dados/numero.js';
+import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa, enderecoDoAtalho, ultimoEnvio } from '../dados/caixa.js';
+import { temNumero, podeNumero, numeroLigado, numeroNegado, atalhoAtualizado, marcarAtualizado, ligarNumero, desligarNumero, acertarNumero } from '../dados/numero.js';
 import { abrirLancamento } from './lancamento.js';
 import { abrirGuia, guiaEmUso } from './guia-atalhos.js';
 
@@ -27,12 +27,24 @@ const resolvidas = new Set(); // já lançadas ou ignoradas: não voltam se a le
 /** Guarda a hora do último envio do Atalhos, mesmo quando não é um movimento. */
 function anotarContato(dados, recebidos) {
   const doAtalho = recebidos.filter((i) => !i.texto.startsWith(TESTE));
-  if (doAtalho.length) localStorage.setItem(CONTATO, JSON.stringify({ chave: chaveDaCaixa(dados), quando: Math.max(...doAtalho.map((i) => +i.quando), ultimoContato(dados) || 0) }));
+  if (doAtalho.length) guardarContato(dados, Math.max(...doAtalho.map((i) => +i.quando)));
   return recebidos;
 }
+const guardarContato = (dados, quando) => localStorage.setItem(CONTATO, JSON.stringify({ chave: chaveDaCaixa(dados), quando: Math.max(quando, ultimoContato(dados) || 0) }));
 function ultimoContato(dados) {
   const c = JSON.parse(localStorage.getItem(CONTATO) || 'null');
   return c && c.chave === chaveDaCaixa(dados) ? c.quando : null;
+}
+
+/** 'desligado', 'falta' (o atalho nunca mandou nada para este endereço) ou 'conectado'. */
+export const estadoDoAtalho = (dados) => (!chaveDaCaixa(dados) ? 'desligado' : ultimoContato(dados) ? 'conectado' : 'falta');
+
+/** Pergunta ao servidor pelo último envio: vale também num aparelho novo. Sem conexão, fica o que já se sabia. */
+export async function consultarAtalho(dados) {
+  try {
+    const quando = await ultimoEnvio(dados);
+    if (quando) { guardarContato(dados, quando); marcarAtualizado(dados); }
+  } catch (e) { console.warn('Norte: estado do atalho', e?.status || e); }
 }
 
 /** Busca o que chegou. Devolve true se a lista mudou. Sem conexão ou sem regra, fica quieta. */
@@ -64,6 +76,7 @@ export function avisoChegadas(dados) {
     <span><b>${n === 1 ? '1 movimento do banco' : `${n} movimentos do banco`}</b><small>Toque para conferir e lançar</small></span>${icone('seta', 16)}</button></div>` : '';
 }
 
+const quandoFoi = (d) => (d.toDateString() === new Date().toDateString() ? `hoje, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : hora(d));
 const hora = (d) => `${d.getDate()} ${nomeMesCurto(d.getMonth())}, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 
 function linha(dados, x) {
@@ -186,16 +199,21 @@ function perguntar(dados, qual, fazer) {
 export function montarNotificacoes(caixa, dados) {
   const raiz = document.createElement('div');
   caixa.replaceChildren(raiz);
-  const estado = () => {
-    const contato = ultimoContato(dados);
-    return contato ? `Funcionando. Último envio: ${hora(new Date(contato))}.` : 'Falta criar o atalho no iPhone.';
+  const ESTADOS = {
+    desligado: ['sino', 'Desligado', () => 'O Vard não recebe nada do banco.'],
+    falta: ['alerta', 'Atalho não conectado', () => 'Nada chegou do iPhone até agora. Crie o atalho no passo a passo; aqui muda para Conectado no primeiro envio.'],
+    conectado: ['pagar', 'Atalho conectado', () => `Último envio do iPhone: ${quandoFoi(new Date(ultimoContato(dados)))}.`],
+  };
+  const cartao = () => {
+    const qual = estadoDoAtalho(dados), [ic, titulo, texto] = ESTADOS[qual];
+    return html`<div class="cheg-estado cheg-estado--${qual}" role="status"><span class="cheg-estado__ic">${icone(ic, 20)}</span><span><b>${titulo}</b><small data-resultado>${texto()}</small></span></div>`;
   };
   const desenhar = () => montar(raiz, html`<section class="inicio conf cheg-tela">
     <header class="extrato__topo"><h1 class="extrato__titulo">Notificações</h1></header>
     <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar. Se as notificações do banco estiverem desligadas no iPhone, nada chega aqui.</p>
+    ${cartao()}
     ${seguranca()}
-    ${chaveDaCaixa(dados) ? html`<p class="cheg-estado" data-resultado role="status">${estado()}</p>
-      <button type="button" class="botao botao--branco" data-guia-abrir>Ver o passo a passo</button>
+    ${chaveDaCaixa(dados) ? html`<button type="button" class="botao ${estadoDoAtalho(dados) === 'conectado' ? 'botao--vidro' : 'botao--branco'}" data-guia-abrir>Ver o passo a passo</button>
       ${linhaNumero(dados)}
       <div class="cheg-tela__fim"><button type="button" data-testar>Testar</button><button type="button" data-trocar>Trocar o endereço</button><button type="button" data-desligar>Desligar</button></div>`
       : html`<button type="button" class="botao botao--branco" data-ligar>Começar</button>`}
@@ -207,17 +225,27 @@ export function montarNotificacoes(caixa, dados) {
       const recebidos = await lerCaixa(dados);
       await tirarDaCaixa(dados, id);
       anotarContato(dados, recebidos);
+      await consultarAtalho(dados);
       const contato = ultimoContato(dados);
       if (!recebidos.some((i) => i.id === id)) return { ok: false, texto: 'O teste foi enviado, mas não chegou. Tente de novo.' };
       return contato ? { ok: true, texto: `Tudo certo: o atalho falou com o Vard em ${hora(new Date(contato))}.` }
-        : { ok: false, texto: 'O Vard está pronto. O atalho ainda não mandou nada.' };
+        : { ok: false, texto: 'O Vard está pronto. O que falta é o atalho no iPhone: ele ainda não mandou nada.' };
     } catch (erro) {
       console.warn('Norte: teste da caixa', erro?.status || erro);
       return { ok: false, texto: erro?.status === 403 ? 'O Vard ainda não tem permissão para receber: falta publicar a regra no Firebase.' : 'Não deu para testar agora. Confira a conexão.' };
     }
   };
   const guiar = () => abrirGuia(dados, { conferir, ligarNumero: temNumero() && podeNumero() && !numeroNegado() && !numeroLigado(dados) ? () => ligarComAviso(dados) : null, aoFechar: () => { if (raiz.isConnected) desenhar(); } });
+  /** Vale também ao voltar do app Atalhos ou depois de um Pix, com a tela aberta. */
+  const consultar = async () => {
+    const antes = estadoDoAtalho(dados) + ultimoContato(dados);
+    await consultarAtalho(dados);
+    if (raiz.isConnected && antes !== estadoDoAtalho(dados) + ultimoContato(dados)) desenhar();
+  };
   desenhar();
+  consultar();
+  const aoVoltar = () => { if (!raiz.isConnected) document.removeEventListener('visibilitychange', aoVoltar); else if (!document.hidden) consultar(); };
+  document.addEventListener('visibilitychange', aoVoltar);
   if (chaveDaCaixa(dados) && guiaEmUso()) guiar();
 
   const mudar = async (b, fazer, texto) => {
@@ -249,7 +277,10 @@ export function montarNotificacoes(caixa, dados) {
     else if (b.hasAttribute('data-testar')) {
       const res = raiz.querySelector('[data-resultado]');
       b.disabled = true; res.textContent = 'Conferindo…';
-      res.textContent = (await conferir()).texto; b.disabled = false;
+      const r = await conferir();
+      if (r.ok && raiz.isConnected) desenhar();
+      raiz.querySelector('[data-resultado]').textContent = r.texto;
+      raiz.querySelector('[data-testar]').disabled = false;
     }
   });
 }

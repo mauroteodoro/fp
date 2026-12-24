@@ -6,6 +6,7 @@
 //   POST /{uid}/{chave}/aparelho   do Vard: este aparelho quer receber o número
 //   POST /{uid}/{chave}/sair       do Vard: este aparelho não quer mais
 //   POST /{uid}/{chave}/visto      do Vard: quantos movimentos faltam confirmar
+//   POST /{uid}/{chave}/estado     do Vard: quando o atalho mandou algo pela última vez
 //   GET  /chave                    a chave pública com que os avisos são assinados
 //
 // Nada do banco fica guardado aqui: só os aparelhos, a contagem e a hora do último
@@ -16,7 +17,7 @@ import { APP, ENDERECOS, ehMovimento, ehTeste, avisoDe, cifrar, assinar, novaCha
 
 const CAIXA = 'https://firestore.googleapis.com/v1/projects/financas-pessoais-mauro/databases/(default)/documents/caixa';
 const DE_ANTES = 'https://mauroteodoro.github.io'; // aparelho cadastrado antes de o app mudar de endereço
-const CAMINHO = /^\/([A-Za-z0-9]{6,128})\/([a-z0-9]{32})(?:\/(aparelho|sair|visto))?$/;
+const CAMINHO = /^\/([A-Za-z0-9]{6,128})\/([a-z0-9]{32})(?:\/(aparelho|sair|visto|estado))?$/;
 // só os serviços de aviso dos próprios navegadores
 const DESTINOS = /^https:\/\/(?:[a-z0-9-]+\.)*(?:push\.apple\.com|fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)\//;
 const MAXIMO = 4096;
@@ -57,6 +58,7 @@ async function responder(pedido, env, ctx, origem) {
   let dados;
   try { dados = JSON.parse(corpo); } catch { return json({ erro: 'não entendi' }, 400); }
   if (acao === 'visto') { await pessoa.visto(Number(dados?.n)); return json({ ok: true }); }
+  if (acao === 'estado') return json({ ultimo: await pessoa.ultimoEnvio() });
   if (acao === 'sair') { await pessoa.sair(String(dados?.endpoint)); return json({ ok: true }); }
   const { endpoint, keys } = dados || {};
   if (typeof endpoint !== 'string' || !DESTINOS.test(endpoint) || !/^[\w-]{87}=?$/.test(keys?.p256dh) || !/^[\w-]{22}=*$/.test(keys?.auth)) return json({ erro: 'aparelho inválido' }, 400);
@@ -76,7 +78,11 @@ export class Pessoa extends DurableObject {
   async aparelho(novo) {
     const lista = (await this.ctx.storage.get('aparelhos') || []).filter((a) => a.endpoint !== novo.endpoint);
     await this.ctx.storage.put('aparelhos', [...lista, novo].slice(-APARELHOS));
-    return { ok: true, ultimo: await this.ctx.storage.get('ultimo') || null };
+    return { ok: true, ultimo: await this.ultimoEnvio() };
+  }
+
+  async ultimoEnvio() {
+    return await this.ctx.storage.get('ultimo') || null;
   }
 
   async sair(endpoint) {

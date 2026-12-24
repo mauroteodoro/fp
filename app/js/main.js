@@ -30,6 +30,7 @@ import { ligarDeslizar } from './ui/deslizar.js';
 import { ligarCalculadora } from './ui/calculadora.js';
 import { ligarOpcoes } from './ui/opcoes.js';
 import { abrirAssistente } from './telas/assistente.js';
+import { enderecoAntigo, telaMudou } from './telas/mudou.js';
 import { montarPerfil } from './telas/perfil.js';
 import { icone } from './ui/icones.js';
 import { abrirFolha, folhaAberta } from './ui/folha.js';
@@ -294,6 +295,7 @@ app.addEventListener('click', (e) => {
 });
 carregando();
 aoMudarSessao(async (usuario) => {
+  if (enderecoAntigo()) { telaMudou(norte); paginaPronta(); return; }
   if (!usuario) { dadosAtuais = null; pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {

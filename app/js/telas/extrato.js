@@ -8,7 +8,7 @@ import { html, montar, $ } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje, focoExtrato } from '../ui/estado.js';
-import { extratoDoMes, prazo } from '../motor/extrato.js';
+import { extratoDoMes, item, prazo } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
 import { previstasDoMes } from '../motor/recebimentos.js';
 import { abrirRecebimento } from './recebimento.js';
@@ -162,7 +162,12 @@ export function montarExtrato(alvo, dados) {
   };
   const itemPorId = (id) => {
     const ex = doMes(dados, hoje());
-    return [...ex.saidas.pendentes, ...ex.saidas.feitos, ...ex.entradas.pendentes, ...ex.entradas.feitos].find((x) => String(x.id) === String(id));
+    const doMesmo = (x) => String(x.id) === String(id);
+    const naLista = [...ex.saidas.pendentes, ...ex.saidas.feitos, ...ex.entradas.pendentes, ...ex.entradas.feitos].find(doMesmo);
+    if (naLista) return naLista;
+    // a busca acha lançamentos antigos sem vencimento, que nenhum mês mostra: abre assim mesmo
+    const solto = dados.lancamentos.find(doMesmo);
+    return solto && item(solto, estado.ano, estado.mes, hoje());
   };
   const det = criarDetalhe(dados, { itemPorId, atualizar, renderizar: atualizar });
 
@@ -192,9 +197,7 @@ export function montarExtrato(alvo, dados) {
     const id = focoExtrato.id;
     focoExtrato.id = focoExtrato.aba = null;
     const linhaDele = [...raiz.querySelectorAll('[data-abrir]')].find((b) => b.dataset.abrir === String(id));
-    if (linhaDele) {
-      linhaDele.scrollIntoView({ block: 'center' });
-      det.abrir(id);
-    }
+    linhaDele?.scrollIntoView({ block: 'center' });
+    det.abrir(id);
   }
 }
