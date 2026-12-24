@@ -63,7 +63,7 @@ const TEXTOS = [
         if (modo === 'ia' && i === 2) {
           await pg.click(`${ativa} [data-copiar]`);
           const pedido = await copiado();
-          t.conferir(/app Carteira/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
+          t.conferir(/Obter App/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
         }
         if (modo === 'ia' && i === 5) { // foi ao Atalhos e o app recarregou: volta no mesmo passo
           await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('a[href="#/notificacoes"]');

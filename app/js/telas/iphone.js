@@ -7,7 +7,7 @@ import { BANCOS, logoDoBanco } from '../dados/bancos.js';
 
 // onde cada desenho está na folha: [x, y, largura, altura]
 const TRACOS = { sinoia: [4, 4, 120, 130], mictec: [128, 4, 60, 90], onda: [192, 4, 95, 90], camadas: [291, 4, 82, 89], globo: [377, 4, 84, 84], pausa: [465, 4, 81, 82], compartilhar: [550, 4, 66, 80], flor: [4, 138, 82, 80], msg: [90, 138, 89, 79], desfazer: [183, 138, 72, 76], refazer: [259, 138, 72, 76], voltar: [335, 138, 55, 75], mais: [394, 138, 74, 74], info: [472, 138, 72, 72], rodar: [548, 138, 66, 72], abaixo: [4, 222, 70, 72], exercicio: [78, 222, 54, 68], setacirculo: [136, 222, 66, 66], prancheta: [206, 222, 48, 66], comunicar: [258, 222, 70, 66], entrada: [332, 222, 58, 64], apagarv: [394, 222, 74, 64], mic: [472, 222, 46, 63], scripts: [522, 222, 47, 62], enviar: [573, 222, 52, 62], emoji: [4, 298, 60, 62], busca: [68, 298, 58, 60], sino: [130, 298, 56, 60], captura: [190, 298, 58, 60], shift: [252, 298, 64, 60], olho: [320, 298, 90, 60], limpar: [414, 298, 58, 58], enter: [476, 298, 63, 58], carteira: [543, 298, 68, 56], pasta: [4, 364, 68, 56], duplicar: [76, 364, 68, 56], menos: [148, 364, 56, 56], maiscirculo: [208, 364, 56, 56], apagar: [268, 364, 66, 56], retorno: [338, 364, 106, 56], fechar: [448, 364, 54, 54], moldura: [506, 364, 53, 54], frente: [563, 364, 36, 54], certo: [4, 424, 56, 54], relogio: [64, 424, 52, 52], controles: [120, 424, 49, 52], maisazul: [173, 424, 52, 52], telainicio: [229, 424, 53, 52], mover: [286, 424, 63, 51], carregador: [353, 424, 78, 48], renomear: [435, 424, 50, 48], maischip: [489, 424, 47, 48], entradinha: [540, 424, 42, 48], setas: [586, 424, 38, 48], marca: [4, 482, 47, 46], bateria: [55, 482, 78, 42], sinal: [137, 482, 61, 42], wifi: [202, 482, 58, 42], letrai: [264, 482, 29, 40], sininho: [297, 482, 39, 39], marcado: [340, 482, 40, 38], tri: [384, 482, 36, 37], xis: [424, 482, 33, 33], baixo: [461, 482, 34, 28] };
-const ICONES = { app_ajustes: [4, 4, 144, 144], app_loja: [152, 4, 144, 144], g_carteira: [300, 4, 120, 120], g_trabalho: [4, 152, 120, 120], app_mensagens: [128, 152, 78, 78], app_abrir: [210, 152, 78, 78], app_musica: [292, 152, 78, 78], app_atalho: [374, 152, 72, 72], app_vard: [4, 276, 72, 72], app_texto: [80, 276, 69, 69], app_url: [153, 276, 69, 69], b_revolut: [226, 276, 54, 54], b_carteira: [284, 276, 54, 54], b_paypal: [342, 276, 54, 54], b_mp: [400, 276, 54, 54], b_itau: [4, 352, 54, 54], b_pagbank: [62, 352, 54, 54], b_caixa: [120, 352, 54, 54], b_xp: [178, 352, 54, 54] };
+const ICONES = { app_ajustes: [4, 4, 144, 144], app_loja: [152, 4, 144, 144], app_mensagens: [300, 4, 78, 78], app_abrir: [382, 4, 78, 78], app_musica: [4, 152, 78, 78], app_atalho: [86, 152, 72, 72], app_vard: [162, 152, 72, 72], app_texto: [238, 152, 69, 69], app_url: [311, 152, 69, 69], b_revolut: [384, 152, 54, 54], b_carteira: [4, 234, 54, 54], b_paypal: [62, 234, 54, 54], b_mp: [120, 234, 54, 54], b_itau: [178, 234, 54, 54], b_pagbank: [236, 234, 54, 54], b_caixa: [294, 234, 54, 54], b_xp: [352, 234, 54, 54] };
 
 export const LARGURA = 1170, ALTURA = 2532;
 const lugar = (x, y, w, h) => `left:${x}px;top:${y}px${w ? `;width:${w}px` : ''}${h ? `;height:${h}px` : ''}`;
@@ -68,18 +68,6 @@ export const descrever = () => tela(html`
   ${cx(36, 1361, 923, 150, 999, 'vidro', 'ip-vidro')}${cx(82, 1404, 6, 64, 3, 'azul')}${tx('Descrever um atalho', 88, 1437, { cor: 'fraco' })}
   ${vidro(983, 1361, 151, 'fechar', 49, 49)}${teclado()}${anel(36, 1361, 923, 150)}${estado}`);
 
-/** A pergunta que a IA faz quando há dois apps de nome parecido. */
-export const perguntar = () => tela(html`
-  ${voltar()}${tx('Novo Atalho', 546, 210, { meio: true, p: 600 })}${cx(712, 182, 52, 52, 99, 'seta')}${em(721, 196, tr('baixo', 'fraco'))}
-  ${cx(876, 141, 234, 132, 999, 'vidro', 'ip-vidro')}${tx('Editar', 993, 210, { meio: true, p: 500, cor: 'morto' })}
-  ${cx(95, 398, 980, 1060, 170, 'vidro', 'ip-vidro')}${tx('Qual app Carteira você deseja', 168, 508, { t: 57 })}${tx('selecionar?', 168, 576, { t: 57 })}
-  ${cx(144, 645, 882, 578, 90, 'linha')}${em(192, 681, ic('g_carteira', 120))}${tx('Carteira', 348, 743)}${em(192, 874, ic('g_trabalho', 120))}${tx('Carteira de Trabalh…', 348, 936)}
-  ${cx(348, 837, 678, 3, 0, 'fio')}${cx(348, 1030, 678, 3, 0, 'fio')}<i class="ip-bola" style="left:907px;top:709px"></i><i class="ip-bola" style="left:907px;top:902px"></i>
-  ${em(222, 1096, tr('busca', 'azul'))}${tx('Buscar', 348, 1105)}${tx('Ver todas as opções', 348, 1161, { t: 39, cor: 'fraco' })}
-  ${cx(144, 1259, 882, 151, 999, 'azul')}${tx('OK', 585, 1336, { meio: true, p: 600, cor: 'branco' })}
-  ${cx(95, 2284, 980, 152, 999, 'vidro', 'ip-vidro')}${tx('Descrever um atalho', 146, 2362, { cor: 'fraco' })}
-  ${anel(160, 661, 850, 160, 70)}${estado}`);
-
 /** O que a IA montou: o cartão azul com o resumo. */
 export const montado = () => tela(html`
   ${voltar()}${tx('Vard', 492, 210, { p: 600 })}${cx(624, 182, 52, 52, 99, 'seta')}${em(633, 196, tr('baixo', 'fraco'))}
@@ -128,12 +116,14 @@ const fio = html`<i class="ip-fio"></i>`;
 const envio = (url, linhas = '', seta = 'setacirculo') => html`<div class="ip-bloco"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${ic('app_url', 69)}</i>Obter conteúdo de ${url} ${seta ? tr(seta, 'azul', 'vertical-align:-16px') : ''}</p>${linhas}</div>`;
 const opcao = (nome, valor, alvo) => html`<hr class="${nome === 'Método' ? 'ip-grosso' : ''}"><div class="ip-linha"><span>${nome}</span>${alvo ? html`<b class="ip-toque ip-toque--valor">${valor}</b>` : valor ? html`<b>${valor}</b>` : tr('frente', 'frente')}</div>`;
 const corpoJson = html`<hr><div class="ip-linha ip-campo"><i class="ip-tira"></i><span>fields</span><b>1 item</b><i class="ip-pega"></i></div>`;
+const EXEMPLO = 'https://example.com';
 const URL_CURTA = 'https://firestore…';
 
 /** O bloco de envio que a IA deixou, com o endereço de exemplo. */
-export const trocarEndereco = () => editor(420, html`${blocoTexto(linhaDoTexto('entradinha'))}${fio}${envio(toque(ficha('https://example.com')))}`, { cab: cabVard });
+export const trocarEndereco = () => editor(420, html`${blocoTexto(linhaDoTexto('entradinha'))}${fio}${envio(toque(ficha(EXEMPLO)))}`, { cab: cabVard });
 export const rodarAMao = () => editor(380, envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'Arquivo')}`, 'abaixo'), { cab: cabVard, rodape: barra(true) });
-export const marcarBancos = () => editor(351, html`${automacao(['carteira'], { alvo: 'mais' })}${blocoTexto(linhaDoTexto('entradinha'))}`, { cab: cabVard });
+export const marcarBancos = (id) => editor(351, html`${automacao([id], { alvo: 'mais' })}${blocoTexto(linhaDoTexto('entradinha'))}`, { cab: cabVard });
+export const conferirTexto = () => editor(420, html`${blocoTexto(html`${toque(variavel('App', 'entradinha'), 'ip-toque--var')} | ${variavel('Título', 'entradinha')} | ${variavel('Corpo', 'entradinha')}`)}${fio}${envio(ficha(EXEMPLO))}`, { cab: cabVard });
 export const rodar = () => editor(330, html`${blocoTexto(linhaDoTexto('entradinha'))}${fio}${envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'JSON')}${corpoJson}`, 'abaixo')}`, { cab: cabVard, rodape: barra(true) });
 
 // ---------- O caminho à mão ----------
