@@ -35,7 +35,7 @@ const TEXTOS = [
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
     for (const modo of ['ia', 'mao']) {
       if (modo === 'mao') {
-        for (let i = 0; i < 5; i++) await pg.click('.guia__passar .botao--vidro');
+        while (!await pg.locator(`${ativa} [data-guia-modo=mao]`).count()) await pg.click('.guia__passar .botao--vidro');
         await pg.click(`${ativa} [data-guia-modo=mao]`);
       }
       const total = Number((await t.texto(pg, `${ativa} small`)).match(/de (\d+)/)[1]);
@@ -63,7 +63,7 @@ const TEXTOS = [
         if (modo === 'ia' && i === 2) {
           await pg.click(`${ativa} [data-copiar]`);
           const pedido = await copiado();
-          t.conferir(/app Carteira/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
+          t.conferir(/Obter App/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
         }
         if (modo === 'ia' && i === 5) { // foi ao Atalhos e o app recarregou: volta no mesmo passo
           await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('a[href="#/notificacoes"]');

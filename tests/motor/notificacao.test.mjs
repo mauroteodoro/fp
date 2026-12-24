@@ -53,3 +53,10 @@ test('repetida e já lançada são avisadas; a mais nova vem primeiro', () => {
   const com = { ...dados, lancamentos: [{ id: 1, descricao: 'Pão', valor: '25.00', natureza: 'Despesa', contaId: 'i', dataLancamento: '23/12/2026' }] };
   assert.deepEqual(prepararChegadas([itens[0]], com).lista[0].avisos, ['Parece que já foi lançado']);
 });
+
+test('Pix de verdade do Itaú (24/12/2026): acha banco e valor e lembra que pode ser transferência', () => {
+  const r = ler('Itaú | Pix recebido | Você recebeu R$ 0,01 de Mauro, CPF XXX.123.456-XX.');
+  assert.deepEqual([r.banco, r.f.valor, r.f.natureza, r.f.descricao], ['itau', 0.01, 'Receita', 'Mauro']);
+  assert.match(r.avisos.join(), /Se foi você/);
+  assert.equal(ler('BB | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'bb');
+});
