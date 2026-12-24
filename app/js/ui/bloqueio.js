@@ -144,7 +144,9 @@ export function ligarBloqueio({ sair }) {
   };
   const voltou = () => {
     if (pin.temBloqueio() && !aberto && !pin.abertoHaPouco()) trancar();
-    capa?.remove();
+    if (!capa?.isConnected) return;
+    capa.remove();
+    if (!aberto) surgir(180); // da capa lisa para a tela sem salto
   };
   document.addEventListener('visibilitychange', () => (document.hidden ? saiu() : voltou()));
   addEventListener('pagehide', saiu);

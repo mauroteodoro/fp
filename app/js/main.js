@@ -49,7 +49,7 @@ import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
 import { ligarBloqueio, esquecerBloqueio } from './ui/bloqueio.js';
 import { travarZoom } from './ui/app-nativo.js';
-import { paginaPronta, fimDaAbertura } from './ui/abertura.js';
+import { paginaPronta, fimDaAbertura, surgir } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
 import { ligarAtualizacao, telaPronta } from './ui/atualizacao.js';
@@ -124,6 +124,29 @@ function abrirMais() {
   });
 }
 
+/** Põe, atualiza ou tira só o aviso do banco: refazer a Carteira inteira por ele piscava a tela na abertura. */
+function porAviso(caixa, { aVista = false } = {}) {
+  const velho = caixa.querySelector(':scope > .cheg-aviso');
+  const aviso = avisoChegadas(dadosAtuais);
+  const altura = () => caixa.getBoundingClientRect().height;
+  const raiz = document.documentElement;
+  raiz.style.overflowAnchor = 'none'; // onde o navegador já compensa sozinho, não compensar duas vezes
+  requestAnimationFrame(() => requestAnimationFrame(() => { raiz.style.overflowAnchor = ''; }));
+  const antes = aVista ? altura() : 0;
+  if (velho && aviso) {
+    const novo = document.createElement('template');
+    novo.innerHTML = aviso.__html;
+    for (const s of ['b', '.cheg-aviso__n']) velho.querySelector(s).textContent = novo.content.querySelector(s).textContent;
+  } else if (velho) velho.remove();
+  else if (aviso) caixa.insertAdjacentHTML('afterbegin', aviso.__html);
+  const andou = aVista ? altura() - antes : 0;
+  if (!andou) return;
+  // rolada, a tela fica onde está; no alto, o que está embaixo desliza até o lugar novo
+  if (scrollY > 0) { scrollBy(0, andou); return; }
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  for (const el of caixa.children) if (!el.matches('.cheg-aviso, .lancar')) el.animate([{ transform: `translateY(${-andou}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+}
+
 function mostrarTela() {
   if (!dadosAtuais) return;
   const atual = telaDoEndereco();
@@ -156,8 +179,10 @@ function mostrarTela() {
     montarPerfil(caixa, dadosAtuais, { abrirGuia: guia, aoMudar: atualizarBarra });
   } else {
     montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
-    const aviso = avisoChegadas(dadosAtuais) || convitePesquisa(dadosAtuais);
-    if (aviso) caixa.insertAdjacentHTML('afterbegin', aviso.__html);
+    porAviso(caixa);
+    // um aviso por vez: o convite da pesquisa espera as notificações do banco
+    const convite = !caixa.querySelector(':scope > .cheg-aviso') && convitePesquisa(dadosAtuais);
+    if (convite) caixa.insertAdjacentHTML('afterbegin', convite.__html);
   }
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
   if (!NA_BARRA.some(([x]) => x === atual) || (history.state?.de && atual !== 'inicio')) {
@@ -184,7 +209,8 @@ async function conferirChegadas() {
   if (!dadosAtuais || document.hidden) return;
   const mudou = await buscarChegadas(dadosAtuais);
   // com uma janela aberta o aviso espera a próxima vez que a Carteira aparecer
-  if (mudou && telaDoEndereco() === 'inicio' && !folhaAberta()) refazerTela();
+  const caixa = norte.querySelector('.inicio-raiz')?.parentElement;
+  if (mudou && caixa && telaDoEndereco() === 'inicio' && !folhaAberta()) porAviso(caixa, { aVista: true });
 }
 document.addEventListener('visibilitychange', conferirChegadas);
 /** Redesenha a tela quando o assistente salva algo, sem fechar a conversa. */
@@ -281,7 +307,7 @@ async function debitar(dados) {
     if (!docs.length) return;
     await gravarMudancas(dados, { docs });
     avisar('Fatura em débito automático paga.', 'sucesso');
-    if (dadosAtuais === dados) mostrarTela();
+    if (dadosAtuais === dados) refazerTela();
   } catch (e) {
     console.warn('Norte: débito automático', e);
   }
@@ -320,6 +346,7 @@ aoMudarSessao(async (usuario) => {
     // a conta nova nasceu na tela que mostra os termos; quem já tinha conta é perguntado abaixo
     if (nova && !aceitou(dados)) guardarAceite(dados);
     mostrarTela();
+    if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
     paginaPronta();
     telaPronta();
     // o que pode redesenhar a tela espera a abertura terminar
