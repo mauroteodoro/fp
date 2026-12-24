@@ -42,7 +42,7 @@ export function montarConquistas(alvo, dados) {
     <section class="extrato cq">
       <header class="extrato__topo"><h1 class="extrato__titulo">Conquistas</h1></header>
 
-      <div class="cq-nivel">
+      <div class="col"><div class="cq-nivel">
         ${medalha({ metal: 'ouro', classe: 'med--g', frente: html`<small>Nível</small><b>${p.nivel}</b>`, verso: html`<b class="${p.xp > 99999 ? 'cq-longo' : ''}">${num(p.xp)}</b><small>pontos</small>`, rotulo: `Nível ${p.nivel}, ${p.nome}, ${pontos(p.xp)}` })}
         <div><h2>${p.nome}</h2><p>${pontos(p.xp)}</p>${barra(p.parte)}
           <small>Faltam ${num(p.falta)} para o nível ${p.nivel + 1}. São ${num(faltam)} ${faltam === 1 ? 'lançamento' : 'lançamentos'}, por exemplo.</small></div>
@@ -60,9 +60,9 @@ export function montarConquistas(alvo, dados) {
         <ul class="cq-desafios">${desafios.map((c) => html`<li><span class="cq-desafios__ic" aria-hidden="true">${icone(c.simbolo, 20)}</span>
           <span><b>${c.nome}</b><small>${c.texto}</small></span>${fazer(c.onde)}
           <span class="cq-desafios__anda">${barra(c.tem / c.meta)}<small>${num(c.tem)} de ${num(c.meta)}</small></span></li>`)}</ul>
-      </section>` : ''}
+      </section>` : ''}</div>
 
-      <section class="cq-bloco">
+      <div class="col col--b"><section class="cq-bloco">
         <h2 class="cat-sub">Medalhas <small>${feitas} de ${p.conquistas.length}</small></h2>
         <p class="cq-nota">Toque para virar. Atrás está o dia da conquista ou quanto falta.</p>
         <ul class="cq-medalhas">${p.conquistas.map((c, i) => html`<li class="${c.feita ? 'feita' : ''}">${medalhaDaConquista(c, i)}<b>${c.nome}</b><small>${c.texto}</small></li>`)}</ul>
@@ -73,7 +73,7 @@ export function montarConquistas(alvo, dados) {
         <p class="cq-nota">Mostram a sua constância. Nenhuma função do app depende deles, e não existe nível máximo.</p>
         <ol class="cq-degraus">${degraus(p.nivel).map((n) => html`<li class="${n < p.nivel ? 'passou' : n === p.nivel ? 'atual' : ''}" ${n === p.nivel ? seguro('aria-current="step"') : ''}>
           <span class="cq-degraus__n">${n < p.nivel ? icone('pagar', 14) : n}</span><b>${nomeDoNivel(n)}</b><small>${n === p.nivel ? 'Você está aqui' : n === 1 ? 'Início' : pontos(inicioDoNivel(n))}</small></li>`)}</ol>
-      </section>
+      </section></div>
     </section>`);
   };
 

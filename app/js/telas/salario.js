@@ -130,11 +130,11 @@ function abaMes(dados) {
   const ap = e.apurado;
   const pj = !calc.clt;
   return html`
-  ${resumoMes(calc)}
+  <div class="col">${resumoMes(calc)}
   ${blocoProjecao(dados, estado.ano, estado.mes)}
   ${acrescentar(calc, e, dados)}
-  ${avisoDaMedia(calc, dados)}
-  ${bloco('salario', pj ? 'Faturamento' : 'Ganhos', [...de('salario', 'extras', 'bonus')], { editar: 'salario' })}
+  ${avisoDaMedia(calc, dados)}</div>
+  <div class="col col--b">${bloco('salario', pj ? 'Faturamento' : 'Ganhos', [...de('salario', 'extras', 'bonus')], { editar: 'salario' })}
   ${bloco('descontos', pj ? 'Custos' : 'Descontos', de('faltas', 'impostos', 'vale', 'beneficios', 'outros'), { editar: 'descontos' })}
   ${bloco('ferias', 'Férias', de('ferias'), { editar: 'ferias' })}
   ${bloco('decimo', '13º salário', de('decimo'), { editar: 'decimo', rotulo: 'Ver o 13º' })}
@@ -143,7 +143,7 @@ function abaMes(dados) {
   <div class="sal-acoes">
     <button type="button" class="botao botao--vidro" data-recibo>${icone('documento', 18)}<span class="rot">Recibo em PDF</span></button>
     ${calc.salvo ? html`<button type="button" class="botao botao--fantasma" data-zerar>${icone('repetir', 16)}<span class="rot">Voltar ${nomeMes(estado.mes)} ao padrão do Perfil</span></button>` : ''}
-  </div>`;
+  </div></div>`;
 }
 
 // ---------- Aba 13º ----------
@@ -160,7 +160,7 @@ function abaDecimo(dados) {
   const m = d.media;
   const sugerir = auto.comHoras > 0 && !m.horas && !m.direto;
   return html`
-  <div class="ext-saldo">
+  <div class="col"><div class="ext-saldo">
     <div class="ext-saldo__topo"><span>13º líquido de ${ano}</span>${olho()}</div>
     <div class="ext-saldo__valor">${valorGrande(d.liquido)}</div>
     <dl class="ext-saldo__partes sal-partes--2">
@@ -170,8 +170,8 @@ function abaDecimo(dados) {
   </div>
   ${sugerir ? html`
   <div class="sal-aviso"><p>Você tem horas extras em ${auto.comHoras} ${auto.comHoras === 1 ? 'mês' : 'meses'} de ${ano}. A média delas também entra no 13º.</p>
-    <button type="button" class="sal-link" data-editar="decimo-form">Usar a média</button></div>` : ''}
-  <section class="sal-bloco">
+    <button type="button" class="sal-link" data-editar="decimo-form">Usar a média</button></div>` : ''}</div>
+  <div class="col col--b">  <section class="sal-bloco">
     <header class="sal-bloco__topo"><h2>1ª parcela</h2><span class="sal-prazo">${d.origemParcela1 === 'ferias' ? 'Com as férias' : `Até ${dataCurta(d.datas.parcela1)}`}</span></header>
     <ul class="sal-linhas">${linhaValor('Valor a receber', d.parcela1, 1, FRASE_PARCELA1[d.origemParcela1])}</ul>
   </section>
@@ -192,7 +192,7 @@ function abaDecimo(dados) {
       ${m.total ? linhaValor(m.comissao ? 'Médias' : 'Média de horas extras', d.mediaNoTotal, 1, m.direto ? 'Valor que você informou' : html`${[m.comissao ? 'Comissão' : '', ...faixasExtra(dados.perfil).map((f) => (params[f.media] ? `${nHoras(params[f.media])} h a ${f.pct}%` : ''))].filter(Boolean).join(' + ')} por mês, com descanso`) : ''}
     </ul>
     ${m.total ? html`<p class="ini-nota">A média vai de janeiro a novembro. Até 10 de janeiro a empresa refaz a conta com dezembro e acerta a diferença.</p>` : ''}
-  </section>`;
+  </section></div>`;
 }
 
 // ---------- Aba Ano ----------
@@ -201,17 +201,17 @@ function abaAno(dados, hoje) {
   const { ano } = estado;
   const meses = mesesDoAno(dados, ano, hoje);
   return html`
-  <div class="ext-saldo">
+  <div class="col"><div class="ext-saldo">
     <div class="ext-saldo__topo"><span>Seu ano de ${ano}</span>${olho()}</div>
     <div class="ext-saldo__valor">${valorGrande(meses.reduce((s, m) => s + m.valor, 0))}</div>
-  </div>
-  <ul class="ini-meses">${meses.map((m) => html`
+  </div></div>
+  <div class="col col--b"><ul class="ini-meses">${meses.map((m) => html`
     <li><button type="button" class="ini-mes" data-ir-mes="${m.mes}">
       <span class="ini-mes__nome"><b>${maiuscula(nomeMes(m.mes))}</b>${ano === hoje.getFullYear() && m.mes === hoje.getMonth() ? html`<em class="ini-mes__etq">Agora</em>` : ''}</span>
       <span class="ini-mes__fim">${valor(m.valor)}</span>
       <span class="ini-mes__conta">${m.texto}</span>
       <span class="ini-mes__seta" aria-hidden="true">${icone('seta', 16)}</span>
-    </button></li>`)}</ul>`;
+    </button></li>`)}</ul></div>`;
 }
 
 // ---------- Tela ----------

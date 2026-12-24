@@ -1,0 +1,250 @@
+/* Versão de computador (dez/2026): a mesma cara do celular, na estrutura da tela
+   grande. A barra de baixo vira um menu fixo do lado, com tudo à mostra (sem "Mais"),
+   e cada tela se divide em duas colunas. No celular nada daqui vale: `.col` some do
+   desenho (display: contents) e o que é só do computador (`.so-pc`) não aparece. */
+.col { display: contents; }
+.so-pc { display: none !important; }
+
+@media (min-width: 1024px) {
+  :root { --lado: 248px; --vao: 16px; --vao-secao: 28px; }
+  .com-barra .so-pc { display: revert !important; }
+  .com-barra #app { padding-left: var(--lado); }
+  .com-barra .cabecalho, .com-barra .extrato, .com-barra .inicio, .com-barra .voltar-tela, .com-barra .cheg-aviso { max-width: var(--largura-conteudo); padding-inline: 36px; }
+  .com-barra .cabecalho { padding-block: 20px; }
+  .com-barra :is(.extrato, .inicio, .analise, .cartoes) { padding-top: 6px; padding-bottom: 56px; }
+  .com-barra .cheg-aviso { padding-top: 8px; padding-bottom: 8px; }
+
+  /* ===== Menu do lado ===== */
+  .com-barra .barra-telas {
+    --barra-telas-h: 100dvh; top: 0; right: auto; bottom: 0; width: var(--lado); height: auto; z-index: 25;
+    display: flex; flex-direction: column; gap: 2px; padding: 22px 16px 16px; overflow-y: auto; scrollbar-width: none;
+    background: var(--noite); border-right: 1px solid var(--borda); -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .com-barra.com-folha .barra-telas { visibility: visible; }
+  .com-barra .barra-telas > * { flex: none; }
+  .com-barra .barra-telas [data-mais] { display: none; }
+  .com-barra .lado__marca { display: block !important; align-self: flex-start; margin: 2px 12px 22px; color: var(--tinta); }
+  .com-barra .lado__marca svg { display: block; }
+  .com-barra .lado__novo { display: flex !important; gap: 8px; margin-bottom: 18px; }
+  .lado__novo .botao { flex: 1; height: 44px; padding: 0 16px; font-size: 15px; }
+  .lado__falar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--cartao); color: var(--texto); transition: background-color .2s; }
+  .lado__falar:hover { background: var(--sutil-forte); }
+  .com-barra .barra-telas__item {
+    display: flex !important; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 42px; padding: 0 12px;
+    border-radius: 14px; font-size: 15px; letter-spacing: 0; text-align: left; transition: background-color .15s, color .15s;
+  }
+  .com-barra .barra-telas__item[data-mais] { display: none !important; }
+  .barra-telas__item .rot { line-height: 20px; }
+  .com-barra .barra-telas__item:hover { color: var(--texto); background: var(--sutil); }
+  .com-barra .barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 600; background: var(--cartao); }
+  .com-barra .barra-telas__item:active { transform: none; }
+  .com-barra .lado__fio { display: block !important; height: 1px; margin: 10px 12px; background: var(--borda-forte); }
+  .com-barra .lado__fio--fim { margin-top: auto; background: none; }
+  /* lançar mora no menu: o botão que flutua no celular sai de cima do conteúdo */
+  .com-barra .lancar { display: none; }
+  .com-barra .voltar-tela--no-lado { display: none; }
+  .com-barra .voltar-tela--no-lado ~ * .extrato__topo { padding-left: 0; }
+  .com-barra .voltar-tela--no-lado ~ .calendario .cal-controles { margin-left: 0; }
+  .com-barra .voltar-tela button { top: 14px; }
+  .com-barra .previa { left: var(--lado); }
+  .com-barra #avisos { left: calc(50% + var(--lado) / 2); bottom: 32px; }
+
+  /* ===== Peças ===== */
+  .com-barra .extrato__topo { margin: 8px 0 20px; }
+  .com-barra .extrato__titulo { font-size: 34px; }
+  .com-barra .col { display: block; min-width: 0; }
+  .com-barra .col > :first-child, .com-barra .col > [data-abas]:first-child > * { margin-top: 0; }
+  /* links e cartões que se clicam respondem ao mouse */
+  .com-barra :is(.ini-vidro, .ini-linha, .cat-item, .conf__pessoa, .cc-item, .bkp-ponto, .ini-pergunta) { transition: background-color .15s, transform .2s var(--suave); }
+  .com-barra :is(a, button):is(.ini-vidro, .ini-linha, .cat-item, .conf__pessoa, .bkp-ponto):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
+  .com-barra :is(.ini-tile, .ini-saldo, .ini-gastar):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
+  .cal-linha:hover, .cal-ano button:hover, .cal-lancar:hover { background: var(--sutil); }
+  .cal-dia:not([aria-pressed="true"]):hover { background: var(--sutil); }
+  .cal-seta:hover, .voltar-tela button:hover { background: color-mix(in srgb, var(--texto) 7%, var(--cartao)); }
+
+  /* Duas colunas. --a: a da esquerda; o número grande sempre fica nela. */
+  .com-barra :is(.inicio:not(.contas, .conf), .extrato--mes, .salario, .analise, .ritmo, .cq, .conf:has(> .col), .bkp, .extrato > .sobre:not(.legal), .perfil) { display: grid; grid-template-columns: var(--a, 380px) minmax(0, 1fr); column-gap: var(--vao); row-gap: 0; align-items: start; }
+  .com-barra :is(.inicio, .extrato--mes, .salario, .analise, .ritmo, .cq, .conf, .bkp, .perfil) > .extrato__topo { grid-column: 1 / -1; }
+  .com-barra .inicio, .com-barra .analise { --a: minmax(0, 1.75fr); }
+  .com-barra :is(.conf, .cq, .perfil, .bkp, .extrato > .sobre:not(.legal)) { --a: minmax(0, 1fr); }
+
+  /* O que no celular é lista solta, aqui é cartão: na tela larga, linha sem moldura se perde */
+  .com-barra :is(.extrato--mes, .salario, .ritmo) .ext-grupo, .com-barra .sal-bloco, .com-barra .per-bloco,
+  .com-barra :is(.extrato--mes, .salario, .metas) .ext-saldo { margin-top: 0; margin-bottom: var(--vao); padding: 20px 24px; border: 0; border-radius: 24px; background: var(--cartao); }
+  .com-barra :is(.extrato--mes, .salario, .ritmo) .ext-grupo { padding-bottom: 8px; }
+  .com-barra :is(.ext-lista, .sal-linhas, .per-lista) > li:last-child { border-bottom: 0; }
+  .com-barra .ext-linha { padding-block: 12px; }
+
+  /* ===== Carteira ===== */
+  .com-barra .ini-hoje { padding: 0; }
+  .com-barra .ini-heroi { padding: 24px 28px 26px; }
+  .com-barra .ini-hoje__valor { font-size: 52px; }
+  .com-barra .ini-hoje__valor .centavos { font-size: 24px; }
+  /* três por linha; o que sobra na última estica, para nenhuma ficar com buraco */
+  .com-barra .ini-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .com-barra .ini-tiles > li { grid-column: span 2; }
+  .com-barra .ini-tiles > li:nth-child(3n+1):nth-last-child(2), .com-barra .ini-tiles > li:nth-child(3n+2):last-child { grid-column: span 3; }
+  .com-barra .ini-tiles > li:only-child { grid-column: 1 / -1; }
+  .com-barra .ini-tiles > li:nth-child(3n+1):nth-last-child(4), .com-barra .ini-tiles > li:nth-child(3n+1):nth-last-child(4) ~ * { grid-column: span 3; }
+  .com-barra .inicio .ini-perguntar { display: none; } /* o Assistente está no menu */
+  .com-barra .ini-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .com-barra .ini-resumo > :is(.ini-gastos, .ini-linha-mes):only-of-type { grid-column: 1 / -1; }
+  .com-barra .ini-resumo .ini-linha-mes { grid-template-rows: auto auto auto 1fr auto; }
+  .com-barra .ini-resumo .ini-grafico { height: 100%; min-height: 96px; }
+  .com-barra .ini-faturas { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .com-barra .ini-faturas > * { grid-column: span 2; }
+  .com-barra .ini-faturas > :nth-child(3n+1):nth-last-child(2), .com-barra .ini-faturas > :nth-child(3n+2):last-child { grid-column: span 3; }
+  .com-barra .ini-faturas > :only-child { grid-column: 1 / -1; }
+  .com-barra .ini-faturas > :nth-child(3n+1):nth-last-child(4), .com-barra .ini-faturas > :nth-child(3n+1):nth-last-child(4) ~ * { grid-column: span 3; }
+  .com-barra .ini-fatura--parcelas:last-child:nth-child(odd):not(:only-child) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; row-gap: 6px; }
+  .com-barra .ini-fatura--parcelas:last-child:nth-child(odd):not(:only-child) > .ini-fatura__topo { grid-row: auto; margin-bottom: 26px; }
+  .com-barra .ini-fatura--parcelas:last-child:nth-child(odd):not(:only-child) > :not(.ini-fatura__topo, .ini-vidro__seta) { grid-column: auto; }
+  .com-barra .inicio:not(.contas, .conf) > .col--b { display: flex; flex-direction: column; }
+  .com-barra .inicio > .col--b > .ini-gastar { order: -1; margin: 0 0 20px; padding: 20px; border-radius: 24px; }
+  .com-barra .inicio > .col--b .ini-gastar__valor { font-size: 26px; }
+  .com-barra .inicio > .col--b > .ini-secao { margin-top: 0; }
+
+  /* ===== Extrato e Simulador ===== */
+  .com-barra .extrato--mes .ext-saldo__partes, .com-barra .salario .ext-saldo__partes { gap: 12px 8px; }
+  .com-barra .ext-saldo__partes dd { font-size: 14.5px; letter-spacing: -.02em; }
+  .com-barra :is(.extrato--mes, .salario) .ext-saldo__valor { font-size: 42px; }
+  .com-barra :is(.extrato--mes, .salario) .ext-abas { height: 52px; margin: 0 0 var(--vao); padding: 0 8px; }
+  .com-barra .proj { margin: 0 0 var(--vao); padding: 20px 24px 10px; border: 0; border-radius: 24px; }
+  .com-barra .ext-porque { margin: 0 0 var(--vao); padding: 16px 24px; border: 0; border-radius: 24px; }
+  .com-barra :is(.extrato--mes, .salario) .ext-saldo__topo { margin-top: -6px; }
+  .com-barra .ext-alerta { margin: 0 0 var(--vao); }
+  .com-barra .salario > .ext-mes { grid-column: 1; grid-row: 2; }
+  .com-barra .salario > .sal-abas { grid-column: 2; grid-row: 2; }
+  .com-barra .salario > :is(.sal-fase, .sal-comece) { grid-column: 1 / -1; }
+  .com-barra .sal-recebe { margin-bottom: var(--vao); padding: 6px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .sal-por { margin: 0 0 var(--vao); }
+  .com-barra .salario .ini-meses { padding: 8px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .sal-acoes { grid-auto-flow: column; justify-content: start; align-items: center; margin-top: 16px; }
+
+  /* ===== Análise e Dia a dia ===== */
+  .com-barra .analise > .ext-mes { grid-column: 1; grid-row: 2; }
+  .com-barra .analise > .ana-modo { grid-column: 2; grid-row: 2; }
+  .com-barra .ana-modo button { height: 44px; }
+  .com-barra .ana-total { padding: 24px; margin-bottom: var(--vao); border-radius: 26px; background: var(--cartao); }
+  .com-barra .ana-total .ext-saldo__valor { margin: 0; }
+  .com-barra .ana-bloco { padding: 22px 24px; }
+  .com-barra .col > .ana-bloco--graf:has(.ana-rosca) { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 32px; }
+  .com-barra .ana-rosca { margin: 0; }
+  .com-barra .ana-colunas { height: 260px; }
+  .com-barra .ana-col__barras i { width: 12px; }
+  .com-barra .ritmo { --a: minmax(0, 1fr); }
+  .com-barra .ritmo > .col:not(.col--b) { position: sticky; top: 90px; }
+  .com-barra .ritmo .ini-linha-mes { padding: 24px; }
+  .com-barra .ritmo .ini-grafico { height: 200px; }
+
+  /* ===== Calendário: título, setas e Mês/Ano numa linha; a fita mostra o mês inteiro ===== */
+  .com-barra .calendario .extrato { display: flex; flex-wrap: wrap; align-items: center; }
+  .com-barra .calendario .extrato > * { flex: 1 1 100%; min-width: 0; }
+  .com-barra .calendario .cal-topo { order: -2; flex: 1 1 0; margin: 8px 0 20px; }
+  .com-barra .cal-titulo { flex: 0 0 auto; min-width: 330px; }
+  .com-barra .calendario .cal-controles { order: -1; flex: none; flex-direction: row-reverse; margin: 8px 0 20px; }
+  .com-barra .voltar-tela:not(.voltar-tela--no-lado) ~ .calendario .cal-topo { padding-left: 52px; }
+  .com-barra .cal-resumo { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 20px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .cal-resumo dd b { font-size: 24px; font-weight: 500; }
+  .com-barra .cal-resumo :is(dt, dd small) { font-size: 13px; }
+  .com-barra .cal-fita { top: 79px; margin: var(--vao) -8px; padding: 6px 8px; }
+  .com-barra .cal-fita__dias { grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+  .com-barra .cal-vaga { display: none; }
+  .com-barra .cal-dia { margin: 0 1px; border-radius: 14px; }
+  .com-barra .cal-dia b { font-size: 17px; }
+  .com-barra .cal-dia small { font-size: 11px; }
+  .com-barra .cal-dia__marcas i { width: 9px; }
+  .com-barra .cal-secao { scroll-margin-top: 186px; }
+  .com-barra .cal-ano { margin-top: var(--vao); padding: 10px 16px; }
+  .com-barra .cal-ano button { grid-template-columns: 48px minmax(0, 1fr) 130px; }
+  .com-barra .cal-ano b { font-size: 15px; }
+
+  /* ===== Investimentos ===== */
+  .com-barra .inv-partes { max-width: 380px; }
+  .com-barra .inv-cartao { padding: 20px 24px; }
+  .com-barra .inv-renda { display: grid; grid-template-columns: 420px minmax(0, 1fr); column-gap: var(--vao); align-items: start; }
+  .com-barra .inv-renda > :is([data-quadro], .inv-nota) { grid-column: 1 / -1; }
+  .com-barra .inv-taxas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .com-barra .inv-taxas dd b { font-size: 26px; }
+
+  /* ===== Contas e Cartões ===== */
+  .com-barra .contas { columns: 2; column-gap: var(--vao); }
+  .com-barra .contas > :is(.extrato__topo, .sal-comece) { column-span: all; }
+  .com-barra .contas__banco { break-inside: avoid; margin: 0 0 var(--vao); padding: 20px; }
+  .com-barra .cartoes:has(.lq) { display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: 32px; align-items: start; }
+  .com-barra .cartoes > .extrato__topo { grid-column: 1 / -1; }
+  .com-barra .cartoes > .col:first-of-type { position: sticky; top: 90px; }
+  .com-barra .cc-item { border-color: transparent; background: var(--cartao); }
+  .com-barra .cc-aberto { padding: 20px 24px; border-radius: 24px; background: var(--cartao); }
+
+  /* ===== Metas, Conquistas, Categorias ===== */
+  .com-barra .metas:has(.ini-lista) { display: grid; grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--vao); align-items: start; }
+  .com-barra .metas > .extrato__topo { grid-column: 1 / -1; }
+  .com-barra .metas > .ini-lista { grid-column: 2; grid-row: 2 / span 2; display: grid; gap: var(--vao); }
+  .com-barra .metas .ini-lista > li { padding: 8px 24px; border: 0; border-radius: 24px; background: var(--cartao); }
+  .com-barra .metas > .ini-secao { margin: 0; padding: 20px 24px 10px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .metas:not(:has(.ini-lista)) > .ini-secao { max-width: 480px; }
+  .com-barra .cq .col { display: grid; gap: var(--vao-secao); }
+  .com-barra .cq > .extrato__topo { margin-bottom: 20px; }
+  .com-barra .cat-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .com-barra .cat-item { height: 100%; }
+  .com-barra .cat-lista > li { min-width: 0; }
+
+  /* ===== Perfil, Configurações e telas de leitura ===== */
+  .com-barra .perfil > :is(.per-pessoa, .per-guia) { grid-column: 1 / -1; }
+  .com-barra .perfil > .per-pessoa { width: 100%; margin: 0 0 var(--vao); padding: 20px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .perfil > .per-guia { margin: 0 0 var(--vao); padding: 16px 24px; border-radius: 24px; }
+  .com-barra .per-sair { margin: 0; }
+  .com-barra .conf .col { display: grid; gap: var(--vao); }
+  .com-barra .conf .col--b > .conf__titulo:first-child { margin-top: 0; }
+  .com-barra .conf > .extrato__topo { margin-bottom: 20px; }
+  .com-barra .conf:not(:has(> .col)) { max-width: calc(648px + 72px); margin-left: max(0px, calc(50% - var(--largura-conteudo) / 2)); }
+  .com-barra .bkp .col { display: grid; gap: var(--vao); }
+  .com-barra :is(.bkp, .categorias) > .extrato__topo { margin-bottom: 20px; }
+  .com-barra .categorias { gap: 0; }
+  .com-barra .extrato > .sobre { column-gap: 56px; }
+  .com-barra .extrato > .sobre .col { display: grid; gap: 12px; }
+  /* texto longo se lê numa coluna só */
+  .com-barra .extrato > .legal { max-width: 720px; }
+  /* o convite da pesquisa: uma faixa na largura do conteúdo, com os botões à direita */
+  .com-barra .pesq-convite { width: calc(100% - 72px); max-width: calc(var(--largura-conteudo) - 72px); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .com-barra .pesq-convite > div { flex: none; }
+  .com-barra .sobre__marca { justify-items: start; }
+
+  /* ===== Janelas: abrem do lado direito, com o cabeçalho rente às bordas delas ===== */
+  .form-lanc[data-form] > .folha__topo { margin-inline: -28px; padding-inline: 28px; }
+
+  /* a janela cobre também a faixa da barra de rolagem, sem a tela de trás andar para o lado (--rolagem: ui/folha.js) */
+  html.com-folha, html:has(body:not(.com-barra)) { scrollbar-gutter: auto; }
+  html.com-folha body { padding-right: var(--rolagem, 0px); }
+  .campo__caixa input:focus { box-shadow: none; }
+  .campo select { appearance: none; -webkit-appearance: none; padding-right: 36px; background: var(--campo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238C877E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; }
+
+  /* Barra de rolagem discreta, no tom do app */
+  html { scrollbar-color: color-mix(in srgb, var(--texto) 22%, transparent) transparent; }
+  .folha, .cat-icones { scrollbar-width: thin; }
+}
+
+/* Tela baixa de notebook: o menu inteiro continua cabendo sem rolar */
+@media (min-width: 1024px) and (max-height: 720px) {
+  .com-barra .barra-telas { padding-top: 18px; }
+  .com-barra .lado__marca { margin-bottom: 14px; }
+  .com-barra .lado__novo { margin-bottom: 10px; }
+  .com-barra .barra-telas__item { height: 37px; border-radius: 12px; }
+  .com-barra .lado__fio { margin-block: 6px; }
+}
+@media (min-width: 1024px) and (max-width: 1240px) {
+  :root { --lado: 216px; }
+  .com-barra :is(.extrato--mes, .salario) { --a: 340px; }
+  .com-barra :is(.cabecalho, .extrato, .inicio, .voltar-tela, .cheg-aviso) { padding-inline: 24px; }
+  .com-barra .pesq-convite { width: calc(100% - 48px); }
+  .com-barra .inicio { --a: minmax(0, 1.4fr); }
+  .com-barra :is(.ini-tiles, .ini-faturas) > :nth-child(n) { grid-column: span 3; }
+  .com-barra :is(.ini-tiles, .ini-faturas) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .com-barra .ini-resumo { grid-template-columns: minmax(0, 1fr); }
+  .com-barra .analise { --a: minmax(0, 1.3fr); }
+  .com-barra .col > .ana-bloco--graf:has(.ana-rosca) { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .com-barra .ana-rosca { margin: 0 auto; }
+  .com-barra .cartoes:has(.lq), .com-barra .inv-renda { grid-template-columns: 380px minmax(0, 1fr); }
+  .com-barra .metas:has(.ini-lista) { grid-template-columns: 320px minmax(0, 1fr); }
+}

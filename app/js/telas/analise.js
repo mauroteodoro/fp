@@ -86,7 +86,7 @@ const navegar = (rotulo) => html`<div class="ext-mes" role="group" aria-label="P
 
 const vazio = (texto) => html`<div class="ana-vazio"><span class="ana-ic">${icone('pizza', 26)}</span><p>${texto}</p></div>`;
 
-function telaDoMes(dados, hoje) {
+function telaDoMes(dados, hoje, metas) {
   const r = resumoDoMes(dados, visao.ano, visao.mes, hoje);
   const d = new Date(visao.ano, visao.mes - 1, 1);
   const ant = resumoDoMes(dados, d.getFullYear(), d.getMonth(), hoje);
@@ -95,15 +95,15 @@ function telaDoMes(dados, hoje) {
   // o mesmo "ainda a vencer" do cartão da Carteira; tocar mostra quais são
   const porVir = visao.ano === hoje.getFullYear() && visao.mes === hoje.getMonth() ? ritmoDoMes(dados, hoje).porVir.valor : 0;
   return html`${navegar(html`${maiuscula(nomeMes(visao.mes))} <span class="suave">${visao.ano}</span>`)}
-  <div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto, { contar: true })}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}
+  <div class="col"><div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto, { contar: true })}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}
     ${porVir > 0.005 ? html`<a class="ana-por-vir" href="#/ritmo"><span class="rot">${valor(porVir)} ainda a vencer</span>${icone('seta', 14)}</a>` : ''}</div>
   ${cats.length ? html`
-    <section class="ana-bloco ana-bloco--graf">${rosca(cats)}${listaCategorias(cats)}</section>
-    ${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
-    ${maiores(r.saidas)}` : vazio('Nenhum gasto lançado neste mês.')}`;
+    <section class="ana-bloco ana-bloco--graf">${rosca(cats)}${listaCategorias(cats)}</section>` : vazio('Nenhum gasto lançado neste mês.')}</div>
+  <div class="col col--b">${cats.length ? html`${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
+    ${maiores(r.saidas)}` : ''}${metas}</div>`;
 }
 
-function telaDoAno(dados, hoje) {
+function telaDoAno(dados, hoje, metas) {
   const a = resumoDoAno(dados, visao.ano, hoje);
   const teto = Math.max(1, ...a.meses.flatMap((m) => [m.entradas, m.gasto]));
   const atual = visao.ano === hoje.getFullYear() ? hoje.getMonth() : visao.ano < hoje.getFullYear() ? 11 : -1;
@@ -112,7 +112,7 @@ function telaDoAno(dados, hoje) {
   const cats = porCategoria(a.saidas);
   const sobra = a.entradas - a.gasto;
   return html`${navegar(String(visao.ano))}
-  <div class="ana-total"><span>${atual < 0 ? 'Gastos previstos no ano' : atual < 11 ? `Gastos até ${nomeMes(atual)}` : 'Gastos no ano'}</span><div class="ext-saldo__valor">${valorGrande(a.gasto, { contar: true })}</div></div>
+  <div class="col"><div class="ana-total"><span>${atual < 0 ? 'Gastos previstos no ano' : atual < 11 ? `Gastos até ${nomeMes(atual)}` : 'Gastos no ano'}</span><div class="ext-saldo__valor">${valorGrande(a.gasto, { contar: true })}</div></div>
   <ul class="ana-duplas">
     <li><small>Entradas</small><b class="entra">${valor(a.entradas)}</b></li>
     <li><small>${sobra < 0 ? 'Faltou' : 'Sobra'}</small><b class="${sobra < 0 ? 'sai' : 'entra'}">${valor(Math.abs(sobra))}</b></li>
@@ -123,16 +123,15 @@ function telaDoAno(dados, hoje) {
         <span class="ana-col__barras"><i class="ana-col__entra" style="height:${((x.entradas / teto) * 100).toFixed(1)}%"></i><i class="ana-col__sai" style="height:${((x.gasto / teto) * 100).toFixed(1)}%"></i></span>
         <small>${nomeMesCurto(i).charAt(0).toUpperCase()}</small></button>`)}</div>
     <p class="ana-col__info"><b>${maiuscula(nomeMes(sel))}${sel > atual ? ' (previsto)' : ''}</b><span class="entra">${valor(m.entradas)}</span><span class="sai">${valor(m.gasto)}</span></p>
-  </section>
-  ${cats.length ? html`<section class="ana-bloco ana-bloco--graf"><h2>Onde foi no ano</h2>${listaCategorias(cats)}</section>${cartoesDeHabito(habitos(a.saidas), null, '')}` : vazio('Nenhum gasto lançado neste ano.')}`;
+  </section></div>
+  <div class="col col--b">  ${cats.length ? html`<section class="ana-bloco ana-bloco--graf"><h2>Onde foi no ano</h2>${listaCategorias(cats)}</section>${cartoesDeHabito(habitos(a.saidas), null, '')}` : vazio('Nenhum gasto lançado neste ano.')}${metas}</div>`;
 }
 
 export function telaAnalise(dados, hoje = new Date()) {
   return html`<section class="extrato analise">
     <header class="extrato__topo"><h1 class="extrato__titulo">Análise</h1></header>
     <div class="ana-modo" role="group" aria-label="Período">${[['mes', 'Mês'], ['ano', 'Ano']].map(([v, n]) => html`<button type="button" data-modo="${v}" aria-pressed="${String(visao.modo === v)}">${n}</button>`)}</div>
-    ${visao.modo === 'mes' ? telaDoMes(dados, hoje) : telaDoAno(dados, hoje)}
-    ${blocoMetas(dados, hoje)}
+    ${visao.modo === 'mes' ? telaDoMes(dados, hoje, blocoMetas(dados, hoje)) : telaDoAno(dados, hoje, blocoMetas(dados, hoje))}
   </section>`;
 }
 

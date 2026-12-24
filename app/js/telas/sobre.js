@@ -20,14 +20,14 @@ const VARDER = [
 
 export const conteudoSobre = () => html`
   <div class="sobre">
-    <p class="sobre__lema">Como um marco no caminho, o Vard mostra onde o seu dinheiro está e para onde seguir, mesmo quando as contas viram neblina.</p>
+    <div class="col"><p class="sobre__lema">Como um marco no caminho, o Vard mostra onde o seu dinheiro está e para onde seguir, mesmo quando as contas viram neblina.</p>
     <h2>Para que serve</h2>
     <ul class="sobre__faz">${FAZ.map(([ic, t, d]) => html`<li><span class="sobre__ic">${icone(ic, 20)}</span><span><b>${t}</b><small>${d}</small></span></li>`)}</ul>
-    <h2>A história do nome</h2>
+    </div><div class="col col--b"><h2>A história do nome</h2>
     <p>Na tradição nórdica e escandinava, as pedras empilhadas, conhecidas como <em>varder</em> (ou <em>cairns</em>), funcionavam como marcos de orientação em terra e no litoral, guiando viajantes e navegadores em meio à neblina densa e à neve.</p>
     <p>Na Era Viking, essas estruturas cumpriam papéis vitais de sobrevivência e navegação, muitas vezes complementando outras técnicas marítimas:</p>
     <ul class="sobre__varder">${VARDER.map(([t, d]) => html`<li><b>${t}</b><p>${d}</p></li>`)}</ul>
-    <p>O símbolo do app é um desses marcos: três camadas de pedra que formam o V de Vard.</p>
+    <p>O símbolo do app é um desses marcos: três camadas de pedra que formam o V de Vard.</p></div>
   </div>`;
 
 export function montarSobre(alvo) {

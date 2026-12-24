@@ -32,16 +32,16 @@ export function montarBackup(alvo, dados) {
     <section class="extrato bkp">
       <header class="extrato__topo"><h1 class="extrato__titulo">Backup</h1></header>
 
-      <h2 class="cat-sub">Checkpoints</h2>
+      <div class="col"><h2 class="cat-sub">Checkpoints</h2>
       <button type="button" class="botao botao--branco" data-criar>${icone('mais', 18)}<span class="rot">Salvar checkpoint agora</span></button>
       ${!lista ? html`<p class="ini-nota">${semInternet() ? 'Sem internet. Seus checkpoints aparecem quando ela voltar; baixar os dados funciona.' : 'Carregando…'}</p>` : !lista.length ? html`<p class="ini-nota">Nenhum checkpoint ainda. Salve o primeiro antes de uma mudança grande.</p>`
       : html`<ol class="bkp-trilha">${lista.map((b, i) => html`<li>
           <span class="bkp-no">${lista.length - i}</span>
           <button type="button" class="bkp-ponto" data-ver="${b.id}"><span><b>${b.data || '—'}</b><small>${b.nome} · ${b.resumo?.despesas ?? '?'} lançamentos · ${b.resumo?.contas ?? '?'} contas</small></span>${icone('seta', 16)}</button></li>`)}</ol>`}
 
-      <h2 class="cat-sub">Baixar</h2>
+      </div><div class="col col--b"><h2 class="cat-sub">Baixar</h2>
       <button type="button" class="botao botao--vidro" data-planilha>${icone('externo', 18)}<span class="rot">Planilha dos lançamentos (Excel)</span></button>
-      <button type="button" class="botao botao--vidro" data-copia>${icone('documento', 18)}<span class="rot">Cópia completa dos dados</span></button>
+      <button type="button" class="botao botao--vidro" data-copia>${icone('documento', 18)}<span class="rot">Cópia completa dos dados</span></button></div>
     </section>`);
   };
 

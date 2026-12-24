@@ -148,11 +148,11 @@ export function telaPerfil(todos, hoje = new Date()) {
     ${dados.perfil.norte?.guia ? '' : html`
     <div class="per-guia"><p>${salarioVigente(dados.perfil, quando.getFullYear(), quando.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Vard calcula o que cai em cada mês.'}</p>
       <button type="button" class="botao botao--branco botao--p" data-guia><span class="rot">Começar</span></button></div>`}
-    <section class="per-bloco">
+    <div class="col"><section class="per-bloco">
       <header class="ini-secao__topo"><h2>Trabalho</h2></header>
       <ul class="per-lista">${resumos(dados, quando).map(([id, r, v]) => linha('folha', id, r, v))}</ul>
     </section>
-    ${ehPJ(dados.perfil) ? '' : blocoDescontos(dados, quando)}
+    </div><div class="col col--b">${ehPJ(dados.perfil) ? '' : blocoDescontos(dados, quando)}
     ${blocoHistorico(todos, hoje)}
     <section class="per-bloco">
       <header class="ini-secao__topo"><h2>Você entrou com</h2></header>
@@ -162,7 +162,7 @@ export function telaPerfil(todos, hoje = new Date()) {
       <header class="ini-secao__topo"><h2>Aparência</h2></header>
       <div class="segmento per-tema" role="radiogroup" aria-label="Tema">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Do aparelho']].map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="tema" value="${v}" ${v === tema ? 'checked' : ''}><span>${t}</span></label>`)}</div>
     </section>
-    <button type="button" class="botao botao--fantasma per-sair" data-sair-conta>${icone('sair', 18)}<span class="rot">Sair da conta</span></button>
+    <button type="button" class="botao botao--fantasma per-sair" data-sair-conta>${icone('sair', 18)}<span class="rot">Sair da conta</span></button></div>
   </section>`;
 }
 

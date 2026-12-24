@@ -37,16 +37,16 @@ export function telaRitmo(dados, hoje = new Date()) {
   const mes = nomeMes(hoje.getMonth());
   return html`<section class="extrato ritmo">
     <header class="extrato__topo"><h1 class="extrato__titulo">Dia a dia</h1></header>
-    <div class="ini-vidro ini-linha-mes">
+    <div class="col"><div class="ini-vidro ini-linha-mes">
       <span class="ini-vidro__rotulo">${maiuscula(mes)} · até hoje</span>
       <b class="ini-vidro__total">${valorGrande(r.gasto)}</b>
       ${seloRitmo(r)}
       ${graficoRitmo(r, hoje)}
-    </div>
-    ${comGasto.map((d) => grupo(nomeDoDia(d.dia, hoje), d.valor, d.itens, dados))}
+    </div></div>
+    <div class="col col--b">${comGasto.map((d) => grupo(nomeDoDia(d.dia, hoje), d.valor, d.itens, dados))}
     ${comGasto.length ? '' : html`<p class="ext-grupo__vazio">Nenhum gasto até hoje.</p>`}
     ${r.porVir.itens.length ? grupo('Ainda vão vencer', r.porVir.valor, r.porVir.itens, dados,
-      html`<p class="suave pequeno ritmo__nota">Com eles, ${mes} fecha em ${valor(r.total)}.</p>`) : ''}
+      html`<p class="suave pequeno ritmo__nota">Com eles, ${mes} fecha em ${valor(r.total)}.</p>`) : ''}</div>
   </section>`;
 }
 

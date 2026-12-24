@@ -50,7 +50,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
   montar(raiz, html`
   <section class="inicio conf">
     <header class="extrato__topo"><h1 class="extrato__titulo">Configurações</h1></header>
-    <a class="conf__pessoa" href="#/perfil">
+    <div class="col"><a class="conf__pessoa" href="#/perfil">
       ${avatar(dados, 'avatar--g')}
       <span><b>${nomeDaPessoa(dados) || 'Meu perfil'}</b><small>${email || 'Ver e editar o perfil'}</small></span>
       ${icone('seta', 16)}
@@ -68,7 +68,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
     <div class="conf__temas" role="radiogroup" aria-label="Aparência">
       ${TEMAS.map(([v, nome]) => html`<button type="button" role="radio" data-tema-pref="${v}" aria-checked="${preferenciaTema() === v}">${nome}</button>`)}
     </div>
-    <h2 class="conf__titulo">Segurança</h2>
+    </div><div class="col col--b"><h2 class="conf__titulo">Segurança</h2>
     <div class="conf__seguranca" data-seguranca>${seguranca(true)}</div>
     <h2 class="conf__titulo">Jeito do assistente falar</h2>
     <div class="conf__temas conf__temas--2" role="radiogroup" aria-label="Jeito do assistente falar">
@@ -81,7 +81,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
       <button type="button" class="conf__linha conf__sair" data-apagar-conta>${icone('lixeira', 20)}<span>Apagar a conta</span></button>
     </div>
-    ${temAtualizacao() ? html`<div class="conf__versao"><span data-versao role="status">Vard</span><button type="button" data-procurar>Procurar atualização</button></div>` : ''}
+    ${temAtualizacao() ? html`<div class="conf__versao"><span data-versao role="status">Vard</span><button type="button" data-procurar>Procurar atualização</button></div>` : ''}</div>
   </section>`);
   consultarAtalho(dados).then(() => {
     const lado = raiz.querySelector('[data-atalho]');

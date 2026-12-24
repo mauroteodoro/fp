@@ -298,12 +298,12 @@ export function telaInicio(dados, hoje = new Date()) {
   return html`
   <section class="inicio">
     <header class="extrato__topo"><h1 class="extrato__titulo">Carteira</h1></header>
-    ${blocoHoje(dados, p)}
+    <div class="col">${blocoHoje(dados, p)}
     <button type="button" class="ini-vidro ini-perguntar" data-assistente><span class="ini-perguntar__ic">${icone('conversa', 20)}</span><span class="ini-perguntar__texto"><b>Pergunte ao assistente</b><small>Gastos, resumos e dicas</small></span>${icone('seta', 16)}</button>
-    ${blocoResumo(dados, hoje)}
-    ${blocoSaldos(dados, hoje)}
+    ${blocoResumo(dados, hoje)}</div>
+    <div class="col col--b">${blocoSaldos(dados, hoje)}
     ${blocoPodeGastar(p)}
-    ${blocoMeses()}
+    ${blocoMeses()}</div>
   </section>`;
 }
 

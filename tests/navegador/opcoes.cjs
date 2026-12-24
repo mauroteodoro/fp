@@ -97,7 +97,7 @@ const { preparar } = require('./comum.cjs');
 
   // computador: o menu do app não aparece no clique do mouse
   const { ctx, pg } = await abrir({ largura: 1366, altura: 768, tela: 'extrato' });
-  await pg.click('[data-novo]'); await pg.waitForSelector('.folha form'); await espera(pg);
+  await pg.click('.lado__novo [data-novo-global]'); await pg.waitForSelector('.folha form'); await espera(pg);
   await pg.click('.folha [name=categoria]');
   conferir(await pg.locator('.opc').count() === 0, 'computador: abriu o menu do celular');
   await pg.keyboard.press('Escape');
