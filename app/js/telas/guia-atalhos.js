@@ -124,6 +124,53 @@ const horaDe = (modo, n) => ['04:29', '04:30', '04:31'][modo === 'ia' ? Math.max
 /** Estava com o guia aberto há pouco (foi ao Atalhos e o app recarregou)? */
 export const guiaEmUso = () => Date.now() - ler(ABERTO, 0) < VALE;
 
+/** Arrastar para os lados passa os passos, como os botões: para a esquerda vai ao
+ *  próximo, para a direita volta. A fala e o iPhone andam com o dedo; na ponta, só esticam. */
+function arrastarPassos(el, { pode, ir }) {
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const partes = () => el.querySelectorAll('.guia__falas, .filme, .guia__legenda');
+  const por = (x, some = 0) => partes().forEach((p) => { p.style.translate = x ? `${x}px` : ''; p.style.opacity = some ? 1 - some : ''; });
+  const levar = (de, ate, ms, curva) => Promise.all([...partes()].map((p) => p.animate(
+    [{ translate: `${de.x}px`, opacity: de.o }, { translate: `${ate.x}px`, opacity: ate.o }], { duration: calmo ? 1 : ms, easing: curva }).finished.catch(() => {})));
+  let g = null, andando = false;
+  el.addEventListener('touchstart', (e) => {
+    g = null;
+    const { clientX: x, clientY: y } = e.touches[0];
+    if (andando || e.touches.length !== 1 || (!navigator.standalone && (x < 20 || x > innerWidth - 20))) return;
+    g = { x, y, t: e.timeStamp, dx: 0, lado: 0 };
+  }, { passive: true });
+  el.addEventListener('touchmove', (e) => {
+    if (!g) return;
+    const dx = e.touches[0].clientX - g.x, dy = e.touches[0].clientY - g.y;
+    if (!g.lado) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { g = null; return; }
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      g.lado = dx < 0 ? 1 : -1;
+      g.tem = pode(g.lado);
+    }
+    if (e.cancelable) e.preventDefault();
+    g.dx = (g.lado > 0 ? Math.min(0, dx) : Math.max(0, dx)) * (g.tem ? 1 : 0.12);
+    por(g.dx, g.tem ? Math.min(0.6, Math.abs(g.dx) / innerWidth) : 0);
+  }, { passive: false });
+  const fim = async (e) => {
+    const f = g;
+    g = null;
+    if (!f?.lado) return;
+    const anda = Math.abs(f.dx), veloz = anda / Math.max(1, e.timeStamp - f.t) > 0.4;
+    const vai = f.tem && e.type === 'touchend' && (anda > innerWidth * 0.3 || (veloz && anda > 40));
+    const de = { x: f.dx, o: f.tem ? 1 - Math.min(0.6, anda / innerWidth) : 1 };
+    andando = true;
+    if (vai) {
+      por(-f.lado * innerWidth, 1);
+      await levar(de, { x: -f.lado * innerWidth, o: 0 }, 150, 'ease-in');
+      if (el.isConnected) { ir(f.lado); await levar({ x: f.lado * innerWidth * 0.5, o: 0 }, { x: 0, o: 1 }, 240, 'cubic-bezier(.22,.9,.28,1)'); }
+    } else { por(0); await levar(de, { x: 0, o: 1 }, 220, 'cubic-bezier(.22,.9,.28,1)'); }
+    andando = false;
+  };
+  el.addEventListener('touchend', fim);
+  el.addEventListener('touchcancel', fim);
+}
+
 /** Abre o passo a passo por cima do app. `conferir()` devolve { ok, texto };
  *  `ligarNumero()` existe quando ainda dá para ligar o número no ícone. */
 export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
@@ -159,6 +206,7 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     el.filme = filme;
     el.querySelector('h2[tabindex]').focus({ preventScroll: true });
   };
+  const irPara = (n) => { guardar(LUGAR, { ...ler(LUGAR, {}), [modo]: n }); desenhar(); };
   /** Deu certo: a festa, com o que muda dali em diante. */
   const comemorar = () => {
     filme.parar();
@@ -194,7 +242,7 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     if (!b) return;
     if (b.hasAttribute('data-guia-fechar')) fechar();
     else if (b.hasAttribute('data-guia-numero')) { b.disabled = true; if (await ligarNumero()) fechar(); else b.disabled = false; }
-    else if (b.dataset.guia) { guardar(LUGAR, { ...ler(LUGAR, {}), [modo]: Number(b.dataset.guia) }); desenhar(); }
+    else if (b.dataset.guia) irPara(Number(b.dataset.guia));
     else if (b.dataset.guiaModo) { modo = b.dataset.guiaModo; localStorage.setItem(MODO, modo); desenhar(); }
     else if (b.dataset.copiar) {
       try { await navigator.clipboard.writeText(b.dataset.copiar); avisar('Copiado.', 'sucesso'); } catch { avisar('Não deu para copiar. Segure o dedo no texto.', 'erro'); }
@@ -211,6 +259,10 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
         b.hidden = true; b.nextElementSibling.hidden = false;
       } catch { avisar('Não deu para copiar. Tente de novo.', 'erro'); }
     }
+  });
+  arrastarPassos(el, {
+    pode: (lado) => !el.classList.contains('guia--festa') && !!caminhos[modo][lugar() + lado],
+    ir: (lado) => irPara(lugar() + lado),
   });
   document.addEventListener('keydown', tecla, true);
   addEventListener('hashchange', fechar);

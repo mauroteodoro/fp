@@ -48,6 +48,20 @@ body.com-folha .barra-telas { visibility: hidden; }
 .mais { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mais__item { min-height: 104px; display: grid; justify-items: start; align-content: space-between; gap: 12px; padding: 16px; border-radius: 22px; background: var(--cartao); border: 0; font-size: 14.5px; text-align: left; transition: background .2s, transform .15s var(--suave); }
 .mais__item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+/* uma cor discreta por opção, só no ícone, para achar sem ler (os tons são da paleta quente do app) */
+.mais__ic { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; color: rgb(var(--c)); background: rgba(var(--c), .14); }
+.mais__item[data-ir=calendario] { --c: 226,138,108; }
+.mais__item[data-ir=investimentos] { --c: 116,190,140; }
+.mais__item[data-ir=contas] { --c: 219,176,98; }
+.mais__item[data-ir=cartoes] { --c: 190,150,206; }
+.mais__item[data-ir=metas] { --c: 230,130,146; }
+.mais__item[data-assistente-mais] { --c: 110,188,190; }
+[data-tema="claro"] .mais__item[data-ir=calendario] { --c: 184,88,58; }
+[data-tema="claro"] .mais__item[data-ir=investimentos] { --c: 46,128,80; }
+[data-tema="claro"] .mais__item[data-ir=contas] { --c: 152,108,24; }
+[data-tema="claro"] .mais__item[data-ir=cartoes] { --c: 128,82,148; }
+[data-tema="claro"] .mais__item[data-ir=metas] { --c: 184,66,88; }
+[data-tema="claro"] .mais__item[data-assistente-mais] { --c: 32,122,126; }
 @media (max-height: 760px) { .mais { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mais__item { min-height: 88px; padding: 12px; font-size: 13px; } .mais__item:last-child:nth-child(odd) { grid-column: auto; } }
 .mais__item:active { transform: scale(.97); background: var(--sutil-forte); }
 .mais__item .avatar--g { width: 30px; height: 30px; font-size: 12px; }

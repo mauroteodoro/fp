@@ -12,6 +12,9 @@ import { extratoDoMes, item, prazo } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
 import { previstasDoMes } from '../motor/recebimentos.js';
 import { abrirRecebimento } from './recebimento.js';
+import { projecaoMensal, porqueDiferente } from '../motor/projecao.js';
+import { detalheMes } from './painel.js';
+import { abrirFolha } from '../ui/folha.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirLancamento, botoesLancar } from './lancamento.js';
@@ -83,6 +86,21 @@ function listas(dados, hoje) {
   ${grupo(ab.feitos, totF, lado.feitos, ab.vazioF, dados.contas, ab, 'ext-grupo--feito')}`;
 }
 
+/** O mês aberto na projeção, ou null se ele já passou ou está longe demais. */
+function mesProjetado(dados, hoje) {
+  const k = estado.ano * 12 + estado.mes - (hoje.getFullYear() * 12 + hoje.getMonth());
+  return k < 0 || k > 35 ? null : projecaoMensal(dados, hoje, { meses: Math.max(12, k + 1) }).meses[k];
+}
+
+/** O mês sobra aqui e falta na projeção (ou o contrário): diz por quê. */
+function avisoProjecao(dados, hoje, saldo) {
+  const m = mesProjetado(dados, hoje);
+  const d = m && porqueDiferente(m, saldo);
+  if (!d) return '';
+  return html`<button type="button" class="ext-porque" data-porque>
+    <span><b>${d.titulo}</b><small>${d.partes.map((p, i) => (typeof p === 'string' ? (i ? p : maiuscula(p)) : valor(p.v)))}. Termina em <span class="${m.fim < 0 ? 'sai' : 'entra'}">${valor(m.fim)}</span>.</small></span>${icone('seta', 16)}</button>`;
+}
+
 function resumo(dados, hoje) {
   const { totais: t } = doMes(dados, hoje);
   const oculto = valoresOcultos();
@@ -99,6 +117,7 @@ function resumo(dados, hoje) {
       <div><dt>Falta pagar</dt><dd>${valor(t.aPagar)}</dd></div>
     </dl>
   </div>
+  ${avisoProjecao(dados, hoje, t.saldo)}
   ${blocoProjecao(dados, estado.ano, estado.mes)}`;
 }
 
@@ -174,7 +193,7 @@ export function montarExtrato(alvo, dados) {
   const det = criarDetalhe(dados, { itemPorId, atualizar, renderizar: atualizar });
 
   raiz.addEventListener('click', (e) => {
-    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-projecao],[data-novo],[data-olho]');
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-projecao],[data-porque],[data-novo],[data-olho]');
     if (!alvo) return;
     const d = alvo.dataset;
     if (d.mes) {
@@ -186,6 +205,7 @@ export function montarExtrato(alvo, dados) {
       montar($('[data-lista]', raiz), listas(dados, hoje()));
     } else if (d.abrir) det.abrir(d.abrir);
     else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: atualizar });
+    else if (alvo.hasAttribute('data-porque')) abrirFolha(detalheMes(mesProjetado(dados, hoje()), { noExtrato: true }), { rotulo: 'Projeção do mês' });
     else if (d.projecao) abrirProjecao(dados, { ano: estado.ano, mes: estado.mes, tipo: d.projecao });
     else if (alvo.hasAttribute('data-novo')) {
       abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', falando: alvo.hasAttribute('data-falar'), aoSalvar: atualizar });

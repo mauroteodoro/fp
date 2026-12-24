@@ -16,7 +16,7 @@ fs.rmSync(saida, { recursive: true, force: true });
 fs.mkdirSync(para('app'), { recursive: true });
 
 // arquivos que vão como estão
-for (const p of ['assets', 'app/marca', 'app/guia', 'app/manifest.webmanifest']) fs.cpSync(de(p), para(p), { recursive: true });
+for (const p of ['assets', 'app/marca', 'app/guia', 'app/fonte', 'app/manifest.webmanifest']) fs.cpSync(de(p), para(p), { recursive: true });
 
 const comum = { bundle: true, minify: true, legalComments: 'none', banner: { js: DIREITOS, css: DIREITOS }, logLevel: 'warning', charset: 'utf8' };
 await build({ ...comum, entryPoints: [de('app/js/main.js')], outfile: para('app/js/main.js'), format: 'esm', target: 'es2022', external: ['https://*'], banner: { js: DIREITOS } });
@@ -27,7 +27,7 @@ const ESTILO = /^ *<link rel="stylesheet" href="(estilo\/[\w-]+\.css)">\n/gm;
 const estilos = [...pagina.matchAll(ESTILO)].map((m) => m[1]);
 if (!estilos.length) throw new Error('não achei os estilos no index.html');
 await build({
-  ...comum, banner: { css: DIREITOS }, external: ['*.png', '*.webp'], outfile: para('app/estilo/vard.css'),
+  ...comum, banner: { css: DIREITOS }, external: ['*.png', '*.webp', '*.woff2'], outfile: para('app/estilo/vard.css'),
   stdin: { contents: estilos.map((e) => `@import "./${e}";`).join('\n'), loader: 'css', resolveDir: de('app') },
 });
 let primeiro = true;

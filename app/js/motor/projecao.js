@@ -233,6 +233,27 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
   };
 }
 
+/**
+ * O saldo que o Extrato mostra para o mês e o fim da projeção têm sinais
+ * trocados? Devolve por quê, em pedaços como os de `explicarMes`, ou null.
+ */
+export function porqueDiferente(m, saldoDoMes) {
+  const v = (n) => ({ v: Math.abs(n) });
+  const positivo = saldoDoMes >= 0.005;
+  if (!m?.considerado || positivo === (m.fim >= -0.005)) return null;
+  const nome = nomeMes(m.mes), antes = m.atual ? 'hoje' : `de ${mesAntes(m)}`;
+  const partes = [];
+  const por = (...p) => { if (partes.length) partes.push(', '); partes.push(...p); };
+  if (positivo) {
+    if (m.inicio < -0.005) por('já faltam ', v(m.inicio), ` ${antes}`);
+    if (m.metasMes > 0.005) por(v(m.metasMes), ' vão para metas');
+    if (m.reservaMes > 0.005) por(v(m.reservaMes), ' ficam na reserva pessoal');
+    return { titulo: `Mesmo assim, ${nome} não fecha na projeção`, partes: partes.length ? partes : ['parte do que entrou já foi usada'] };
+  }
+  if (m.inicio > 0.005) por(m.atual ? 'os ' : 'a sobra de ', v(m.inicio), m.atual ? ' livres hoje cobrem a diferença' : ` que vem ${antes} cobre a diferença`);
+  return partes.length ? { titulo: `Mesmo assim, ${nome} fecha na projeção`, partes } : null;
+}
+
 const Mes = (m) => nomeMes(m.mes).charAt(0).toUpperCase() + nomeMes(m.mes).slice(1);
 const mesDepois = (m) => nomeMes((m.mes + 1) % 12);
 const mesAntes = (m) => nomeMes((m.mes + 11) % 12);

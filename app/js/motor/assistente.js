@@ -16,7 +16,7 @@ import { corrigirNomes } from './vocabulario.js';
 import { BANCOS } from '../dados/bancos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { falar } from './frases.js';
-import { consultar, cuidado, emTrabalho } from './consultas.js';
+import { consultar, cuidado, emTrabalho, mesDaPergunta } from './consultas.js';
 
 export const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const centavos = (n) => Math.round(n * 100) / 100;
@@ -396,7 +396,8 @@ function descricaoDe(original, trechoValor, contas = [], categorias = []) {
   tira(p(`(?:no |em )?(?:dia )?\\d{1,2} de (?:${MESES.join('|').replace('marco', 'mar[çc]o')})(?: de \\d{4})?`), ' | ');
   tira(p('hoje|ontem|anteontem|amanh[ãa]|reais|real|contos?|pilas?|r\\$'), ' | ');
   tira(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' | ');
-  tira(p('(?:no )?dia \\d{1,2}|(?:parcelad[oa] )?(?:em )?\\d+ ?(?:x|vezes|parcelas)|parcelad[oa]|todo m[êe]s|mensal|fix[oa]'), ' | ');
+  tira(p('(?:no )?dia \\d{1,2}|(?:parcelad[oa] )?(?:em )?\\d+ ?(?:x|vezes|parcelas)|parcelad[oa]|(?:todo|por|ao) m[êe]s|mensal|fix[oa]'), ' | ');
+  tira(p('(?:eu )?(?:vou|vai|terei|quero|preciso|tenho que|queria|pode)(?: ter| pagar| receber| lan[çc]ar| anotar| adicionar| colocar| registrar| incluir)*(?: com)?(?: (?:um|uma))?(?: mais)?(?: (?:um|uma))?(?: nov[oa])?(?: (?:gasto|despesa|conta|entrada|receita))?(?: nov[oa])?'), ' | ');
 
   // "com a conta |", "| que foi", "por |": sobras coladas no que saiu
   const SOBRA = '(?:com|no|na|em|de|do|da|por|para|pro|pra|pelo|pela|a|o|e|que|foi|era|[ée]|sendo|usando|via|minha|meu|conta|cart[ãa]o|banco|pagamento|pago)';
@@ -495,12 +496,22 @@ export function descreverRascunho(dados, f) {
   ];
 }
 
+// "vou ter uma despesa nova todo mês a partir de março"
+const VEM_GASTO = /\b(?:vou ter|terei|vai ter|tenho|surgiu|(?:quero|preciso|tenho que|queria|vou|pode) (?:lancar|anotar|adicionar|incluir|colocar|registrar|cadastrar))\b (?:mais )?(?:um|uma|outr[oa])? ?(?:nov[oa] )?(?:gasto|despesa|conta|mensalidade|assinatura|entrada|receita|lancamento)\b/;
+const RE_INICIO = /\b(?:a partir|a come[çc]ar|come[çc]ando|come[çc]a) (?:de|do|em|no)(?: m[êe]s de)? (janeiro|fevereiro|mar[çc]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|m[êe]s que vem|pr[óo]ximo m[êe]s)(?: de \d{4})?/i;
+
+/** Pediu para lançar e não disse o valor: o que falta perguntar, sem mandar a pessoa para outra tela. */
+function pedidoSemValor(t) {
+  if (/\?|\b(quanto|quantos|quais|qual|onde|quando|como|posso|devo|apag|exclu|edit)/.test(t) || lerValor(t)) return false;
+  return VEM_GASTO.test(t) || (VERBO_LANCA.test(t) && /\b(gasto|despesa|conta|compra|entrada|receita|lancamento|mensalidade|assinatura)\b/.test(t));
+}
+
 function lerLancamento(fala, dados, hoje) {
   const { resto: original, observacao } = separar(fala, dados);
   const t = semAcento(original);
   const entrada = VERBO_ENTRADA.test(t) && !VERBO_SAIDA.test(t);
   const pergunta = /\?|\b(quanto|quantos|quais|qual|onde|quando|como|posso|devo)\b/.test(t);
-  if (pergunta || !(VERBO_SAIDA.test(t) || VERBO_ENTRADA.test(t) || VERBO_LANCA.test(t))) return null;
+  if (pergunta || !(VERBO_SAIDA.test(t) || VERBO_ENTRADA.test(t) || VERBO_LANCA.test(t) || VEM_GASTO.test(t) || RE_INICIO.test(original))) return null;
   const v = lerValor(t);
   if (!v) return null;
   return montarFalado(t, original, v, entrada || /\b(entrada|receita)\b/.test(t), dados, hoje, observacao);
@@ -577,6 +588,18 @@ function lerVencimento(t, hoje) {
 }
 
 function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
+  const comeco_ = original.match(RE_INICIO);
+  if (comeco_) {
+    // "todo dia 10 a partir de março": a primeira vez é 10/03
+    const m = mesDaPergunta(semAcento(comeco_[0]), hoje);
+    const d = Math.min(Number(t.match(/\bdia (\d{1,2})\b/)?.[1]) || 1, diasNoMes(m.ano, m.mes));
+    const semComeco = original.replace(comeco_[0], ' | ').replace(/\b(?:todo |no )?dia \d{1,2}\b/i, ' | ');
+    const f = montarFalado(semAcento(semComeco), semComeco, v, receita, dados, hoje, observacao);
+    const primeira = new Date(m.ano, m.mes, d);
+    if (primeira <= dia(hoje)) return f;
+    const data = dataBR(primeira);
+    return { ...f, dataLancamento: data, vencimento: data, pago: false, ...(f.parcelas > 1 ? {} : { tipo: 'Recorrente' }) };
+  }
   const venc = lerVencimento(t, hoje);
   const p = lerPeriodo(venc ? venc.resto : t, hoje);
   const parc = t.match(/\b(\d{1,3}) ?(x\b|vezes|parcelas)/);
@@ -593,12 +616,14 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
     ...(cat ? { categoria: cat.categoria, subcategoria: cat.subcategoria } : principal || {}),
     data: p && p.tipo === 'dias' && p.de.getTime() === p.ate.getTime() ? dataBR(p.de) : '',
     vencimento: venc?.data, pago: naoPago ? false : /\bja (paguei|recebi|(foi |esta |ta )?pag[oa])\b/.test(t) ? true : null,
-    parcelas: parc?.[1], fixa: /todo mes|mensal|\bfix[oa]\b/.test(t),
+    parcelas: parc?.[1], fixa: /todo mes|por mes|mensal|\bfix[oa]\b/.test(t),
   }, original, hoje);
   return descricao || cat ? f : { ...f, semDescricao: true };
 }
 
 // ---------- Entender ----------
+
+const PERGUNTA_NOME = 'Do que é? Por exemplo: academia, aluguel, presente.';
 
 /** Pedido de opinião, motivo ou plano: aí a conversa vale mais que o número. */
 const pedeConversa = (t) => /por ?que\b|explic|\bacha\b|opini|conselho|ideia|planej|estrateg|me ajud|\be se\b(?! eu (comprar|gastar))|deveria|melhor (forma|jeito)|o que (eu )?(faco|devo)/.test(t);
@@ -620,9 +645,18 @@ function conhece(t, filtro, dados) {
  */
 export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor', ctx = {} } = {}) {
   const t = semAcento(original).trim();
-  const feito = (texto, mais_ = {}) => ({ texto, entendeu: true, ctx, ...mais_ });
+  const feito = (texto, mais_ = {}) => ({ texto, entendeu: true, ctx, conversa: true, ...mais_ }); // `conversa`: não é resposta sobre números
   const triste = cuidado(t);
   if (triste) return feito(triste, { certo: true });
+  // respondendo "Qual é o valor?": junta com o pedido de antes
+  if (ctx.espera && t.length < 80 && !/\?|\b(quanto|quais|qual|como|onde|quando)\b/.test(t)) {
+    if (/^(nao|deixa|cancela|esquece|nada)\b/.test(t)) return feito('Tudo bem, não lancei nada.', { certo: true, ctx: {} });
+    const inteiro = `${ctx.espera} ${original}`;
+    const f = entenderFala(inteiro, dados, hoje, { parcial: true });
+    if (f?.falta === 'descricao') return feito(PERGUNTA_NOME, { certo: true, ctx: { espera: inteiro } });
+    if (f && !f.falta) return feito('Confere antes de eu salvar:', { rascunho: f, certo: true, ctx: {} });
+  }
+  if (pedidoSemValor(t)) return feito('Qual é o valor? Me diga também do que é, se ainda não disse. Eu preparo e você só confirma.', { certo: true, ctx: { espera: original } });
   const novo = lerLancamento(original, dados, hoje);
   if (novo) return feito('Confere antes de eu salvar:', { rascunho: novo, certo: true });
   if (/^(oi+|ola|eai|e ai|opa|fala|bom dia|boa tarde|boa noite|salve)\b[\s!.,]*(tudo bem)?[\s!?.]*$/.test(t)) return feito(falar(tom, 'oi'), { certo: true });
@@ -638,7 +672,7 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   const c = consultar(pedido, dados, { hoje, tom, filtro }) || (segue ? consultar(`${ctx.pergunta} ${t}`, dados, { hoje, tom, filtro }) : null);
   if (c) {
     const guarda = /^dinheiro|^mes$|^pagar$/.test(c.assunto);
-    return { texto: c.texto, entendeu: true, certo: c.certo && !pedeConversa(t), ctx: { assunto: null, pergunta: guarda ? (segue && !/^e d/.test(t) ? ctx.pergunta : t.replace(RE_QUANDO, ' ')) : null, quando } };
+    return { texto: c.texto, entendeu: true, certo: c.certo && (c.assunto === 'conceito' || !pedeConversa(t)), ctx: { assunto: null, pergunta: guarda ? (segue && !/^e d/.test(t) ? ctx.pergunta : t.replace(RE_QUANDO, ' ')) : null, quando } };
   }
   const mesAtual = mesInteiro(hoje.getFullYear(), hoje.getMonth(), 'neste mês');
   let assunto = null;

@@ -2,6 +2,7 @@
 // ao voltar para o app e de tempos em tempos) e recarrega na mesma tela. Nunca com
 // uma janela aberta, algo sendo digitado ou gravado: aí espera a pessoa terminar.
 import { avisar } from './dom.js';
+import { cobrirTela } from './abertura.js';
 
 const PARADO = 60 * 1000;       // sem toque por este tempo, pode recarregar
 const DE_TEMPOS_EM_TEMPOS = 2 * 60 * 1000;
@@ -29,7 +30,7 @@ export function procurarVersao() {
 
 export function recarregar() {
   try { sessionStorage.setItem(RECARREGOU, JSON.stringify({ em: Date.now(), y: scrollY })); } catch { /* sem armazenamento */ }
-  location.reload();
+  Promise.race([cobrirTela(), new Promise((ok) => setTimeout(ok, 400))]).then(() => location.reload());
 }
 const ultimaRecarga = () => { try { return JSON.parse(sessionStorage.getItem(RECARREGOU)); } catch { return null; } };
 
