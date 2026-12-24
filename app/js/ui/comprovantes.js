@@ -21,10 +21,9 @@ export function galeria(lista, { editavel = true, enviando = 0 } = {}) {
     ${lista.map((a, i) => miniatura(a, i, editavel))}
     ${Array.from({ length: enviando }, () => html`<div class="comp comp--enviando"><span class="giro"></span></div>`)}
     ${editavel ? html`
-    <label class="comp comp--novo">
-      <input type="file" accept="image/*,application/pdf" multiple data-enviar-anexo hidden>
+    <button type="button" class="comp comp--novo" data-adicionar-anexo aria-label="Adicionar comprovante">
       ${icone('camera', 20)}<small>Adicionar</small>
-    </label>` : ''}
+    </button>` : ''}
   </div>`;
 }
 
@@ -44,43 +43,73 @@ export function verComprovante(a) {
   document.body.append(caixa);
 }
 
+// O campo de arquivo é um só e mora fora das janelas: se a janela for redesenhada
+// com o seletor do celular aberto, a foto escolhida ainda chega.
+let seletor = null;
+let aoEscolher = null;
+
+function escolherArquivos(fn) {
+  if (!seletor) {
+    seletor = document.createElement('input');
+    seletor.type = 'file';
+    seletor.accept = 'image/*,application/pdf';
+    seletor.multiple = true;
+    seletor.tabIndex = -1;
+    seletor.className = 'comp-seletor';
+    seletor.dataset.enviarAnexo = '';
+    seletor.setAttribute('aria-hidden', 'true');
+    seletor.addEventListener('change', () => {
+      const arquivos = [...seletor.files];
+      seletor.value = ''; // deixa escolher a mesma foto de novo
+      if (arquivos.length) aoEscolher?.(arquivos);
+    });
+    document.body.append(seletor);
+  }
+  aoEscolher = fn;
+  document.activeElement?.blur?.(); // recolhe o teclado antes de abrir o seletor
+  seletor.click();
+}
+
 /**
  * Liga a galeria dentro de `raiz` ([data-galeria]). `obter()` devolve a lista
- * atual; `definir(lista)` guarda a nova (pode ser async e falhar).
+ * atual; `definir(lista)` guarda a nova (pode ser async e falhar). Devolve a
+ * função que redesenha a galeria (chamar quando o conteúdo da janela é trocado).
  */
 export function ligarGaleria(raiz, { uid, obter, definir, editavel = true }) {
   let enviando = 0;
+  let alvo = null;
+  let fila = Promise.resolve(); // uma mudança na lista por vez, para nenhuma apagar a outra
+  const mudar = (nova) => { fila = fila.then(() => definir(nova(obter()))).catch(() => { /* quem define avisa */ }); return fila; };
   const desenhar = () => {
-    const alvo = raiz.querySelector('[data-galeria]');
+    // com outro passo aberto na janela, a galeria continua guardada para a volta
+    alvo = raiz.querySelector('[data-galeria]') || alvo;
     if (alvo) montar(alvo, galeria(obter(), { editavel, enviando }));
   };
   raiz.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-adicionar-anexo]')) { escolherArquivos(enviar); return; }
     const ver = e.target.closest('[data-ver-anexo]');
     if (ver) { verComprovante(obter()[Number(ver.dataset.verAnexo)]); return; }
     const tirar = e.target.closest('[data-remover-anexo]');
     if (tirar) {
-      const i = Number(tirar.dataset.removerAnexo);
-      try { await definir(obter().filter((_, j) => j !== i)); desenhar(); } catch { /* quem define avisa */ }
+      const { url } = obter()[Number(tirar.dataset.removerAnexo)] || {};
+      await mudar((lista) => { const i = lista.findIndex((a) => a.url === url); return lista.filter((_, j) => j !== i); });
+      desenhar();
     }
   });
-  raiz.addEventListener('change', async (e) => {
-    if (!e.target.matches('[data-enviar-anexo]')) return;
-    const arquivos = [...e.target.files];
-    e.target.value = '';
-    if (!arquivos.length) return;
+  async function enviar(arquivos) {
     enviando += arquivos.length;
     desenhar();
-    const novos = [];
     for (const arq of arquivos) {
-      try { novos.push(await enviarComprovante(uid, arq)); } catch (erro) {
+      try {
+        const novo = await enviarComprovante(uid, arq);
+        await mudar((lista) => [...lista, novo]);
+      } catch (erro) {
         console.warn('Norte: comprovante não enviado', erro);
-        avisar(erro.message?.startsWith('Use') || erro.message?.startsWith('PDF') ? erro.message : `Não foi possível enviar ${arq.name}.`, 'erro');
-      } finally { enviando--; }
+        avisar(erro.amigavel ? erro.message : 'Não foi possível enviar o comprovante. Confira a conexão e tente de novo.', 'erro');
+      }
+      enviando--;
+      desenhar();
     }
-    if (novos.length) {
-      try { await definir([...obter(), ...novos]); } catch { /* quem define avisa */ }
-    }
-    desenhar();
-  });
+  }
   return desenhar;
 }

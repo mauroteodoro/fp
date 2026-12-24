@@ -321,7 +321,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     });
     form.addEventListener('submit', (e) => { e.preventDefault(); salvar(form, folha); });
     atualizarVisiveis(form, dados);
-    if (modo !== 'editar') setTimeout(() => { if (!form.querySelector('.voz')) form.querySelector('[data-moeda]')?.focus({ preventScroll: true }); }, 320);
+    if (modo !== 'editar' && !escolherArquivo) setTimeout(() => { if (!form.querySelector('.voz')) form.querySelector('[data-moeda]')?.focus({ preventScroll: true }); }, 320);
   };
 
   async function salvar(form, folha) {
@@ -359,7 +359,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   /** Preenche o formulário com o que foi falado; a pessoa confere e toca em Salvar. */
   function preencher(fl, f) {
     const modoDele = f.natureza === 'Receita' ? 'entrada' : 'saida';
-    if (fl.corpo.querySelector('form').dataset.natureza !== f.natureza) { fl.trocar(montarForm(modoDele)); preparar(fl); }
+    if (fl.corpo.querySelector('form').dataset.natureza !== f.natureza) { fl.trocar(montarForm(modoDele)); preparar(fl); desenharGaleria(); }
     const form = fl.corpo.querySelector('form');
     const el = () => form.elements;
     const avisar_ = (nome, tipo = 'change') => el()[nome]?.dispatchEvent?.(new Event(tipo, { bubbles: true }));
@@ -389,7 +389,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     sobre,
     aoClicar: (e, fl) => {
       const aba = e.target.closest('[data-aba]');
-      if (aba) { calar(); fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); return; }
+      if (aba) { calar(); fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
       if (e.target.closest('[data-voz]')) {
         calar();
         calar = ouvir(fl.corpo.querySelector('[data-voz-caixa]'), (texto) => {
@@ -403,7 +403,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     aoFechar: () => calar(),
   });
   preparar(folha);
-  ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });
-  if (escolherArquivo) folha.corpo.querySelector('[data-enviar-anexo]')?.click();
+  const desenharGaleria = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });
+  if (escolherArquivo) folha.corpo.querySelector('[data-adicionar-anexo]')?.click();
   return folha;
 }

@@ -99,7 +99,7 @@ function confirmarApagar(l) {
  */
 export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
   let folha = null;
-  let idAberto = null;
+  let desenharGaleria = () => {};
   const bruto = (id) => dados.brutos.despesas.get(String(id));
   const todos = () => [...dados.brutos.despesas.values()];
 
@@ -118,19 +118,22 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
   function abrir(id) {
     const l = itemPorId(id);
     if (!l) { folha?.fechar(); return; }
-    idAberto = id;
-    if (folha && document.body.contains(folha.el)) { folha.trocar(detalhe(l, dados)); return; }
+    if (folha && document.body.contains(folha.el)) { folha.trocar(detalhe(l, dados)); desenharGaleria(); return; }
     folha = abrirFolha(detalhe(l, dados), { rotulo: l.descricao || 'Lançamento', aoClicar, aoFechar: () => { folha = null; } });
-    ligarGaleria(folha.corpo, {
+    // presa a este lançamento: se a janela fechar e outra abrir durante o envio, o
+    // comprovante não vai parar no lançamento errado
+    const minha = folha;
+    desenharGaleria = ligarGaleria(folha.corpo, {
       uid: dados.uid,
-      obter: () => anexosDoDoc(bruto(idAberto)),
+      obter: () => anexosDoDoc(bruto(id)),
       definir: async (lista) => {
-        const antes = anexosDoDoc(bruto(idAberto)).length;
-        const ok = await mudar({ docs: [comAnexos(bruto(idAberto), lista)] }, lista.length > antes ? 'Comprovante salvo.' : 'Comprovante removido da lista.');
+        if (!bruto(id)) throw new Error('lançamento apagado'); // apagado durante o envio: não recria
+        const antes = anexosDoDoc(bruto(id)).length;
+        const ok = await mudar({ docs: [comAnexos(bruto(id), lista)] }, lista.length > antes ? 'Comprovante salvo.' : 'Comprovante removido da lista.');
         if (!ok) throw new Error('não salvou');
         atualizar();
         const n = lista.length;
-        const rotulo = folha?.corpo.querySelector('.folha__anexos > span');
+        const rotulo = minha.corpo.querySelector('.folha__anexos > span');
         if (rotulo) rotulo.textContent = `Comprovantes${n ? ` (${n})` : ''}`;
       },
     });
