@@ -1,17 +1,18 @@
 // Folha de uma entrada calculada pelo simulador (salário, vale, férias, 13º, bônus):
-// dizer que caiu, mudar o valor no Salário ou ver a conta. Usada pelo Início e
-// pelo Extrato. Cálculo e casamento com lançamentos em motor/recebimentos.js.
+// efetivar quando cai, mudar valor, data ou conta e ver o que sobra dela. Usada
+// pela Carteira, pelo Extrato e pelo Calendário. Cálculo e casamento com lançamentos em motor/recebimentos.js.
 import { html, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { estado } from '../ui/estado.js';
 import { campoLista, campoMoeda, folhaForm, topoFolha, formatarDigitacao } from '../ui/campos.js';
-import { entradasDoTrabalho, marcarRecebido } from '../motor/recebimentos.js';
+import { contaDoSaldo } from './projecao-saldos.js';
+import { entradasDoTrabalho, marcarRecebido, saldosDoMes } from '../motor/recebimentos.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { ehCofrinho } from '../motor/contas.js';
 import { paraNumero } from '../motor/dinheiro.js';
-import { dataBR, nomeMes } from '../motor/datas.js';
+import { dataBR, dataISO, nomeMes, diasNoMes } from '../motor/datas.js';
 import { gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
 import { verMesNoSalario } from './salario.js';
 
@@ -23,22 +24,35 @@ export function abrirRecebimento(dados, { ano, mes, tipo, aoMudar, sobre = false
   const r = achar();
   if (!r) return;
   const jaDevia = r.data <= inicioDoDia(new Date());
+  const agora = new Date();
+  const noMes = ano * 12 + mes <= agora.getFullYear() * 12 + agora.getMonth();
   const contas = dados.contas.filter((c) => !ehCofrinho(c));
+  // a conta em que o último salário caiu
+  const contaDeSempre = () => dados.lancamentos.filter((l) => l.recebimento && l.recebimento !== 'outro' && contas.some((c) => c.id === l.contaId))
+    .sort((a, b) => Number(b.id) - Number(a.id))[0]?.contaId || contas[0]?.id;
+  const saldo = saldosDoMes(dados, ano, mes).find((s) => s.tipo === tipo);
 
   const resumo = () => html`
     ${topoFolha(r.nome)}
     <div class="folha__valor entra">${valorGrande(r.valor)}</div>
-    <p class="ini-explica">${r.recebido ? `Você marcou que caiu${r.marcado ? ` em ${r.marcado}` : ''}.` : jaDevia ? `Era para cair em ${r.data.getDate()} de ${nomeMes(r.data.getMonth())}. Já está na conta?` : `Cai em ${r.data.getDate()} de ${nomeMes(r.data.getMonth())}. O valor vem do seu simulador.`}</p>
+    <p class="ini-explica">${r.recebido ? `Você marcou que caiu${r.marcado ? ` em ${r.marcado}` : ''}.` : jaDevia ? `Era para cair em ${r.data.getDate()} de ${nomeMes(r.data.getMonth())}. Já está na conta?` : `Cai em ${r.data.getDate()} de ${nomeMes(r.data.getMonth())}. O valor vem do seu simulador e já está no extrato.`}</p>
+    ${saldo ? contaDoSaldo(saldo) : ''}
     <div class="folha__acoes">
-      ${r.recebido ? html`<button type="button" class="botao botao--vidro" data-desmarcar><span class="rot">Ainda não caiu</span></button>` : jaDevia ? html`
-        <button type="button" class="botao botao--branco" data-incluso>${icone('pagar', 18)}<span class="rot">Sim, e o saldo já conta com ele</span></button>
-        <button type="button" class="botao botao--vidro" data-lancar>${icone('mais', 18)}<span class="rot">Sim, somar numa conta</span></button>` : ''}
-      <button type="button" class="botao ${jaDevia || r.recebido ? 'botao--fantasma' : 'botao--vidro'}" data-salario>${icone('dinheiro', 18)}<span class="rot">Ver o cálculo ou mudar o valor</span></button>
+      ${r.recebido ? html`<button type="button" class="botao botao--vidro" data-desmarcar><span class="rot">Ainda não caiu</span></button>` : html`
+        ${noMes ? html`<button type="button" class="botao botao--branco" data-lancar>${icone('pagar', 18)}<span class="rot">Efetivar: já recebi</span></button>` : ''}
+        <button type="button" class="botao botao--vidro" data-mudar>${icone('editar', 18)}<span class="rot">Editar valor, data ou conta</span></button>
+        ${jaDevia ? html`<button type="button" class="botao botao--vidro" data-incluso><span class="rot">Já está no saldo da conta</span></button>` : ''}`}
+      <button type="button" class="botao botao--fantasma" data-salario>${icone('dinheiro', 18)}<span class="rot">Ver o cálculo no Salário</span></button>
     </div>`;
 
-  const lancar = () => folhaForm('receber', `${r.nome} na conta`, html`
-    ${campoMoeda('valor', 'Quanto caiu', r.valor)}
-    ${campoLista('contaId', 'Em qual conta', contas.map((c) => [c.id, c.nome]), contas[0]?.id)}`, { botao: 'Somar no saldo' });
+  // Efetivar soma no saldo da conta; editar só troca o previsto deste mês.
+  const formulario = (id) => {
+    const dia = id === 'receber' && !jaDevia ? agora : r.data;
+    return folhaForm(id, id === 'receber' ? `Efetivar ${r.nome.toLowerCase()}` : `Editar ${r.nome.toLowerCase()}`, html`
+    ${campoMoeda('valor', id === 'receber' ? 'Quanto caiu' : 'Valor previsto', r.valor)}
+    <label class="campo"><span>${id === 'receber' ? 'Dia em que caiu' : 'Dia em que cai'}</span><input type="date" name="data" value="${dataISO(dia)}" min="${dataISO(new Date(ano, mes, 1))}" max="${dataISO(new Date(ano, mes, diasNoMes(ano, mes)))}"></label>
+    ${campoLista('contaId', 'Em qual conta', contas.map((c) => [c.id, c.nome]), contaDeSempre())}`, { botao: id === 'receber' ? 'Somar no saldo' : 'Salvar', intro: id === 'receber' ? '' : 'Vale só para este mês. Para voltar ao valor calculado, apague o lançamento.' });
+  };
 
   const folha = abrirFolha(resumo(), {
     rotulo: r.nome,
@@ -46,7 +60,8 @@ export function abrirRecebimento(dados, { ano, mes, tipo, aoMudar, sobre = false
     aoClicar: async (e, fl) => {
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.hasAttribute('data-lancar')) fl.avancar(lancar());
+      if (b.hasAttribute('data-lancar')) fl.avancar(formulario('receber'));
+      else if (b.hasAttribute('data-mudar')) fl.avancar(formulario('mudar'));
       else if (b.hasAttribute('data-salario')) {
         estado.ano = r.holerite.ano; estado.mes = r.holerite.mes;
         verMesNoSalario();
@@ -70,12 +85,16 @@ export function abrirRecebimento(dados, { ano, mes, tipo, aoMudar, sobre = false
   folha.corpo.addEventListener('submit', (e) => {
     e.preventDefault();
     const el = e.target.elements;
+    const efetivar = e.target.dataset.formFolha === 'receber';
+    const [a, m, d] = (el.data.value || '').split('-').map(Number);
+    if (a !== ano || m !== mes + 1) { avisar(`Escolha um dia de ${nomeMes(mes)}.`, 'erro'); return; }
+    const data = dataBR(new Date(a, m - 1, d));
     const novo = criarLancamento({
       natureza: 'Receita', descricao: r.nome, valor: paraNumero(el.valor.value), categoria: 'Salário', contaId: el.contaId.value,
-      dataLancamento: dataBR(r.data), vencimento: dataBR(r.data), pago: true, compoeResumo: false,
+      dataLancamento: data, vencimento: data, pago: efetivar, compoeResumo: false,
     }, { perfil: dados.perfil });
     if (novo.erro) { avisar(novo.erro, 'erro'); return; }
     novo.docs[0].recebimento = tipo;
-    gravar(e.target.querySelector('[type=submit]'), () => gravarMudancas(dados, { docs: novo.docs }), `${r.nome} somado no saldo.`);
+    gravar(e.target.querySelector('[type=submit]'), () => gravarMudancas(dados, { docs: novo.docs }), efetivar ? `${r.nome} somado no saldo.` : `${r.nome} atualizado no extrato.`);
   });
 }

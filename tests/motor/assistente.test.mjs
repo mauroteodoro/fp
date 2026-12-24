@@ -1,7 +1,7 @@
 // O assistente entende o período, faz as contas e só devolve rascunho (não grava).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { responder, lerPeriodo, lerValor, semAcento } from '../../app/js/motor/assistente.js';
+import { responder, lerPeriodo, lerValor, semAcento, frasesDoTom } from '../../app/js/motor/assistente.js';
 import { criarLancamento } from '../../app/js/motor/lancamentos.js';
 
 const hoje = new Date(2026, 11, 21, 10);
@@ -46,4 +46,51 @@ test('pedido de lançamento vira rascunho válido, sem gravar', () => {
   assert.equal(criarLancamento(rascunho, {}).docs.length, 3);
   assert.equal(dados.lancamentos.length, antes);
   assert.equal(perguntar('quanto gastei ontem com 2 reais?').rascunho, undefined);
+});
+
+// ---------- Projeção, compras, contas e o app ----------
+const comSalario = {
+  ...dados, perfil: { regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP', salario: '5000', horas: '220', dependentes: '0' }, configHolerite: {}, saldoBaseMensal: {},
+  metas: [{ id: 'm', nome: 'Viagem', valor: 3000, mes: '2027-06' }],
+  lancamentos: [...dados.lancamentos, gasto(4, 'Aluguel', 2300, 'Casa', '22/01/2027', { pago: false, origem: 'Vale' }), gasto(5, 'Sofá', 200, 'Casa', '10/01/2027', { pago: false, totalParcelas: 3, parcelaAtual: 2 })],
+};
+const diz = (t, ctx, tom) => responder(t, comSalario, { hoje, ctx, tom });
+
+test('quanto sobra do vale e do salário de um mês à frente', () => {
+  for (const q of ['quanto vai sobrar do vale de janeiro?', 'qual o saldo do vale de janeiro', 'o vale de janeiro vai dar pra pagar as contas?', 'projeção do vale mês que vem']) {
+    const r = diz(q);
+    assert.match(r.texto, /faltar R\$\s300,00 do vale de janeiro de 2027/, q);
+    assert.ok(r.certo, q);
+  }
+  const a = diz('quanto sobra do vale de janeiro?');
+  assert.match(diz('e do salário?', a.ctx).texto, /salário de janeiro de 2027/);
+  assert.match(diz('e em fevereiro?', a.ctx).texto, /vale de fevereiro de 2027/);
+});
+
+test('mês à frente, compras, contas, metas e parcelas', () => {
+  assert.match(diz('como vai ficar janeiro?').texto, /janeiro de 2027/);
+  assert.match(diz('posso comprar uma tv de 90 mil?').texto, /^Não cabe/);
+  assert.match(diz('posso comprar um fone de 100 em 2x?').texto, /^Cabe: 2 vezes de R\$\s50,00/);
+  assert.match(diz('o que vence em janeiro?').texto, /R\$\s2\.500,00 em janeiro de 2027, em 2 contas/);
+  assert.match(diz('quanto falta pra viagem?').texto, /Faltam R\$\s3\.000,00 até junho de 2027/);
+  assert.match(diz('quanto devo em parcelas').texto, /Sofá/);
+  assert.match(diz('quando cai o vale?').texto, /cai dia/);
+});
+
+test('o app responde o que sabe; opinião e assunto novo ficam para a IA', () => {
+  for (const q of ['quanto gastei com mercado em novembro?', 'resumo do mês', 'como apago um lançamento?', 'quanto posso gastar?', 'gasolina 50']) assert.ok(diz(q).certo, q);
+  for (const q of ['por que meu dinheiro some?', 'o que você acha dos meus gastos?', 'me ajuda a planejar o ano', 'quanto rende no CDI?']) assert.ok(!diz(q).certo, q);
+});
+
+test('o assistente não se chama Vard, e sofrimento vem antes do tom', () => {
+  assert.match(diz('qual o seu nome?').texto, /sem nome próprio/);
+  assert.match(diz('perdi meu emprego', {}, 'sincerao').texto, /comida, moradia/);
+  assert.match(diz('não quero mais viver', {}, 'sincerao').texto, /188/);
+});
+
+test('sincerão é sério: sem palavrão, gíria nem exclamação', () => {
+  for (const chave of ['oi', 'elogio', 'alerta', 'lancado', 'receita', 'negativo', 'folga', 'falta', 'sobra', 'comprar', 'naoComprar', 'atraso', 'nada', 'obrigado']) {
+    for (const f of frasesDoTom('sincerao', chave)) assert.doesNotMatch(f, /porra|caralho|cacete|consagrado|chefia|irmão|!/i, f);
+    assert.ok(frasesDoTom('acolhedor', chave).length, chave);
+  }
 });

@@ -1,10 +1,17 @@
 // O leque de cartões (pedido do Mauro, 24/dez): todos em pé, lado a lado, um
 // por cima do outro. O dedo passa e eles se mexem; o que está sob o dedo se
-// levanta. Tocar num deles tira o cartão de trás, gira e o deixa deitado na
-// frente. Um relógio só, com molas, e apenas `transform`: nada refaz o layout.
+// levanta. Tocar num deles puxa o cartão para cima até sair inteiro do monte; só
+// então ele vem para a frente, gira e deita. Para voltar, o caminho contrário.
+// Nenhum cartão troca de lugar na pilha enquanto encosta em outro (é o que fazia
+// um "atravessar" o outro). Um relógio só e apenas `transform`.
 
 const RAZAO = 1.586;
+const EIXOS = ['x', 'y', 'e', 'p'];
 const parado = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vaivem = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
+const pousa = (t) => 1 - (1 - t ** 1.5) ** 2.5;
+// tempos do cartão no ar (ms)
+const SAI = 290, ENTRA = 270, DEITA = 380, LEVANTA = 290;
 const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** Uma mola: puxa `v` para `alvo` e amortece. */
@@ -33,7 +40,8 @@ export function ligarLeque(palco, { aoFocar, aoAbrir, aberto: inicial = null, en
   let quadro = 0, antes = 0, saiu = false;
   const pan = new Mola(0, 160, 24);
   const inclina = new Mola(0, 140, 17);
-  const c = els.map(() => ({ x: new Mola(0), y: new Mola(0), e: new Mola(1), p: new Mola(0, 95, 17.5), sobe: 1 }));
+  const c = els.map(() => ({ x: new Mola(0), y: new Mola(0), e: new Mola(1), p: new Mola(0) }));
+  let voo = null, depois; // o cartão no ar e o toque que chegou enquanto isso
 
   function medir() {
     larg = palco.clientWidth;
@@ -52,35 +60,83 @@ export function ligarLeque(palco, { aoFocar, aoAbrir, aberto: inicial = null, en
   }
   const comeco = () => (sobra ? 0 : (larg - h - passo * (n - 1)) / 2);
 
-  /** Onde cada um deve estar agora. */
+  // ---------- Os lugares ----------
+  const posto = (i) => comeco() + h / 2 + i * passo;
+  const preso = (x) => (sobra ? x : limitar(x, h / 2, larg - h / 2));
+  const noLeque = (i) => ({ x: preso(posto(i)), y: pe, e: H / L, p: 0 });
+  /** Com um deitado na frente, os outros recuam e mostram a ponta por cima dele. */
+  const atras = (i) => ({ x: preso(posto(i)), y: (H * 0.93) / 2 + 6, e: (H / L) * 0.93, p: 0 });
+  /** O monte abaixado, para o que sai (ou volta) ter por onde passar. */
+  const baixo = (i) => ({ x: preso(posto(i)), y: pe + 34, e: (H / L) * 0.93, p: 0 });
+  /** Acima do monte, sem encostar em nenhum. */
+  const alto_ = (i) => ({ x: preso(posto(i)), y: pe + 34 - (H * 0.93) / 2 - (H * 0.86) / 2 - 6, e: (H / L) * 0.86, p: 0 });
+  const deitado = () => ({ x: larg / 2, y: deitadoY, e: 1, p: 1 });
+
+  /** Onde cada um deve estar agora, com o monte parado. */
   function mirar() {
+    if (voo) return;
     els.forEach((el, i) => {
       const m = c[i];
-      const base = comeco() + h / 2 + i * passo;
-      const sob = foco === null || aberto !== null ? 0 : Math.exp(-((i - foco) ** 2) / 0.55);
-      const abre = foco === null || aberto !== null ? 0 : Math.tanh((i - foco) * 1.3) * Math.min(20, passo * 0.35);
-      if (i === aberto) { m.x.alvo = larg / 2; m.y.alvo = deitadoY; m.e.alvo = 1; m.p.alvo = 1; } else {
-        m.x.alvo = sobra ? base + abre : limitar(base + abre, h / 2, larg - h / 2);
-        // com um deitado na frente, os outros recuam e mostram a ponta por cima dele
-        m.y.alvo = (aberto === null ? pe : H * 0.93 / 2 + 6) - sob * 40;
-        m.e.alvo = (H / L) * (aberto === null ? 1 + sob * 0.05 : 0.93);
-        m.p.alvo = 0;
+      const onde = i === aberto ? deitado() : aberto !== null ? atras(i) : noLeque(i);
+      if (aberto === null && foco !== null) {
+        const sob = Math.exp(-((i - foco) ** 2) / 0.55);
+        onde.x = preso(posto(i) + Math.tanh((i - foco) * 1.3) * Math.min(20, passo * 0.35));
+        onde.y -= sob * 40;
+        onde.e *= 1 + sob * 0.05;
       }
+      for (const k of EIXOS) m[k].alvo = onde[k];
     });
   }
 
   function pintar() {
     els.forEach((el, i) => {
       const m = c[i];
-      const p = m.p.v;
-      // no meio do giro sai por cima dos outros; só então passa para a frente
-      const arco = -Math.sin(limitar(p, 0, 1) * Math.PI) * 46 * m.sobe;
-      const x = m.x.v - pan.v * (1 - limitar(p, 0, 1));
-      const giro = 90 * (1 - p) + inclina.v * (1 - limitar(p, 0, 1));
-      el.style.transform = `translate3d(${x.toFixed(2)}px, ${(m.y.v + arco).toFixed(2)}px, 0) translate(-50%, -50%) rotate(${giro.toFixed(3)}deg) scale(${m.e.v.toFixed(4)})`;
-      const frente = p > (m.p.alvo ? 0.3 : 0.55) || (i === 0 && m.p.alvo);
-      el.style.zIndex = frente ? 200 + (i === aberto ? 1 : 0) : 100 - i;
+      const p = limitar(m.p.v, 0, 1);
+      const x = m.x.v - pan.v * (1 - p);
+      const giro = (90 + inclina.v) * (1 - p);
+      el.style.transform = `translate3d(${x.toFixed(2)}px, ${m.y.v.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${giro.toFixed(3)}deg) scale(${m.e.v.toFixed(4)})`;
+      el.style.zIndex = (voo ? m.frente : i === aberto) ? 200 : 100 - i;
     });
+  }
+
+  // ---------- Tirar do monte e devolver ----------
+
+  /** Monta o caminho: `volta` sai da frente e entra no monte; `vai` sai do monte e deita. */
+  function voar(volta, vai) {
+    const base = volta === null ? 0 : LEVANTA; // só mexe no monte depois que o da frente já subiu
+    const solto = base + (vai === null ? ENTRA : SAI);
+    const fim = vai === null ? solto : solto + DEITA;
+    const acaba = vai === null ? noLeque : atras;
+    const rotas = els.map((_, i) => {
+      if (i === volta) return [[0, base, alto_(i), vaivem, true], [base, base + ENTRA, baixo(i), vaivem, false], [vai === null ? base + ENTRA : solto, fim + 120, acaba(i), vaivem, false]];
+      if (i === vai) return [...(base ? [[0, base, baixo(i), vaivem, false]] : []), [base, solto, alto_(i), vaivem, false], [solto, fim, deitado(), pousa, true]];
+      return [[0, base || SAI, baixo(i), vaivem, false], [solto, fim + 120, acaba(i), vaivem, false]];
+    });
+    voo = { t: 0, fim: fim + 120, trechos: rotas.map(() => -1), rotas, de: [] };
+    palco.classList.add('lq--voando'); // por cima também do cabeçalho
+  }
+  function andarVoo(ms) {
+    voo.t += ms;
+    c.forEach((m, i) => {
+      const rota = voo.rotas[i];
+      let k = voo.trechos[i];
+      // fecha cada trecho no ponto exato antes de começar o outro
+      while (k + 1 < rota.length && voo.t >= rota[k + 1][0]) {
+        if (k >= 0) for (const eixo of EIXOS) m[eixo].v = rota[k][2][eixo];
+        k += 1;
+        voo.de[i] = Object.fromEntries(EIXOS.map((eixo) => [eixo, m[eixo].v]));
+      }
+      voo.trechos[i] = k;
+      const [ini, ate, para, curva, frente] = rota[k];
+      const f = curva(limitar((voo.t - ini) / (ate - ini), 0, 1));
+      for (const eixo of EIXOS) { m[eixo].v = voo.de[i][eixo] + (para[eixo] - voo.de[i][eixo]) * f; m[eixo].vel = 0; }
+      m.frente = frente;
+    });
+    if (voo.t < voo.fim) return;
+    voo = null;
+    palco.classList.remove('lq--voando');
+    mirar();
+    if (depois !== undefined) { const i = depois; depois = undefined; abrir(i); }
   }
 
   function andar(agora) {
@@ -88,16 +144,18 @@ export function ligarLeque(palco, { aoFocar, aoAbrir, aberto: inicial = null, en
     if (saiu || !palco.isConnected) return;
     let dt = Math.min(0.05, antes ? (agora - antes) / 1000 : 1 / 60);
     antes = agora;
+    if (voo) andarVoo(Math.min(34, dt * 1000));
     const todas = [pan, inclina, ...c.flatMap((m) => [m.x, m.y, m.e, m.p])];
     // passos curtos: a mola fica igual em telas de 60 e de 120 Hz
-    for (; dt > 0; dt -= 1 / 240) for (const m of todas) m.andar(Math.min(dt, 1 / 240));
+    for (; dt > 0; dt -= 1 / 240) for (const m of voo ? [pan, inclina] : todas) m.andar(Math.min(dt, 1 / 240));
     inclina.alvo *= 0.86;
     if (Math.abs(inclina.alvo) < 0.02) inclina.alvo = 0;
     pintar();
-    if (todas.every((m) => m.quieta)) { todas.forEach((m) => m.pular()); pintar(); antes = 0; return; }
+    if (!voo && todas.every((m) => m.quieta)) { todas.forEach((m) => m.pular()); pintar(); antes = 0; return; }
     quadro = requestAnimationFrame(andar);
   }
   function mexer() {
+    if (parado() && voo) { voo = null; palco.classList.remove('lq--voando'); }
     mirar();
     if (parado()) { [pan, inclina, ...c.flatMap((m) => [m.x, m.y, m.e, m.p])].forEach((m) => m.pular()); pintar(); return; }
     if (!quadro) { antes = 0; quadro = requestAnimationFrame(andar); }
@@ -114,10 +172,12 @@ export function ligarLeque(palco, { aoFocar, aoAbrir, aberto: inicial = null, en
     if (i !== focado) { focado = i; aoFocar?.(i); }
   }
   function abrir(i) {
+    if (voo) { depois = i; return; }
     if (i === aberto) return;
-    if (i !== null) c[i].sobe = i === 0 ? 0.25 : 1;
-    aberto = i;
+    const antes_ = aberto;
     focar(null);
+    aberto = i;
+    voar(antes_, i);
     els.forEach((el, k) => { el.classList.toggle('lq-c--aberto', k === i); el.setAttribute('aria-expanded', String(k === i)); });
     mexer();
     aoAbrir?.(i);
@@ -172,7 +232,7 @@ export function ligarLeque(palco, { aoFocar, aoAbrir, aberto: inicial = null, en
   // o "voltar" do app não disputa o dedo com o leque
   palco.addEventListener('dragstart', (e) => e.preventDefault());
 
-  const vigia = new ResizeObserver(() => { const antes_ = larg; if (medir() && larg !== antes_) { mirar(); c.forEach((m) => [m.x, m.y, m.e].forEach((k) => k.pular())); pintar(); } });
+  const vigia = new ResizeObserver(() => { const antes_ = larg; if (medir() && larg !== antes_) { voo = null; palco.classList.remove('lq--voando'); mirar(); c.forEach((m) => [m.x, m.y, m.e].forEach((k) => k.pular())); pintar(); } });
   if (medir()) {
     mirar();
     c.forEach((m, i) => {

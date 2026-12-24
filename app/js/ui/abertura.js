@@ -4,7 +4,9 @@
 //   2. pronto o V, as outras letras completam "Vard";
 //   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
 //   4. o V dá lugar à foto da pessoa (ou às iniciais).
-// Do passo 2 em diante, um canvas e um relógio só; nada depende de imagem.
+// Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
+// mesmo, do primeiro quadro ao último (a camada do index.html), e só a opacidade
+// dele muda: trocar de fundo no meio fazia a parte de baixo piscar no iPhone.
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
 import { PEDRAS, LETRAS, SIMBOLO, LOGOTIPO } from './marca.js';
 
@@ -40,6 +42,10 @@ export function paginaPronta() {
   requestAnimationFrame(() => requestAnimationFrame(liberar));
 }
 
+let acabou = Promise.resolve();
+/** Resolve quando a abertura termina (na hora, se ela não tocou): o que redesenha a tela espera por isto. */
+export const fimDaAbertura = () => acabou;
+
 /** Deve tocar? (uma vez por sessão, e nunca com movimento reduzido) */
 export function deveTocarAbertura() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
@@ -59,16 +65,12 @@ export function tocarAbertura(alvo, revelar = []) {
   const tela = document.createElement('canvas');
   camada.append(tela);
   document.body.append(camada);
-  document.body.classList.add('com-abertura');
+  document.body.classList.add('com-abertura', 'abertura-cobre');
   const cor = getComputedStyle(camada).color || '#1F1D1A';
-  const fundo = getComputedStyle(document.documentElement).getPropertyValue('--noite').trim() || '#F2EFE9';
-  // o tamanho da própria camada: é nela que o V fica centralizado
-  const caixa = camada.getBoundingClientRect();
-  const vw = caixa.width || innerWidth;
-  // instalado no iPhone, a janela ainda pode vir menor que a tela: cobre a tela toda
-  const inteira = navigator.standalone && innerHeight > innerWidth ? screen.height : 0;
-  const vh = Math.max(caixa.height || innerHeight, inteira);
-  camada.style.minHeight = `${vh}px`;
+  // a janela do iPhone nasce menor que a tela e cresce no meio da cena: a altura
+  // é a mesma que o primeiro quadro usou (app/index.html), e não muda até o fim
+  const vw = camada.getBoundingClientRect().width || innerWidth;
+  const vh = parseFloat(document.documentElement.style.getPropertyValue('--alto-tela')) || innerHeight;
   const dpr = Math.min(3, devicePixelRatio || 1);
   tela.width = Math.round(vw * dpr);
   tela.height = Math.round(vh * dpr);
@@ -80,7 +82,7 @@ export function tocarAbertura(alvo, revelar = []) {
   const largura = Math.min(vw * 0.62, 300);
   const k = largura / LOGOTIPO.largura;
   const x0 = (vw - largura) / 2;
-  const y0 = caixa.height * 0.45 - largura * 0.16133;
+  const y0 = vh * 0.45 - largura * 0.16133;
   const pedras = Object.values(PEDRAS).map((d) => new Path2D(d));
   const letras = Object.values(LETRAS).map((d) => new Path2D(d));
 
@@ -104,13 +106,8 @@ export function tocarAbertura(alvo, revelar = []) {
     const volta = suave(trecho(t, RECOLHE, FIM - RECOLHE));
     if (sobe > 0 && !destino) destino = medir();
 
-    // o fundo se desfaz enquanto a palavra sobe
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.clearRect(0, 0, vw, vh);
-    g.globalAlpha = 1 - suave(trecho(t, SOBE + 340, 380));
-    g.fillStyle = fundo;
-    g.fillRect(0, 0, vw, vh);
-    g.globalAlpha = 1;
     g.fillStyle = cor;
 
     // no alto a palavra é um pouco maior que o V que fica; ao se recolher, chega ao tamanho dele
@@ -140,10 +137,22 @@ export function tocarAbertura(alvo, revelar = []) {
   revelar.forEach((r) => { r.style.opacity = '0'; r.style.transition = 'none'; });
   if (alvo) alvo.style.visibility = 'hidden';
 
-  const inicial = document.querySelector('.abertura-inicial');
+  let inicial = document.querySelector('.abertura-inicial');
+  if (!inicial || getComputedStyle(inicial).display === 'none') {
+    inicial?.remove();
+    inicial = document.createElement('div');
+    inicial.className = 'abertura-inicial abertura-inicial--so-fundo';
+    document.body.append(inicial);
+  }
+  // o fundo se desfaz enquanto a palavra sobe
+  let desfazendo = false;
+  const desfazer = () => {
+    desfazendo = true;
+    inicial.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'cubic-bezier(.45, 0, .2, 1)', fill: 'forwards' });
+  };
   // as pedras seguem caindo no HTML; o canvas entra quando a última assenta
   const empilhado = Promise.race([
-    Promise.all([...(inicial?.querySelectorAll('svg') || [])].flatMap((x) => x.getAnimations?.() || []).map((a) => a.finished)).catch(() => {}),
+    Promise.all([...inicial.querySelectorAll('svg')].flatMap((x) => x.getAnimations?.() || []).map((a) => a.finished)).catch(() => {}),
     new Promise((ok) => setTimeout(ok, 1500)),
   ]);
 
@@ -160,8 +169,8 @@ export function tocarAbertura(alvo, revelar = []) {
       antes = agora;
       if (!pronta) tempo = Math.min(tempo, SOBE);
       desenhar(tempo);
-      // o menu de baixo só entra com o fundo já transparente (antes ele piscava)
-      if (tempo >= NO_ALTO) document.body.classList.remove('com-abertura');
+      if (pronta && tempo >= PRONTA + 60) document.body.classList.remove('abertura-cobre');
+      if (!desfazendo && tempo >= SOBE + 340) desfazer();
       if (!mostrou && tempo >= MOSTRA) {
         mostrou = true;
         revelar.forEach((r, i) => {
@@ -173,16 +182,21 @@ export function tocarAbertura(alvo, revelar = []) {
     };
     empilhado.then(() => {
       desenhar(0); // o mesmo V, no mesmo lugar: a troca não se vê
-      inicial?.remove();
+      // as pedras do HTML só saem depois que o canvas já foi para a tela
+      requestAnimationFrame(() => requestAnimationFrame(() => inicial.replaceChildren()));
       quadro = requestAnimationFrame(andar);
     });
   });
-  camada.addEventListener('pointerdown', () => { inicial?.remove(); pular(); });
-  return fim.then(() => {
+  camada.addEventListener('pointerdown', pular);
+  acabou = fim.then(() => {
     cancelAnimationFrame(quadro);
-    document.body.classList.remove('com-abertura');
+    document.body.classList.remove('abertura-cobre');
+    // o vidro das barras só volta com a cena encerrada
+    setTimeout(() => document.body.classList.remove('com-abertura'), 500);
     revelar.forEach((r) => { r.style.opacity = ''; r.style.transition = ''; });
     if (alvo) alvo.style.visibility = '';
     camada.remove();
+    inicial.remove();
   });
+  return acabou;
 }

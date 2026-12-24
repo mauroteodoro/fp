@@ -41,7 +41,7 @@ import { html, montar, avisar, seguro } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
 import { travarZoom } from './ui/app-nativo.js';
-import { paginaPronta } from './ui/abertura.js';
+import { paginaPronta, fimDaAbertura } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
 import { ligarAtualizacao, telaPronta } from './ui/atualizacao.js';
@@ -318,6 +318,8 @@ aoMudarSessao(async (usuario) => {
     mostrarTela();
     paginaPronta();
     telaPronta();
+    // o que pode redesenhar a tela espera a abertura terminar
+    await fimDaAbertura();
     await debitar(dados);
     conferirChegadas();
     // com a tela já pronta e o aparelho à toa, as artes dos cartões ficam na memória

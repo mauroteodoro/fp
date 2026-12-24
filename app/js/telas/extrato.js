@@ -12,6 +12,7 @@ import { extratoDoMes, item, prazo } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
 import { previstasDoMes } from '../motor/recebimentos.js';
 import { abrirRecebimento } from './recebimento.js';
+import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirLancamento, botoesLancar } from './lancamento.js';
 
@@ -43,7 +44,7 @@ function linha(l, contas, ab, desenho) {
   const d = l._data;
   const status = l._pago
     ? html`<small class="ext-linha__status ext-linha__status--ok">${icone('pagar', 12)}<span class="rot">${ab.marca}</span></small>`
-    : html`<small class="ext-linha__status ${l._atrasado ? 'ext-linha__status--atrasado' : l._dias <= 3 ? 'ext-linha__status--perto' : ''}">${prazo(l._dias, l._receita)}</small>`;
+    : html`<small class="ext-linha__status ${l._atrasado ? 'ext-linha__status--atrasado' : l._dias <= 3 ? 'ext-linha__status--perto' : ''}">${l._calculado && l._dias <= 0 ? 'Toque para efetivar' : prazo(l._dias, l._receita)}</small>`;
   return html`
   <li>
     <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" ${l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
@@ -97,7 +98,8 @@ function resumo(dados, hoje) {
       <div class="sai"><dt>${icone('saida', 14)}<span class="rot">Saídas</span></dt><dd>${valor(t.saidas)}</dd></div>
       <div><dt>Falta pagar</dt><dd>${valor(t.aPagar)}</dd></div>
     </dl>
-  </div>`;
+  </div>
+  ${blocoProjecao(dados, estado.ano, estado.mes)}`;
 }
 
 function abas(dados, hoje) {
@@ -172,7 +174,7 @@ export function montarExtrato(alvo, dados) {
   const det = criarDetalhe(dados, { itemPorId, atualizar, renderizar: atualizar });
 
   raiz.addEventListener('click', (e) => {
-    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-novo],[data-olho]');
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-projecao],[data-novo],[data-olho]');
     if (!alvo) return;
     const d = alvo.dataset;
     if (d.mes) {
@@ -184,6 +186,7 @@ export function montarExtrato(alvo, dados) {
       montar($('[data-lista]', raiz), listas(dados, hoje()));
     } else if (d.abrir) det.abrir(d.abrir);
     else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: atualizar });
+    else if (d.projecao) abrirProjecao(dados, { ano: estado.ano, mes: estado.mes, tipo: d.projecao });
     else if (alvo.hasAttribute('data-novo')) {
       abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', falando: alvo.hasAttribute('data-falar'), aoSalvar: atualizar });
     } else if (alvo.hasAttribute('data-olho')) {

@@ -17,6 +17,7 @@ import { aplicarEmDiante, descontosDoPerfil, comDesconto, chaveISO, TIPOS_DESCON
 import { paraNumero, formatarMoeda } from '../motor/dinheiro.js';
 import { chaveMesBarra, dataBR, dataISO, diasNoMes, nomeMes, nomeMesCurto } from '../motor/datas.js';
 import { gravarRaiz } from '../dados/gravacao.js';
+import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 
 const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 const ABAS = { mes: 'Mês', decimo: '13º', ano: 'Ano' };
@@ -108,6 +109,7 @@ function abaMes(dados) {
   const pj = !calc.clt;
   return html`
   ${resumoMes(calc)}
+  ${blocoProjecao(dados, estado.ano, estado.mes)}
   ${acrescentar(calc, e)}
   ${bloco('salario', pj ? 'Faturamento' : 'Ganhos', [...de('salario', 'extras', 'bonus')], { editar: 'salario' })}
   ${bloco('descontos', pj ? 'Custos' : 'Descontos', de('impostos', 'vale', 'beneficios', 'outros'), { editar: 'descontos' })}
@@ -542,6 +544,7 @@ export function montarSalario(alvo, dados) {
     else if (d.editar) editar(d.editar);
     else if (d.linha) abrirLinha(d.linha);
     else if (d.cai) abrirRecebimento(d.cai);
+    else if (d.projecao) abrirProjecao(dados, { ano: estado.ano, mes: estado.mes, tipo: d.projecao });
     else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }
     else if (b.hasAttribute('data-recibo')) imprimirRecibo(dados);
     else if (b.hasAttribute('data-zerar')) abrir(confirmarZerar(), 'Voltar ao padrão');

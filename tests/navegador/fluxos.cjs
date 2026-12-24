@@ -203,6 +203,22 @@ const { preparar } = require('./comum.cjs');
     // No extrato, o vale lançado não pode aparecer duas vezes.
     await ir(pg, 'extrato'); await pg.click('[data-aba=entradas]');
     conferir((await textos(pg, '.ext-linha__texto b')).filter((x) => x === 'Vale').length === 1, 'vale em dobro no extrato');
+    // Mês que vem: a projeção de cada dinheiro, e editar só o previsto do mês.
+    await pg.click('.ext-mes [data-mes="1"]'); await pg.waitForSelector('[data-projecao=vale]');
+    const antes = await texto(pg, '[data-projecao=vale]');
+    await print(pg, 'extrato-projecao');
+    await abrirFolha(pg, '[data-receber=vale]');
+    conferir(!(await pg.$('[data-lancar]')), 'não dá para efetivar o que é do mês que vem');
+    await print(pg, 'recebimento');
+    await pg.click('[data-mudar]'); await pg.waitForSelector('[data-form-folha=mudar]');
+    await pg.fill('[name=valor]', '150000'); await pg.fill('[name=data]', '2027-01-15');
+    await print(pg, 'editar-previsto'); await salvar(pg);
+    const novo = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/despesas/')).map((g) => g[2]).pop());
+    conferir(novo?.recebimento === 'vale' && !novo.pago && novo.vencimento === '15/01/2027', 'previsto editado errado: ' + JSON.stringify(novo));
+    conferir((await textos(pg, '.ext-linha__texto b')).filter((x) => x === 'Vale').length === 1, 'vale editado em dobro');
+    conferir(await texto(pg, '[data-projecao=vale]') !== antes, 'projeção não acompanhou o valor');
+    await abrirFolha(pg, '[data-projecao=salario]'); await print(pg, 'projecao-salario'); await fecharFolha(pg);
+    await ir(pg, 'salario'); await print(pg, 'salario-projecao');
     await ctx.close();
   }
   await t.terminar();

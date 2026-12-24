@@ -1,8 +1,12 @@
 /* Abertura (ver js/ui/abertura.js): um canvas em tela cheia, por cima do primeiro quadro (index.html). */
-/* No iPhone (app na tela de início) a altura fixa pode nascer sem a faixa do
-   relógio: a camada passa da tela, e o menu só sobe quando ela já está
-   transparente (body.com-abertura), deslizando em vez de piscar. */
-.barra-telas { transition: transform .5s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
-body.com-abertura .barra-telas { visibility: hidden; transform: translateY(calc(100% + 40px)); }
-.abertura { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + env(safe-area-inset-top, 0px)); z-index: 50; cursor: pointer; overflow: hidden; color: var(--tinta); }
+/* Durante a cena as barras já estão no lugar, com o fundo cheio: ligar o vidro
+   desfocado (ou fazer o menu entrar) por baixo de uma camada que some é o que
+   piscava na parte de baixo da tela. */
+body.com-abertura .barra-telas, body.com-abertura .cabecalho::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.com-abertura .barra-telas { background: var(--noite); }
+/* A janela do iPhone cresce no meio da cena, e por um quadro a camada ainda não chega
+   embaixo. Por isso ela sobra 400px e a página só aparece perto da hora de subir. */
+body.abertura-cobre > *:not(.abertura):not(.abertura-inicial) { visibility: hidden !important; }
+.abertura-inicial--so-fundo { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 49; background: var(--noite); }
+.abertura { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 50; cursor: pointer; overflow: hidden; color: var(--tinta); }
 .abertura canvas { position: absolute; top: 0; left: 0; display: block; }
