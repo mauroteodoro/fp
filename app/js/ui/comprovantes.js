@@ -43,31 +43,53 @@ export function verComprovante(a) {
   document.body.append(caixa);
 }
 
-// O campo de arquivo é um só e mora fora das janelas: se a janela for redesenhada
-// com o seletor do celular aberto, a foto escolhida ainda chega.
+// O campo de arquivo mora fora das janelas: se a janela for redesenhada com o
+// seletor do celular aberto, a foto escolhida ainda chega. É um novo a cada vez,
+// para um seletor que o iPhone não encerrou direito não prender o próximo.
 let seletor = null;
-let aoEscolher = null;
 
 function escolherArquivos(fn) {
-  if (!seletor) {
-    seletor = document.createElement('input');
-    seletor.type = 'file';
-    seletor.accept = 'image/*,application/pdf';
-    seletor.multiple = true;
-    seletor.tabIndex = -1;
-    seletor.className = 'comp-seletor';
-    seletor.dataset.enviarAnexo = '';
-    seletor.setAttribute('aria-hidden', 'true');
-    seletor.addEventListener('change', () => {
-      const arquivos = [...seletor.files];
-      seletor.value = ''; // deixa escolher a mesma foto de novo
-      if (arquivos.length) aoEscolher?.(arquivos);
-    });
-    document.body.append(seletor);
-  }
-  aoEscolher = fn;
-  document.activeElement?.blur?.(); // recolhe o teclado antes de abrir o seletor
-  seletor.click();
+  seletor?.remove();
+  const campo = document.createElement('input');
+  campo.type = 'file';
+  campo.accept = 'image/*,application/pdf';
+  campo.multiple = true;
+  campo.tabIndex = -1;
+  campo.className = 'comp-seletor';
+  campo.setAttribute('aria-hidden', 'true');
+  campo.addEventListener('change', () => { if (campo.files.length) fn([...campo.files]); });
+  document.body.append(campo);
+  seletor = campo;
+  campo.click();
+}
+
+/**
+ * Abre o seletor assim que o dedo sai do botão, sem esperar o clique: o iPhone às
+ * vezes não manda o clique (lista ainda deslizando, teclado aberto que fecha e
+ * tira o botão do lugar). O clique continua valendo para mouse e leitor de tela.
+ */
+function ligarBotaoAdicionar(raiz, abrir) {
+  const FOLGA = 12; // px que o dedo pode escorregar e ainda ser um toque
+  let toque = null;
+  let abriu = -Infinity;
+  raiz.addEventListener('touchstart', (e) => {
+    const botao = e.touches.length === 1 && e.target.closest('[data-adicionar-anexo]');
+    toque = botao ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  raiz.addEventListener('touchcancel', () => { toque = null; });
+  raiz.addEventListener('touchend', (e) => {
+    if (!toque) return;
+    const { clientX, clientY } = e.changedTouches[0];
+    const parado = Math.hypot(clientX - toque.x, clientY - toque.y) <= FOLGA;
+    toque = null;
+    if (!parado) return;
+    if (e.cancelable) e.preventDefault(); // sem o clique atrasado e sem fechar o teclado no meio
+    abriu = e.timeStamp;
+    abrir();
+  }, { passive: false });
+  raiz.addEventListener('click', (e) => {
+    if (e.target.closest('[data-adicionar-anexo]') && e.timeStamp - abriu > 700) abrir();
+  });
 }
 
 /**
@@ -85,8 +107,8 @@ export function ligarGaleria(raiz, { uid, obter, definir, editavel = true }) {
     alvo = raiz.querySelector('[data-galeria]') || alvo;
     if (alvo) montar(alvo, galeria(obter(), { editavel, enviando }));
   };
+  ligarBotaoAdicionar(raiz, () => escolherArquivos(enviar));
   raiz.addEventListener('click', async (e) => {
-    if (e.target.closest('[data-adicionar-anexo]')) { escolherArquivos(enviar); return; }
     const ver = e.target.closest('[data-ver-anexo]');
     if (ver) { verComprovante(obter()[Number(ver.dataset.verAnexo)]); return; }
     const tirar = e.target.closest('[data-remover-anexo]');
