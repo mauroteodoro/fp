@@ -60,7 +60,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       const { ctx, pg } = await abrir(tema, { width: largura, height: 844 });
       const nome = (n) => `${saida}/celular-${tema}-${largura}-${n}.png`;
       const tag = `${tema} ${largura}`;
-      const foto = async (n) => { await cabe(pg, `${tag} ${n}`); const inteira = !(await pg.$('.folha')); if (inteira) await pg.evaluate(() => scrollTo(0, 0)); await pg.screenshot({ path: nome(n), fullPage: inteira, style: `#avisos${inteira ? ', .barra-telas, .barra-telas__alca, .botao-novo' : ''} { visibility: hidden !important; }` }); };
+      const foto = async (n) => { await cabe(pg, `${tag} ${n}`); const inteira = !(await pg.$('.folha')); if (inteira) await pg.evaluate(() => scrollTo(0, 0)); await pg.screenshot({ path: nome(n), fullPage: inteira, style: `#avisos${inteira ? ', .barra-telas, .barra-telas__alca, .lancar' : ''} { visibility: hidden !important; }` }); };
       await foto('dezembro');
       conferir(/2ª parcela/.test(await texto(pg, '[data-bloco=decimo]')), 'dezembro sem o bloco da 2ª parcela');
 

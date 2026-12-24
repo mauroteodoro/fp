@@ -40,7 +40,7 @@
 .barra-telas__item[aria-current="page"] .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
 body.com-folha .barra-telas { visibility: hidden; }
 
-.com-barra .botao-novo { bottom: calc(var(--barra-telas-h) + 20px); }
+.com-barra .lancar { bottom: calc(var(--barra-telas-h) + 20px); }
 .com-barra #avisos { bottom: calc(var(--barra-telas-h) + 80px); }
 .com-barra .inicio, .com-barra .extrato, .com-barra .analise, .com-barra .cartoes { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
 

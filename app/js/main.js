@@ -23,7 +23,7 @@ import { montarCategorias } from './telas/categorias.js';
 import { montarBackup } from './telas/backup.js';
 import { montarSobre } from './telas/sobre.js';
 import { montarConfiguracoes } from './telas/configuracoes.js';
-import { abrirLancamento } from './telas/lancamento.js';
+import { abrirLancamento, botoesLancar } from './telas/lancamento.js';
 import { ligarDeslizar } from './ui/deslizar.js';
 import { ligarCalculadora } from './ui/calculadora.js';
 import { ligarOpcoes } from './ui/opcoes.js';
@@ -142,7 +142,7 @@ function mostrarTela() {
     caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela"><button type="button" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
   }
   if (atual === 'inicio' || atual === 'analise') {
-    caixa.insertAdjacentHTML('beforeend', `<button type="button" class="botao-novo" data-novo-global aria-label="Novo lançamento">${icone('mais', 20).__html}<span class="rot">Novo</span></button>`);
+    caixa.insertAdjacentHTML('beforeend', botoesLancar(html`data-novo-global`).__html);
   }
   if (antiga) marcarAba(antiga, atual);
   else norte.insertAdjacentHTML('beforeend', barra(atual).__html);
@@ -165,7 +165,7 @@ function fotografar() {
   const caixa = norte.querySelector(':scope > div:not(.barra-telas):not(.previa)');
   if (!caixa || !dadosAtuais) return;
   const no = caixa.cloneNode(true);
-  no.querySelector('.botao-novo')?.remove();
+  no.querySelector('.lancar')?.remove();
   no.querySelectorAll('.arrastando').forEach((el) => { el.classList.remove('arrastando'); el.style.transform = el.style.transition = ''; });
   fotos.set(pos, { no, y: scrollY });
 }
@@ -211,7 +211,7 @@ norte.addEventListener('click', (e) => {
   if (e.target.closest('.barra-telas [data-mais]')) abrirMais();
   if (e.target.closest('[data-voltar-tela]')) voltar();
   if (e.target.closest('[data-novo-global]')) {
-    abrirLancamento(dadosAtuais, { modo: 'saida', aoSalvar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
+    abrirLancamento(dadosAtuais, { modo: 'saida', falando: !!e.target.closest('[data-falar]'), aoSalvar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
   }
 });
 addEventListener('hashchange', () => {

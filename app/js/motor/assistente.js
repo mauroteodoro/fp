@@ -12,6 +12,7 @@ import { lerDataBR, dataBR, nomeMes, diasNoMes } from './datas.js';
 import { formatarMoeda, paraNumero } from './dinheiro.js';
 import { sugerirCategoria } from './categorizar.js';
 import { separarObservacao } from './observacao.js';
+import { corrigirNomes } from './vocabulario.js';
 import { BANCOS } from '../dados/bancos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 
@@ -571,15 +572,23 @@ const separar = (fala, dados) => separarObservacao(fala, {
   soDados: (x) => !descricaoDe(numerosFalados(x), lerValor(semAcento(numerosFalados(x)))?.trecho, dados.contas),
 });
 
-/** O que foi falado ("combustível 15 reais hoje") vira um rascunho de lançamento; sem valor, null. */
-export function entenderFala(fala, dados, hoje = new Date()) {
-  const { resto, observacao } = separar(fala, dados);
+/**
+ * O que foi falado ("combustível 15 reais hoje") vira um rascunho de lançamento;
+ * sem valor, null. Com `parcial`, o que deu para entender volta com `falta`
+ * dizendo o que perguntar ('valor' ou 'descricao'). `natureza` é a aba aberta:
+ * vale quando a fala não diz se é gasto ou entrada.
+ */
+export function entenderFala(fala, dados, hoje = new Date(), { parcial = false, natureza = 'Despesa' } = {}) {
+  const { resto, observacao } = separar(corrigirNomes(fala, dados), dados);
   const original = numerosFalados(resto);
   const t = semAcento(original);
   const v = lerValor(t);
-  if (!v) return null;
-  const receita = (VERBO_ENTRADA.test(t) && !VERBO_SAIDA.test(t)) || /\b(entrada(?! d[oa]s? )|receita|salario|freela)\b/.test(t);
-  return montarFalado(t, original, v, receita, dados, hoje, observacao);
+  if (!v && !parcial) return null;
+  const saida = VERBO_SAIDA.test(t);
+  const receita = !saida && (natureza === 'Receita' || VERBO_ENTRADA.test(t) || /\b(entrada(?! d[oa]s? )|receita|salario|freela)\b/.test(t));
+  const f = montarFalado(t, original, v, receita, dados, hoje, observacao);
+  const falta = [...(v ? [] : ['valor']), ...(f.semDescricao ? ['descricao'] : [])];
+  return falta.length > 1 ? null : { ...f, falta: falta[0] || '' };
 }
 
 /** "vence dia 10": a próxima vez que esse dia chega. Devolve { data, resto } ou null. */
@@ -599,18 +608,19 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
   const forma = /\bpix\b/.test(t) ? 'pix' : /\bdebito\b/.test(t) ? 'debito' : /\bcredito\b/.test(t) ? 'credito' : /\bem dinheiro\b|\bno dinheiro\b/.test(t) ? 'dinheiro' : /\bcartao\b|parcelad/.test(t) ? 'credito' : '';
   const cat = categoriaDita(t, dados);
   const semCat = cat ? `${original.slice(0, cat.de)} | ${original.slice(cat.ate)}` : original;
-  const descricao = descricaoDe(semCat, v.trecho, dados.contas, listaDeCategorias(dados));
+  const descricao = descricaoDe(semCat, v?.trecho, dados.contas, listaDeCategorias(dados));
   const naoPago = /\bnao (paguei|recebi|(foi|esta|ta) pag[oa])\b|\ba (pagar|receber)\b|\bvou (pagar|receber)\b|\bpendente\b|\bem aberto\b/.test(t);
   // o começo da descrição é o gasto; o resto é companhia, lugar ou motivo ("almoço com a família")
   const comeco = descricao.split(/ - | (?:com|no|na|nos|nas|em|para|pra|pro) /i)[0];
   const principal = comeco !== descricao && sugerirCategoria(comeco, { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita });
-  return rascunho(dados, {
-    natureza: receita ? 'Receita' : 'Despesa', descricao, valor: v.valor, forma, observacao,
+  const f = rascunho(dados, {
+    natureza: receita ? 'Receita' : 'Despesa', descricao, valor: v?.valor, forma, observacao,
     ...(cat ? { categoria: cat.categoria, subcategoria: cat.subcategoria } : principal || {}),
     data: p && p.tipo === 'dias' && p.de.getTime() === p.ate.getTime() ? dataBR(p.de) : '',
     vencimento: venc?.data, pago: naoPago ? false : /\bja (paguei|recebi|(foi |esta |ta )?pag[oa])\b/.test(t) ? true : null,
     parcelas: parc?.[1], fixa: /todo mes|mensal|\bfix[oa]\b/.test(t),
   }, original, hoje);
+  return descricao || cat ? f : { ...f, semDescricao: true };
 }
 
 // ---------- Entender ----------
