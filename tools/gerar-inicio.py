@@ -11,4 +11,4 @@ pasta = Path(__file__).resolve().parent.parent / 'app/marca/inicio'
 pasta.mkdir(parents=True, exist_ok=True)
 for tema, cor in CORES.items():
     for l, a, d in TELAS:
-        Image.new('RGB', (l * d, a * d), cor).quantize(2).save(pasta / f'{tema}-{l * d}x{a * d}.png')
+        Image.new('RGB', (l * d, a * d), cor).save(pasta / f'{tema}-{l * d}x{a * d}.png', optimize=True)

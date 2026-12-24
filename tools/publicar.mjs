@@ -33,7 +33,11 @@ await build({
 let primeiro = true;
 pagina = pagina.replace(ESTILO, () => { const r = primeiro ? '  <link rel="stylesheet" href="estilo/vard.css">\n' : ''; primeiro = false; return r; })
   .replace(/<!--[\s\S]*?-->\n?/g, '');
-const sw = await transform(fs.readFileSync(de('app/sw.js'), 'utf8'), { minify: true, legalComments: 'none' });
+// o primeiro quadro da abertura vai dentro do sw.js: ele responde sem ler nada antes
+const quadro = pagina.slice(0, pagina.indexOf('</div>', pagina.indexOf('class="abertura-inicial"')) + '</div>'.length);
+const fonteSw = fs.readFileSync(de('app/sw.js'), 'utf8').replace("const QUADRO = '';", () => `const QUADRO = ${JSON.stringify(quadro)};`);
+if (!fonteSw.includes('abertura-inicial\\"')) throw new Error('o primeiro quadro não entrou no sw.js');
+const sw = await transform(fonteSw, { minify: true, legalComments: 'none' });
 fs.writeFileSync(para('app/sw.js'), sw.code);
 fs.writeFileSync(para('index.html'), fs.readFileSync(de('index.html'), 'utf8').replace(/ *<!--[\s\S]*?-->\n?/g, ''));
 

@@ -13,6 +13,8 @@ const FIXOS = 'vard-fixos'; // bibliotecas com a versão no endereço: nunca mud
 const INICIO = self.registration.scope;
 const RAIZ = new URL('../', INICIO).pathname;
 const ESPERA = 1800; // rede lenta: abre com o que está guardado
+/** O começo do index.html até o primeiro quadro da abertura. tools/publicar.mjs preenche. */
+const QUADRO = '';
 const ENTRE_VARREDURAS = 10 * 60 * 1000;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -66,6 +68,7 @@ async function daRede(meta) {
  * vem em seguida, já da versão que acabou de ser conferida na rede.
  */
 async function abrirPagina() {
+  if (QUADRO) return abrirNaHora();
   const meta = await lerMeta();
   const guardada = meta && await (await caches.open(meta.cache)).match(INICIO);
   if (!guardada) {
@@ -83,6 +86,27 @@ async function abrirPagina() {
       if (corte) saida.enqueue(letras.encode(texto.slice(0, corte)));
       const t = await nova, c = t ? fimDoQuadro(t) : 0;
       saida.enqueue(letras.encode(c && corte ? t.slice(c) : texto.slice(corte)));
+      saida.close();
+    },
+  });
+  return new Response(corpo, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+/** O mesmo, sem ler nada do aparelho antes: o quadro já está neste arquivo. */
+function abrirNaHora() {
+  const letras = new TextEncoder();
+  const resto = (async () => {
+    const meta = await lerMeta();
+    const guardada = meta && await (await caches.open(meta.cache)).match(INICIO);
+    const daqui = guardada ? await guardada.text() : '';
+    return (await daRede(meta || { marca: null })) || daqui;
+  })().catch(() => '');
+  escolhendo = resto.then(() => {});
+  const corpo = new ReadableStream({
+    async start(saida) {
+      saida.enqueue(letras.encode(QUADRO));
+      const t = await resto, c = fimDoQuadro(t);
+      saida.enqueue(letras.encode(c ? t.slice(c) : '<script>document.querySelector(".abertura-inicial").textContent = ""</script><p style="position:fixed;inset:45% 24px auto;z-index:60;text-align:center;font:17px system-ui;color:#8a857b">Sem internet. Conecte e abra de novo.</p>'));
       saida.close();
     },
   });
