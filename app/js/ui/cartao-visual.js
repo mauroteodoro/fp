@@ -156,9 +156,6 @@ function desenhoDoCartao(banco, c, d, dono) {
     <span class="cc-impresso cc-impresso--${d.pos || (d.emPe ? 'meio' : 'canto')}">${seguro(numero(c))}${d.dono && dono ? html`<b>${dono}</b>` : ''}</span>`;
 }
 
-/** O cartão em miniatura, sempre deitado: o que é em pé gira com o chip para a esquerda. */
-export const cartaoMini = (c, conta) => html`<span class="cc-mini" aria-hidden="true">${cartaoVisual(c, conta, { classe: 'cc--parado' })}</span>`;
-
 /** O cartão desenhado. */
 export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = {}) {
   const banco = conta ? bancoValido(conta) : 'outros';
