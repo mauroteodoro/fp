@@ -11,14 +11,28 @@ import { FORMAS } from '../motor/cartoes.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { prepararChegadas } from '../motor/notificacao.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { chaveDaCaixa, enderecoDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa } from '../dados/caixa.js';
+import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa } from '../dados/caixa.js';
 import { abrirLancamento } from './lancamento.js';
+import { guiaAtalhos, irParaPasso } from './guia-atalhos.js';
 
 let itens = [];      // o que está na caixa
 let dono = null;
 let ultimaLeitura = 0;
 const ESPERA = 20 * 1000;
+const TESTE = 'Vard | Teste | '; // o que o próprio Vard manda ao conferir
+const CONTATO = 'norte:atalho-contato'; // { chave, quando } do último envio do Atalhos
 const resolvidas = new Set(); // já lançadas ou ignoradas: não voltam se a leitura vier atrasada
+
+/** Guarda a hora do último envio do Atalhos, mesmo quando não é um movimento. */
+function anotarContato(dados, recebidos) {
+  const doAtalho = recebidos.filter((i) => !i.texto.startsWith(TESTE));
+  if (doAtalho.length) localStorage.setItem(CONTATO, JSON.stringify({ chave: chaveDaCaixa(dados), quando: Math.max(...doAtalho.map((i) => +i.quando), ultimoContato(dados) || 0) }));
+  return recebidos;
+}
+function ultimoContato(dados) {
+  const c = JSON.parse(localStorage.getItem(CONTATO) || 'null');
+  return c && c.chave === chaveDaCaixa(dados) ? c.quando : null;
+}
 
 /** Busca o que chegou. Devolve true se a lista mudou. Sem conexão ou sem regra, fica quieta. */
 export async function buscarChegadas(dados, { agora = false } = {}) {
@@ -27,7 +41,7 @@ export async function buscarChegadas(dados, { agora = false } = {}) {
   ultimaLeitura = Date.now();
   try {
     const antes = itens.map((i) => i.id).join();
-    const novos = (await lerCaixa(dados)).filter((i) => !resolvidas.has(i.id));
+    const novos = anotarContato(dados, await lerCaixa(dados)).filter((i) => !resolvidas.has(i.id));
     if (dono !== dados) return false;
     const { descartar } = prepararChegadas(novos, dados);
     itens = novos.filter((i) => !descartar.includes(i.id));
@@ -119,30 +133,15 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
 
 // ---------- Tela que ensina a ligar ----------
 
-const copiavel = (rotulo, texto) => html`<div class="cheg-copia"><span><small>${rotulo}</small><code>${texto}</code></span>
-  <button type="button" class="botao botao--vidro botao--p" data-copiar="${texto}"><span class="rot">Copiar</span></button></div>`;
-
-const passos = (dados) => html`<ol class="cheg-passos">
-  <li><b>Crie o atalho</b><p>No app Atalhos, toque em + e dê o nome Vard.</p></li>
-  <li><b>Escolha quando ele roda</b><p>Na edição, abra Automação e escolha Notificação. Em App, marque os seus bancos. Em filtro, escolha Mensagem contém:</p>${copiavel('Filtro', 'R$')}</li>
-  <li><b>Junte o texto</b><p>Adicione a ação Texto. Dentro dela, coloque as variáveis da notificação nesta ordem, separadas por uma barra em pé: App | Título | Mensagem.</p></li>
-  <li><b>Mande para o Vard</b><p>Adicione a ação Obter Conteúdo de URL e cole o seu endereço:</p>${copiavel('Seu endereço (não mostre a ninguém)', enderecoDaCaixa(dados))}
-    <p>Abra os detalhes da ação: Método POST e Corpo do Pedido JSON. Depois adicione, um dentro do outro:</p>
-    ${copiavel('1. Dicionário com a chave', 'fields')}${copiavel('2. Dentro dele, Dicionário com a chave', 'texto')}${copiavel('3. Dentro dele, Texto com a chave', 'stringValue')}
-    <p>No valor do último, escolha a variável Texto do passo 3.</p></li>
-  <li><b>Deixe rodar sozinho</b><p>Nas informações do atalho, em Privacidade, ligue Permitir com a Tela Bloqueada. Em Biblioteca, Automação, confira se ela está ligada: ela nasce desligada.</p></li>
-</ol>`;
-
 export function montarNotificacoes(caixa, dados) {
   const raiz = document.createElement('div');
   caixa.replaceChildren(raiz);
   const desenhar = () => montar(raiz, html`<section class="inicio conf cheg-tela">
     <header class="extrato__topo"><h1 class="extrato__titulo">Notificações</h1></header>
     <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar.</p>
-    ${chaveDaCaixa(dados) ? html`${passos(dados)}
-      <button type="button" class="botao botao--branco" data-testar>Testar o recebimento</button>
+    ${chaveDaCaixa(dados) ? html`<div data-guia-caixa>${guiaAtalhos(dados)}</div>
       <p class="suave pequeno" data-resultado role="status"></p>
-      <div class="cheg-tela__fim"><button type="button" data-trocar>Trocar o endereço</button><button type="button" data-desligar>Desligar</button></div>`
+      <div class="cheg-tela__fim"><button type="button" data-testar>Testar</button><button type="button" data-trocar>Trocar o endereço</button><button type="button" data-desligar>Desligar</button></div>`
       : html`<button type="button" class="botao botao--branco" data-ligar>Começar</button>`}
   </section>`);
   desenhar();
@@ -157,23 +156,33 @@ export function montarNotificacoes(caixa, dados) {
   raiz.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.copiar) {
+    if (b.dataset.guia) {
+      irParaPasso(b.dataset.guia);
+      const guia = raiz.querySelector('[data-guia-caixa]');
+      montar(guia, guiaAtalhos(dados));
+      guia.querySelector('h2').focus({ preventScroll: true });
+      if (guia.getBoundingClientRect().top < 80) guia.scrollIntoView();
+    } else if (b.dataset.copiar) {
       try { await navigator.clipboard.writeText(b.dataset.copiar); avisar('Copiado.', 'sucesso'); } catch { avisar('Não deu para copiar. Segure o dedo no texto.', 'erro'); }
     } else if (b.hasAttribute('data-ligar')) mudar(b, ligarCaixa, 'Endereço criado.');
     else if (b.hasAttribute('data-trocar')) mudar(b, ligarCaixa, 'Endereço trocado. Atualize o atalho.');
     else if (b.hasAttribute('data-desligar')) mudar(b, desligarCaixa, 'Desligado.');
     else if (b.hasAttribute('data-testar')) {
       const res = raiz.querySelector('[data-resultado]');
-      b.disabled = true; res.textContent = 'Testando…';
+      b.disabled = true; res.textContent = 'Conferindo…';
       try {
-        const id = await deixarNaCaixa(dados, 'Vard | Teste | Teste do Vard');
-        const chegou = (await lerCaixa(dados)).some((i) => i.id === id);
+        const id = await deixarNaCaixa(dados, `${TESTE}Teste do Vard`);
+        const recebidos = await lerCaixa(dados);
         await tirarDaCaixa(dados, id);
-        res.textContent = chegou ? 'Funcionou: o Vard está pronto para receber.' : 'O teste foi enviado, mas não chegou. Tente de novo.';
+        anotarContato(dados, recebidos);
+        const contato = ultimoContato(dados);
+        res.textContent = !recebidos.some((i) => i.id === id) ? 'O teste foi enviado, mas não chegou. Tente de novo.'
+          : contato ? `Tudo certo: o atalho falou com o Vard em ${hora(new Date(contato))}.`
+            : 'O Vard está pronto para receber. O atalho ainda não mandou nada.';
       } catch (erro) {
         console.warn('Norte: teste da caixa', erro?.status || erro);
         res.textContent = erro?.status === 403 ? 'O Vard ainda não tem permissão para receber: falta publicar a regra no Firebase.' : 'Não deu para testar agora. Confira a conexão.';
-      } finally { b.disabled = false; }
+      } finally { b.disabled = false; res.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
     }
   });
 }
