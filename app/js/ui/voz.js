@@ -10,7 +10,7 @@ const instalado = () => navigator.standalone === true || matchMedia('(display-mo
 const Reconhecimento = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 export const escutaDireto = () => !!Reconhecimento() && !(iOS() && instalado());
 
-const EXEMPLO = '“combustível 15 reais hoje”';
+const EXEMPLO = '“combustível 25 reais no Pix, observação: pagar minha mãe”';
 
 /**
  * Abre o quadro de voz dentro de `caixa`. `aoFalar(texto)` recebe o que foi dito
