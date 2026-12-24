@@ -1,0 +1,10 @@
+    // Vard: notificações do banco deixadas pelo app Atalhos.
+    // Quem tem a chave só consegue deixar um texto curto; ler e apagar, só a própria pessoa.
+    match /caixa/{uid}/{chave}/{item} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if chave.size() == 32
+        && chave == get(/databases/$(database)/documents/userData/$(uid)).data.caixaNotificacoes
+        && request.resource.data.keys().hasOnly(['texto'])
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() <= 600;
+    }

@@ -24,7 +24,7 @@ async function preparar(pasta) {
   const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
 
   /** Abre o app. `popup` escolhe o que a janela do Google faz; `entrar: false` para no login. */
-  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas } = {}) {
+  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas, ignorar } = {}) {
     const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 2, hasTouch: largura < 800, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: dados }));
     if (rotas) await rotas(ctx);
@@ -38,7 +38,7 @@ async function preparar(pasta) {
     await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });
     await pg.clock.resume();
     pg.on('pageerror', (e) => erros.push(`${tela} ${largura}: ${e.stack}`));
-    pg.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+    pg.on('console', (m) => { if (m.type() === 'error' && !ignorar?.test(m.text())) erros.push(m.text()); });
     await pg.goto(`http://localhost:${servidor.address().port}/app/#/${tela}`);
     await pg.evaluate(() => document.fonts.ready);
     await pg.waitForSelector('.login');

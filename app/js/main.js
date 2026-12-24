@@ -22,6 +22,7 @@ import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarBackup } from './telas/backup.js';
 import { montarSobre } from './telas/sobre.js';
+import { montarNotificacoes, buscarChegadas, avisoChegadas, abrirChegadas } from './telas/chegadas.js';
 import { montarConfiguracoes } from './telas/configuracoes.js';
 import { abrirLancamento, botoesLancar } from './telas/lancamento.js';
 import { ligarDeslizar } from './ui/deslizar.js';
@@ -30,7 +31,7 @@ import { ligarOpcoes } from './ui/opcoes.js';
 import { abrirAssistente } from './telas/assistente.js';
 import { montarPerfil } from './telas/perfil.js';
 import { icone } from './ui/icones.js';
-import { abrirFolha } from './ui/folha.js';
+import { abrirFolha, folhaAberta } from './ui/folha.js';
 import { topoFolha } from './ui/campos.js';
 import { aplicarOcultos } from './ui/valores.js';
 import { html, montar, avisar, seguro } from './ui/dom.js';
@@ -66,7 +67,7 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', ajustes: 'Configurações' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -130,13 +131,18 @@ function mostrarTela() {
   else if (atual === 'contas') montarContas(caixa, dadosAtuais);
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
+  else if (atual === 'notificacoes') montarNotificacoes(caixa, dadosAtuais);
   else if (atual === 'sobre') montarSobre(caixa);
   else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { email: dadosAtuais.conta?.email, sair });
   else if (atual === 'perfil') {
     const guia = location.hash === '#/perfil/guia';
     if (guia) history.replaceState(history.state, '', '#/perfil');
     montarPerfil(caixa, dadosAtuais, { abrirGuia: guia, aoMudar: atualizarBarra });
-  } else montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
+  } else {
+    montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
+    const aviso = avisoChegadas(dadosAtuais);
+    if (aviso) caixa.insertAdjacentHTML('afterbegin', aviso.__html);
+  }
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
   if (!NA_BARRA.some(([x]) => x === atual) || (history.state?.de && atual !== 'inicio')) {
     caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela"><button type="button" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
@@ -149,6 +155,16 @@ function mostrarTela() {
   document.body.classList.add('com-barra');
   scrollTo(0, 0);
 }
+/** Refaz a tela no mesmo ponto da rolagem. */
+const refazerTela = () => { const y = scrollY; mostrarTela(); scrollTo(0, y); };
+/** O que o banco avisou enquanto o app estava fechado. */
+async function conferirChegadas() {
+  if (!dadosAtuais || document.hidden) return;
+  const mudou = await buscarChegadas(dadosAtuais);
+  // com uma janela aberta o aviso espera a próxima vez que a Carteira aparecer
+  if (mudou && telaDoEndereco() === 'inicio' && !folhaAberta()) refazerTela();
+}
+document.addEventListener('visibilitychange', conferirChegadas);
 /** Redesenha a tela quando o assistente salva algo, sem fechar a conversa. */
 const conversar = (opcoes) => abrirAssistente(dadosAtuais, { ...opcoes, aoMudar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
 // O caminho andado dentro do app: cada tela aberta tem um número no histórico.
@@ -208,6 +224,7 @@ function atualizarBarra() {
 }
 norte.addEventListener('click', (e) => {
   if (e.target.closest('[data-assistente]')) { conversar(); return; }
+  if (e.target.closest('[data-chegadas]')) { abrirChegadas(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('.barra-telas [data-mais]')) abrirMais();
   if (e.target.closest('[data-voltar-tela]')) voltar();
   if (e.target.closest('[data-novo-global]')) {
@@ -290,5 +307,6 @@ aoMudarSessao(async (usuario) => {
     paginaPronta();
     telaPronta();
     await debitar(dados);
+    conferirChegadas();
   } catch (e) { falha(e); paginaPronta(); }
 });

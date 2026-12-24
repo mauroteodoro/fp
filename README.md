@@ -12,5 +12,6 @@ Não há build. Basta servir a pasta com qualquer servidor estático, por exempl
 - `app/js/dados/`: leitura do Firestore e adaptação dos dados. Toda gravação passa por `gravacao.js`, que faz um backup antes da primeira gravação da sessão.
 - `app/js/telas/` e `app/js/ui/`: telas e componentes; `app/estilo/`: visual (tokens em `tokens.css`).
 - `tests/motor/`: testes dos cálculos (`npm test`, só precisa do Node 20+). Alguns comparam com o código do app antigo, guardado em `tests/legado/` só para isso.
+- `firestore-caixa.rules`: trecho que as regras do Firestore precisam ter para o Vard receber as notificações do banco pelo app Atalhos.
 - `tests/navegador/`: conferências das telas com Firebase falso (precisam do Playwright).
 - `app/sw.js` e `app/js/ui/atualizacao.js`: o app percebe cada publicação e se atualiza sozinho. Em `localhost` ficam desligados, para o cache não atrapalhar (`localStorage['norte:sw'] = 1` liga).
