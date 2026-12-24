@@ -5,8 +5,8 @@
 
 .cal-controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 var(--vao); }
 /* Com o botão de voltar na tela, Mês/Ano sobem para a linha dele */
-.voltar-tela ~ .calendario .cal-controles { margin: -45px 0 var(--vao) 52px; }
-@media (min-width: 900px) { .voltar-tela ~ .calendario .cal-controles { margin-top: -57px; } }
+.voltar-tela ~ .calendario .cal-controles { margin: -47px 0 var(--vao) 52px; }
+@media (min-width: 900px) { .voltar-tela ~ .calendario .cal-controles { margin-top: -59px; } }
 .cal-vista { width: 168px; }
 .cal-vista .segmento__op > span { height: 32px; line-height: 32px; }
 .cal-topo { display: flex; align-items: center; gap: 8px; margin-bottom: var(--vao); }
