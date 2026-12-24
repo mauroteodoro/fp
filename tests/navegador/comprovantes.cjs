@@ -38,6 +38,24 @@ const { preparar } = require('./comum.cjs');
       return [4, -4].map((dy) => { ev('touchstart', 0); const c = ev('touchmove', dy); ev('touchend', dy); return c; });
     });
     conferir(!cancelados.some(Boolean), `${n}: o toque escorregado foi cancelado`);
+    // abre ao soltar o dedo, mesmo que o clique nunca chegue; rolar a lista não abre
+    let abertos = 0;
+    pg.on('filechooser', () => { abertos++; });
+    const arrastar = (dy) => pg.$eval('.folha [data-adicionar-anexo]', (el, d) => {
+      const r = el.getBoundingClientRect(); const x = r.x + 20, y = r.y + 20;
+      for (const [tipo, m] of [['touchstart', 0], ['touchend', d]]) { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y + m }); el.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tipo === 'touchend' ? [] : [t], changedTouches: [t] })); }
+    }, dy);
+    await arrastar(6); await espera(pg);
+    conferir(abertos === 1, `${n}: sem o clique, abriu ${abertos}`);
+    await arrastar(40); await espera(pg);
+    conferir(abertos === 1, `${n}: rolar abriu o seletor`);
+    await espera(pg, 500);
+    // vinte toques seguidos, cancelando o seletor: abre uma vez em cada um
+    for (let i = 0; i < 20; i++) { await pg.tap('.folha [data-adicionar-anexo]'); await espera(pg, 60); }
+    conferir(abertos === 21, `${n}: 20 toques abriram ${abertos - 1}`);
+    await espera(pg, 800);
+    await pg.click('.folha [data-adicionar-anexo]'); await espera(pg);
+    conferir(abertos === 22, `${n}: o clique do mouse não abriu`);
     const s1 = await tocar();
     await pg.$eval('.folha [data-galeria]', (e) => { e.innerHTML = String(e.innerHTML); });
     await s1.setFiles([arq('a.png'), arq('b.png')]);
