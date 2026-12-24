@@ -95,7 +95,7 @@ const editor = (y, blocos, { cab = cabNovo, rodape = barra() } = {}) => tela(htm
 const ficha = (conteudo, classe = '') => html`<span class="ip-ficha ${classe}">${conteudo}</span>`;
 const fecharBloco = html`<span class="ip-x">${tr('xis', 'branco')}</span>`;
 
-const NOME_NO_IPHONE = { caixa: 'CAIXA', xp: 'XP Investimentos' };
+const NOME_NO_IPHONE = { caixa: 'CAIXA', xp: 'Investimentos' };
 /** Como o app do banco se chama no iPhone. */
 export const nomeDoApp = (id) => NOME_NO_IPHONE[id] || BANCOS[id].nome;
 const marcaDoApp = (id) => (ICONES[`b_${id}`] ? ic(`b_${id}`, 54) : html`<i class="ip-logo"><img src="${logoDoBanco(id)}" alt=""></i>`);
