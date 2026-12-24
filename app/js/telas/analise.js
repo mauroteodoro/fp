@@ -139,10 +139,12 @@ function detalhar(nome, itens, tipos = []) {
     <li><span><b>${l.descricao || 'Sem descrição'}</b><small>${l._data ? `${String(l._data.getDate()).padStart(2, '0')}/${String(l._data.getMonth() + 1).padStart(2, '0')}` : ''}${l.subcategoria ? ` · ${l.subcategoria}` : ''}</small></span>${valor(l._valor)}</li>`)}</ul>`, { rotulo: nome });
 }
 
-export function montarAnalise(alvo, dados) {
+/** `mesAtual`: abre no mês de hoje (vindo do cartão de categorias da Carteira). */
+export function montarAnalise(alvo, dados, { mesAtual = false } = {}) {
   categorias = listaDeCategorias(dados);
   const hoje = new Date();
-  if (visao.ano === null) { visao.ano = hoje.getFullYear(); visao.mes = hoje.getMonth(); }
+  if (mesAtual) visao.modo = 'mes';
+  if (mesAtual || visao.ano === null) { visao.ano = hoje.getFullYear(); visao.mes = hoje.getMonth(); }
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
   const renderizar = () => { montar(raiz, telaAnalise(dados, new Date())); animarContagens(raiz); };

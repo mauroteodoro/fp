@@ -87,7 +87,7 @@ function confirmarApagar(l) {
   </div>` : ''}
   <div class="folha__acoes">
     <button type="button" class="botao botao--perigo-cheio" data-confirmar-apagar="${l.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
-    <button type="button" class="botao botao--vidro" data-voltar="${l.id}">Voltar</button>
+    <button type="button" class="botao botao--vidro" data-folha-voltar>Voltar</button>
   </div>`;
 }
 
@@ -145,10 +145,8 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
       if (await mudar({ docs: [{ ...bruto(d.naoE), recebimento: 'outro' }] }, 'Certo: ele conta como outra entrada.')) { atualizar(); abrir(d.naoE); }
     } else if (d.editar) {
       const l = itemPorId(d.editar);
-      fl.fechar();
-      abrirLancamento(dados, { modo: 'editar', item: { ...bruto(d.editar), vencimento: l.vencimento }, aoSalvar: renderizar });
-    } else if (d.apagar) fl.trocar(confirmarApagar(itemPorId(d.apagar)));
-    else if (d.voltar) abrir(d.voltar);
+      abrirLancamento(dados, { sobre: true, modo: 'editar', item: { ...bruto(d.editar), vencimento: l.vencimento }, aoSalvar: renderizar });
+    } else if (d.apagar) fl.avancar(confirmarApagar(itemPorId(d.apagar)));
     else if (d.confirmarApagar) {
       const escopo = fl.corpo.querySelector('[name="escopoApagar"]:checked')?.value || 'todas';
       const r = apagarLancamento(bruto(d.confirmarApagar), todos(), { escopo, ano: estado.ano, mes: estado.mes });

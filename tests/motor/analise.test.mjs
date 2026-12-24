@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { porCategoria, porTipo, habitos, variacao, resumoDoMes } from '../../app/js/motor/analise.js';
+import { porCategoria, porTipo, habitos, variacao, resumoDoMes, ritmoDoMes } from '../../app/js/motor/analise.js';
 
 const gasto = (descricao, v, categoria, subcategoria) => ({ descricao, _valor: v, categoria, subcategoria });
 
@@ -36,4 +36,32 @@ test('análise: vale o que foi marcado; o nome só conta sem marca e dentro da c
   ]);
   assert.deepEqual(h.map((x) => [x.id, x.valor]), [['delivery', 50], ['aplicativo', 27]]);
   assert.deepEqual(porTipo([gasto('Gasolina', 100, 'Transporte'), gasto('Ônibus', 5, 'Transporte'), gasto('Uber', 20, 'Transporte', 'Aplicativo')]).map((t) => t.nome), ['Combustível', 'Aplicativo', 'Transporte público']);
+});
+
+const doDia = (id, vencimento, valor) => ({ id, descricao: `g${id}`, valor: String(valor), natureza: 'Despesa', pago: true, vencimento });
+const base = (lancamentos) => ({ perfil: {}, contas: [], configHolerite: {}, recebimentos: {}, saldoBaseMensal: {}, lancamentos });
+
+test('ritmo: até hoje contra o mesmo dia do mês passado; o que vence depois fica à parte', () => {
+  const dados = base([
+    doDia(1, '02/12/2026', 100), doDia(2, '24/12/2026', 50), doDia(3, '28/12/2026', 30),
+    doDia(4, '10/11/2026', 200), doDia(5, '24/11/2026', 20), doDia(6, '25/11/2026', 999),
+  ]);
+  const hoje = new Date(2026, 11, 24);
+  const r = ritmoDoMes(dados, hoje);
+  assert.equal(r.gasto, 150);
+  assert.deepEqual(r.antes, { mes: 10, dia: 24, gasto: 220 });
+  assert.equal(r.porVir.valor, 30);
+  assert.equal(r.gasto + r.porVir.valor, resumoDoMes(dados, 2026, 11, hoje).gasto);
+  assert.equal(r.acumulado.length, 25);
+  assert.equal(r.acumuladoAntes.length, 25);
+  assert.deepEqual(r.dias.filter((d) => d.itens.length).map((d) => [d.dia, d.valor]), [[2, 100], [24, 50]]);
+});
+
+test('ritmo: no último dia compara com o mês passado inteiro; em mês mais curto, até o último dia dele', () => {
+  const nov30 = ritmoDoMes(base([doDia(1, '31/10/2026', 70), doDia(2, '01/11/2026', 10)]), new Date(2026, 10, 30));
+  assert.deepEqual(nov30.antes, { mes: 9, dia: 31, gasto: 70 });
+  const mar30 = ritmoDoMes(base([doDia(1, '28/02/2027', 40)]), new Date(2027, 2, 30));
+  assert.deepEqual(mar30.antes, { mes: 1, dia: 28, gasto: 40 });
+  const jan = ritmoDoMes(base([doDia(1, '05/12/2026', 40)]), new Date(2027, 0, 5));
+  assert.deepEqual(jan.antes, { mes: 11, dia: 5, gasto: 40 });
 });

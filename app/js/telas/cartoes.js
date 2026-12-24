@@ -56,7 +56,7 @@ export function cartoesDasContas(dados, ids) {
 
 // ---------- Cadastro ----------
 
-export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {}) {
+export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre = false } = {}) {
   const bancos = opcoesDeBanco(dados, cartao?.contaId || contaId);
   // começa pelo banco: só vem escolhido se veio de dentro de um, ou se há um só
   const meus = bancos.filter(([id]) => !semConta(id));
@@ -94,7 +94,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar } = {})
       ${interruptor('debitoAutomatico', 'Débito automático', c.debitoAutomatico, 'No vencimento, a fatura sai da conta sozinha')}
     </div>
     </div>
-    </div>`), { rotulo: 'Cartão', aoFechar: () => {} });
+    </div>`), { rotulo: 'Cartão', sobre });
   const form = folha.corpo.querySelector('form');
   const final = form.elements.final;
   final.value = c.final;
@@ -247,7 +247,7 @@ function corpoCartao(dados, c, ref, confirmando) {
     </div></div>`;
 }
 
-export function abrirCartao(dados, id, { aoMudar } = {}) {
+export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
   const acharCartao = () => (dados.cartoes || []).find((c) => c.id === id);
   let cartao = acharCartao();
   if (!cartao) return;
@@ -260,12 +260,13 @@ export function abrirCartao(dados, id, { aoMudar } = {}) {
   let confirmando = false, apagando = false, gravando = false;
   const folha = abrirFolha(corpoCartao(dados, cartao, ref, false), {
     rotulo: `Cartão final ${cartao.final}`,
+    sobre,
     aoClicar: async (e, fl) => {
       const b = e.target.closest('button');
       if (!b || gravando) return;
       const redesenhar = () => {
         fl.corpo.classList.add('cc-parada'); // trocar de fatura não repete a entrada do cartão
-        montar(fl.corpo, corpoCartao(dados, cartao, ref, confirmando));
+        fl.trocar(corpoCartao(dados, cartao, ref, confirmando), { manterRolagem: true });
       };
       if (b.dataset.fatura) {
         const d = new Date(ref.ano, ref.mes + Number(b.dataset.fatura), 1);
@@ -283,8 +284,7 @@ export function abrirCartao(dados, id, { aoMudar } = {}) {
           b.disabled = false;
         } finally { gravando = false; }
       } else if (b.hasAttribute('data-editar-cartao')) {
-        fl.fechar();
-        abrirFormCartao(dados, { cartao, aoMudar });
+        abrirFormCartao(dados, { cartao, aoMudar, sobre: true });
       } else if (b.hasAttribute('data-apagar-cartao')) {
         if (!apagando) { apagando = true; b.querySelector('.rot').textContent = 'Tocar de novo para apagar'; return; }
         gravando = true;

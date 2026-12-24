@@ -3,6 +3,7 @@
 // ajustes de saldo. Sem DOM e sem alterar os dados.
 import { extratoDoMes } from './extrato.js';
 import { previstasDoMes } from './recebimentos.js';
+import { diasNoMes } from './datas.js';
 
 const centavos = (n) => Math.round(n * 100) / 100;
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -87,4 +88,40 @@ export function resumoDoAno(dados, ano, hoje = new Date()) {
   const contam = ano === hoje.getFullYear() ? meses.slice(0, hoje.getMonth() + 1) : meses;
   const soma = (campo) => centavos(contam.reduce((s, m) => s + m[campo], 0));
   return { ano, meses, entradas: soma('entradas'), gasto: soma('gasto'), saidas: contam.flatMap((m) => m.saidas) };
+}
+
+/**
+ * O ritmo do mês: quanto já saiu até hoje, dia a dia, contra o mês passado no
+ * mesmo dia. O que vence depois de hoje fica à parte (`porVir`), para os dois
+ * totais da Carteira se explicarem: gasto + porVir.valor = gastos do mês.
+ * `acumulado` e `acumuladoAntes` começam em 0 e têm um ponto por dia até hoje.
+ */
+export function ritmoDoMes(dados, hoje = new Date()) {
+  const ano = hoje.getFullYear(), mes = hoje.getMonth(), dia = hoje.getDate();
+  const antes = new Date(ano, mes - 1, 1);
+  const ultimoAntes = diasNoMes(antes.getFullYear(), antes.getMonth());
+  const diaDe = (l) => l._data?.getDate() || 1;
+  const porDia = (saidas) => {
+    const dias = Array.from({ length: dia }, (_, i) => ({ dia: i + 1, valor: 0, itens: [] }));
+    for (const l of saidas) {
+      const d = dias[diaDe(l) - 1];
+      if (d) { d.valor = centavos(d.valor + l._valor); d.itens.push(l); }
+    }
+    return dias;
+  };
+  const acumular = (dias) => dias.reduce((s, d) => [...s, centavos(s.at(-1) + d.valor)], [0]);
+  const { saidas, gasto: total } = resumoDoMes(dados, ano, mes, hoje);
+  const saidasAntes = resumoDoMes(dados, antes.getFullYear(), antes.getMonth(), hoje).saidas;
+  const dias = porDia(saidas);
+  const acumulado = acumular(dias);
+  // no último dia do mês, compara com o mês passado inteiro (30 contra 31 dias)
+  const fechou = dia === diasNoMes(ano, mes);
+  const acumuladoAntes = acumular(porDia(fechou && ultimoAntes > dia ? saidasAntes.map((l) => (diaDe(l) > dia ? { ...l, _data: hoje } : l)) : saidasAntes));
+  const itensPorVir = saidas.filter((l) => diaDe(l) > dia).sort((a, b) => a._data - b._data);
+  return {
+    dia, dias, acumulado, acumuladoAntes, total,
+    gasto: acumulado.at(-1),
+    antes: { mes: antes.getMonth(), dia: fechou ? ultimoAntes : Math.min(dia, ultimoAntes), gasto: acumuladoAntes.at(-1) },
+    porVir: { itens: itensPorVir, valor: centavos(itensPorVir.reduce((s, l) => s + l._valor, 0)) },
+  };
 }

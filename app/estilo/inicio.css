@@ -257,3 +257,15 @@
 .ini-fatura__valor { font-size: 23px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
 .ini-fatura small { font-size: 12.5px; color: var(--texto-2); }
 @media (max-width: 370px) { .ini-fatura { padding: 16px 12px; } .ini-fatura__valor { font-size: 19px; } .ini-fatura__topo b { font-size: 13.5px; } .ini-fatura__topo .selo { width: 28px; height: 28px; } .ini-fatura__topo { gap: 5px; margin-right: 14px; } .ini-fatura .ini-vidro__seta { right: 8px; } .ini-vidro__total { font-size: 30px; } }
+/* Pé do cartão de categorias e o ritmo contra o mês passado */
+.ini-gastos__pe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 4px; font-size: 14px; color: var(--texto-2); }
+.ini-gastos__pe .ini-gastos__quantas { margin: 0 0 0 auto; }
+.ini-ritmo__selo { justify-self: start; }
+.ini-grafico__antes { fill: none; stroke: var(--texto-2); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; stroke-linejoin: round; }
+.ini-ritmo__legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 12.5px; color: var(--texto-2); }
+.ini-ritmo__legenda > span { display: inline-flex; align-items: center; gap: 6px; }
+.ini-ritmo__legenda i { width: 16px; border-top: 2.5px solid var(--perda); border-radius: 2px; }
+.ini-ritmo__legenda i.antes { border: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--texto-2) 0 3px, transparent 3px 6px); }
+.ritmo > .ini-vidro:active { transform: none; }
+.ritmo__nota { padding: 10px 0 4px; }
+@media (max-width: 350px) { .ini-vidro .ini-ritmo__selo { font-size: 11.5px; padding-inline: 6px; white-space: nowrap; letter-spacing: -.01em; } }

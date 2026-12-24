@@ -37,7 +37,8 @@ html { scrollbar-gutter: stable; }
 /* O X e o que fica ao lado dele (etiqueta, logo do banco) nunca se cortam. */
 .folha__topo { gap: 12px; min-height: 40px; }
 .folha__topo > :first-child { min-width: 0; }
-.folha__topo [data-fechar] { flex: none; }
+.folha__topo [data-fechar], .folha__topo [data-folha-voltar] { flex: none; }
+.folha__topo--volta > :nth-child(2) { margin-right: auto; }
 /* Lançar falando */
 .lanc-titulo { display: flex; align-items: center; justify-content: space-between; gap: var(--vao); }
 .lanc-titulo .folha__titulo { min-width: 0; }
@@ -66,6 +67,7 @@ html { scrollbar-gutter: stable; }
 body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)); }
 .folha-fundo.saindo { opacity: 0; pointer-events: none; transition: opacity .14s ease-out; }
 .folha-fundo.saindo .folha { transform: translateY(36px); transition: transform .14s ease-in; }
+.folha-fundo--sobre, .folha-fundo--parada, .folha-fundo--parada .folha { animation: none; }
 @keyframes subir-folha { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes aparecer-fundo { from { opacity: 0; } }
 
