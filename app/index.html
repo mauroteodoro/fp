@@ -7,20 +7,24 @@
     /* Aplica o tema salvo antes da primeira pintura (sem piscar). Ver js/ui/tema.js. */
     (function () {
       var p; try { p = localStorage.getItem('norte:tema'); } catch (e) {}
+      var noModo = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+      /* Ícone recém-instalado no iPhone: começa no modo do aparelho, o mesmo da tela de lançamento que ele guardou. */
+      try { if (!p && navigator.standalone && !localStorage.getItem('norte:nome')) localStorage.setItem('norte:tema', p = 'sistema'); } catch (e) {}
       if (p !== 'escuro' && p !== 'sistema') p = 'claro';
-      var t = p === 'sistema' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : p;
+      var t = p === 'sistema' ? noModo : p;
       document.documentElement.dataset.tema = t;
       /* As cores do sistema já nascem as do tema: trocar uma clara pela escura no caminho aparece como uma piscada.
          Instalado no iPhone não há theme-color: ele pintaria em volta da janela um tom diferente do da página. */
       var meta = function (nome, valor) { var m = document.createElement('meta'); m.name = nome; m.content = valor; document.head.appendChild(m); };
       meta('color-scheme', t === 'claro' ? 'light' : 'dark');
       if (!navigator.standalone) meta('theme-color', t === 'claro' ? '#F2EFE8' : '#000000');
-      /* A tela que o iPhone mostra antes de o app pintar, na cor do tema. Ele a guarda ao "Adicionar à Tela de Início".
+      /* A tela que o iPhone mostra antes de o app pintar, na cor do modo do aparelho (o tema escolhido
+         no ícone antigo não chega aqui). Ele a guarda ao "Adicionar à Tela de Início".
          Uma imagem lisa por tamanho de tela: tools/gerar-inicio.py. */
       if (/iPhone/.test(navigator.userAgent)) {
         var l = document.createElement('link'), d = devicePixelRatio;
         l.rel = 'apple-touch-startup-image';
-        l.href = 'marca/inicio/' + t + '-' + Math.min(screen.width, screen.height) * d + 'x' + Math.max(screen.width, screen.height) * d + '.png';
+        l.href = 'marca/inicio/' + noModo + '-' + Math.min(screen.width, screen.height) * d + 'x' + Math.max(screen.width, screen.height) * d + '.png';
         document.head.appendChild(l);
       }
       /* A abertura toca uma vez por sessão: marca já, para o V aparecer na hora. */
