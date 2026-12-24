@@ -2,6 +2,8 @@
 // de cada vez, na ordem em que foram feitas. O que ainda não chegou fica também
 // guardado no aparelho: se o app fechar no meio, segue no próximo acesso.
 import { escrever } from '../firebase.js';
+import { montarEnvios } from './registro.js';
+import { confirmarNaCopia } from './copia.js';
 
 const chave = (uid) => `norte:a-enviar:${uid}`;
 const lerGuardado = (uid) => { try { return JSON.parse(localStorage.getItem(chave(uid))) || []; } catch { return []; } };
@@ -29,11 +31,16 @@ export async function insistir(fn) {
   }
 }
 
-const passo = ({ tipo, caminho, dados }) => (tipo === 'apagar' ? escrever.apagar(caminho) : tipo === 'campos' ? escrever.campos(caminho, dados) : escrever.documento(caminho, dados));
-/** Primeiro grava tudo, só depois apaga. */
-async function executar(passos) {
-  await Promise.all(passos.filter((p) => p.tipo !== 'apagar').map(passo));
-  await Promise.all(passos.filter((p) => p.tipo === 'apagar').map(passo));
+/** Mudanças na lista do documento principal (dados/registro.js), até onde este aparelho sabe. */
+let naLista = 0;
+export const lembrarLista = (n) => { naLista = n; };
+
+/** Primeiro grava tudo, só depois apaga; cada envio leva o registro do que mudou. */
+async function executar(uid, passos) {
+  for (const { passos: envio, id } of montarEnvios(uid, passos, naLista)) {
+    await escrever.juntos(envio);
+    if (id) { naLista += 1; confirmarNaCopia(uid, envio, id); } else if (envio.some((p) => p.dados?.mudancas)) naLista = 0;
+  }
 }
 
 /**
@@ -49,7 +56,7 @@ export function enfileirar(uid, passos, { antes, desfazer, id = `${Date.now()}-$
   fila = fila.then(async () => {
     try {
       await antes?.();
-      await insistir(() => executar(passos));
+      await insistir(() => executar(uid, passos));
     } catch (erro) {
       console.warn('Norte: falha ao gravar', erro);
       desfazer?.();
