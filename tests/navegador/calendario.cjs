@@ -18,22 +18,32 @@ const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
     const { ctx, pg } = await abrir({ tema, largura, rotas: bcb(true) });
     await pg.click('[data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(300);
     await print(pg, `${n}-0-mais`);
-    await pg.click('[data-ir="calendario"]'); await pg.waitForSelector('.cal-grade'); await pg.waitForTimeout(500);
+    await pg.click('[data-ir="calendario"]'); await pg.waitForSelector('.cal-fita'); await pg.waitForTimeout(500);
     conferir(await pg.locator('.cal-dia').count() === 31, `${n}: 31 dias`);
-    conferir(await pg.locator('.cal-bolha').count() > 0, `${n}: há bolhas nos dias`);
-    await semVazar(pg, '.calendario', `${n} mês`);
-    const fora = await pg.$$eval('.cal-bolha', (els) => els.filter((e) => { const b = e.getBoundingClientRect(), c = e.parentElement.getBoundingClientRect(); return b.width > c.width || Math.abs(b.width - b.height) > 0.5 || Math.abs((b.left + b.width / 2) - (c.left + c.width / 2)) > 0.6; }).length);
-    conferir(!fora, `${n}: bolha torta ou maior que o dia (${fora})`);
-    // Escondendo os valores, nenhum tamanho ou cor entrega quanto foi
+    conferir(await pg.locator('.cal-dia__marcas i').count() > 0, `${n}: há marcas nos dias`);
+    const semana = () => pg.evaluate(() => { const f = document.querySelector('.cal-fita').getBoundingClientRect(); return [...document.querySelectorAll('.cal-dia')].filter((e) => { const r = e.getBoundingClientRect(); return r.left >= f.left - 1 && r.right <= f.right + 1; }).map((e) => Number(e.dataset.dia)); });
+    conferir(String(await semana()) === '20,21,22,23,24,25,26', `${n}: a fita abre na semana de hoje (${await semana()})`);
+    // Escondendo os valores, a cor da marca não entrega se entrou ou saiu
     await pg.evaluate(() => document.documentElement.classList.add('ocultar-valores'));
-    const jeitos = await pg.$$eval('.cal-bolha:not(.cal-bolha--prog)', (els) => new Set(els.map((e) => `${Math.round(e.getBoundingClientRect().width)} ${getComputedStyle(e).backgroundColor}`)).size);
-    conferir(jeitos === 1, `${n}: valores escondidos, bolhas iguais (${jeitos})`);
+    const jeitos = await pg.$$eval('.cal-dia__marcas i', (els) => new Set(els.map((e) => getComputedStyle(e).backgroundColor)).size);
+    conferir(jeitos === 1, `${n}: valores escondidos, marcas iguais (${jeitos})`);
     await pg.evaluate(() => document.documentElement.classList.remove('ocultar-valores'));
+    await semVazar(pg, '.cal-agenda', `${n} mês`);
     await print(pg, `${n}-1-mes`, true);
-    const dia = await pg.$eval('.cal-dia:has(.cal-bolha)', (e) => e.dataset.dia);
-    await pg.click(`[data-dia="${dia}"]`);
-    conferir(await pg.locator('.cal-doDia .ext-linha').count() > 0, `${n}: lista do dia`);
-    await pg.click('.cal-doDia .ext-linha >> nth=0'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
+    const dia = await pg.$eval('.cal-dia:has(.cal-dia__marcas i)', (e) => e.dataset.dia);
+    await pg.$eval('.cal-fita__dias', (e) => e.scrollTo({ left: 0, behavior: 'instant' }));
+    await pg.click(`[data-dia="${dia}"]`); await pg.waitForTimeout(900);
+    const [altoDia, pe] = await pg.evaluate((d) => [document.querySelector(`[data-secao="${d}"]`).getBoundingClientRect().top, document.querySelector('.cal-fita').getBoundingClientRect().bottom], dia);
+    conferir(altoDia >= pe - 1 && altoDia < pe + 40, `${n}: o dia tocado para logo abaixo da fita (${altoDia} / ${pe})`);
+    await print(pg, `${n}-1-dia`);
+    // Rolando, a fita acompanha o dia
+    await pg.mouse.move(150, 500); await pg.mouse.wheel(0, 500); await pg.waitForTimeout(900);
+    conferir(await pg.$eval('.cal-dia[aria-pressed="true"]', (e) => e.dataset.dia) !== dia, `${n}: a fita acompanha a rolagem`);
+    await pg.click('[data-passado]'); await pg.waitForTimeout(200);
+    await pg.$eval('.cal-fita__dias', (e) => e.scrollTo({ left: 0, behavior: 'instant' }));
+    await pg.click(`[data-dia="${dia}"]`); await pg.waitForTimeout(900);
+    conferir(await pg.locator(`[data-secao="${dia}"] .cal-linha`).count() > 0, `${n}: lista do dia`);
+    await pg.click(`[data-secao="${dia}"] .cal-linha >> nth=0`); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
     await fecharFolha(pg);
     await pg.click('[data-lancar]'); await pg.waitForSelector('.folha input[name=vencimento]'); await pg.waitForTimeout(300);
     const venc = await pg.inputValue('.folha input[name=vencimento]');
@@ -51,7 +61,7 @@ const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
     await pg.click('.cal-vista label:has(input[value=ano])'); await pg.waitForSelector('.cal-ano');
     await semVazar(pg, '.calendario', `${n} ano`);
     await print(pg, `${n}-2-ano`, true);
-    await pg.click('[data-ver-mes="0"]'); await pg.waitForSelector('.cal-grade');
+    await pg.click('[data-ver-mes="0"]'); await pg.waitForSelector('.cal-fita');
     conferir(/Janeiro 2026/.test(await texto(pg, '.cal-titulo')), `${n}: do ano para o mês`);
 
     await pg.evaluate(() => { location.hash = '#/investimentos'; }); await pg.waitForSelector('.inv-lista');

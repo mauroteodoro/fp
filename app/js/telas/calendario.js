@@ -1,26 +1,25 @@
-// Calendário (dez/2026): o mês em bolhas. Cada dia com dinheiro ganha um círculo
-// verde (mais entrou) ou vermelho (mais saiu), e o tamanho é o valor: dá para ver
-// de longe quando o dinheiro chega e quando ele vai. Cheio = já aconteceu; só o
-// anel = programado. Tocar no dia abre os lançamentos dele; embaixo, o que ainda
-// vem no mês. "Ano" resume os doze meses.
+// Calendário (dez/2026): uma agenda. Em cima, a fita com a semana (desliza para
+// as outras semanas do mês e fica presa no alto ao rolar); embaixo, dia por dia, o
+// que entra e o que sai. No mês atual a lista começa no que ficou pendente e em
+// hoje; os dias que já passaram ficam atrás de um botão. "Ano" resume os doze meses.
 import { html, montar, $ } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
 import { agendaDoMes, agendaDoAno } from '../motor/agenda.js';
+import { prazo } from '../motor/extrato.js';
 import { feriados, CIDADE_PADRAO } from '../motor/calendario.js';
 import { dataISO, nomeMes, nomeMesCurto } from '../motor/datas.js';
-import { linhaExtrato } from './extrato.js';
+import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirRecebimento } from './recebimento.js';
 import { abrirLancamento } from './lancamento.js';
 
-const SEMANA = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
-const A_SEGUIR = 5; // quantos lançamentos futuros a lista mostra
 const CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const maiuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1);
 let vista = 'mes';
 let escolhido = null; // { ano, mes, dia }
+let comPassado = false; // mostra também os dias que já passaram do mês atual
 
 /** O dia marcado: o que a pessoa tocou; senão hoje; senão o 1º com movimento. */
 function diaAtivo(agenda, hoje) {
@@ -42,68 +41,78 @@ function resumo(t) {
   </dl>`;
 }
 
-const movimento = (d) => d.entrou + d.vaiEntrar + d.saiu + d.vaiSair;
+const temEntrada = (d) => d.entrou + d.vaiEntrar > 0;
+const temSaida = (d) => d.saiu + d.vaiSair > 0;
 
-/** Diâmetro em % da célula. A raiz quadrada faz a ÁREA do círculo seguir o valor. */
-const diametro = (v, maior) => Math.round(54 + 30 * Math.sqrt(v / maior));
-
-function bolha(d, maior) {
-  const total = movimento(d);
-  if (!total) return d.itens.length ? html`<i class="cal-ponto"></i>` : '';
-  const entra = d.entrou + d.vaiEntrar, sai = d.saiu + d.vaiSair;
-  const cor = entra >= sai ? 'entra' : 'sai';
-  const feito = d.entrou + d.saiu > 0;
-  return html`<i class="cal-bolha cal-bolha--${cor} ${feito ? '' : 'cal-bolha--prog'}" style="--d:${diametro(total, maior)}%">${entra && sai ? html`<u class="cal-bolha__outro cal-bolha__outro--${cor === 'entra' ? 'sai' : 'entra'}"></u>` : ''}</i>`;
-}
-
-function grade(agenda, ativo, hoje, nomesFeriado, animar) {
+/** A semana do dia marcado; deslizando, as outras do mês. */
+function fita(agenda, ativo, hoje, nomesFeriado) {
   const inicio = new Date(estado.ano, estado.mes, 1).getDay();
-  const maior = Math.max(1, ...agenda.dias.slice(1).map(movimento));
-  const celulas = agenda.dias.slice(1).map((d, i) => {
+  const dias = agenda.dias.slice(1).map((d, i) => {
     const dia = i + 1;
-    const iso = dataISO(new Date(estado.ano, estado.mes, dia));
-    const feriado = nomesFeriado.get(iso);
-    const rotulo = [`${dia} de ${nomeMes(estado.mes)}`, feriado, d.itens.length ? `${d.itens.length} ${d.itens.length === 1 ? 'lançamento' : 'lançamentos'}` : 'sem lançamentos', d.atrasado && 'com conta atrasada'].filter(Boolean).join(', ');
-    return html`<button type="button" class="cal-dia ${iso === dataISO(hoje) ? 'cal-dia--hoje' : ''} ${d.atrasado ? 'cal-dia--atrasado' : ''}" data-dia="${dia}" aria-pressed="${dia === ativo}" aria-label="${rotulo}">${bolha(d, maior)}<b>${dia}</b></button>`;
+    const data = new Date(estado.ano, estado.mes, dia);
+    const iso = dataISO(data);
+    const rotulo = [`${dia} de ${nomeMes(estado.mes)}`, nomesFeriado.get(iso), d.itens.length ? `${d.itens.length} ${d.itens.length === 1 ? 'lançamento' : 'lançamentos'}` : 'sem lançamentos', d.atrasado && 'com conta atrasada'].filter(Boolean).join(', ');
+    return html`<button type="button" class="cal-dia ${iso === dataISO(hoje) ? 'cal-dia--hoje' : ''}" data-dia="${dia}" aria-pressed="${dia === ativo}" aria-label="${rotulo}">
+      <small>${CURTOS[data.getDay()]}</small><b>${dia}</b>
+      <span class="cal-dia__marcas">${temEntrada(d) ? html`<i class="entra"></i>` : ''}${temSaida(d) ? html`<i class="sai"></i>` : ''}</span>
+    </button>`;
   });
-  return html`
-  <div class="cal-grade ${animar ? 'cal-grade--chega' : ''}">
-    <div class="cal-semana" aria-hidden="true">${CURTOS.map((s) => html`<span>${s}</span>`)}</div>
-    <div class="cal-dias">${Array.from({ length: inicio }, () => html`<span></span>`)}${celulas}</div>
-    <p class="cal-legenda"><span><i class="cal-amostra"></i>Já foi</span><span><i class="cal-amostra cal-amostra--prog"></i>Programado</span><span>Maior círculo, maior valor</span></p>
-  </div>`;
+  const vagas = (n) => Array.from({ length: n }, () => html`<span class="cal-vaga"></span>`);
+  return html`<div class="cal-fita"><div class="cal-fita__dias">${vagas(inicio)}${dias}${vagas((7 - ((inicio + dias.length) % 7)) % 7)}</div></div>`;
 }
 
-function doDia(agenda, dia, dados, nomesFeriado) {
-  const data = new Date(estado.ano, estado.mes, dia);
-  const d = agenda.dias[dia];
-  const saldo = d.entrou + d.vaiEntrar - d.saiu - d.vaiSair;
-  const feriado = nomesFeriado.get(dataISO(data));
+function linha(l, dados, categorias) {
+  const conta = dados.contas.find((c) => c.id === l.contaId)?.nome;
+  const extras = l._calculado ? 'Do seu simulador' : [
+    l._transferencia ? 'Transferência' : l.isAjuste ? 'Ajuste de saldo' : l.categoria,
+    conta,
+    l.totalParcelas ? `${l.parcelaAtual}/${l.totalParcelas}` : null,
+  ].filter(Boolean).join(' · ');
+  const desenho = l._transferencia ? 'transferir' : l._calculado ? 'dinheiro' : iconeDaCategoria(categorias.find((c) => c.nome === l.categoria) || l.categoria);
+  const neutro = l._transferencia || l.isAjuste;
   return html`
-  <section class="cal-doDia">
-    <header>
-      <div>
-        <h2>${maiuscula(SEMANA[data.getDay()])}, ${dia}</h2>
-        ${feriado ? html`<p>${feriado}</p>` : ''}
-        <p>${movimento(d) ? html`<b class="${saldo < 0 ? 'sai' : 'entra'}">${saldo < 0 ? '−' : '+'}${valor(Math.abs(saldo))}</b> no dia` : d.itens.length ? 'Só transferência ou ajuste' : 'Nada neste dia'}</p>
+  <li><button type="button" class="cal-linha" ${l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
+    <span class="cal-linha__ic">${icone(desenho, 20)}</span>
+    <span class="cal-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
+    <span class="cal-linha__fim"><b class="${neutro ? '' : l._receita ? 'entra' : 'sai'}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${
+      l._pago ? html`<small class="cal-linha__ok">${icone('pagar', 12)}<span class="rot">${l._receita ? 'Recebido' : 'Pago'}</span></small>`
+      : html`<small class="${l._dias < 0 ? (l._receita ? 'cal-linha__espera' : 'cal-linha__atraso') : ''}">${prazo(l._dias, l._receita).replace('Atrasado há', 'Atrasado')}</small>`}</span>
+  </button></li>`;
+}
+
+/** Os dias em sequência: o número grande à esquerda, os lançamentos no cartão. */
+function lista(agenda, ativo, hoje, dados, nomesFeriado) {
+  const categorias = listaDeCategorias(dados);
+  const noAtual = estado.ano === hoje.getFullYear() && estado.mes === hoje.getMonth();
+  const diaHoje = noAtual ? hoje.getDate() : 0;
+  const secao = (dia, itens = agenda.dias[dia].itens) => {
+    const data = new Date(estado.ano, estado.mes, dia);
+    const feriado = nomesFeriado.get(dataISO(data));
+    return html`
+    <section class="cal-secao ${dia === diaHoje ? 'cal-secao--hoje' : ''}" data-secao="${dia}" aria-label="${dia} de ${nomeMes(estado.mes)}">
+      <div class="cal-secao__data"><b>${dia}</b><small>${dia === diaHoje ? 'hoje' : CURTOS[data.getDay()]}</small></div>
+      <div class="cal-secao__cartao">
+        ${feriado ? html`<p class="cal-secao__feriado">${feriado}</p>` : ''}
+        ${itens.length ? html`<ul>${itens.map((l) => linha(l, dados, categorias))}</ul>` : html`<p class="cal-secao__vazio">Nada neste dia</p>`}
+        ${dia === ativo ? html`<button type="button" class="cal-lancar" data-lancar aria-label="Lançar neste dia">${icone('mais', 18)}<span class="rot">Lançar neste dia</span></button>` : ''}
       </div>
-      <button type="button" class="cal-lancar" data-lancar aria-label="Lançar neste dia">${icone('mais', 18)}<span class="rot">Lançar</span></button>
-    </header>
-    ${d.itens.length ? html`<ul class="ext-lista">${d.itens.map((l) => linhaExtrato(l, dados.contas))}</ul>` : ''}
-  </section>`;
-}
+    </section>`;
+  };
+  const divisa = (t) => html`<h2 class="cal-divisa">${t}</h2>`;
+  const mostra = agenda.dias.map((d, dia) => dia).slice(1).filter((dia) => agenda.dias[dia].itens.length || dia === ativo || dia === diaHoje);
+  if (!mostra.length) return '';
+  if (!noAtual) return html`<div class="cal-agenda">${mostra.map((dia) => secao(dia))}</div>`;
 
-/** O que ainda vai entrar ou sair no mês depois do dia escolhido. */
-function aSeguir(agenda, dia, dados) {
-  const itens = agenda.dias.slice(dia + 1).flatMap((d) => d.itens).filter((l) => !l._pago && l._dias >= 0);
-  if (!itens.length) return '';
-  const resto = itens.length - A_SEGUIR;
+  const antes = mostra.filter((dia) => dia < diaHoje);
+  const depois = mostra.filter((dia) => dia > diaHoje);
+  const pendentes = antes.map((dia) => [dia, agenda.dias[dia].itens.filter((l) => !l._pago)]).filter(([, itens]) => itens.length);
   return html`
-  <section class="ext-grupo">
-    <header class="ext-grupo__topo"><h2><span class="rot">A seguir</span> <span class="ext-grupo__qtd">${itens.length}</span></h2></header>
-    <ul class="ext-lista">${itens.slice(0, A_SEGUIR).map((l) => linhaExtrato(l, dados.contas))}</ul>
-    ${resto > 0 ? html`<a class="cal-extrato" href="#/extrato">Ver mais ${resto} no Extrato</a>` : ''}
-  </section>`;
+  <div class="cal-agenda">
+    ${antes.length ? html`<button type="button" class="cal-passado" data-passado aria-expanded="${comPassado}">${icone(comPassado ? 'baixo' : 'cima', 16)}<span class="rot">${comPassado ? 'Esconder dias anteriores' : 'Ver dias anteriores'}</span></button>` : ''}
+    ${comPassado ? antes.map((dia) => secao(dia)) : pendentes.length ? html`${divisa('Ficou pendente')}${pendentes.map(([dia, itens]) => secao(dia, itens))}${divisa('Hoje')}` : ''}
+    ${secao(diaHoje)}
+    ${depois.length ? html`${divisa('Ainda vem neste mês')}${depois.map((dia) => secao(dia))}` : ''}
+  </div>`;
 }
 
 function ano(dados, hoje) {
@@ -124,6 +133,8 @@ function ano(dados, hoje) {
 }
 
 export function montarCalendario(alvo, dados) {
+  comPassado = false;
+  escolhido = null;
   const raiz = document.createElement('div');
   raiz.className = 'calendario';
   alvo.replaceChildren(raiz);
@@ -132,20 +143,17 @@ export function montarCalendario(alvo, dados) {
   const nomes = () => new Map(feriados(estado.ano, cidade).map((f) => [f.data, f.nome]));
   let agenda = null;
   let ativo = 1;
-  let visto = ''; // as bolhas só chegam animadas quando o mês muda
 
   const renderizar = () => {
     const h = hoje();
     const noAtual = estado.ano === h.getFullYear() && (vista === 'ano' || estado.mes === h.getMonth());
     let corpo;
-    if (vista === 'ano') { corpo = ano(dados, h); visto = ''; }
+    if (vista === 'ano') corpo = ano(dados, h);
     else {
       agenda = agendaDoMes(dados, estado.ano, estado.mes, h);
       ativo = diaAtivo(agenda, h);
       const n = nomes();
-      const chave = `${estado.ano}-${estado.mes}`;
-      corpo = html`${resumo(agenda.totais)}${grade(agenda, ativo, h, n, chave !== visto)}${doDia(agenda, ativo, dados, n)}${aSeguir(agenda, ativo, dados)}`;
-      visto = chave;
+      corpo = html`${resumo(agenda.totais)}${fita(agenda, ativo, h, n)}${lista(agenda, ativo, h, dados, n)}`;
     }
     montar(raiz, html`
     <section class="extrato">
@@ -162,6 +170,50 @@ export function montarCalendario(alvo, dados) {
       </header>
       ${corpo}
     </section>`);
+    mostrarSemana(ativo, false);
+  };
+
+  /** Leva a fita até a semana do dia. */
+  function mostrarSemana(dia, suave) {
+    const dias = $('.cal-fita__dias', raiz);
+    const alvoDia = dias?.querySelector(`[data-dia="${dia}"]`);
+    if (!alvoDia) return;
+    const domingo = [...dias.children].indexOf(alvoDia);
+    const inicio = dias.children[domingo - (domingo % 7)];
+    dias.scrollTo({ left: inicio.offsetLeft - dias.firstElementChild.offsetLeft, behavior: suave ? 'smooth' : 'instant' });
+  }
+
+  /** Rolando com o dedo, a fita acompanha o dia que está no alto da lista. */
+  let acompanhar = false;
+  const aoRolar = () => {
+    if (!raiz.isConnected) { removeEventListener('scroll', aoRolar); return; }
+    const barra = $('.cal-fita', raiz);
+    if (!acompanhar || !barra) return;
+    const linhaDoAlto = barra.getBoundingClientRect().bottom + 24;
+    const secoes = [...raiz.querySelectorAll('[data-secao]')];
+    const s = secoes.findLast((x) => x.getBoundingClientRect().top <= linhaDoAlto);
+    const dia = s?.dataset.secao ?? String(ativo);
+    const marcado = $('.cal-dia[aria-pressed="true"]', raiz);
+    if (marcado?.dataset.dia === dia) return;
+    marcado?.setAttribute('aria-pressed', 'false');
+    $(`.cal-dia[data-dia="${dia}"]`, raiz)?.setAttribute('aria-pressed', 'true');
+    mostrarSemana(Number(dia), true);
+  };
+  addEventListener('scroll', aoRolar, { passive: true });
+  // só segue quem rola a lista; deslizar a própria fita não muda o dia
+  const soltar = (e) => { acompanhar = !e.target.closest?.('.cal-fita'); };
+  raiz.addEventListener('touchmove', soltar, { passive: true });
+  raiz.addEventListener('wheel', soltar, { passive: true });
+
+  const irAoDia = (dia) => {
+    const h = hoje();
+    acompanhar = false;
+    escolhido = { ano: estado.ano, mes: estado.mes, dia };
+    if (estado.ano === h.getFullYear() && estado.mes === h.getMonth() && dia < h.getDate()) comPassado = true;
+    renderizar();
+    $(`.cal-dia[data-dia="${dia}"]`, raiz)?.focus({ preventScroll: true });
+    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $(`[data-secao="${dia}"]`, raiz)?.scrollIntoView({ block: 'start', behavior: calmo ? 'instant' : 'smooth' });
   };
 
   const itemPorId = (id) => agenda?.dias.slice(1).flatMap((d) => d.itens).find((x) => String(x.id) === String(id));
@@ -169,19 +221,23 @@ export function montarCalendario(alvo, dados) {
 
   raiz.addEventListener('change', (e) => { if (e.target.name === 'cal-vista') { vista = e.target.value; renderizar(); } });
   raiz.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-mes],[data-dia],[data-ver-mes],[data-abrir],[data-receber],[data-lancar]');
+    const b = e.target.closest('[data-mes],[data-dia],[data-ver-mes],[data-abrir],[data-receber],[data-lancar],[data-passado]');
     if (!b) return;
     const d = b.dataset;
     if (d.mes) {
+      comPassado = false;
+      acompanhar = false;
       if (d.mes === 'hoje') { voltarParaHoje(); escolhido = null; } else mudarMes(Number(d.mes) * (vista === 'ano' ? 12 : 1));
       renderizar();
-    } else if (d.dia) {
-      escolhido = { ano: estado.ano, mes: estado.mes, dia: Number(d.dia) };
+    } else if (d.dia) irAoDia(Number(d.dia));
+    else if (b.hasAttribute('data-passado')) {
+      comPassado = !comPassado;
+      if (!comPassado) escolhido = null; // o dia aberto pode ter sido escondido
       renderizar();
-      $(`[data-dia="${d.dia}"]`, raiz)?.focus({ preventScroll: true });
     } else if (d.verMes) {
       estado.mes = Number(d.verMes);
       vista = 'mes';
+      comPassado = false;
       renderizar();
       scrollTo(0, 0);
     } else if (d.abrir) det.abrir(d.abrir);
