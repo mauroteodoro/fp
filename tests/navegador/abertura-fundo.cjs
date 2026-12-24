@@ -1,7 +1,6 @@
-// O fundo da tela não pisca enquanto o app abre. No claro, nunca muda. No escuro, nasce
-// preto (a tela em que o iPhone lança o app) e clareia até a cor do app sem dar um salto
-// nem voltar um tom. Filma a página quadro a quadro, com a
-// cena de abertura e sem ela.
+// O fundo da tela nunca muda de tom enquanto o app abre, do primeiro ao último quadro:
+// nem um tom, que no escuro já se vê como uma piscada. No escuro ele é preto, igual à
+// tela em que o iPhone abre os apps. Filma quadro a quadro, com a cena e sem ela.
 const { preparar } = require('./comum.cjs');
 
 (async () => {
@@ -14,7 +13,7 @@ const { preparar } = require('./comum.cjs');
     // a beirada esquerda, do alto até a barra de baixo, onde só há fundo
     return [0.02, 0.2, 0.4, 0.6, 0.8].map((y) => g.getImageData(3, Math.round(c.height * y), 1, 1).data.slice(0, 3).join());
   }, b64);
-  await Promise.all([['escuro', '18,18,18'], ['claro', '242,239,232']].map(async ([tema, fundo]) => {
+  await Promise.all([['escuro', '0,0,0'], ['claro', '242,239,232']].map(async ([tema, fundo]) => {
     const { pg, ctx } = await t.abrir({ tema });
     await ctx.addInitScript(() => { if (localStorage.getItem('teste:cena')) sessionStorage.removeItem('norte:abertura-vista'); });
     const cdp = await ctx.newCDPSession(pg);
@@ -29,16 +28,10 @@ const { preparar } = require('./comum.cjs');
       await cdp.send('Page.stopScreencast'); cdp.off('Page.screencastFrame', guardar);
       const cores = []; for (const q of quadros) cores.push(await ler(q));
       // antes da primeira pintura da página, a janela ainda é do navegador
-      const nasce = tema === 'escuro' ? '0,0,0' : fundo;
-      const de = cores.findIndex((c) => c.every((x) => x === nasce));
-      t.conferir(de >= 0 && cores.length - de > 8, `${tema} ${nome}: poucos quadros, ou o fundo não nasceu ${nasce} (${cores.length})`);
-      const tons = cores.slice(de);
-      const fora = tons.findIndex((c, i) => {
-        const tom = +c[0].split(',')[0], antes = i ? +tons[i - 1][0].split(',')[0] : tom;
-        return c.some((x) => x !== c[0]) || (tema === 'claro' ? c[0] !== fundo : tom < antes || tom - antes > 3);
-      });
-      t.conferir(fora < 0, `${tema} ${nome}: o fundo piscou no quadro ${de + fora} de ${cores.length}: ${tons[fora - 1]} -> ${tons[fora]}`);
-      t.conferir(tons.at(-1)?.[0] === fundo, `${tema} ${nome}: o fundo terminou em ${tons.at(-1)?.[0]}`);
+      const de = cores.findIndex((c) => c.every((x) => x === fundo));
+      const tons = cores.slice(de), fora = tons.findIndex((c) => c.some((x) => x !== fundo));
+      t.conferir(de >= 0 && tons.length > 8, `${tema} ${nome}: poucos quadros, ou o fundo não nasceu ${fundo} (${cores.length})`);
+      t.conferir(fora < 0, `${tema} ${nome}: o fundo mudou no quadro ${de + fora} de ${cores.length}: ${tons[fora]}`);
       if (process.env.VER) console.log(tema, nome, tons.map((c) => c[0].split(',')[0]).join(' '));
     }
     await ctx.close();

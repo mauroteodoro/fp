@@ -93,6 +93,11 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   lento = 5000; const t = Date.now();
   await abrir();
   conferir(Date.now() - t < 4500, `rede lenta não segura a abertura (${Date.now() - t} ms)`);
+  // com a rede lenta, o primeiro quadro (fundo e V) já está na tela
+  await pg.goto('about:blank'); await pg.goto(url, { waitUntil: 'commit' }); await pg.waitForTimeout(900);
+  const quadro = await pg.evaluate(() => ({ pintou: performance.getEntriesByName('first-paint')[0]?.startTime, pedras: document.querySelectorAll('.abertura-inicial svg').length, app: !!document.querySelector('.inicio') }));
+  conferir(quadro.pintou < 700 && quadro.pedras === 3 && !quadro.app, `o primeiro quadro não espera a rede (${JSON.stringify(quadro)})`);
+  await pg.waitForSelector('.inicio');
   lento = 0; foraDoAr = true;
   await abrir();
   conferir(await noAr() === 6, 'sem rede, o app abre com a última versão');

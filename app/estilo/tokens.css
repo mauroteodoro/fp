@@ -12,7 +12,7 @@
 :root {
   color-scheme: dark;
   /* Paleta */
-  --noite: #121212;      /* fundo */
+  --noite: #000000;      /* fundo: o preto da tela em que o iPhone abre os apps, para nada piscar */
   --azul: #F4F1EA;       /* "ação": no monocromático é a própria tinta */
   --azul-claro: #F4F1EA;
   --azul-escuro: #F4F1EA;
@@ -37,8 +37,8 @@
   --cartao: #222222;
   --vidro: #222222;
   --vidro-solido: rgba(34,34,34,.9);
-  --vidro-fume: rgba(19,19,19,.78); 
-  --vidro-barra: rgba(19,19,19,.92);     /* cabeçalho e barra: vidro escurecido e desfocado */
+  --vidro-fume: rgba(8,8,8,.78); 
+  --vidro-barra: rgba(8,8,8,.92);     /* cabeçalho e barra: vidro escurecido e desfocado */
   --borda: rgba(255,255,255,.07);
   --borda-forte: rgba(255,255,255,.12);
   --sutil: rgba(255,255,255,.05);

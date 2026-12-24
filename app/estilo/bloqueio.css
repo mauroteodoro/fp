@@ -5,6 +5,7 @@
 .bloqueio::before { content: ''; position: absolute; inset: 0 0 -400px; z-index: -1; background: var(--noite); }
 body:has(> .abertura, > .abertura-inicial) > .bloqueio { z-index: 48; }
 .bloqueio__alto { align-self: center; display: grid; justify-items: center; gap: 16px; text-align: center; }
+.bloqueio__alto .logotipo { color: var(--tinta); } /* a mesma cor da palavra que chega da abertura */
 .bloqueio__alto h2 { margin-top: 18px; font-size: 21px; font-weight: 600; line-height: 1.25; }
 .bloqueio__alto p { min-height: 63px; max-width: 300px; font-size: 14.5px; line-height: 1.45; color: var(--texto-2); text-wrap: balance; }
 .bloqueio__alto .bloqueio__erro { color: var(--perda); }
@@ -18,7 +19,8 @@ body:has(> .abertura, > .abertura-inicial) > .bloqueio { z-index: 48; }
 .bloqueio__teclas button:disabled { opacity: .35; }
 .bloqueio__teclas .bloqueio__ic { background: none; }
 .bloqueio__lado { min-height: 48px; padding: 0 16px; font-size: 15px; color: var(--texto-2); }
-@media (max-height: 700px) { .bloqueio { gap: 12px; } .bloqueio__alto { gap: 10px; } .bloqueio__alto h2 { margin-top: 6px; } .bloqueio__teclas { grid-template-columns: repeat(3, 64px); gap: 10px 24px; } .bloqueio__teclas > * { width: 64px; height: 64px; } }
+@media (max-height: 700px) { .bloqueio { gap: 12px; } .bloqueio__alto { gap: 10px; } .bloqueio__alto .logotipo { color: var(--tinta); } /* a mesma cor da palavra que chega da abertura */
+.bloqueio__alto h2 { margin-top: 6px; } .bloqueio__teclas { grid-template-columns: repeat(3, 64px); gap: 10px 24px; } .bloqueio__teclas > * { width: 64px; height: 64px; } }
 
 /* Em Configurações */
 .conf__seguranca { display: grid; gap: var(--vao); }
