@@ -44,6 +44,8 @@ test('conta, forma, data e parcelas não entram na descrição', () => {
     'conta de luz 120 reais no pix do Nubank': 'Conta de luz',
     'mercado 80 reais no cartão de crédito do BTG Pactual': 'Mercado',
     'farmácia 30 reais no débito do BTG': 'Farmácia',
+    'padaria 12 reais no cartão do Pan': 'Padaria',
+    'luz neon 50 reais no débito do Neon': 'Luz neon',
     'paguei a conta de água 80 reais com o cartão de crédito Nubank': 'Conta de água',
     'almoço 30 reais, forma de pagamento foi dinheiro': 'Almoço',
     'peça original 50 reais na conta Viagem': 'Peça original',

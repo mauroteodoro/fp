@@ -23,6 +23,7 @@ const { preparar } = require('./comum.cjs');
       conferir(!semCor, `${n} ${nome}: aparência sem cor de base`);
       await semVazar(pg, '.folha', `${n} ${nome}`);
       if (so.length) {
+        conferir(await pg.inputValue('.folha [name=estilo]') === '', `${n} ${nome}: abre no primeiro cartão`);
         const quantos = await pg.locator('.cc-slide').count();
         for (let i = 0; i < quantos; i++) {
           if (i) { await pg.click('.folha [data-passo="1"]'); await pg.waitForTimeout(700); }

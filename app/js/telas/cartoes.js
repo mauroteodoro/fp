@@ -179,6 +179,8 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'bandeira') bandeiraMexida = true;
+    // outro banco começa pelo primeiro cartão dele, não pelo de nome parecido (há Platinum em vários)
+    if (e.target.name === 'contaId') form.elements.estilo.value = cartao?.contaId === e.target.value ? cartao.estilo || '' : '';
     // a bandeira acompanha o banco e o tipo, até a pessoa escolher outra
     if (['contaId', 'tipo'].includes(e.target.name) && !bandeiraMexida) form.elements.bandeira.value = bandeiraDoEstilo(bancoDe(dados, ler()), ler().tipo, ler().estilo);
     if (['contaId', 'tipo', 'bandeira'].includes(e.target.name)) previa();

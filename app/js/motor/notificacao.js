@@ -50,7 +50,7 @@ function arrumar(nome) {
 }
 
 function acharBanco(app, texto) {
-  const noIphone = { bb: 'bb', investimentos: 'xp' }[semAcento(app).trim()]; // o nome do app não é o do banco
+  const noIphone = { bb: 'bb', investimentos: 'xp', agi: 'agibank' }[semAcento(app).trim()]; // o nome do app não é o do banco
   if (noIphone) return noIphone;
   for (const onde of [semAcento(app), semAcento(texto)]) {
     for (const [id, b] of Object.entries(BANCOS)) {
