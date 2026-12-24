@@ -1,5 +1,5 @@
-// Foto da pessoa num círculo: a que ela escolheu, a da conta Google ou as iniciais
-// (a Apple não entrega foto). Se a imagem não abrir, sobram as iniciais.
+// Foto da pessoa num círculo: a que ela escolheu, a da conta Google ou as iniciais.
+// Se a imagem não abrir, sobram as iniciais.
 import { html } from './dom.js';
 
 const iniciais = (nome) => {
