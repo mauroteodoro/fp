@@ -5,8 +5,7 @@
 
 .cal-controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 var(--vao); }
 /* Com o botão de voltar na tela, Mês/Ano sobem para a linha dele */
-.voltar-tela ~ .calendario .cal-controles { margin: -47px 0 var(--vao) 52px; }
-@media (min-width: 900px) { .voltar-tela ~ .calendario .cal-controles { margin-top: -59px; } }
+.voltar-tela ~ .calendario .cal-controles { margin: 7px 0 var(--vao) 52px; }
 .cal-vista { width: 168px; }
 .cal-vista .segmento__op > span { height: 32px; line-height: 32px; }
 .cal-topo { display: flex; align-items: center; gap: 8px; margin-bottom: var(--vao); }
@@ -108,10 +107,14 @@
 .inv-taxas dd b { font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
 .inv-taxas dd small { font-size: 11.5px; color: var(--texto-2); min-height: 1.3em; }
 .investimentos .inv-form { display: grid; gap: 14px; margin-top: 0; }
-.inv-prazos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: -6px; }
-.inv-prazos button { height: 34px; padding: 0 12px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); font-size: 13px; color: var(--texto); }
+.inv-prazos { display: flex; gap: 6px; margin-top: -6px; }
+.inv-prazos button { flex: 1 1 auto; height: 36px; padding: 0 4px; white-space: nowrap; border-radius: var(--pilula); border: 1px solid var(--borda-forte); font-size: 13px; color: var(--texto); }
+@media (max-width: 345px) { .inv-prazos { gap: 4px; } .inv-prazos button { font-size: 11.5px; } }
 .inv-prazos button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--sobre-tinta); }
-.inv-ajustes summary { cursor: pointer; font-size: 14.5px; font-weight: 500; padding: 4px 0; }
+.inv-ajustes summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: -8px; font-size: 14.5px; font-weight: 500; list-style: none; border-top: 1px solid var(--borda-forte); }
+.inv-ajustes summary::-webkit-details-marker { display: none; }
+.inv-ajustes summary .ic { color: var(--texto-2); transform: rotate(90deg); transition: transform .2s var(--suave); }
+.inv-ajustes[open] summary .ic { transform: rotate(-90deg); }
 .inv-ajustes__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; align-items: end; }
 .inv-link { display: inline-block; font-size: 13.5px; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
 .inv-melhor { display: grid; gap: 4px; font-size: 14px; }

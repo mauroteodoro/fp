@@ -86,7 +86,14 @@
 .conf__temas button { height: 44px; border-radius: 14px; background: var(--cartao); font-size: 14.5px; color: var(--texto-2); }
 .conf__temas button[aria-checked="true"] { background: var(--tinta); color: var(--sobre-tinta); font-weight: 600; }
 
-/* Telas abertas por dentro: voltar no alto, como um passo atrás */
-.voltar-tela { max-width: 720px; margin: 0 auto; padding: 2px 16px 0; }
-.voltar-tela button { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--cartao); color: var(--texto); }
+/* Telas abertas por dentro: a seta de voltar fica na linha do título */
+.voltar-tela { position: relative; z-index: 1; max-width: 720px; height: 0; margin: 0 auto; padding: 0 16px; }
+.voltar-tela ~ * .extrato__topo { padding-left: 52px; }
+.voltar-tela button { position: relative; top: 14px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--cartao); color: var(--texto); }
 .voltar-tela button:active { transform: scale(.92); }
+.conf__versao { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; padding: 0 4px; font-size: 13.5px; color: var(--texto-2); }
+.conf__versao button { min-height: 44px; font-size: 13.5px; font-weight: 500; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
+.conf__versao button:disabled { opacity: .5; }
+@media (min-width: 900px) { .voltar-tela button { top: 26px; } }
+@media (max-width: 374px) { .voltar-tela ~ * .extrato__titulo { font-size: 28px; } .conf__temas { gap: 8px; } .conf__temas button { font-size: 13px; } }
+@media (max-width: 345px) { .voltar-tela ~ * .extrato__topo { gap: 8px; } .voltar-tela ~ * .extrato__titulo { font-size: 24px; } }

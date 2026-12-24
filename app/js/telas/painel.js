@@ -207,14 +207,28 @@ function detalheGastar(p) {
   </dl>`;
 }
 
+/** Dinheiro na mão não é conta corrente. */
+const nomeDoTipo = (c) => (bancoValido(c) === 'carteira' && tipoDaConta(c) === 'corrente' ? 'Dinheiro' : TIPOS_CONTA[tipoDaConta(c)]);
+
+/** Banco com uma conta só: a própria linha do banco abre a conta, sem repetir nome e valor. */
+function linhaBancoUnico(c, nome, p) {
+  const metas = p.hoje.comprometido.get(c.id) || 0;
+  return html`
+  <button type="button" class="ini-conta contas__unica" data-conta="${c.id}">
+    ${selo(bancoValido(c))}
+    <span class="ini-conta__texto"><b>${nome}</b><small>${c.nome !== nome && bancoValido(c) !== 'carteira' ? `${c.nome} · ` : ''}${nomeDoTipo(c)}${metas > 0 ? html` · ${valor(metas)} para metas` : ''}</small></span>
+    <span class="ini-conta__valor ${c.saldo < 0 ? 'sai' : ''}">${valor(c.saldo)}</span>${icone('seta', 16)}
+  </button>`;
+}
+
 function linhaConta(c, p, dentro = false) {
   const cofre = ehCofrinho(c);
   const metas = p.hoje.comprometido.get(c.id) || 0;
-  const tipo = TIPOS_CONTA[tipoDaConta(c)];
+  const tipo = nomeDoTipo(c);
   return html`
   <li>
     <button type="button" class="ini-conta ${dentro ? 'ini-conta--dentro' : ''}" data-conta="${c.id}">
-      ${dentro ? html`<span class="ini-conta__marca ${cofre ? 'cofre' : ''}" aria-hidden="true">${cofre ? icone('dinheiro', 14) : ''}</span>` : selo(bancoValido(c))}
+      ${dentro ? html`<span class="ini-conta__marca ${cofre ? 'cofre' : ''}" aria-hidden="true">${cofre ? icone('l-piggy-bank', 18) : ''}</span>` : selo(bancoValido(c))}
       <span class="ini-conta__texto"><b>${c.nome}</b><small>${tipo}${metas > 0 ? html` · ${valor(metas)} para metas` : ''}</small></span>
       <span class="ini-conta__valor ${c.saldo < 0 ? 'sai' : ''}">${valor(c.saldo)}</span>
     </button>
@@ -306,7 +320,7 @@ function detalheConta(c, p) {
   const quais = p.metas.filter((m) => m.partes.some((x) => x.contaId === c.id && x.valor > 0));
   return html`
   <header class="folha__topo">${selo(bancoValido(c))}<button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-  <p class="suave pequeno ini-folha-banco">${banco} · ${TIPOS_CONTA[tipoDaConta(c)]}</p>
+  <p class="suave pequeno ini-folha-banco">${banco} · ${nomeDoTipo(c)}</p>
   <h2 class="folha__titulo">${c.nome}</h2>
   <div class="folha__valor ${c.saldo < 0 ? 'sai' : ''}">${valorGrande(c.saldo)}</div>
   ${metas > 0 ? html`<dl class="ini-conta-mes">
@@ -407,8 +421,8 @@ export function telaContas(dados, hoje = new Date()) {
       const todas = [...g.contas, ...g.cofrinhos];
       const nome = BANCOS[g.banco]?.nome || 'Outras contas';
       return html`<section class="contas__banco">
-        <header class="contas__topo">${selo(g.banco)}<h2>${nome}</h2><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></header>
-        <ul class="ini-lista">${todas.map((c) => linhaConta(c, p, true))}</ul>
+        ${todas.length === 1 ? linhaBancoUnico(todas[0], nome, p) : html`<header class="contas__topo">${selo(g.banco)}<h2>${nome}</h2><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></header>
+        <ul class="ini-lista">${todas.map((c) => linhaConta(c, p, true))}</ul>`}
         ${logoDoBanco(g.banco) ? html`<div class="contas__acoes">
           <button type="button" class="ini-mais" data-novo-cofre="${g.banco}">${icone('mais', 14)}<span class="rot">Cofrinho</span></button>
           <button type="button" class="ini-mais" data-nova-conta-banco="${g.banco}">${icone('mais', 14)}<span class="rot">Outra conta</span></button></div>` : ''}

@@ -25,12 +25,12 @@ let aba = 'saidas';
 /** O mês com o que está lançado e as entradas que o simulador calcula. */
 const doMes = (dados, hoje) => extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
 
-/** Uma linha do extrato (também usada pelo Dia a dia). */
-export function linhaExtrato(l, contas) {
-  return linha(l, contas, ABAS[l._receita ? 'entradas' : 'saidas']);
+/** A linha do extrato no Dia a dia: o dia já está no título, então entra o ícone da categoria. */
+export function linhaExtrato(l, contas, desenho) {
+  return linha(l, contas, ABAS[l._receita ? 'entradas' : 'saidas'], desenho);
 }
 
-function linha(l, contas, ab) {
+function linha(l, contas, ab, desenho) {
   const conta = contas.find((c) => c.id === l.contaId)?.nome;
   const extras = l._calculado ? (l._editado ? 'Valor editado por você' : 'Do seu simulador') : [
     l.categoria,
@@ -47,7 +47,7 @@ function linha(l, contas, ab) {
   return html`
   <li>
     <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" ${l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
-      <span class="ext-linha__data ${l._atrasado ? 'atrasado' : ''}" aria-hidden="true"><b>${d ? d.getDate() : '–'}</b><small>${d ? SEMANA[d.getDay()] : ''}</small></span>
+      ${desenho ? html`<span class="ext-linha__ic" aria-hidden="true">${icone(desenho, 18)}</span>` : html`<span class="ext-linha__data ${l._atrasado ? 'atrasado' : ''}" aria-hidden="true"><b>${d ? d.getDate() : '–'}</b><small>${d ? SEMANA[d.getDay()] : ''}</small></span>`}
       <span class="ext-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
       <span class="ext-linha__fim"><b class="${l._transferencia || l.isAjuste ? '' : l._receita ? 'entra' : 'sai'}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${status}</span>
     </button>

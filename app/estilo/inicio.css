@@ -120,7 +120,7 @@
 /* Reserva pessoal no detalhe do mês: estimativa, não conta (tracejado, sem vermelho) */
 .ini-conta-mes__estimativa { border-bottom-style: dashed !important; }
 .ini-conta-mes__estimativa dt { display: grid; gap: 2px; }
-.ini-conta-mes__estimativa dt em { font-style: normal; font-size: 11.5px; margin-left: 6px; padding: 1px 7px; border-radius: var(--pilula); border: 1px dashed var(--borda-forte); color: var(--texto-2); }
+.ini-conta-mes__estimativa dt em { justify-self: start; font-style: normal; font-size: 11.5px; padding: 1px 7px; border-radius: var(--pilula); border: 1px dashed var(--borda-forte); color: var(--texto-2); }
 .ini-conta-mes__estimativa small, .ini-conta-mes__total small { font-size: 12px; font-weight: 400; color: var(--texto-2); }
 .ini-conta-mes__estimativa dd { color: var(--texto-2); }
 .ini-conta-mes__total dt { display: grid; gap: 2px; }
@@ -205,7 +205,9 @@
 .ini-escolher { list-style: none; }
 .ini-escolher li { border-bottom: 1px solid var(--borda); }
 .ini-escolher label { display: flex; align-items: center; gap: 12px; padding: 12px 0; min-height: 48px; font-size: 14.5px; cursor: pointer; }
-.ini-escolher input { width: 22px; height: 22px; flex: none; accent-color: var(--tinta); }
+.ini-escolher input { appearance: none; -webkit-appearance: none; width: 24px; height: 24px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--texto-3); }
+.ini-escolher input:checked { background: var(--tinta); border-color: var(--tinta); }
+.ini-escolher input:checked::after { content: ''; width: 6px; height: 11px; margin-top: -3px; border: solid var(--sobre-tinta); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .ini-escolher__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ini-escolher__texto b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-escolher__texto small { font-size: 12px; color: var(--texto-2); }
@@ -216,6 +218,10 @@
 .contas__topo { display: flex; align-items: center; gap: 12px; }
 .contas__topo h2 { flex: 1; font-size: 16px; font-weight: 500; }
 .contas__topo b { font-weight: 500; white-space: nowrap; }
+.contas__unica { width: calc(100% + 16px); margin: -8px; padding: 8px; }
+.contas__unica .selo { flex: none; }
+.contas__unica .ini-conta__texto b { font-size: 16px; }
+.contas__unica > .ic { flex: none; margin-left: -6px; color: var(--texto-3); }
 .contas__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* Cartões do Painel: lisos e sóbrios. Uma superfície só, sem borda, brilho ou
@@ -254,6 +260,10 @@
 .ini-fatura__topo { display: flex; align-items: center; gap: 8px; margin-bottom: 26px; min-width: 0; }
 .ini-fatura__topo .selo { width: 40px; height: 40px; }
 .ini-fatura__topo b { font-size: 15px; font-weight: 500; white-space: nowrap; }
+/* sozinho na linha, o cartão de parcelas deita: ícone ao lado do texto */
+.ini-fatura--parcelas:last-child:nth-child(odd) { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; row-gap: 2px; }
+.ini-fatura--parcelas:last-child:nth-child(odd) > .ini-fatura__topo { grid-row: 1 / 4; margin: 0; }
+.ini-fatura--parcelas:last-child:nth-child(odd) > :not(.ini-fatura__topo, .ini-vidro__seta) { grid-column: 2; }
 .ini-fatura__valor { font-size: 23px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
 .ini-fatura small { font-size: 12.5px; color: var(--texto-2); }
 @media (max-width: 370px) { .ini-fatura { padding: 16px 12px; } .ini-fatura__valor { font-size: 19px; } .ini-fatura__topo b { font-size: 13.5px; } .ini-fatura__topo .selo { width: 28px; height: 28px; } .ini-fatura__topo { gap: 5px; margin-right: 14px; } .ini-fatura .ini-vidro__seta { right: 8px; } .ini-vidro__total { font-size: 30px; } }

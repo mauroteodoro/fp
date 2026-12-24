@@ -111,17 +111,22 @@ export const ler = {
   colecao: (...caminho) => getDocs(collection(db, ...caminho)),
 };
 
+/** Quantas gravações estão a caminho: a atualização automática espera por elas. */
+let aCaminho = 0;
+export const gravando = () => aCaminho > 0;
+const contar = (promessa) => { aCaminho += 1; return promessa.finally(() => { aCaminho -= 1; }); };
+
 /** Gravação de documento inteiro (como o app atual faz). Use via dados/gravacao.js. */
 export const escrever = {
-  documento: (caminho, dados) => setDoc(doc(db, ...caminho), dados),
-  apagar: (caminho) => deleteDoc(doc(db, ...caminho)),
+  documento: (caminho, dados) => contar(setDoc(doc(db, ...caminho), dados)),
+  apagar: (caminho) => contar(deleteDoc(doc(db, ...caminho))),
   /** Troca só os campos dados (cada um inteiro) e mantém o resto do documento. */
-  campos: (caminho, campos) => setDoc(doc(db, ...caminho), campos, { mergeFields: Object.keys(campos) }),
+  campos: (caminho, campos) => contar(setDoc(doc(db, ...caminho), campos, { mergeFields: Object.keys(campos) })),
 };
 
 /** Envia um arquivo (data URL) para o Storage e devolve a URL pública. Mesma pasta do app atual. */
 export async function enviarArquivo(caminho, dataUrl) {
   const r = ref(storage, caminho);
-  await uploadString(r, dataUrl, 'data_url');
+  await contar(uploadString(r, dataUrl, 'data_url'));
   return getDownloadURL(r);
 }

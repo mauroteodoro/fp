@@ -86,7 +86,7 @@ export function montarInvestimentos(alvo, dados) {
       ${campoNumero('meses', 'Por quanto tempo', form.meses, 'meses')}
       <div class="inv-prazos" data-prazos>${chips()}</div>
       <details class="inv-ajustes">
-        <summary>Ajustar taxas</summary>
+        <summary><span>Ajustar taxas</span>${icone('seta', 16)}</summary>
         <div class="inv-ajustes__campos">
           ${campoNumero('cdb', 'CDB paga', form.cdb, '% do CDI')}
           ${campoNumero('lci', 'LCI / LCA paga', form.lci, '% do CDI')}
