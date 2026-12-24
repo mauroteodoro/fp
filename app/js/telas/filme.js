@@ -1,0 +1,128 @@
+// O filme do passo a passo: um iPhone desenhado em que as telas de iphone.js se
+// sucedem como na gravação de verdade. Um dedo toca onde a pessoa vai tocar e a
+// câmera acompanha. Cada cena: { cena, diz, tempo?, longe?, seco?, rola?, sobe?,
+// olha? (altura da câmera, 0 a 1), espia? (aponta sem tocar) }.
+import { html, montar } from '../ui/dom.js';
+import { LARGURA, ALTURA, emendarApps } from './iphone.js';
+
+const BORDA = 7; // a moldura do aparelho, em px
+const FOLGA = 10;
+const FIM = Symbol('fim');
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PAUSA = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.6" height="12" rx="1.2"/><rect x="9.4" y="2" width="3.6" height="12" rx="1.2"/></svg>';
+const TOCA = '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2.9v10.2c0 .8.9 1.3 1.6.8l7.4-5.1a1 1 0 0 0 0-1.6L5.6 2.1C4.9 1.6 4 2.1 4 2.9Z"/></svg>';
+
+/** Toca `cenas` dentro de `caixa`. `aoDizer(texto)` recebe a legenda de cada cena. */
+export function tocarFilme(caixa, cenas, aoDizer) {
+  montar(caixa, html`<div class="filme__aparelho" aria-hidden="true"><div class="filme__tela"><i class="filme__dedo"></i></div></div>
+    <button type="button" class="filme__pausa" aria-label="Pausar"></button>`);
+  const aparelho = caixa.querySelector('.filme__aparelho'), tela = caixa.querySelector('.filme__tela');
+  const dedo = caixa.querySelector('.filme__dedo'), botao = caixa.querySelector('.filme__pausa');
+  let vivo = true, pausado = false, vez = 0, atual = 0, k = 1, olhar = { longe: true, y: 0.3 };
+
+  const espera = async (ms) => {
+    const minha = vez;
+    for (let falta = ms; falta > 0;) {
+      const t = Math.min(falta, 80);
+      await new Promise((r) => { setTimeout(r, t); });
+      if (!vivo || minha !== vez) throw FIM;
+      if (!pausado && !document.hidden) falta -= t;
+    }
+  };
+  const olharPara = (c, p) => {
+    const meia = (caixa.clientHeight / 2 - 52) / (ALTURA * k); // o toque nunca sai do quadro
+    const y = c.olha ?? p?.y ?? 0.3;
+    olhar = { longe: !!c.longe, y: p ? Math.max(Math.min(y, p.y + meia), p.y - meia) : y };
+  };
+  /** Leva a câmera: o aparelho inteiro ou de perto, com `y` (0 a 1) no meio. */
+  const camera = (suave = true) => {
+    const h = caixa.clientHeight, w = caixa.clientWidth;
+    const la = LARGURA * k + BORDA * 2, al = ALTURA * k + BORDA * 2;
+    const inteiro = Math.min((h - FOLGA * 2) / al, 1);
+    const escala = olhar.longe && inteiro > 0.42 ? inteiro : 1; // em tela baixa, inteiro ficaria miúdo
+    const y = al * escala <= h - FOLGA * 2 + 1 ? (h - al * escala) / 2
+      : Math.max(Math.min(h / 2 - (BORDA + olhar.y * ALTURA * k), FOLGA), h - FOLGA - al);
+    aparelho.classList.toggle('filme__seco', !suave);
+    aparelho.style.transform = `translate(${(w - la * escala) / 2}px, ${y}px) scale(${escala})`;
+  };
+  const medir = () => {
+    k = Math.min((caixa.clientWidth - BORDA * 2 - 2) / LARGURA, 0.3);
+    tela.style.width = `${LARGURA * k}px`; tela.style.height = `${ALTURA * k}px`;
+    tela.style.setProperty('--k', k);
+    tela.style.borderRadius = `${150 * k}px`; aparelho.style.borderRadius = `${150 * k + BORDA}px`;
+    camera(false);
+  };
+  /** O lugar do toque na tela, de 0 a 1, ou null. */
+  const lugarDoToque = (camada) => {
+    const alvo = camada.querySelector('.ip-anel, .ip-toque');
+    if (!alvo) return null;
+    const a = alvo.getBoundingClientRect(), t = tela.getBoundingClientRect();
+    return { x: (a.left + a.width / 2 - t.left) / t.width, y: (a.top + a.height / 2 - t.top) / t.height };
+  };
+  const porDedo = (p) => { dedo.style.left = `${p.x * 100}%`; dedo.style.top = `${p.y * 100}%`; };
+
+  /** Troca a tela e devolve o lugar do toque. */
+  const mostrar = (n, parado = false) => {
+    const c = cenas[n], antes = tela.querySelector('.filme__camada:not(.filme__camada--sai)');
+    atual = n;
+    const camada = document.createElement('div');
+    camada.className = `filme__camada ${c.seco || parado || !antes ? 'filme__camada--seca' : ''} ${c.sobe && !parado ? 'filme__camada--sobe' : ''}`;
+    montar(camada, c.cena());
+    tela.insertBefore(camada, dedo);
+    emendarApps(camada);
+    if (parado || c.seco || !antes) tela.querySelectorAll('.filme__camada').forEach((x) => x !== camada && x.remove());
+    else { antes.classList.add('filme__camada--sai'); setTimeout(() => antes.remove(), 420); }
+    if (c.rola) {
+      const rolo = camada.querySelector('.ip-rolo'), ate = ALTURA * 0.47 - rolo.offsetTop - rolo.offsetHeight;
+      rolo.style.transition = 'none'; rolo.style.transform = `translateY(${parado || calmo() ? ate : 0}px)`;
+      if (!parado && !calmo()) { rolo.getBoundingClientRect(); rolo.style.transition = 'transform 1.1s cubic-bezier(.3,.1,.2,1)'; rolo.style.transform = `translateY(${ate}px)`; }
+    }
+    if (c.diz) aoDizer(c.diz);
+    return camada;
+  };
+  const passar = async (n) => {
+    const c = cenas[n], camada = mostrar(n);
+    if (c.rola) await espera(1150);
+    const p = c.seco && c.segura ? null : lugarDoToque(camada);
+    if (!(c.seco && c.segura)) { olharPara(c, p); camera(); }
+    if (p && !c.espia) {
+      await espera(Math.max((c.tempo ?? 1500) - 700, 300));
+      dedo.classList.add('filme__dedo--vem'); porDedo(lugarDoToque(camada)); // de novo: o que entrou animado já parou
+      await espera(700);
+      dedo.classList.add('filme__dedo--toca');
+      await espera(300);
+      if (!c.fica) dedo.classList.remove('filme__dedo--toca', 'filme__dedo--vem');
+      await espera(120);
+    } else {
+      await espera(c.tempo ?? 2000);
+      if (c.solta) dedo.classList.remove('filme__dedo--toca', 'filme__dedo--vem');
+    }
+  };
+  const rodar = async () => {
+    try {
+      for (let n = atual; ; n = (n + 1) % cenas.length) { await passar(n); if (n === cenas.length - 1) await espera(900); }
+    } catch (e) { if (e !== FIM) throw e; }
+  };
+  const pausar = (sim) => {
+    pausado = sim;
+    caixa.classList.toggle('filme--pausado', sim);
+    botao.setAttribute('aria-label', sim ? 'Continuar' : 'Pausar');
+    botao.innerHTML = sim ? TOCA : PAUSA;
+  };
+  caixa.onclick = () => pausar(!pausado);
+  const medida = new ResizeObserver(medir);
+  medida.observe(caixa);
+  medir(); pausar(false); rodar();
+  return {
+    total: cenas.length,
+    pausar,
+    parar() { vivo = false; medida.disconnect(); caixa.onclick = null; },
+    /** Para numa cena, sem movimento (os testes conferem uma por uma). */
+    ir(n) {
+      vez += 1; pausar(true);
+      const p = lugarDoToque(mostrar(n, true));
+      olharPara(cenas[n], p); camera(false);
+      dedo.classList.toggle('filme__dedo--vem', !!p); if (p) porDedo(p);
+    },
+  };
+}

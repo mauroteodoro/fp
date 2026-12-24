@@ -58,7 +58,7 @@ const daVez = (dados) => (dono === dados ? prepararChegadas(itens, dados).lista 
 /** O aviso no alto da Carteira, ou vazio. */
 export function avisoChegadas(dados) {
   const n = daVez(dados).length;
-  return n ? html`<div class="cheg-aviso"><button type="button" data-chegadas><span class="cheg-aviso__ic">${icone('sino', 20)}</span>
+  return n ? html`<div class="cheg-aviso"><button type="button" data-chegadas><span class="cheg-aviso__ic">${icone('sino', 20)}<i class="cheg-aviso__n" aria-hidden="true">${n > 99 ? '99+' : n}</i></span>
     <span><b>${n === 1 ? '1 movimento do banco' : `${n} movimentos do banco`}</b><small>Toque para conferir e lançar</small></span>${icone('seta', 16)}</button></div>` : '';
 }
 
@@ -142,7 +142,7 @@ export function montarNotificacoes(caixa, dados) {
   };
   const desenhar = () => montar(raiz, html`<section class="inicio conf cheg-tela">
     <header class="extrato__topo"><h1 class="extrato__titulo">Notificações</h1></header>
-    <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar.</p>
+    <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar. Se as notificações do banco estiverem desligadas no iPhone, nada chega aqui.</p>
     ${chaveDaCaixa(dados) ? html`<p class="cheg-estado" data-resultado role="status">${estado()}</p>
       <button type="button" class="botao botao--branco" data-guia-abrir>Ver o passo a passo</button>
       <div class="cheg-tela__fim"><button type="button" data-testar>Testar</button><button type="button" data-trocar>Trocar o endereço</button><button type="button" data-desligar>Desligar</button></div>`

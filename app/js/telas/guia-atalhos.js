@@ -7,8 +7,9 @@ import { BANCOS } from '../dados/bancos.js';
 import { ehCofrinho } from '../motor/contas.js';
 import { enderecoDaCaixa } from '../dados/caixa.js';
 import * as ip from './iphone.js';
+import { tocarFilme } from './filme.js';
 
-const LUGAR = 'norte:guia-passo'; // { ia, mao }: quem sai para o Atalhos volta no mesmo passo
+const LUGAR = 'norte:guia-lugar'; // { ia, mao }: quem sai para o Atalhos volta no mesmo passo
 const MODO = 'norte:guia-modo';
 const ABERTO = 'norte:guia-aberto'; // hora do último toque com o guia na tela
 const VALE = 60 * 60 * 1000;
@@ -39,22 +40,45 @@ Execute imediatamente, sem pedir confirmação e sem mostrar nada na tela.`;
 
 const juntar = (nomes) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]);
 
-/** Os dois caminhos: { ia, mao }, cada um [{ titulo, texto, tela, copiar?, abrir?, outro?, aproximado? }]. */
+const APAGANDO = ['https://example.', 'https://exam', 'https://e', 'https', 'h', ''];
+
+/** Os dois caminhos: { ia, mao }, cada um [{ titulo, texto, cenas ou tela, levar?, copiar?, abrir?, outro?, aproximado? }].
+ *  `levar` é o texto que a pessoa copia para colar no Atalhos: [nome, texto]. */
 export function passosDoAtalho(dados) {
   const meus = [...new Set(dados.contas.filter((c) => !ehCofrinho(c) && BANCOS[c.banco] && !BANCOS[c.banco].icone).map((c) => c.banco))];
   const ids = ['carteira', ...(meus.length ? meus : ['itau', 'inter'])];
   const nomes = ids.map((id) => (id === 'carteira' ? 'Carteira' : ip.nomeDoApp(id)));
   const endereco = [['Seu endereço', enderecoDaCaixa(dados)]];
+  const bancos = ids.slice(1, 9);
+  const nome = String(dados.perfil?.nome || 'você').trim().split(/\s+/)[0];
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
   return {
     ia: [
-      criar,
-      { titulo: 'Cole o pedido', texto: 'Copie, cole no campo Descrever um atalho e envie.', copiar: [['Pedido pronto', PEDIDO]], outro: 'mao', tela: ip.descrever },
-      { titulo: 'Toque em Editar', texto: 'O iPhone monta tudo sozinho. Se perguntar por um app, escolha o do seu banco. No resumo, toque em Editar. A cor pode ser outra.', tela: ip.montado },
-      { titulo: 'Confira os seus bancos', texto: 'Faltou um banco seu? Toque no + e marque o app dele. O nome pode ser outro no iPhone: o da XP é Investimentos.', tela: () => ip.marcarBancos(ids.slice(1, 6)) },
-      { titulo: 'Troque o endereço', texto: `Toque em ${EXEMPLO.slice(8)}, apague e cole o seu. Não mostre este endereço a ninguém.`, copiar: endereco, tela: ip.trocarEndereco },
-      { titulo: 'Faça o teste', texto: 'Toque em ▶, embaixo à direita.', abrir: true, tela: ip.rodar },
-      { titulo: 'Toque em Permitir', texto: 'O iPhone só pergunta uma vez. Depois volte aqui e toque em Conferir.', tela: ip.permitir },
+      { titulo: 'Deixe os bancos avisarem', texto: 'O Vard lê as notificações de compra e Pix. Se estiverem desligadas, nada chega. Confira em Ajustes, Notificações, no app de cada banco.', cenas: [
+        { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'O banco avisa no iPhone', longe: true, tempo: 3200, sobe: true },
+        { cena: () => ip.chegouNoVard(nome), diz: 'O Vard mostra para você confirmar', tempo: 2400 }] },
+      { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho.', levar: ['pedido', PEDIDO], outro: 'mao', cenas: [
+        { cena: ip.biblioteca, diz: 'Toque no +', longe: true, tempo: 2000 },
+        { cena: () => ip.descrever(), diz: 'Toque no campo de baixo', tempo: 1700, sobe: true },
+        { cena: () => ip.descrever('colar'), diz: 'Toque em Colar', tempo: 1500 },
+        { cena: () => ip.descrever('escrito', PEDIDO), diz: 'Toque na seta para enviar', tempo: 2000 },
+        { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500 },
+        ...['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'].map((t) => ({ cena: () => ip.esperar(t), longe: true, tempo: 1300 })),
+        { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', longe: true, tempo: 2800 }] },
+      { titulo: 'Troque o endereço', texto: 'É por ele que o atalho fala com o seu Vard. Não mostre a ninguém.', levar: ['endereço', endereco[0][1]], cenas: [
+        { cena: () => ip.montado(), diz: 'Toque em Editar', longe: true, tempo: 1800 },
+        { cena: () => ip.verBancos(bancos), diz: 'Faltou um banco seu? Toque no +. O da XP se chama Investimentos', tempo: 4200, espia: true },
+        { cena: () => ip.acharEndereco(bancos), diz: 'Desça e toque em example.com', rola: true, seco: true, tempo: 1500 },
+        { cena: () => ip.apagarEndereco('https://example.com'), diz: 'Apague tudo', sobe: true, fica: true, olha: 0.6, tempo: 1300 },
+        ...APAGANDO.map((t, i) => ({ cena: () => ip.apagarEndereco(t), seco: true, segura: true, olha: 0.6, tempo: 190, solta: i === APAGANDO.length - 1 })),
+        { cena: () => ip.colarEndereco(false), diz: 'Toque no campo vazio', seco: true, olha: 0.6, tempo: 1500 },
+        { cena: () => ip.colarEndereco(true), diz: 'Toque em Colar', olha: 0.6, tempo: 1500 },
+        { cena: ip.enderecoColado, diz: 'Toque no ✓', olha: 0.6, tempo: 2000 },
+        { cena: ip.enderecoTrocado, diz: 'Endereço trocado', tempo: 2200, olha: 0.4 }] },
+      { titulo: 'Faça o teste', texto: 'Rode o atalho uma vez. Depois volte aqui e toque em Conferir.', abrir: true, cenas: [
+        { cena: ip.rodar, diz: 'Toque em ▶', longe: true, tempo: 2000 },
+        { cena: ip.permitir, diz: 'Toque em Permitir', tempo: 2000, sobe: true },
+        { cena: ip.respondeu, diz: 'Apareceu este texto? Volte e toque em Conferir', tempo: 3600, olha: 0.45 }] },
     ],
     mao: [
       { ...criar, texto: 'Abra o app Atalhos e toque no + de baixo. Se ele perguntar o que o atalho faz, toque em Editar.', outro: 'ia' },
@@ -80,7 +104,9 @@ const copiavel = ([rotulo, texto]) => html`<div class="guia__copia"><span><small
 
 const TROCAR = { mao: 'Meu iPhone não tem esse campo', ia: 'Fazer pela IA do iPhone' };
 const fala = (p, n, total, ativa) => html`<div class="guia__fala ${ativa ? '' : 'guia__fala--some'}" ${ativa ? '' : seguro('aria-hidden="true" inert')}>
-  <small>Passo ${n + 1} de ${total}</small><h2 ${ativa ? seguro('tabindex="-1"') : ''}>${p.titulo}</h2><p>${p.texto}</p>
+  <small><b>Passo ${n + 1}</b> de ${total}</small><h2 ${ativa ? seguro('tabindex="-1"') : ''}>${p.titulo}</h2><p>${p.texto}</p>
+  ${p.levar ? html`<div class="guia__levar"><button type="button" class="botao botao--vidro botao--p" data-levar="${p.levar[1]}"><span class="rot">Copiar o ${p.levar[0]}</span></button>
+    <a class="botao botao--branco botao--p" href="${ABRIR_ATALHOS}" hidden><span class="rot">Copiado. Abrir o Atalhos</span></a></div>` : ''}
   ${(p.copiar || []).map(copiavel)}
   ${p.abrir || p.outro ? html`<div class="guia__extras">${p.abrir ? html`<a class="botao botao--vidro botao--p" href="${ABRIR_ATALHOS}"><span class="rot">Abrir o Atalhos</span></a>` : ''}
     ${p.outro ? html`<button type="button" class="guia__outro" data-guia-modo="${p.outro}">${TROCAR[p.outro]}</button>` : ''}</div>` : ''}</div>`;
@@ -94,7 +120,9 @@ export const guiaEmUso = () => Date.now() - ler(ABERTO, 0) < VALE;
 /** Abre o passo a passo por cima do app. `conferir()` devolve { ok, texto }. */
 export function abrirGuia(dados, { conferir, aoFechar } = {}) {
   document.querySelector('.guia')?.remove();
+  if (!guiaEmUso()) [LUGAR, MODO].forEach((c) => localStorage.removeItem(c));
   const caminhos = passosDoAtalho(dados);
+  const nomeDaPessoa = String(dados.perfil?.nome || '').trim().split(/\s+/)[0];
   let modo = localStorage.getItem(MODO) === 'mao' ? 'mao' : 'ia';
   const foco = document.activeElement;
   const el = document.createElement('div');
@@ -104,34 +132,38 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
   el.setAttribute('aria-label', 'Passo a passo do Atalhos');
 
   const lugar = () => Math.min(Math.max(Number(ler(LUGAR, {})[modo]) || 0, 0), caminhos[modo].length - 1);
-  /** Reduz a tela do iPhone à largura e centra no anel. */
-  const enquadrar = () => {
-    const caixa = el.querySelector('.ip'), tela = caixa.firstElementChild;
-    const alvos = [...tela.querySelectorAll('.ip-anel, .ip-toque')];
-    const escala = caixa.clientWidth / ip.LARGURA;
-    tela.style.transform = 'none';
-    const base = tela.getBoundingClientRect().top;
-    const meio = alvos.reduce((s, a) => { const r = a.getBoundingClientRect(); return s + r.top + r.height / 2 - base; }, 0) / alvos.length;
-    const sobra = caixa.clientHeight - ip.ALTURA * escala;
-    const y = Math.max(Math.min(caixa.clientHeight / 2 - meio * escala, 0), Math.min(sobra, 0));
-    tela.style.transform = `translateY(${y}px) scale(${escala})`;
-  };
+  let filme;
+  const legenda = (t) => { const l = el.querySelector('.guia__legenda'); l.textContent = t; l.classList.remove('guia__legenda--ok'); };
   const desenhar = () => {
     const passos = caminhos[modo], n = lugar(), p = passos[n];
     guardar(ABERTO, Date.now());
     montar(el, html`<div class="guia__topo"><div class="guia__trilho" aria-hidden="true">${passos.map((_, i) => html`<i class="${i <= n ? 'feito' : ''}"></i>`)}</div>
         <button type="button" class="botao-ic" data-guia-fechar aria-label="Fechar">${icone('fechar', 20)}</button></div>
       <div class="guia__falas" aria-live="polite">${passos.map((x, i) => fala(x, i, passos.length, i === n))}</div>
-      <div class="ip" aria-hidden="true">${p.tela()}</div>
-      <p class="guia__nota" role="status">${p.aproximado ? 'Desenho aproximado: o nome pode mudar.' : ''}</p>
+      <div class="filme"></div>
+      <p class="guia__legenda"></p>
       <div class="guia__passar"><button type="button" class="botao botao--vidro" data-guia="${n - 1}" ${n ? '' : seguro('disabled')}>Voltar</button>
         ${n === passos.length - 1 ? html`<button type="button" class="botao botao--branco" data-guia-conferir>Conferir</button>` : html`<button type="button" class="botao botao--branco" data-guia="${n + 1}">Próximo</button>`}</div>`);
-    enquadrar();
+    filme?.parar();
+    filme = tocarFilme(el.querySelector('.filme'), p.cenas || [{ cena: p.tela, diz: p.aproximado ? 'Desenho aproximado: o nome pode mudar.' : ' ', tempo: 1800 }], legenda);
+    el.filme = filme;
     el.querySelector('h2[tabindex]').focus({ preventScroll: true });
   };
+  /** Deu certo: a festa, com o que muda dali em diante. */
+  const comemorar = () => {
+    filme.parar();
+    montar(el, html`<div class="guia__festa"><div class="guia__selo" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i style="--a:${Math.round(i * 360 / 14)}deg;--d:${i % 2 ? 92 : 116}px"></i>`)}
+        <svg viewBox="0 0 48 48"><path d="M14 25.5 21 32.5 35 17"/></svg></div>
+      <h2 tabindex="-1">${nomeDaPessoa ? `Parabéns, ${nomeDaPessoa}!` : 'Parabéns!'}</h2>
+      <p class="guia__festa-diz">O Vard está ligado aos seus bancos.</p>
+      <p>Na próxima compra ou Pix que o banco avisar, o movimento aparece na Carteira. É só confirmar.</p></div>
+      <button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`);
+    el.classList.add('guia--festa');
+    el.querySelector('h2').focus({ preventScroll: true });
+  };
   const fechar = () => {
-    localStorage.removeItem(ABERTO);
-    medida.disconnect();
+    [ABERTO, LUGAR, MODO].forEach((c) => localStorage.removeItem(c)); // fechou: da próxima vez, do início
+    filme?.parar();
     document.removeEventListener('keydown', tecla, true);
     removeEventListener('hashchange', fechar);
     document.documentElement.classList.remove('com-guia');
@@ -155,10 +187,17 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
     else if (b.dataset.copiar) {
       try { await navigator.clipboard.writeText(b.dataset.copiar); avisar('Copiado.', 'sucesso'); } catch { avisar('Não deu para copiar. Segure o dedo no texto.', 'erro'); }
     } else if (b.hasAttribute('data-guia-conferir')) {
-      const nota = el.querySelector('.guia__nota');
-      b.disabled = true; nota.textContent = 'Conferindo…';
+      const nota = el.querySelector('.guia__legenda');
+      filme.pausar(true); b.disabled = true; legenda('Conferindo…');
       const r = await conferir();
-      nota.textContent = r.texto; nota.classList.toggle('guia__nota--ok', r.ok); b.disabled = false;
+      if (!el.isConnected || !nota.isConnected) return;
+      b.disabled = false;
+      if (r.ok) comemorar(); else { nota.textContent = r.texto; nota.classList.add('guia__legenda--ok'); }
+    } else if (b.dataset.levar) {
+      try {
+        await navigator.clipboard.writeText(b.dataset.levar);
+        b.hidden = true; b.nextElementSibling.hidden = false;
+      } catch { avisar('Não deu para copiar. Tente de novo.', 'erro'); }
     }
   });
   document.addEventListener('keydown', tecla, true);
@@ -166,6 +205,4 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
   document.documentElement.classList.add('com-guia');
   document.body.append(el);
   desenhar();
-  const medida = new ResizeObserver(enquadrar);
-  medida.observe(el.querySelector('.ip').parentElement);
 }
