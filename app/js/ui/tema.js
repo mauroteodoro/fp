@@ -41,9 +41,12 @@ export function escolherTema(p, origem) {
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   emCurso?.skipTransition();
   emCurso = null;
-  if (!origem || !document.startViewTransition || calmo) { aplicarTema(p); return; }
+  if (!origem || !document.startViewTransition || calmo) { raiz.classList.remove('trocando-tema'); aplicarTema(p); return; }
   const { x, y } = origem;
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  // A foto que o navegador tira da tela sai sem o desfoque do vidro (Safari):
+  // durante a troca as barras ficam opacas (.trocando-tema, em estilo/barras.css).
+  raiz.classList.add('trocando-tema');
   const transicao = document.startViewTransition(() => aplicarTema(p));
   emCurso = transicao;
   transicao.ready.then(() => {
@@ -52,7 +55,11 @@ export function escolherTema(p, origem) {
       { duration: 420, easing: 'cubic-bezier(.2, .7, .3, 1)', pseudoElement: '::view-transition-new(root)' },
     );
   }).catch(() => {});
-  transicao.finished.finally(() => { if (emCurso === transicao) emCurso = null; });
+  transicao.finished.finally(() => {
+    if (emCurso !== transicao) return; // outra troca já começou
+    emCurso = null;
+    raiz.classList.remove('trocando-tema');
+  });
 }
 
 midia.addEventListener('change', () => { if (preferenciaTema() === 'sistema') aplicarTema('sistema'); });
