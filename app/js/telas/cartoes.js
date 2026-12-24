@@ -344,9 +344,9 @@ export function telaCartoes(dados) {
     <header class="extrato__topo"><h1 class="extrato__titulo">Cartões</h1>
       <button type="button" class="ini-mais" data-novo-cartao="">${icone('mais', 16)}<span class="rot">Cartão</span></button></header>
     ${cartoes.length ? html`
-      <div class="lq" data-leque>${cartoes.map((c) => html`<div class="lq-c" role="button" tabindex="0" aria-expanded="false" aria-label="${`Cartão ${c.apelido || nomeDoCartao(dados, c)}, final ${c.final}`}">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}</div>
-      <p class="lq-legenda" data-legenda aria-live="polite"></p>
-      <div data-abaixo></div>`
+      <div class="col"><div class="lq" data-leque>${cartoes.map((c) => html`<div class="lq-c" role="button" tabindex="0" aria-expanded="false" aria-label="${`Cartão ${c.apelido || nomeDoCartao(dados, c)}, final ${c.final}`}">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}</div>
+      <p class="lq-legenda" data-legenda aria-live="polite"></p></div>
+      <div class="col col--b"><div data-abaixo></div></div>`
     : html`<div class="sal-comece"><h2>Seus cartões aqui</h2>
       <p class="suave">Cadastre os de débito e crédito. No crédito, cada compra entra na fatura certa e só sai da conta no vencimento.</p>
       <button type="button" class="botao botao--branco" data-novo-cartao=""><span class="rot">Cadastrar um cartão</span></button></div>`}
@@ -370,7 +370,7 @@ export function montarCartoes(alvo, dados) {
     const c = abertoId ? lista().find((x) => x.id === abertoId) : lista()[i];
     const nome = c && nomeDoCartao(dados, c);
     montar(raiz.querySelector('[data-legenda]'), c ? html`<b>${c.apelido || nome}</b><span>${c.apelido ? `${nome} ` : ''}•••• ${c.final}</span>`
-      : html`<span>Passe o dedo sobre os cartões e toque em um</span>`);
+      : html`<span>${matchMedia('(hover: hover)').matches ? 'Passe o mouse sobre os cartões e clique em um' : 'Passe o dedo sobre os cartões e toque em um'}</span>`);
   }
   function escolher(i) {
     const c = i === null ? null : lista()[i];

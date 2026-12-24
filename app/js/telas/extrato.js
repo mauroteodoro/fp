@@ -198,15 +198,15 @@ function barraMes() {
 
 export function telaExtrato(dados, hoje = new Date()) {
   return html`
-  <section class="extrato">
+  <section class="extrato extrato--mes">
     <header class="extrato__topo">
       <h1 class="extrato__titulo">Extrato</h1>
       <span class="extrato__acoes">${botaoHoje(hoje)}<a class="ext-cal" href="#/calendario" aria-label="Ver no calendário">${icone('calendario', 20)}</a></span>
     </header>
-    ${barraMes()}
-    <div data-resumo>${resumo(dados, hoje)}</div>
-    <div data-abas>${abas(dados, hoje)}</div>
-    <div data-lista class="ext-listas">${listas(dados, hoje)}</div>
+    <div class="col">${barraMes()}
+    <div data-resumo>${resumo(dados, hoje)}</div></div>
+    <div class="col col--b"><div data-abas>${abas(dados, hoje)}</div>
+    <div data-lista class="ext-listas">${listas(dados, hoje)}</div></div>
   </section>
   ${botoesLancar(html`data-novo`)}`;
 }

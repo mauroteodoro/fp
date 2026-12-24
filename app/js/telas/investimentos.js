@@ -62,6 +62,7 @@ export function montarInvestimentos(alvo, dados) {
 
 function montarCalculadora(alvo) {
   const raiz = document.createElement('div');
+  raiz.className = 'inv-renda';
   alvo.replaceChildren(raiz);
   const form = lerForm();
   let taxas = taxasAgora();

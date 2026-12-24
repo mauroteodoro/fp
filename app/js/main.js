@@ -37,6 +37,7 @@ import { abrirAssistente } from './telas/assistente.js';
 import { enderecoAntigo, telaMudou } from './telas/mudou.js';
 import { montarPerfil } from './telas/perfil.js';
 import { icone } from './ui/icones.js';
+import { logotipo } from './ui/marca.js';
 import { abrirFolha, folhaAberta } from './ui/folha.js';
 import { topoFolha } from './ui/campos.js';
 import { aplicarOcultos } from './ui/valores.js';
@@ -88,13 +89,27 @@ const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: '
 /** Telas que se abrem por "Mais"; as outras, pelas Configurações. */
 const DE_MAIS = ['calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'conquistas'];
 
-/** Barra fixa: cinco abas iguais; "Mais" guarda o resto. */
+/** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
+const NO_LADO = [['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['conquistas', 'medalha']];
+/** Telas com lugar no menu do computador: abertas por ele, dispensam a seta de voltar. */
+const TEM_NO_LADO = [...NO_LADO.map(([id]) => id), 'ajustes'];
+
+/** Barra fixa: cinco abas iguais; "Mais" guarda o resto. No computador vira o menu do lado, com tudo à mostra. */
 function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
   const desenho = (ic) => [icone(ic, 22, 'ic--vazio'), icone(CHEIOS[ic] || ic, 22, 'ic--cheio')];
   const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${aba(desenho(ic), TELAS[id])}</a>`;
-  return html`<nav class="barra-telas" aria-label="Telas">${NA_BARRA.map(item)}
-    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${DE_MAIS.includes(atual) ? html`aria-current="page"` : ''}>${aba(desenho('grade'), 'Mais')}</button></nav>`;
+  const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
+  return html`<nav class="barra-telas" aria-label="Telas">
+    <a class="lado__marca so-pc" href="#/inicio" aria-label="Vard, ir para a Carteira">${logotipo(26)}</a>
+    <div class="lado__novo so-pc"><button type="button" class="botao botao--branco" data-novo-global>${icone('mais', 18)}<span class="rot">Lançar</span></button><button type="button" class="lado__falar" data-novo-global data-falar aria-label="Lançar falando" title="Lançar falando">${icone('microfone', 20)}</button></div>
+    ${NA_BARRA.map(item)}
+    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${DE_MAIS.includes(atual) ? html`aria-current="page"` : ''}>${aba(desenho('grade'), 'Mais')}</button>
+    <i class="lado__fio so-pc" aria-hidden="true"></i>
+    ${NO_LADO.map(doLado)}
+    <i class="lado__fio lado__fio--fim so-pc" aria-hidden="true"></i>
+    <button type="button" class="barra-telas__item so-pc" data-assistente>${aba(icone('conversa', 22), 'Assistente')}</button>
+    ${doLado(['ajustes', 'ajustes'])}</nav>`;
 }
 
 /** O que é do dinheiro e não cabe na barra. O que é do app fica em Configurações. */
@@ -178,7 +193,7 @@ function mostrarTela() {
   }
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
   if (!NA_BARRA.some(([x]) => x === atual) || (history.state?.de && atual !== 'inicio')) {
-    caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela"><button type="button" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
+    caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela${!history.state?.de && TEM_NO_LADO.includes(atual) ? ' voltar-tela--no-lado' : ''}"><button type="button" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
   }
   if (atual === 'inicio' || atual === 'analise') {
     caixa.insertAdjacentHTML('beforeend', botoesLancar(html`data-novo-global`).__html);
@@ -251,10 +266,8 @@ const tirarPrevia = ligarDeslizar(norte, {
 });
 /** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
 function marcarAba(nav, atual) {
-  const id = NA_BARRA.some(([x]) => x === atual) ? atual : DE_MAIS.includes(atual) ? 'mais' : null;
-  for (const el of nav.querySelectorAll('.barra-telas__item')) {
-    const este = el.hasAttribute('data-mais') ? 'mais' : el.getAttribute('href').slice(2);
-    if (este === id) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+  for (const el of nav.querySelectorAll('.barra-telas__item:not([data-assistente])')) {
+    if (el.hasAttribute('data-mais') ? DE_MAIS.includes(atual) : el.getAttribute('href').slice(2) === atual) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
 }
 /** A saudação e a foto da barra acompanham a troca feita no Perfil. */

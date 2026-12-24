@@ -79,6 +79,8 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe', s
   document.addEventListener('keydown', aoTeclar);
   ligarArraste(fundo, fundo.querySelector('.folha'));
   if (anterior) { anterior._guardar(); anterior.el.replaceWith(fundo); } else document.body.append(fundo);
+  // a faixa da barra de rolagem some com a janela aberta: no computador a tela guarda o lugar dela (estilo/computador.css)
+  if (!document.body.classList.contains('com-folha')) document.documentElement.style.setProperty('--rolagem', `${innerWidth - document.documentElement.getBoundingClientRect().width}px`);
   document.body.classList.add('com-folha');
   document.documentElement.classList.add('com-folha');
   atual = folha;
