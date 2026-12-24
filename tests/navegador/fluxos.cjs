@@ -15,7 +15,7 @@ const { preparar } = require('./comum.cjs');
   // ---------- Login ----------
   for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
     const { ctx, pg } = await abrir({ tema, largura, entrar: false });
-    conferir((await textos(pg, '.login__provs button')).join('|') === 'Continuar com Google|Continuar com e-mail', 'ordem do login errada');
+    conferir((await textos(pg, '.login__modo button')).join('|') === 'Entrar com o Google|Criar conta com e-mail|Entrar', 'login: ' + await textos(pg, '.login__modo button'));
     await semVazar(pg, '.login__caixa', `login ${largura}`);
     await print(pg, `login-${tema}`);
     await ctx.close();
@@ -35,17 +35,53 @@ const { preparar } = require('./comum.cjs');
   }
   { // E-mail que já tem senha: pede a senha uma vez e conecta.
     const { ctx, pg } = await abrir({ entrar: false, popup: 'existe' });
-    await pg.click('[data-prov=google]'); await pg.waitForSelector('#login-email:not([hidden])');
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('#login-email');
     await pg.fill('input[name=senha]', 'certa'); await pg.click('.login [type=submit]'); await pg.waitForSelector('.inicio');
     conferir(await pg.evaluate(() => window.__conectou) === 'google.com', 'não conectou o Google à conta de e-mail');
     await ctx.close();
   }
-  { // Conta nova do Google: já uso com e-mail → volta ao login para conectar.
-    const { ctx, pg } = await abrir({ entrar: false, popup: 'nova' });
-    await pg.click('[data-prov=google]'); await pg.waitForSelector('.escolha');
-    await print(pg, 'conta-nova'); await semVazar(pg, '.escolha', 'escolha');
-    await pg.click('[data-antiga]'); await pg.waitForSelector('#login-email:not([hidden])');
-    await print(pg, 'conectar-conta-antiga');
+  for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) { // Já tem conta: entra, sem criar nada por engano.
+    const { ctx, pg } = await abrir({ tema, largura, altura: largura === 320 ? 568 : 844, entrar: false });
+    await pg.click('[data-email]'); await pg.waitForSelector('#login-email');
+    await semVazar(pg, '.login__caixa', `entrar ${largura}`); await print(pg, `login-entrar-${tema}`);
+    await pg.fill('input[name=email]', 'outro@exemplo.com'); await pg.fill('input[name=senha]', 'errada'); await pg.click('.login [type=submit]');
+    await pg.waitForSelector('.login__erro:not([hidden])');
+    conferir(await pg.$('.login') && !(await pg.evaluate(() => window.__gravacoes.length)), 'e-mail errado criou alguma coisa');
+    await pg.click('[data-esqueci]'); await pg.waitForSelector('.login__erro.ok');
+
+    // Criar com e-mail e senha: o que falta, e-mail que já existe e, por fim, a conta.
+    const erro = () => texto(pg, '.login__erro');
+    await pg.click('[data-criar]'); await pg.waitForSelector('[name=nome]');
+    conferir(await pg.inputValue('[name=email]') === 'outro@exemplo.com' && await pg.getAttribute('[name=senha]', 'autocomplete') === 'new-password', 'criar perdeu o e-mail digitado');
+    await semVazar(pg, '.login__caixa', `criar ${largura}`); await print(pg, `login-criar-${tema}`, true);
+    await pg.click('.login [type=submit]'); conferir(/nome/.test(await erro()), 'criou sem nome');
+    await pg.fill('[name=nome]', 'Ana Souza'); await pg.fill('[name=senha]', '1234567'); await pg.click('.login [type=submit]'); conferir(/8 caracteres/.test(await erro()), 'aceitou senha curta');
+    await pg.fill('[name=senha]', 'segredo-longo'); await pg.fill('[name=email]', 'ana'); await pg.click('.login [type=submit]'); conferir(/não parece válido/.test(await erro()), 'aceitou e-mail inválido');
+    await pg.fill('[name=email]', 'mauro@exemplo.com'); await pg.click('.login [type=submit]'); await pg.waitForSelector('[data-esqueci]');
+    conferir(/já tem conta/.test(await erro()) && await pg.inputValue('[name=email]') === 'mauro@exemplo.com', 'e-mail repetido: ' + await erro());
+    await print(pg, `login-repetido-${tema}`);
+    await pg.click('[data-criar]'); await pg.fill('[name=nome]', 'Ana Souza'); await pg.fill('[name=email]', 'ana@exemplo.com'); await pg.fill('[name=senha]', 'segredo-longo');
+    await pg.click('.login [type=submit]'); await pg.waitForSelector('.folha [name=salario]'); await pg.waitForTimeout(500);
+    conferir(/Ana/.test(await texto(pg, '.cabecalho')), 'cabeçalho sem o nome: ' + await texto(pg, '.cabecalho'));
+    conferir(await pg.evaluate(() => window.__confirmacoes.join()) === 'ana@exemplo.com', 'não mandou a confirmação');
+    await fecharFolha(pg); await pg.waitForSelector('[data-confirmar-email]'); await semVazar(pg, '.perfil', `perfil novo ${largura}`);
+    await pg.locator('[data-confirmar-email]').scrollIntoViewIfNeeded(); await pg.waitForTimeout(3700); await print(pg, `perfil-confirmar-${tema}`);
+    await pg.click('[data-confirmar-email]'); await pg.waitForFunction(() => window.__confirmacoes.length === 2);
+    await pg.evaluate(() => { window.__confirmouEmail = true; location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await ir(pg, 'perfil');
+    await pg.waitForSelector('[data-confirmar-email]', { state: 'detached' });
+    // Saiu: volta à mesma tela da primeira vez.
+    await pg.click('[data-sair-conta]'); await pg.waitForSelector('.login');
+    conferir(await texto(pg, '.login h1') === 'Crie sua conta', 'depois de sair não voltou à mesma tela');
+    await ctx.close();
+  }
+  // Conectar o Google no Perfil quando ele já tem um acesso: vazio, sai do caminho; com dados, fica como está.
+  for (const popup of ['ocupada', 'ocupada-com-dados']) for (const onde of popup === 'ocupada' ? ['nada'] : ['raiz', 'despesas', 'anexos']) {
+    const { ctx, pg } = await abrir({ popup, tela: 'perfil' });
+    await pg.evaluate((o) => { if (o === 'raiz') window.__dados['userData/novo'] = { perfil: {} }; else if (o !== 'nada') window.__dados[`userData/novo/${o}`] = [{ id: 1 }]; }, onde);
+    await pg.click('[data-conectar=google]'); await pg.waitForFunction(() => document.querySelector('#avisos')?.textContent.trim());
+    const fim = await pg.evaluate(() => ({ apagou: window.__apagouAcesso, conectou: window.__conectou, aviso: document.querySelector('#avisos').textContent }));
+    conferir(popup === 'ocupada' ? fim.apagou === 'novo' && fim.conectou === 'google.com' && /conectada/.test(fim.aviso) : !fim.apagou && !fim.conectou && /outro acesso/.test(fim.aviso), `conectar (${onde}): ${JSON.stringify(fim)}`);
+    conferir(await pg.$('.perfil'), 'a conta aberta saiu ao conectar');
     await ctx.close();
   }
 
@@ -83,8 +119,8 @@ const { preparar } = require('./comum.cjs');
   // ---------- Primeira vez: passo a passo ----------
   {
     const { ctx, pg } = await abrir({ entrar: false, popup: 'nova' });
-    await pg.click('[data-prov=google]'); await pg.waitForSelector('.escolha');
-    await pg.click('[data-nova]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('.folha form');
+    conferir(!/já usava/i.test(await texto(pg, '#norte')), 'a pergunta voltou'); await pg.waitForTimeout(400);
     await print(pg, 'guia-1');
     await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
     conferir(await pg.$('[data-form-folha=salario]'), 'passou sem salário');
@@ -100,6 +136,16 @@ const { preparar } = require('./comum.cjs');
     await ir(pg, 'inicio');
     conferir((await textos(pg, '.ini-saldo__topo b')).slice(0, 2).join() === 'Salário,Vale', 'saldos de quem começou: ' + await textos(pg, '.ini-saldo__topo b'));
     await print(pg, 'inicio-novo', true); await semVazar(pg, '.inicio', 'início novo');
+    await ctx.close();
+  }
+
+  // ---------- Conta vazia com a sessão já aberta: não repete o passo a passo ----------
+  {
+    const { ctx, pg } = await abrir({ entrar: false, dados: t.falso.replace("criar('teste', ['password']);\n\n// firebase-app", "criar('novo', ['google.com']);\n\n// firebase-app"), popup: 'nova' });
+    await pg.click('[data-prov=google]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
+    await fecharFolha(pg); await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await print(pg, 'inicio-vazio');
+    await pg.reload(); await pg.waitForSelector('.inicio'); await pg.waitForTimeout(600);
+    conferir(!(await pg.$('.folha')), 'o passo a passo abriu de novo ao recarregar');
     await ctx.close();
   }
 

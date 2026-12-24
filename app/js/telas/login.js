@@ -1,11 +1,12 @@
-// Entrar: Google e, por último, e-mail (que abre os campos). Ver js/firebase.js.
+// A porta do app, igual na primeira vez e depois de sair: criar a conta (Google ou
+// e-mail e senha) e, para quem já tem, entrar. Ver js/firebase.js.
 import { conteudoSobre } from './sobre.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { html, montar, avisar, seguro, $ } from '../ui/dom.js';
 import { logotipo } from '../ui/marca.js';
 import { icone } from '../ui/icones.js';
-import { entrar, entrarCom, recuperarSenha, conexaoPendente } from '../firebase.js';
+import { entrar, entrarCom, criarConta, recuperarSenha, conexaoPendente } from '../firebase.js';
 
 export const NOME_PROVEDOR = { google: 'Google' };
 export const SIMBOLO = {
@@ -23,6 +24,10 @@ const ERROS = {
   'auth/popup-blocked': 'O navegador bloqueou a janela de login. Libere janelas para este site e tente de novo.',
   'auth/unauthorized-domain': 'Este endereço ainda não foi autorizado no Firebase.',
   'auth/credential-already-in-use': 'Essa conta já está ligada a outro acesso do Vard.',
+  'auth/weak-password': 'Essa senha é fraca. Use uma mais longa.',
+  'auth/password-does-not-meet-requirements': 'Essa senha é fraca. Misture letras, números e símbolos.',
+  'auth/email-already-in-use': 'Este e-mail já tem conta. Digite a senha para entrar ou, se você criou com o Google, entre com ele.',
+  'vard/tocar-de-novo': 'Quase lá. Toque em Conectar mais uma vez.',
   'auth/provider-already-linked': 'Essa conta já está conectada.',
   'auth/user-mismatch': 'Essa é outra conta. Escolha a mesma que está aberta no Vard.',
   'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de fazer isso.',
@@ -34,85 +39,138 @@ export function mensagemDeLogin(e, provedor) {
   return ERROS[e?.code] || 'Não foi possível entrar. Tente de novo.';
 }
 
+const SENHA_MINIMA = 8;
+
+/** Cada jeito da mesma tela. A senha nova pede `new-password` para o celular sugerir uma forte. */
+const MODOS = {
+  inicio: { titulo: 'Crie sua conta', recado: 'Suas finanças, no rumo certo.' },
+  criar: { titulo: 'Crie sua conta', recado: 'Leva menos de um minuto.', botao: 'Criar conta', andando: 'Criando…' },
+  entrar: { titulo: 'Entrar', recado: 'Bom ter você de volta.', botao: 'Entrar', andando: 'Entrando…' },
+};
+
+const campos = (modo) => html`
+  <form id="login-email" class="login__email" novalidate>
+    ${modo === 'criar' ? html`<label class="campo"><span>Nome</span><input name="nome" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Seu nome"></label>` : ''}
+    <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="username" autocapitalize="off" required placeholder="voce@email.com"></label>
+    <label class="campo"><span>Senha</span>
+      <span class="campo__linha"><input name="senha" type="password" autocomplete="${modo === 'criar' ? 'new-password' : 'current-password'}" required placeholder="${modo === 'criar' ? `${SENHA_MINIMA} caracteres ou mais` : 'Sua senha'}">
+      <button type="button" class="campo__acao" data-ver aria-label="Mostrar senha">${icone('olho', 20)}</button></span>
+    </label>
+    <p class="login__erro" role="alert" hidden></p>
+    <button class="botao botao--branco" type="submit">${MODOS[modo].botao}</button>
+    ${modo === 'entrar' ? html`<button class="botao botao--fantasma" type="button" data-esqueci>Esqueci minha senha</button>` : ''}
+  </form>`;
+
+/** `esperando`: a conta Google que vai ser ligada assim que a pessoa entrar com a senha. */
+const conteudo = (modo, esperando) => html`
+  <h1 class="titulo">${MODOS[modo].titulo}</h1>
+  <p class="suave" data-recado>${esperando ? `Este e-mail já entra no Vard com senha. Digite a senha uma vez e a conta ${NOME_PROVEDOR[esperando]} fica conectada.` : MODOS[modo].recado}</p>
+  ${esperando ? '' : html`<div class="login__provs">
+    ${Object.entries(NOME_PROVEDOR).map(([id, nome]) => html`<button type="button" class="botao login__prov login__prov--${id}" data-prov="${id}">${SIMBOLO[id]}<span class="rot">Entrar com o ${nome}</span></button>`)}
+  </div>
+  <p class="login__ou" aria-hidden="true"><span>ou</span></p>`}
+  ${modo === 'inicio' ? html`<button type="button" class="botao botao--branco" data-criar><span class="rot">Criar conta com e-mail</span></button>
+    <p class="login__erro" role="alert" hidden></p>` : campos(modo)}
+  <p class="login__troca">${modo === 'entrar'
+    ? html`Ainda não tem conta? <button type="button" data-criar>Criar conta</button>`
+    : html`Já tem conta? <button type="button" data-email>Entrar</button>`}</p>`;
+
 export function telaLogin(raiz) {
-  const esperando = conexaoPendente();
   montar(raiz, html`
   <main class="login">
     <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
     <div class="login__caixa vidro">
       <div class="login__marca">${logotipo(46)}</div>
-      <h1 class="titulo">Entrar</h1>
-      <p class="suave" data-recado>${esperando ? `Entre com o e-mail e a senha de sempre. Sua conta ${NOME_PROVEDOR[esperando]} fica conectada a ela.` : 'Suas finanças, no rumo certo.'}</p>
-      <div class="login__provs" ${esperando ? 'hidden' : ''}>
-        ${Object.entries(NOME_PROVEDOR).map(([id, nome]) => html`<button type="button" class="botao login__prov login__prov--${id}" data-prov="${id}">${SIMBOLO[id]}<span class="rot">Continuar com ${nome}</span></button>`)}
-        <button type="button" class="botao login__prov login__prov--email" data-email aria-expanded="false" aria-controls="login-email">${icone('carta', 20)}<span class="rot">Continuar com e-mail</span></button>
-      </div>
-      <form id="login-email" class="login__email" novalidate ${esperando ? '' : 'hidden'}>
-        <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="username" required placeholder="voce@email.com"></label>
-        <label class="campo"><span>Senha</span>
-          <span class="campo__linha"><input name="senha" type="password" autocomplete="current-password" required placeholder="Sua senha">
-          <button type="button" class="campo__acao" data-ver aria-label="Mostrar senha">${icone('olho', 20)}</button></span>
-        </label>
-        <button class="botao botao--branco" type="submit">Entrar</button>
-        <button class="botao botao--fantasma" type="button" data-esqueci>Esqueci minha senha</button>
-      </form>
-      <p class="login__erro" role="alert" hidden></p>
+      <div class="login__modo" data-modo></div>
       <button type="button" class="login__sobre" data-sobre>O que é o Vard?</button>
     </div>
   </main>`);
+  const area = $('[data-modo]', raiz);
+  let modo;
 
-  $('[data-sobre]', raiz).addEventListener('click', () => abrirFolha(html`${topoFolha('Sobre o Vard')}${conteudoSobre()}`, { rotulo: 'Sobre o Vard' }));
-  const form = $('form', raiz);
-  const erro = $('.login__erro', raiz);
-  const provs = $('.login__provs', raiz);
-  const mostrarErro = (t) => { erro.textContent = t; erro.hidden = !t; erro.classList.remove('ok'); };
-  const abrirEmail = () => { form.hidden = false; $('[data-email]', raiz).hidden = true; $('[data-email]', raiz).setAttribute('aria-expanded', 'true'); form.email.focus(); };
+  const mostrarErro = (t, ok = false) => { const p = $('.login__erro', area); p.textContent = t; p.hidden = !t; p.classList.toggle('ok', ok); };
+  /** Troca o jeito da tela sem perder o que já foi digitado. */
+  function mudar(novo, focar = true) {
+    const antes = $('form', area);
+    const email = antes?.email.value || '';
+    modo = novo;
+    montar(area, conteudo(modo, conexaoPendente()));
+    const form = $('form', area);
+    if (!form) return;
+    form.email.value = email;
+    if (focar) (form.nome || (email ? form.senha : form.email)).focus();
+  }
+  mudar(conexaoPendente() ? 'entrar' : 'inicio', false);
 
-  $('[data-email]', raiz).addEventListener('click', abrirEmail);
-  provs.addEventListener('click', async (e) => {
-    const b = e.target.closest('[data-prov]');
-    if (!b) return;
+  async function comProvedor(b) {
     mostrarErro('');
-    const botoes = provs.querySelectorAll('button');
+    const botoes = area.querySelectorAll('button');
     botoes.forEach((x) => { x.disabled = true; });
     try { await entrarCom(b.dataset.prov); } catch (err) {
-      if (err.code === 'auth/account-exists-with-different-credential') {
-        $('[data-recado]', raiz).textContent = `Este e-mail já entra no Vard com senha. Digite a senha uma vez e a conta ${NOME_PROVEDOR[b.dataset.prov]} fica conectada.`;
-        abrirEmail();
-        if (err.email) { form.email.value = err.email; form.senha.focus(); }
+      if (err.code === 'auth/account-exists-with-different-credential' && conexaoPendente()) {
+        mudar('entrar');
+        if (err.email) { const f = $('form', area); f.email.value = err.email; f.senha.focus(); }
       } else { console.warn('Norte: login', err?.code); mostrarErro(mensagemDeLogin(err, b.dataset.prov)); }
     } finally { botoes.forEach((x) => { x.disabled = false; }); }
-  });
+  }
 
-  $('[data-ver]', raiz).addEventListener('click', () => {
-    const s = form.senha;
-    s.type = s.type === 'password' ? 'text' : 'password';
-  });
-
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    mostrarErro('');
-    const botao = form.querySelector('[type=submit]');
-    botao.disabled = true;
-    botao.textContent = 'Entrando…';
-    try {
-      const { conectou } = await entrar(form.email.value.trim(), form.senha.value);
-      if (conectou) avisar(`Conta ${NOME_PROVEDOR[conectou]} conectada. Da próxima vez, é só tocar nela.`, 'sucesso');
-      else if (conectou === false) avisar('Você entrou, mas a conta não foi conectada. Tente pelo Perfil.', 'erro');
-    } catch (err) {
-      mostrarErro(mensagemDeLogin(err));
-      botao.disabled = false;
-      botao.textContent = 'Entrar';
-    }
-  });
-
-  $('[data-esqueci]', raiz).addEventListener('click', async () => {
+  async function esqueci(form) {
     const email = form.email.value.trim();
     if (!email) { mostrarErro('Digite seu e-mail acima para receber o link.'); form.email.focus(); return; }
     try {
       await recuperarSenha(email);
-      mostrarErro('Enviamos um link para redefinir a senha.');
-      erro.classList.add('ok');
+      mostrarErro('Se esse e-mail tiver conta, o link para criar outra senha chega em instantes. Veja também o spam.', true);
     } catch (err) { mostrarErro(mensagemDeLogin(err)); }
+  }
+
+  raiz.querySelector('.login').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-sobre')) abrirFolha(html`${topoFolha('Sobre o Vard')}${conteudoSobre()}`, { rotulo: 'Sobre o Vard' });
+    else if (b.dataset.prov) comProvedor(b);
+    else if (b.hasAttribute('data-criar')) mudar('criar');
+    else if (b.hasAttribute('data-email')) mudar('entrar');
+    else if (b.hasAttribute('data-esqueci')) esqueci(b.form);
+    else if (b.hasAttribute('data-ver')) { const s = b.form.senha; s.type = s.type === 'password' ? 'text' : 'password'; b.setAttribute('aria-label', s.type === 'password' ? 'Mostrar senha' : 'Esconder senha'); }
+  });
+
+  /** O que falta preencher: [campo, mensagem], ou null. */
+  function falta(form) {
+    if (form.nome && !form.nome.value.trim()) return ['nome', 'Digite seu nome.'];
+    if (!form.email.value.trim() || !form.email.checkValidity()) return ['email', form.email.value.trim() ? ERROS['auth/invalid-email'] : 'Digite seu e-mail.'];
+    if (!form.senha.value) return ['senha', modo === 'criar' ? 'Crie uma senha.' : 'Digite sua senha.'];
+    if (modo === 'criar' && form.senha.value.length < SENHA_MINIMA) return ['senha', `A senha precisa de ${SENHA_MINIMA} caracteres ou mais.`];
+    return null;
+  }
+
+  area.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.target;
+    mostrarErro('');
+    const f = falta(form);
+    if (f) { mostrarErro(f[1]); form[f[0]].focus(); return; }
+    const botao = form.querySelector('[type=submit]');
+    const este = modo;
+    const outros = [...area.querySelectorAll('button')];
+    outros.forEach((x) => { x.disabled = true; });
+    botao.textContent = MODOS[este].andando;
+    const email = form.email.value.trim();
+    try {
+      if (este === 'criar') {
+        const enviou = await criarConta(form.nome.value.trim(), email, form.senha.value);
+        avisar(enviou ? 'Conta criada. Mandamos um e-mail para você confirmar o endereço.' : 'Conta criada.', 'sucesso');
+        return;
+      }
+      const { conectou } = await entrar(email, form.senha.value);
+      if (conectou) avisar(`Conta ${NOME_PROVEDOR[conectou]} conectada. Da próxima vez, é só tocar nela.`, 'sucesso');
+      else if (conectou === false) avisar('Você entrou, mas a conta não foi conectada. Tente pelo Perfil.', 'erro');
+    } catch (err) {
+      console.info('Vard: login', err?.code);
+      outros.forEach((x) => { x.disabled = false; });
+      botao.textContent = MODOS[este].botao;
+      if (err?.code === 'auth/email-already-in-use') mudar('entrar');
+      mostrarErro(este === 'criar' && ['auth/operation-not-allowed', 'auth/admin-restricted-operation'].includes(err?.code)
+        ? 'Criar conta com e-mail ainda não está disponível. Use o Google.' : mensagemDeLogin(err));
+    }
   });
 }

@@ -2,13 +2,15 @@
 // Leitura livre. Gravação só por app/js/dados/gravacao.js, que faz backup
 // antes da primeira gravação e grava no mesmo formato do app atual.
 
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {
   getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut, sendPasswordResetEmail,
   GoogleAuthProvider, signInWithPopup, linkWithPopup, linkWithCredential, deleteUser,
   EmailAuthProvider, reauthenticateWithPopup, reauthenticateWithCredential,
+  createUserWithEmailAndPassword, updateProfile, sendEmailVerification,
+  signInWithCredential, initializeAuth, inMemoryPersistence,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, collection, getDocs, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, getDocFromServer, collection, getDocs, getDocsFromServer, setDoc, deleteDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 const app = initializeApp({
   apiKey: 'AIzaSyAGMWr0bZyNhiuquF1RKS-OnP_-76n1cjo',
@@ -38,7 +40,7 @@ let pendente = null;
 export const conexaoPendente = () => pendente?.provedor || null;
 
 export const aoMudarSessao = (fn) => onAuthStateChanged(auth, fn);
-export const sair = () => { pendente = null; return signOut(auth); };
+export const sair = () => { pendente = null; nomeNovo = ''; return signOut(auth); };
 export const recuperarSenha = (email) => sendPasswordResetEmail(auth, email);
 
 /** Entra com e-mail e, se havia uma conta Google esperando, conecta as duas. */
@@ -53,11 +55,31 @@ export async function entrar(email, senha) {
   }
 }
 
+/** O nome digitado ao criar a conta, até o Firebase guardar (a tela abre antes disso). */
+let nomeNovo = '';
+
+/** Cria a conta com e-mail e senha e manda o e-mail de confirmação. Devolve se ele foi enviado. */
+export async function criarConta(nome, email, senha) {
+  pendente = null;
+  nomeNovo = nome;
+  let r;
+  try { r = await createUserWithEmailAndPassword(auth, email, senha); } catch (e) { nomeNovo = ''; throw e; }
+  const [guardou, enviou] = await Promise.allSettled([updateProfile(r.user, { displayName: nome }), sendEmailVerification(r.user)]);
+  if (guardou.status === 'fulfilled') nomeNovo = '';
+  for (const x of [guardou, enviou]) if (x.status === 'rejected') console.warn('Vard: conta criada, faltou um passo', x.reason?.code);
+  return enviou.status === 'fulfilled';
+}
+export const reenviarConfirmacao = () => sendEmailVerification(auth.currentUser);
+/** Pergunta ao Firebase se o e-mail já foi confirmado (o clique acontece fora do app). */
+export async function emailConfirmado() {
+  await auth.currentUser.reload();
+  return auth.currentUser.emailVerified;
+}
+
 export async function entrarCom(provedor) {
   try {
-    const r = await signInWithPopup(auth, PROVEDORES[provedor]());
-    const credencial = CLASSE[provedor].credentialFromResult(r);
-    pendente = credencial ? { provedor, credencial, uid: r.user.uid } : null;
+    await signInWithPopup(auth, PROVEDORES[provedor]());
+    pendente = null;
   } catch (e) {
     // O e-mail já tem conta com senha: guarda a credencial para conectar depois.
     if (e?.code === 'auth/account-exists-with-different-credential') {
@@ -71,20 +93,39 @@ export async function entrarCom(provedor) {
 
 /** Conecta Google à conta que já está aberta: os dados continuam os mesmos. */
 export async function conectar(provedor) {
-  await linkWithPopup(auth.currentUser, PROVEDORES[provedor]());
+  try { await linkWithPopup(auth.currentUser, PROVEDORES[provedor]()); } catch (e) {
+    if (e?.code !== 'auth/credential-already-in-use') throw e;
+    // Tocou no Google antes de achar o e-mail: ficou um acesso vazio no caminho.
+    const credencial = CLASSE[provedor].credentialFromError(e);
+    if (!credencial || !await tirarAcessoVazio(credencial)) throw e;
+    try { await linkWithCredential(auth.currentUser, credencial); } catch (erro) {
+      console.warn('Vard: ligar depois de tirar o acesso vazio', erro?.code);
+      throw Object.assign(new Error('tente de novo'), { code: 'vard/tocar-de-novo' });
+    }
+  }
 }
 
+/** Onde ficam os dados de cada pessoa, além do documento userData/{uid}. */
+export const SUBCOLECOES = ['despesas', 'contas', 'categorias', 'anexos', 'backups'];
+
 /**
- * Entrou com Google, mas os dados estão na conta de e-mail: desfaz o
- * acesso vazio que acabou de nascer (senão ele impede de conectar as duas) e
- * volta ao login, com a credencial guardada. Só apaga um acesso criado agora.
+ * Apaga o acesso dono da credencial, só se ele não tem nada salvo (lido do servidor;
+ * sem conexão dá erro e nada sai). Entra nele à parte, sem mexer na conta aberta.
  */
-export async function trocarPelaContaDeEmail() {
-  const u = auth.currentUser;
-  const nasceuAgora = u && Date.now() - new Date(u.metadata?.creationTime || 0) < 30 * 60 * 1000;
-  const senha = u?.providerData?.some((p) => p.providerId === 'password');
-  if (nasceuAgora && !senha) await deleteUser(u);
-  else { pendente = null; await signOut(auth); }
+async function tirarAcessoVazio(credencial) {
+  const aParte = initializeApp(app.options, 'a-parte');
+  try {
+    const { user } = await signInWithCredential(initializeAuth(aParte, { persistence: inMemoryPersistence }), credencial);
+    if (user.uid === auth.currentUser.uid || user.providerData.some((p) => p.providerId === 'password')) return false;
+    const banco = getFirestore(aParte);
+    const [raiz, ...listas] = await Promise.all([
+      getDocFromServer(doc(banco, 'userData', user.uid)),
+      ...SUBCOLECOES.map((c) => getDocsFromServer(collection(banco, 'userData', user.uid, c))),
+    ]);
+    if (raiz.exists() || listas.some((l) => !l.empty)) return false;
+    await deleteUser(user);
+    return true;
+  } finally { await deleteApp(aParte); }
 }
 
 /**
@@ -108,11 +149,12 @@ export function dadosDaConta(u) {
   const google = provs.find((p) => p.providerId === 'google.com');
   const foto = google?.photoURL || u?.photoURL || provs.find((p) => p.photoURL)?.photoURL || '';
   return {
-    nome: u?.displayName || provs.find((p) => p.displayName)?.displayName || '',
+    nome: u?.displayName || nomeNovo || provs.find((p) => p.displayName)?.displayName || '',
     email: u?.email || provs.find((p) => p.email)?.email || '',
     // O Google manda a miniatura de 96 px; pede uma nítida para telas retina.
     foto: foto.replace(/=s\d+(-c)?$/, '=s256-c'),
     conectadas: Object.keys(ID_PROVEDOR).filter((k) => provs.some((p) => p.providerId === ID_PROVEDOR[k])),
+    confirmado: !!u?.emailVerified,
     senha: provs.some((p) => p.providerId === 'password'),
   };
 }

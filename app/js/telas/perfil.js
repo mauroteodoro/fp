@@ -19,7 +19,7 @@ import { CIDADES, diaMarcadoDoVale } from '../motor/calendario.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { nomeMes } from '../motor/datas.js';
 import { gravarRaiz } from '../dados/gravacao.js';
-import { conectar, sair, usuarioAtual, dadosDaConta } from '../firebase.js';
+import { conectar, reenviarConfirmacao, emailConfirmado, sair, usuarioAtual, dadosDaConta } from '../firebase.js';
 import { NOME_PROVEDOR, SIMBOLO, mensagemDeLogin } from './login.js';
 
 const mesPorExtenso = (iso) => { const [a, m] = iso.split('-').map(Number); return `${nomeMes(m - 1)} de ${a}`; };
@@ -61,6 +61,7 @@ function acessos(c) {
   if (NOME_PROVEDOR[usado]) return html`<li class="per-linha">${SIMBOLO[usado]}<span>${NOME_PROVEDOR[usado]}</span>${ok}</li>`;
   // quem entrou com e-mail e ainda não tem o Google pode passar a usar ele
   return html`${usado ? html`<li class="per-linha">${icone('carta', 20)}<span>E-mail e senha</span>${ok}</li>` : ''}
+    ${usado === 'senha' && !c.confirmado ? html`<li><button type="button" class="per-linha" data-confirmar-email>${icone('alerta', 20)}<span>Confirme seu e-mail<small>Toque no link que mandamos. Veja também o spam.</small></span><b>Reenviar</b></button></li>` : ''}
     ${Object.entries(NOME_PROVEDOR).filter(([id]) => !c.conectadas.includes(id)).map(([id, nome]) => html`<li><button type="button" class="per-linha" data-conectar="${id}">${SIMBOLO[id]}<span>Entrar com ${nome}</span><b>Conectar</b>${icone('seta', 16)}</button></li>`)}`;
 }
 
@@ -429,7 +430,14 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     } else if (b.hasAttribute('data-pessoa')) abrir(folhaPessoa(dados), 'Você');
     else if (b.hasAttribute('data-guia')) abrirPasso(0);
     else if (b.hasAttribute('data-sair-conta')) sair();
-    else if (d.conectar) {
+    else if (b.hasAttribute('data-confirmar-email')) {
+      b.disabled = true;
+      try { await reenviarConfirmacao(); avisar(`Mandamos de novo para ${dados.conta.email}.`, 'sucesso'); } catch (erro) {
+        console.warn('Vard: confirmar e-mail', erro?.code);
+        avisar(mensagemDeLogin(erro), 'erro');
+        b.disabled = false;
+      }
+    } else if (d.conectar) {
       b.disabled = true;
       try {
         await conectar(d.conectar);
@@ -445,5 +453,9 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     }
   });
   renderizar();
+  // o link é aberto fora do app: confere se já foi, e aí o lembrete some
+  if (dados.conta && !dados.conta.confirmado && !dados.conta.conectadas.length) {
+    emailConfirmado().then((sim) => { if (sim) { dados.conta.confirmado = true; if (raiz.isConnected) renderizar(); } }).catch(() => {});
+  }
   if (abrirGuia) abrirPasso(0); else convidar();
 }
