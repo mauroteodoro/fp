@@ -27,6 +27,7 @@ const servidor = http.createServer((req, res) => {
   async function pagina(opcoes) {
     const ctx = await navegador.newContext(opcoes);
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+    await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     const p = await ctx.newPage();
     // Data fixa para os prints serem sempre iguais (12/dez/2026, 10h).
     await p.clock.setFixedTime(new Date(2026, 11, 12, 10));

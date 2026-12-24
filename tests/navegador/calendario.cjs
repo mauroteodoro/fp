@@ -1,21 +1,15 @@
 // Calendário e calculadora de investimentos com o Firebase falso. O Banco Central
-// é respondido pelo próprio teste (valores inventados só para o teste).
+// é respondido por taxas-falsas.cjs.
 // Uso: node tests/navegador/calendario.cjs <pasta-de-saida>
 const { preparar } = require('./comum.cjs');
-
-const FALSAS = { 432: '10.00', 4389: '9.90', 13522: '4.00', 195: '0.6000' };
-const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
-  if (!ok) return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' });
-  const n = r.request().url().match(/sgs\.(\d+)/)[1];
-  return r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify([{ data: '21/12/2026', valor: FALSAS[n] }]) });
-});
+const { taxasFalsas } = require('./taxas-falsas.cjs');
 
 (async () => {
   const t = await preparar(process.argv[2]);
   const { abrir, conferir, texto, semVazar, fecharFolha, print, terminar } = t;
   await Promise.all([['claro', 390], ['escuro', 360], ['claro', 320]].map(async ([tema, largura]) => {
     const n = `${tema}-${largura}`;
-    const { ctx, pg } = await abrir({ tema, largura, rotas: bcb(true) });
+    const { ctx, pg } = await abrir({ tema, largura });
     await pg.click('[data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(300);
     await print(pg, `${n}-0-mais`);
     await pg.click('[data-ir="calendario"]'); await pg.waitForSelector('.cal-fita'); await pg.waitForTimeout(500);
@@ -102,15 +96,43 @@ const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
     conferir(await simulacao(outra) === '|12|' && await outra.locator('.inv-vazio').count() === 1, `${n}: fechou e abriu, zerou (${await simulacao(outra)})`);
     await ctx.close();
   }));
-  // Banco Central fora do ar: avisa e deixa digitar
-  const { ctx, pg } = await abrir({ tela: 'investimentos', rotas: bcb(false), entrar: true });
+  // Banco Central fora do ar na primeira vez: avisa, deixa digitar e tenta de novo sozinho
+  let modo = 'erro'; let consultas = 0;
+  const { ctx, pg } = await abrir({ rotas: (c) => taxasFalsas(c, () => { consultas += 1; return modo; }) });
   await pg.evaluate(() => { location.hash = '#/investimentos'; });
-  await pg.waitForFunction(() => /Sem resposta/.test(document.querySelector('.inv-taxas__topo')?.textContent || ''));
+  const situacao = (re) => pg.waitForFunction((r) => new RegExp(r).test(document.querySelector('.inv-taxas__topo')?.textContent || ''), re.source, { timeout: 15000 });
+  await situacao(/sem resposta\. O app vai tentar de novo sozinho\.$/);
+  conferir(consultas === 20, `cinco tentativas por taxa (${consultas})`);
+  conferir(await pg.locator('[data-atualizar]').count() === 0, 'sem botão Atualizar');
   await pg.fill('[name=inicial]', '100000');
   await pg.click('.inv-ajustes summary');
   await pg.fill('[name=taxa-selic]', '10');
   conferir(await pg.locator('.inv-lista li').count() === 1, 'sem rede: compara com a taxa digitada');
   await print(pg, 'sem-rede', true);
+  await pg.fill('[name=taxa-selic]', '');
+  // meio minuto depois ele volta, mas sem o IPCA: diz o que faltou e não diz "Atualizado"
+  modo = ['13522'];
+  await pg.clock.fastForward(31000);
+  await situacao(/sem resposta para IPCA\./);
+  conferir(/10,00%/.test(await texto(pg, '.inv-taxas')), 'as taxas que responderam aparecem');
+  modo = 'ok';
+  await pg.clock.fastForward(61000);
+  await situacao(/Consultando/);
+  const comecou = Date.now();
+  await situacao(/^Banco Central\. Atualizado hoje às \d\d:\d\d$/);
+  conferir(Date.now() - comecou > 1200, `o aviso dá tempo de ler (${Date.now() - comecou} ms)`);
+  await print(pg, 'atualizado', true);
+  // voltar logo não consulta; no dia seguinte, sim
+  const voltar = () => pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  consultas = 0;
+  await voltar(); await pg.waitForTimeout(300);
+  conferir(consultas === 0, `voltar em seguida não consulta (${consultas})`);
+  modo = 'erro';
+  await pg.clock.setSystemTime(new Date(2026, 11, 22, 8, 0));
+  await voltar();
+  await situacao(/sem resposta\. .*Última atualização: 21\/12\/2026 às \d\d:\d\d\.$/);
+  conferir(consultas === 20, `no dia seguinte consulta (${consultas})`);
+  await print(pg, 'falhou-no-dia-seguinte', true);
   await ctx.close();
   await terminar();
 })().catch((e) => { console.error(e); process.exit(1); });

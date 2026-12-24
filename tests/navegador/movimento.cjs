@@ -29,6 +29,7 @@ const servidor = http.createServer((req, res) => {
     const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, reducedMotion: reduzir ? 'reduce' : 'no-preference' });
     await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+    await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     const p = await ctx.newPage();
     p.on('pageerror', (e) => erros.push(e.message));
     await p.goto(`http://localhost:${servidor.address().port}/app/`); await p.waitForTimeout(900);

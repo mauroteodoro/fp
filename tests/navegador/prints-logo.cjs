@@ -27,6 +27,7 @@ const servidor = http.createServer((req, res) => {
       const ctx = await navegador.newContext({ viewport: vp, deviceScaleFactor: 2 });
       await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
       await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+      await require('./taxas-falsas.cjs').taxasFalsas(ctx);
       const pg = await ctx.newPage();
       pg.on('pageerror', (e) => erros.push(e.message));
       await pg.goto(url); await pg.waitForTimeout(1200);

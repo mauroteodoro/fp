@@ -24,6 +24,7 @@ const servidor = http.createServer((req, res) => {
   const erros = [];
   const ctx = await navegador.newContext({ viewport: { width: Number(process.env.LARGURA || 1440), height: 900 } });
   await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+  await require('./taxas-falsas.cjs').taxasFalsas(ctx);
   const pc = await ctx.newPage();
   pc.on('pageerror', (e) => erros.push(e.message));
   await pc.goto(`http://localhost:${servidor.address().port}/app/`);

@@ -27,6 +27,7 @@ async function preparar(pasta) {
   async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas, ignorar } = {}) {
     const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 2, hasTouch: largura < 800, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: dados }));
+    await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     if (rotas) await rotas(ctx);
     await ctx.addInitScript(([t, p]) => {
       localStorage.setItem('norte:tema', t);

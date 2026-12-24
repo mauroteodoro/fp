@@ -34,6 +34,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       const tag = `${tema}-${largura}`;
       const ctx = await navegador.newContext({ viewport: { width: largura, height: 780 }, deviceScaleFactor: 2, hasTouch: true, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
       await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+      await require('./taxas-falsas.cjs').taxasFalsas(ctx);
       await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); sessionStorage.setItem('norte:abertura-vista', '1'); }, tema);
       const pg = await ctx.newPage();
       await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });

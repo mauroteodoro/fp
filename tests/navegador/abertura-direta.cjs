@@ -21,6 +21,7 @@ const servidor = http.createServer((q, r) => {
     const nome = `${tema}, ${direto ? 'sem' : 'com'} a cena`;
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+    await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     await ctx.route('https://fonts.g*/**', (r) => { erros.push(`${nome}: letra buscada fora do app`); r.abort(); });
     await ctx.addInitScript(([t, d]) => {
       localStorage.setItem('norte:tema', t); sessionStorage.setItem('falso:logado', 'teste');

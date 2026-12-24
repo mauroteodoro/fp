@@ -119,6 +119,7 @@ function medir(tela) {
     const ctx = await navegador.newContext({ ...opcoes, reducedMotion: 'reduce' });
     await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
+    await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     const p = await ctx.newPage();
     await p.clock.setFixedTime(new Date(2026, 11, 12, 10));
     p.on('pageerror', (e) => erros.push(e.message));
