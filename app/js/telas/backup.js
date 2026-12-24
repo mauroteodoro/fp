@@ -1,10 +1,10 @@
 // Backup: baixar os dados (cópia completa ou planilha) e voltar a um checkpoint,
-// mostrado como as fases de um jogo, com nível, sequência e conquistas.
+// mostrado como as fases de um jogo. Pontos e medalhas ficam em telas/conquistas.js.
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
-import { progresso, planilha } from '../motor/conquistas.js';
+import { planilha } from '../motor/conquistas.js';
 import { listarBackups, criarBackupManual, apagarBackup, restaurarBackup, montarSnapshot, NOME_BACKUP_NORTE } from '../dados/gravacao.js';
 
 async function baixar(nome, conteudo, tipo) {
@@ -27,19 +27,9 @@ export function montarBackup(alvo, dados) {
   let ocupado = false;
 
   const desenhar = () => {
-    const p = progresso(dados, lista || []);
     montar(raiz, html`
     <section class="extrato bkp">
       <header class="extrato__topo"><h1 class="extrato__titulo">Backup</h1></header>
-
-      <div class="bkp-nivel">
-        <span class="bkp-nivel__n"><small>Nível</small><b>${p.nivel}</b></span>
-        <div><p><b>${p.seguidos} ${p.seguidos === 1 ? 'dia seguido' : 'dias seguidos'}</b> anotando</p>
-          <span class="bkp-barra"><i style="width:${Math.round(p.parte * 100)}%"></i></span>
-          <small>Faltam ${p.falta} pontos para o nível ${p.nivel + 1}</small></div>
-      </div>
-      <ul class="bkp-conquistas">${p.conquistas.map((c) => html`<li class="${c.feita ? 'feita' : ''}">
-        <span class="bkp-selo">${icone(c.icone, 20)}</span><b>${c.nome}</b><small>${c.feita ? 'Conquistada' : `${c.texto} (${c.tem}/${c.meta})`}</small></li>`)}</ul>
 
       <h2 class="cat-sub">Checkpoints</h2>
       <button type="button" class="botao botao--branco" data-criar>${icone('mais', 18)}<span class="rot">Salvar checkpoint agora</span></button>

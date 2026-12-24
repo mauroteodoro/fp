@@ -1,0 +1,24 @@
+/* A tela do PIN (ui/bloqueio.js). Fica acima de tudo, menos da cena de abertura. */
+.bloqueio, .bloqueio-capa { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 999; background: var(--noite); }
+.bloqueio { height: 100%; display: grid; grid-template-rows: minmax(0, 1fr) auto auto; justify-items: center; gap: 22px; padding: calc(env(safe-area-inset-top) + 24px) 24px calc(env(safe-area-inset-bottom) + 18px); color: var(--texto); user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+/* o fundo sobra embaixo: a janela do iPhone cresce logo depois de abrir */
+.bloqueio::before { content: ''; position: absolute; inset: 0 0 -400px; z-index: -1; background: var(--noite); }
+body:has(> .abertura, > .abertura-inicial) > .bloqueio { z-index: 48; }
+.bloqueio__alto { align-self: center; display: grid; justify-items: center; gap: 16px; text-align: center; }
+.bloqueio__alto h2 { margin-top: 18px; font-size: 21px; font-weight: 600; line-height: 1.25; }
+.bloqueio__alto p { min-height: 63px; max-width: 300px; font-size: 14.5px; line-height: 1.45; color: var(--texto-2); text-wrap: balance; }
+.bloqueio__alto .bloqueio__erro { color: var(--perda); }
+.bloqueio__pontos { display: flex; gap: 20px; padding: 6px 0; }
+.bloqueio__pontos i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--texto-2); transition: background .12s, border-color .12s, transform .12s; }
+.bloqueio__pontos .cheio { background: var(--tinta); border-color: var(--tinta); transform: scale(1.1); }
+.bloqueio__teclas { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px 24px; }
+.bloqueio__teclas > * { width: 76px; height: 76px; }
+.bloqueio__teclas button { display: grid; place-items: center; border-radius: 50%; font-size: 29px; font-weight: 400; color: var(--texto); background: var(--cartao); transition: background .15s, opacity .15s; }
+.bloqueio__teclas button:active { background: var(--sutil-forte); transform: scale(.95); }
+.bloqueio__teclas button:disabled { opacity: .35; }
+.bloqueio__teclas .bloqueio__ic { background: none; }
+.bloqueio__lado { min-height: 48px; padding: 0 16px; font-size: 15px; color: var(--texto-2); }
+@media (max-height: 700px) { .bloqueio { gap: 12px; } .bloqueio__alto { gap: 10px; } .bloqueio__alto h2 { margin-top: 6px; } .bloqueio__teclas { grid-template-columns: repeat(3, 64px); gap: 10px 24px; } .bloqueio__teclas > * { width: 64px; height: 64px; } }
+
+/* Em Configurações */
+.conf__seguranca { display: grid; gap: var(--vao); }

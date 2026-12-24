@@ -5,7 +5,7 @@
 .conf > .extrato__topo, .categorias > .extrato__topo, .bkp > .extrato__topo { margin-bottom: 0; }
 .cat-lista { list-style: none; display: grid; gap: var(--vao); }
 .cat-item, .bkp-ponto { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; text-align: left; border-radius: 22px; background: var(--cartao); border: 0; }
-.cat-ic, .bkp-selo { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--sutil-forte); }
+.cat-ic { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: var(--sutil-forte); }
 .cat-item__texto, .bkp-ponto > span { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .cat-item small, .bkp-ponto small { font-size: 12.5px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cat-sugestoes, .cat-pilhas { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -29,19 +29,6 @@
 .cat-item small.cat-subs { display: flex; flex-wrap: wrap; gap: 4px 10px; white-space: normal; max-height: 40px; }
 .cat-subs span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 [data-antigos][hidden] { display: none; }
-.bkp-nivel { display: flex; gap: 16px; align-items: center; padding: 18px; border-radius: 28px; background: var(--tinta); color: var(--sobre-tinta); }
-.bkp-nivel > div { flex: 1; min-width: 0; display: grid; gap: 8px; }
-.bkp-nivel small { font-size: 12.5px; opacity: .72; }
-.bkp-nivel__n { flex: none; width: 68px; height: 68px; display: grid; place-content: center; text-align: center; border-radius: 50%; border: 3px solid currentColor; line-height: 1.05; }
-.bkp-nivel__n b { font-size: 26px; font-weight: 600; }
-.bkp-barra { display: block; height: 9px; border-radius: 9px; overflow: hidden; background: color-mix(in srgb, currentColor 22%, transparent); }
-.bkp-barra i { display: block; height: 100%; border-radius: inherit; background: #3FAE6A; }
-.bkp-conquistas { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--vao); }
-.bkp-conquistas li { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 12px 6px; text-align: center; border-radius: 20px; background: var(--cartao); border: 0; }
-.bkp-conquistas b { font-size: 12.5px; font-weight: 500; }
-.bkp-conquistas small { font-size: 11px; line-height: 1.3; color: var(--texto-2); }
-.bkp-conquistas li:not(.feita) .bkp-selo { opacity: .4; }
-.bkp-conquistas .feita .bkp-selo { background: #D99A36; color: #1B1408; box-shadow: 0 0 0 3px rgba(217,154,54,.25); }
 .bkp-trilha { list-style: none; display: grid; gap: 10px; }
 .bkp-trilha li { position: relative; display: flex; align-items: center; gap: 10px; }
 .bkp-trilha li:not(:last-child)::after { content: ''; position: absolute; left: 17px; top: calc(50% + 18px); bottom: calc(-50% + 8px); border-left: 2px dashed var(--borda-forte); }

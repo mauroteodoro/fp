@@ -2,7 +2,7 @@
 // Extrato, Salário, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
-import { aoMudarSessao, sair, dadosDaConta, trocarPelaContaDeEmail, gravando } from './firebase.js';
+import { aoMudarSessao, sair, dadosDaConta, acessoUsado, trocarPelaContaDeEmail, gravando } from './firebase.js';
 import { carregarDados } from './dados/repositorio.js';
 import { montarCabecalho, definirNome, definirAvatar } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
@@ -22,6 +22,7 @@ import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarBackup } from './telas/backup.js';
+import { montarConquistas } from './telas/conquistas.js';
 import { montarSobre } from './telas/sobre.js';
 import { pausarNumero } from './dados/numero.js';
 import { montarNotificacoes, buscarChegadas, avisoChegadas, abrirChegadas } from './telas/chegadas.js';
@@ -40,6 +41,7 @@ import { aplicarOcultos } from './ui/valores.js';
 import { html, montar, avisar, seguro } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
+import { ligarBloqueio, esquecerPin } from './ui/bloqueio.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { paginaPronta, fimDaAbertura } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
@@ -50,6 +52,7 @@ aplicarTema();
 preCarregarLogos();
 aplicarOcultos();
 travarZoom();
+if (!enderecoAntigo()) ligarBloqueio({ sair });
 ligarBarras();
 ligarCalculadora();
 // sem dados na tela a pessoa está entrando na conta: não recarrega no meio
@@ -71,7 +74,7 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -81,7 +84,7 @@ let dadosAtuais = null;
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais"; as outras, pelas Configurações. */
-const DE_MAIS = ['calendario', 'contas', 'cartoes', 'metas', 'investimentos'];
+const DE_MAIS = ['calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'conquistas'];
 
 /** Barra fixa: cinco abas iguais; "Mais" guarda o resto. */
 function barra(atual) {
@@ -101,6 +104,7 @@ function abrirMais() {
     ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
     ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
+    ${tile('data-ir="conquistas"', icone('medalha', 22), 'Conquistas')}
     ${tile('data-assistente-mais', icone('conversa', 22), 'Assistente')}
   </div>`, {
     rotulo: 'Mais',
@@ -135,6 +139,7 @@ function mostrarTela() {
   else if (atual === 'contas') montarContas(caixa, dadosAtuais);
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
+  else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);
   else if (atual === 'notificacoes') montarNotificacoes(caixa, dadosAtuais);
   else if (atual === 'sobre') montarSobre(caixa);
   else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { email: dadosAtuais.conta?.email, sair });
@@ -304,11 +309,12 @@ app.addEventListener('click', (e) => {
 carregando();
 aoMudarSessao(async (usuario) => {
   if (enderecoAntigo()) { telaMudou(norte); paginaPronta(); return; }
-  if (!usuario) { dadosAtuais = null; pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  if (!usuario) { dadosAtuais = null; esquecerPin(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {
     const dados = await carregarDados(usuario.uid);
     dados.conta = dadosDaConta(usuario);
+    acessoUsado(usuario).then((usado) => { dados.conta.usado = usado; });
     dadosAtuais = dados;
     reenviarPendentes(dados);
     // sem nome cadastrado, não usa o começo do e-mail como nome

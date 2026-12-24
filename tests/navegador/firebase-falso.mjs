@@ -59,7 +59,7 @@ const PROVS = {
   password: { providerId: 'password', email: 'mauro@exemplo.com', photoURL: null },
   'google.com': { providerId: 'google.com', email: 'mauro@exemplo.com', displayName: 'Mauro Teodoro', photoURL: FOTO },
 };
-const criar = (uid, provs) => ({ uid, email: 'mauro@exemplo.com', providerData: provs.map((p) => PROVS[p]), metadata: { creationTime: new Date().toUTCString() }, getIdToken: async () => 'token-falso' });
+const criar = (uid, provs) => ({ uid, email: 'mauro@exemplo.com', providerData: provs.map((p) => PROVS[p]), metadata: { creationTime: new Date().toUTCString() }, getIdToken: async () => 'token-falso', getIdTokenResult: async () => ({ signInProvider: provs[0] }) });
 const auth = { currentUser: null };
 const entrarComo = (u) => { auth.currentUser = u; if (u) sessionStorage.setItem('falso:logado', u.uid); else sessionStorage.removeItem('falso:logado'); ouvintes.forEach((f) => f(u)); };
 if (sessionStorage.getItem('falso:logado')) auth.currentUser = criar('teste', ['password']);

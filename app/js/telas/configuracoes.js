@@ -11,6 +11,8 @@ import { tomAtual, escolherTom } from '../ui/tom.js';
 import { estadoDoAtalho, consultarAtalho } from './chegadas.js';
 import { iaLigada, ligarIA } from '../dados/ia.js';
 import { quantasAprendidas, esquecerTudo } from '../dados/memoria.js';
+import * as pin from '../dados/pin.js';
+import { pedirPinNovo, confirmarPin } from '../ui/bloqueio.js';
 import { procurarVersao, recarregar, temAtualizacao } from '../ui/atualizacao.js';
 
 const TEMAS = [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Do aparelho']];
@@ -29,6 +31,14 @@ const dataDaVersao = (t) => {
 const aprendidas = () => {
   const n = quantasAprendidas();
   return n ? html`<p class="conf__aprendeu"><span>Com a IA, o app já aprendeu ${n} ${n === 1 ? 'pergunta sua e responde' : 'perguntas suas e responde'} sozinho. Fica só neste aparelho.</span><button type="button" data-esquecer>Esquecer</button></p>` : '';
+};
+
+/** Bloqueio do app: o PIN e, com ele ligado, o rosto (ou a digital) e a troca. */
+const seguranca = (biometria) => {
+  const tem = pin.temPin(), nome = pin.nomeDaBiometria();
+  return html`<label class="interruptor conf__ia"><span><b>Pedir PIN para abrir</b><small>Quem pegar seu celular desbloqueado não entra no Vard. Vale só neste aparelho.</small></span><input type="checkbox" data-pin ${tem ? 'checked' : ''}><i></i></label>
+    ${tem && biometria ? html`<label class="interruptor conf__ia"><span><b>Abrir com ${nome}</b><small>O PIN continua valendo se ${nome === 'biometria' ? 'ela' : 'ele'} falhar.</small></span><input type="checkbox" data-biometria ${pin.usaBiometria() ? 'checked' : ''}><i></i></label>` : ''}
+    ${tem ? html`<div class="conf__grupo"><button type="button" class="conf__linha" data-trocar-pin>${icone('cadeado', 20)}<span>Trocar o PIN</span>${icone('seta', 16)}</button></div>` : ''}`;
 };
 
 export function montarConfiguracoes(caixa, dados, { email, sair }) {
@@ -52,6 +62,8 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
     <div class="conf__temas" role="radiogroup" aria-label="Aparência">
       ${TEMAS.map(([v, nome]) => html`<button type="button" role="radio" data-tema-pref="${v}" aria-checked="${preferenciaTema() === v}">${nome}</button>`)}
     </div>
+    <h2 class="conf__titulo">Segurança</h2>
+    <div class="conf__seguranca" data-seguranca>${seguranca(false)}</div>
     <h2 class="conf__titulo">Jeito do assistente falar</h2>
     <div class="conf__temas conf__temas--2" role="radiogroup" aria-label="Jeito do assistente falar">
       ${Object.entries(TONS).map(([v, nome]) => html`<button type="button" role="radio" data-tom="${v}" aria-checked="${tomAtual() === v}">${nome}</button>`)}
@@ -72,9 +84,29 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
   const versao = raiz.querySelector('[data-versao]');
   const dizer = (r) => { if (r.publicada) versao.textContent = `Versão de ${dataDaVersao(r.publicada)}`; };
   if (versao) procurarVersao().then(dizer);
-  raiz.addEventListener('change', (e) => { if (e.target.hasAttribute('data-ia')) ligarIA(e.target.checked); });
+  let temBiometria = false;
+  const redesenharSeguranca = () => montar(raiz.querySelector('[data-seguranca]'), seguranca(temBiometria));
+  pin.temBiometria().then((tem) => { temBiometria = tem; if (tem && pin.temPin()) redesenharSeguranca(); });
+  raiz.addEventListener('change', async (e) => {
+    const chave = e.target;
+    if (chave.hasAttribute('data-ia')) ligarIA(chave.checked);
+    else if (chave.hasAttribute('data-pin')) {
+      if (chave.checked) { if (await pedirPinNovo()) avisar('PIN criado. O Vard vai pedir ao abrir.', 'sucesso'); } else if (await confirmarPin()) { pin.apagarPin(); avisar('PIN desligado.', 'sucesso'); }
+      redesenharSeguranca();
+    } else if (chave.hasAttribute('data-biometria')) {
+      if (!chave.checked) pin.desligarBiometria();
+      else {
+        try { await pin.ligarBiometria(); } catch (erro) {
+          console.info('Vard: biometria', erro?.name);
+          avisar(`Não deu para ligar. Confira se ${pin.nomeDaBiometria() === 'Face ID' ? 'o Face ID está ativo' : 'a biometria está ativa'} no aparelho.`, 'erro');
+        }
+      }
+      redesenharSeguranca();
+    }
+  });
   raiz.addEventListener('click', (e) => {
     if (e.target.closest('[data-esquecer]')) { esquecerTudo(); montar(raiz.querySelector('[data-aprendidas]'), aprendidas()); avisar('Pronto, esqueci.', 'sucesso'); return; }
+    if (e.target.closest('[data-trocar-pin]')) { confirmarPin().then(async (certo) => { if (certo && await pedirPinNovo()) avisar('PIN trocado.', 'sucesso'); }); return; }
     const t = e.target.closest('[data-tema-pref]');
     if (t) {
       const r = t.getBoundingClientRect();

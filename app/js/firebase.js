@@ -100,6 +100,13 @@ export function dadosDaConta(u) {
     senha: provs.some((p) => p.providerId === 'password'),
   };
 }
+/** O jeito que a pessoa usou para entrar desta vez: 'google', 'senha' ou '' (não deu para saber). */
+export async function acessoUsado(u = auth.currentUser) {
+  try {
+    const { signInProvider } = await u.getIdTokenResult();
+    return signInProvider === 'password' ? 'senha' : Object.keys(ID_PROVEDOR).find((k) => ID_PROVEDOR[k] === signInProvider) || '';
+  } catch { return ''; }
+}
 export const usuarioAtual = () => auth.currentUser;
 
 /** Endereço dos documentos na API REST (usada pela caixa das notificações, dados/caixa.js). */
