@@ -34,7 +34,7 @@ export function recarregar() {
 const ultimaRecarga = () => { try { return JSON.parse(sessionStorage.getItem(RECARREGOU)); } catch { return null; } };
 
 const emUso = () => ocupado() || digitou
-  || !!document.querySelector('.folha-fundo, .calc-fundo, .visor, .per-foco, .abertura')
+  || !!document.querySelector('.folha-fundo, .calc-fundo, .opc-fundo, .visor, .per-foco, .abertura')
   || !!document.activeElement?.matches('input, textarea, select');
 
 /** `voltou`: a pessoa acabou de voltar ao app, o melhor momento para trocar. */

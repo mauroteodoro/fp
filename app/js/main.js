@@ -26,6 +26,7 @@ import { montarConfiguracoes } from './telas/configuracoes.js';
 import { abrirLancamento } from './telas/lancamento.js';
 import { ligarDeslizar } from './ui/deslizar.js';
 import { ligarCalculadora } from './ui/calculadora.js';
+import { ligarOpcoes } from './ui/opcoes.js';
 import { abrirAssistente } from './telas/assistente.js';
 import { montarPerfil } from './telas/perfil.js';
 import { icone } from './ui/icones.js';
@@ -48,6 +49,7 @@ ligarBarras();
 ligarCalculadora();
 // sem dados na tela a pessoa está entrando na conta: não recarrega no meio
 ligarAtualizacao(() => gravando() || !dadosAtuais);
+ligarOpcoes();
 const app = document.getElementById('app');
 montarCabecalho(app);
 app.addEventListener('valores-ocultos', () => mostrarTela());

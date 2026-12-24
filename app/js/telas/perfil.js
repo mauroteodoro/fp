@@ -6,6 +6,8 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
+import { aoTocar } from '../ui/toque.js';
+import { escolherArquivos } from '../ui/arquivos.js';
 import { avatar, nomeDaPessoa, reduzirFoto } from '../ui/avatar.js';
 import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, formatarDigitacao, nHoras } from '../ui/campos.js';
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
@@ -186,7 +188,7 @@ function folhaDesconto(d, lista, hoje) {
 
 const folhaPessoa = (dados) => folhaForm('pessoa', 'Você', html`
   <div class="per-foto">${avatar(dados, 'avatar--gg')}
-    <label class="botao botao--vidro botao--p">${icone('camera', 18)}<span class="rot">Trocar foto</span><input type="file" accept="image/*" data-foto hidden></label>
+    <button type="button" class="botao botao--vidro botao--p" data-foto>${icone('camera', 18)}<span class="rot">Trocar foto</span></button>
     ${dados.perfil.norte?.foto ? html`<button type="button" class="botao botao--fantasma" data-tirar-foto>${dados.conta?.foto ? 'Usar a foto do Google' : 'Tirar foto'}</button>` : ''}</div>
   ${campoTexto('nome', 'Nome completo', nomeDaPessoa(dados), 'Seu nome completo')}
   <p class="suave pequeno">No alto do app aparece só o primeiro nome.</p>`);
@@ -284,7 +286,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
         if (noGuia && raiz.isConnected) renderizar(); // a tela de trás só se redesenha no fim do passo a passo
       } });
       folha.corpo.addEventListener('input', (e) => { formatarDigitacao(e.target); acertar(e.target.form); });
-      folha.corpo.addEventListener('change', aoTrocarFoto);
+      aoTocar(folha.corpo, (el) => el.closest('[data-foto]'), (_, comDedo) => escolherArquivos(aoTrocarFoto, { titulo: 'Trocar foto', menu: comDedo || matchMedia('(pointer: coarse)').matches }));
       folha.corpo.addEventListener('submit', aoEnviar);
     }
     const form = folha.corpo.querySelector('form');
@@ -388,10 +390,9 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (foto) norte.foto = foto; else delete norte.foto;
     if (await gravar({ perfilNorte: norte }, foto ? 'Foto salva.' : 'Foto atualizada.')) { renderizar(); abrir(folhaPessoa(dados), 'Você'); }
   }
-  async function aoTrocarFoto(e) {
-    if (!e.target.matches('[data-foto]') || !e.target.files[0]) return;
+  async function aoTrocarFoto([arquivo]) {
     let foto;
-    try { foto = await reduzirFoto(e.target.files[0]); } catch { avisar('Não consegui abrir essa imagem. Tente outra.', 'erro'); return; }
+    try { foto = await reduzirFoto(arquivo); } catch { avisar('Não consegui abrir essa imagem. Tente outra.', 'erro'); return; }
     mudarFoto(foto);
   }
 

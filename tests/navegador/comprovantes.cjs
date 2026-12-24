@@ -23,7 +23,7 @@ const { preparar } = require('./comum.cjs');
     const { ctx, pg } = await abrir({ tema, largura, tela: 'extrato', dados });
     const foto = await pg.screenshot();
     const arq = (name, mimeType = 'image/png', buffer = foto) => ({ name, mimeType, buffer });
-    const tocar = async () => { const [s] = await Promise.all([pg.waitForEvent('filechooser'), pg.tap('.folha [data-adicionar-anexo]')]); return s; };
+    const tocar = async (op = 'fotos') => { await pg.tap('.folha [data-adicionar-anexo]'); const [s] = await Promise.all([pg.waitForEvent('filechooser'), pg.tap(`.opc [data-op=${op}]`)]); return s; };
     const ids = await pg.$$eval('[data-abrir]', (els) => [...new Set(els.map((e) => e.dataset.abrir))]);
     conferir(ids.length > 1, `${n}: faltam lançamentos`);
     const abrirItem = async (id) => { await pg.click(`[data-abrir="${id}"]`); await pg.waitForSelector('.folha [data-adicionar-anexo]'); await espera(pg); };
@@ -38,24 +38,18 @@ const { preparar } = require('./comum.cjs');
       return [4, -4].map((dy) => { ev('touchstart', 0); const c = ev('touchmove', dy); ev('touchend', dy); return c; });
     });
     conferir(!cancelados.some(Boolean), `${n}: o toque escorregado foi cancelado`);
-    // abre ao soltar o dedo, mesmo que o clique nunca chegue; rolar a lista não abre
-    let abertos = 0;
-    pg.on('filechooser', () => { abertos++; });
-    const arrastar = (dy) => pg.$eval('.folha [data-adicionar-anexo]', (el, d) => {
-      const r = el.getBoundingClientRect(); const x = r.x + 20, y = r.y + 20;
-      for (const [tipo, m] of [['touchstart', 0], ['touchend', d]]) { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: y + m }); el.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tipo === 'touchend' ? [] : [t], changedTouches: [t] })); }
-    }, dy);
-    await arrastar(6); await espera(pg);
-    conferir(abertos === 1, `${n}: sem o clique, abriu ${abertos}`);
-    await arrastar(40); await espera(pg);
-    conferir(abertos === 1, `${n}: rolar abriu o seletor`);
-    await espera(pg, 500);
-    // vinte toques seguidos, cancelando o seletor: abre uma vez em cada um
-    for (let i = 0; i < 20; i++) { await pg.tap('.folha [data-adicionar-anexo]'); await espera(pg, 60); }
-    conferir(abertos === 21, `${n}: 20 toques abriram ${abertos - 1}`);
-    await espera(pg, 800);
-    await pg.click('.folha [data-adicionar-anexo]'); await espera(pg);
-    conferir(abertos === 22, `${n}: o clique do mouse não abriu`);
+    conferir(await pg.locator('.opc').count() === 1, `${n}: escorregando um pouco, as opções não abriram`);
+    await pg.tap('.opc [data-op-fechar]');
+    // cada opção pede ao aparelho só o que é dela; fechar o menu não abre nada
+    for (const [op, accept, capture] of [['camera', 'image/*', 'environment'], ['fotos', 'image/*', null], ['pdf', 'application/pdf', null]]) {
+      const el = (await tocar(op)).element();
+      const veio = await el.evaluate((c) => [c.accept, c.getAttribute('capture')]);
+      conferir(veio[0] === accept && veio[1] === capture, `${n}: ${op} pediu ${veio}`);
+    }
+    await pg.tap('.folha [data-adicionar-anexo]'); await print(pg, `${n}-0-menu`);
+    await semVazar(pg, '.opc', `${n} menu`);
+    await pg.tap('.opc [data-op-fechar]');
+    conferir(await pg.locator('.opc').count() === 0 && await pg.locator('.folha').count() === 1, `${n}: fechar o menu`);
     const s1 = await tocar();
     await pg.$eval('.folha [data-galeria]', (e) => { e.innerHTML = String(e.innerHTML); });
     await s1.setFiles([arq('a.png'), arq('b.png')]);
@@ -97,7 +91,7 @@ const { preparar } = require('./comum.cjs');
     await (await tocar()).setFiles([arq('ruim.jpg', 'image/jpeg', Buffer.from('nada'))]);
     await pg.waitForFunction(() => /Não deu para abrir essa foto/.test(document.querySelector('#avisos')?.textContent));
     conferir(await girando(pg) === 0, `${n}: giro preso depois do erro`);
-    await (await tocar()).setFiles([arq('x.pdf', 'application/pdf', Buffer.from('%PDF-1.4'))]);
+    await (await tocar('pdf')).setFiles([arq('x.pdf', 'application/pdf', Buffer.from('%PDF-1.4'))]);
     await pg.waitForFunction(() => document.querySelectorAll('.folha .comp__ver').length === 2);
     // internet parada: desiste, avisa e libera
     await pg.evaluate(() => { window.__soltar = null; }); await segurar(pg);
