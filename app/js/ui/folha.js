@@ -128,8 +128,9 @@ function ligarArraste(fundo, folha) {
 
   fundo.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || fundo.classList.contains('saindo')) { ini = null; return; }
-    // no X o toque é só toque: o dedo pode escorregar um pouco sem virar arraste
-    if (e.target.closest('button[data-fechar]')) { ini = { modo: 'toque' }; return; }
+    // no X e nos comprovantes o toque é só toque: o dedo pode escorregar um pouco
+    // sem virar arraste (cancelar o movimento faz o iPhone perder o clique)
+    if (e.target.closest('button[data-fechar], .comp')) { ini = { modo: 'toque' }; return; }
     const t = e.touches[0];
     ini = { x: t.clientX, y: t.clientY, t: e.timeStamp, modo: null };
     dy = 0;
