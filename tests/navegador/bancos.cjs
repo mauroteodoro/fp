@@ -13,9 +13,10 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForSelector('.cartoes');
     await pg.click('.cartoes [data-novo-cartao]'); await pg.waitForSelector('.folha .cc-bancos'); await pg.waitForTimeout(700);
     await print(pg, `${n}-lista`);
-    const ids = (await pg.$$eval('.cc-bancos input', (l) => l.map((i) => i.value))).filter((v) => !so.length || so.includes(v.replace('novo:', '')));
-    for (const id of ids) {
-      const nome = id.replace('novo:', '');
+    // [valor da opção, banco]: quem já tem conta nos dados de teste vem com o id da conta
+    const opcoes = (await pg.$$eval('.cc-bancos label', (l) => l.map((x) => [x.querySelector('input').value, x.querySelector('img')?.src.match(/([a-z0-9]+)\.png/)?.[1]]))).filter(([, b]) => b && (!so.length || so.includes(b)));
+    const ids = opcoes.map(([v]) => v);
+    for (const [id, nome] of opcoes) {
       await pg.click(`.cc-bancos label:has([value="${id}"])`); await pg.waitForTimeout(250);
       const ruins = await pg.$$eval('.folha .cc-bancos input:checked + * img, .cc-carrossel img', async (l) => { await Promise.all(l.map((i) => i.decode().catch(() => {}))); return l.filter((i) => !i.naturalWidth).map((i) => i.src); });
       conferir(!ruins.length, `${n} ${nome}: imagem não carregou ${ruins}`);
@@ -31,7 +32,8 @@ const { preparar } = require('./comum.cjs');
         }
       }
     }
-    for (const nome of so) { // cria a conta por aqui e salva o cartão
+    const criar = so.filter((nome) => ids.includes(`novo:${nome}`)); // os que ainda não têm conta nos dados de teste
+    for (const nome of criar) { // cria a conta por aqui e salva o cartão
       if (!await pg.$('.folha .cc-bancos')) { await pg.click('.cartoes [data-novo-cartao]'); await pg.waitForSelector('.folha .cc-bancos'); await pg.waitForTimeout(500); }
       await pg.click(`.cc-bancos label:has([value="novo:${nome}"])`); await pg.waitForTimeout(300);
       await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha [name=banco]:checked', { state: 'attached' });
@@ -45,8 +47,8 @@ const { preparar } = require('./comum.cjs');
       await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' });
       await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cartoes'); await pg.waitForTimeout(1200);
     }
-    if (so.length) {
-      conferir(await pg.locator('.cartoes .cc').count() === so.length, `${n}: cartões salvos`);
+    if (criar.length) {
+      conferir(await pg.locator('.cartoes .cc').count() === criar.length, `${n}: cartões salvos`);
       await print(pg, `${n}-cartoes`);
       await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await pg.waitForTimeout(700);
       await semVazar(pg, '.inicio', `${n} início`);

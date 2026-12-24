@@ -11,6 +11,7 @@ export const MODELOS = { itau: 'em-pe', mp: 'em-pe', pagbank: 'em-pe', inter: 'e
 /**
  * Aparências de cada banco: [id, nome, detalhes]. Só entram cartões que existem
  * (conferidos em 22/dez/2026); a primeira é o padrão ('' no cartão gravado).
+ * Ordem (pedido do Mauro): os comuns, depois os PJ, e os de alta renda sempre no fim.
  * Detalhes: `bandeira` (sugerida); `arte` (o cartão redesenhado em vetor, em
  * assets/cartoes/arte/<banco>-<arte>.svg, gerado por tools/gerar-cartoes.py) e, nela, `emPe`, `claro` (letra
  * escura), `dono` (o cartão traz o nome impresso) e `pos` (onde vão os dígitos).
@@ -19,25 +20,33 @@ const arte = (desenho, bandeira, extra) => ({ arte: desenho, bandeira, ...extra 
 const EM_PE = { emPe: true };
 export const ESTILOS = {
   itau: [['', 'Platinum laranja', { nivel: 'Platinum' }],
+    ['uniclass', 'Uniclass Platinum', arte('uniclass', 'master', EM_PE)],
+    ['empresas', 'Empresas', arte('empresas', 'master', EM_PE)],
     ['personnalite', 'Personnalité Signature', arte('signature', 'visa', { emPe: true, dono: true })],
-    ['uniclass', 'Uniclass Platinum', arte('uniclass', 'master', EM_PE)]],
+    ['black', 'Personnalité Black', arte('black', 'master', EM_PE)]],
   mp: [['', 'Mercado Pago']],
   pagbank: [['', 'PagBank']],
   revolut: [['', 'Standard roxo']],
   caixa: [['', 'Azul']],
   inter: [['', 'Gold', arte('gold', 'master')],
-    ['platinum', 'Platinum', arte('platinum', 'master')]],
+    ['platinum', 'Platinum', arte('platinum', 'master')],
+    ['empresas', 'Empresas', arte('empresas', 'master', { claro: true })],
+    ['prime', 'Prime Black', arte('prime', 'master', { pos: 'recuo' })]],
   bradesco: [['', 'Neo Visa Platinum', arte('neo', 'visa')],
     ['elomais', 'Elo Mais', arte('elomais', 'elo')],
     ['elografite', 'Elo Grafite', arte('elografite', 'elo')],
     ['platinum', 'Visa Platinum', arte('platinum', 'visa')],
-    ['signature', 'Visa Signature', arte('signature', 'visa')],
     ['amexgreen', 'Amex Green', arte('amexgreen', 'amex', { claro: true })],
-    ['amexgold', 'Amex Gold', arte('amexgold', 'amex', { claro: true })]],
+    ['amexgold', 'Amex Gold', arte('amexgold', 'amex', { claro: true })],
+    ['signature', 'Visa Signature', arte('signature', 'visa')],
+    ['infinite', 'Visa Infinite', arte('infinite', 'visa')]],
   nubank: [['', 'Roxinho', arte('roxinho', 'master', { emPe: true, dono: true })],
+    ['empresas', 'Empresas', arte('empresas', 'master', { emPe: true, claro: true, dono: true })],
     ['ultravioleta', 'Ultravioleta', arte('ultravioleta', 'master', { emPe: true, dono: true })]],
   picpay: [['', 'PicPay Card', arte('card', 'master', EM_PE)],
-    ['platinum', 'Platinum', arte('platinum', 'master', { emPe: true, claro: true })]],
+    ['platinum', 'Platinum', arte('platinum', 'master', { emPe: true, claro: true })],
+    ['empresas', 'Empresas', arte('empresas', 'master', EM_PE)],
+    ['black', 'Black', arte('black', 'master', EM_PE)]],
   original: [['', 'Verde', arte('verde', 'master', { dono: true })],
     ['gold', 'Gold', arte('gold', 'master', { dono: true, claro: true })],
     ['platinum', 'Platinum', arte('platinum', 'master', { dono: true })]],
@@ -66,7 +75,8 @@ export const ESTILOS = {
     ['infinite', 'Ourocard Infinite', arte('infinite', 'visa', { emPe: true, pos: 'alto' })]],
   santander: [['', 'Free', arte('free', 'visa', { emPe: true, pos: 'base' })],
     ['sx', 'SX', arte('sx', 'visa', { pos: 'recuo' })],
-    ['elite', 'Elite', arte('elite', 'master', { dono: true })]],
+    ['elite', 'Elite', arte('elite', 'master', { dono: true })],
+    ['unique', 'Unique Black', arte('unique', 'master', { dono: true })]],
 };
 export const estilosDoBanco = (banco) => ESTILOS[banco] || [['', 'Cor do banco']];
 /** Bandeira de uma aparência: a do cartão real que ela copia, ou a do banco. */
@@ -160,12 +170,12 @@ function miolo(banco, c, conta, dono) {
 const BASES = {
   'agibank-azul': '#0360ee', 'agibank-consignado': '#12b052', 'bb-gold': '#f6e2c1', 'bb-infinite': '#222221', 'bb-ourocard': '#fcfc30', 'bb-platinum': '#ced0d3',
   'bmg-consignado': '#3d4553', 'bmg-mais': '#f46f33', 'bradesco-amexgold': '#b2a15e', 'bradesco-amexgreen': '#93c6b5', 'bradesco-elografite': '#585857', 'bradesco-elomais': '#a48d61',
-  'bradesco-neo': '#93336b', 'bradesco-platinum': '#6f7072', 'bradesco-signature': '#56585a', 'btg-black': '#061c2d', 'btg-gold': '#09258a', 'btg-platinum': '#455767', 'btg-ultrablue': '#1b4078', 'c6-carbon': '#19191b',
-  'inter-gold': '#f08b31', 'inter-platinum': '#9c9b9b', 'itau-signature': '#112050', 'itau-uniclass': '#0534a6',
-  'neon-gold': '#00a5d0', 'neon-virtual': '#1a96e6', 'next-visa': '#01ed5e', 'nubank-roxinho': '#aa49f1', 'nubank-ultravioleta': '#3e2279', 'original-gold': '#8c6e3c',
-  'original-platinum': '#535558', 'original-verde': '#057639', 'pan-azul': '#00b0ff', 'pan-estelar': '#063a60', 'pan-grafite': '#3b404b', 'picpay-card': '#037338', 'picpay-platinum': '#00e185',
+  'bradesco-infinite': '#08080a', 'bradesco-neo': '#93336b', 'bradesco-platinum': '#6f7072', 'bradesco-signature': '#56585a', 'btg-black': '#061c2d', 'btg-gold': '#09258a', 'btg-platinum': '#455767', 'btg-ultrablue': '#1b4078', 'c6-carbon': '#19191b',
+  'inter-empresas': '#efeada', 'inter-prime': '#1c1c1d', 'inter-gold': '#f08b31', 'inter-platinum': '#9c9b9b', 'itau-black': '#0c0c0d', 'itau-empresas': '#16204b', 'itau-signature': '#112050', 'itau-uniclass': '#0534a6',
+  'neon-gold': '#00a5d0', 'neon-virtual': '#1a96e6', 'next-visa': '#01ed5e', 'nubank-empresas': '#e6e2ea', 'nubank-roxinho': '#aa49f1', 'nubank-ultravioleta': '#3e2279', 'original-gold': '#8c6e3c',
+  'original-platinum': '#535558', 'original-verde': '#057639', 'pan-azul': '#00b0ff', 'pan-estelar': '#063a60', 'pan-grafite': '#3b404b', 'picpay-black': '#151516', 'picpay-empresas': '#203226', 'picpay-card': '#037338', 'picpay-platinum': '#00e185',
   'rico-virtual': '#5f1b32', 'rico-visa': '#485696', 'santander-elite': '#3b3a3c', 'santander-free': '#1b1a1b',
-  'santander-sx': '#e8333a', 'xp-one': '#d5d5d6', 'xp-visa': '#19191a',
+  'santander-unique': '#29241f', 'santander-sx': '#e8333a', 'xp-one': '#d5d5d6', 'xp-visa': '#19191a',
 };
 
 let artes = null;
