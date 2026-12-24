@@ -6,6 +6,7 @@ import { usuarioAtual, enderecoDocumentos, escrever, apagarAcesso, SUBCOLECOES }
 import { entregue } from './fila.js';
 import { chaveDaCaixa } from './caixa.js';
 import { desligarNumero } from './numero.js';
+import { apagarRespostas } from './pesquisa.js';
 
 const POR_VEZ = 20;
 const ESPERA_MAX = 60 * 1000;
@@ -39,6 +40,8 @@ export async function apagarConta(dados, aoAndar = () => {}) {
   const { uid } = dados;
   // uma mudança ainda na fila seria gravada depois de tudo apagado
   await comLimite(entregue());
+  // as da pesquisa ficam em outro lugar, e só este acesso chega a elas
+  await apagarRespostas();
   const colecoes = SUBCOLECOES.map((c) => ['userData', uid, c]);
   const caixa = chaveDaCaixa(dados);
   if (caixa) colecoes.unshift(['caixa', uid, caixa]);

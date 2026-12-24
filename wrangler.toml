@@ -12,8 +12,18 @@ command = "npm run publicar"
 [assets]
 directory = "./publicado"
 binding = "ASSETS"
-run_worker_first = ["/ia", "/ouvir"] # o resto sai direto, sem passar pelo servidor
+run_worker_first = ["/ia", "/ouvir", "/pesquisa", "/pesquisa/totais"] # o resto sai direto, sem passar pelo servidor
 
 # a IA do assistente (servidor/app.js), no plano grátis
 [ai]
 binding = "AI"
+
+# a pesquisa de público (servidor/pesquisa.js). Só quem tem o e-mail do segredo DONO
+# (npx wrangler secret put DONO) vê os totais; sem ele, ninguém vê.
+[[durable_objects.bindings]]
+name = "PESQUISA"
+class_name = "Pesquisa"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Pesquisa"]

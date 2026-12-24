@@ -1,12 +1,17 @@
 // O servidor do app (https://app.vard-app.workers.dev). Os arquivos saem direto
-// dos "assets"; só /ia (a IA do assistente) e /ouvir (a fala vira texto) passam por aqui, na Cloudflare
-// (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra).
+// dos "assets"; só /ia (a IA do assistente) e /ouvir (a fala vira texto), na Cloudflare
+// (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra), e /pesquisa
+// (a pesquisa de público, servidor/pesquisa.js) passam por aqui.
 //
 // O que chega: a conversa, a fala e os números que o app montou no aparelho. Nada é
 // guardado nem registrado aqui, e a Cloudflare não treina modelos com isso
 // (developers.cloudflare.com/workers-ai/privacy). Só quem está na própria conta
 // do Vard consegue usar. As instruções e as ferramentas moram aqui, para este
 // endereço não virar uma IA aberta para outros usos.
+import { atenderPesquisa } from './pesquisa.js';
+
+export { Pesquisa } from './pesquisa.js';
+
 const PROJETO = 'financas-pessoais-mauro';
 const CHAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 const MODELOS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/zai-org/glm-4.7-flash'];
@@ -32,8 +37,8 @@ async function chaveDoGoogle(kid) {
   return chaves[kid] || null;
 }
 
-/** O id da pessoa, ou null se o crachá não for do Vard, não valer mais ou for falso. */
-export async function quemE(token, { agora = Date.now(), chave = chaveDoGoogle } = {}) {
+/** O que o crachá diz ({ sub, email… }), ou null se ele não for do Vard, não valer mais ou for falso. */
+export async function lerCracha(token, { agora = Date.now(), chave = chaveDoGoogle } = {}) {
   try {
     const [a, b, c] = String(token || '').split('.');
     const cab = lerParte(a), corpo = lerParte(b), seg = agora / 1000;
@@ -42,9 +47,12 @@ export async function quemE(token, { agora = Date.now(), chave = chaveDoGoogle }
     const jwk = await chave(cab.kid);
     if (!jwk) return null;
     const publica = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
-    return (await crypto.subtle.verify('RSASSA-PKCS1-v1_5', publica, deBase64(c), new TextEncoder().encode(`${a}.${b}`))) ? corpo.sub : null;
+    return (await crypto.subtle.verify('RSASSA-PKCS1-v1_5', publica, deBase64(c), new TextEncoder().encode(`${a}.${b}`))) ? corpo : null;
   } catch { return null; }
 }
+/** Só o id da pessoa, ou null. */
+export const quemE = async (token, opcoes) => (await lerCracha(token, opcoes))?.sub ?? null;
+const crachaDe = (pedido) => (pedido.headers.get('authorization') || '').replace(/^Bearer /, '');
 
 const pedidos = new Map();
 function rapidoDemais(uid) {
@@ -196,7 +204,7 @@ export async function ouvir(ai, audio, { espera = ESPERA_ARRUMAR } = {}) {
 /** O que vale para as duas portas: quem é, o ritmo e o tamanho. Devolve { cru } ou { nao } (a resposta). */
 async function receber(pedido, maximo) {
   if (pedido.method !== 'POST') return { nao: responder({ erro: 'metodo' }, 405) };
-  const uid = await quemE((pedido.headers.get('authorization') || '').replace(/^Bearer /, ''));
+  const uid = await quemE(crachaDe(pedido));
   if (!uid) return { nao: responder({ erro: 'entrar' }, 401) };
   if (rapidoDemais(uid)) return { nao: responder({ erro: 'devagar' }, 429) };
   if (Number(pedido.headers.get('content-length')) > maximo) return { nao: responder({ erro: 'grande' }, 413) };
@@ -225,9 +233,16 @@ async function ia(pedido, env) {
   try { return responder(await conversar(env.AI, corpo)); } catch (e) { return falhou('ia', e); }
 }
 
+async function pesquisa(pedido, env) {
+  const cracha = await lerCracha(crachaDe(pedido));
+  if (!cracha) return responder({ erro: 'entrar' }, 401);
+  if (rapidoDemais(cracha.sub)) return responder({ erro: 'devagar' }, 429);
+  return atenderPesquisa(pedido, env, cracha);
+}
+
 export default {
   fetch(pedido, env) {
-    const porta = { '/ia': ia, '/ouvir': fala }[new URL(pedido.url).pathname];
+    const porta = { '/ia': ia, '/ouvir': fala, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa }[new URL(pedido.url).pathname];
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },
 };

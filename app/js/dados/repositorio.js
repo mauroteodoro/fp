@@ -37,7 +37,7 @@ export async function carregarDados(uid) {
   categorias.forEach((d) => cats.push(d.data()));
 
   return {
-    existe: docUsuario.exists(),
+    existe: Object.keys(raiz).some((k) => k !== 'termos'), // só o aceite dos termos ainda é conta nova
     perfil: { ...PERFIL_PADRAO, ...(raiz.perfil || {}), norte: raiz.perfilNorte || {} },
     perfilNorte: raiz.perfilNorte || {},
     recebimentos: raiz.recebimentos || {},
