@@ -4,7 +4,7 @@
 import { html } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
-import { cartaoMini } from '../ui/cartao-visual.js';
+import { selo, bancoValido } from '../ui/selo.js';
 import { resumoDoMes, porCategoria, ritmoDoMes } from '../motor/analise.js';
 import { faturaDoMes, faturaAtual } from '../motor/cartoes.js';
 import { lerDataBR, nomeMes } from '../motor/datas.js';
@@ -76,11 +76,10 @@ function cartaoDaFatura(dados, c, hoje) {
   const conta = dados.contas.find((x) => x.id === c.contaId);
   const f = faturaEmFoco(dados, c, hoje);
   return html`<button type="button" class="ini-vidro ini-fatura" data-cartao="${c.id}">
-    <span class="ini-fatura__topo">${cartaoMini(c, conta)}</span>${seta()}
+    <span class="ini-fatura__topo">${selo(conta ? bancoValido(conta) : 'outros')}<b>•••• ${c.final}</b></span>${seta()}
     <span class="ini-vidro__rotulo">${SITUACAO[f.situacao] || 'Fatura atual'}</span>
     <b class="ini-fatura__valor">${valor(f.aberto)}</b>
     <small>Vence ${f.vencimento.getDate()} de ${nomeMes(f.vencimento.getMonth())}</small>
-    <small>Cartão final ${c.final}</small>
   </button>`;
 }
 

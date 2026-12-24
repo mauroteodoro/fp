@@ -26,13 +26,15 @@ const em = (x, y, conteudo) => html`<span class="ip-em" style="${lugar(x, y)}">$
 /** Texto de uma linha: `y` é o meio da letra maiúscula, como medido no print. */
 const tx = (texto, x, y, { t = 51, p = 400, cor = 'texto', meio = false, fim = false } = {}) => html`<span class="ip-tx" style="${fim ? `right:${LARGURA - x}px` : `left:${x}px`};top:${y - 50}px;font-size:${t}px;font-weight:${p};color:var(--ip-${cor})${meio ? ';transform:translateX(-50%)' : ''}">${texto}</span>`;
 const cx = (x, y, w, h, r, fundo, classe = '', dentro = '') => html`<div class="ip-cx ${classe}" style="${lugar(x, y, w, h)};border-radius:${r}px;background:var(--ip-${fundo})">${dentro}</div>`;
+/** O "i" de informações, no meio do círculo. */
+const info = (x, y) => cx(x, y, 66, 66, 99, 'info', 'ip-info', tr('letrai'));
 /** O anel laranja: onde a pessoa toca. */
 const anel = (x, y, w, h, r = 999) => html`<div class="ip-anel" style="${lugar(x - 14, y - 14, w + 28, h + 28)};border-radius:${r + 14}px"></div>`;
 const toque = (conteudo, classe = '') => html`<span class="ip-toque ${classe}">${conteudo}</span>`;
 
 const tela = (conteudo, classe = '') => html`<div class="ip-tela ${classe}">${conteudo}</div>`;
 const icones = html`${em(855, 56, tr('sinal'))}${em(931, 56, tr('wifi'))}<span class="ip-bateria">100${seguro('<svg width="13" height="22" viewBox="0 0 13 22"><path d="M8.4 0 0 12.4h5.2L4.4 22 13 9H7.6Z"/></svg>')}</span>`;
-const estado = html`${tx('04:29', 164, 78, { t: 51, p: 600, meio: true })}${icones}`;
+const estado = html`<b class="ip-hora">04:29</b>${icones}`;
 const vidro = (x, y, t, nome, dx, dy) => html`${cx(x, y, t, t, 999, 'vidro', 'ip-vidro')}${em(x + dx, y + dy, tr(nome))}`;
 const voltar = (x = 60) => vidro(x, 141, 132, 'voltar', 35, 29);
 
@@ -202,7 +204,7 @@ export const respondeu = () => pronto('', barra(), html`${fio}<div class="ip-blo
     }
   },
   "createTime" :
-"2026-03-13T07:29:52.804868Z",
+"2026-03-13T07:31:08.804868Z",
   "name" : "projects\\/</div>`, -158);
 
 // ---------- A notificação do banco e o Vard ----------
@@ -223,7 +225,7 @@ export const avisoDoBanco = (id) => tela(html`${tx('Sex. 13 de mar.', 585, 310, 
 
 // ---------- O caminho à mão ----------
 
-const linhaAcao = (y, icone, nome) => html`${cx(60, y, 1050, 156, 999, 'linha')}${em(108, y + 39, icone)}${tx(nome, 214, y + 80, { p: 600 })}${cx(998, y + 45, 66, 66, 99, 'info')}${em(1009, y + 58, tr('letrai'))}`;
+const linhaAcao = (y, icone, nome) => html`${cx(60, y, 1050, 156, 999, 'linha')}${em(108, y + 39, icone)}${tx(nome, 214, y + 80, { p: 600 })}${info(998, y + 45)}`;
 const painel = (busca, marca = '') => html`${cx(0, 141, 1170, 2500, 170, 'painel', 'ip-vidro')}${cx(495, 160, 180, 12, 9, 'alca')}${cx(60, 195, marca ? 888 : 1050, 132, 999, 'busca')}${em(98, 231, tr('busca'))}${marca || tx(busca || 'Buscar', 180, 264, { cor: busca ? 'texto' : 'fraco' })}`;
 export const acoes = () => tela(html`${painel()}${em(1013, 229, tr('mic'))}
   ${cx(60, 367, 408, 126, 999, 'linha')}${em(98, 404, tr('relogio', 'azul'))}${tx('Automação', 168, 431, { cor: 'azul', p: 500 })}
@@ -232,7 +234,7 @@ export const acoes = () => tela(html`${painel()}${em(1013, 229, tr('mic'))}
   ${linhaAcao(538, ic('app_mensagens', 78), 'Enviar Mensagem')}${linhaAcao(736, ic('app_abrir', 78), 'Abrir App')}${linhaAcao(934, ic('app_musica', 78), 'Reproduzir Música')}
   ${em(72, 1168, ic('app_ajustes', 144))}${tx('Ajustes', 264, 1240, { p: 600 })}${cx(264, 1346, 846, 3, 0, 'fio')}${em(72, 1384, ic('app_loja', 144))}${tx('App Store', 264, 1456, { p: 600 })}
   ${anel(60, 367, 408, 126)}${estado}`, 'ip-atras');
-const gatilho = (y, h, traco, cor, x, dy, nome, linhas) => html`${cx(60, y, 1050, h, 66, 'linha')}${em(x, y + dy, tr(traco, cor))}${tx(nome, 218, y + 63, { p: 600 })}${linhas.map((t, i) => tx(t, 218, y + 122 + i * 55, { t: 40, cor: 'sub' }))}${cx(976, y + h / 2 - 33, 66, 66, 99, 'info')}${em(987, y + h / 2 - 20, tr('letrai'))}`;
+const gatilho = (y, h, traco, cor, x, dy, nome, linhas) => html`${cx(60, y, 1050, h, 66, 'linha')}${em(x, y + dy, tr(traco, cor))}${tx(nome, 218, y + 63, { p: 600 })}${linhas.map((t, i) => tx(t, 218, y + 122 + i * 55, { t: 40, cor: 'sub' }))}${info(976, y + h / 2 - 33)}`;
 export const gatilhos = () => tela(html`${painel('', html`${cx(184, 225, 349, 73, 12, 'marca')}${em(196, 240, tr('marca', 'marcatxt'))}${tx('Automação', 254, 262, { cor: 'marcatxt', p: 500 })}`)}${vidro(978, 195, 132, 'fechar', 39, 39)}
   ${tx('Apps', 78, 460, { t: 66, p: 700 })}
   ${gatilho(538, 228, 'carteira', 'azul', 114, 80, 'Carteira', ['“Quando eu aproximar um Cartão ou', 'Tíquete do app Carteira”'])}

@@ -96,12 +96,6 @@
 .cc--generico .cc-master { right: 6cqw; bottom: 8%; width: 17cqw; }
 .cc--generico .cc-elo { right: 6cqw; bottom: 9%; }
 
-/* Miniatura (ui/cartao-visual.js, cartaoMini): só o desenho, sem dígitos nem nome, que sairiam ilegíveis */
-.cc-mini { flex: none; display: block; position: relative; width: calc(var(--alto, 64px) * 1.586); height: var(--alto, 64px); }
-.cc-mini .cc--em-pe { position: absolute; left: 50%; top: 50%; width: var(--alto, 64px); max-width: none; margin: 0; transform: translate(-50%, -50%) rotate(-90deg); transform-origin: 50% 50%; }
-.cc-mini .cc__face { box-shadow: 0 0 0 .5px rgba(128,128,128,.35); }
-.cc-mini :is(.cc__brilho, .cc-final, .cc-dono, .cc-impresso, .cc-tipo, .cc-rotulo) { display: none; }
-
 @keyframes cc-entra { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(18px) scale(.96); } }
 .cc--parado, .cc-parada .cc { animation: none; }
 

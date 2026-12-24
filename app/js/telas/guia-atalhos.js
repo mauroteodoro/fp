@@ -67,8 +67,8 @@ export function passosDoAtalho(dados) {
         { cena: () => ip.descrever('colar'), diz: 'Toque em Colar', tempo: 1500 },
         { cena: () => ip.descrever('escrito', PEDIDO), diz: 'Toque na seta para enviar', tempo: 2000 },
         { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500,
-          frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'] },
-        { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', longe: true, tempo: 2800 }] },
+          frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'], horaNoFim: '04:30' },
+        { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', longe: true, tempo: 2800 }] },
       { titulo: 'Troque o endereço', texto: 'É por ele que o atalho fala com o seu Vard. Não mostre a ninguém.', levar: ['endereço', endereco[0][1]], cenas: [
         { cena: () => ip.montado(), diz: 'Toque em Editar', longe: true, tempo: 1800 },
         { cena: () => ip.verBancos(bancos), diz: 'Faltou algum banco seu? Toque no +', tempo: 3200, espia: true },
@@ -118,6 +118,9 @@ const fala = (p, n, total, ativa) => html`<div class="guia__fala ${ativa ? '' : 
 const ler = (chave, padrao) => { try { return JSON.parse(localStorage.getItem(chave)) ?? padrao; } catch { return padrao; } };
 const guardar = (chave, v) => localStorage.setItem(chave, JSON.stringify(v));
 
+/** O relógio do iPhone desenhado anda com os passos: começa 04:29 e termina 04:31. */
+const horaDe = (modo, n) => ['04:29', '04:30', '04:31'][modo === 'ia' ? Math.max(n - 1, 0) : Math.min(Math.floor(n / 5), 2)];
+
 /** Estava com o guia aberto há pouco (foi ao Atalhos e o app recarregou)? */
 export const guiaEmUso = () => Date.now() - ler(ABERTO, 0) < VALE;
 
@@ -151,7 +154,7 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
       <div class="guia__passar"><button type="button" class="botao botao--vidro" data-guia="${n - 1}" ${n ? '' : seguro('disabled')}>Voltar</button>
         ${n === passos.length - 1 ? html`<button type="button" class="botao botao--branco" data-guia-conferir>Conferir</button>` : html`<button type="button" class="botao botao--branco" data-guia="${n + 1}">Próximo</button>`}</div>`);
     filme?.parar();
-    filme = tocarFilme(el.querySelector('.filme'), p.cenas || [{ cena: p.tela, diz: p.aproximado ? 'Desenho aproximado: o nome pode mudar.' : ' ', tempo: 1800 }], legenda);
+    filme = tocarFilme(el.querySelector('.filme'), p.cenas?.map((c) => ({ hora: horaDe(modo, n), ...c })) || [{ cena: p.tela, hora: horaDe(modo, n), diz: p.aproximado ? 'Desenho aproximado: o nome pode mudar.' : ' ', tempo: 1800 }], legenda);
     el.filme = filme;
     el.querySelector('h2[tabindex]').focus({ preventScroll: true });
   };
