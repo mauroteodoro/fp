@@ -19,7 +19,7 @@ const inicioDoDia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 export const diasAte = (data, hoje) => Math.round((inicioDoDia(data) - inicioDoDia(hoje)) / UM_DIA);
 
 /** Item como o extrato mostra (cópia com campos de tela). */
-function item(l, ano, mes, hoje) {
+export function item(l, ano, mes, hoje) {
   const data = lerDataBR(l.vencimento || l.dataLancamento);
   const pago = estaPagoNoMes(l, ano, mes) || !!l.isAjuste;
   const dias = data ? diasAte(data, hoje) : null;

@@ -101,7 +101,9 @@ export async function getDoc(ref) {
   const d = DADOS[ref.caminho] ?? (DADOS[p.slice(0, -1).join('/')] || []).find?.((x) => String(x.id) === p[p.length - 1]);
   return { exists: () => !!d, data: () => structuredClone(d) };
 }
-export async function getDocs(ref) { const l = DADOS[ref.caminho] || []; return { forEach: (fn) => l.forEach((d) => fn({ data: () => structuredClone(d) })) }; }
+export async function getDocs(ref) { const l = DADOS[ref.caminho] || []; return { forEach: (fn) => l.forEach((d) => fn({ id: nomeDoc(d), data: () => { const { __doc, ...x } = structuredClone(d); return x; } })) }; }
+// `__doc`: nome do documento quando é diferente do `id` de dentro (lançamentos antigos)
+const nomeDoc = (d) => d.__doc ?? String(d.id);
 const pai = (caminho) => caminho.split('/').slice(0, -1).join('/');
 const idDe = (caminho) => caminho.split('/').pop();
 export async function setDoc(ref, dados, opcoes) {
@@ -114,12 +116,12 @@ export async function setDoc(ref, dados, opcoes) {
     return;
   }
   const lista = (DADOS[pai(ref.caminho)] ||= []);
-  const i = lista.findIndex((d) => String(d.id) === idDe(ref.caminho));
+  const i = lista.findIndex((d) => nomeDoc(d) === idDe(ref.caminho));
   if (i >= 0) lista[i] = structuredClone(dados); else lista.push(structuredClone(dados));
 }
 export async function deleteDoc(ref) {
   window.__gravacoes.push(['deleteDoc', ref.caminho]);
   const lista = DADOS[pai(ref.caminho)] || [];
-  const i = lista.findIndex((d) => String(d.id) === idDe(ref.caminho));
+  const i = lista.findIndex((d) => nomeDoc(d) === idDe(ref.caminho));
   if (i >= 0) lista.splice(i, 1);
 }

@@ -36,7 +36,16 @@
 .cheg-seguro small { font-size: 13.5px; line-height: 1.4; color: var(--texto-2); }
 .cheg-trocar { display: grid; gap: 10px; }
 .cheg-trocar p { font-size: 14.5px; line-height: 1.4; color: var(--texto-2); }
-.cheg-estado { font-size: 15px; font-weight: 600; }
+.cheg-estado { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px; background: var(--campo); border: 1px solid var(--borda); }
+.cheg-estado > span:last-child { display: grid; gap: 3px; min-width: 0; }
+.cheg-estado b { font-size: 16px; font-weight: 600; }
+.cheg-estado small { font-size: 13.5px; line-height: 1.4; color: var(--texto-2); }
+.cheg-estado__ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--borda); color: var(--texto-2); }
+.cheg-estado--falta .cheg-estado__ic { background: color-mix(in srgb, var(--atencao) 16%, transparent); color: var(--atencao); }
+.cheg-estado--conectado .cheg-estado__ic { background: color-mix(in srgb, var(--ganho) 16%, transparent); color: var(--ganho); }
+.conf__linha .conf__lado { flex: none; font-size: 13px; color: var(--texto-2); }
+.conf__lado[data-atalho=conectado] { color: var(--ganho); }
+.conf__lado[data-atalho=falta] { color: var(--atencao); }
 .guia__legenda { min-height: 44px; display: grid; place-items: center; font-size: 15.5px; font-weight: 500; line-height: 1.35; text-align: center; text-wrap: balance; }
 .guia__legenda--ok { font-size: 14px; }
 .guia__levar { margin-top: 8px; }

@@ -191,7 +191,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
  * mesesOcultos). Transferência apaga os dois lados. Devolve { apagar: ids, docs }.
  */
 export function apagarLancamento(item, todos, { escopo = 'todas', ano, mes }) {
-  if (item.isTransferencia) return { apagar: todos.filter((d) => d.transferenciaId === item.transferenciaId).map((d) => d.id), docs: [] };
+  if (item.isTransferencia && item.transferenciaId) return { apagar: todos.filter((d) => d.transferenciaId === item.transferenciaId).map((d) => d.id), docs: [] };
   if (item.isRecorrente && escopo === 'unica') {
     const d = structuredClone(item);
     if (!d.mesesOcultos) d.mesesOcultos = [];

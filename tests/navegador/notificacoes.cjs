@@ -38,6 +38,7 @@ const TEXTOS = [
         const [, acao] = caminho.match(/^\/teste\/[a-z0-9]{32}(?:\/(\w+))?$/) || t.conferir(false, `servidor: ${caminho}`) || [];
         const corpo = q.postDataJSON();
         if (acao === 'visto') servidor.visto = corpo.n;
+        else if (acao === 'estado') return r.fulfill({ headers: cors, json: { ultimo: servidor.ultimo } });
         else if (acao === 'sair') servidor.saiu++;
         else if (acao === 'aparelho') { servidor.aparelhos.push(corpo); return r.fulfill({ headers: cors, json: { ok: true, ultimo: servidor.ultimo } }); }
         else { if (proibido) return r.fulfill({ status: 403, headers: cors, json: {} }); return r.fulfill({ headers: cors, json: por(corpo.fields.texto.stringValue) }); }
@@ -56,6 +57,7 @@ const TEXTOS = [
     const { pg, ctx } = await t.abrir({ tema, largura, tela: 'ajustes', rotas: comServidor, ignorar: /status of 403/ });
     await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('[data-ligar]');
     await pg.click('.cheg-seguro summary'); await t.semVazar(pg, '.cheg-tela', `seguro ${largura}`); await t.print(pg, `seguro-${tema}-${largura}`, true);
+    t.conferir(/Desligado/.test(await t.texto(pg, '.cheg-estado')), 'não diz que está desligado');
     await pg.click('[data-ligar]'); await pg.waitForSelector('.guia');
     // o passo a passo: nada muda de lugar, o anel aparece inteiro e o texto cabe
     const ativa = '.guia__fala:not(.guia__fala--some)';
@@ -112,6 +114,8 @@ const TEXTOS = [
             await pg.waitForSelector('.guia');
           };
           await pg.click('[data-guia-fechar]');
+          t.conferir(/Atalho não conectado/.test(await t.texto(pg, '.cheg-estado')), 'não diz que falta conectar');
+          await t.semVazar(pg, '.cheg-tela', `falta ${largura}`); await pg.waitForTimeout(400); await t.print(pg, `atalho-falta-${tema}-${largura}`, true);
           await abrir(false);
           t.conferir(/^Passo 1 /.test(await t.texto(pg, `${ativa} small`)), 'depois de fechado, não voltou ao início');
           await abrir(true);
@@ -127,6 +131,7 @@ const TEXTOS = [
     await t.semVazar(pg, '.guia', `festa ${largura}`); await t.print(pg, `guia-festa-${tema}-${largura}`);
     await pg.click('[data-guia-numero]'); await pg.waitForSelector('.guia', { state: 'detached' });
     t.conferir(servidor.aparelhos.length > 0 && await pg.isChecked('[data-numero]'), 'o número não ficou ligado');
+    t.conferir(/Atalho conectado/.test(await t.texto(pg, '.cheg-estado')), 'depois do primeiro envio não ficou conectado');
     await t.semVazar(pg, '.cheg-tela', `número ${largura}`); await t.print(pg, `numero-trocar-${tema}-${largura}`, true);
     await pg.click('[data-copiar-endereco]');
     t.conferir((await copiado()).startsWith(`${casa}/teste/`), 'não copiou o endereço do servidor');
@@ -135,7 +140,7 @@ const TEXTOS = [
     t.conferir(servidor.saiu === 1, 'desligar não avisou o servidor');
     await pg.click('.interruptor:has([data-numero])'); await pg.waitForFunction(() => document.querySelector('[data-numero]').checked && !document.querySelector('[data-numero]').disabled);
     t.conferir(await pg.locator('[data-copiar-endereco]').count() === 0, 'ainda pede para trocar o endereço');
-    t.conferir(/Funcionando/.test(await t.texto(pg, '[data-resultado]')), 'a tela não diz que funciona');
+    t.conferir(/Atalho conectado/.test(await t.texto(pg, '.cheg-estado')), 'a tela não diz que está conectado');
     await t.semVazar(pg, '.cheg-tela', `tela ${largura}`);
     await t.print(pg, `notificacoes-tela-${tema}-${largura}`, true);
     await pg.click('[data-testar]'); await pg.waitForFunction(() => /Tudo certo/.test(document.querySelector('[data-resultado]').textContent));

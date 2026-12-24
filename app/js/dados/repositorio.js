@@ -27,7 +27,10 @@ export async function carregarDados(uid) {
   const despesasBrutas = new Map();
   despesas.forEach((d) => {
     const bruto = d.data();
-    if (bruto?.id !== undefined && bruto?.id !== null) despesasBrutas.set(String(bruto.id), bruto);
+    // alguns lançamentos antigos têm o `id` de dentro vazio ou diferente do nome do
+    // documento; sem acertar aqui, apagar e editar iam para o documento errado
+    if (String(bruto.id) !== d.id) bruto.id = d.id;
+    despesasBrutas.set(d.id, bruto);
     lancamentos.push(adaptarLancamento(bruto));
   });
   const cats = [];

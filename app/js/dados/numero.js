@@ -15,6 +15,7 @@ export const numeroNegado = () => 'Notification' in window && Notification.permi
 export const numeroLigado = (dados) => podeNumero() && Notification.permission === 'granted' && localStorage.getItem(LIGADO) === enderecoDoAtalho(dados);
 /** O atalho já usa o endereço do servidor? */
 export const atalhoAtualizado = (dados) => localStorage.getItem(CHEGOU) === enderecoDoAtalho(dados);
+export const marcarAtualizado = (dados) => localStorage.setItem(CHEGOU, enderecoDoAtalho(dados));
 
 async function mandar(endereco, corpo) {
   const r = await fetch(endereco, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo), keepalive: true });
