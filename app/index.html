@@ -3,8 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#F2EFE8">
-  <meta name="color-scheme" content="light dark">
   <script>
     /* Aplica o tema salvo antes da primeira pintura (sem piscar). Ver js/ui/tema.js. */
     (function () {
@@ -12,7 +10,11 @@
       if (p !== 'escuro' && p !== 'sistema') p = 'claro';
       var t = p === 'sistema' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro') : p;
       document.documentElement.dataset.tema = t;
-      document.querySelector('meta[name=theme-color]').content = t === 'claro' ? '#F2EFE8' : '#121212';
+      /* As cores do sistema já nascem as do tema: trocar uma clara pela escura no caminho aparece como uma piscada.
+         Instalado no iPhone não há theme-color: ele pintaria em volta da janela um tom diferente do da página. */
+      var meta = function (nome, valor) { var m = document.createElement('meta'); m.name = nome; m.content = valor; document.head.appendChild(m); };
+      meta('color-scheme', t === 'claro' ? 'light' : 'dark');
+      if (!navigator.standalone) meta('theme-color', t === 'claro' ? '#F2EFE8' : '#121212');
       /* O iPhone lança o app instalado numa tela preta. No escuro a página nasce preta também e
          clareia aos poucos (js/ui/abertura.js): o cinza logo depois do preto era uma piscada. */
       var n = performance.getEntriesByType('navigation')[0];
@@ -29,8 +31,8 @@
   </script>
   <style>
     /* A cor da janela já no primeiro quadro: o que sobrar fora da página nunca aparece em outra cor. */
-    html, body { background-color: #F2EFE8; }
-    html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #121212; }
+    html, body { background-color: #F2EFE8; color-scheme: light; }
+    html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #121212; color-scheme: dark; }
     [data-tema="escuro"].do-preto, [data-tema="escuro"].do-preto :is(body, .abertura-inicial) { background-color: var(--clareia, #000) !important; }
     /* Primeiro quadro da abertura (js/ui/abertura.js assume daqui). Se o app não carregar, sai sozinho. */
     .abertura-inicial { display: none; }
@@ -53,6 +55,12 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="preload" href="fonte/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <div class="abertura-inicial" aria-hidden="true"><svg style="--i:0" viewBox="0 0 2030 655" fill="currentColor"><path d="M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6Z"/></svg><svg style="--i:1" viewBox="0 0 2030 655" fill="currentColor"><path d="M204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8Z"/></svg><svg style="--i:2" viewBox="0 0 2030 655" fill="currentColor"><path d="M18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z"/></svg></div>
+  <!-- Os estilos vêm depois do primeiro quadro de propósito: no <head> eles seguravam a primeira pintura, e no
+       escuro o iPhone mostra um clarão enquanto a página não pinta nada. O quadro tem o próprio estilo, acima. -->
   <link rel="stylesheet" href="estilo/tokens.css">
   <link rel="stylesheet" href="estilo/base.css">
   <link rel="stylesheet" href="estilo/tema-claro.css">
@@ -78,10 +86,6 @@
   <link rel="stylesheet" href="estilo/guia.css">
   <link rel="stylesheet" href="estilo/iphone.css">
   <!-- telas.css e movimento.css ficam guardados para quando as outras telas voltarem. -->
-  <script type="module" src="js/main.js"></script>
-</head>
-<body>
-  <div class="abertura-inicial" aria-hidden="true"><svg style="--i:0" viewBox="0 0 2030 655" fill="currentColor"><path d="M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6Z"/></svg><svg style="--i:1" viewBox="0 0 2030 655" fill="currentColor"><path d="M204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8Z"/></svg><svg style="--i:2" viewBox="0 0 2030 655" fill="currentColor"><path d="M18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z"/></svg></div>
   <div id="app"></div>
   <noscript>O Vard precisa de JavaScript para funcionar.</noscript>
 </body>

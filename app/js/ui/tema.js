@@ -19,8 +19,9 @@ export const temaAtual = () => document.documentElement.dataset.tema || temaEfet
 export function aplicarTema(p = preferenciaTema()) {
   const t = temaEfetivo(p);
   document.documentElement.dataset.tema = t;
-  const meta = document.querySelector('meta[name=theme-color]');
-  if (meta) meta.content = t === 'claro' ? '#F2EFE8' : '#121212';
+  const meta = (nome, valor) => { const m = document.querySelector(`meta[name=${nome}]`); if (m) m.content = valor; };
+  meta('theme-color', t === 'claro' ? '#F2EFE8' : '#121212');
+  meta('color-scheme', t === 'claro' ? 'light' : 'dark');
 }
 
 let emCurso = null;
@@ -62,4 +63,8 @@ export function escolherTema(p, origem) {
   });
 }
 
-midia.addEventListener('change', () => { if (preferenciaTema() === 'sistema') aplicarTema('sistema'); });
+// Ao sair do app, o iPhone passa por um instante ao claro só para tirar a foto da tela:
+// escondido, não muda nada; ao voltar, confere.
+const seguirSistema = () => { if (!document.hidden && preferenciaTema() === 'sistema' && temaAtual() !== temaEfetivo('sistema')) aplicarTema('sistema'); };
+midia.addEventListener('change', seguirSistema);
+document.addEventListener('visibilitychange', seguirSistema);
