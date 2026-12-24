@@ -71,6 +71,7 @@ export function entradasDoTrabalho(dados, ano, mes) {
     return {
       ...r,
       previsto: r.valor,
+      data: (lancado && lerDataBR(r.lancados[0].vencimento)) || r.data,
       valor: lancado ? arredondar(r.lancados.reduce((s, l) => s + paraNumero(l.valor), 0)) : r.valor,
       marcado: marcados[r.tipo] || null,
       recebido: lancado ? r.lancados.every((l) => estaPagoNoMes(l, ano, mes)) : !!marcados[r.tipo],

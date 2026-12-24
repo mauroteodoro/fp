@@ -6,6 +6,9 @@
   background: linear-gradient(160deg, var(--c1), var(--c2));
   box-shadow: 0 18px 34px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1) inset;
 }
+/* impresso em pé: a face fica na vertical e vira de lado dentro do cartão deitado */
+.cc__pe { position: absolute; left: 50%; top: 50%; width: 63.0517%; aspect-ratio: 1 / 1.586; transform: translate(-50%, -50%) rotate(-90deg); container-type: inline-size; }
+.cc--em-pe .cc__face { border-radius: 7.93cqw; }
 .cc__face > * { position: absolute; margin: 0; line-height: 1; white-space: nowrap; }
 .cc__face small { font-weight: 400; }
 .cc__brilho { z-index: 2; pointer-events: none; left: -60%; top: -60%; width: 220%; height: 220%; opacity: 0;
@@ -26,34 +29,35 @@
 .cc-tipo { font-size: 3.8cqw; opacity: .8; }
 .cc-elo { font-size: 7cqw; }
 
-/* Itaú: laranja, logo no alto à esquerda */
+/* Itaú (em pé): laranja, bandeira no alto à esquerda, chip ao lado, logo embaixo */
 .cc--itau .cc__face { --c1: #e8691f; --c2: #c9540e; }
-.cc--itau .cc-itau { left: 7%; top: 9%; width: 12cqw; height: auto; }
-.cc--itau .cc-chip { left: 11.2%; top: 34.4%; width: 13cqw; }
-.cc--itau .cc-marca { right: 6cqw; bottom: 7%; display: grid; justify-items: end; gap: 1.6cqw; }
-.cc--itau .cc-visa { width: 21cqw; }
-.cc--itau .cc-master { width: 21cqw; }
-.cc--itau .cc-marca small { font-size: 4cqw; }
+.cc--itau .cc-marca { left: 7cqw; top: 9%; display: grid; justify-items: end; gap: 2.4cqw; }
+.cc--itau .cc-visa { width: 36cqw; }
+.cc--itau .cc-master { width: 34cqw; }
+.cc--itau .cc-marca small { font-size: 6cqw; }
 .cc--itau .cc-master + small { justify-self: center; }
-.cc--itau .cc-final { left: 8%; bottom: 9%; }
+.cc--itau .cc-chip { left: 51%; top: 11%; width: 17cqw; }
+.cc--itau .cc-itau { left: 19%; top: 70%; width: 27cqw; }
+.cc--itau .cc-final { right: 7cqw; bottom: 9%; font-size: 5.6cqw; }
 
-/* Mercado Pago: preto, nome gigante em verniz */
+/* Mercado Pago (em pé): preto, nome gigante em verniz */
 .cc--mp .cc__face { --c1: #232426; --c2: #111113; }
-.cc--mp .cc-chip { left: 11.2%; top: 34.4%; width: 13cqw; }
-.cc--mp .cc-onda { left: 28%; top: 37%; width: 8cqw; }
-.cc--mp .cc-mao { right: 6cqw; top: 6%; width: 14cqw; height: auto; }
-.cc--mp .cc-visa, .cc--mp .cc-master { right: 6cqw; bottom: 7.5%; width: 21cqw; }
-.cc--mp .cc-final { left: 8%; bottom: 9%; }
-.cc--mp .cc-tipo { left: 8%; bottom: 19%; }
+.cc--mp .cc-chip { left: 51%; top: 10.8%; width: 16.6cqw; }
+.cc--mp .cc-onda { left: 81%; top: 12.5%; width: 15cqw; }
+.cc--mp .cc-mao { left: 9%; bottom: 6%; width: 24cqw; }
+.cc--mp .cc-visa { right: 8cqw; bottom: 6.8%; width: 35cqw; }
+.cc--mp .cc-final { left: 10%; bottom: 20%; font-size: 5.6cqw; }
+.cc--mp .cc-tipo { right: 8cqw; bottom: 20.5%; font-size: 5cqw; }
 
-/* PagBank: preto, círculos deitados junto com o cartão */
+/* PagBank (em pé): preto, círculos, nome sobre o logo */
 .cc--pagbank .cc__face { --c1: #2a2b2e; --c2: #18191b; }
-.cc--pagbank .cc-pagbank { left: 7%; top: 9%; width: 30cqw; height: auto; }
-.cc--pagbank .cc-chip { left: 11.2%; top: 34.4%; width: 13cqw; }
-.cc--pagbank .cc-onda { left: 28%; top: 37%; width: 8cqw; }
-.cc--pagbank .cc-visa, .cc--pagbank .cc-master { right: 6cqw; bottom: 7.5%; width: 21cqw; }
-.cc--pagbank .cc-final { left: 8%; bottom: 17%; }
-.cc--pagbank .cc-dono { left: 8%; bottom: 8.5%; max-width: 60%; overflow: hidden; text-overflow: ellipsis; font-size: 4.2cqw; font-weight: 500; text-transform: uppercase; letter-spacing: .06em; }
+.cc--pagbank .cc-visa { left: 8cqw; top: 3.6%; width: 32cqw; }
+.cc--pagbank .cc-chip { left: 50%; top: 11%; width: 16.2cqw; }
+.cc--pagbank .cc-onda { left: 68%; top: 14.5%; width: 10cqw; }
+.cc--pagbank .cc-dono { left: 8%; right: 8%; bottom: 23.6%; overflow: hidden; text-overflow: ellipsis; font-size: 5.8cqw; font-weight: 600; text-transform: uppercase; letter-spacing: .01em; }
+/* símbolo e letras traçados da foto do cartão, no lugar exato */
+.cc--pagbank .cc-pagbank { position: absolute; left: 5.6%; top: 81.4%; width: 57.4%; height: auto; }
+.cc--pagbank .cc-final { right: 8cqw; top: 6.5%; font-size: 5.6cqw; }
 
 /* Revolut (deitado): roxo para azul */
 .cc--revolut .cc__face { background: radial-gradient(90% 120% at 0 100%, rgba(92,20,62,.9), transparent 60%), radial-gradient(60% 70% at 50% 85%, rgba(38,12,70,.9), transparent 70%), linear-gradient(100deg, #8c2c88 0, #4b2780 38%, #2a2474 68%, #1f2260); }
@@ -98,6 +102,7 @@
 
 /* O leque (js/ui/leque.js): cada cartão anda só por transform, na camada dele */
 .lq { position: relative; isolation: isolate; height: 316px; margin: 0 -4px; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+.lq--voando { z-index: 30; }
 .lq-c { position: absolute; left: 0; top: 0; width: var(--lq-l, 340px); will-change: transform; outline: 0; }
 .lq-c .cc__face { box-shadow: 0 0 0 1px rgba(255,255,255,.12) inset, 0 0 22px rgba(0,0,0,.34); }
 .lq-c:focus-visible .cc__face { outline: 2px solid var(--tinta); outline-offset: 3px; }
@@ -142,6 +147,11 @@
 .cc-impresso b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4.2cqw; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .cc__face > .cc-impresso--canto { left: 8%; bottom: 9%; }
 .cc__face > .cc-impresso--recuo { left: 15%; bottom: 8%; }
+.cc__face > .cc-impresso--meio { left: 9%; top: 54%; max-width: 82%; }
+.cc__face > .cc-impresso--base { left: 9%; bottom: 6%; }
+.cc__face > .cc-impresso--alto { left: 9%; top: 29%; }
+.cc--em-pe .cc-impresso .cc-final { font-size: 6cqw; }
+.cc--em-pe .cc-impresso b { font-size: 5.6cqw; }
 
 /* Carrossel de aparências no cadastro: arrastar para o lado */
 .cc-carrossel { display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }

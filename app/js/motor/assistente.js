@@ -15,6 +15,8 @@ import { separarObservacao } from './observacao.js';
 import { corrigirNomes } from './vocabulario.js';
 import { BANCOS } from '../dados/bancos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
+import { falar } from './frases.js';
+import { consultar, cuidado, emTrabalho } from './consultas.js';
 
 export const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const centavos = (n) => Math.round(n * 100) / 100;
@@ -84,7 +86,8 @@ export function lerPeriodo(t, hoje = new Date()) {
     return um(d, `em ${curta(d)}`);
   }
   if ((x = t.match(/\bdia (\d{1,2})\b/))) {
-    const d = new Date(a, Number(x[1]) > h.getDate() && !futuro ? m - 1 : m, Number(x[1]));
+    const n = Number(x[1]);
+    const d = new Date(a, n > h.getDate() && !futuro ? m - 1 : n < h.getDate() && /\bvai (cair|entrar|vencer|sair)\b/.test(t) ? m + 1 : m, n);
     return um(d, `no dia ${curta(d)}`);
   }
   if (/\bhoje\b/.test(t) && !/ate hoje/.test(t)) return um(h, 'hoje');
@@ -92,7 +95,9 @@ export function lerPeriodo(t, hoje = new Date()) {
   if (/mes que vem|proximo mes/.test(t)) { const d = new Date(a, m + 1, 1); return mesInteiro(d.getFullYear(), d.getMonth(), 'no mês que vem'); }
   if ((x = t.match(new RegExp(`\\b${RE_MES}(?: de (\\d{4}))?\\b`)))) {
     const mes = MESES.indexOf(x[1]);
-    const ano = x[2] ? Number(x[2]) : anoDoMes(mes, h, futuro);
+    // em dezembro, "janeiro" é o que vem, a não ser que a frase fale do que já foi
+    const logo = (mes - m + 12) % 12 <= 2 && !/\b(gastei|gastou|foi|foram|fui|recebi|entrou|entraram|paguei|saiu|comprei|ganhei|passado|sobrou|torrei)\b/.test(t);
+    const ano = x[2] ? Number(x[2]) : logo ? a + (mes < m ? 1 : 0) : anoDoMes(mes, h, futuro);
     return mesInteiro(ano, mes, `em ${nomeDe(ano, mes, h)}`);
   }
   if (/(este|esse|neste|nesse|no) mes\b|mes atual/.test(t)) return mesInteiro(a, m, 'neste mês');
@@ -165,7 +170,7 @@ export function comparar(dados, periodo, hoje, filtro) {
   if (periodo.de > dia(hoje)) return null;
   const antes = totais(dados, anterior(periodo, hoje), hoje, filtro).gasto;
   const agora = totais(dados, periodo, hoje, filtro).gasto;
-  return antes > 0.005 ? { antes, agora, v: (agora - antes) / antes } : null;
+  return antes > 0.005 ? { antes, agora, v: (agora - antes) / antes, custo: emTrabalho(dados, agora - antes, hoje) } : null;
 }
 
 // ---------- Filtro ("com mercado", "no Itaú") ----------
@@ -174,6 +179,7 @@ const APELIDOS = { delivery: /delivery|ifood|i-food|lanche|rappi/, combustivel: 
 const NOME_HABITO = { delivery: 'delivery e lanches', combustivel: 'combustível', aplicativo: 'carro por aplicativo', mercado: 'mercado', assinaturas: 'assinaturas' };
 
 export function lerFiltro(t, dados) {
+  t = t.replace(/\bcomidas?\b/, 'alimentacao').replace(/\bremedios?\b/, 'saude').replace(/\b(roupas?|sapatos?|tenis)\b/, (x) => (listaDeCategorias(dados).some((c) => semAcento(c.nome) === 'vestuario') ? 'vestuario' : x));
   for (const [id, re] of Object.entries(APELIDOS)) if (re.test(t)) return { nome: NOME_HABITO[id], passa: (l) => habitoDe(l)?.id === id };
   const cats = listaDeCategorias(dados);
   for (const c of cats) for (const s of c.subcategorias || []) {
@@ -186,6 +192,9 @@ export function lerFiltro(t, dados) {
   }
   const banco = lerBanco(t, dados);
   if (banco) return { nome: banco.nome, onde: true, passa: (l) => banco.ids.includes(l.contaId || 'c_padrao') };
+  const vale = t.match(/\bvale[ -]?(refeicao|alimentacao|transporte|combustivel)\b/);
+  if (vale) return { nome: `vale-${vale[1].replace('cao', 'ção')}`, passa: (l) => { const x = semAcento(`${l.descricao} ${l.subcategoria}`); return x.includes('vale') && x.includes(vale[1]); } };
+  t = t.replace(/\b(com|no|na|em|de) (?:o|a|os|as|meu|minha|meus|minhas) /g, '$1 ');
   const x = t.match(/\b(?:com|no|na|em|de) ([a-z0-9][a-z0-9&'.-]{2,})/g) || [];
   for (const trecho of x) {
     const termo = trecho.split(' ')[1];
@@ -214,47 +223,13 @@ function lerBanco(t, dados) {
 
 // ---------- Tom ----------
 
-export const TONS = { acolhedor: 'Acolhedor', sincerao: 'Sincerão' };
-const FRASES = {
-  acolhedor: {
-    oi: ['Oi! Estou aqui para ajudar com o seu dinheiro. O que você quer saber?', 'Oi! Pode perguntar sem pressa, a gente olha junto.', 'Que bom te ver por aqui. Vamos dar uma olhada nas contas?'],
-    elogio: ['Que orgulho: {p}% a menos que antes. Segue assim!', 'Você arrasou: gastou {p}% menos que no período anterior. 👏', 'Olha a evolução! {p}% a menos. Isso é cuidado de verdade.', 'Mandou muito bem: {p}% de economia. Comemora um pouquinho, vai.'],
-    alerta: ['Só um toque, sem culpa: os gastos subiram {p}% em relação ao período anterior.', 'Vale olhar com carinho: {p}% a mais que antes. Dá para ajustar.', 'Acontece! Subiu {p}%. Que tal escolher um gasto para segurar nos próximos dias?'],
-    lancado: ['Prontinho, anotado. Registrar é o que mais ajuda!', 'Feito! Cada anotação deixa o quadro mais claro.', 'Anotado com carinho. Você está cuidando bem disso.'],
-    receita: ['Que bom, dinheiro entrando! Anotado.', 'Boa! Registrei essa entrada.', 'Oba, entrou! Já está na conta.'],
-    negativo: ['Este mês está apertado. Vamos com calma: segure o que puder esperar.', 'O mês não fecha ainda, mas dá para ajustar. Um passo de cada vez.'],
-    folga: ['Você está no azul, parabéns pelo cuidado.', 'Tem folga sim. Bom trabalho!'],
-    nada: ['Não achei nada aí. Se gastou e não anotou, me conta que eu lanço.', 'Nada por aqui. Se faltou anotar algo, é só me falar.'],
-    obrigado: ['Imagina! Conte comigo.', 'Por nada! Estou por aqui.'],
-  },
-  sincerao: {
-    oi: ['Fala, meu consagrado! Bora ver onde essa porra de dinheiro tá indo?', 'E aí, chefia! Manda a pergunta que hoje eu não passo pano.', 'Chegou quem faltava. Abre o jogo: gastou de novo, né?', 'Salve! Papo reto: vamos ver essas contas antes que dê ruim.', 'Opa, lá vem. Senta que o extrato quer ter uma conversa contigo.'],
-    elogio: ['Aí sim, caralho! Gastou {p}% menos. Tá farmando aura no extrato!', 'Porra, que orgulho! {p}% a menos. Você amassou, sem caô.', 'Cacete, {p}% de economia! Jantou o mês anterior sem dó.', 'Receeeba! {p}% a menos. O pai tá on e o bolso agradece.', 'Mitou demais: {p}% menos. Isso é coisa de gente rica em formação.', 'Caralho, {p}% menos! Quem é você e o que fez com o gastador de antes?', 'Brabo demais, cortou {p}%. Deixa ele cozinhar que o cofrinho tá enchendo.'],
-    alerta: ['Que porra é essa? {p}% a mais que antes! Pô, irmão, tá tudo errado, faz melhor.', 'Cacete, subiu {p}%! Seu cartão tá pedindo socorro.', 'Meu consagrado, {p}% a mais? Isso não é gasto, é um projeto de falência.', 'Deu ruim: {p}% acima. Você tá farmando é dívida, porra.', 'Ih, coringou na maquininha: {p}% a mais. Guarda esse dedo, caralho.', 'Papo reto, {p}% a mais é red flag. Seu salário não é infinito, não.', 'Aí você me quebra: {p}% acima. O mês passado mandou perguntar se tá tudo bem.'],
-    lancado: ['Anotado. Agora para de gastar, pelo menos até amanhã, porra.', 'Lançado. Eu vi, hein. Eu sempre vejo.', 'Tá no extrato. Depois não vem com “sumiu meu dinheiro”.', 'Anotei. Foi necessário ou foi fogo no rabo?', 'Registrado. Pelo menos anotar você sabe, já é alguma coisa.'],
-    receita: ['Aí sim, caralho! Grana pingando. Não torra tudo de uma vez.', 'Receba! Entrou dinheiro. Guarda um pedaço antes que evapore.', 'Porra, finalmente uma notícia boa. Anotado.', 'O pix cantou! Agora finge que não viu e guarda.'],
-    negativo: ['Deu ruim, irmão: o mês não fecha. Cartão na gaveta, agora.', 'Tá cooked: o mês não fecha. Sem iFood, sem rolê, sem choro.', 'Porra, tá faltando dinheiro. Modo miojo ativado.'],
-    folga: ['Tá no azul, caralho! Só não se empolga.', 'Sobrando dinheiro? Quem te viu, quem te vê. Guarda isso.'],
-    nada: ['Achei nada. Ou você não gastou (milagre) ou não anotou (mais provável).', 'Vazio. Ou tá de dieta financeira ou tá escondendo de mim, hein.'],
-    obrigado: ['Tamo junto. Agora não vai gastar à toa, hein.', 'É nóis. Qualquer coisa chama, só não chama pra justificar besteira.'],
-  },
-};
-const ultima = {};
-/** Sorteia uma frase do tom, sem repetir a anterior. */
-export function falar(tom, chave, p) {
-  const l = (FRASES[tom] || FRASES.acolhedor)[chave];
-  let i = Math.floor(Math.random() * l.length);
-  if (l.length > 1 && l[i] === ultima[chave]) i = (i + 1) % l.length;
-  ultima[chave] = l[i];
-  return l[i].replace('{p}', p);
-}
-export const frasesDoTom = (tom, chave) => FRASES[tom][chave];
+export { TONS, falar, frasesDoTom } from './frases.js';
 
 /** Elogio ou puxão de orelha, conforme a comparação. */
 export function reacao(tom, c) {
   if (!c) return '';
   if (c.v <= -0.1) return falar(tom, 'elogio', Math.round(-c.v * 100));
-  if (c.v >= 0.15) return falar(tom, 'alerta', Math.round(c.v * 100));
+  if (c.v >= 0.15) return falar(tom, 'alerta', Math.round(c.v * 100)) + (tom === 'sincerao' && c.custo ? ` A diferença custou ${c.custo} seu${/dias|horas/.test(c.custo) ? 's' : ''}.` : '');
   return '';
 }
 
@@ -270,13 +245,13 @@ const vezes = (n) => `${n} ${n === 1 ? 'lançamento' : 'lançamentos'}`;
 function respostaGastos(dados, periodo, filtro, hoje, tom) {
   const t = totais(dados, periodo, hoje, filtro);
   const sobre = filtro ? (filtro.onde ? ` pelo ${filtro.nome}` : ` com ${filtro.nome}`) : '';
-  if (!t.saidas.length) return juntar(`Nenhum gasto${sobre} ${periodo.nome}.`, falar(tom, 'nada'));
+  if (!t.saidas.length) return juntar(`Nenhum gasto${sobre} ${periodo.nome}.`, filtro || periodo.de > hoje || periodo.tipo === 'dias' ? '' : falar(tom, 'nada'));
   const soFuturo = !t.jaSaiu.length;
   return juntar(
     soFuturo ? `${maiuscula(periodo.nome)} há ${dinheiro(t.vaiSair)} previstos${sobre}.`
       : `${maiuscula(periodo.nome)} você gastou ${dinheiro(t.gasto)}${sobre}, em ${vezes(t.jaSaiu.length)}.`,
     !soFuturo && t.vaiSair > 0 ? `Ainda vão sair ${dinheiro(t.vaiSair)} nesse período.` : '',
-    '', ...(filtro || t.saidas.length < 4 ? listaTop(t.saidas) : topCats(t.saidas)), '',
+    '', ...(filtro || t.saidas.length < 4 ? listaTop(t.saidas) : topCats(t.saidas)), ' ',
     reacao(tom, comparar(dados, periodo, hoje, filtro)),
   ).trim();
 }
@@ -300,7 +275,7 @@ function respostaResumo(dados, periodo, hoje, tom) {
     `• Entrou: ${dinheiro(t.entrou)}${t.vaiEntrar > 0 ? ` (mais ${dinheiro(t.vaiEntrar)} a caminho)` : ''}`,
     `• Saiu: ${dinheiro(t.gasto)}${t.vaiSair > 0 ? ` (mais ${dinheiro(t.vaiSair)} a pagar)` : ''}`,
     `• ${sobra >= 0 ? 'Sobrou' : 'Faltou'}: ${dinheiro(Math.abs(sobra))}`,
-    t.saidas.length ? '\nOnde mais foi:' : '', ...topCats(t.saidas, 3), '',
+    t.saidas.length ? '\nOnde mais foi:' : '', ...topCats(t.saidas, 3), ' ',
     reacao(tom, comparar(dados, periodo, hoje)),
   ).trim();
 }
@@ -358,8 +333,8 @@ function respostaFaturas(dados, hoje) {
   }));
 }
 
-export const SUGESTOES = ['Resumo do mês', 'Quanto gastei esta semana?', 'Onde estou gastando mais?', 'Me dá dicas', 'Gastei 25 no mercado', 'Quanto posso gastar?'];
-const AJUDA = 'Posso responder quanto você gastou ou recebeu em qualquer período, fazer resumos, dar dicas e anotar lançamentos.\nExemplos: “quanto gastei com mercado em outubro?”, “quanto entrou de 1 a 15?”, “gastei 40 de uber ontem no Itaú”.';
+export const SUGESTOES = ['Quanto sobra do meu salário?', 'O que vence esta semana?', 'Resumo do mês', 'Quanto posso gastar?', 'Como ficam os próximos meses?', 'Onde estou gastando mais?', 'Quanto devo em parcelas?', 'Gastei 25 no mercado'];
+const AJUDA = 'Eu respondo sobre o seu dinheiro de hoje e dos próximos meses, e anoto lançamentos.\nExemplos: “quanto sobra no vale de janeiro?”, “posso comprar um celular de 1.200 em 10 vezes?”, “o que vence esta semana?”, “quanto gastei com mercado em outubro?”, “como apago um lançamento?”, “gastei 40 de uber ontem no Itaú”.';
 
 // ---------- Novo lançamento ----------
 
@@ -625,21 +600,46 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
 
 // ---------- Entender ----------
 
+/** Pedido de opinião, motivo ou plano: aí a conversa vale mais que o número. */
+const pedeConversa = (t) => /por ?que\b|explic|\bacha\b|opini|conselho|ideia|planej|estrateg|me ajud|\be se\b(?! eu (comprar|gastar))|deveria|melhor (forma|jeito)|o que (eu )?(faco|devo)/.test(t);
+const RE_QUANDO = new RegExp(`\\b(?:(?:em|de|do|no) )?(?:${RE_MES}(?: de \\d{4})?|mes que vem|proximo mes|mes passado|(?:este|esse|neste|nesse) mes)\\b`);
+const CONHECIDAS = new RegExp(`^(${MESES.join('|')}|a|o|as|os|e|eu|me|meu|meus|minha|minhas|de|da|do|das|dos|em|no|na|nos|nas|ate|com|para|pra|por|pelo|pela|um|uma|que|qual|quais|quanto|quantos|quanta|onde|como|ja|ainda|so|mais|maior|maiores|total|geral|tudo|foi|foram|fui|esta|estou|to|ta|estao|tenho|tem|ha|hoje|ontem|anteontem|amanha|agora|dia|dias|semana|semanas|mes|meses|ano|passad[oa]|ultim[oa]s?|proxim[oa]s?|este|esse|neste|nesse|essa|nesta|nessa|vem|entre|desde|gast[a-z]*|pag[a-z]*|compr[a-z]*|despesas?|saiu|sair|saida|saidas|entr[a-z]*|receb[a-z]*|ganh[a-z]*|receitas?|renda|resumo|balanco|panorama|saldo|contas?|banco|bancos|dinheiro|reais|fatura|faturas|cartao|cartoes|credito|debito|pix|limite|disponivel|posso|pode|folga|vou|vai|vao|voce|vc|diz|diga|mostra|mostre|ver|quero|saber|favor|anda|indo|lista|categoria|categorias|valor|\\d.*)$`);
+/** Toda palavra do pedido foi entendida? Se sobrou alguma, a resposta pode não ser sobre ela. */
+function conhece(t, filtro, dados) {
+  const nomes = semAcento([filtro?.nome || '', ...dados.contas.map((c) => c.nome), ...Object.values(BANCOS).map((b) => b.nome)].join(' '));
+  const filtrou = filtro && !/^“/.test(filtro.nome); // categoria ou banco conhecido, não uma palavra solta
+  const sobrou = t.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w && !CONHECIDAS.test(w) && !nomes.includes(w));
+  return sobrou.length <= (filtrou || filtro ? 1 : 0);
+}
+
 /**
  * Responde a `original`. `ctx` guarda o assunto para perguntas de sequência
- * ("e no mês passado?"). Devolve { texto, rascunho?, ctx, entendeu }.
+ * ("e no mês passado?"). Devolve { texto, rascunho?, ctx, entendeu, certo }.
+ * `certo` diz que a resposta é exata e completa: com a IA ligada, ela só é
+ * chamada quando não é, e a cota grátis do dia rende muito mais.
  */
 export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor', ctx = {} } = {}) {
   const t = semAcento(original).trim();
   const feito = (texto, mais_ = {}) => ({ texto, entendeu: true, ctx, ...mais_ });
+  const triste = cuidado(t);
+  if (triste) return feito(triste, { certo: true });
   const novo = lerLancamento(original, dados, hoje);
-  if (novo) return feito('Confere antes de eu salvar:', { rascunho: novo });
-  if (/^(oi+|ola|eai|e ai|opa|fala|bom dia|boa tarde|boa noite|salve)\b[\s!.,]*(tudo bem)?[\s!?.]*$/.test(t)) return feito(falar(tom, 'oi'));
-  if (/o que (voce |vc )?(faz|sabe|consegue)|como (voce |vc )?funciona|\bajuda\b$/.test(t)) return feito(AJUDA);
-  if (/obrigad|\bvaleu\b|\bshow\b$/.test(t)) return feito(falar(tom, 'obrigado'));
+  if (novo) return feito('Confere antes de eu salvar:', { rascunho: novo, certo: true });
+  if (/^(oi+|ola|eai|e ai|opa|fala|bom dia|boa tarde|boa noite|salve)\b[\s!.,]*(tudo bem)?[\s!?.]*$/.test(t)) return feito(falar(tom, 'oi'), { certo: true });
+  if (/o que (voce |vc )?(faz|sabe|consegue)\b|como (voce |vc )?funciona|\bajuda\b$/.test(t)) return feito(AJUDA, { certo: true });
+  if (/obrigad|\bvaleu\b|\bshow\b$/.test(t) && t.length < 40) return feito(falar(tom, 'obrigado'), { certo: true });
 
   const periodo = lerPeriodo(t, hoje);
   const filtro = lerFiltro(t, dados);
+  // "e em fevereiro?" e "e do vale?" continuam a pergunta anterior
+  const segue = ctx.pergunta && /^(e|mas e)\b/.test(t) && t.length < 40;
+  const quando = t.match(RE_QUANDO)?.[0] || (segue && ctx.quando) || '';
+  const pedido = segue ? `${t} ${ctx.quando && !RE_QUANDO.test(t) ? ctx.quando : ''}`.trim() : t;
+  const c = consultar(pedido, dados, { hoje, tom, filtro }) || (segue ? consultar(`${ctx.pergunta} ${t}`, dados, { hoje, tom, filtro }) : null);
+  if (c) {
+    const guarda = /^dinheiro|^mes$|^pagar$/.test(c.assunto);
+    return { texto: c.texto, entendeu: true, certo: c.certo && !pedeConversa(t), ctx: { assunto: null, pergunta: guarda ? (segue && !/^e d/.test(t) ? ctx.pergunta : t.replace(RE_QUANDO, ' ')) : null, quando } };
+  }
   const mesAtual = mesInteiro(hoje.getFullYear(), hoje.getMonth(), 'neste mês');
   let assunto = null;
   if (/\bdica|economiz|poupar|conselho|como melhorar|me ajuda a guardar/.test(t)) assunto = 'dicas';
@@ -647,26 +647,33 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   else if (/fatura|limite do cartao/.test(t)) assunto = 'fatura';
   else if (/resumo|balanco|panorama|como (eu )?(estou|to|ta|fui|foi|anda)/.test(t)) assunto = 'resumo';
   else if (/saldo|quanto (eu )?(tenho|tem)\b|quanto ha\b/.test(t)) assunto = 'saldo';
-  else if (/entrou|recebi|ganhei|entradas?\b|receitas?\b|renda\b|vou receber|vai entrar/.test(t)) assunto = 'entradas';
+  else if (/entrou|recebi|ganhei|\b(vai|vao) cair\b|\bcaiu\b|entradas?\b|receitas?\b|renda\b|vou receber|vai entrar/.test(t)) assunto = 'entradas';
   else if (/maior(es)? (gasto|despesa|compra)|onde .*(gast|foi|indo)|em que .*gast|gastando mais/.test(t)) assunto = 'onde';
   else if (/gast|saiu|paguei|despesa|torrei|quanto foi|vou pagar|a pagar/.test(t)) assunto = 'gastos';
-  else if (periodo && ctx.assunto) assunto = ctx.assunto;
-  else if (periodo || (filtro && ctx.assunto)) assunto = ctx.assunto || (filtro ? 'gastos' : 'resumo');
+  else if (periodo && ctx.assunto && t.length < 40) assunto = ctx.assunto;
+  else if (periodo || (filtro && ctx.assunto && t.length < 25)) assunto = ctx.assunto || (filtro ? 'gastos' : 'resumo');
+  if (!assunto && !/\?|\b(quanto|quantos|quais|qual|onde|quando|como|quem|posso|devo|por ?que)\b/.test(t) && t.length < 80) {
+    // "gasolina 50": sem verbo, mas é um gasto
+    const f_ = entenderFala(original, dados, hoje);
+    if (f_ && !f_.falta) return feito('Confere antes de eu salvar:', { rascunho: f_, certo: true });
+  }
   if (!assunto) return { texto: `Essa eu não entendi.\n${AJUDA}`, entendeu: false, ctx };
 
   const p = periodo || (/^e\b/.test(t) && ctx.periodo) || mesAtual;
   const f = filtro || (/^e\b/.test(t) && !filtro && periodo ? ctx.filtro : null);
   ctx = { assunto, periodo: p, filtro: f };
-  if (assunto === 'dicas') return feito(dicas(dados, hoje, tom));
-  if (assunto === 'pode') return feito(respostaPodeGastar(dados, hoje, tom));
-  if (assunto === 'fatura') return feito(respostaFaturas(dados, hoje));
-  if (assunto === 'saldo') return feito(respostaSaldo(dados, hoje, lerBanco(t, dados)?.banco));
-  if (assunto === 'resumo') return feito(respostaResumo(dados, p, hoje, tom));
-  if (assunto === 'entradas') return feito(respostaEntradas(dados, p, f, hoje));
+  const certo = assunto !== 'dicas' && !pedeConversa(t) && conhece(t, f, dados);
+  const feitoCerto = (texto) => ({ texto, entendeu: true, certo, ctx });
+  if (assunto === 'dicas') return feitoCerto(dicas(dados, hoje, tom));
+  if (assunto === 'pode') return feitoCerto(respostaPodeGastar(dados, hoje, tom));
+  if (assunto === 'fatura') return feitoCerto(respostaFaturas(dados, hoje));
+  if (assunto === 'saldo') return feitoCerto(respostaSaldo(dados, hoje, lerBanco(t, dados)?.banco));
+  if (assunto === 'resumo') return feitoCerto(respostaResumo(dados, p, hoje, tom));
+  if (assunto === 'entradas') return feitoCerto(respostaEntradas(dados, p, f, hoje));
   if (assunto === 'onde') {
     const x = totais(dados, p, hoje, f);
-    if (!x.saidas.length) return feito(falar(tom, 'nada'));
-    return feito(juntar(`${maiuscula(p.nome)}, o dinheiro foi principalmente para:`, ...topCats(x.saidas), '\nOs maiores gastos:', ...listaTop(x.saidas, 3), '', reacao(tom, comparar(dados, p, hoje, f))).trim());
+    if (!x.saidas.length) return feitoCerto(falar(tom, 'nada'));
+    return feitoCerto(juntar(`${maiuscula(p.nome)}, o dinheiro foi principalmente para:`, ...topCats(x.saidas), '\nOs maiores gastos:', ...listaTop(x.saidas, 3), ' ', reacao(tom, comparar(dados, p, hoje, f))).trim());
   }
-  return feito(respostaGastos(dados, p, f, hoje, tom));
+  return feitoCerto(respostaGastos(dados, p, f, hoje, tom));
 }

@@ -91,3 +91,10 @@ test('sem vale, só o salário; sem salário no perfil, nada', () => {
   d.perfil.salario = '';
   assert.deepEqual(saldosDoMes(d, 2027, 0), []);
 });
+
+test('valor editado à mão (previsto) vale na projeção, na data nova, sem somar em dobro', () => {
+  const d = base([rec(1, 'Vale', 1500, '15/01/2027', { recebimento: 'vale' }), gasto(9, 1800, '22/01/2027')]);
+  const s = saldosDoMes(d, 2027, 0).find((x) => x.tipo === 'vale');
+  assert.deepEqual([s.valor, s.gasto, s.aPagar, s.saldo, s.data.getDate()], [1500, 1800, 1800, -300, 15]);
+  assert.equal(projecaoMensal(d, HOJE, { meses: 2 }).meses[1].entradas, SALARIO + 1500);
+});

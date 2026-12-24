@@ -7,6 +7,8 @@ import { usuarioAtual } from '../firebase.js';
 import { totais, rascunho, descreverRascunho, dinheiro, semAcento } from '../motor/assistente.js';
 import { porCategoria, resumoDoMes } from '../motor/analise.js';
 import { projecaoMensal } from '../motor/projecao.js';
+import { projecaoPorDinheiro, ganhoPorHora } from '../motor/consultas.js';
+import { saldosDoMes } from '../motor/recebimentos.js';
 import { faturaAtual, faturaDoMes, limiteUsado } from '../motor/cartoes.js';
 import { contasPorBanco } from '../motor/contas.js';
 import { listaDeCategorias } from './categorias.js';
@@ -36,6 +38,16 @@ export function ferramentas(dados, hoje, guardarRascunho) {
         entradas: t.entradas.slice(0, 8).map(linha),
       };
     },
+    projetar_mes({ mes }) {
+      const [a, m] = String(mes || '').split('-').map(Number);
+      const k = a * 12 + m - 1 - (hoje.getFullYear() * 12 + hoje.getMonth());
+      if (!(m >= 1 && m <= 12) || k < 0 || k > 35) return { erro: 'Só do mês atual até 3 anos à frente. Para o passado, use consultar_periodo.' };
+      const p = projecaoMensal(dados, hoje, { meses: k + 1 }).meses[k];
+      return {
+        so_do_mes: { entra: p.entradas, sai: p.saidas, resultado: p.resultado }, veio_do_mes_anterior: p.inicio, termina_acumulado: p.fim,
+        por_dinheiro: saldosDoMes(dados, a, m - 1).map((s) => ({ nome: s.nome, recebe: s.valor + s.extras, dia: s.data ? dataISO(s.data) : '', despesas: s.gasto, guardado: s.guardado, sobra: s.saldo, itens: s.itens.slice(0, 12).map((x) => `${x.descricao} ${dinheiro(x.valor)}${x.pago ? ' (pago)' : ''}`) })),
+      };
+    },
     preparar_lancamento({ natureza, descricao, valor, categoria, conta, data, forma, parcelas, fixa }) {
       if (!(Number(valor) > 0)) return { erro: 'Falta o valor.' };
       const cat = listaDeCategorias(dados).find((c) => semAcento(c.nome) === semAcento(categoria));
@@ -60,7 +72,7 @@ export function contextoFinanceiro(dados, hoje = new Date()) {
   const passado = new Date(ano, mes - 1, 1);
   const atual = resumoDoMes(dados, ano, mes, hoje), antes = resumoDoMes(dados, passado.getFullYear(), passado.getMonth(), hoje);
   const categorias = (r) => lista(porCategoria(r.saidas).slice(0, 8).map((g) => `${g.nome} ${dinheiro(g.valor)}`));
-  const mesDe = (m) => `${nomeMes(m.mes)}: entra ${dinheiro(m.entradas)}, sai ${dinheiro(m.saidas)}, termina com ${dinheiro(m.fim)}`;
+  const mesDe = (m) => `${nomeMes(m.mes)}: entra ${dinheiro(m.entradas)}, sai ${dinheiro(m.saidas)}, resultado só do mês ${dinheiro(m.resultado)}, acumulado no fim ${dinheiro(m.fim)}`;
   const faturas = (dados.cartoes || []).filter((c) => c.tipo === 'credito').map((c) => {
     const ref = faturaAtual(c, hoje), f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes, hoje);
     const banco = BANCOS[dados.contas.find((x) => x.id === c.contaId)?.banco]?.nome || 'Cartão';
@@ -74,15 +86,23 @@ export function contextoFinanceiro(dados, hoje = new Date()) {
     `Este mês (${nomeMes(mes)}), contando o que ainda vai cair: entradas ${dinheiro(atual.entradas)}, saídas ${dinheiro(atual.gasto)}. Por categoria: ${categorias(atual)}.`,
     `Mês passado (${nomeMes(passado.getMonth())}): entradas ${dinheiro(antes.entradas)}, saídas ${dinheiro(antes.gasto)}. Por categoria: ${categorias(antes)}.`,
     `Falta pagar este mês: ${lista(pagar)}.`,
-    `Próximos meses: ${p.meses.slice(1, 5).map(mesDe).join('; ')}.`,
+    `Quanto sobra de cada dinheiro (projeção: conta as despesas do extrato, pagas ou não): ${lista(projecaoPorDinheiro(dados, hoje), 'salário não cadastrado')}.`,
+    ganhoPorHora(dados, hoje) > 0 ? `Uma hora de trabalho rende ${dinheiro(ganhoPorHora(dados, hoje))} líquidos (um dia tem 7h20).` : '',
+    `Próximos meses (o acumulado soma a sobra dos meses anteriores): ${p.meses.slice(1, 5).map(mesDe).join('; ')}.`,
     `Faturas: ${lista(faturas, 'sem cartão de crédito cadastrado')}.`,
     `Metas: ${lista(p.metas.map((m) => `${m.nome}, ${dinheiro(m.guardado)} de ${dinheiro(m.valor)} até ${nomeMes(m.mesAlvo)} de ${m.ano}${m.chega ? ', no ritmo' : `, faltariam ${dinheiro(m.deficit)}`}`), 'nenhuma')}.`,
     `Reserva pessoal por mês: ${p.reserva > 0 ? dinheiro(p.reserva) : 'nenhuma'}.`,
     `Contas: ${dados.contas.map((c) => c.nome).join(', ')}. Categorias: ${listaDeCategorias(dados).map((c) => c.nome).join(', ')}.`,
-  ].join('\n');
+  ].filter(Boolean).join('\n');
 }
 
 let conversa = null; // { dados, mensagens }
+
+/** Guarda na conversa o que o próprio app respondeu, para a IA entender a sequência. */
+export function lembrar(dados, pergunta, resposta) {
+  if (!conversa || conversa.dados !== dados) conversa = { dados, mensagens: [] };
+  conversa.mensagens = [...conversa.mensagens, { role: 'user', content: pergunta }, { role: 'assistant', content: resposta }].slice(-12);
+}
 
 async function pedir(corpo) {
   const token = await usuarioAtual().getIdToken();

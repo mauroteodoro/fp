@@ -1,6 +1,6 @@
 // A conversa com o assistente, numa folha. Entende no aparelho
-// (motor/assistente.js) e, se a IA estiver ligada e a pessoa quiser, pelo
-// modelo (dados/ia.js). Nada é gravado sem o toque em Confirmar.
+// (motor/assistente.js); o que ele não souber vai para a IA (dados/ia.js), se a
+// pessoa tiver ligado. Nada é gravado sem o toque em Confirmar.
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -10,7 +10,7 @@ import { responder, rascunho, descreverRascunho, falar, SUGESTOES } from '../mot
 import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { perguntarIA } from '../dados/ia.js';
+import { perguntarIA, lembrar } from '../dados/ia.js';
 import { tomAtual } from '../ui/tom.js';
 
 const ler = (k, padrao) => { try { return localStorage.getItem(k) || padrao; } catch { return padrao; } };
@@ -41,10 +41,13 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   if (!conversa.falas.length) conversa.falas.push({ de: 'ele', texto: falar(tomAtual(), 'oi') });
   let ocupado = false;
 
+  const ligada = () => ler('norte:ia', '') === '1';
+  // depois de ligada, a explicação sai do caminho da conversa
+  const chaveIA = () => html`<label class="interruptor as-ia"><span><b>Usar IA</b>${ligada() ? '' : html`<small>Para perguntas que o app não sabe responder sozinho. Vão a pergunta e um resumo em números para a Cloudflare, que não guarda nem treina com eles. Seu nome e e-mail não vão.</small>`}</span><input type="checkbox" data-ia ${ligada() ? 'checked' : ''}><i></i></label>`;
   const conteudo = () => html`
     <div class="as">
       ${topoFolha('Assistente')}
-<label class="interruptor"><span><b>Usar IA</b><small>Entende melhor o que você pergunta. Sua pergunta e um resumo em números vão para a Cloudflare, que não guarda nem treina com eles. Seu nome e e-mail não vão.</small></span><input type="checkbox" data-ia ${ler('norte:ia', '') === '1' ? 'checked' : ''}><i></i></label>
+      <div data-ia-chave>${chaveIA()}</div>
       <ul class="as-falas" aria-live="polite"></ul>
       <div class="as-pe">
         <div class="as-sugestoes">${SUGESTOES.map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
@@ -66,14 +69,19 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     conversa.falas.push({ de: 'voce', texto: texto.trim() });
     desenhar();
     const tom = tomAtual();
+    // o app responde primeiro: é na hora, exato e não gasta a cota da IA
+    const doApp = responder(texto, dados, { tom, ctx: conversa.ctx });
+    // "e em fevereiro?" depois de uma resposta da IA é continuação da conversa com ela
+    const segueIA = conversa.porIA && /^\s*(e|mas|ent[ãa]o|por ?qu[eê])\b/i.test(texto) && !doApp.rascunho;
     let r = null;
-    if (ler('norte:ia', '') === '1') {
+    if (ligada() && (!doApp.certo || segueIA)) {
       try { r = await perguntarIA(texto, { dados, tom }); } catch (e) {
         console.warn('Norte: IA', e?.code || e?.message);
         avisar(e?.code === 'cota' ? 'A IA grátis de hoje acabou e volta amanhã. Respondi pelo próprio app.' : 'A IA não respondeu. Respondi pelo próprio app.');
       }
     }
-    if (!r) { r = responder(texto, dados, { tom, ctx: conversa.ctx }); conversa.ctx = r.ctx; }
+    conversa.porIA = !!r;
+    if (!r) { r = doApp; conversa.ctx = r.ctx; if (ligada()) lembrar(dados, texto, r.texto); }
     conversa.falas.push({ de: 'ele', texto: r.texto, rascunho: r.rascunho });
     ocupado = false;
     if (folha.el.isConnected) desenhar();
@@ -117,7 +125,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   });
   folha.corpo.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.hasAttribute('data-ia')) guardar('norte:ia', t.checked ? '1' : '0');
+    if (t.hasAttribute('data-ia')) { guardar('norte:ia', t.checked ? '1' : '0'); setTimeout(() => montar(folha.corpo.querySelector('[data-ia-chave]'), chaveIA()), 260); }
     else if (t.dataset.campo) {
       const fala = conversa.falas[Number(t.dataset.i)];
       const f = fala.rascunho;

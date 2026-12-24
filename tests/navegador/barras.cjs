@@ -79,7 +79,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
       // Extrato e folha de detalhe.
       await pg.tap('.barra-telas a[href="#/extrato"]'); await pg.waitForSelector('.extrato'); await pg.waitForTimeout(300);
-      await pg.evaluate(() => scrollTo(0, 120)); await pg.waitForTimeout(400);
+      await pg.evaluate(() => { const l = document.querySelector('.ext-linha'); scrollTo(0, Math.max(120, l.getBoundingClientRect().top + scrollY - innerHeight / 2)); }); await pg.waitForTimeout(400);
       await pg.screenshot({ path: `${saida}/celular-${tag}-extrato-rolado.png` });
       const antes = await pg.evaluate(() => scrollY);
       await pg.locator('.ext-linha').first().tap(); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
