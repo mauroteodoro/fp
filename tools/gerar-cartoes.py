@@ -557,14 +557,81 @@ def pan_estelar():
     c += pan_marca(26, 436, 59, '#fff', '#fff') + master(275, 487, 34)
     salva('pan-estelar', W, H, c, d)
 
+# ---------------- PJ simples e alta renda (dez/2026) ----------------
+# PJ: apps Inter Empresas, Itaú Empresas e PicPay Empresas na App Store e página do Nu Empresas.
+# Alta renda: um por banco, sempre no fim da lista do banco.
+FINA = {  # letras finas do "empresas" e do "prime" do Inter: traço único, x-altura 40
+    'e': (39, 'M1.8 19H37.6C37 8.4 29.4 1.8 19.8 1.8 9.5 1.8 1.8 9.5 1.8 20S9.5 38.2 19.8 38.2C27.5 38.2 33.6 34.5 36.6 28.4'),
+    'm': (44.6, 'M1.8 1.8V38.2M1.8 14C1.8 6 6.5 1.8 12.3 1.8S22.3 6 22.3 13V38.2M22.3 13C22.3 6 27 1.8 32.6 1.8S42.8 6 42.8 13V38.2'),
+    'p': (37.8, 'M1.8 1.8V51M1.8 20C1.8 9.5 9 1.8 19 1.8S36 9.5 36 20 29 38.2 19 38.2 1.8 30.5 1.8 20'),
+    'r': (15, 'M1.8 1.8V38.2M1.8 14C1.8 6 6 1.8 14.5 1.8'),
+    's': (21, 'M19 1.8H11.5C6 1.8 2.8 4.6 2.8 9S6 15 10 18 19.4 24.4 19.4 29.8 16 38.2 10 38.2H1.8'),
+    'a': (27, 'M3 10.6C4.4 5 8.4 1.8 14 1.8 21.5 1.8 25.2 6 25.2 14V38.2M25.2 28C25.2 21.6 20 17.5 13.5 17.5S1.8 21.6 1.8 28 7 38.2 13.5 38.2 25.2 34.4 25.2 28'),
+    'i': (3.6, 'M1.8 1.8V38.2M1.8-10.2V-10.1')}
+def fina(texto, x_fim, y_base, larg, cor):
+    """(x_fim, y_base): fim da palavra e linha de base."""
+    total = sum(FINA[c][0] for c in texto) + 6.4 * (len(texto) - 1); k = larg / total; x = 0; s = ''
+    for c in texto:
+        s += f'<path transform="translate({f2(x)} 0)" d="{FINA[c][1]}"/>'; x += FINA[c][0] + 6.4
+    return f'<g transform="translate({f2(x_fim - larg)} {f2(y_base)}) scale({k:.4f}) translate(0 -40)" fill="none" stroke="{cor}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">{s}</g>'
+def inter_logo(x, y, w, cor):
+    """O leque e o nome juntos, como no cartão."""
+    leque = 'M20.0 212.0L20.0 323.7L-95.7 323.7L-95.7 318.7L-36.4 318.7L-36.8 316.9L-94.3 305.1L-92.9 298.9L-34.7 310.9L-35.3 309.3L-89.0 286.0L-87.1 279.6L-32.5 301.6L-31.7 300.2L-79.3 263.8L-74.9 256.9L-26.8 292.6L-25.3 291.0L-62.4 242.2L-54.8 235.5L-16.7 281.0L-15.3 279.5L-35.7 223.7L-23.3 218.6L-2.5 272.9L-1.0 272.9L-1.0 212.0Z'
+    return logo(('-96 185 554 141', INTER[1] + f'<path fill="{cor}" d="{leque}"/>'), x, y, w, f2(w * 141 / 554), cor)
+def inter_empresas():
+    d = grad('f', [(0, '#f3f0eb'), (.45, '#efeada'), (.8, '#ece2c4'), (1, '#e9dbb2')], 60, 0, 370, 270, True)
+    c = R('url(#f)') + inter_logo(230, 31.5, 170, '#ec7a17') + fina('empresas', 392, 103, 97, '#a29a9f') + chip(46, 97, 56, 41)
+    salva('inter-empresas', 428, 270, c + master(366, 207, 25, cor_palavra='#3a3533'), d)
+def inter_prime():
+    d = radial('f', [(0, '#29292a'), (1, '#121213')], 250, 120, 300, .8)
+    c = R('url(#f)') + inter_logo(227, 25, 170, '#fff') + fina('prime', 392, 92, 65, '#f1f1f1') + chip(58, 97, 56, 41)
+    c += '<g transform="rotate(180 45 226)">' + onda(45, 226, 32, '#6f7072') + '</g>' + master(366, 207, 25, 'cinza')
+    salva('inter-prime', 428, 270, c, d)
+def itau_empresas():
+    W, H = 360, 570
+    c = R('#16204b', W, H) + master(89, 80, 34) + chip(184, 60, 52, 71, 'prata', 'pads', True) + onda(266, 96, 30, '#8b90a8')
+    c += f'<g transform="rotate(-90 331 185)">{T("Empresas", 331, 185, 31, "r", "#fff", .3, larg=143)}</g>' + itau(36, 370, 140, '#fff', '#16204b')
+    salva('itau-empresas', W, H, c)
+def itau_black():
+    W, H = 360, 570
+    c = R('#0c0c0d', W, H) + nivel_master(89, 80, 34, 'cinza', 'black', '#a5a6a9', True, '#c9cacc') + chip(183, 60, 52, 71, 'prata', 'pads', True) 
+    c += itau(79.5, 371, 85, '#fff', '#0c0c0d') + '<path stroke="#d9632c" stroke-width="2.4" d="M51 457h142"/>' + T('Personnalité', 122, 488, 24, 'r', '#fff', .3, 'middle', larg=142)
+    salva('itau-black', W, H, c)
+def nu_empresas():
+    W, H = 360, 570
+    d = grad('f', [(0, '#efedf2'), (.5, '#e6e2ea'), (1, '#dcd6e2')], 0, 0, .7, 1)
+    c = R('url(#f)', W, H) + master(95, 80, 34, 'cor', cor_palavra='#2b2730') + chip(188, 62, 57, 76, 'prata', 'curva', True)
+    c += nu(40, 466, 108, '#6d2fb5') + T('business', 320, 497, 20, 's', '#7d47bd', .8, 'end', larg=112)
+    salva('nubank-empresas', W, H, c, d)
+def pp_empresas():
+    W, H = 360, 570
+    c = R('#203226', W, H) + chip(186, 63, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#e9efea')
+    c += picpay(32, 514, 142, '#fff') + T('Empresas', 103, 543, 23, 'r', '#dfe6e1', 0, 'middle', larg=98) + master(283, 498, 34)
+    salva('picpay-empresas', W, H, c)
+def pp_black():
+    W, H = 360, 570
+    d = grad('f', [(0, '#0e0e0f'), (.42, '#131314'), (.62, '#2b2b2d'), (.8, '#161617'), (1, '#0d0d0e')], 0, 0, 1, .9)
+    c = R('url(#f)', W, H) + T('black', 30, 82, 24, 'r', '#e4e4e5') + chip(190, 42, 52, 71, 'prata', 'pads', True) + onda(322, 42, 34, '#cfd0d2')
+    c += picpay(30, 528, 138, '#fff') + master(283, 498, 34, 'cinza')
+    salva('picpay-black', W, H, c, d)
+def bradesco_infinite():
+    """Preto com três lâminas de luz, como no cartão."""
+    d = grad('a', [(0, '#4a4a4c'), (1, '#1a1a1c')], 0, 0, 0, 1) + grad('b', [(0, '#1b1b1d'), (1, '#474749')]) + grad('c', [(0, '#5a5a5c'), (1, '#1d1d1f')]) + grad('p', METAL_PRATA, 0, 0, 0, 1)
+    c = R('#050507') + '<path fill="url(#a)" d="M235 0H249L222 132Z"/><path fill="url(#b)" d="M328 11L428 77V97Z"/><path fill="url(#c)" d="M211 197L373 140L208 220Z"/>'
+    c += bradesco(22, 17, 154, '#e9e9ea') + chip(52, 100, 56, 41) + onda(134, 121, 36, '#e9e9ea') + visa(313, 201, 98, 'url(#p)') + T('Infinite', 411, 251, 15.5, 'r', '#e9e9ea', 0, 'end', larg=50)
+    salva('bradesco-infinite', 428, 270, c, d)
+
 sx()
 premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 207, 25, 'cor'))
+premium('santander-unique', 'UNIQUE', ('#332d28', '#1f1b18'), .05, '#f1efec', master(366, 207, 25, 'cinza'), 'prata')
+inter_empresas(); inter_prime(); bradesco_infinite()
 RAIO[0] = 'em-pe'; FREE and santander_free(); RAIO[0] = 'deitado'
 RAIO[0] = 'em-pe'
 c6_carbon(); next_visa(); rico_visa(); ourocards()
 signature(); uniclass()
 roxinho(); ultravioleta()
-pp_card(); pp_platinum()
+pp_card(); pp_platinum(); pp_empresas(); pp_black()
+itau_empresas(); itau_black(); nu_empresas()
 RAIO[0] = 'deitado'
 xp_visa(); xp_one(); rico_virtual()
 btg('btg-platinum', ('#405263', '#4a5c6b'), '#d6dfe1', '#a3aeb8')

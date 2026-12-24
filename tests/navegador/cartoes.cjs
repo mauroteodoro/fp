@@ -46,11 +46,11 @@ const { preparar } = require('./comum.cjs');
     await pg.$eval('.folha [data-carrossel]', (e) => e.scrollTo({ left: 0 })); await pg.waitForTimeout(900);
     conferir(await pg.inputValue('.folha [name=estilo]') === '', `${n}: arrastar volta à primeira`);
     await pg.$eval('.folha [data-carrossel]', (e) => e.scrollTo({ left: e.scrollWidth })); await pg.waitForTimeout(900);
-    conferir(await pg.inputValue('.folha [name=estilo]') === 'platinum', `${n}: arrastar escolhe a aparência`);
+    conferir(await pg.inputValue('.folha [name=estilo]') === 'prime', `${n}: arrastar escolhe a aparência`);
     await print(pg, `${n}-10-carrossel`);
     await semVazar(pg, '.folha', `${n} carrossel`);
     await salvar(pg);
-    conferir(await pg.locator('.lq .cc-e--platinum').count() === 1, `${n}: aparência salva`);
+    conferir(await pg.locator('.lq .cc-e--prime').count() === 1, `${n}: aparência salva`);
 
     // o leque: passar o dedo levanta o que está embaixo dele; tocar deita o cartão na frente
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
@@ -90,8 +90,8 @@ const { preparar } = require('./comum.cjs');
     conferir(!(await pg.isVisible('.folha [name=final]')), `${n}: o resto só aparece depois do banco`);
     await print(pg, `${n}-1b-bancos`);
     await pg.click('.folha .cc-bancos label:has-text("Nubank")'); await pg.waitForTimeout(700);
-    conferir(await pg.locator('.folha .cc--nubank').count() === 2, `${n}: prévia do Nubank`);
-    conferir(await pg.locator('.folha .cc-slide').count() === 2, `${n}: Roxinho e Ultravioleta`);
+    conferir(await pg.locator('.folha .cc--nubank').count() === 3, `${n}: prévia do Nubank`);
+    conferir(await pg.locator('.folha .cc-slide').count() === 3, `${n}: Roxinho, Empresas e Ultravioleta`);
     await print(pg, `${n}-1c-nubank`);
     // inclinar o celular mexe o reflexo
     await pg.evaluate(() => { for (let i = 0; i < 30; i++) dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta: 40, gamma: 20 })); });
