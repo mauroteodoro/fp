@@ -48,12 +48,13 @@ body.com-folha .barra-telas { visibility: hidden; }
 .mais { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .mais__item { min-height: 104px; display: grid; justify-items: start; align-content: space-between; gap: 12px; padding: 16px; border-radius: 22px; background: var(--cartao); border: 0; font-size: 14.5px; text-align: left; transition: background .2s, transform .15s var(--suave); }
 /* Assistente: a IA do app. Sempre uma faixa inteira embaixo das telas, com o nome no
-   centro, um fundo com luz própria e um brilho que passa uma vez ao abrir. */
+   centro, um fundo com luz própria (sem borda, como os outros) e um reflexo leve que passa uma vez ao abrir. */
 .mais .mais__ia { grid-column: 1 / -1; min-height: 72px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px; font-size: 16px; font-weight: 500;
-  background: radial-gradient(120% 170% at 50% 125%, rgba(var(--c), .34), rgba(var(--c), .08) 62%), var(--cartao); box-shadow: inset 0 0 0 1px rgba(var(--c), .38); }
+  background: radial-gradient(120% 170% at 50% 125%, rgba(var(--c), .34), rgba(var(--c), .08) 62%), var(--cartao); }
 .mais__ia-ic { display: grid; color: rgb(var(--c)); }
-.mais__ia::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%); background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.16) 50%, transparent 65%); animation: ia-brilho 1.1s .35s ease-in-out 1 both; }
-[data-tema="claro"] .mais__ia::after { background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%); }
+.mais__ia::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%); background: linear-gradient(105deg, transparent 10%, rgba(var(--c), .13) 50%, transparent 90%); animation: ia-brilho 2.2s .3s cubic-bezier(.4, 0, .2, 1) 1 both; }
+/* no claro ele continua escuro, como os botões principais: a mesma luz sobre fundo claro sumia */
+[data-tema="claro"] .mais .mais__ia { --c: 110,188,190; color: #F4F1EA; background: radial-gradient(120% 170% at 50% 125%, rgba(var(--c), .42), rgba(var(--c), .1) 62%), #222; }
 @keyframes ia-brilho { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .mais__ia::after { display: none; } }
 /* uma cor discreta por opção, só no ícone, para achar sem ler (os tons são da paleta quente do app) */
@@ -71,7 +72,6 @@ body.com-folha .barra-telas { visibility: hidden; }
 [data-tema="claro"] .mais__item[data-ir=cartoes] { --c: 128,82,148; }
 [data-tema="claro"] .mais__item[data-ir=metas] { --c: 184,66,88; }
 [data-tema="claro"] .mais__item[data-ir=conquistas] { --c: 112,106,24; }
-[data-tema="claro"] .mais__item[data-assistente-mais] { --c: 32,122,126; }
 @media (max-height: 760px) { .mais { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mais__item { min-height: 88px; padding: 12px; font-size: 13px; } .mais .mais__ia { min-height: 60px; padding: 10px 12px; font-size: 15px; } }
 @media (max-height: 760px) and (max-width: 350px) { .mais { gap: 8px; } .mais__item { padding: 12px 7px; font-size: 12px; letter-spacing: -.02em; } }
 .mais__item:active { transform: scale(.97); background: var(--sutil-forte); }

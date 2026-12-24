@@ -9,14 +9,20 @@ import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { comparar } from '../motor/investimentos.js';
 import { carregarTaxas, taxasGuardadas } from '../dados/taxas.js';
 
+// A simulação vale só enquanto o app está aberto (sessionStorage): passa por trocas de
+// tela e pela atualização automática, e some quando a pessoa fecha o app.
 const CHAVE = 'norte:investir';
-const PADRAO = { inicial: 1000, aporte: 0, meses: 12, cdb: 100, lci: 90, ipcaMais: 0, prefixado: 0 };
+const PADRAO = { inicial: 0, aporte: 0, meses: 12, cdb: 100, lci: 90, ipcaMais: 0, prefixado: 0 };
 const PRAZOS = [[6, '6 meses'], [12, '1 ano'], [24, '2 anos'], [60, '5 anos'], [120, '10 anos']];
 const TAXAS = [['selic', 'Selic', '% ao ano'], ['cdi', 'CDI', '% ao ano'], ['ipca', 'IPCA', 'em 12 meses'], ['poupanca', 'Poupança', '% ao mês']];
 
 const lerForm = () => {
-  try { return { ...PADRAO, ...JSON.parse(localStorage.getItem(CHAVE)) }; } catch { return { ...PADRAO }; }
+  try {
+    localStorage.removeItem(CHAVE); // até dez/2026 ficava guardada para sempre
+    return { ...PADRAO, ...JSON.parse(sessionStorage.getItem(CHAVE)) };
+  } catch { return { ...PADRAO }; }
 };
+const guardarForm = (form) => { try { sessionStorage.setItem(CHAVE, JSON.stringify(form)); } catch { /* sem armazenamento: vale só nesta visita */ } };
 const pct = (n, casas = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas === 4 ? 4 : casas });
 // o IPCA é mensal: diz o mês; as outras, o dia
 const curta = (data, k) => {
@@ -127,7 +133,7 @@ export function montarInvestimentos(alvo, dados) {
       montar($('[data-quadro]', raiz), quadro());
     } else {
       form[el.name] = el.name === 'meses' ? Math.min(600, Math.max(1, Math.round(n) || 1)) : n;
-      localStorage.setItem(CHAVE, JSON.stringify(form));
+      guardarForm(form);
     }
     redesenhar();
   });
@@ -137,7 +143,7 @@ export function montarInvestimentos(alvo, dados) {
     if (b.dataset.prazo) {
       form.meses = Number(b.dataset.prazo);
       formEl.elements.meses.value = formatarNumero(form.meses).replace(/,00$/, '');
-      localStorage.setItem(CHAVE, JSON.stringify(form));
+      guardarForm(form);
       redesenhar();
     } else buscar(true);
   });
