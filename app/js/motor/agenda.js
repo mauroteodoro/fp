@@ -33,12 +33,3 @@ export function agendaDoMes(dados, ano, mes, hoje = new Date()) {
 /** Totais de cada mês do ano (os mesmos do Extrato). */
 export const agendaDoAno = (dados, ano, hoje = new Date()) =>
   Array.from({ length: 12 }, (_, mes) => ({ mes, ...extratoDe(dados, ano, mes, hoje).totais }));
-
-/** Valor curto para caber num dia: 950, 1,2k, 15k. */
-export function curto(n) {
-  const v = Math.abs(n);
-  if (v < 999.5) return String(Math.max(1, Math.round(v)));
-  if (v < 9950) return `${(Math.round(v / 100) / 10).toLocaleString('pt-BR')}k`;
-  if (v < 999500) return `${Math.round(v / 1000)}k`;
-  return `${(Math.round(v / 100000) / 10).toLocaleString('pt-BR')}M`;
-}

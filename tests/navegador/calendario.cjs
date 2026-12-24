@@ -13,19 +13,24 @@ const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
 (async () => {
   const t = await preparar(process.argv[2]);
   const { abrir, conferir, texto, semVazar, fecharFolha, print, terminar } = t;
-  for (const [tema, largura] of [['claro', 390], ['escuro', 360], ['claro', 320]]) {
+  await Promise.all([['claro', 390], ['escuro', 360], ['claro', 320]].map(async ([tema, largura]) => {
     const n = `${tema}-${largura}`;
     const { ctx, pg } = await abrir({ tema, largura, rotas: bcb(true) });
     await pg.click('[data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(300);
     await print(pg, `${n}-0-mais`);
     await pg.click('[data-ir="calendario"]'); await pg.waitForSelector('.cal-grade'); await pg.waitForTimeout(500);
     conferir(await pg.locator('.cal-dia').count() === 31, `${n}: 31 dias`);
-    conferir(await pg.locator('.cal-v').count() > 0, `${n}: há valores nos dias`);
+    conferir(await pg.locator('.cal-bolha').count() > 0, `${n}: há bolhas nos dias`);
     await semVazar(pg, '.calendario', `${n} mês`);
-    const cortados = await pg.$$eval('.cal-v', (els) => els.filter((e) => e.scrollWidth > e.clientWidth + 0.5).map((e) => e.textContent.trim()));
-    conferir(!cortados.length, `${n}: valor cortado no dia (${cortados.join(' ')})`);
+    const fora = await pg.$$eval('.cal-bolha', (els) => els.filter((e) => { const b = e.getBoundingClientRect(), c = e.parentElement.getBoundingClientRect(); return b.width > c.width || Math.abs(b.width - b.height) > 0.5 || Math.abs((b.left + b.width / 2) - (c.left + c.width / 2)) > 0.6; }).length);
+    conferir(!fora, `${n}: bolha torta ou maior que o dia (${fora})`);
+    // Escondendo os valores, nenhum tamanho ou cor entrega quanto foi
+    await pg.evaluate(() => document.documentElement.classList.add('ocultar-valores'));
+    const jeitos = await pg.$$eval('.cal-bolha:not(.cal-bolha--prog)', (els) => new Set(els.map((e) => `${Math.round(e.getBoundingClientRect().width)} ${getComputedStyle(e).backgroundColor}`)).size);
+    conferir(jeitos === 1, `${n}: valores escondidos, bolhas iguais (${jeitos})`);
+    await pg.evaluate(() => document.documentElement.classList.remove('ocultar-valores'));
     await print(pg, `${n}-1-mes`, true);
-    const dia = await pg.$eval('.cal-dia:has(.cal-v)', (e) => e.dataset.dia);
+    const dia = await pg.$eval('.cal-dia:has(.cal-bolha)', (e) => e.dataset.dia);
     await pg.click(`[data-dia="${dia}"]`);
     conferir(await pg.locator('.cal-doDia .ext-linha').count() > 0, `${n}: lista do dia`);
     await pg.click('.cal-doDia .ext-linha >> nth=0'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
@@ -35,13 +40,19 @@ const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
     conferir(venc === `2026-12-${String(dia).padStart(2, '0')}`, `${n}: lança no dia escolhido (${venc})`);
     await fecharFolha(pg);
     await pg.click('.calendario [data-mes="1"]'); await pg.waitForTimeout(300);
-    conferir(/Janeiro 2027/.test(await texto(pg, '.calendario .ext-mes__nome')), `${n}: mês seguinte`);
+    conferir(/Janeiro 2027/.test(await texto(pg, '.cal-titulo')), `${n}: mês seguinte`);
+    // Nenhum nome de mês encosta nas setas
+    for (let i = 0; i < 12; i++) {
+      const [sobra, nome] = await pg.$eval('.cal-titulo', (e) => [e.clientWidth - e.scrollWidth, e.textContent]);
+      conferir(sobra >= 0, `${n}: título cortado (${nome})`);
+      await pg.click('.calendario [data-mes="1"]');
+    }
     await pg.click('.calendario [data-mes="hoje"]');
     await pg.click('.cal-vista label:has(input[value=ano])'); await pg.waitForSelector('.cal-ano');
     await semVazar(pg, '.calendario', `${n} ano`);
     await print(pg, `${n}-2-ano`, true);
     await pg.click('[data-ver-mes="0"]'); await pg.waitForSelector('.cal-grade');
-    conferir(/Janeiro 2026/.test(await texto(pg, '.calendario .ext-mes__nome')), `${n}: do ano para o mês`);
+    conferir(/Janeiro 2026/.test(await texto(pg, '.cal-titulo')), `${n}: do ano para o mês`);
 
     await pg.evaluate(() => { location.hash = '#/investimentos'; }); await pg.waitForSelector('.inv-lista');
     const quadro = await texto(pg, '.inv-taxas');
@@ -55,7 +66,7 @@ const bcb = (ok) => (ctx) => ctx.route('https://api.bcb.gov.br/**', (r) => {
     await semVazar(pg, '.investimentos', `${n} investimentos`);
     await print(pg, `${n}-3-investimentos`, true);
     await ctx.close();
-  }
+  }));
   // Banco Central fora do ar: avisa e deixa digitar
   const { ctx, pg } = await abrir({ tela: 'investimentos', rotas: bcb(false), entrar: true });
   await pg.evaluate(() => { location.hash = '#/investimentos'; });
