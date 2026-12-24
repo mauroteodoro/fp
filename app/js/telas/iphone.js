@@ -4,6 +4,7 @@
 // (app/guia/); as cores de cada tema estão em estilo/iphone.css.
 import { html, seguro } from '../ui/dom.js';
 import { BANCOS, logoDoBanco } from '../dados/bancos.js';
+import { SERVIDOR } from '../dados/servidor.js';
 
 // onde cada desenho está na folha: [x, y, largura, altura]
 const TRACOS = { sinoia: [4, 4, 116, 128], mictec: [124, 4, 60, 90], onda: [188, 4, 95, 90], camadas: [287, 4, 82, 89], globo: [373, 4, 84, 84], pausa: [461, 4, 81, 82], compartilhar: [546, 4, 66, 80], flor: [4, 136, 82, 80], msg: [90, 136, 89, 79], desfazer: [183, 136, 72, 76], refazer: [259, 136, 72, 76], voltar: [335, 136, 55, 75], mais: [394, 136, 74, 74], info: [472, 136, 72, 72], rodar: [548, 136, 66, 72], abaixo: [4, 220, 70, 72], exercicio: [78, 220, 54, 68], setacirculo: [136, 220, 66, 66], prancheta: [206, 220, 48, 66], comunicar: [258, 220, 70, 66], entrada: [332, 220, 58, 64], apagarv: [394, 220, 74, 64], mic: [472, 220, 46, 63], scripts: [522, 220, 47, 62], enviar: [573, 220, 52, 62], emoji: [4, 296, 60, 62], busca: [68, 296, 58, 60], sino: [130, 296, 56, 60], captura: [190, 296, 58, 60], shift: [252, 296, 64, 60], olho: [320, 296, 90, 60], limpar: [414, 296, 58, 58], enter: [476, 296, 63, 58], carteira: [543, 296, 68, 56], pasta: [4, 362, 68, 56], duplicar: [76, 362, 68, 56], menos: [148, 362, 56, 56], maiscirculo: [208, 362, 56, 56], apagar: [268, 362, 66, 56], retorno: [338, 362, 106, 56], fechar: [448, 362, 54, 54], moldura: [506, 362, 53, 54], frente: [563, 362, 36, 54], certo: [4, 422, 56, 54], relogio: [64, 422, 52, 52], controles: [120, 422, 49, 52], maisazul: [173, 422, 52, 52], telainicio: [229, 422, 53, 52], mover: [286, 422, 63, 51], carregador: [353, 422, 78, 48], renomear: [435, 422, 50, 48], maischip: [489, 422, 47, 48], entradinha: [540, 422, 42, 48], setas: [586, 422, 38, 48], marca: [4, 480, 47, 46], bateria: [55, 480, 78, 42], sinal: [137, 480, 61, 42], wifi: [202, 480, 58, 42], letrai: [264, 480, 29, 40], sininho: [297, 480, 39, 39], marcado: [340, 480, 40, 38], tri: [384, 480, 36, 37], xis: [424, 480, 33, 33], baixo: [461, 480, 34, 28] };
@@ -162,7 +163,8 @@ const envio = (url, linhas = '', seta = 'setacirculo') => html`<div class="ip-bl
 const opcao = (nome, valor, alvo) => html`<hr class="${nome === 'Método' ? 'ip-grosso' : ''}"><div class="ip-linha"><span>${nome}</span>${alvo ? html`<b class="ip-toque ip-toque--valor">${valor}</b>` : valor ? html`<b>${valor}</b>` : tr('frente', 'frente')}</div>`;
 const corpoJson = html`<hr><div class="ip-linha ip-campo"><i class="ip-tira"></i><span>fields</span><b>1 item</b><i class="ip-pega"></i></div>`;
 const EXEMPLO = 'https://example.com';
-const URL_CURTA = 'https://firestore…';
+const CASA = SERVIDOR ? new URL(SERVIDOR).host : 'firestore.googleapis.com';
+export const URL_CURTA = `https://${CASA.split('.')[0]}…`;
 
 export const rodarAMao = () => editor(380, envio(ficha(URL_CURTA), html`${opcao('Método', 'POST')}${opcao('Cabeçalhos')}${opcao('Pedir Corpo', 'Arquivo')}`, 'abaixo'), { cab: cabVard, rodape: barra(true) });
 
@@ -175,7 +177,7 @@ const enderecoEm = (linhas, { estilo = '', cursor = false, alvo = false } = {}) 
   ${linhas.length ? '' : html`<p class="ip-url__linha ip-url__fim ip-url__vazio"><span class="${alvo ? 'ip-toque' : ''}"><i class="ip-cursor"></i>URL</span>${tr('setacirculo', 'azul')}</p>`}</div>`;
 const DE_EXEMPLO = ['https://', 'example.com'];
 /** Um endereço inventado, no formato do de verdade, que é secreto. */
-const DO_VARD = ['https://', 'firestore.googleapis.com/v1/', 'projects/financas-pessoais-vard/', 'databases/(default)/documents/', 'caixa/', 'Xk4TqLf9ZbR2iNc7VhJl8Pdtf3a/', 'exemplo2k7m4x9p3w'];
+const DO_VARD = ['https://', ...(SERVIDOR ? [`${CASA}/`] : [`${CASA}/v1/`, 'projects/financas-pessoais-vard/', 'databases/(default)/documents/', 'caixa/']), 'Xk4TqLf9ZbR2iNc7VhJl8Pdtf3a/', 'exemplo2k7m4x9p3w'];
 const atalho = (ids, url, alvo = '') => editor(350, html`${receber}${automacao(ids, { alvo, tirar: false })}${textoDaIA()}${fio}${url}`, { cab: cabVard });
 
 /** O editor aberto, com os bancos que a IA achou. */
@@ -192,8 +194,8 @@ export const rodar = () => pronto('', barra(true));
 /** O iPhone pergunta, na primeira vez, se o atalho pode falar com o endereço. */
 export const permitir = () => tela(html`<div class="ip-rolo" style="top:1102px">${enderecoEm(DO_VARD, { estilo: 'ip-url--rodando' })}</div>${barra(false, true)}
   <div class="ip-aviso">${cx(24, 135, 1122, 864, 150, 'aviso', 'ip-vidro')}${em(90, 189, ic('app_priv', 60))}${tx('Privacidade', 176, 220, { t: 45, p: 600, cor: 'fraco' })}
-  ${['Permitir que “Vard” se conecte a', '“firestore.googleapis.com”?'].map((t, i) => tx(t, 585, 330 + i * 75, { t: 60, p: 600, meio: true }))}
-  ${['Isso pode permitir que “Vard”', 'compartilhe conteúdo com', '“firestore.googleapis.com” e', 'potencialmente outros sites.'].map((t, i) => tx(t, 585, 487 + i * 75, { t: 57, meio: true }))}
+  ${['Permitir que “Vard” se conecte a', `“${CASA}”?`].map((t, i) => tx(t, 585, 330 + i * 75, { t: 60, p: 600, meio: true }))}
+  ${['Isso pode permitir que “Vard”', 'compartilhe conteúdo com', `“${CASA}” e`, 'potencialmente outros sites.'].map((t, i) => tx(t, 585, 487 + i * 75, { t: 57, meio: true }))}
   ${cx(69, 792, 498, 162, 999, 'nao')}${tx('Não Permitir', 318, 874, { p: 500, meio: true })}${cx(603, 792, 498, 162, 999, 'azul')}${tx('Permitir', 852, 874, { p: 600, meio: true, cor: 'branco' })}
   ${anel(603, 792, 498, 162)}</div>${estado}`);
 /** Depois de rodar, a resposta aparece embaixo do endereço. */

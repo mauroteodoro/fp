@@ -6,7 +6,7 @@ import { icone } from '../ui/icones.js';
 import { BANCOS } from '../dados/bancos.js';
 import { nomeDaPessoa, fotoDaPessoa } from '../ui/avatar.js';
 import { ehCofrinho } from '../motor/contas.js';
-import { enderecoDaCaixa } from '../dados/caixa.js';
+import { enderecoDoAtalho } from '../dados/caixa.js';
 import * as ip from './iphone.js';
 import { tocarFilme } from './filme.js';
 
@@ -53,7 +53,7 @@ export function passosDoAtalho(dados) {
   const meus = [...new Set(dados.contas.filter((c) => !ehCofrinho(c) && BANCOS[c.banco] && !BANCOS[c.banco].icone).map((c) => c.banco))];
   const ids = meus.length ? meus : ['itau', 'inter'];
   const nomes = ids.map(ip.nomeDoApp);
-  const endereco = [['Seu endereço', enderecoDaCaixa(dados), 'https://firestore…/••••••']]; // o de verdade só vai para a cópia
+  const endereco = [['Seu endereço', enderecoDoAtalho(dados), `${ip.URL_CURTA}/••••••`]]; // o de verdade só vai para a cópia
   const bancos = ids.slice(0, 8);
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
   return {
@@ -69,7 +69,7 @@ export function passosDoAtalho(dados) {
         { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500,
           frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'], horaNoFim: '04:30' },
         { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', longe: true, tempo: 2800 }] },
-      { titulo: 'Troque o endereço', texto: 'É por ele que o atalho fala com o seu Vard. Não mostre a ninguém.', levar: ['endereço', endereco[0][1]], cenas: [
+      { titulo: 'Troque o endereço', texto: 'Ele só recebe avisos: ninguém vê os seus dados nem mexe no banco por ele. Mesmo assim, não mostre a ninguém.', levar: ['endereço', endereco[0][1]], cenas: [
         { cena: () => ip.montado(), diz: 'Toque em Editar', longe: true, tempo: 1800 },
         { cena: () => ip.verBancos(bancos), diz: 'Faltou algum banco seu? Toque no +', tempo: 3200, espia: true },
         { cena: () => ip.acharEndereco(bancos), diz: 'Desça e toque em example.com', rola: true, seco: true, tempo: 1500 },
@@ -124,8 +124,9 @@ const horaDe = (modo, n) => ['04:29', '04:30', '04:31'][modo === 'ia' ? Math.max
 /** Estava com o guia aberto há pouco (foi ao Atalhos e o app recarregou)? */
 export const guiaEmUso = () => Date.now() - ler(ABERTO, 0) < VALE;
 
-/** Abre o passo a passo por cima do app. `conferir()` devolve { ok, texto }. */
-export function abrirGuia(dados, { conferir, aoFechar } = {}) {
+/** Abre o passo a passo por cima do app. `conferir()` devolve { ok, texto };
+ *  `ligarNumero()` existe quando ainda dá para ligar o número no ícone. */
+export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
   document.querySelector('.guia')?.remove();
   if (!guiaEmUso()) [LUGAR, MODO].forEach((c) => localStorage.removeItem(c));
   const caminhos = passosDoAtalho(dados);
@@ -166,7 +167,8 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
       <h2 tabindex="-1">${nome ? `Parabéns, ${nome}!` : 'Parabéns!'}</h2>
       <p class="guia__festa-diz">O Vard está ligado aos seus bancos.</p>
       <p>Na próxima compra ou Pix que o banco avisar, o movimento aparece na Carteira. É só confirmar.</p></div>
-      <button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`);
+      ${ligarNumero ? html`<div class="guia__fim"><button type="button" class="botao botao--branco" data-guia-numero>Mostrar o número no ícone</button><button type="button" class="botao botao--vidro" data-guia-fechar>Agora não</button></div>`
+      : html`<button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`}`);
     el.classList.add('guia--festa');
     el.querySelector('h2').focus({ preventScroll: true });
   };
@@ -191,6 +193,7 @@ export function abrirGuia(dados, { conferir, aoFechar } = {}) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-guia-fechar')) fechar();
+    else if (b.hasAttribute('data-guia-numero')) { b.disabled = true; if (await ligarNumero()) fechar(); else b.disabled = false; }
     else if (b.dataset.guia) { guardar(LUGAR, { ...ler(LUGAR, {}), [modo]: Number(b.dataset.guia) }); desenhar(); }
     else if (b.dataset.guiaModo) { modo = b.dataset.guiaModo; localStorage.setItem(MODO, modo); desenhar(); }
     else if (b.dataset.copiar) {

@@ -22,6 +22,7 @@ import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarBackup } from './telas/backup.js';
 import { montarSobre } from './telas/sobre.js';
+import { pausarNumero } from './dados/numero.js';
 import { montarNotificacoes, buscarChegadas, avisoChegadas, abrirChegadas } from './telas/chegadas.js';
 import { montarConfiguracoes } from './telas/configuracoes.js';
 import { abrirLancamento, botoesLancar } from './telas/lancamento.js';
@@ -293,7 +294,7 @@ app.addEventListener('click', (e) => {
 });
 carregando();
 aoMudarSessao(async (usuario) => {
-  if (!usuario) { dadosAtuais = null; definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  if (!usuario) { dadosAtuais = null; pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
   carregando();
   try {
     const dados = await carregarDados(usuario.uid);

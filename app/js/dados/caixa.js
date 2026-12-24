@@ -5,12 +5,16 @@
 // regras que o Firestore precisa ter estão em firestore-caixa.rules.
 import { usuarioAtual, enderecoDocumentos, escrever } from '../firebase.js';
 import { gravarRaiz } from './gravacao.js';
+import { SERVIDOR } from './servidor.js';
 
 const LETRAS = 'abcdefghijkmnpqrstuvwxyz23456789';
 const sortear = () => [...crypto.getRandomValues(new Uint8Array(32))].map((n) => LETRAS[n % LETRAS.length]).join('');
 
 export const chaveDaCaixa = (dados) => dados.brutos.raiz.caixaNotificacoes || '';
-export const enderecoDaCaixa = (dados) => `${enderecoDocumentos}/caixa/${dados.uid}/${chaveDaCaixa(dados)}`;
+const enderecoDaCaixa = (dados) => `${enderecoDocumentos}/caixa/${dados.uid}/${chaveDaCaixa(dados)}`;
+/** Para onde o Atalhos manda: o servidor de avisos, que guarda na mesma caixa. O
+ *  endereço direto do Firestore, de quem criou o atalho antes, continua valendo. */
+export const enderecoDoAtalho = (dados) => (SERVIDOR ? `${SERVIDOR}/${dados.uid}/${chaveDaCaixa(dados)}` : enderecoDaCaixa(dados));
 
 /** Liga (ou troca o endereço: o antigo para de funcionar na hora). */
 export const ligarCaixa = (dados) => gravarRaiz(dados, { caixaNotificacoes: sortear() });
@@ -31,7 +35,7 @@ export const tirarDaCaixa = (dados, id) => escrever.apagar(['caixa', dados.uid, 
 
 /** Deixa um texto do mesmo jeito que o Atalhos: sem a conta da pessoa. */
 export async function deixarNaCaixa(dados, texto) {
-  const r = await fetch(enderecoDaCaixa(dados), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { texto: { stringValue: texto } } }) });
+  const r = await fetch(enderecoDoAtalho(dados), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { texto: { stringValue: texto } } }) });
   if (!r.ok) throw Object.assign(new Error(`caixa ${r.status}`), { status: r.status });
   return (await r.json()).name.split('/').pop();
 }
