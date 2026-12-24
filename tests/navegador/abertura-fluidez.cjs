@@ -9,6 +9,7 @@ const sv=http.createServer((q,r)=>{let a=path.join(raiz,decodeURIComponent(q.url
 for(let rep=0;rep<2;rep++){
 const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:3});
 await ctx.route('https://www.gstatic.com/firebasejs/**',r=>r.fulfill({contentType:'text/javascript',body:falso}));
+await require('./taxas-falsas.cjs').taxasFalsas(ctx);
 await ctx.addInitScript(()=>{localStorage.setItem('norte:tema','claro');window.__q=[];let ult=performance.now();const f=(t)=>{if(document.querySelector('.abertura'))window.__q.push(t-ult);ult=t;requestAnimationFrame(f)};requestAnimationFrame(f);});
 const pg=await ctx.newPage(); const cdp=await ctx.newCDPSession(pg); await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
 await b.startTracing(pg,{categories:['devtools.timeline','disabled-by-default-devtools.timeline']});

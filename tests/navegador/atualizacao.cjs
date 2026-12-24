@@ -31,6 +31,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   const navegador = await chromium.launch();
   const ctx = await navegador.newContext({ viewport: { width: 390, height: 844 }, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
   await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: falso }));
+  await require('./taxas-falsas.cjs').taxasFalsas(ctx);
   await ctx.addInitScript(() => { if (location.protocol === 'about:') return; localStorage.setItem('norte:sw', '1'); sessionStorage.setItem('norte:abertura-vista', '1'); sessionStorage.setItem('norte:foco-guia', '1'); sessionStorage.setItem('falso:logado', 'teste'); });
   const erros = [];
   const conferir = (ok, msg) => { console.log(ok ? 'ok ' : 'NÃO', msg); if (!ok) erros.push(msg); };
