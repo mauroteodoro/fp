@@ -1,6 +1,7 @@
 # O app (https://app.vard-app.workers.dev). A Cloudflare publica sozinha a cada
 # merge na main. O servidor de avisos é outro: servidor/wrangler.toml.
 name = "app"
+main = "servidor/app.js"
 compatibility_date = "2026-01-01"
 workers_dev = true
 preview_urls = false
@@ -10,3 +11,9 @@ command = "npm run publicar"
 
 [assets]
 directory = "./publicado"
+binding = "ASSETS"
+run_worker_first = ["/ia"] # o resto sai direto, sem passar pelo servidor
+
+# a IA do assistente (servidor/app.js), no plano grátis
+[ai]
+binding = "AI"

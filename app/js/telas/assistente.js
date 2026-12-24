@@ -10,7 +10,7 @@ import { responder, rascunho, descreverRascunho, falar, SUGESTOES } from '../mot
 import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { iaConfigurada, perguntarIA } from '../dados/ia.js';
+import { perguntarIA } from '../dados/ia.js';
 import { tomAtual } from '../ui/tom.js';
 
 const ler = (k, padrao) => { try { return localStorage.getItem(k) || padrao; } catch { return padrao; } };
@@ -44,7 +44,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   const conteudo = () => html`
     <div class="as">
       ${topoFolha('Assistente')}
-      ${iaConfigurada() ? html`<label class="interruptor"><span><b>Usar IA (Gemini)</b><small>Entende melhor. Sua pergunta e os números pedidos vão para o Google.</small></span><input type="checkbox" data-ia ${ler('norte:ia', '') === '1' ? 'checked' : ''}><i></i></label>` : ''}
+<label class="interruptor"><span><b>Usar IA</b><small>Entende melhor o que você pergunta. Sua pergunta e um resumo em números vão para a Cloudflare, que não guarda nem treina com eles. Seu nome e e-mail não vão.</small></span><input type="checkbox" data-ia ${ler('norte:ia', '') === '1' ? 'checked' : ''}><i></i></label>
       <ul class="as-falas" aria-live="polite"></ul>
       <div class="as-pe">
         <div class="as-sugestoes">${SUGESTOES.map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
@@ -67,10 +67,10 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     desenhar();
     const tom = tomAtual();
     let r = null;
-    if (iaConfigurada() && ler('norte:ia', '') === '1') {
+    if (ler('norte:ia', '') === '1') {
       try { r = await perguntarIA(texto, { dados, tom }); } catch (e) {
         console.warn('Norte: IA', e?.code || e?.message);
-        avisar('A IA não respondeu. Respondi pelo próprio app.');
+        avisar(e?.code === 'cota' ? 'A IA grátis de hoje acabou e volta amanhã. Respondi pelo próprio app.' : 'A IA não respondeu. Respondi pelo próprio app.');
       }
     }
     if (!r) { r = responder(texto, dados, { tom, ctx: conversa.ctx }); conversa.ctx = r.ctx; }
