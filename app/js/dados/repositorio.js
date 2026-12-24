@@ -58,11 +58,11 @@ async function lerColecoes(uid) {
   guardarCopia(uid, copia, vez);
   // na ordem do nome do documento, como o Firebase devolve
   const emOrdem = (docs) => [...docs].sort(([a], [b]) => (a < b ? -1 : 1));
-  return { existe: docUsuario.exists(), raiz, ...Object.fromEntries(COLECOES.map((c) => [c, emOrdem(copia[c])])) };
+  return { raiz, ...Object.fromEntries(COLECOES.map((c) => [c, emOrdem(copia[c])])) };
 }
 
 export async function carregarDados(uid) {
-  const { existe, raiz, despesas, contas, categorias } = await lerColecoes(uid);
+  const { raiz, despesas, contas, categorias } = await lerColecoes(uid);
   const brutas = contas.map(([, d]) => d);
   const lancamentos = [];
   const despesasBrutas = new Map();
@@ -76,7 +76,7 @@ export async function carregarDados(uid) {
   const cats = categorias.map(([, d]) => d);
 
   return {
-    existe,
+    existe: Object.keys(raiz).some((k) => k !== 'termos'), // só o aceite dos termos ainda é conta nova
     perfil: { ...PERFIL_PADRAO, ...(raiz.perfil || {}), norte: raiz.perfilNorte || {} },
     perfilNorte: raiz.perfilNorte || {},
     recebimentos: raiz.recebimentos || {},
