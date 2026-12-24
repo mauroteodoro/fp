@@ -1,6 +1,8 @@
 // O aviso que chega ao iPhone: o que ele diz, a cifra (RFC 8291) e a assinatura
 // (VAPID, RFC 8292). Só usa WebCrypto, para rodar igual no servidor e nos testes.
-const APP = 'https://mauroteodoro.github.io/fp/app/';
+export const APP = 'https://app.vard-app.workers.dev/app/';
+/** De onde o Vard pode falar com este servidor, e o que o aviso abre em cada caso. */
+export const ENDERECOS = { 'https://app.vard-app.workers.dev': APP, 'https://mauroteodoro.github.io': 'https://mauroteodoro.github.io/fp/app/' };
 
 const semAcento = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 /** A mesma peneira do app (motor/notificacao.js): propaganda e compra recusada não contam. */
@@ -11,11 +13,11 @@ export const ehMovimento = (texto) => /(?:R\$|BRL)\s*\d*[1-9]/i.test(String(text
 export const ehTeste = (texto) => texto.startsWith('Vard | Teste | ');
 
 /** Aviso declarativo: o próprio iPhone mostra e põe o número, sem precisar abrir o app. */
-export const avisoDe = (n) => ({
+export const avisoDe = (n, app = APP) => ({
   web_push: 8030,
   notification: {
     title: n === 1 ? '1 movimento para confirmar' : `${n} movimentos para confirmar`,
-    body: 'Toque para abrir a Carteira.', lang: 'pt-BR', navigate: `${APP}#/inicio`, silent: true, app_badge: String(n),
+    body: 'Toque para abrir a Carteira.', lang: 'pt-BR', navigate: `${app}#/inicio`, silent: true, app_badge: String(n),
   },
   app_badge: String(n),
 });

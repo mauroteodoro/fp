@@ -6,7 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const raiz = path.resolve(__dirname, '../..');
+const raiz = path.resolve(__dirname, '../..', process.env.RAIZ || '.'); // RAIZ=publicado confere o que vai para a Cloudflare
 const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
 const saida = path.resolve(process.argv[2] || 'prints');
 fs.mkdirSync(saida, { recursive: true });

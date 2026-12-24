@@ -4,7 +4,11 @@ App web (PWA) de finanças pessoais: saldos, extrato, salário, cartões, metas 
 
 ## Rodar localmente
 
-Não há build. Basta servir a pasta com qualquer servidor estático, por exemplo `python3 -m http.server 8080`, e abrir `/app/`.
+Para trabalhar não há build. Basta servir a pasta com qualquer servidor estático, por exemplo `python3 -m http.server 8080`, e abrir `/app/`.
+
+## Publicar
+
+Cada merge na `main` vai para o ar pela Cloudflare (`wrangler.toml`), em https://app.vard-app.workers.dev. `npm run publicar` monta a pasta `publicado/` com o código junto e encurtado; só ela é enviada. `RAIZ=publicado node tests/navegador/fluxos.cjs` confere essa versão.
 
 ## Organização
 
