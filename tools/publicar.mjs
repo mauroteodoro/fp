@@ -53,6 +53,17 @@ for (const f of todos(saida)) soma.update(path.relative(saida, f)).update(fs.rea
 const versao = soma.digest('hex').slice(0, 12);
 fs.writeFileSync(para('app/index.html'), pagina.replace('<title>', `<meta name="versao" content="${versao}">\n  <title>`));
 
+// o que o app/sw.js deixa no aparelho para abrir sem internet: cada arquivo com a sua soma
+// (o que não mudou não é baixado de novo) e as bibliotecas que o main.js importa
+const daVersao = todos(saida).filter((f) => !/(^|\/)(sw\.js|index\.html|robots\.txt)$|app\/(conta|marca\/inicio)\//.test(path.relative(saida, f)));
+const bibliotecas = [...new Set(fs.readFileSync(para('app/js/main.js'), 'utf8').match(/https:\/\/www\.gstatic\.com\/firebasejs\/[\w./-]+\.js/g))];
+if (bibliotecas.length !== 3) throw new Error(`esperava 3 bibliotecas do Firebase, achei ${bibliotecas.length}`);
+fs.writeFileSync(para('app/arquivos.json'), JSON.stringify({
+  versao,
+  arquivos: Object.fromEntries(daVersao.map((f) => [path.relative(para('app'), f), createHash('sha256').update(fs.readFileSync(f)).digest('hex').slice(0, 10)])),
+  bibliotecas,
+}));
+
 fs.writeFileSync(para('_headers'), `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

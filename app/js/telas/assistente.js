@@ -2,6 +2,7 @@
 // (motor/assistente.js); o que ele não souber vai para a IA (dados/ia.js), a não ser
 // que a pessoa a desligue em Configurações. Nada é gravado sem o toque em Confirmar.
 import { html, montar, avisar } from '../ui/dom.js';
+import { semInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
@@ -92,7 +93,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       || conversa.porIA && !conversa.ctx?.espera && (doApp.papo === 'sim' || /^\s*n[ãa]o\W*$/i.test(texto));
     let r = null;
     if (iaLigada() && !voltaDaIA() && (querIA || !doApp.certo || segueIA)) {
-      try { r = await perguntarIA(texto, { dados, tom }); } catch (e) {
+      if (semInternet()) avisar('Sem internet, a IA não responde. Respondi pelo próprio app.');
+      else try { r = await perguntarIA(texto, { dados, tom }); } catch (e) {
         console.warn('Norte: IA', e?.code || e?.message);
         avisar(e?.code === 'cota' ? `A IA de hoje acabou e volta às ${voltaDaIA()}. Até lá, respondo pelo próprio app.` : 'A IA não respondeu. Respondi pelo próprio app.');
       }
@@ -158,6 +160,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   });
   function falarAqui() {
     if (!iaLigada()) { avisar('Falar por aqui usa a IA, que está desligada em Configurações. Use o microfone do teclado.'); campo.focus(); return; }
+    if (semInternet()) { avisar('Sem internet não dá para falar por aqui. Use o microfone do teclado.'); campo.focus(); return; }
     voz.comecar();
   }
   campo.addEventListener('input', ajustar);

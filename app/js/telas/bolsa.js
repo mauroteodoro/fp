@@ -2,6 +2,7 @@
 // do dia; nos Estados Unidos, as ações de lá em dólar. Nos dois, os papéis que a pessoa
 // acompanha e o gráfico de cada um. Só acompanha preço: nada é comprado aqui.
 import { html, montar, $, avisar } from '../ui/dom.js';
+import { semInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { segmento, topoFolha } from '../ui/campos.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -104,7 +105,7 @@ function montarB3(alvo, dados) {
 
   const topo = () => {
     const estado = buscando ? 'Buscando as cotações…'
-      : falhou ? (cot ? `Sem resposta agora. Cotações de ${quando(cot.em)}` : 'Sem resposta da bolsa agora')
+      : falhou ? (cot ? `${semInternet() ? 'Sem internet' : 'Sem resposta agora'}. Cotações de ${quando(cot.em)}` : semInternet() ? 'Sem internet. As cotações aparecem quando ela voltar.' : 'Sem resposta da bolsa agora')
         : cot ? `Atualizado ${quando(cot.em)}` : '';
     return html`<div class="inv-cartao">
       <div class="bol-topo"><span class="suave" role="status">${estado}</span>

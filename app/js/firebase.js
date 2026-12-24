@@ -161,6 +161,8 @@ export async function acessoUsado(u = auth.currentUser) {
   } catch { return ''; }
 }
 export const usuarioAtual = () => auth.currentUser;
+/** O uid de quem está na conta, depois que o Firebase terminou de conferir ('' = ninguém). O app pode abrir antes disso. */
+export async function donoConferido() { await auth.authStateReady?.(); return auth.currentUser?.uid || ''; }
 
 /** Endereço dos documentos na API REST (usada pela caixa das notificações, dados/caixa.js). */
 export const enderecoDocumentos = `https://firestore.googleapis.com/v1/projects/${app.options?.projectId || 'financas-pessoais-mauro'}/databases/(default)/documents`;

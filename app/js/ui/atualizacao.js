@@ -35,7 +35,8 @@ export function recarregar() {
 }
 const ultimaRecarga = () => { try { return JSON.parse(sessionStorage.getItem(RECARREGOU)); } catch { return null; } };
 
-const emUso = () => ocupado() || digitou
+/** Há janela aberta, algo digitado ou gravação a caminho? */
+export const emUso = () => ocupado() || digitou
   || !!document.querySelector('.folha-fundo, .calc-fundo, .opc-fundo, .visor, .guia, .per-foco, .abertura, .bloqueio')
   || !!document.activeElement?.matches('input, textarea, select');
 
@@ -78,7 +79,10 @@ export async function ligarAtualizacao(estaOcupado) {
     console.warn('Vard: sem atualização automática', e);
     return;
   }
-  setTimeout(() => conferir(), 4000);
+  // depois da conferência, o service worker guarda os arquivos que faltam para abrir sem internet
+  setTimeout(() => conferir().then(() => registro.active?.postMessage('pronto')), 4000);
+  // instalado, o iPhone não joga fora o que foi guardado
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) navigator.storage?.persist?.().catch(() => {});
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; ultimoToque = Date.now(); conferir(); });
   setInterval(() => { if (!document.hidden) conferir(); }, DE_TEMPOS_EM_TEMPOS);
   setInterval(() => tentar(), 5000);

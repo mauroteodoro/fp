@@ -1,6 +1,7 @@
 // Galeria de comprovantes: miniaturas, enviar vários de uma vez, ver em tela
 // cheia e remover. Usada no formulário e no detalhe do lançamento.
 import { html, montar, avisar } from './dom.js';
+import { semInternet, faltaInternet } from './rede.js';
 import { icone } from './icones.js';
 import { aoTocar } from './toque.js';
 import { escolherArquivos } from './arquivos.js';
@@ -52,7 +53,7 @@ export function verComprovante(a) {
       if (compartilha) caixa.querySelector('.visor__abrir').addEventListener('click', (e) => { e.preventDefault(); navigator.share({ files: [arquivo] }).catch(() => { /* desistiu */ }); });
     }).catch((erro) => {
       console.warn('Norte: comprovante não abriu', erro);
-      montar(caixa.querySelector('.visor__meio'), html`<p class="visor__erro">Não deu para abrir o comprovante. Confira a conexão e tente de novo.</p>`);
+      montar(caixa.querySelector('.visor__meio'), html`<p class="visor__erro">${semInternet() ? 'Os comprovantes abrem só com internet.' : 'Não deu para abrir o comprovante. Confira a conexão e tente de novo.'}</p>`);
     });
   }
   const fechar = () => { caixa.classList.add('saindo'); setTimeout(() => { caixa.remove(); if (endereco) URL.revokeObjectURL(endereco); }, 200); document.removeEventListener('keydown', tecla, true); };
@@ -97,6 +98,7 @@ export function ligarGaleria(raiz, { uid, obter, definir, editavel = true }) {
     }
   });
   async function enviar(arquivos) {
+    if (faltaInternet('Sem internet. Salve o lançamento e anexe o comprovante quando ela voltar.')) return;
     enviando += arquivos.length;
     desenhar();
     for (const arq of arquivos) {

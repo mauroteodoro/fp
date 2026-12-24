@@ -3,6 +3,7 @@
 // passo a passo do primeiro acesso usa as mesmas folhas, em sequência. Regras em
 // motor/trabalho.js.
 import { html, montar, avisar } from '../ui/dom.js';
+import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -619,7 +620,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
       abrir(folhaDesconto(lista.find((y) => y.id === d.desconto), lista, hoje, inicio()), 'Desconto');
     } else if (b.hasAttribute('data-pessoa')) abrir(folhaPessoa(dados), 'Você');
     else if (b.hasAttribute('data-guia')) abrirPasso(0);
-    else if (b.hasAttribute('data-sair-conta')) sair();
+    else if (b.hasAttribute('data-sair-conta')) { if (!faltaInternet('Sem internet não daria para entrar de novo. Saia quando ela voltar.')) sair(); }
     else if (b.hasAttribute('data-confirmar-email')) {
       b.disabled = true;
       try { await reenviarConfirmacao(); avisar(`Mandamos de novo para ${dados.conta.email}.`, 'sucesso'); } catch (erro) {

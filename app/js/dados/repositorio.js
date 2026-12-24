@@ -8,22 +8,23 @@
 // Guarda também os documentos crus (`brutos`): gravações e backups partem
 // deles, nunca da versão adaptada para as telas.
 // As três coleções ficam guardadas no aparelho (dados/copia.js); a cada abertura o
-// app lê o documento principal e, dele, só o que mudou (dados/registro.js).
+// app lê o documento principal e, dele, só o que mudou (dados/registro.js). Sem internet,
+// tudo sai da cópia (carregarDoAparelho).
 
 import { lerDoServidor } from '../firebase.js';
 import { adaptarLancamento, adaptarConta, ordenarContas, PERFIL_PADRAO } from './adaptador.js';
 import { COLECOES, oQueMudou } from './registro.js';
-import { lerCopia, guardarCopia, vezAtual } from './copia.js';
+import { lerCopia, copiaDoAparelho, guardarCopia, vezAtual } from './copia.js';
 import { lembrarLista } from './fila.js';
 
 const CONTA_CARTEIRA = { id: 'c_padrao', nome: 'Carteira Física', saldoInicial: 0, banco: 'carteira' };
 
 /** Lê as três coleções inteiras. */
 async function lerTudo(uid) {
-  const listas = await Promise.all(COLECOES.map((c) => lerDoServidor.colecao('userData', uid, c)));
+  const lidas = await Promise.all(COLECOES.map((c) => lerDoServidor.colecao('userData', uid, c)));
   return Object.fromEntries(COLECOES.map((c, i) => {
     const docs = new Map();
-    listas[i].forEach((d) => docs.set(d.id, d.data()));
+    lidas[i].forEach((d) => docs.set(d.id, d.data()));
     return [c, docs];
   }));
 }
@@ -37,9 +38,14 @@ async function lerMudados(uid, copia, tocados) {
   }));
 }
 
-async function lerColecoes(uid) {
+// na ordem do nome do documento, como o Firebase devolve
+const emOrdem = (docs) => [...docs].sort(([a], [b]) => (a < b ? -1 : 1));
+const listas = (copia) => Object.fromEntries(COLECOES.map((c) => [c, emOrdem(copia[c])]));
+
+async function lerColecoes(uid, conta) {
   const vez = vezAtual();
   let copia = await lerCopia(uid);
+  const contaDeAntes = copia?.conta || null;
   // O documento principal vem ANTES das coleções: o que mudar no meio aparece como
   // novidade na próxima abertura. A contagem confere se a cópia tem todos os lançamentos.
   const [docUsuario, quantos] = await Promise.all([
@@ -54,15 +60,32 @@ async function lerColecoes(uid) {
   }
   copia.epoca = registro.epoca || '';
   copia.vistos = new Set(Object.keys(registro.lista || {}));
+  copia.raiz = raiz;
+  copia.conta = conta || contaDeAntes;
+  copia.em = Date.now();
   lembrarLista(copia.vistos.size);
   guardarCopia(uid, copia, vez);
-  // na ordem do nome do documento, como o Firebase devolve
-  const emOrdem = (docs) => [...docs].sort(([a], [b]) => (a < b ? -1 : 1));
-  return { existe: docUsuario.exists(), raiz, ...Object.fromEntries(COLECOES.map((c) => [c, emOrdem(copia[c])])) };
+  return { existe: docUsuario.exists(), raiz, ...listas(copia) };
 }
 
-export async function carregarDados(uid) {
-  const { existe, raiz, despesas, contas, categorias } = await lerColecoes(uid);
+/** Os dados de agora, do Firebase. `conta` (nome, e-mail, foto) fica na cópia, para abrir sem internet. */
+export async function carregarDados(uid, conta = null) {
+  return montarDados(uid, await lerColecoes(uid, conta), conta);
+}
+
+/**
+ * O que está guardado neste aparelho, sem perguntar nada à internet, ou null se não há
+ * cópia. `doAparelho` diz de quando são os dados.
+ */
+export async function carregarDoAparelho() {
+  const achada = await copiaDoAparelho();
+  if (!achada) return null;
+  const { uid, copia } = achada;
+  lembrarLista(copia.vistos.size);
+  return { ...montarDados(uid, { existe: true, raiz: copia.raiz, ...listas(copia) }, copia.conta), doAparelho: copia.em };
+}
+
+function montarDados(uid, { existe, raiz, despesas, contas, categorias }, conta) {
   const brutas = contas.map(([, d]) => d);
   const lancamentos = [];
   const despesasBrutas = new Map();
@@ -93,6 +116,7 @@ export async function carregarDados(uid) {
     lancamentos,
     categorias: cats,
     uid,
+    conta,
     brutos: { raiz, despesas: despesasBrutas, contas: brutas, categorias: cats },
   };
 }
