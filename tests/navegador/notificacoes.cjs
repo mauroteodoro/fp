@@ -65,6 +65,8 @@ const TEXTOS = [
           t.conferir(!botoes || v.botoes === botoes, `${modo} ${i}.${c} ${largura}: os botões saíram do lugar`);
           botoes = v.botoes;
         }
+        t.conferir(!await pg.evaluate(() => /caixa\/teste/.test(document.querySelector('.guia').innerText)), `${modo} ${i}: o endereço secreto está à vista`);
+        t.conferir(await pg.locator('.filme button').count() === 0, `${modo} ${i}: o filme tem botão`);
         await t.print(pg, `guia-${modo}-${tema}-${largura}-${String(i).padStart(2, '0')}`);
         if (modo === 'ia' && i === 2) {
           await pg.click(`${ativa} [data-levar]`);

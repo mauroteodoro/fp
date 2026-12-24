@@ -1,5 +1,6 @@
 // Logos dos bancos para as listas: PNG sem fundo, só a marca, a partir das artes oficiais
 // (simple-icons, ícone oficial do Open Finance e os SVGs de assets/cartoes). Nada é redesenhado.
+// Depois, rodar tools/igualar-logos.cjs, que deixa todos com o mesmo tamanho visual.
 // Uso: node tools/gerar-logos.cjs <pasta com node_modules de simple-icons> (precisa do playwright)
 const { chromium } = require('playwright');
 const fs = require('fs');
