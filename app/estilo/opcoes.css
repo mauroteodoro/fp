@@ -1,0 +1,31 @@
+/* Menus do próprio app: listas, datas e de onde vem a foto (js/ui/opcoes.js) */
+.opc-fundo { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.45); touch-action: none; }
+.opc { width: min(100%, 480px); max-height: 78dvh; display: flex; flex-direction: column; padding: 16px 16px calc(18px + env(safe-area-inset-bottom)); background: var(--folha); border: 1px solid var(--borda-forte); border-bottom: 0; border-radius: 28px 28px 0 0; box-shadow: 0 -20px 60px var(--sombra), inset 0 1px 0 var(--realce); -webkit-user-select: none; user-select: none; animation: subir-opc .16s var(--suave); }
+@keyframes subir-opc { from { transform: translateY(24px); } }
+.opc__topo { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 0 8px 6px; font-size: 16px; font-weight: 500; }
+.opc__miolo { position: relative; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; }
+.opc__linha { width: 100%; min-height: 52px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; font-size: 16px; text-align: left; color: var(--texto); -webkit-tap-highlight-color: transparent; }
+.opc__linha .ic { flex: none; }
+.opc__linha:active { background: var(--sutil-forte); }
+.opc__linha[aria-checked="true"] { background: var(--campo); font-weight: 500; }
+.opc__texto { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.opc__texto small { display: block; font-size: 13px; color: var(--texto-2); }
+.opc__nav { display: flex; align-items: center; justify-content: space-between; gap: var(--vao); margin-bottom: 8px; }
+.opc__nome { min-height: 44px; padding: 0 16px; border-radius: var(--pilula); font-size: 17px; font-weight: 500; }
+.opc__nome::first-letter { text-transform: uppercase; }
+.opc__nome:not(:disabled) { background: var(--campo); }
+.opc__depois .ic { transform: rotate(180deg); }
+/* altura de seis semanas, para o menu não pular ao trocar de mês */
+.opc__grade { min-height: 296px; }
+.opc__semana, .opc__dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); justify-items: center; }
+.opc__semana { height: 24px; font-size: 12.5px; color: var(--texto-2); }
+.opc__meses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 24px; }
+.opc__casa { width: 100%; height: 44px; display: grid; place-items: center; border-radius: 14px; font-size: 16px; font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent; }
+.opc__meses .opc__casa { height: 56px; background: var(--campo); text-transform: capitalize; }
+.opc__casa:active { background: var(--sutil-forte); }
+.opc__casa--hoje { box-shadow: inset 0 0 0 1.5px var(--borda-forte); }
+.opc__casa[aria-checked="true"] { background: var(--tinta); color: var(--sobre-tinta); font-weight: 500; }
+.opc__casa:disabled { opacity: .3; }
+.opc__pe { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 8px; }
+/* fora da vista, mas presente: com display none alguns aparelhos ignoram o toque */
+.seletor-arquivo { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }

@@ -321,7 +321,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     });
     form.addEventListener('submit', (e) => { e.preventDefault(); salvar(form, folha); });
     atualizarVisiveis(form, dados);
-    if (modo !== 'editar' && !escolherArquivo) setTimeout(() => { if (!form.querySelector('.voz')) form.querySelector('[data-moeda]')?.focus({ preventScroll: true }); }, 320);
+    // no celular o foco sozinho não ajuda (o valor abre no toque) e atrapalha os outros campos
+    if (modo !== 'editar' && !escolherArquivo && matchMedia('(pointer: fine)').matches) setTimeout(() => { if (!form.querySelector('.voz')) form.querySelector('[data-moeda]')?.focus({ preventScroll: true }); }, 320);
   };
 
   async function salvar(form, folha) {

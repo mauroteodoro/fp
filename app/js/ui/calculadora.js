@@ -2,6 +2,7 @@
 // próprio (o do celular não sobe). Digite o valor e confirme, ou faça a conta antes.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
+import { aoTocar } from './toque.js';
 import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
 import { nova, tecla, resultado, SINAIS } from '../motor/calculadora.js';
 
@@ -101,10 +102,7 @@ export function ligarCalculadora() {
   const semTeclado = () => document.querySelectorAll(`${CAMPO}:not([inputmode="none"])`).forEach((c) => c.setAttribute('inputmode', 'none'));
   new MutationObserver(semTeclado).observe(document.body, { childList: true, subtree: true });
   semTeclado();
-  document.addEventListener('click', (e) => {
-    const campo = e.target.closest?.(CAMPO);
-    if (campo && !campo.disabled) abrirCalculadora(campo);
-  });
+  aoTocar(document, (el) => { const campo = el.closest?.(CAMPO); return campo && !campo.disabled ? campo : null; }, (campo) => abrirCalculadora(campo));
   // se a tela ou a folha do campo sumir, a calculadora vai junto
   new MutationObserver(() => { if (aberta && !aberta.campo.isConnected) fechar(); }).observe(document.body, { childList: true, subtree: true });
   addEventListener('hashchange', fechar);
