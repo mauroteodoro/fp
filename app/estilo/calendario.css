@@ -158,3 +158,16 @@
 .bol-fim { flex: none; display: grid; text-align: right; font-variant-numeric: tabular-nums; }
 .bol-preco { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 2px; }
 .bol-preco b { font-size: 34px; font-weight: 600; letter-spacing: -.04em; }
+/* Gráficos da TradingView: o espaço já nasce do tamanho final, para nada pular quando chegam */
+/* color-scheme claro nos dois temas: é o da página deles, e diferente o navegador pinta um fundo branco */
+.grafico { position: relative; overflow: hidden; border-radius: var(--raio-p); }
+.grafico > div { width: 100%; height: 100%; }
+.grafico iframe { display: block; color-scheme: light; transition: opacity .2s; }
+.grafico--espera { background: var(--sutil); }
+.grafico--espera iframe { opacity: 0; }
+.grafico__falha { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-size: 14px; }
+.bol-ibovespa__grafico { height: 300px; margin-inline: -16px; }
+.bol-grafico { height: 260px; margin: 14px -16px 0; }
+.bol-grafico--preco { height: 330px; }
+.bol-moeda { margin: 8px 0 4px; font-size: 13px; }
+.bol-painel { height: 720px; margin-inline: -16px; }

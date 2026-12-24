@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import servidor from '../../servidor/app.js';
 import { resumir, nomeCurto, validade, cotacoes, esquecer } from '../../servidor/bolsa.js';
 import { procurar, maisNegociados, alternar, acompanhados, quando } from '../../app/js/motor/bolsa.js';
+import { EUA, DESTAQUES, procurarEUA, acaoEUA, daEUA } from '../../app/js/motor/bolsa-eua.js';
 
 const cru = (stock, name, subType, close, change = 1, volume = 10) => ({ stock, name, subType, close, change, volume, type: subType === 'stock' ? 'stock' : 'fund' });
 const CRUS = [cru('B3SA3', 'B3 S.A. - BRASIL. BOLSA. BALCÃO', 'stock', 12, -2), cru('PETR4', 'PETROLEO BRASILEIRO S.A. PETROBRAS', 'stock', 30, 1, 1000), cru('PETR4F', 'PETROLEO', 'stock', 30), cru('MXRF11', 'MAXI RENDA FUNDO DE INVESTIMENTO IMOBILIÁRIO - FII - RESPONSABILIDADE LIMITADA', 'fii', 9.5, null, 100), cru('IBOV11', 'IBOV11', null, 160000), cru('XXXX3', 'Sem preço', 'stock', null)];
@@ -67,4 +68,16 @@ test('diz de quando é a cotação', () => {
   assert.equal(quando(new Date(2026, 11, 24, 14, 5).getTime(), agora), 'hoje às 14:05');
   assert.equal(quando(new Date(2026, 11, 23, 18, 0).getTime(), agora), 'ontem às 18:00');
   assert.equal(quando(new Date(2026, 11, 18, 18, 0).getTime(), agora), '18/12/2026 às 18:00');
+});
+
+test('ações dos Estados Unidos: busca por código ou nome, sem repetir e sem confundir com a B3', () => {
+  assert.equal(new Set(EUA.map((x) => x.s)).size, EUA.length);
+  assert.ok(EUA.every((x) => /^(NASDAQ|NYSE):[A-Z.]+$/.test(x.s) && x.n));
+  assert.ok(DESTAQUES.every(([, papeis]) => papeis.length === 6));
+  assert.equal(procurarEUA('tesla')[0].s, 'NASDAQ:TSLA');
+  assert.equal(procurarEUA('v')[0].c, 'V');
+  assert.equal(procurarEUA('instagram')[0].c, 'META');
+  assert.deepEqual([procurarEUA(''), procurarEUA('nada disso')], [[], []]);
+  assert.deepEqual([daEUA('NASDAQ:AAPL'), daEUA('AAPL34')], [true, false]);
+  assert.deepEqual(acaoEUA('NYSE:ZZZ'), { s: 'NYSE:ZZZ', c: 'ZZZ', n: '' });
 });
