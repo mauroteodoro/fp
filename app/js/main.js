@@ -1,5 +1,5 @@
 // Início do Vard: o cabeçalho e, abaixo dele, o login ou as telas (Carteira,
-// Extrato, Salário, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
+// Extrato, Simulador, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
 import { aoMudarSessao, sair, dadosDaConta, acessoUsado, trocarPelaContaDeEmail, gravando } from './firebase.js';
@@ -74,7 +74,7 @@ function falha(erro) {
   </div>`);
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Salário', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -243,7 +243,7 @@ norte.addEventListener('click', (e) => {
   if (e.target.closest('.barra-telas [data-mais]')) abrirMais();
   if (e.target.closest('[data-voltar-tela]')) voltar();
   if (e.target.closest('[data-novo-global]')) {
-    abrirLancamento(dadosAtuais, { modo: 'saida', falando: !!e.target.closest('[data-falar]'), aoSalvar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
+    abrirLancamento(dadosAtuais, { modo: e.target.closest('[data-entrada]') ? 'entrada' : 'saida', falando: !!e.target.closest('[data-falar]'), aoSalvar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
   }
 });
 addEventListener('hashchange', () => {

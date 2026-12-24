@@ -4,7 +4,9 @@
 // `perfil.norte`:
 //   { pctVale, tipoVale: 'pct'|'valor', valorVale, diaVale, valeFerias: 'quinze'|'proporcional',
 //     diaSalario, admissao: 'AAAA-MM-DD', reajustes: [{ desde: 'AAAA-MM', valor }], adicionais,
-//     dsr: 'dias'|'sexto', descontos, guia (viu o passo a passo), foto }
+//     dsr: 'dias'|'sexto', descontos, regimeEscolhido (disse se é CLT ou PJ),
+//     profissao (PJ, opcional: só o assistente usa),
+//     recebePJ: 'variado'|'fixo' (sem ele, fixo: PJ de antes), mediaPJ, guia (viu o passo a passo), foto }
 // Sem DOM e sem alterar o que recebe.
 
 import { paraNumero } from './dinheiro.js';
@@ -21,6 +23,11 @@ export function salarioVigente(perfil = {}, ano, mes) {
   const valendo = lista.filter((r) => r.desde <= chaveISO(ano, mes)).pop() || lista[0];
   return paraNumero(valendo ? valendo.valor : perfil.salario);
 }
+
+/** PJ que recebe em dias e valores variados: cada recebimento é lançado, nada é calculado. */
+export const recebeVariado = (perfil = {}) => perfil.regime === 'PJ' && perfil.norte?.recebePJ === 'variado';
+/** Média por mês que ele informou (opcional); só serve para prever os meses seguintes. */
+export const mediaDoPJ = (perfil) => (recebeVariado(perfil) ? paraNumero(perfil.norte?.mediaPJ) : 0);
 
 /** Percentual do vale (0 se a pessoa não recebe). */
 export function percentualDoVale(perfil = {}) {
@@ -142,7 +149,8 @@ export function fixosDoPerfil(perfil = {}, configHolerite = {}, ano, mes) {
   return c ? { ...VAZIO, convMed: paraNumero(c.convMed), convOdo: paraNumero(c.convOdo), fretadoPct: paraNumero(c.fretadoPct), pensao: paraNumero(c.pensao) } : VAZIO;
 }
 
-const admissaoDe = (perfil) => { const [a, m, d] = String(perfil?.norte?.admissao || '').split('-').map(Number); return a && m && d ? { ano: a, mes: m - 1, dia: d } : null; };
+/** Data de entrada na empresa; quem é PJ não tem. */
+const admissaoDe = (perfil) => { if (perfil?.regime === 'PJ') return null; const [a, m, d] = String(perfil?.norte?.admissao || '').split('-').map(Number); return a && m && d ? { ano: a, mes: m - 1, dia: d } : null; };
 
 /** Meses que contam para o 13º no ano: o da admissão conta com 15 dias ou mais. */
 export function avosPelaAdmissao(perfil, ano) {
@@ -200,7 +208,7 @@ export function aplicarEmDiante({ perfil, perfilNorte = {}, configHolerite = {} 
 }
 
 /** Campos do formulário que ficam em `perfilNorte`. */
-const DO_NORTE = ['pctVale', 'tipoVale', 'valorVale', 'diaVale', 'valeFerias', 'diaSalario', 'admissao', 'adicionais', 'dsr', 'guia'];
+const DO_NORTE = ['pctVale', 'tipoVale', 'valorVale', 'diaVale', 'valeFerias', 'diaSalario', 'admissao', 'adicionais', 'dsr', 'regimeEscolhido', 'recebePJ', 'mediaPJ', 'profissao', 'guia'];
 
 /**
  * Salvar os dados do trabalho. `f` traz só o que mudou; o salário novo vale a

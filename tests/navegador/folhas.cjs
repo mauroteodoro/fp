@@ -47,7 +47,7 @@ const FOLHAS = [
   ['salario', 'conta-inss', async (pg) => pg.click('[data-linha="inss"]')],
   ['salario', 'conta-irrf', async (pg) => pg.click('[data-linha="irrf"]')],
   ['salario', 'conta-cai', async (pg) => pg.click('[data-cai="salario"]')],
-  ...['salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes'].map((id) => ['perfil', `perfil-${id}`, async (pg) => pg.click(`[data-folha="${id}"]`)]),
+  ...['regime', 'salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes'].map((id) => ['perfil', `perfil-${id}`, async (pg) => pg.click(`[data-folha="${id}"]`)]),
   ['perfil', 'perfil-noturno', async (pg) => { await pg.click('[data-folha="adicionais"]'); await pg.click('.folha .interruptor:has([name=noturno])'); }],
   ['perfil', 'perfil-desconto', async (pg) => pg.click('[data-desconto=""]')],
   ['perfil', 'perfil-fretado', async (pg) => pg.click('.per-linha:has-text("Fretado")')],

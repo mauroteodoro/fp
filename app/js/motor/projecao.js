@@ -25,6 +25,8 @@
 //   saída no mês da meta. Assim as sobras até lá "pagam" a meta, e o pode gastar já
 //   vem descontado. Transferências agendadas para a conta da meta não contam
 //   de novo como saída até o mês dela.
+// - PJ que recebe em dias variados: valem os recebimentos lançados; se ele informou
+//   uma média por mês, os meses seguintes são completados até ela.
 // - Reserva pessoal: o valor que a pessoa separa por mês para si (lanche,
 //   combustível) sai como uma linha própria de cada mês; no mês atual, só a parte
 //   dos dias que faltam.
@@ -32,7 +34,8 @@
 import { paraNumero, arredondar } from './dinheiro.js';
 import { nomeMes, diasNoMes } from './datas.js';
 import { lancamentosDoMes } from './mes.js';
-import { entradasDoTrabalho } from './recebimentos.js';
+import { entradasDoTrabalho, recebimentosLancados } from './recebimentos.js';
+import { mediaDoPJ } from './trabalho.js';
 import { ehReceita, estaPagoNoMes, saldoDaConta, CONTA_PADRAO } from './saldos.js';
 import { ehCofrinho } from './contas.js';
 
@@ -162,6 +165,13 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     const trabalho = entradasDoTrabalho(dados, ano, mes);
     const temTrabalho = trabalho.lista.length > 0;
     const holerite = trabalho.lista.filter((r) => !r.lancados.length && !r.recebido && (!atual || r.data >= dia0)).map(({ tipo, nome, valor, data }) => ({ tipo, nome, valor, data }));
+
+    // PJ que recebe em dias variados: nos meses seguintes, o que falta lançar para a média dele.
+    const media = atual ? 0 : mediaDoPJ(dados.perfil);
+    if (media > 0) {
+      const falta = arredondar(media - recebimentosLancados(dados, ano, mes).reduce((s, r) => s + r.valor, 0));
+      if (falta > 0.005) holerite.push({ tipo: 'media', nome: 'Pela sua média', valor: falta, data: new Date(ano, mes, diasNoMes(ano, mes)) });
+    }
 
     const receitas = [], despesas = [];
     let receitasForaDoResumo = 0;

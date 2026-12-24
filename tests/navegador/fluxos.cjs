@@ -74,7 +74,7 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForTimeout(200);
     await ir(pg, 'perfil');
     if (await pg.$('.per-guia')) {
-      await pg.click('.per-foco [data-comecar]'); await pg.waitForSelector('.folha-fundo.guia [data-form-folha=salario]');
+      await pg.click('.per-foco [data-comecar]'); await pg.waitForSelector('.folha-fundo.guia [data-form-folha=regime]');
       conferir(!(await pg.$('.per-foco')), 'destaque ficou por cima do passo a passo');
     }
     await ctx.close();
@@ -86,6 +86,11 @@ const { preparar } = require('./comum.cjs');
     await pg.click('[data-prov=google]'); await pg.waitForSelector('.escolha');
     await pg.click('[data-nova]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
     await print(pg, 'guia-1');
+    // conta nova: a primeira pergunta é como a pessoa trabalha, sem nada marcado
+    conferir(await pg.$('[data-form-folha=regime]') && !(await pg.$('.folha [name=regime]:checked')), 'o regime não veio primeiro, ou veio marcado');
+    await pg.click('.folha [type=submit]'); await pg.waitForTimeout(400);
+    conferir(await pg.$('[data-form-folha=regime]'), 'passou sem regime');
+    await pg.click('.folha .per-regime:has([value=CLT])'); await pg.click('.folha [type=submit]'); await pg.waitForSelector('[data-form-folha=salario]'); await pg.waitForTimeout(400);
     await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
     conferir(await pg.$('[data-form-folha=salario]'), 'passou sem salário');
     await pg.fill('.folha [name=salario]', '400000');

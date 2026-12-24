@@ -1,6 +1,6 @@
 // A projeção de cada dinheiro do mês (salário, vale, férias, 13º, bônus): quanto
 // entra, quanto somam as despesas que saem dele, pagas ou não, e o que sobra.
-// Mostrada no Extrato e no Salário. Contas em motor/recebimentos.js.
+// Mostrada no Extrato e no Simulador. Contas em motor/recebimentos.js.
 import { html } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, valoresOcultos } from '../ui/valores.js';

@@ -13,7 +13,7 @@ import { calendarioDoMes, dataDoSalario, dataDoVale, diaMarcadoDoVale, ultimoDia
 import { chaveMesBarra, diasNoMes, nomeMes, dataBR, dataISO } from './datas.js';
 import { paraNumero, arredondar } from './dinheiro.js';
 import { calcularDecimo, valorDaMedia, mediaDasFerias, limparParametros } from './decimo.js';
-import { salarioVigente, fixosDoPerfil, percentualDoVale, valorDoVale, avosPelaAdmissao, trabalhavaEm, horasNoMes, adicionaisCheios } from './trabalho.js';
+import { recebeVariado, salarioVigente, fixosDoPerfil, percentualDoVale, valorDoVale, avosPelaAdmissao, trabalhavaEm, horasNoMes, adicionaisCheios } from './trabalho.js';
 
 export const QTD_DESCONTOS = 5;
 
@@ -461,10 +461,11 @@ export function recalcularSalvos(dados, ano, mes) {
 /**
  * O que cai na conta por causa dos holerites do mês, na ordem das datas.
  * Férias pagas no fim do mês anterior aparecem no mês em que caem. Devolve
- * [] sem salário no Perfil. Projeção salva só com totais (sem o bruto) usa os totais.
+ * [] sem salário no Perfil ou para o PJ que recebe em dias variados. Projeção salva só com totais (sem o bruto) usa os totais.
  */
 export function recebimentosCalculados(dados, ano, mes) {
   const { perfil = {}, configHolerite = {}, saldoBaseMensal = {} } = dados;
+  if (recebeVariado(perfil)) return [];
   const doHolerite = (a, m) => {
     if (!trabalhavaEm(perfil, a, m)) return [];
     const chave = chaveMesBarra(a, m);
