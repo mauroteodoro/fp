@@ -2,7 +2,7 @@
 // dois formatos de resposta e para quando a cota grátis acaba.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import servidor, { quemE, limparConversa, lerResposta, conversar } from '../../servidor/app.js';
+import servidor, { quemE, limparConversa, lerResposta, conversar, ouvir, mesmaFala } from '../../servidor/app.js';
 
 const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
 const PROJETO = 'financas-pessoais-mauro';
@@ -57,4 +57,25 @@ test('a marca de explicação geral não chega à pessoa, e o uso do app só vai
   const tamanho = async (app) => { let n; await conversar({ async run(_, x) { n = x.messages[0].content; return { response: 'ok' }; } }, { conversa: [], contexto: '', app }); return n; };
   assert.match(await tamanho(undefined), /Barra de baixo/); // versões antigas do app não mandam o campo
   assert.doesNotMatch(await tamanho(false), /Barra de baixo/);
+});
+
+test('a fala vira texto: a revisão só vale se não mexer no que foi dito', async () => {
+  const dito = 'eu gastei 25,90 no mercado ontem né e e queria saber quanto sobra do vale';
+  const com = (revisado) => ({ async run(m) { if (/whisper/.test(m)) return { text: ` ${dito} ` }; if (revisado instanceof Error) throw revisado; return { response: revisado }; } });
+  const bom = 'Eu gastei 25,90 no mercado ontem e queria saber quanto sobra do vale.';
+  assert.equal(await ouvir(com(bom), 'x'), bom);
+  assert.equal(await ouvir(com('Eu gastei 29,90 no mercado ontem e queria saber quanto sobra do vale.'), 'x'), dito); // mudou o valor
+  assert.equal(await ouvir(com('Claro! Sobram valores no seu vale, posso ajudar com mais alguma coisa hoje? 25,90'), 'x'), dito); // respondeu
+  assert.equal(await ouvir(com(new Error('fora do ar')), 'x'), dito);
+  assert.equal(await ouvir({ run: (m) => (/whisper/.test(m) ? Promise.resolve({ text: dito }) : new Promise(() => {})) }, 'x', { espera: 5 }), dito); // demorou
+  assert.ok(mesmaFala('paguei R$ 1.500,00 hoje', 'Paguei R$ 1500 hoje.'));
+  await assert.rejects(ouvir({ run: async () => { throw new Error('4006: daily free allocation'); } }, 'x'), /4006/);
+});
+
+test('fala curta não gasta a revisão, e sem crachá ninguém é ouvido', async () => {
+  let vezes = 0;
+  assert.equal(await ouvir({ run: async () => { vezes += 1; return { text: 'Quanto posso gastar?' }; } }, 'x'), 'Quanto posso gastar?');
+  assert.equal(vezes, 1);
+  const r = await servidor.fetch(new Request('https://x/ouvir', { method: 'POST', body: 'UklGRg==' }), { AI: { run: () => assert.fail('ouviu') } });
+  assert.equal(r.status, 401);
 });

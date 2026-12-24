@@ -7,16 +7,20 @@ import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { valoresOcultos } from '../ui/valores.js';
 import { responder, rascunho, descreverRascunho, falar, SUGESTOES } from '../motor/assistente.js';
+import { arrumarFala } from '../motor/fala.js';
+import { corrigirNomes } from '../motor/vocabulario.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { perguntarIA, lembrar, iaLigada, voltaDaIA } from '../dados/ia.js';
+import { perguntarIA, transcrever, lembrar, iaLigada, voltaDaIA } from '../dados/ia.js';
 import { recordar, esquecer } from '../dados/memoria.js';
 import { tomAtual } from '../ui/tom.js';
+import { ligarFala } from '../ui/falar.js';
 
 const ler = (k, padrao) => { try { return localStorage.getItem(k) || padrao; } catch { return padrao; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } };
 
+const MAXIMO = 1500; // letras de uma mensagem: cabe a fala mais longa
 let conversa = { dono: null, falas: [], ctx: {} };
 const ocultar = (t) => (valoresOcultos() ? t.replace(/R\$\s?-?[\d.]+(,\d{2})?/g, 'R$ •••') : t);
 
@@ -42,7 +46,7 @@ const balao = (dados, fala, i) => html`<li class="as-fala as-fala--${fala.de}">
 export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   if (conversa.dono !== dados) conversa = { dono: dados, falas: [], ctx: {} };
   if (!conversa.falas.length) conversa.falas.push({ de: 'ele', texto: falar(tomAtual(), 'oi') });
-  let ocupado = false;
+  let ocupado = false, voz = null;
   // antes da primeira pergunta, uma vez por aparelho: o que vai para a IA e onde desligar
   const avisarIA = iaLigada() && !ler('norte:ia-avisou', '');
   guardar('norte:ia-avisou', '1');
@@ -54,8 +58,11 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       ${avisarIA ? html`<p class="as-sobre-ia">Quando o app não sabe, a IA responde. Vão a pergunta e um resumo das suas contas, sem seu nome nem e-mail. Dá para desligar em Configurações.</p>` : ''}
       <div class="as-pe">
         <div class="as-sugestoes">${SUGESTOES.map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
-        <form class="as-caixa"><input name="pergunta" autocomplete="off" enterkeyhint="send" placeholder="Pergunte ou diga um gasto" aria-label="Mensagem para o assistente" maxlength="300">
-          <button type="submit" aria-label="Enviar">${icone('seta', 20)}</button></form>
+        <form class="as-caixa">
+          <div class="as-campo"><textarea name="pergunta" rows="1" autocomplete="off" enterkeyhint="send" placeholder="Pergunte ou diga um gasto" aria-label="Mensagem para o assistente" maxlength="${MAXIMO}"></textarea>
+            <button type="button" class="as-mic" data-falar-aqui aria-label="Falar">${icone('microfone', 20)}</button></div>
+          <button type="submit" class="as-enviar" aria-label="Enviar">${icone('seta', 20)}</button></form>
+        <div class="as-voz" hidden></div>
       </div>
     </div>`;
 
@@ -117,10 +124,12 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   folha = abrirFolha(conteudo(), {
     sobre,
     rotulo: 'Assistente',
+    aoFechar: () => voz?.cancelar(),
     aoClicar: (e) => {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.sugestao) enviar(b.dataset.sugestao);
+      else if (b.hasAttribute('data-falar-aqui')) falarAqui();
       else if (b.dataset.naoEra) {
         const { pergunta } = conversa.falas[Number(b.dataset.naoEra)];
         esquecer(pergunta);
@@ -130,11 +139,34 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     },
   });
   folha.el.querySelector('.folha').classList.add('folha--conversa');
+  const pe = folha.corpo.querySelector('.as-pe');
+  const campo = pe.querySelector('textarea');
+  const ajustar = () => { campo.style.height = 'auto'; campo.style.height = `${campo.scrollHeight + 2}px`; };
+  // a fala vira texto no campo, para conferir; quem envia é a pessoa
+  voz = ligarFala(pe.querySelector('.as-voz'), {
+    transcrever,
+    aoMudar: (falando) => pe.classList.toggle('as-pe--voz', falando),
+    aoTexto: (dito) => {
+      const novo = corrigirNomes(arrumarFala(dito), dados);
+      campo.value = [campo.value.trim(), novo].filter(Boolean).join(' ').slice(0, MAXIMO);
+      ajustar();
+      campo.scrollTop = campo.scrollHeight;
+    },
+    aoFalhar: (motivo) => { avisar(motivo); campo.focus(); },
+    semCota: voltaDaIA,
+  });
+  function falarAqui() {
+    if (!iaLigada()) { avisar('Falar por aqui usa a IA, que está desligada em Configurações. Use o microfone do teclado.'); campo.focus(); return; }
+    voz.comecar();
+  }
+  campo.addEventListener('input', ajustar);
+  campo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); campo.form.requestSubmit(); } });
   folha.corpo.addEventListener('submit', (e) => {
     e.preventDefault();
-    const campo = e.target.elements.pergunta;
+    if (ocupado) return; // a resposta ainda vem: o texto fica no campo
     const texto = campo.value;
     campo.value = '';
+    ajustar();
     enviar(texto);
   });
   folha.corpo.addEventListener('change', (e) => {
