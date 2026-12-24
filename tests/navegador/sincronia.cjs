@@ -203,8 +203,12 @@ const semente = [
     await A.pg.waitForFunction(() => !localStorage.getItem('norte:a-enviar:teste'));
     await A.igual('fechou no meio'); await B.reabrir(); await B.igual('fechou no meio');
 
-    // 10. sem conexão, o app avisa em vez de mostrar dados velhos
+    // 10. sem conexão, abre com a cópia e diz que ainda não conferiu (o resto em sem-internet.cjs);
+    // sem cópia no aparelho, avisa que não deu para carregar
     await A.pg.evaluate(() => sessionStorage.setItem('falso:sem-rede', '1'));
+    await A.pg.reload(); await A.pg.waitForSelector('.barra-telas');
+    conferir((await A.pg.textContent('[data-rede]')) === 'Conectando…', 'abriu com a cópia sem dizer nada');
+    await A.pg.evaluate(async () => { await (await import('/app/js/dados/copia.js')).limparCopias(); });
     await A.pg.reload(); await A.pg.waitForSelector('text=Não foi possível carregar seus dados');
     await A.pg.evaluate(() => sessionStorage.removeItem('falso:sem-rede'));
     await A.reabrir();

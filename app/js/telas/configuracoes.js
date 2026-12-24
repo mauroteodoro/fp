@@ -1,6 +1,7 @@
 // Configurações (abre pelo círculo da pessoa, no alto): o que é do app e da
 // conta. O que é do dinheiro (contas, cartões, metas) fica em "Mais".
 import { html, montar, avisar } from '../ui/dom.js';
+import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
 import { avatar, nomeDaPessoa } from '../ui/avatar.js';
@@ -145,7 +146,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
         dizer(r);
         avisar(r.falhou ? 'Sem conexão para conferir agora.' : 'Você já está na versão mais nova.', r.falhou ? 'erro' : 'sucesso');
       });
-    } else if (e.target.closest('[data-apagar-conta]')) abrirApagarConta(dados, { aoFechar: redesenharSeguranca }); // o PIN pode ter nascido ali
-    else if (e.target.closest('[data-sair]')) sair();
+    } else if (e.target.closest('[data-apagar-conta]')) { if (!faltaInternet('Apagar a conta precisa de internet.')) abrirApagarConta(dados, { aoFechar: redesenharSeguranca }); } // o PIN pode ter nascido ali
+    else if (e.target.closest('[data-sair]')) { if (!faltaInternet('Sem internet não daria para entrar de novo. Saia quando ela voltar.')) sair(); }
   });
 }

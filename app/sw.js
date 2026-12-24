@@ -6,6 +6,8 @@
 // Ao abrir, o primeiro quadro sai do aparelho e a marca é conferida na rede: se mudou, todos os arquivos são buscados de
 // novo; se não, saem do aparelho na hora. Com o app aberto, a página pede para
 // conferir (js/ui/atualizacao.js).
+// Com o app aberto, baixa por trás tudo o que falta da versão atual (arquivos.json,
+// feito pelo tools/publicar.mjs): assim qualquer tela abre sem internet.
 // Nada dos dados da pessoa passa por aqui: só os arquivos do app e bibliotecas.
 const PREFIXO = 'vard-';
 const META = 'vard-meta';
@@ -176,7 +178,8 @@ async function conferir() {
   if (!r.ok) return { nova: false, publicada: meta?.publicada };
   if (!meta) { await trocarPara(r); return { nova: false, publicada: dataDe(r) }; }
   if (meta.marca !== marcaDe(r)) return { nova: true, publicada: meta.publicada };
-  if (Date.now() - meta.varrida > ENTRE_VARREDURAS) {
+  // com X-Versao, a marca já muda com qualquer arquivo: não há o que varrer
+  if (!r.headers.has('x-versao') && Date.now() - meta.varrida > ENTRE_VARREDURAS) {
     const nova = await algumMudou(meta);
     // sem marca, a próxima abertura troca tudo
     await guardarMeta({ ...meta, varrida: Date.now(), marca: nova ? '-' : meta.marca });
@@ -185,16 +188,54 @@ async function conferir() {
   return { nova: false, publicada: meta.publicada };
 }
 
-/** Com o app já aberto na versão atual, as anteriores podem sair do aparelho. */
+const LISTA = new URL('arquivos.json', INICIO).href;
+/**
+ * Guarda todos os arquivos da versão atual. O que não mudou é copiado da versão anterior
+ * (mesma soma), sem baixar de novo. Devolve se está completa; sem a lista (site sem o
+ * passo de publicação), vale o que já foi usado.
+ */
+async function guardarTudo(meta) {
+  const cache = await caches.open(meta.cache);
+  if (await cache.match(LISTA)) return true;
+  const r = await fetch(LISTA, { cache: 'no-cache' });
+  if (r.status === 404) return true;
+  if (!r.ok) return false;
+  const lista = await r.clone().json();
+  if (lista.versao !== meta.marca) return false; // saiu outra versão agora: fica para a próxima abertura
+  const antigas = [];
+  for (const k of await caches.keys()) {
+    if (!k.startsWith(`${PREFIXO}v-`) || k === meta.cache) continue;
+    const c = await caches.open(k), l = await c.match(LISTA);
+    if (l) antigas.push([c, (await l.json()).arquivos]);
+  }
+  const faltam = Object.entries(lista.arquivos);
+  const guardar = async () => {
+    while (faltam.length) {
+      const [nome, soma] = faltam.shift(), url = new URL(nome, INICIO).href;
+      if (await cache.match(url)) continue;
+      const igual = antigas.find(([, a]) => a[nome] === soma);
+      const novo = (igual && await igual[0].match(url)) || await fetch(url, { cache: 'no-cache' });
+      if (novo.status !== 200) throw new Error(`${nome} ${novo.status}`);
+      await cache.put(url, novo);
+    }
+  };
+  await Promise.all([guardar(), guardar(), guardar(), guardar(), ...lista.bibliotecas.map((b) => fixo(b))]);
+  await cache.put(LISTA, r); // por último: só existe quando está tudo aqui
+  return true;
+}
+
+/** Com o app já aberto e a versão atual inteira no aparelho, as anteriores podem sair. */
 async function limpar() {
   const meta = await lerMeta();
+  if (!meta || !await guardarTudo(meta).catch(() => false)) return;
   for (const k of await caches.keys()) {
     if (k.startsWith(`${PREFIXO}v-`) && k !== meta?.cache) await caches.delete(k);
   }
 }
 
+let limpando = null;
 self.addEventListener('message', (e) => {
   const responder = (v) => e.ports[0]?.postMessage(v);
   if (e.data === 'conferir') e.waitUntil(conferir().then(responder, () => responder({ falhou: true })));
-  if (e.data === 'pronto') e.waitUntil(limpar());
+  if (e.data === 'pronto') e.waitUntil(limpando ||= limpar().finally(() => { limpando = null; }));
 });

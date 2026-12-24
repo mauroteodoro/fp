@@ -1,6 +1,7 @@
 // Calculadora de investimentos (dez/2026): quanto o dinheiro vira em cada
 // aplicação comum, com as taxas do Banco Central, que o app mantém em dia sozinho.
 import { html, montar, $ } from '../ui/dom.js';
+import { semInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { campoMoeda, campoNumero, segmento, formatarDigitacao } from '../ui/campos.js';
@@ -41,6 +42,7 @@ function situacao(taxas, consultando) {
   const ultima = taxas.em ? ` Última atualização: ${quando(taxas.em)}.` : '';
   if (taxas.faltam.length) {
     const nomes = TAXAS.filter(([k]) => taxas.faltam.includes(k)).map(([, nome]) => nome);
+    if (semInternet()) return `Sem internet. As taxas se atualizam quando ela voltar.${ultima}`;
     return `Banco Central sem resposta${nomes.length < TAXAS.length ? ` para ${nomes.join(', ')}` : ''}. O app vai tentar de novo sozinho.${ultima}`;
   }
   return `Banco Central. Atualizado ${quando(taxas.em).replace(/^(?=\d)/, 'em ')}`;

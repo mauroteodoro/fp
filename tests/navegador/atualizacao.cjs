@@ -25,6 +25,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     if (marcaMuda && req.headers['if-none-match'] === etag) { res.writeHead(304, cab); res.end(); return; }
     let corpo = fs.readFileSync(arq);
     if (arq.endsWith(process.env.RAIZ ? 'js/main.js' : 'dados/bancos.js')) corpo = Buffer.concat([corpo, Buffer.from(`\nglobalThis.__publicacao = ${versao};\n`)]);
+    if (arq.endsWith('arquivos.json')) corpo = Buffer.from(JSON.stringify({ ...JSON.parse(corpo), versao: `v${versao}` })); // a lista é sempre a da versão no ar
     res.writeHead(200, cab); res.end(corpo);
   }).listen(0);
   const url = `http://localhost:${servidor.address().port}/app/`;
@@ -82,9 +83,10 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   await pg.waitForFunction(() => globalThis.__publicacao === 4).catch(() => {});
   conferir(await noAr() === 4, 'Procurar atualização troca na hora');
 
-  // a marca do index.html não mudou, mas um arquivo sim: a varredura percebe
+  // a marca do index.html não mudou, mas um arquivo sim: a varredura percebe (na Cloudflare
+  // não acontece: a X-Versao é a soma de todos os arquivos)
   await pg.waitForSelector('.conf'); await esquecerRecarga();
-  marcaMuda = false; versao = 5;
+  marcaMuda = !!process.env.RAIZ; versao = 5;
   await abrir(); await esquecerRecarga();
   const envelhecer = () => pg.evaluate(async () => {
     const c = await caches.open('vard-meta'); const [k] = await c.keys(); const m = await (await c.match(k)).json();

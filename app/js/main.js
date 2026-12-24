@@ -3,7 +3,7 @@
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
 import { aoMudarSessao, sair, dadosDaConta, acessoUsado, gravando } from './firebase.js';
-import { carregarDados } from './dados/repositorio.js';
+import { carregarDados, carregarDoAparelho } from './dados/repositorio.js';
 import { montarCabecalho, definirNome, definirAvatar } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
 import { montarExtrato } from './telas/extrato.js';
@@ -17,7 +17,7 @@ import { montarCalendario } from './telas/calendario.js';
 import { montarInvestimentos } from './telas/investimentos.js';
 import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas, reenviarPendentes } from './dados/gravacao.js';
-import { temPendentes } from './dados/fila.js';
+import { temPendentes, entregue, insistir, quantasPedidas } from './dados/fila.js';
 import { limparCopias } from './dados/copia.js';
 import { ligarTaxas } from './dados/taxas.js';
 import { ligarReflexo } from './ui/reflexo.js';
@@ -52,7 +52,8 @@ import { travarZoom } from './ui/app-nativo.js';
 import { paginaPronta, fimDaAbertura, surgir } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
-import { ligarAtualizacao, telaPronta } from './ui/atualizacao.js';
+import { ligarAtualizacao, telaPronta, emUso } from './ui/atualizacao.js';
+import { ligarRede } from './ui/rede.js';
 
 aplicarTema();
 preCarregarLogos();
@@ -75,9 +76,10 @@ function falha(erro) {
   console.error('Norte: falha ao carregar dados', erro);
   montar(norte, html`<div class="norte-carregando">
     <h2>Não foi possível carregar seus dados</h2>
-    <p class="suave">Confira a conexão. Nada foi alterado.</p>
+    <p class="suave">${navigator.onLine ? 'Confira a conexão. Nada foi alterado.' : 'Neste aparelho, a primeira vez precisa de internet. Depois o Vard abre mesmo sem ela.'}</p>
     <button type="button" class="botao botao--branco" onclick="location.reload()">Tentar de novo</button>
   </div>`);
+  addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
 const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
@@ -203,7 +205,6 @@ addEventListener('vard:nao-salvou', () => {
   avisar('Não foi possível salvar a última mudança. Ela foi desfeita; confira a conexão e tente de novo.', 'erro');
   if (!folhaAberta()) refazerTela();
 });
-addEventListener('vard:sem-rede', () => avisar('Sem conexão. Está guardado no aparelho e será enviado quando ela voltar.'));
 /** O que o banco avisou enquanto o app estava fechado. */
 async function conferirChegadas() {
   if (!dadosAtuais || document.hidden) return;
@@ -325,37 +326,102 @@ app.addEventListener('click', (e) => {
 });
 /** Passou pelo login agora (e não voltou com a conta já aberta). */
 let veioDoLogin = false;
+const DEMOROU = 4000; // sem resposta até aqui, abre com o que está no aparelho
+const atualizarRede = ligarRede(app, () => dadosAtuais);
+
+/** Põe os dados na tela pela primeira vez. */
+function mostrarDados(dados) {
+  dadosAtuais = dados;
+  reenviarPendentes(dados);
+  // sem nome cadastrado, não usa o começo do e-mail como nome
+  definirNome(app, dados.perfil?.nome || dados.conta?.nome);
+  definirAvatar(app, dados);
+  atualizarRede();
+  // conta nova: direto ao passo a passo
+  const nova = veioDoLogin && semDados(dados);
+  if (nova) history.replaceState(history.state, '', '#/perfil/guia');
+  veioDoLogin = false;
+  // a conta nova nasceu na tela que mostra os termos; quem já tinha conta é perguntado depois
+  if (nova && !aceitou(dados)) guardarAceite(dados);
+  mostrarTela();
+  if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
+  paginaPronta();
+  telaPronta();
+}
+
+const perguntarAceite = (dados) => { if (dadosAtuais === dados && !aceitou(dados) && !folhaAberta()) pedirAceite(dados); };
+
+/** O que pode redesenhar a tela espera a abertura terminar. */
+async function depoisDeAbrir(dados) {
+  const daCopia = dados.doAparelho;
+  await fimDaAbertura();
+  if (!daCopia) perguntarAceite(dados);
+  ligarTaxas();
+  // com a tela já pronta e o aparelho à toa, as artes dos cartões ficam na memória
+  setTimeout(preCarregarCartoes, 2500);
+  if (daCopia) return; // pagar fatura com dados de antes poderia desfazer o que outro aparelho fez
+  await debitar(dados);
+  conferirChegadas();
+}
+
+const lembrarAcesso = (usuario, { conta }) => { acessoUsado(usuario).then((usado) => { conta.usado = usado; }); };
+
+let saiu = false;
+let abrindo = null;
+/** Sem internet (ou com ela lenta demais): abre com a cópia deste aparelho. */
+const abrirDoAparelho = () => (abrindo ||= (async () => {
+  if (enderecoAntigo()) return;
+  const dados = await carregarDoAparelho();
+  if (!dados || dadosAtuais || saiu) return;
+  mostrarDados(dados);
+  depoisDeAbrir(dados);
+})().catch((e) => console.warn('Vard: abrir do aparelho', e)).finally(() => { abrindo = null; }));
+
+let sincronizando = null;
+/** Aberto com a cópia: envia o que foi feito, busca o que mudou e acerta a tela sem atrapalhar quem está usando. */
+const sincronizar = (usuario) => (sincronizando ||= (async () => {
+  const dados = dadosAtuais;
+  const retrato = (d) => JSON.stringify([d.brutos.raiz, [...d.brutos.despesas].sort(([a], [b]) => (a < b ? -1 : 1)), d.brutos.contas, d.brutos.categorias]);
+  for (;;) {
+    await entregue();
+    const pedidas = quantasPedidas();
+    const novos = await insistir(() => carregarDados(usuario.uid, dadosDaConta(usuario)));
+    dados.doAparelho = 0;
+    atualizarRede();
+    await fimDaAbertura();
+    while (dadosAtuais === dados && quantasPedidas() === pedidas && emUso()) await new Promise((ok) => { setTimeout(ok, 1000); });
+    if (dadosAtuais !== dados) return;
+    if (quantasPedidas() !== pedidas) continue; // mudou algo enquanto lia: lê de novo
+    const mudou = retrato(novos) !== retrato(dados);
+    // no mesmo objeto: o que já está aberto segue valendo
+    Object.assign(dados, novos);
+    lembrarAcesso(usuario, dados);
+    if (mudou) { atualizarBarra(); refazerTela(); }
+    break;
+  }
+  perguntarAceite(dados);
+  await debitar(dados);
+  conferirChegadas();
+})().catch((e) => console.warn('Vard: acertar com o Firebase', e)).finally(() => { sincronizando = null; }));
+
 carregando();
+setTimeout(abrirDoAparelho, navigator.onLine ? DEMOROU : 0);
 aoMudarSessao(async (usuario) => {
   if (enderecoAntigo()) { telaMudou(norte); paginaPronta(); return; }
-  if (!usuario) { veioDoLogin = true; dadosAtuais = null; limparCopias(); esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  saiu = !usuario;
+  if (!usuario) { veioDoLogin = true; dadosAtuais = null; limparCopias(); esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); atualizarRede(); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  if (dadosAtuais && dadosAtuais.uid !== usuario.uid) dadosAtuais = null;
+  if (dadosAtuais?.doAparelho) { sincronizar(usuario); return; }
   carregando();
   try {
-    const dados = await carregarDados(usuario.uid);
-    dados.conta = dadosDaConta(usuario);
-    acessoUsado(usuario).then((usado) => { dados.conta.usado = usado; });
-    dadosAtuais = dados;
-    reenviarPendentes(dados);
-    // sem nome cadastrado, não usa o começo do e-mail como nome
-    definirNome(app, dados.perfil?.nome || dados.conta.nome);
-    definirAvatar(app, dados);
-    // conta nova: direto ao passo a passo
-    const nova = veioDoLogin && semDados(dados);
-    if (nova) history.replaceState(history.state, '', '#/perfil/guia');
-    veioDoLogin = false;
-    // a conta nova nasceu na tela que mostra os termos; quem já tinha conta é perguntado abaixo
-    if (nova && !aceitou(dados)) guardarAceite(dados);
-    mostrarTela();
-    if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
-    paginaPronta();
-    telaPronta();
-    // o que pode redesenhar a tela espera a abertura terminar
-    await fimDaAbertura();
-    if (dadosAtuais === dados && !aceitou(dados) && !folhaAberta()) pedirAceite(dados);
-    ligarTaxas();
-    await debitar(dados);
-    conferirChegadas();
-    // com a tela já pronta e o aparelho à toa, as artes dos cartões ficam na memória
-    setTimeout(preCarregarCartoes, 2500);
-  } catch (e) { falha(e); paginaPronta(); }
+    const dados = await carregarDados(usuario.uid, dadosDaConta(usuario));
+    if (dadosAtuais) { sincronizar(usuario); return; } // a cópia abriu enquanto isso
+    lembrarAcesso(usuario, dados);
+    mostrarDados(dados);
+    await depoisDeAbrir(dados);
+  } catch (e) {
+    if (!dadosAtuais) await abrirDoAparelho();
+    if (dadosAtuais) { sincronizar(usuario); return; }
+    falha(e); paginaPronta();
+  }
 });

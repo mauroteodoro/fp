@@ -8,6 +8,19 @@
 }
 .cabecalho__marca { min-width: 0; display: flex; align-items: center; gap: 16px; color: var(--texto); }
 .cabecalho__nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; font-weight: 600; letter-spacing: .01em; }
+.cabecalho__quem { min-width: 0; display: grid; justify-items: start; }
+.cabecalho__quem .cabecalho__nome { max-width: 100%; }
+/* sem internet: uma linha pequena sob o nome, com área de toque maior que o texto */
+.cabecalho__rede { position: relative; max-width: 100%; white-space: nowrap; overflow: visible; font-size: 12px; line-height: 16px; color: var(--atencao); }
+.cabecalho__rede[hidden] { display: none; }
+.cabecalho__rede::after { content: ""; position: absolute; inset: -4px -12px -14px; }
+.rede { display: grid; gap: 16px; }
+.rede h3 { margin: 8px 0 -8px; font-size: 15px; font-weight: 600; }
+.rede ul { margin: 0; padding: 0; list-style: none; }
+.rede li { padding: 12px 0; border-top: 1px solid var(--borda); }
+.rede li:first-child { border-top: 0; }
+.rede__fila { display: flex; gap: 10px; padding: 14px 16px; border-radius: var(--raio-p); background: var(--sutil); }
+.rede__fila svg { flex: none; margin-top: 2px; }
 .conta-botao { position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--cartao); color: var(--texto); transition: background-color .3s var(--suave); }
 .conta-botao [data-avatar], .conta-botao .logo { grid-area: 1 / 1; transition: opacity .4s var(--suave); }
 .conta-botao [data-avatar] { display: block; width: 40px; height: 40px; }

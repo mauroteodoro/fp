@@ -58,12 +58,16 @@ export function oQueMudou(copia, registro, agora = Date.now()) {
   return [...novos];
 }
 
-/** Aplica na cópia o que esta gravação mudou e lembra que ela já foi vista. */
+/** Aplica na cópia o que esta gravação mudou e, com `id`, lembra que ela já foi vista. */
 export function aplicarNaCopia(copia, passos, id) {
   for (const p of passos) {
+    if (p.tipo === 'campos' && p.caminho.length === 2 && copia.raiz) {
+      const { mudancas: _registro, ...campos } = p.dados;
+      Object.assign(copia.raiz, campos);
+    }
     if (!tocado(p)) continue;
     const [, , colecao, doc] = p.caminho;
     if (p.tipo === 'apagar') copia[colecao].delete(doc); else copia[colecao].set(doc, p.dados);
   }
-  copia.vistos.add(id);
+  if (id) copia.vistos.add(id);
 }

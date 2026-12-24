@@ -4,7 +4,7 @@
 // Cada seção: [título, [parágrafos]]; um parágrafo em lista vira tópicos.
 
 /** O dia em que estes textos passam a valer (AAAA-MM-DD). */
-export const VERSAO = '2026-12-24';
+export const VERSAO = '2026-12-25';
 
 /** Quem responde pelo Vard. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
 export const RESPONSAVEL = { nome: 'Mauro Teodoro dos Santos Júnior', documento: '', email: 'mauroteojunior@gmail.com' };
@@ -117,7 +117,7 @@ export const PRIVACIDADE = {
     ]],
     ['O que fica no seu aparelho', [
       'O PIN (guardado embaralhado), a escolha de tema, o jeito do assistente falar e o que ele aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Vard nunca os recebe.',
-      'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus lançamentos, contas e categorias, para o app abrir mais rápido. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
+      'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus dados (nome, e-mail, foto, perfil, salário, metas, cartões, lançamentos, contas e categorias), para o app abrir mais rápido e funcionar sem internet. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
       'O app usa o armazenamento do navegador para funcionar. Não usa cookies de propaganda nem ferramentas que medem o seu comportamento.',
     ]],
     ['Para que usamos e com que base na lei', [

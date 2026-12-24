@@ -114,6 +114,7 @@ function trancar({ comPin = pin.pinAbre() } = {}) {
     biometria: pin.usaBiometria(),
     lado: soRosto && pin.temPin() ? ['Usar o PIN', () => { aberto.fechar(); trancar({ comPin: true }); }] : [soRosto ? `Não consigo usar ${pin.artigoDaBiometria()}` : 'Esqueci o PIN', async ({ dizer }) => {
       // sai da conta: para voltar, a pessoa prova quem é pelo login, e o bloqueio antigo some
+      if (!navigator.onLine) { dizer('Sem internet não daria para entrar de novo. Tente quando ela voltar.'); return; }
       if (!avisou) { avisou = true; dizer(`Toque de novo para sair da conta. Seus dados ficam salvos: é só entrar${soRosto ? ' de novo' : ' e criar outro PIN'}.`); return; }
       await sairDaConta();
     }],

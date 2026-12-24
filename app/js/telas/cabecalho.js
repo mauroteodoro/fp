@@ -49,7 +49,10 @@ export function montarCabecalho(raiz) {
   <header class="cabecalho">
     <div class="cabecalho__marca">
       <a class="botao-ajustes conta-botao" href="#/ajustes" aria-label="Configurações" title="Configurações"><span data-avatar></span>${logo(20)}</a>
-      <a class="cabecalho__nome" href="#/ajustes" data-saudacao>${saudacao(nomeGuardado())}</a>
+      <div class="cabecalho__quem">
+        <a class="cabecalho__nome" href="#/ajustes" data-saudacao>${saudacao(nomeGuardado())}</a>
+        <button type="button" class="cabecalho__rede" data-rede hidden></button>
+      </div>
     </div>
     <div class="cabecalho__acoes">
       <button type="button" class="botao-redondo botao-busca" data-buscar aria-label="Buscar lançamentos" title="Buscar">${icone('busca', 18)}</button>
@@ -69,7 +72,7 @@ export function montarCabecalho(raiz) {
     // o V da abertura pousa no círculo e depois dá lugar à pessoa
     const conta = raiz.querySelector('.conta-botao');
     conta.classList.add('com-v');
-    tocarAbertura(conta.querySelector('.logo'), [raiz.querySelector('.cabecalho__nome'), raiz.querySelector('.cabecalho__acoes')])
+    tocarAbertura(conta.querySelector('.logo'), [raiz.querySelector('.cabecalho__quem'), raiz.querySelector('.cabecalho__acoes')])
       .then(() => setTimeout(() => conta.classList.remove('com-v'), 60));
   }
 }

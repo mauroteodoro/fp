@@ -4,6 +4,7 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
+import { semInternet, faltaInternet } from '../ui/rede.js';
 import { planilha } from '../motor/conquistas.js';
 import { listarBackups, criarBackupManual, apagarBackup, restaurarBackup, montarSnapshot, NOME_BACKUP_NORTE } from '../dados/gravacao.js';
 
@@ -33,7 +34,7 @@ export function montarBackup(alvo, dados) {
 
       <h2 class="cat-sub">Checkpoints</h2>
       <button type="button" class="botao botao--branco" data-criar>${icone('mais', 18)}<span class="rot">Salvar checkpoint agora</span></button>
-      ${!lista ? html`<p class="ini-nota">Carregando…</p>` : !lista.length ? html`<p class="ini-nota">Nenhum checkpoint ainda. Salve o primeiro antes de uma mudança grande.</p>`
+      ${!lista ? html`<p class="ini-nota">${semInternet() ? 'Sem internet. Seus checkpoints aparecem quando ela voltar; baixar os dados funciona.' : 'Carregando…'}</p>` : !lista.length ? html`<p class="ini-nota">Nenhum checkpoint ainda. Salve o primeiro antes de uma mudança grande.</p>`
       : html`<ol class="bkp-trilha">${lista.map((b, i) => html`<li>
           <span class="bkp-no">${lista.length - i}</span>
           <button type="button" class="bkp-ponto" data-ver="${b.id}"><span><b>${b.data || '—'}</b><small>${b.nome} · ${b.resumo?.despesas ?? '?'} lançamentos · ${b.resumo?.contas ?? '?'} contas</small></span>${icone('seta', 16)}</button></li>`)}</ol>`}
@@ -45,6 +46,7 @@ export function montarBackup(alvo, dados) {
   };
 
   const carregar = async () => {
+    if (semInternet()) { addEventListener('online', () => { if (raiz.isConnected) { desenhar(); carregar(); } }, { once: true }); return; }
     try { lista = await listarBackups(dados.uid); } catch (e) { console.error(e); lista = []; avisar('Não consegui ler os checkpoints.', 'erro'); }
     desenhar();
   };
@@ -65,6 +67,7 @@ export function montarBackup(alvo, dados) {
         if (!bt || ocupado) return;
         const acao = bt.hasAttribute('data-voltar') ? 'voltar' : 'apagar';
         if (confirmando !== acao) { confirmando = acao; bt.querySelector('.rot').textContent = acao === 'voltar' ? 'Tocar de novo para voltar' : 'Tocar de novo para apagar'; return; }
+        if (faltaInternet('Precisa de internet para isso.')) return;
         ocupado = true; bt.disabled = true;
         try {
           if (acao === 'voltar') {
@@ -90,6 +93,7 @@ export function montarBackup(alvo, dados) {
     else if (b.hasAttribute('data-planilha')) baixar(`vard-lancamentos-${dia}.csv`, planilha(dados), 'text/csv');
     else if (b.hasAttribute('data-copia')) baixar(`vard-copia-${dia}.json`, JSON.stringify(montarSnapshot(dados), null, 2), 'application/json');
     else if (b.hasAttribute('data-criar') && !ocupado) {
+      if (faltaInternet('Salvar um checkpoint precisa de internet.')) return;
       ocupado = true; b.disabled = true;
       try { await criarBackupManual(dados); avisar('Checkpoint salvo!', 'sucesso'); await carregar(); } catch (erro) {
         console.error('Norte: falha ao criar checkpoint', erro);

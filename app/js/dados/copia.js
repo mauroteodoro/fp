@@ -1,5 +1,6 @@
-// A cópia dos lançamentos, contas e categorias guardada neste aparelho (IndexedDB),
-// para não reler tudo do Firebase a cada abertura. Só entra aqui o que o Firebase já
+// A cópia dos dados guardada neste aparelho (IndexedDB): lançamentos, contas, categorias,
+// o documento principal (`raiz`) e o nome, e-mail e foto da conta (`conta`). Serve para não
+// reler tudo do Firebase a cada abertura e para abrir sem internet. Só entra aqui o que o Firebase já
 // confirmou; o que ainda está a caminho fica em dados/fila.js. Existe uma cópia só, da
 // pessoa que está na conta, e ela sai ao sair da conta ou apagar a conta.
 // Sem IndexedDB o app funciona igual: apenas lê tudo, como antes.
@@ -36,7 +37,7 @@ async function usar(modo, fn) {
     t.onerror = t.onabort = () => erro(t.error);
   });
 }
-const comLimite = (promessa) => Promise.race([promessa, new Promise((_, erro) => { setTimeout(() => erro(new Error('o aparelho demorou')), ESPERA_MAX); })]);
+const comLimite = (promessa, ms = ESPERA_MAX) => Promise.race([promessa, new Promise((_, erro) => { setTimeout(() => erro(new Error('o aparelho demorou')), ms); })]);
 const semCopia = (e) => { console.warn('Vard: cópia no aparelho', e?.name || e); return null; };
 
 /** A cópia desta pessoa, ou null. */
@@ -44,6 +45,19 @@ export async function lerCopia(uid) {
   try {
     const c = await comLimite(usar('readonly', (s) => s.get(uid)));
     return c?.formato === FORMATO ? c : null;
+  } catch (e) { return semCopia(e); }
+}
+
+/**
+ * De quem é a cópia deste aparelho e o que há nela: { uid, copia }, ou null. É o que abre
+ * o app sem internet. Quem sai da conta leva a cópia junto; por isso, se ela existe, a
+ * pessoa ainda está na conta. As cópias de antes de o app guardar a `raiz` não servem.
+ */
+export async function copiaDoAparelho() {
+  try {
+    const [uid] = await comLimite(usar('readonly', (s) => s.getAllKeys()), 5000);
+    const c = uid && await comLimite(usar('readonly', (s) => s.get(uid)), 5000);
+    return c?.formato === FORMATO && c.raiz ? { uid, copia: c } : null;
   } catch (e) { return semCopia(e); }
 }
 
@@ -59,7 +73,7 @@ export async function guardarCopia(uid, copia, quando) {
 /** O Firebase confirmou estes passos: a cópia passa a tê-los. */
 export async function confirmarNaCopia(uid, passos, id) {
   try {
-    await usar('readwrite', (s) => {
+    await comLimite(usar('readwrite', (s) => {
       const r = s.get(uid);
       r.onsuccess = () => {
         const c = r.result;
@@ -67,7 +81,7 @@ export async function confirmarNaCopia(uid, passos, id) {
         aplicarNaCopia(c, passos, id);
         s.put(c, uid);
       };
-    });
+    }));
   } catch (e) { semCopia(e); } // sem a marca de vista, a próxima abertura relê estes
 }
 
