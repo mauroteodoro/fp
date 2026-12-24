@@ -25,7 +25,7 @@ let aba = 'saidas';
 /** O mês com o que está lançado e as entradas que o simulador calcula. */
 const doMes = (dados, hoje) => extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
 
-/** Uma linha do extrato (também usada pelo Calendário). */
+/** Uma linha do extrato (também usada pelo Dia a dia). */
 export function linhaExtrato(l, contas) {
   return linha(l, contas, ABAS[l._receita ? 'entradas' : 'saidas']);
 }

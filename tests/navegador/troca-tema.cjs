@@ -16,7 +16,7 @@ const barras = (pg) => pg.evaluate(() => {
   await Promise.all(['claro', 'escuro'].map(async (tema) => {
     const { ctx, pg } = await abrir({ tema });
     await pg.evaluate(() => { location.hash = '#/calendario'; });
-    await pg.waitForSelector('.cal-grade');
+    await pg.waitForSelector('.cal-fita');
     await pg.evaluate(() => scrollTo(0, 260));
     await pg.waitForSelector('body.rolou'); await pg.waitForTimeout(400);
     const antes = await barras(pg);
