@@ -6,7 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const raiz = path.resolve(__dirname, '../..');
+const raiz = path.resolve(__dirname, '../..', process.env.RAIZ || '.'); // RAIZ=publicado confere o que vai para a Cloudflare
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
 const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
 
@@ -23,7 +23,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     const cab = { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream', 'Cache-Control': 'max-age=600', ETag: etag, 'Last-Modified': new Date(Date.UTC(2026, 11, 24, 4, versao)).toUTCString() };
     if (marcaMuda && req.headers['if-none-match'] === etag) { res.writeHead(304, cab); res.end(); return; }
     let corpo = fs.readFileSync(arq);
-    if (arq.endsWith('dados/bancos.js')) corpo = Buffer.concat([corpo, Buffer.from(`\nglobalThis.__publicacao = ${versao};\n`)]);
+    if (arq.endsWith(process.env.RAIZ ? 'js/main.js' : 'dados/bancos.js')) corpo = Buffer.concat([corpo, Buffer.from(`\nglobalThis.__publicacao = ${versao};\n`)]);
     res.writeHead(200, cab); res.end(corpo);
   }).listen(0);
   const url = `http://localhost:${servidor.address().port}/app/`;

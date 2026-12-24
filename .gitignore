@@ -1,1 +1,4 @@
 prints/*.png
+node_modules/
+publicado/
+.wrangler/

@@ -1,0 +1,57 @@
+// Monta em publicado/ o que vai para o ar na Cloudflare: o código junto num arquivo
+// só, sem comentários e com os nomes encurtados. O que é de trabalho (testes, tools,
+// servidor, README) fica de fora. Uso: npm run publicar (o wrangler.toml já chama).
+import { build, transform } from 'esbuild';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const raiz = path.resolve(import.meta.dirname, '..');
+const saida = path.join(raiz, 'publicado');
+const de = (...p) => path.join(raiz, ...p);
+const para = (...p) => path.join(saida, ...p);
+const DIREITOS = '/*! © Mauro Teodoro. Todos os direitos reservados. Cópia não autorizada. */';
+
+fs.rmSync(saida, { recursive: true, force: true });
+fs.mkdirSync(para('app'), { recursive: true });
+
+// arquivos que vão como estão
+for (const p of ['assets', 'app/marca', 'app/guia', 'app/manifest.webmanifest']) fs.cpSync(de(p), para(p), { recursive: true });
+
+const comum = { bundle: true, minify: true, legalComments: 'none', banner: { js: DIREITOS, css: DIREITOS }, logLevel: 'warning', charset: 'utf8' };
+await build({ ...comum, entryPoints: [de('app/js/main.js')], outfile: para('app/js/main.js'), format: 'esm', target: 'es2022', external: ['https://*'], banner: { js: DIREITOS } });
+
+// os estilos, na mesma ordem do index.html
+let pagina = fs.readFileSync(de('app/index.html'), 'utf8');
+const ESTILO = /^ *<link rel="stylesheet" href="(estilo\/[\w-]+\.css)">\n/gm;
+const estilos = [...pagina.matchAll(ESTILO)].map((m) => m[1]);
+if (!estilos.length) throw new Error('não achei os estilos no index.html');
+await build({
+  ...comum, banner: { css: DIREITOS }, external: ['*.png', '*.webp'], outfile: para('app/estilo/vard.css'),
+  stdin: { contents: estilos.map((e) => `@import "./${e}";`).join('\n'), loader: 'css', resolveDir: de('app') },
+});
+let primeiro = true;
+pagina = pagina.replace(ESTILO, () => { const r = primeiro ? '  <link rel="stylesheet" href="estilo/vard.css">\n' : ''; primeiro = false; return r; })
+  .replace(/<!--[\s\S]*?-->\n?/g, '');
+const sw = await transform(fs.readFileSync(de('app/sw.js'), 'utf8'), { minify: true, legalComments: 'none' });
+fs.writeFileSync(para('app/sw.js'), sw.code);
+fs.writeFileSync(para('index.html'), fs.readFileSync(de('index.html'), 'utf8').replace(/ *<!--[\s\S]*?-->\n?/g, ''));
+
+// a marca da versão entra no index.html: mudou qualquer arquivo, muda o ETag dele
+const todos = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? todos(path.join(d, f.name)) : [path.join(d, f.name)])).sort();
+const soma = createHash('sha256').update(pagina);
+for (const f of todos(saida)) soma.update(path.relative(saida, f)).update(fs.readFileSync(f));
+const versao = soma.digest('hex').slice(0, 12);
+fs.writeFileSync(para('app/index.html'), pagina.replace('<title>', `<meta name="versao" content="${versao}">\n  <title>`));
+
+fs.writeFileSync(para('_headers'), `/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+/app/
+  X-Publicado: ${new Date().toUTCString()}
+`);
+fs.writeFileSync(para('robots.txt'), 'User-agent: *\nDisallow: /\n');
+
+const tamanho = todos(saida).reduce((s, f) => s + fs.statSync(f).size, 0);
+console.log(`publicado/ pronto: versão ${versao}, ${todos(saida).length} arquivos, ${(tamanho / 1e6).toFixed(1)} MB`);

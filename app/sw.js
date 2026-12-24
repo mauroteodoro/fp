@@ -1,9 +1,8 @@
-// Deixa o Vard sempre na última versão publicada. O GitHub Pages manda o
-// navegador guardar cada arquivo por 10 minutos; sem isto, quem abre o app logo
-// depois de uma publicação ainda vê a anterior.
+// Deixa o Vard sempre na última versão publicada, sem esperar o navegador
+// desistir do que guardou, e abre com o que está no aparelho se a rede falhar.
 //
 // Cada publicação tem o próprio cache, reconhecida pela marca (ETag ou data) do
-// index.html, que muda a cada publicação. Ao abrir, a marca é conferida na rede:
+// index.html, que muda a cada publicação (tools/publicar.mjs). Ao abrir, a marca é conferida na rede:
 // se mudou, todos os arquivos são buscados de novo; se não, saem do aparelho na
 // hora. Com o app aberto, a página pede para conferir (js/ui/atualizacao.js).
 // Nada dos dados da pessoa passa por aqui: só os arquivos do app e bibliotecas.
@@ -18,7 +17,9 @@ const ENTRE_VARREDURAS = 10 * 60 * 1000;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
-const marcaDe = (r) => r.headers.get('etag') || r.headers.get('last-modified') || '';
+const marcaDe = (r) => r.headers.get('etag')?.replace(/^W\//, '') || r.headers.get('last-modified') || '';
+/** Quando foi publicado: a Cloudflare não manda a data, então ela vai em X-Publicado. */
+const dataDe = (r) => r.headers.get('x-publicado') || r.headers.get('last-modified');
 const nomeDo = (marca) => `${PREFIXO}v-${marca.replace(/[^\w.-]/g, '')}`;
 
 async function lerMeta() {
@@ -31,7 +32,7 @@ const buscarInicio = () => fetch(INICIO, { cache: 'no-cache' });
 /** Passa a servir a versão desta resposta (o index.html novo). */
 async function trocarPara(resposta) {
   const marca = marcaDe(resposta);
-  const meta = { marca, cache: `${nomeDo(marca)}-${Date.now()}`, publicada: resposta.headers.get('last-modified'), varrida: Date.now() };
+  const meta = { marca, cache: `${nomeDo(marca)}-${Date.now()}`, publicada: dataDe(resposta), varrida: Date.now() };
   await (await caches.open(meta.cache)).put(INICIO, resposta);
   await guardarMeta(meta);
 }
@@ -112,7 +113,7 @@ async function conferir() {
   const meta = await lerMeta();
   const r = await buscarInicio();
   if (!r.ok) return { nova: false, publicada: meta?.publicada };
-  if (!meta) { await trocarPara(r); return { nova: false, publicada: r.headers.get('last-modified') }; }
+  if (!meta) { await trocarPara(r); return { nova: false, publicada: dataDe(r) }; }
   if (meta.marca !== marcaDe(r)) return { nova: true, publicada: meta.publicada };
   if (Date.now() - meta.varrida > ENTRE_VARREDURAS) {
     const nova = await algumMudou(meta);
