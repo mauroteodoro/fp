@@ -2,12 +2,11 @@
 // e, por fim, o que ficou neste aparelho. Não tem volta nem backup. O acesso só sai
 // quando uma nova leitura mostra que não sobrou nada: sem ele, ninguém mais alcança
 // os dados para apagar.
-import { usuarioAtual, enderecoDocumentos, escrever, apagarAcesso } from '../firebase.js';
+import { usuarioAtual, enderecoDocumentos, escrever, apagarAcesso, SUBCOLECOES } from '../firebase.js';
 import { entregue } from './fila.js';
 import { chaveDaCaixa } from './caixa.js';
 import { desligarNumero } from './numero.js';
 
-const SUBCOLECOES = ['despesas', 'contas', 'categorias', 'anexos', 'backups'];
 const POR_VEZ = 20;
 const ESPERA_MAX = 60 * 1000;
 

@@ -60,13 +60,14 @@ const PROVS = {
   password: { providerId: 'password', email: 'mauro@exemplo.com', photoURL: null },
   'google.com': { providerId: 'google.com', email: 'mauro@exemplo.com', displayName: 'Mauro Teodoro', photoURL: FOTO },
 };
-const criar = (uid, provs) => ({ uid, email: 'mauro@exemplo.com', providerData: provs.map((p) => PROVS[p]), metadata: { creationTime: new Date().toUTCString() }, getIdToken: async () => 'token-falso', getIdTokenResult: async () => ({ signInProvider: provs[0] }) });
+const criar = (uid, provs) => ({ uid, email: 'mauro@exemplo.com', emailVerified: true, reload: async () => {}, providerData: provs.map((p) => PROVS[p]), metadata: { creationTime: new Date().toUTCString() }, getIdToken: async () => 'token-falso', getIdTokenResult: async () => ({ signInProvider: provs[0] }) });
 const auth = { currentUser: null };
 const entrarComo = (u) => { auth.currentUser = u; if (u) sessionStorage.setItem('falso:logado', u.uid); else sessionStorage.removeItem('falso:logado'); ouvintes.forEach((f) => f(u)); };
 if (sessionStorage.getItem('falso:logado')) auth.currentUser = criar('teste', ['password']);
 
 // firebase-app
-export const initializeApp = () => ({});
+export const initializeApp = (_o, nome) => ({ nome });
+export const deleteApp = async () => {};
 // firebase-auth
 export const getAuth = () => auth;
 export const onAuthStateChanged = (_a, fn) => { ouvintes.push(fn); setTimeout(() => fn(auth.currentUser), 50); return () => {}; };
@@ -77,6 +78,16 @@ export async function signInWithEmailAndPassword(_a, _email, senha) {
   entrarComo(u);
   return { user: u };
 }
+export async function createUserWithEmailAndPassword(_a, email) {
+  if (sessionStorage.getItem('falso:popup') === 'desligado') throw erro('auth/admin-restricted-operation');
+  if (email === 'mauro@exemplo.com') throw erro('auth/email-already-in-use');
+  const u = { ...criar('novo', []), email, emailVerified: false, providerData: [{ providerId: 'password', email }], getIdTokenResult: async () => ({ signInProvider: 'password' }) };
+  u.reload = async () => { u.emailVerified = !!window.__confirmouEmail; };
+  entrarComo(u);
+  return { user: u };
+}
+export async function updateProfile(u, { displayName }) { await new Promise((ok) => setTimeout(ok, 300)); u.displayName = displayName; }
+export async function sendEmailVerification(u) { (window.__confirmacoes ||= []).push(u.email); }
 class Provedor { constructor(id = 'google.com') { this.providerId = id; } setCustomParameters() {} addScope() {} static credentialFromResult(r) { return { id: r.providerId }; } static credentialFromError(e) { return { id: e.prov }; } }
 export { Provedor as GoogleAuthProvider };
 // 'falso:popup' escolhe o que a janela faz: 'nova' (conta sem dados), 'existe' (e-mail com senha), 'desligado' ou a conta de sempre.
@@ -88,15 +99,22 @@ export async function signInWithPopup(_a, prov) {
   entrarComo(u);
   return { user: u, providerId: prov.providerId };
 }
-export async function linkWithPopup(u, prov) { if (sessionStorage.getItem('falso:popup') === 'desligado') throw erro('auth/operation-not-allowed'); u.providerData.push(PROVS[prov.providerId]); return { user: u }; }
+export async function linkWithPopup(u, prov) {
+  if (sessionStorage.getItem('falso:popup') === 'desligado') throw erro('auth/operation-not-allowed');
+  if (/^ocupada/.test(sessionStorage.getItem('falso:popup')) && window.__apagouAcesso !== 'novo') throw erro('auth/credential-already-in-use', { prov: prov.providerId });
+  u.providerData.push(PROVS[prov.providerId]); return { user: u }; }
 export async function linkWithCredential(u, cred) { window.__conectou = cred.id; u.providerData.push(PROVS[cred.id]); return { user: u }; }
 export class EmailAuthProvider { static credential(email, senha) { return { email, senha }; } }
 export async function reauthenticateWithCredential(u, { senha }) { if (senha !== 'certa') throw erro('auth/invalid-credential'); window.__confirmou = 'senha'; }
 export async function reauthenticateWithPopup() { if (sessionStorage.getItem('falso:popup') === 'outra') throw erro('auth/user-mismatch'); window.__confirmou = 'google'; }
 export async function deleteUser(u) {
-  if (u.uid === 'teste' && !window.__confirmou) throw erro('auth/requires-recent-login'); window.__apagouAcesso = u.uid; entrarComo(null); }
+  if (u.uid === 'teste' && !window.__confirmou) throw erro('auth/requires-recent-login'); window.__apagouAcesso = u.uid; if (!u.aParte) entrarComo(null); }
 export async function signOut() { entrarComo(null); }
 export async function sendPasswordResetEmail() {}
+// 'falso:popup' = 'ocupada' (o acesso do Google está vazio) ou 'ocupada-com-dados': ao conectar, o Google já é de outro acesso.
+export const inMemoryPersistence = {};
+export const initializeAuth = () => ({});
+export async function signInWithCredential(_a, cred) { const u = criar('novo', [cred.id]); u.aParte = true; return { user: u }; }
 // firebase-firestore
 export const getFirestore = () => ({});
 export const doc = (_db, ...p) => ({ caminho: p.join('/') });
@@ -106,7 +124,8 @@ export async function getDoc(ref) {
   const d = DADOS[ref.caminho] ?? (DADOS[p.slice(0, -1).join('/')] || []).find?.((x) => String(x.id) === p[p.length - 1]);
   return { exists: () => !!d, data: () => structuredClone(d) };
 }
-export async function getDocs(ref) { const l = DADOS[ref.caminho] || []; return { forEach: (fn) => l.forEach((d) => fn({ id: nomeDoc(d), data: () => { const { __doc, ...x } = structuredClone(d); return x; } })) }; }
+export async function getDocs(ref) { const l = DADOS[ref.caminho] || []; return { empty: !l.length, forEach: (fn) => l.forEach((d) => fn({ id: nomeDoc(d), data: () => { const { __doc, ...x } = structuredClone(d); return x; } })) }; }
+export { getDoc as getDocFromServer, getDocs as getDocsFromServer };
 // `__doc`: nome do documento quando é diferente do `id` de dentro (lançamentos antigos)
 const nomeDoc = (d) => d.__doc ?? String(d.id);
 const pai = (caminho) => caminho.split('/').slice(0, -1).join('/');
