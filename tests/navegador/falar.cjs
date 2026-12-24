@@ -26,25 +26,31 @@ const ROTAS = async (ctx) => {
   for (const [tema, largura, altura] of [['claro', 390, 844], ['escuro', 320, 640], ['claro', 1366, 768]]) {
     pedidos.length = 0;
     const { pg, ctx } = await t.abrir({ tema, largura, altura, rotas: ROTAS, ignorar: /status of (429|502)/ });
+    // no computador, o Assistente fica no menu do lado
+    const abrirAssistente = async () => { if (largura >= 1024) return pg.click('.barra-telas [data-assistente]'); await pg.click('.barra-telas [data-mais]'); return pg.click('[data-assistente-mais]'); };
     const valor = () => pg.inputValue('.as-caixa textarea');
     const parado = async () => { await pg.waitForSelector('.as-voz', { state: 'hidden' }); };
     const falar = async (ms = 1200) => { await pg.click('[data-falar-aqui]'); await pg.waitForSelector('[data-voz-pronto]'); await pg.waitForTimeout(ms); };
 
-    await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais');
-    await pg.waitForTimeout(500); // a folha entra deslizando
-    const m = await pg.evaluate(() => {
-      const r = (s) => document.querySelector(s).getBoundingClientRect();
-      const ia = r('.mais__ia'), grade = r('.mais'), ic = r('.mais__ia-ic'), nome = r('.mais__ia > span:last-child');
-      const outros = [...document.querySelectorAll('.mais__item:not(.mais__ia)')].map((e) => e.getBoundingClientRect().bottom);
-      return { inteira: Math.abs(ia.width - grade.width) < 1, embaixo: ia.top >= Math.max(...outros), desvio: Math.abs((ic.left + nome.right) / 2 - (ia.left + ia.right) / 2) };
-    });
-    t.conferir(m.inteira && m.embaixo && m.desvio < 1, `Assistente em Mais: ${JSON.stringify(m)}`);
-    await t.semVazar(pg, '.mais__item', `mais ${largura}`);
-    const cortados = await pg.$$eval('.mais__item', (l) => l.filter((e) => e.scrollWidth > e.clientWidth && !e.matches('.mais__ia')).map((e) => e.textContent.trim()));
-    t.conferir(!cortados.length, `nome cortado em Mais: ${cortados}`);
-    await pg.waitForTimeout(900); await t.print(pg, `mais-${tema}-${largura}`);
-    await pg.waitForTimeout(700);
-    await pg.click('[data-assistente-mais]'); await pg.waitForSelector('.as-caixa');
+    if (largura >= 1024) await pg.click('.barra-telas [data-assistente]'); // no computador, o Assistente fica no menu do lado
+    else {
+      await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais');
+      await pg.waitForTimeout(500); // a folha entra deslizando
+      const m = await pg.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const ia = r('.mais__ia'), grade = r('.mais'), ic = r('.mais__ia-ic'), nome = r('.mais__ia > span:last-child');
+        const outros = [...document.querySelectorAll('.mais__item:not(.mais__ia)')].map((e) => e.getBoundingClientRect().bottom);
+        return { inteira: Math.abs(ia.width - grade.width) < 1, embaixo: ia.top >= Math.max(...outros), desvio: Math.abs((ic.left + nome.right) / 2 - (ia.left + ia.right) / 2) };
+      });
+      t.conferir(m.inteira && m.embaixo && m.desvio < 1, `Assistente em Mais: ${JSON.stringify(m)}`);
+      await t.semVazar(pg, '.mais__item', `mais ${largura}`);
+      const cortados = await pg.$$eval('.mais__item', (l) => l.filter((e) => e.scrollWidth > e.clientWidth && !e.matches('.mais__ia')).map((e) => e.textContent.trim()));
+      t.conferir(!cortados.length, `nome cortado em Mais: ${cortados}`);
+      await pg.waitForTimeout(900); await t.print(pg, `mais-${tema}-${largura}`);
+      await pg.waitForTimeout(700);
+      await pg.click('[data-assistente-mais]');
+    }
+    await pg.waitForSelector('.as-caixa');
     await pg.waitForTimeout(400);
     t.conferir(await pg.evaluate(() => innerHeight - document.querySelector('.as-caixa').getBoundingClientRect().bottom < 40), 'a caixa não está presa embaixo');
     await t.print(pg, `conversa-${tema}-${largura}`);
@@ -87,7 +93,7 @@ const ROTAS = async (ctx) => {
     await pg.evaluate(() => { window.__mic.nega = false; window.__mic.volume = 0.2; });
     await falar(); await t.fecharFolha(pg);
     t.conferir(await pg.evaluate(() => window.__mic.abertos === window.__mic.parados) && pedidos.length === 3, 'fechou a conversa com o microfone ligado');
-    await pg.click('.barra-telas [data-mais]'); await pg.click('[data-assistente-mais]'); await pg.waitForSelector('.as-caixa');
+    await abrirAssistente(); await pg.waitForSelector('.as-caixa');
     resposta = () => ({ status: 429, json: { erro: 'cota' } });
     await falar(); await pg.click('[data-voz-pronto]'); await parado();
     t.conferir(/volta às 21h/.test(await t.texto(pg, '#avisos')), 'não diz quando a voz volta');

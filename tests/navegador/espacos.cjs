@@ -22,7 +22,7 @@ const apertados = () => {
   cartoes.forEach((a, i) => cartoes.slice(i + 1).forEach((b) => {
     const emX = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left);
     const emY = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
-    const espaco = emX > 1 ? b.r.top - a.r.bottom : emY > 1 ? Math.max(b.r.left - a.r.right, a.r.left - b.r.right) : Infinity;
+    const espaco = emX > 1 ? Math.max(b.r.top - a.r.bottom, a.r.top - b.r.bottom) : emY > 1 ? Math.max(b.r.left - a.r.right, a.r.left - b.r.right) : Infinity;
     if (espaco < vao - 0.5) ruins.push(`${a.nome} e ${b.nome}: ${espaco.toFixed(1)}px`);
   }));
   return { total: cartoes.length, ruins: [...new Set(ruins)] };

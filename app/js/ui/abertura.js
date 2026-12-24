@@ -4,6 +4,7 @@
 //   2. pronto o V, as outras letras completam "Vard";
 //   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
 //   4. o V dá lugar à foto da pessoa (ou às iniciais).
+// No computador a palavra não se recolhe: pousa no "Vard" do menu do lado.
 // Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
 // mesmo, do primeiro quadro ao último, e nunca fica meio transparente: ver `surgir`.
 // Com o app bloqueado (ui/bloqueio.js), a palavra não se recolhe: sobe e para no
@@ -142,17 +143,32 @@ export function tocarAbertura(alvo, revelar = []) {
   const porta = document.querySelector('.bloqueio--porta .logotipo');
   if (porta) porta.style.visibility = 'hidden';
   const pousa = () => !!porta?.isConnected;
-  const ACABA = porta ? NO_ALTO + 60 : FIM;
+  // no computador, a palavra inteira pousa na do menu do lado (medido na hora de subir: antes o menu ainda não existe)
+  let menu = null;
+  const pousarNoMenu = () => {
+    const palavra = document.querySelector('.lado__marca .logotipo');
+    if (porta || !palavra?.getBoundingClientRect().width) return;
+    menu = palavra;
+    menu.style.visibility = 'hidden';
+    const conta = alvo?.closest('.conta-botao');
+    if (!conta) return;
+    conta.classList.remove('com-v');
+    conta.style.opacity = '0';
+    conta.style.transition = 'none';
+    revelar = [conta, ...revelar];
+  };
+  const acaba = () => (porta || menu ? NO_ALTO + 60 : FIM);
 
   let destino = null; // medido na hora de subir, com a página já montada
   const medir = () => {
-    const quem = porta || alvo, r = quem ? quem.getBoundingClientRect() : null;
+    const quem = porta || menu || alvo, r = quem ? quem.getBoundingClientRect() : null;
     return r && r.width ? r : { left: 20, top: 16, height: 30 };
   };
 
   function desenhar(t) {
     const sobe = suave(trecho(t, SOBE, NO_ALTO - SOBE));
-    const volta = porta ? 0 : suave(trecho(t, RECOLHE, FIM - RECOLHE));
+    if (sobe > 0 && !destino) pousarNoMenu();
+    const volta = porta || menu ? 0 : suave(trecho(t, RECOLHE, FIM - RECOLHE));
     if (sobe > 0 && !destino) destino = medir();
 
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -161,7 +177,7 @@ export function tocarAbertura(alvo, revelar = []) {
 
     // no alto a palavra é um pouco maior que o V que fica; ao se recolher, chega ao tamanho dele
     let s = k, px = x0, py = y0;
-    if (destino && porta) {
+    if (destino && (porta || menu)) {
       s = k + (destino.height / LOGOTIPO.altura - k) * sobe;
       px = x0 + (destino.left - x0) * sobe;
       py = y0 + (destino.top - y0) * sobe;
@@ -228,14 +244,14 @@ export function tocarAbertura(alvo, revelar = []) {
       if (pronta && tempo >= PRONTA + 60) document.body.classList.remove('abertura-cobre');
       if (!desfazendo && tempo >= SOBE + 340) desfazer();
       if (porta && !pousa()) { ok(); return; } // o rosto abriu o app no meio da cena
-      if (!mostrou && (porta || tempo >= MOSTRA)) {
+      if (!mostrou && (porta || tempo >= (menu ? SOBE + 340 : MOSTRA))) {
         mostrou = true;
         revelar.forEach((r, i) => {
           r.style.transition = `opacity .5s ease ${i * 90}ms`;
           r.style.opacity = '1';
         });
       }
-      if (tempo < ACABA) quadro = requestAnimationFrame(andar); else ok();
+      if (tempo < acaba()) quadro = requestAnimationFrame(andar); else ok();
     };
     empilhado.then(() => {
       desenhar(0); // o mesmo V, no mesmo lugar: a troca não se vê
@@ -254,6 +270,7 @@ export function tocarAbertura(alvo, revelar = []) {
     revelar.forEach((r) => { r.style.opacity = ''; r.style.transition = ''; });
     if (alvo) alvo.style.visibility = '';
     if (porta) porta.style.visibility = '';
+    if (menu) menu.style.visibility = '';
     camada.remove();
     inicial.remove();
   });
