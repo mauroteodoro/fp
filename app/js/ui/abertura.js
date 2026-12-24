@@ -37,9 +37,35 @@ const trecho = (agora, de, dur) => Math.min(1, Math.max(0, (agora - de) / dur));
 // da cena fazia o desenho engasgar
 let liberar = () => {};
 const pagina = new Promise((ok) => { liberar = ok; });
-/** A página (ou o login) terminou de montar. */
+/** A página (ou o login) terminou de montar. Só conta com a letra do app carregada: ela chegar depois redesenhava a tela. */
 export function paginaPronta() {
-  requestAnimationFrame(() => requestAnimationFrame(liberar));
+  const letra = document.fonts?.load('400 16px "Hanken Grotesk"').catch(() => {});
+  Promise.race([letra, new Promise((ok) => setTimeout(ok, 800))]).then(() => requestAnimationFrame(() => requestAnimationFrame(liberar)));
+}
+
+/**
+ * Sem a cena (o app se atualizou ou o iPhone recarregou a página): o fundo liso
+ * cobre a montagem e se desfaz uma vez só. Se demorar, mostra o "Carregando".
+ */
+if (document.documentElement.classList.contains('abre-direto')) {
+  Promise.race([pagina, new Promise((ok) => setTimeout(ok, 1500))]).then(() => {
+    const capa = document.querySelector('.abertura-inicial');
+    if (!capa) return;
+    capa.style.pointerEvents = 'none';
+    capa.animate([{ opacity: 1 }, { opacity: 0 }], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 220, easing: 'ease-out', fill: 'forwards' }).finished.finally(() => {
+      capa.remove();
+      document.documentElement.classList.remove('abre-direto');
+    });
+  });
+}
+
+/** Cobre a tela com o fundo antes de recarregar, para a troca de versão não piscar. */
+export function cobrirTela() {
+  const capa = document.createElement('div');
+  capa.className = 'abertura-inicial abertura-inicial--so-fundo';
+  capa.style.display = 'block';
+  document.body.append(capa);
+  return capa.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).finished.catch(() => {});
 }
 
 let acabou = Promise.resolve();

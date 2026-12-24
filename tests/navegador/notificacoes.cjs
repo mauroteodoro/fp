@@ -59,6 +59,24 @@ const TEXTOS = [
     await pg.click('.cheg-seguro summary'); await t.semVazar(pg, '.cheg-tela', `seguro ${largura}`); await t.print(pg, `seguro-${tema}-${largura}`, true);
     t.conferir(/Desligado/.test(await t.texto(pg, '.cheg-estado')), 'não diz que está desligado');
     await pg.click('[data-ligar]'); await pg.waitForSelector('.guia');
+    // arrastar para os lados passa os passos; na ponta, arrastando pouco ou para baixo, fica onde está
+    const arrastar = async (dx, dy = 0) => {
+      await pg.evaluate(async ([ax, ay]) => {
+        const alvo = document.querySelector('.guia .filme'), r = alvo.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2;
+        const manda = (tipo, p) => { const toque = new Touch({ identifier: 1, target: alvo, clientX: x + ax * p, clientY: y + ay * p }); alvo.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tipo === 'touchend' ? [] : [toque], changedTouches: [toque] })); };
+        manda('touchstart', 0);
+        for (let i = 1; i <= 8; i++) { await new Promise(requestAnimationFrame); manda('touchmove', i / 8); }
+        await new Promise((ok) => setTimeout(ok, 120));
+        manda('touchend', 1);
+      }, [dx, dy]);
+      await pg.waitForTimeout(700);
+      return pg.locator('.guia__fala:not(.guia__fala--some) small b').first().textContent();
+    };
+    for (const [dx, dy, fica] of [[150, 0, 1], [-30, 0, 1], [-20, 140, 1], [-150, 0, 2], [-150, 0, 3], [150, 0, 2], [150, 0, 1]]) {
+      const passo = await arrastar(dx, dy);
+      t.conferir(passo === `Passo ${fica}`, `arrastar ${dx},${dy}: ${passo}, era ${fica}`);
+    }
+    t.conferir(await pg.evaluate(() => [...document.querySelectorAll('.guia__falas, .filme, .guia__legenda')].every((e) => !e.style.translate && !e.style.opacity)), 'sobrou deslocamento depois de arrastar');
     // o passo a passo: nada muda de lugar, o anel aparece inteiro e o texto cabe
     const ativa = '.guia__fala:not(.guia__fala--some)';
     const copiado = () => pg.evaluate(() => navigator.clipboard.readText());

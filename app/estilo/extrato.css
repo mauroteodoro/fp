@@ -141,3 +141,10 @@ body.com-folha .lancar { visibility: hidden; }
 .proj__fim b { white-space: nowrap; }
 .ini-conta-mes dt > small { margin-left: 6px; font-size: 12px; color: var(--texto-2); }
 .ini-conta-mes__total dt > small { margin-left: 0; }
+
+/* Por que o mês sobra aqui e não fecha na projeção (telas/extrato.js) */
+.ext-porque { width: 100%; margin-top: var(--vao); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; border-radius: var(--raio); background: var(--cartao); border: 1px solid var(--borda); }
+.ext-porque > span { display: grid; gap: 3px; min-width: 0; }
+.ext-porque b { font-size: 15px; font-weight: 500; }
+.ext-porque small { font-size: 13px; line-height: 1.45; color: var(--texto-2); }
+.ext-porque > .ic { flex: none; color: var(--texto-2); }

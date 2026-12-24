@@ -9,6 +9,7 @@ import { LARGURA, ALTURA, emendarApps } from './iphone.js';
 
 const BORDA = 7; // a moldura do aparelho, em px
 const FOLGA = 10;
+const CHEGA = 1.4; // no plano aberto, quanto a câmera chega além do aparelho inteiro no quadro
 const FIM = Symbol('fim');
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -28,19 +29,23 @@ export function tocarFilme(caixa, cenas, aoDizer) {
       if (!document.hidden) falta -= t;
     }
   };
+  /** O tamanho do aparelho: de perto é 1; no plano aberto, um pouco mais que o que caberia inteiro. */
+  const escalaDe = (longe) => {
+    const inteiro = Math.min((caixa.clientHeight - FOLGA * 2) / (ALTURA * k + BORDA * 2), 1);
+    return longe && inteiro > 0.42 ? Math.min(inteiro * CHEGA, 1) : 1; // em tela baixa, ficaria miúdo
+  };
   const olharPara = (c, p) => {
-    const meia = (caixa.clientHeight / 2 - 52) / (ALTURA * k); // o toque nunca sai do quadro
+    const meia = (caixa.clientHeight / 2 - 52) / (ALTURA * k * escalaDe(!!c.longe)); // o toque nunca sai do quadro
     const y = c.olha ?? p?.y ?? 0.3;
     olhar = { longe: !!c.longe, y: p ? Math.max(Math.min(y, p.y + meia), p.y - meia) : y };
   };
-  /** Leva a câmera: o aparelho inteiro ou de perto, com `y` (0 a 1) no meio. */
+  /** Leva a câmera: o plano aberto ou de perto, com `y` (0 a 1) no meio. */
   const camera = (suave = true) => {
     const h = caixa.clientHeight, w = caixa.clientWidth;
     const la = LARGURA * k + BORDA * 2, al = ALTURA * k + BORDA * 2;
-    const inteiro = Math.min((h - FOLGA * 2) / al, 1);
-    const escala = olhar.longe && inteiro > 0.42 ? inteiro : 1; // em tela baixa, inteiro ficaria miúdo
+    const escala = escalaDe(olhar.longe);
     const y = al * escala <= h - FOLGA * 2 + 1 ? (h - al * escala) / 2
-      : Math.max(Math.min(h / 2 - (BORDA + olhar.y * ALTURA * k), FOLGA), h - FOLGA - al);
+      : Math.max(Math.min(h / 2 - (BORDA + olhar.y * ALTURA * k) * escala, FOLGA), h - FOLGA - al * escala);
     aparelho.classList.toggle('filme__seco', !suave);
     aparelho.style.transform = `translate(${(w - la * escala) / 2}px, ${y}px) scale(${escala})`;
   };

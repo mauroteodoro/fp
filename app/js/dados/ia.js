@@ -4,26 +4,45 @@
 // Nunca saem o nome, o e-mail nem o banco de dados inteiro, e gravar continua
 // exigindo a confirmação da pessoa na tela.
 import { usuarioAtual } from '../firebase.js';
-import { totais, rascunho, descreverRascunho, dinheiro, semAcento } from '../motor/assistente.js';
+import { responder, totais, rascunho, descreverRascunho, dinheiro, semAcento } from '../motor/assistente.js';
 import { porCategoria, resumoDoMes } from '../motor/analise.js';
 import { projecaoMensal } from '../motor/projecao.js';
-import { projecaoPorDinheiro, ganhoPorHora } from '../motor/consultas.js';
+import { projecaoPorDinheiro, ganhoPorHora, mesDaPergunta } from '../motor/consultas.js';
 import { saldosDoMes } from '../motor/recebimentos.js';
 import { faturaAtual, faturaDoMes, limiteUsado } from '../motor/cartoes.js';
 import { contasPorBanco } from '../motor/contas.js';
 import { listaDeCategorias } from './categorias.js';
 import { BANCOS } from './bancos.js';
+import { aprender } from './memoria.js';
 import { lerDataBR, dataBR, dataISO, nomeMes } from '../motor/datas.js';
 
 const ENDERECO = '/ia';
 const ESPERA = 30000;
+const FALAS = 8;        // o que volta da conversa
+const FALA = 600;       // e quanto de cada resposta
+const CHAVE = 'norte:ia';
+
+/** A IA entra sozinha no que o app não sabe; quem não quiser, desliga em Configurações. */
+export const iaLigada = () => { try { return localStorage.getItem(CHAVE) !== '0'; } catch { return true; } };
+export const ligarIA = (sim) => { try { localStorage.setItem(CHAVE, sim ? '1' : '0'); } catch { /* sem armazenamento */ } };
+
+// a cota grátis da Cloudflare volta à meia-noite UTC; até lá não adianta insistir
+let semCotaAte = 0;
+/** A hora em que a IA volta ("21h"), ou '' se ela não parou. */
+export const voltaDaIA = () => (Date.now() < semCotaAte ? `${new Date(semCotaAte).getHours()}h` : '');
 
 const deISO = (s) => { const [a, m, d] = String(s).split('-').map(Number); return new Date(a, m - 1, d); };
 const linha = (l) => ({ descricao: l.descricao, valor: l._valor, data: dataISO(l._quando), categoria: l.categoria || '' });
 
 /** As ferramentas que o modelo pode pedir. */
-export function ferramentas(dados, hoje, guardarRascunho) {
+export function ferramentas(dados, hoje, guardarRascunho, { tom, responderPeloApp = () => {} } = {}) {
   return {
+    perguntar_ao_app({ pergunta }) {
+      const r = responder(String(pergunta || ''), dados, { hoje, tom });
+      if (!r.certo || r.rascunho) return { erro: 'O app não responde isso sozinho. Responda você, com a situação ou as outras ferramentas.' };
+      responderPeloApp(r, String(pergunta));
+      return { mostrado: true };
+    },
     consultar_periodo({ de, ate, termo }) {
       const d = deISO(de), a = deISO(ate);
       if (Number.isNaN(d.getTime()) || Number.isNaN(a.getTime()) || d > a) return { erro: 'Período inválido.' };
@@ -65,34 +84,57 @@ export function ferramentas(dados, hoje, guardarRascunho) {
 
 const lista = (itens, vazio = 'nada') => itens.join('; ') || vazio;
 
-/** O retrato da vida financeira de agora, em poucas linhas: é o que a IA lê antes de responder. */
-export function contextoFinanceiro(dados, hoje = new Date()) {
-  const p = projecaoMensal(dados, hoje, { meses: 12 });
+const RE_LANCAR = /\d|\b(lanc|anot|registr|adicion|inclu|coloc)|\b(gastei|paguei|comprei|recebi|ganhei|vou (ter|pagar|receber)|nov[oa])\b/;
+const RE_DINHEIROS = /salario|\bvale\b|ferias|13|decimo|bonus|receb|ganh|holerite/;
+/** Fala de como usar o app? Só aí as instruções de uso vão junto. */
+export const falaDoApp = (t) => /\b(app|aplicativo|vard|tela|botao|menu|aba|onde|configur\w*|cadastr\w*|como (eu )?(faco|mudo|vejo|troco|uso|coloco|apago|edito|\w+(ar|er|ir))|tem como|da (pra|para)|consigo)\b/.test(semAcento(t));
+
+const rotuloMes = (m, hoje) => `${nomeMes(m.mes)}${m.ano !== hoje.getFullYear() ? ` de ${m.ano}` : ''}`;
+/** Um mês aberto: por que o resultado do mês e o acumulado são diferentes, e o que há nele. */
+function mesAberto(dados, m, hoje) {
+  const itens = [...m.despesas].filter((x) => !x.reserva && !x.meta).sort((a, b) => b.valor - a.valor);
+  const saldos = saldosDoMes(dados, m.ano, m.mes).map((s) => `${s.nome} ${dinheiro(s.valor + s.extras)} − ${dinheiro(s.gasto + s.guardado)} = ${dinheiro(s.saldo)}`);
+  return `Conta de ${rotuloMes(m, hoje)}: ${m.atual ? `livre hoje ${dinheiro(m.inicio)}` : `vem dos meses anteriores ${dinheiro(m.inicio)}`}; entra ${dinheiro(m.entradas)}; contas ${dinheiro(m.saidasContas)}; metas ${dinheiro(m.metasMes)}; reserva pessoal ${dinheiro(m.reservaMes)}; termina (acumulado) em ${dinheiro(m.fim)}. Por dinheiro: ${lista(saldos)}. Despesas: ${lista(itens.slice(0, 12).map((x) => `${x.descricao} ${dinheiro(x.valor)}`))}${itens.length > 12 ? ` e mais ${itens.length - 12}` : ''}.`;
+}
+
+/**
+ * O retrato da vida financeira de agora, em poucas linhas: é o que a IA lê antes
+ * de responder. Sai sob medida para a `pergunta` (o mês citado vai aberto; o que
+ * não tem a ver fica de fora): menos texto rende mais perguntas por dia e poupa
+ * uma segunda volta para buscar o detalhe.
+ */
+export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
+  const q = semAcento(pergunta);
   const ano = hoje.getFullYear(), mes = hoje.getMonth();
+  const citado = mesDaPergunta(q, hoje);
+  const k = citado.citado ? citado.ano * 12 + citado.mes - (ano * 12 + mes) : -1;
+  const p = projecaoMensal(dados, hoje, { meses: Math.max(12, k <= 35 ? k + 1 : 0) });
   const passado = new Date(ano, mes - 1, 1);
   const atual = resumoDoMes(dados, ano, mes, hoje), antes = resumoDoMes(dados, passado.getFullYear(), passado.getMonth(), hoje);
-  const categorias = (r) => lista(porCategoria(r.saidas).slice(0, 8).map((g) => `${g.nome} ${dinheiro(g.valor)}`));
-  const mesDe = (m) => `${nomeMes(m.mes)}: entra ${dinheiro(m.entradas)}, sai ${dinheiro(m.saidas)}, resultado só do mês ${dinheiro(m.resultado)}, acumulado no fim ${dinheiro(m.fim)}`;
+  const categorias = (r, n) => lista(porCategoria(r.saidas).slice(0, n).map((g) => `${g.nome} ${dinheiro(g.valor)}`));
+  const mesDe = (m) => `${rotuloMes(m, hoje)}: só o mês ${dinheiro(m.resultado)}, acumulado ${dinheiro(m.fim)}`;
   const faturas = (dados.cartoes || []).filter((c) => c.tipo === 'credito').map((c) => {
     const ref = faturaAtual(c, hoje), f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes, hoje);
     const banco = BANCOS[dados.contas.find((x) => x.id === c.contaId)?.banco]?.nome || 'Cartão';
     return `${banco}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}: em aberto ${dinheiro(f.aberto)}, vence ${dataBR(f.vencimento)}${c.limite > 0 ? `, limite disponível ${dinheiro(Math.max(0, c.limite - limiteUsado(dados.lancamentos, c)))}` : ''}`;
   });
-  const pagar = p.meses[0].despesas.filter((x) => !x.reserva && !x.meta).slice(0, 12).map((x) => `${x.descricao} ${dinheiro(x.valor)} (${x.vencimento || 'sem data'})`);
+  const pagar = p.meses[0].despesas.filter((x) => !x.reserva && !x.meta);
+  const hora = ganhoPorHora(dados, hoje);
   return [
     `Saldo total: ${dinheiro(p.hoje.total)}. Guardado em cofrinhos: ${dinheiro(p.hoje.guardado)}. Separado para metas: ${dinheiro(p.hoje.paraMetas)}.`,
     `Pode gastar agora sem nenhum mês ficar no vermelho: ${dinheiro(p.podeGastar)} (mês mais apertado: ${nomeMes(p.mesMaisApertado.mes)}).`,
     `Por banco: ${lista(contasPorBanco(dados.contas, p.hoje.saldos).map((g) => `${BANCOS[g.banco]?.nome || 'Outras'} ${dinheiro(g.total)}`))}.`,
-    `Este mês (${nomeMes(mes)}), contando o que ainda vai cair: entradas ${dinheiro(atual.entradas)}, saídas ${dinheiro(atual.gasto)}. Por categoria: ${categorias(atual)}.`,
-    `Mês passado (${nomeMes(passado.getMonth())}): entradas ${dinheiro(antes.entradas)}, saídas ${dinheiro(antes.gasto)}. Por categoria: ${categorias(antes)}.`,
-    `Falta pagar este mês: ${lista(pagar)}.`,
-    `Quanto sobra de cada dinheiro (projeção: conta as despesas do extrato, pagas ou não): ${lista(projecaoPorDinheiro(dados, hoje), 'salário não cadastrado')}.`,
-    ganhoPorHora(dados, hoje) > 0 ? `Uma hora de trabalho rende ${dinheiro(ganhoPorHora(dados, hoje))} líquidos (um dia tem 7h20).` : '',
-    `Próximos meses (o acumulado soma a sobra dos meses anteriores): ${p.meses.slice(1, 5).map(mesDe).join('; ')}.`,
-    `Faturas: ${lista(faturas, 'sem cartão de crédito cadastrado')}.`,
+    `Este mês (${nomeMes(mes)}), contando o que ainda vai cair: entradas ${dinheiro(atual.entradas)}, saídas ${dinheiro(atual.gasto)}. Por categoria: ${categorias(atual, 8)}.`,
+    `Mês passado (${nomeMes(passado.getMonth())}): entradas ${dinheiro(antes.entradas)}, saídas ${dinheiro(antes.gasto)}. Por categoria: ${categorias(antes, 6)}.`,
+    `Falta pagar este mês: ${lista(pagar.slice(0, 10).map((x) => `${x.descricao} ${dinheiro(x.valor)} (${x.vencimento || 'sem data'})`))}${pagar.length > 10 ? ` e mais ${pagar.length - 10}` : ''}.`,
+    `Quanto sobra de cada dinheiro (projeção: conta as despesas do extrato, pagas ou não): ${lista(projecaoPorDinheiro(dados, hoje, RE_DINHEIROS.test(q) ? 5 : 2), 'salário não cadastrado')}.`,
+    hora > 0 ? `Uma hora de trabalho rende ${dinheiro(hora)} líquidos (um dia tem 7h20).` : '',
+    `Próximos meses ("só o mês" já desconta a meta e a reserva dele; "acumulado" soma os anteriores): ${p.meses.slice(1, 6).map(mesDe).join('; ')}.`,
+    k >= 0 && k <= 35 ? mesAberto(dados, p.meses[k], hoje) : '',
+    faturas.length ? `Faturas: ${lista(faturas)}.` : '',
     `Metas: ${lista(p.metas.map((m) => `${m.nome}, ${dinheiro(m.guardado)} de ${dinheiro(m.valor)} até ${nomeMes(m.mesAlvo)} de ${m.ano}${m.chega ? ', no ritmo' : `, faltariam ${dinheiro(m.deficit)}`}`), 'nenhuma')}.`,
-    `Reserva pessoal por mês: ${p.reserva > 0 ? dinheiro(p.reserva) : 'nenhuma'}.`,
-    `Contas: ${dados.contas.map((c) => c.nome).join(', ')}. Categorias: ${listaDeCategorias(dados).map((c) => c.nome).join(', ')}.`,
+    p.reserva > 0 ? `Reserva pessoal por mês: ${dinheiro(p.reserva)}.` : '',
+    RE_LANCAR.test(q) ? `Contas: ${dados.contas.map((c) => c.nome).join(', ')}. Categorias: ${listaDeCategorias(dados).map((c) => c.nome).join(', ')}.` : '',
   ].filter(Boolean).join('\n');
 }
 
@@ -101,7 +143,7 @@ let conversa = null; // { dados, mensagens }
 /** Guarda na conversa o que o próprio app respondeu, para a IA entender a sequência. */
 export function lembrar(dados, pergunta, resposta) {
   if (!conversa || conversa.dados !== dados) conversa = { dados, mensagens: [] };
-  conversa.mensagens = [...conversa.mensagens, { role: 'user', content: pergunta }, { role: 'assistant', content: resposta }].slice(-12);
+  conversa.mensagens = [...conversa.mensagens, { role: 'user', content: pergunta }, { role: 'assistant', content: resposta.slice(0, FALA) }].slice(-FALAS);
 }
 
 async function pedir(corpo) {
@@ -111,18 +153,22 @@ async function pedir(corpo) {
     headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(corpo),
   });
   const resposta = await r.json().catch(() => ({}));
+  if (resposta.erro === 'cota') semCotaAte = Math.ceil(Date.now() / 864e5) * 864e5;
   if (!r.ok) throw Object.assign(new Error('IA'), { code: resposta.erro || r.status });
   return resposta;
 }
 
-/** Devolve { texto, rascunho? }. Lança se a IA não responder. */
+/** Devolve { texto, rascunho?, ctx? }. Lança se a IA não responder. O que der para aprender fica guardado. */
 export async function perguntarIA(texto, { dados, tom, hoje = new Date() }) {
   if (!conversa || conversa.dados !== dados) conversa = { dados, mensagens: [] };
   const antes = [...conversa.mensagens];
   const mensagens = [...antes, { role: 'user', content: texto }];
-  const base = { tom, hoje: `${dataISO(hoje)}, ${hoje.toLocaleDateString('pt-BR', { weekday: 'long' })}`, contexto: contextoFinanceiro(dados, hoje) };
-  let novo = null;
-  const fs = ferramentas(dados, hoje, (f) => { novo = f; });
+  // "e em fevereiro?": o assunto está na pergunta de antes
+  const segue = texto.length < 25 || /^\s*(e|mas|ent[ãa]o)\b|\b(isso|disso|nisso)\b/i.test(texto);
+  const assunto = [segue && antes.findLast((m) => m.role === 'user')?.content, texto].filter(Boolean).join(' ');
+  const base = { tom, app: falaDoApp(assunto), hoje: `${dataISO(hoje)}, ${hoje.toLocaleDateString('pt-BR', { weekday: 'long' })}`, contexto: contextoFinanceiro(dados, hoje, mesDaPergunta(semAcento(texto), hoje).citado ? texto : assunto) };
+  let novo = null, doApp = null, forma = '';
+  const fs = ferramentas(dados, hoje, (f) => { novo = f; }, { tom, responderPeloApp: (x, q) => { doApp = x; forma = q; } });
   let r = await pedir({ ...base, conversa: mensagens });
   for (let i = 0; i < 3 && r.pedidos?.length; i++) {
     mensagens.push({ role: 'assistant', content: r.texto || '', tool_calls: r.pedidos.map((p) => ({ id: p.id, type: 'function', function: { name: p.nome, arguments: p.args } })) });
@@ -131,13 +177,16 @@ export async function perguntarIA(texto, { dados, tom, hoje = new Date() }) {
       try { saida = Object.hasOwn(fs, p.nome) ? fs[p.nome](JSON.parse(p.args || '{}')) : { erro: 'Ferramenta desconhecida.' }; } catch { saida = { erro: 'Pedido inválido.' }; }
       mensagens.push({ role: 'tool', tool_call_id: p.id, content: JSON.stringify(saida) });
     }
-    // com o lançamento na tela para confirmar, não precisa de outra volta
+    // com o lançamento para confirmar, ou a conta do app na tela, não precisa de outra volta
     if (novo) { r = { texto: r.texto }; break; }
+    if (doApp) { r = { texto: doApp.texto }; break; }
     r = await pedir({ ...base, conversa: mensagens });
   }
   const resposta = (r.texto || '').replace(/\*\*/g, '') || (novo ? 'Confere antes de eu salvar:' : '');
   if (!resposta) throw new Error('sem resposta');
+  if (doApp && !novo) aprender(texto, { forma }, hoje);
+  else if (r.geral && !novo) aprender(texto, { texto: resposta, tom }, hoje);
   // guarda só as falas: os números velhos das ferramentas não voltam na próxima pergunta
-  conversa.mensagens = [...antes, { role: 'user', content: texto }, { role: 'assistant', content: resposta }].slice(-12);
-  return { texto: resposta, rascunho: novo };
+  conversa.mensagens = [...antes, { role: 'user', content: texto }, { role: 'assistant', content: resposta.slice(0, FALA) }].slice(-FALAS);
+  return { texto: resposta, rascunho: novo, ctx: doApp?.ctx };
 }

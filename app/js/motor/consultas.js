@@ -11,6 +11,7 @@ import { paraNumero, arredondar } from './dinheiro.js';
 import { ehCofrinho } from './contas.js';
 import { horasNoMes } from './trabalho.js';
 import { falar, CUIDADO } from './frases.js';
+import { conceito } from './conceitos.js';
 import { dinheiro, semAcento, lerValor, totais, comparar } from './assistente.js';
 
 const MES = { janeiro: 0, jan: 0, fevereiro: 1, fev: 1, marco: 2, mar: 2, abril: 3, abr: 3, maio: 4, mai: 4, junho: 5, jun: 5, julho: 6, jul: 6, agosto: 7, ago: 7, setembro: 8, set: 8, outubro: 9, out: 9, novembro: 10, nov: 10, dezembro: 11, dez: 11 };
@@ -139,10 +140,13 @@ function respostaMes(o, dados, hoje, tom) {
   const nome = nomeCompleto(o, hoje);
   const saldos = saldosDoMes(dados, o.ano, o.mes);
   const resto = m.atual ? 'ainda ' : '';
+  // o que a projeção desconta e o Extrato não mostra
+  const tira = [m.metasMes > 0.005 ? `${dinheiro(m.metasMes)} para metas` : '', m.reservaMes > 0.005 ? `${dinheiro(m.reservaMes)} de reserva pessoal` : ''].filter(Boolean).join(' e ');
   return juntar(
     m.atual ? `Este mês deve terminar com ${dinheiro(m.fim)}.` : `Em ${nome} ${m.resultado >= 0 ? 'sobram' : 'faltam'} ${dinheiro(Math.abs(m.resultado))}, olhando só o que entra e sai no mês.`,
     `• ${maiuscula(`${resto}entra`)}: ${dinheiro(m.entradas)}`, `• ${maiuscula(`${resto}sai`)}: ${dinheiro(m.saidas)}`,
     m.atual ? `• Livre hoje: ${dinheiro(m.inicio)}` : `• Vem de ${nomeMes((m.mes + 11) % 12)}: ${dinheiro(m.inicio)}. Com isso, o mês termina em ${dinheiro(m.fim)}.`,
+    tira ? `Essa conta já tira ${tira}. O Extrato mostra só o que está lançado no mês, sem isso.` : '',
     saldos.length ? `\nPor dinheiro:` : '',
     ...saldos.map((s) => `• ${s.nome}: ${dinheiro(arredondar(s.valor + s.extras))} − ${dinheiro(arredondar(s.gasto + s.guardado))} = ${dinheiro(s.saldo)}`),
     ' ', m.fim < -0.005 || (!m.atual && m.resultado < -0.005) ? falar(tom, 'falta') : falar(tom, 'sobra'),
@@ -396,7 +400,10 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
   if (triste) return ok('cuidado', triste);
   if (/quem (e|eh) (voce|vc|tu)|(seu|teu) nome|como (voce |vc )?se chama|voce e (o vard|uma ia|um robo|humano)/.test(t)) return ok('quem', 'Sou o assistente do app, sem nome próprio. Vard é o nome do aplicativo. Eu leio os seus números e respondo sobre eles.');
   if (/o que (e|eh|significa) (o )?vard|por que vard/.test(t)) return ok('vard', 'Vard é o app. O nome vem de “varða”, o marco de pedras que os nórdicos empilhavam para indicar o caminho: ele mostra onde o seu dinheiro está e para onde seguir.');
-  if (/(meus dados|privacidade|e seguro|voce (guarda|manda|envia))/.test(t) && !/gast/.test(t)) return ok('privacidade', 'As respostas do próprio app são calculadas no seu aparelho. Com a IA ligada, vão a pergunta e um resumo em números, sem o seu nome nem e-mail.');
+  if (/(meus dados|privacidade|e seguro|voce (guarda|manda|envia))/.test(t) && !/gast/.test(t)) return ok('privacidade', 'O que o app sabe, ele calcula no seu aparelho. Quando não sabe, a pergunta e um resumo das suas contas vão para a IA da Cloudflare, sem o seu nome nem e-mail; ela não guarda nem treina com isso. Dá para desligar em Configurações.');
+
+  const explica = conceito(t);
+  if (explica) return ok('conceito', explica);
 
   if (PERGUNTA_APP.test(t) && !/\bcomo (esta|estou|to|ta|vai|vou|fica|ficam|anda|foi|fui|sera)\b/.test(t)) {
     const r = APP.find(([re]) => re.test(t));

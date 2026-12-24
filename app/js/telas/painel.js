@@ -287,7 +287,7 @@ function itemLista(l, sinal, comAno = false) {
     <span class="${sinal > 0 ? 'entra' : 'sai'}">${sinal > 0 ? '+' : '−'}${valor(l.valor)}</span></li>`;
 }
 
-function detalheMes(m, p) {
+export function detalheMes(m, { noExtrato = false } = {}) {
   const ant = nomeMes((m.mes + 11) % 12);
   const holerite = m.holerite.map((h) => ({ descricao: h.nome, valor: h.valor }));
   const entradas = [...holerite, ...m.receitas];
@@ -310,7 +310,7 @@ function detalheMes(m, p) {
   ${entradas.length ? html`<h3 class="ini-sub">Entradas</h3><ul class="ini-itens">${entradas.map((l) => itemLista(l, 1))}</ul>` : ''}
   ${m.receitasForaDoResumo > 0 ? html`<p class="ini-nota">${valor(m.receitasForaDoResumo)} em receitas lançadas sem “conta no resumo do mês” ficaram fora, porque o holerite do mês já soma o salário. Se alguma for dinheiro extra, marque essa opção nela.</p>` : ''}
   ${despesas.length ? html`<h3 class="ini-sub">Saídas</h3><ul class="ini-itens">${despesas.map((l) => itemLista(l, -1))}</ul>` : ''}
-  <div class="folha__acoes"><button type="button" class="botao botao--vidro" data-ver-extrato="${m.ano * 12 + m.mes}">${icone('movimentos', 18)}<span class="rot">Ver ${nomeMes(m.mes)} no extrato</span></button></div>`;
+  ${noExtrato ? '' : html`<div class="folha__acoes"><button type="button" class="botao botao--vidro" data-ver-extrato="${m.ano * 12 + m.mes}">${icone('movimentos', 18)}<span class="rot">Ver ${nomeMes(m.mes)} no extrato</span></button></div>`}`;
 }
 
 function detalheConta(c, p) {
@@ -545,7 +545,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     else if (d.mover) abrirMover(d.mover);
     else if (d.guardar) abrirGuardar(d.guardar);
     else if (b.hasAttribute('data-todos-meses')) { todosOsMeses = !todosOsMeses; fl.trocar(folhaMeses(proj())); }
-    else if (d.mesProj) { const p = proj(); abrir(detalheMes(p.meses[Number(d.mesProj)], p), 'Mês'); }
+    else if (d.mesProj) { const p = proj(); abrir(detalheMes(p.meses[Number(d.mesProj)]), 'Mês'); }
     else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');
     else if (d.atualizar) abrir(formAtualizar(contaComSaldo(d.atualizar)), 'Atualizar saldo');
     else if (d.editar) abrir(formConta(bruta(d.editar)), 'Editar');

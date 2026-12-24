@@ -4,7 +4,8 @@
 .as { display: flex; flex-direction: column; gap: 12px; }
 .folha--conversa { padding-top: 0; }
 .as > .folha__topo { position: sticky; top: 0; z-index: 3; margin: 0 -22px; padding: 14px 22px 8px; background: var(--folha); }
-.as-ia { min-height: 0; }
+.as-sobre-ia { font-size: 12.5px; line-height: 1.4; color: var(--texto-2); padding: 0 4px; }
+.as-nao { min-height: 32px; margin: -4px 0 0 6px; padding: 0 8px; font-size: 13px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }
 .as-fala .giro { display: block; width: 20px; height: 20px; margin: 2px; }
 .as-falas { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
 .as-fala { display: grid; justify-items: start; gap: 8px; }

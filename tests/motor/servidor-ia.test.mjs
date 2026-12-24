@@ -51,3 +51,10 @@ test('um modelo falha, o outro responde; cota acabada não tenta o outro', async
   await assert.rejects(conversar({ async run() { vezes += 1; throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); } }, { conversa: [] }));
   assert.equal(vezes, 1);
 });
+
+test('a marca de explicação geral não chega à pessoa, e o uso do app só vai quando interessa', async () => {
+  assert.deepEqual(lerResposta({ response: '[geral] É uma taxa.' }), { texto: 'É uma taxa.', pedidos: [], geral: true });
+  const tamanho = async (app) => { let n; await conversar({ async run(_, x) { n = x.messages[0].content; return { response: 'ok' }; } }, { conversa: [], contexto: '', app }); return n; };
+  assert.match(await tamanho(undefined), /Barra de baixo/); // versões antigas do app não mandam o campo
+  assert.doesNotMatch(await tamanho(false), /Barra de baixo/);
+});

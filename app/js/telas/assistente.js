@@ -1,6 +1,6 @@
 // A conversa com o assistente, numa folha. Entende no aparelho
-// (motor/assistente.js); o que ele não souber vai para a IA (dados/ia.js), se a
-// pessoa tiver ligado. Nada é gravado sem o toque em Confirmar.
+// (motor/assistente.js); o que ele não souber vai para a IA (dados/ia.js), a não ser
+// que a pessoa a desligue em Configurações. Nada é gravado sem o toque em Confirmar.
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -10,7 +10,8 @@ import { responder, rascunho, descreverRascunho, falar, SUGESTOES } from '../mot
 import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { perguntarIA, lembrar } from '../dados/ia.js';
+import { perguntarIA, lembrar, iaLigada, voltaDaIA } from '../dados/ia.js';
+import { recordar, esquecer } from '../dados/memoria.js';
 import { tomAtual } from '../ui/tom.js';
 
 const ler = (k, padrao) => { try { return localStorage.getItem(k) || padrao; } catch { return padrao; } };
@@ -33,22 +34,24 @@ function cartaoConfirmar(dados, fala, i) {
   </div>`;
 }
 
+/** Só na última resposta do próprio app: se ele entendeu errado, a IA responde e ele aprende. */
+const naoEraIsso = (fala, i) => (fala.pergunta && i === conversa.falas.length - 1 && iaLigada() && !voltaDaIA() ? html`<button type="button" class="as-nao" data-nao-era="${i}">Não era isso</button>` : '');
 const balao = (dados, fala, i) => html`<li class="as-fala as-fala--${fala.de}">
-  <p>${ocultar(fala.texto)}</p>${fala.rascunho ? cartaoConfirmar(dados, fala, i) : ''}</li>`;
+  <p>${ocultar(fala.texto)}</p>${fala.rascunho ? cartaoConfirmar(dados, fala, i) : ''}${naoEraIsso(fala, i)}</li>`;
 
 export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   if (conversa.dono !== dados) conversa = { dono: dados, falas: [], ctx: {} };
   if (!conversa.falas.length) conversa.falas.push({ de: 'ele', texto: falar(tomAtual(), 'oi') });
   let ocupado = false;
+  // antes da primeira pergunta, uma vez por aparelho: o que vai para a IA e onde desligar
+  const avisarIA = iaLigada() && !ler('norte:ia-avisou', '');
+  guardar('norte:ia-avisou', '1');
 
-  const ligada = () => ler('norte:ia', '') === '1';
-  // depois de ligada, a explicação sai do caminho da conversa
-  const chaveIA = () => html`<label class="interruptor as-ia"><span><b>Usar IA</b>${ligada() ? '' : html`<small>Para perguntas que o app não sabe responder sozinho. Vão a pergunta e um resumo em números para a Cloudflare, que não guarda nem treina com eles. Seu nome e e-mail não vão.</small>`}</span><input type="checkbox" data-ia ${ligada() ? 'checked' : ''}><i></i></label>`;
   const conteudo = () => html`
     <div class="as">
       ${topoFolha('Assistente')}
-      <div data-ia-chave>${chaveIA()}</div>
       <ul class="as-falas" aria-live="polite"></ul>
+      ${avisarIA ? html`<p class="as-sobre-ia">Quando o app não sabe, a IA responde. Vão a pergunta e um resumo das suas contas, sem seu nome nem e-mail. Dá para desligar em Configurações.</p>` : ''}
       <div class="as-pe">
         <div class="as-sugestoes">${SUGESTOES.map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
         <form class="as-caixa"><input name="pergunta" autocomplete="off" enterkeyhint="send" placeholder="Pergunte ou diga um gasto" aria-label="Mensagem para o assistente" maxlength="300">
@@ -59,30 +62,37 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   let folha = null;
   const desenhar = () => {
     montar(folha.corpo.querySelector('.as-falas'), html`${conversa.falas.map((f, i) => balao(dados, f, i))}${ocupado ? html`<li class="as-fala as-fala--ele"><p><span class="giro"></span></p></li>` : ''}`);
+    if (conversa.falas.some((f) => f.de === 'voce')) folha.corpo.querySelector('.as-sobre-ia')?.remove();
     const rolagem = folha.el.querySelector('.folha');
     rolagem.scrollTop = rolagem.scrollHeight;
   };
 
-  async function enviar(texto) {
-    if (ocupado || !texto.trim()) return;
+  async function enviar(texto, { querIA = false } = {}) {
+    texto = texto.trim();
+    if (ocupado || !texto) return;
     ocupado = true;
-    conversa.falas.push({ de: 'voce', texto: texto.trim() });
+    if (!querIA) conversa.falas.push({ de: 'voce', texto });
     desenhar();
     const tom = tomAtual();
     // o app responde primeiro: é na hora, exato e não gasta a cota da IA
-    const doApp = responder(texto, dados, { tom, ctx: conversa.ctx });
+    let doApp = responder(texto, dados, { tom, ctx: conversa.ctx });
+    // a mesma pergunta que a IA já ensinou a responder: agora o app faz sozinho
+    const sabe = !querIA && !doApp.rascunho && recordar(texto, tom);
+    if (sabe?.texto) doApp = { texto: sabe.texto, certo: true, ctx: {} };
+    else if (sabe) { const r2 = responder(sabe.forma, dados, { tom }); if (r2.certo && !r2.rascunho) doApp = r2; else esquecer(texto); }
     // "e em fevereiro?" depois de uma resposta da IA é continuação da conversa com ela
-    const segueIA = conversa.porIA && /^\s*(e|mas|ent[ãa]o|por ?qu[eê])\b/i.test(texto) && !doApp.rascunho;
+    const segueIA = conversa.porIA && !conversa.ctx?.espera && /^\s*(e|mas|ent[ãa]o|por ?qu[eê])\b/i.test(texto) && !doApp.rascunho;
     let r = null;
-    if (ligada() && (!doApp.certo || segueIA)) {
+    if (iaLigada() && !voltaDaIA() && (querIA || !doApp.certo || segueIA)) {
       try { r = await perguntarIA(texto, { dados, tom }); } catch (e) {
         console.warn('Norte: IA', e?.code || e?.message);
-        avisar(e?.code === 'cota' ? 'A IA grátis de hoje acabou e volta amanhã. Respondi pelo próprio app.' : 'A IA não respondeu. Respondi pelo próprio app.');
+        avisar(e?.code === 'cota' ? `A IA de hoje acabou e volta às ${voltaDaIA()}. Até lá, respondo pelo próprio app.` : 'A IA não respondeu. Respondi pelo próprio app.');
       }
     }
     conversa.porIA = !!r;
-    if (!r) { r = doApp; conversa.ctx = r.ctx; if (ligada()) lembrar(dados, texto, r.texto); }
-    conversa.falas.push({ de: 'ele', texto: r.texto, rascunho: r.rascunho });
+    if (r) conversa.ctx = r.ctx || {};
+    else { r = doApp; conversa.ctx = r.ctx || {}; r.doApp = true; lembrar(dados, texto, r.texto); }
+    conversa.falas.push({ de: 'ele', texto: r.texto, rascunho: r.rascunho, pergunta: r.doApp && !r.conversa ? texto : '' });
     ocupado = false;
     if (folha.el.isConnected) desenhar();
   }
@@ -111,7 +121,11 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.sugestao) enviar(b.dataset.sugestao);
-      else if (b.dataset.confirmar) confirmar(Number(b.dataset.confirmar), b);
+      else if (b.dataset.naoEra) {
+        const { pergunta } = conversa.falas[Number(b.dataset.naoEra)];
+        esquecer(pergunta);
+        enviar(pergunta, { querIA: true });
+      } else if (b.dataset.confirmar) confirmar(Number(b.dataset.confirmar), b);
       else if (b.dataset.cancelar) { conversa.falas[Number(b.dataset.cancelar)].estado = 'cancelado'; desenhar(); }
     },
   });
@@ -125,8 +139,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   });
   folha.corpo.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.hasAttribute('data-ia')) { guardar('norte:ia', t.checked ? '1' : '0'); setTimeout(() => montar(folha.corpo.querySelector('[data-ia-chave]'), chaveIA()), 260); }
-    else if (t.dataset.campo) {
+    if (t.dataset.campo) {
       const fala = conversa.falas[Number(t.dataset.i)];
       const f = fala.rascunho;
       fala.rascunho = rascunho(dados, { ...f, data: f.dataLancamento, fixa: f.tipo === 'Recorrente', [t.dataset.campo]: t.value, ...(t.dataset.campo === 'categoria' ? { subcategoria: '' } : {}) });

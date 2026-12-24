@@ -94,7 +94,7 @@ function barra(atual) {
 
 /** O que é do dinheiro e não cabe na barra. O que é do app fica em Configurações. */
 function abrirMais() {
-  const tile = (attr, ic, nome) => html`<button type="button" class="mais__item" ${seguro(attr)}>${ic}<span>${nome}</span></button>`;
+  const tile = (attr, ic, nome) => html`<button type="button" class="mais__item" ${seguro(attr)}><span class="mais__ic" aria-hidden="true">${ic}</span><span>${nome}</span></button>`;
   const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
     ${tile('data-ir="calendario"', icone('calendario', 22), 'Calendário')}
     ${tile('data-ir="investimentos"', icone('investir', 22), 'Investimentos')}
