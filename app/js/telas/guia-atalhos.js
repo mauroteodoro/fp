@@ -58,7 +58,7 @@ export function passosDoAtalho(dados) {
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
   return {
     ia: [
-      { titulo: 'Deixe os bancos avisarem', texto: 'O Vard lê as notificações de compra e Pix. Se estiverem desligadas, nada chega. Confira em Ajustes, Notificações, no app de cada banco.', cenas: [
+      { titulo: 'Deixe os bancos avisarem', texto: 'O Vard só lê o que o banco avisa. Confira se as notificações estão ligadas no iPhone e, no app do banco, se ele avisa também Pix enviado e pagamentos.', cenas: [
         { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'O banco avisa no iPhone', longe: true, tempo: 3200, sobe: true },
         { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Vard mostra para você confirmar', tempo: 2400 }] },
       { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho.', levar: ['pedido', PEDIDO], outro: 'mao', cenas: [
@@ -214,7 +214,7 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
         <svg viewBox="0 0 48 48"><path d="M14 25.5 21 32.5 35 17"/></svg></div>
       <h2 tabindex="-1">${nome ? `Parabéns, ${nome}!` : 'Parabéns!'}</h2>
       <p class="guia__festa-diz">O Vard está ligado aos seus bancos.</p>
-      <p>Na próxima compra ou Pix que o banco avisar, o movimento aparece na Carteira. É só confirmar.</p></div>
+      <p>Na próxima compra ou Pix que o banco avisar, o movimento aparece na Carteira. É só confirmar. O que o banco não avisar, lance à mão.</p></div>
       ${ligarNumero ? html`<div class="guia__fim"><button type="button" class="botao botao--branco" data-guia-numero>Mostrar o número no ícone</button><button type="button" class="botao botao--vidro" data-guia-fechar>Agora não</button></div>`
       : html`<button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`}`);
     el.classList.add('guia--festa');

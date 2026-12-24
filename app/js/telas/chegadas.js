@@ -4,6 +4,7 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
 import { selo } from '../ui/selo.js';
+import { BANCOS } from '../dados/bancos.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { nomeMesCurto } from '../motor/datas.js';
@@ -69,6 +70,7 @@ export async function buscarChegadas(dados, { agora = false } = {}) {
 }
 
 const daVez = (dados) => (dono === dados ? prepararChegadas(itens, dados).lista : []);
+const barradas = (dados) => (dono === dados ? prepararChegadas(itens, dados).barradas : []);
 
 /** O aviso no alto da Carteira, ou vazio. */
 export function avisoChegadas(dados) {
@@ -80,19 +82,59 @@ export function avisoChegadas(dados) {
 const quandoFoi = (d) => (d.toDateString() === new Date().toDateString() ? `hoje, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}` : hora(d));
 const hora = (d) => `${d.getDate()} ${nomeMesCurto(d.getMonth())}, ${d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`;
 
+const botaoAcao = (classe, atributo, texto) => html`<button type="button" class="botao botao--${classe} botao--p" ${atributo}><span class="rot">${texto}</span></button>`;
+const original = (x) => html`<p class="cheg__original">“${x.texto.replace(/ \| /g, ': ')}”</p>`;
+const mensagemDe = (x) => (x.banco ? `Mensagem: ${BANCOS[x.banco].nome}` : 'Mensagem do banco');
+
+/** Só o que é movimento com certeza ganha o Lançar; na dúvida, ou sem conta, passa pelo Editar. */
 function linha(dados, x) {
   const { f } = x;
+  const duvida = x.tipo === 'duvida';
   const conta = dados.contas.find((c) => c.id === f.contaId)?.nome || '';
   const entra = f.natureza === 'Receita';
+  const detalhes = duvida ? [hora(x.quando)] : [f.categoria, conta, FORMAS[f.forma], f.parcelas > 1 ? `${f.parcelas}x` : '', hora(x.quando)];
   return html`<li class="cheg" data-id="${x.id}">
-    <div class="cheg__topo">${selo(x.banco || 'outros')}<span class="cheg__txt"><b>${f.descricao}</b>
-      <small>${[f.categoria, conta, FORMAS[f.forma], f.parcelas > 1 ? `${f.parcelas}x` : '', hora(x.quando)].filter(Boolean).join(' · ')}</small></span>
-      <b class="${entra ? 'entra' : 'sai'}">${entra ? '+' : '−'}${valor(f.valor)}</b></div>
-    ${x.avisos.map((a) => html`<p class="cheg__alerta">${icone('alerta', 14)} ${a}</p>`)}
-    <p class="cheg__original">“${x.texto.replace(/ \| /g, ': ')}”</p>
-    <div class="cheg__acoes"><button type="button" class="botao botao--branco botao--p" data-lancar><span class="rot">Lançar</span></button>
-      <button type="button" class="botao botao--vidro botao--p" data-editar><span class="rot">Editar</span></button>
-      <button type="button" class="botao botao--fantasma botao--p" data-ignorar><span class="rot">Ignorar</span></button></div></li>`;
+    <div class="cheg__topo">${selo(x.banco || 'outros')}<span class="cheg__txt"><b>${duvida ? mensagemDe(x) : f.descricao}</b>
+      <small>${detalhes.filter(Boolean).join(' · ')}</small></span>
+      ${duvida ? html`<b>${valor(f.valor)}</b>` : html`<b class="${entra ? 'entra' : 'sai'}">${entra ? '+' : '−'}${valor(f.valor)}</b>`}</div>
+    ${(duvida ? [x.motivo] : x.avisos).map((a) => html`<p class="cheg__alerta">${icone('alerta', 14)} ${a}</p>`)}
+    ${original(x)}
+    ${duvida || x.semConta ? html`<div class="cheg__acoes cheg__acoes--duas">${duvida ? botaoAcao('vidro', html`data-editar`, 'Editar e lançar') : botaoAcao('branco', html`data-editar`, 'Escolher a conta')}${botaoAcao('vidro', html`data-ignorar`, 'Ignorar')}</div>`
+      : html`<div class="cheg__acoes">${botaoAcao('branco', html`data-lancar`, 'Lançar')}${botaoAcao('vidro', html`data-editar`, 'Editar')}${botaoAcao('fantasma', html`data-ignorar`, 'Ignorar')}</div>`}</li>`;
+}
+
+const linkBarradas = (n) => (n ? html`<button type="button" class="cheg-barradas" data-barradas>${n === 1 ? '1 mensagem barrada' : `${n} mensagens barradas`}</button>` : '');
+
+/** Tira da lista na hora; a caixa só é limpa depois que o lançamento chegou ao Firebase. */
+function resolver(dados, id, doc) {
+  resolvidas.add(id);
+  itens = itens.filter((i) => i.id !== id);
+  acertarNumero(dados, daVez(dados).length);
+  entregue().then(() => (!doc || dados.brutos.despesas.has(String(doc.id)) ? tirarDaCaixa(dados, id) : null)).catch((e) => console.warn('Norte: caixa', e?.code || e));
+}
+const editar = (dados, x, depois) => abrirLancamento(dados, { modo: x.f.natureza === 'Receita' ? 'entrada' : 'saida', inicial: x.f, sobre: true, aoSalvar: () => { resolver(dados, x.id); depois?.(); } });
+
+/** O que a peneira segurou, para nada sumir sem a pessoa poder ver. */
+export function abrirBarradas(dados, { aoMudar, aoSair } = {}) {
+  const folha = abrirFolha(() => {
+    const lista = barradas(dados);
+    return html`${topoFolha('Mensagens barradas')}
+      <p class="suave">Não parecem movimentação. Se alguma for, dá para lançar. Somem sozinhas em 7 dias.</p>
+      ${lista.length ? html`<ul class="cheg-lista">${lista.map((x) => html`<li class="cheg" data-id="${x.id}">
+        <div class="cheg__topo">${selo(x.banco || 'outros')}<span class="cheg__txt"><b>${x.motivo}</b><small>${[x.banco && BANCOS[x.banco].nome, hora(x.quando)].filter(Boolean).join(' · ')}</small></span></div>
+        ${original(x)}
+        <div class="cheg__acoes cheg__acoes--duas">${botaoAcao('vidro', html`data-editar`, 'É movimentação')}${botaoAcao('fantasma', html`data-ignorar`, 'Apagar')}</div></li>`)}</ul>` : html`<p class="suave">Nenhuma mensagem barrada.</p>`}`;
+  }, {
+    rotulo: 'Mensagens barradas', sobre: true, aoFechar: () => aoSair?.(),
+    aoClicar: (e) => {
+      const b = e.target.closest('[data-editar],[data-ignorar]');
+      const x = b && barradas(dados).find((y) => y.id === b.closest('.cheg')?.dataset.id);
+      if (!x) return;
+      if (b.hasAttribute('data-editar')) { editar(dados, x, aoMudar); return; }
+      resolver(dados, x.id);
+      if (barradas(dados).length) folha.refazer(); else folha.fechar();
+    },
+  });
 }
 
 export function abrirChegadas(dados, { aoMudar } = {}) {
@@ -102,14 +144,8 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
     const certas = lista.filter((x) => !x.avisos.length);
     return html`${topoFolha('Chegou do banco')}
       ${lista.length ? html`<ul class="cheg-lista">${lista.map((x) => linha(dados, x))}</ul>` : html`<p class="suave">Tudo conferido.</p>`}
-      ${certas.length > 1 ? html`<div class="folha__acoes"><button type="button" class="botao botao--branco" data-lancar-todas>Lançar ${certas.length === lista.length ? 'todos' : `os ${certas.length} sem dúvida`}</button></div>` : ''}`;
-  };
-  const resolver = (id, doc) => {
-    resolvidas.add(id);
-    itens = itens.filter((i) => i.id !== id);
-    acertarNumero(dados, daVez(dados).length);
-    // a notificação só sai da caixa depois que o lançamento chegou ao Firebase
-    entregue().then(() => (!doc || dados.brutos.despesas.has(String(doc.id)) ? tirarDaCaixa(dados, id) : null)).catch((e) => console.warn('Norte: caixa', e?.code || e));
+      ${certas.length > 1 ? html`<div class="folha__acoes"><button type="button" class="botao botao--branco" data-lancar-todas>Lançar ${certas.length === lista.length ? 'todos' : `os ${certas.length} sem dúvida`}</button></div>` : ''}
+      ${linkBarradas(barradas(dados).length)}`;
   };
   const lancar = async (xs) => {
     const primeiro = new Map();
@@ -120,22 +156,23 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
       return r.docs;
     });
     await gravarMudancas(dados, { docs });
-    xs.forEach((x) => resolver(x.id, primeiro.get(x.id)));
+    xs.forEach((x) => resolver(dados, x.id, primeiro.get(x.id)));
   };
   const depois = () => { aoMudar?.(); if (daVez(dados).length) folha.refazer(); else folha.fechar(); };
 
   const folha = abrirFolha(conteudo, {
     rotulo: 'Chegou do banco',
     aoClicar: async (e) => {
+      if (e.target.closest('[data-barradas]')) { abrirBarradas(dados, { aoMudar, aoSair: () => folha.refazer() }); return; }
       const b = e.target.closest('[data-lancar],[data-editar],[data-ignorar],[data-lancar-todas]');
       if (!b || ocupado) return;
       const lista = daVez(dados);
       const x = lista.find((y) => y.id === b.closest('.cheg')?.dataset.id);
       if (b.hasAttribute('data-editar')) {
-        abrirLancamento(dados, { modo: x.f.natureza === 'Receita' ? 'entrada' : 'saida', inicial: x.f, sobre: true, aoSalvar: () => { resolver(x.id); aoMudar?.(); } });
+        editar(dados, x, aoMudar);
         return;
       }
-      if (b.hasAttribute('data-ignorar')) { resolver(x.id); depois(); return; }
+      if (b.hasAttribute('data-ignorar')) { resolver(dados, x.id); depois(); return; }
       ocupado = true; b.disabled = true;
       try {
         const vao = x ? [x] : lista.filter((y) => !y.avisos.length);
@@ -179,7 +216,7 @@ async function ligarComAviso(dados) {
 const SEGURANCA = [
   ['O atalho só lê a notificação', 'Ele não entra no app do banco e não sabe a sua senha. Manda só as notificações dos apps que você escolheu.'],
   ['O endereço só recebe', 'É único e sorteado para você. Por ele não dá para ver os seus dados nem movimentar dinheiro.'],
-  ['Nada é lançado sozinho', 'Você confere cada movimento. Depois de lançado ou ignorado, o texto do banco é apagado.'],
+  ['Nada é lançado sozinho', 'Você confere cada movimento. Depois de lançado ou ignorado, o texto do banco é apagado. Propaganda é barrada e some em 7 dias.'],
   ['Você para quando quiser', 'Em Desligar, o endereço deixa de funcionar na hora.'],
 ];
 const seguranca = () => html`<details class="cheg-seguro"><summary><span>É seguro?</span>${icone('baixo', 16)}</summary>
@@ -214,11 +251,13 @@ export function montarNotificacoes(caixa, dados) {
   };
   const desenhar = () => montar(raiz, html`<section class="inicio conf cheg-tela">
     <header class="extrato__topo"><h1 class="extrato__titulo">Notificações</h1></header>
-    <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar. Se as notificações do banco estiverem desligadas no iPhone, nada chega aqui.</p>
+    <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar.</p>
     ${cartao()}
+    <div class="cheg-lembrete"><b>O Vard só lê o que o banco avisa</b><p>Veja no app do seu banco se os avisos de Pix enviado e pagamento estão ligados, não só os de recebimento. O que não chegar, é só lançar à mão.</p></div>
     ${seguranca()}
     ${chaveDaCaixa(dados) ? html`<button type="button" class="botao ${estadoDoAtalho(dados) === 'conectado' ? 'botao--vidro' : 'botao--branco'}" data-guia-abrir>Ver o passo a passo</button>
       ${linhaNumero(dados)}
+      ${linkBarradas(barradas(dados).length)}
       <div class="cheg-tela__fim"><button type="button" data-testar>Testar</button><button type="button" data-trocar>Trocar o endereço</button><button type="button" data-desligar>Desligar</button></div>`
       : html`<button type="button" class="botao botao--branco" data-ligar>Começar</button>`}
   </section>`);
@@ -269,6 +308,7 @@ export function montarNotificacoes(caixa, dados) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-guia-abrir')) guiar();
+    else if (b.hasAttribute('data-barradas')) abrirBarradas(dados, { aoSair: () => { if (raiz.isConnected) desenhar(); } });
     else if (b.hasAttribute('data-ligar')) { await mudar(b, ligarCaixa); if (chaveDaCaixa(dados)) guiar(); }
     else if (b.hasAttribute('data-copiar-endereco')) {
       try { await navigator.clipboard.writeText(enderecoDoAtalho(dados)); avisar('Copiado. Não mostre a ninguém.', 'sucesso'); } catch { avisar('Não deu para copiar. Tente de novo.', 'erro'); }

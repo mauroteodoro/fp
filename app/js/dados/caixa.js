@@ -33,7 +33,7 @@ export async function lerCaixa(dados) {
   if (!chaveDaCaixa(dados)) return [];
   // pela REST, porque só ela conta a hora em que cada uma chegou
   const token = await usuarioAtual().getIdToken();
-  const r = await fetch(`${enderecoDaCaixa(dados)}?pageSize=100`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
+  const r = await fetch(`${enderecoDaCaixa(dados)}?pageSize=300`, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' });
   if (!r.ok) throw Object.assign(new Error(`caixa ${r.status}`), { status: r.status });
   const { documents = [] } = await r.json();
   return documents.map((d) => ({ id: d.name.split('/').pop(), texto: d.fields?.texto?.stringValue || '', quando: new Date(d.createTime) }));

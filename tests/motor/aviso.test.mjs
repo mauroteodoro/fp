@@ -37,7 +37,7 @@ test('conta o mesmo que o app', () => {
   const dados = { contas: [], cartoes: [], lancamentos: [], perfil: {}, brutos: { raiz: {} } };
   for (const t of ['Itaú | Compra aprovada | Compra no débito de R$ 45,90 em POSTO SHELL', 'Itaú | Pix recebido | Você recebeu um Pix de R$ 0,01 de ANA',
     'Inter | Oferta | Ganhe até R$ 50,00 de cashback', 'Itaú | Compra não autorizada | R$ 30,00 em LOJA', ' |  | ', 'Vard | Teste | Teste do Vard', 'Nubank | Fatura | Sua fatura de R$ 300,00 fechou']) {
-    assert.equal(ehMovimento(t), !!lerNotificacao(t, dados), t);
+    assert.equal(ehMovimento(t), ['movimento', 'duvida'].includes(lerNotificacao(t, dados)?.tipo), t);
   }
 });
 
