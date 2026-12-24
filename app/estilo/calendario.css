@@ -1,58 +1,85 @@
-/* Calendário (telas/calendario.js): resumo, grade do mês, dia escolhido e ano.
-   Já aconteceu = preenchido; programado = só contornado. */
+/* Calendário (telas/calendario.js): o mês em bolhas direto sobre o fundo, sem
+   grade nem moldura. O tamanho do círculo é o valor do dia. */
 .extrato__acoes { display: flex; align-items: center; gap: 8px; }
 .ext-cal { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--texto); border: 1px solid var(--borda-forte); }
-.cal-vista { margin-bottom: var(--vao); }
-.cal-cartao { background: var(--cartao); border-radius: 24px; margin: 0 0 var(--vao); }
 
-.cal-resumo { padding: 16px; }
-.cal-resumo__lados { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.cal-lado { display: grid; gap: 6px; min-width: 0; align-content: start; }
-.cal-lado__nome { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--texto-2); }
-.cal-lado__total { font-size: 21px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
-.cal-barra { display: block; height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 2px; }
-.cal-barra i { display: block; height: 100%; }
-.cal-lado--entra .cal-barra { background: rgba(var(--ganho-rgb), .2); }
-.cal-lado--entra .cal-barra i { background: var(--ganho); }
-.cal-lado--sai .cal-barra { background: rgba(var(--perda-rgb), .2); }
-.cal-lado--sai .cal-barra i { background: var(--perda); }
-.cal-lado__parte { display: flex; justify-content: space-between; flex-wrap: wrap; column-gap: 6px; font-size: 12.5px; white-space: nowrap; }
-.cal-lado__parte > span:first-child { color: var(--texto-2); }
-.cal-sobra { display: flex; align-items: center; gap: 8px; margin: 12px 0 -6px; padding-top: 8px; border-top: 1px solid var(--borda-forte); font-size: 14px; color: var(--texto-2); }
-.cal-sobra b { margin-left: auto; font-size: 17px; font-weight: 600; }
+.cal-controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 var(--vao); }
+/* Com o botão de voltar na tela, Mês/Ano sobem para a linha dele */
+.voltar-tela ~ .calendario .cal-controles { margin: -47px 0 var(--vao) 52px; }
+@media (min-width: 900px) { .voltar-tela ~ .calendario .cal-controles { margin-top: -59px; } }
+.cal-vista { width: 168px; }
+.cal-vista .segmento__op > span { height: 32px; line-height: 32px; }
+.cal-topo { display: flex; align-items: center; gap: 8px; margin-bottom: var(--vao); }
+.cal-titulo { flex: 1; min-width: 0; font-size: 34px; font-weight: 600; letter-spacing: -.035em; line-height: 1.15; white-space: nowrap; }
+.cal-titulo span { font-weight: 400; color: var(--texto-3); }
+.cal-seta { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--cartao); color: var(--texto); transition: transform .15s var(--suave); }
+.cal-seta:active { transform: scale(.92); }
 
-/* Cada dia no seu próprio quadro arredondado, solto dos vizinhos. */
-.cal-grade { padding: 12px 8px; }
-.cal-semana, .cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: 4px; }
-.cal-semana { padding-bottom: 8px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--texto-2); text-align: center; }
-.cal-dias { grid-auto-rows: 1fr; row-gap: 4px; }
-.cal-dia, .cal-fora { display: flex; flex-direction: column; align-items: stretch; gap: 2px; min-height: 70px; min-width: 0; padding: 4px 2px 5px; border: 1px solid transparent; border-radius: 14px; color: var(--texto); }
-.cal-dia { border-color: var(--borda-forte); transition: background-color .2s, border-color .2s; }
-.cal-dia > b, .cal-fora > b { align-self: center; flex: none; width: 26px; height: 26px; margin-bottom: 1px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 500; }
-.cal-fora > b { color: var(--texto-3); font-weight: 400; opacity: .6; }
-/* Domingo e feriado: fundo de leve, com o número tão legível quanto os outros */
-.cal-dia--folga { background: var(--sutil); }
-.cal-dia--atrasado { background: rgba(var(--perda-rgb), .08); border-color: rgba(var(--perda-rgb), .28); }
+.cal-resumo { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
+.cal-resumo dt { font-size: 12.5px; color: var(--texto-2); }
+.cal-resumo dd { display: grid; }
+.cal-resumo dd b { font-size: 16px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; color: var(--texto); }
+.cal-resumo .entra dd b { color: var(--ganho); }
+.cal-resumo .sai dd b { color: var(--perda); }
+.cal-resumo dd small { font-size: 11.5px; color: var(--texto-2); white-space: nowrap; }
+
+.cal-grade { max-width: 480px; margin: var(--vao-secao) auto 0; }
+.cal-semana, .cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-semana { margin-bottom: 4px; font-size: 12px; line-height: 16px; color: var(--texto-2); text-align: center; }
+.cal-dia { position: relative; aspect-ratio: 1; min-width: 0; display: grid; place-items: center; border-radius: 50%; color: var(--texto); -webkit-tap-highlight-color: transparent; }
+.cal-dia > * { grid-area: 1 / 1; }
+.cal-dia > b { position: relative; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.cal-dia--atrasado > b { color: var(--perda); font-weight: 700; }
 .cal-dia--hoje > b { background: var(--tinta); color: var(--sobre-tinta); font-weight: 600; }
-/* O dia escolhido: contorno mais forte, sem mexer no tamanho */
-.cal-dia[aria-pressed="true"] { border-color: transparent; outline: 2px solid var(--tinta); outline-offset: -2px; }
-.cal-dia:focus-visible { border-radius: 14px; }
-.cal-v { display: block; font-style: normal; font-size: 11px; font-weight: 600; line-height: 14px; border-radius: 7px; border: 1px solid transparent; text-align: center; white-space: nowrap; overflow: hidden; letter-spacing: -.03em; }
-.cal-v--entra { color: var(--ganho); background: rgba(var(--ganho-rgb), .14); }
-.cal-v--sai { color: var(--perda); background: rgba(var(--perda-rgb), .12); }
-.cal-v--prog { background: none; border-style: dashed; border-color: currentColor; }
-.ocultar-valores .cal-v { color: var(--texto); }
-.cal-legenda { display: flex; justify-content: center; gap: 18px; margin-top: 12px; font-size: 12px; color: var(--texto-2); }
+/* O escolhido: um anel de tinta em volta, do mesmo tamanho em todos os dias */
+.cal-dia[aria-pressed="true"]::after { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--tinta); pointer-events: none; }
+
+.cal-bolha { position: relative; width: var(--d); height: var(--d); border-radius: 50%; }
+.cal-bolha--entra { --cor: var(--ganho); --cor-rgb: var(--ganho-rgb); }
+.cal-bolha--sai { --cor: var(--perda); --cor-rgb: var(--perda-rgb); }
+.cal-bolha { background: rgba(var(--cor-rgb), .26); }
+.cal-bolha--prog { background: none; border: 1.5px solid var(--cor); }
+/* No mesmo dia também houve dinheiro no outro sentido */
+.cal-bolha__outro { position: absolute; right: 4%; bottom: 4%; width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 0 2px var(--noite); }
+.cal-bolha__outro--entra { background: var(--ganho); }
+.cal-bolha__outro--sai { background: var(--perda); }
+.cal-ponto { align-self: end; width: 4px; height: 4px; margin-bottom: 12%; border-radius: 50%; background: var(--texto-3); }
+/* Valores escondidos: todos do mesmo tamanho e sem cor, para não entregar nada */
+.ocultar-valores .cal-bolha { --d: 70% !important; --cor: var(--texto-3); background: var(--sutil-forte); }
+.ocultar-valores .cal-bolha--prog { background: none; }
+.ocultar-valores .cal-bolha__outro { display: none; }
+.ocultar-valores .cal-dia--atrasado:not(.cal-dia--hoje) > b { color: var(--texto); font-weight: 500; }
+@keyframes cal-chega { from { opacity: 0; } }
+.cal-grade--chega .cal-bolha { animation: cal-chega .4s var(--suave) both; }
+
+.cal-legenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-top: 12px; font-size: 12px; color: var(--texto-2); }
 .cal-legenda span { display: flex; align-items: center; gap: 6px; }
-.cal-amostra { width: 14px; height: 10px; border-radius: 3px; background: var(--texto-3); border: 1px solid transparent; }
-.cal-amostra--prog { background: none; border: 1px dashed var(--texto-2); }
+.cal-amostra { width: 12px; height: 12px; border-radius: 50%; background: var(--texto-3); }
+.cal-amostra--prog { background: none; border: 1.5px solid var(--texto-3); }
 
-.cal-amostra--atraso { background: rgba(var(--perda-rgb), .25); }
-@media (max-width: 359px) { .cal-grade { padding-inline: 6px; } .cal-semana, .cal-dias { column-gap: 3px; } .cal-dia, .cal-fora { padding-inline: 1px; } .cal-v { font-size: 10px; } .cal-resumo__lados { gap: 10px; } .cal-lado__total { font-size: 18px; } .cal-lado__parte { display: grid; } }
+.cal-doDia { margin-top: var(--vao-secao); padding: 16px; border-radius: 24px; background: var(--cartao); }
+.cal-doDia header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cal-doDia h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.cal-doDia header p { font-size: 14px; color: var(--texto-2); }
+.cal-doDia header p b { font-weight: 600; }
+.cal-lancar { flex: none; height: 40px; padding: 0 16px 0 12px; border-radius: var(--pilula); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; background: var(--tinta); color: var(--sobre-tinta); }
+.cal-doDia .ext-lista { margin: 8px 0 -8px; }
+.cal-doDia .ext-lista li { border: 0; border-top: 1px solid var(--borda); }
+.cal-doDia .ext-linha__data { display: none; } /* o dia já está no título */
+.cal-extrato { display: block; padding: 14px 0; font-size: 14px; font-weight: 500; text-align: center; }
 
-.cal-lancar { width: 100%; margin-top: var(--vao); }
+@media (max-width: 379px) {
+  .cal-titulo { font-size: 26px; }
+  .cal-seta { width: 40px; height: 40px; }
+  .cal-vista { width: 128px; }
+  .cal-doDia h2 { font-size: 16px; white-space: nowrap; }
+  .cal-resumo { gap: 8px; }
+  .cal-resumo dd b { font-size: 14px; }
+  .cal-resumo dd small { white-space: normal; max-width: 80px; }
+  .cal-dia > b { width: 24px; height: 24px; font-size: 14px; }
+}
 
-.cal-ano { list-style: none; padding: 6px 8px; }
+.cal-ano { list-style: none; margin-top: var(--vao-secao); padding: 6px 8px; border-radius: 24px; background: var(--cartao); }
 .cal-ano button { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 8px; border-radius: 14px; text-align: left; color: var(--texto); }
 .cal-ano button[aria-current] { background: var(--sutil); }
 .cal-ano__mes { font-size: 14px; font-weight: 500; }

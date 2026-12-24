@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agendaDoMes, agendaDoAno, curto } from '../../app/js/motor/agenda.js';
+import { agendaDoMes, agendaDoAno } from '../../app/js/motor/agenda.js';
 import { aliquotaIR, aoMes, comparar, pctDoCDI, simular } from '../../app/js/motor/investimentos.js';
 
 const l = (id, natureza, valor, vencimento, pago, mais = {}) => ({ id, descricao: id, natureza, tipo: natureza, valor, vencimento, dataLancamento: vencimento, pago, contaId: 'c1', ...mais });
@@ -24,10 +24,6 @@ test('visão do ano bate com o mês', () => {
   const ano = agendaDoAno(dados, 2026, hoje);
   assert.equal(ano.length, 12);
   assert.equal(ano[11].saidas, 130);
-});
-
-test('valor curto do dia', () => {
-  assert.deepEqual([curto(9.4), curto(950), curto(1234), curto(15400), curto(2_500_000)], ['9', '950', '1,2k', '15k', '2,5M']);
 });
 
 test('tabela do IR e capitalização', () => {
