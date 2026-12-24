@@ -123,13 +123,3 @@ export async function deleteDoc(ref) {
   const i = lista.findIndex((d) => String(d.id) === idDe(ref.caminho));
   if (i >= 0) lista.splice(i, 1);
 }
-// firebase-storage
-export const getStorage = () => ({});
-export const ref = (_s, caminho) => ({ caminho });
-const arquivos = {};
-export async function uploadString(r, dataUrl) {
-  if (sessionStorage.getItem('falso:falhar')) throw new Error('falha simulada');
-  window.__envios = (window.__envios || []).concat([{ caminho: r.caminho, tamanho: dataUrl.length, tipo: dataUrl.slice(5, dataUrl.indexOf(';')) }]);
-  arquivos[r.caminho] = dataUrl;
-}
-export async function getDownloadURL(r) { return arquivos[r.caminho]; }
