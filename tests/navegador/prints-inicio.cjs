@@ -116,7 +116,11 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.screenshot({ path: `${saida}/celular-${tema}-com-metas.png`, fullPage: true });
 
       await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await pg.waitForTimeout(250);
-      conferir(/guardados/.test(await texto(pg, '.ini-hoje')), 'separado para metas não aparece');
+      conferir(/Livre.*Guardado/.test(await texto(pg, '.ini-hoje')), 'separado para metas não aparece');
+      await pg.click('[data-partes]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
+      conferir(/Livre.*Guardado.*Viagem.*Total nas contas/.test(await texto(pg, '.folha')), 'livre e guardado sem detalhe');
+      await pg.screenshot({ path: `${saida}/celular-${tema}-hoje-partes.png` });
+      await pg.click('.folha [data-fechar]'); await pg.waitForTimeout(400);
 
       // Detalhe de janeiro: explica a sobra que veio de dezembro.
       await abrirMes(pg, 1);

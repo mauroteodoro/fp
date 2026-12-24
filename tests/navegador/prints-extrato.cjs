@@ -92,6 +92,12 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     await pg.click('.botao-tema'); await pg.waitForTimeout(80); await pg.click('.botao-tema'); await pg.waitForTimeout(600);
     conferir(await pg.evaluate((t) => document.documentElement.dataset.tema === t, tema), 'o segundo toque no tema não respondeu');
 
+    // Por que o mês e as contas são diferentes
+    await pg.click('[data-contas-hoje]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
+    conferir(/de dezembro.*Fora da conta de dezembro.*Nas suas contas hoje/.test((await textos(pg, '.folha'))[0].replace(/\s+/g, ' ')), 'conta entre o mês e as contas');
+    await pg.screenshot({ path: `${saida}/celular-${tema}-contas-hoje.png` });
+    await pg.click('.folha [data-fechar]'); await pg.waitForTimeout(400);
+
     // Olho esconde os valores
     await pg.click('[data-olho]'); await pg.waitForTimeout(300);
     conferir(await pg.evaluate(() => document.documentElement.classList.contains('ocultar-valores')), 'o olho não escondeu');
