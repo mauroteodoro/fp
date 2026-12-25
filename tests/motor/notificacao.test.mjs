@@ -35,7 +35,7 @@ test('compra, Pix e entrada: valor, loja, conta e forma', () => {
 test('recusada, fatura e propaganda são barradas com o motivo; sem valor é descartada', () => {
   for (const t of ['Itaú | Compra não aprovada | Compra de R$ 45,90 em POSTO SHELL não foi aprovada', 'Itaú | Sua fatura fechou | Valor R$ 1.200,00 vence dia 12',
     'Inter | Oferta | Ganhe até R$ 50,00 de cashback']) assert.deepEqual([ler(t).tipo, !!ler(t).motivo], ['barrada', true], t);
-  for (const t of ['Vard | Teste | Teste do Vard', '']) assert.equal(ler(t), null, t);
+  for (const t of ['Vard | Teste | Teste do Varde', '']) assert.equal(ler(t), null, t);
 });
 
 test('na dúvida, avisa em vez de adivinhar', () => {
@@ -66,7 +66,7 @@ test('Pix de verdade do Itaú (24/12/2026): acha banco e valor e lembra que pode
   assert.equal(ler('Agi | Pix recebido | Você recebeu R$ 5,00 de Ana Lima').banco, 'agibank');
 });
 
-test('banco sem conta no Vard: não chuta a conta nem o cartão de outro', () => {
+test('banco sem conta no Varde: não chuta a conta nem o cartão de outro', () => {
   const r = ler('PagBank | Compra aprovada | Compra no crédito de R$ 30,00 aprovada em PADARIA SOL');
   assert.deepEqual([r.banco, r.semConta, r.f.contaId, r.f.cartaoId], ['pagbank', true, '', '']);
   assert.match(r.avisos.join(), /não tem conta PagBank/);

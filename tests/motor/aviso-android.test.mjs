@@ -32,7 +32,7 @@ test('chave recusada pelo Firestore volta como recusa, e só o caminho certo ent
     assert.equal(r.status, 404); assert.equal(foi.length, 0);
   }
 });
-test('o corpo do MacroDroid traz app, título e texto na ordem do Vard', () => {
+test('o corpo do MacroDroid traz app, título e texto na ordem do Varde', () => {
   const cheio = CORPO.replace('{not_app_name}', 'Nubank').replace('{not_title}', 'Compra aprovada').replace('{notification}', 'R$ 12,00 em PADARIA');
   assert.equal(separarApp(cheio).app, 'Nubank');
 });

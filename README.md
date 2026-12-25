@@ -1,4 +1,4 @@
-# Vard
+# Varde
 
 App web (PWA) de finanças pessoais: saldos, extrato, salário, cartões, metas e um assistente. Dados no Firebase. Fica em [`app/`](app/); a raiz do site só redireciona para lá.
 
@@ -19,6 +19,6 @@ Cada merge na `main` vai para o ar pela Cloudflare (`wrangler.toml`), em https:/
 - `app/js/textos/legais.js`: Termos de Uso e Política de Privacidade. Mudou para onde um dado vai, muda aqui, com uma `VERSAO` nova.
 - `servidor/pesquisa.js`: a pesquisa de público, sem nome nem e-mail. Os totais só abrem para o e-mail do segredo `DONO` (`npx wrangler secret put DONO`).
 - `tests/motor/`: testes dos cálculos (`npm test`, só precisa do Node 20+). Alguns comparam com o código do app antigo, guardado em `tests/legado/` só para isso.
-- `firestore-caixa.rules`: trecho que as regras do Firestore precisam ter para o Vard receber as notificações do banco pelo app Atalhos.
+- `firestore-caixa.rules`: trecho que as regras do Firestore precisam ter para o Varde receber as notificações do banco pelo app Atalhos.
 - `tests/navegador/`: conferências das telas com Firebase falso (precisam do Playwright). `sincronia.cjs` usa dois aparelhos na mesma conta e conta as leituras.
 - `app/sw.js` e `app/js/ui/atualizacao.js`: o app percebe cada publicação e se atualiza sozinho. Em `localhost` ficam desligados, para o cache não atrapalhar (`localStorage['norte:sw'] = 1` liga).

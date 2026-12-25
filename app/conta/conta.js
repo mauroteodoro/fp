@@ -37,18 +37,18 @@ const recadoDo = (e) => PASSAGEIROS[e.message] || 'Não deu certo agora. Tente d
 
 /** Fim do caminho. Não manda abrir o app por um botão: no iPhone ele abriria no navegador, e não pelo ícone. */
 function fim(titulo, texto, certo) {
-  document.title = `${titulo} | Vard`;
+  document.title = `${titulo} | Varde`;
   montar(area, html`${certo ? html`<span class="conta-ok">${icone('pagar', 26)}</span>` : ''}
     <h1 class="titulo" tabindex="-1">${titulo}</h1>
     <p class="suave">${texto}</p>
-    <p class="login__troca">Usa pelo navegador? <a href="../">Abrir o Vard</a></p>`);
+    <p class="login__troca">Usa pelo navegador? <a href="../">Abrir o Varde</a></p>`);
   $('h1', area).focus({ preventScroll: true });
 }
 const mostrarErro = (t) => { const p = $('.login__erro', area); p.textContent = t; p.hidden = !t; };
 
 const naoVale = () => (modo === 'resetPassword'
-  ? fim('Este link não vale mais', 'Ele já foi usado ou é antigo. No Vard, toque em Entrar e em “Esqueci minha senha” para receber outro.')
-  : fim('Este link não vale mais', 'Ele já foi usado ou é antigo. Se você já confirmou, está tudo certo: é só voltar para o Vard. Se não, toque em Reenviar no seu Perfil.'));
+  ? fim('Este link não vale mais', 'Ele já foi usado ou é antigo. No Varde, toque em Entrar e em “Esqueci minha senha” para receber outro.')
+  : fim('Este link não vale mais', 'Ele já foi usado ou é antigo. Se você já confirmou, está tudo certo: é só voltar para o Varde. Se não, toque em Reenviar no seu Perfil.'));
 
 /** Confere o link e chama `seguir(email)`. Sem rede, deixa tentar de novo. */
 async function comLink(seguir) {
@@ -62,8 +62,8 @@ async function comLink(seguir) {
 
 // Pede um toque: há serviços de e-mail que abrem os links sozinhos, e isso gastaria o código.
 const TOQUE = {
-  verifyEmail: { titulo: 'Confirme seu e-mail', texto: 'É só um toque para proteger a sua conta', botao: 'Confirmar meu e-mail', andando: 'Confirmando…', pronto: ['E-mail confirmado', 'Pode fechar esta página e voltar para o Vard. O aviso some sozinho, sem entrar de novo.'] },
-  verifyAndChangeEmail: { titulo: 'Confirme o e-mail novo', texto: 'Ele passa a ser o da sua conta', botao: 'Confirmar o e-mail novo', andando: 'Confirmando…', pronto: ['E-mail trocado', 'Pode fechar esta página. Da próxima vez, entre no Vard com o e-mail novo.'] },
+  verifyEmail: { titulo: 'Confirme seu e-mail', texto: 'É só um toque para proteger a sua conta', botao: 'Confirmar meu e-mail', andando: 'Confirmando…', pronto: ['E-mail confirmado', 'Pode fechar esta página e voltar para o Varde. O aviso some sozinho, sem entrar de novo.'] },
+  verifyAndChangeEmail: { titulo: 'Confirme o e-mail novo', texto: 'Ele passa a ser o da sua conta', botao: 'Confirmar o e-mail novo', andando: 'Confirmando…', pronto: ['E-mail trocado', 'Pode fechar esta página. Da próxima vez, entre no Varde com o e-mail novo.'] },
   recoverEmail: { titulo: 'Voltar ao e-mail anterior', texto: 'O e-mail da sua conta foi trocado. Se não foi você, volte ao anterior', botao: 'Voltar ao anterior', andando: 'Voltando…', pronto: ['E-mail recuperado', 'Sua conta voltou ao e-mail anterior. Por segurança, crie também uma senha nova em “Esqueci minha senha”.'] },
 };
 function telaDeToque(email) {
@@ -108,7 +108,7 @@ function telaDeSenha(email) {
     b.disabled = true; b.textContent = 'Salvando…';
     try {
       await pedir('resetPassword', { newPassword: senha.value });
-      fim('Senha nova salva', 'Pode fechar esta página, voltar para o Vard e entrar com ela.', true);
+      fim('Senha nova salva', 'Pode fechar esta página, voltar para o Varde e entrar com ela.', true);
     } catch (erro) {
       if (NAO_VALE.includes(erro.message)) { naoVale(); return; }
       mostrarErro(recadoDo(erro));

@@ -29,13 +29,13 @@ const OUTRO_NOME = { bb: 'Banco do Brasil (ou BB)', btg: 'BTG Pactual (ou BTG Ba
 const noAtalhos = (id) => OUTRO_NOME[id] || ip.nomeDoApp(id);
 
 /** O pedido que a pessoa cola na IA do Atalhos, só com os bancos dela: com a lista inteira
- *  do Vard (20 nomes), a IA respondeu "Tente outra descrição." (25/12/2026). Ela costuma deixar
+ *  do Varde (20 nomes), a IA respondeu "Tente outra descrição." (25/12/2026). Ela costuma deixar
  *  "Entrada do Atalho" no lugar de App; não precisa trocar: numa notificação de verdade
  *  (Itaú, 24/12/2026) ela trouxe o nome do banco. Sem "nome exato" (o iPhone pode dar ao app
  *  um nome um pouco diferente, e a IA o pulava calada) e sem filtro de "R$" na mensagem (há banco
  *  que põe o valor no título): um Pix no BTG não saiu do iPhone (25/12/2026). Quem separa o que
  *  não é movimento é a peneira. */
-export const pedidoPara = (ids) => `Crie um atalho chamado Vard, com uma automação do tipo Notificação.
+export const pedidoPara = (ids) => `Crie um atalho chamado Varde, com uma automação do tipo Notificação.
 
 Gatilho: quando eu receber uma notificação ${ids.length > 1 ? `de qualquer um destes apps: ${ids.map(noAtalhos).join(', ')}. O nome no iPhone pode ser um pouco diferente: procure pelo nome do banco e adicione todos os que estão instalados. Pule só os que não estão instalados, sem me perguntar.` : `do app ${noAtalhos(ids[0])}.`} Não use filtro: quero todas as notificações ${ids.length > 1 ? 'desses apps' : 'desse app'}.
 
@@ -71,9 +71,9 @@ export function passosDoAtalho(dados) {
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
   return {
     ia: [
-      { mostra: true, titulo: 'O banco avisa, o Vard anota', texto: 'É isso que você vai ligar agora. Antes, confira se o app do banco está com as notificações ligadas, também para Pix enviado e pagamentos.', cenas: [
+      { mostra: true, titulo: 'O banco avisa, o Varde anota', texto: 'É isso que você vai ligar agora. Antes, confira se o app do banco está com as notificações ligadas, também para Pix enviado e pagamentos.', cenas: [
         { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'O banco avisa no iPhone', longe: true, tempo: 3200, sobe: true },
-        { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Vard mostra para você confirmar', tempo: 2400 }] },
+        { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Varde mostra para você confirmar', tempo: 2400 }] },
       { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho. Se ele perguntar qual app usar (às vezes há dois com o nome Inter), escolha o seu.', levar: ['pedido', pedido], reserva: pedidoCurto(noPedido), outro: 'mao', cenas: [
         { cena: ip.biblioteca, diz: 'Toque no +', longe: true, tempo: 2000 },
         { cena: () => ip.descrever(), diz: 'Toque no campo de baixo', tempo: 1700, sobe: true },
@@ -111,7 +111,7 @@ export function passosDoAtalho(dados) {
       { titulo: 'Cole o seu endereço', texto: 'O iPhone põe um Texto no lugar. Toque nele, em Limpar Variável, e cole o endereço no campo vazio.', copiar: endereco, tela: ip.limparEndereco },
       { titulo: 'Troque GET por POST', texto: 'Toque na seta depois do endereço. Em Método, toque em GET e escolha POST.', tela: ip.escolherPost },
       { titulo: 'Troque JSON por Arquivo', texto: 'Em Pedir Corpo, escolha Arquivo. Na linha de baixo, escolha a variável Texto.', aproximado: true, tela: ip.escolherArquivo },
-      { titulo: 'Dê o nome Vard', texto: 'Toque no nome lá em cima e em Renomear.', copiar: [['Nome', 'Vard']], tela: ip.renomear },
+      { titulo: 'Dê o nome Varde', texto: 'Toque no nome lá em cima e em Renomear.', copiar: [['Nome', 'Varde']], tela: ip.renomear },
       { titulo: 'Faça o teste', texto: 'Toque em ▶ e em Permitir. Depois volte aqui e toque em Conferir.', abrir: true, aproximado: true, tela: ip.rodarAMao },
     ],
   };
@@ -122,8 +122,8 @@ const copiavel = ([rotulo, texto, aVista = texto]) => html`<div class="guia__cop
 
 /** O plano B: quem tocou no X e repôs a ação à mão continuou com erro; só apagar o atalho
  *  e pedir de novo resolveu (iPhone de verdade, 25/12/2026). Não conta como passo. */
-const REFAZER = { selo: 'Plano B', titulo: 'Apague e comece de novo', texto: 'É mais rápido que consertar. No Atalhos, segure o dedo no Vard e toque em Apagar. Depois volte aqui e cole o pedido outra vez.', abrir: true, cenas: [
-  { cena: () => ip.apagarAtalho('segurar'), diz: 'Segure o dedo no atalho Vard', longe: true, tempo: 2400, fica: true },
+const REFAZER = { selo: 'Plano B', titulo: 'Apague e comece de novo', texto: 'É mais rápido que consertar. No Atalhos, segure o dedo no Varde e toque em Apagar. Depois volte aqui e cole o pedido outra vez.', abrir: true, cenas: [
+  { cena: () => ip.apagarAtalho('segurar'), diz: 'Segure o dedo no atalho Varde', longe: true, tempo: 2400, fica: true },
   { cena: () => ip.apagarAtalho('apagar'), diz: 'Toque em Apagar e confirme', longe: true, tempo: 2400 },
   { cena: ip.biblioteca, diz: 'Pronto. Agora é só pedir de novo', longe: true, espia: true, tempo: 2400 }] };
 
@@ -244,8 +244,8 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     montar(el, html`<div class="guia__festa"><div class="guia__selo" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i style="--a:${Math.round(i * 360 / 14)}deg;--d:${i % 2 ? 92 : 116}px"></i>`)}
         <svg viewBox="0 0 48 48"><path d="M14 25.5 21 32.5 35 17"/></svg></div>
       <h2 tabindex="-1">${nome ? `Parabéns, ${nome}!` : 'Parabéns!'}</h2>
-      <p class="guia__festa-diz">O atalho já fala com o Vard.</p>
-      <p>Agora teste cada banco: peça um Pix de R$ 0,01. O movimento aparece na Carteira para você confirmar. Se não aparecer, abra o atalho Vard e veja se o banco está na lista.</p></div>
+      <p class="guia__festa-diz">O atalho já fala com o Varde.</p>
+      <p>Agora teste cada banco: peça um Pix de R$ 0,01. O movimento aparece na Carteira para você confirmar. Se não aparecer, abra o atalho Varde e veja se o banco está na lista.</p></div>
       ${ligarNumero ? html`<div class="guia__fim"><button type="button" class="botao botao--branco" data-guia-numero>Mostrar o número no ícone</button><button type="button" class="botao botao--vidro" data-guia-fechar>Agora não</button></div>`
       : html`<button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`}`);
     el.classList.add('guia--festa');

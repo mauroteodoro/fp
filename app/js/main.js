@@ -1,4 +1,4 @@
-// Início do Vard: o cabeçalho e, abaixo dele, o login ou as telas (Carteira,
+// Início do Varde: o cabeçalho e, abaixo dele, o login ou as telas (Carteira,
 // Extrato, Simulador, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
@@ -81,7 +81,7 @@ function falha(erro) {
   console.error('Norte: falha ao carregar dados', erro);
   montar(norte, html`<div class="norte-carregando">
     <h2>Não foi possível carregar seus dados</h2>
-    <p class="suave">${navigator.onLine ? 'Confira a conexão. Nada foi alterado.' : 'Neste aparelho, a primeira vez precisa de internet. Depois o Vard abre mesmo sem ela.'}</p>
+    <p class="suave">${navigator.onLine ? 'Confira a conexão. Nada foi alterado.' : 'Neste aparelho, a primeira vez precisa de internet. Depois o Varde abre mesmo sem ela.'}</p>
     <button type="button" class="botao botao--branco" onclick="location.reload()">Tentar de novo</button>
   </div>`);
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
@@ -111,7 +111,7 @@ function barra(atual) {
   const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${aba(desenho(ic), TELAS[id])}</a>`;
   const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">
-    <a class="lado__marca so-pc" href="#/inicio" aria-label="Vard, ir para a Carteira">${logotipo(26)}</a>
+    <a class="lado__marca so-pc" href="#/inicio" aria-label="Varde, ir para a Carteira">${logotipo(26)}</a>
     <div class="lado__novo so-pc"><button type="button" class="botao botao--branco" data-novo-global>${icone('mais', 18)}<span class="rot">Lançar</span></button><button type="button" class="lado__falar" data-novo-global data-falar aria-label="Lançar falando" title="Lançar falando">${icone('microfone', 20)}</button></div>
     ${NA_BARRA.map(item)}
     <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${DE_MAIS.includes(atual) ? html`aria-current="page"` : ''}>${aba(desenho('grade'), 'Mais')}</button>
@@ -388,7 +388,7 @@ async function depoisDeAbrir(dados) {
 
 const lembrarAcesso = (usuario, { conta }) => { acessoUsado(usuario).then((usado) => { conta.usado = usado; }); };
 
-/** A tela de entrar. Quem nunca abriu o Vard neste aparelho passa antes pela apresentação. */
+/** A tela de entrar. Quem nunca abriu o Varde neste aparelho passa antes pela apresentação. */
 function porta() {
   const mudar = telaLogin(norte, { aoApresentar: () => apresentar() });
   const apresentar = () => abrirEntrada({ aoCriar: () => {}, aoEntrar: () => mudar('entrar', false) });
@@ -404,7 +404,7 @@ const abrirDoAparelho = () => (abrindo ||= (async () => {
   if (!dados || dadosAtuais || saiu) return;
   mostrarDados(dados);
   depoisDeAbrir(dados);
-})().catch((e) => console.warn('Vard: abrir do aparelho', e)).finally(() => { abrindo = null; }));
+})().catch((e) => console.warn('Varde: abrir do aparelho', e)).finally(() => { abrindo = null; }));
 
 let sincronizando = null;
 /** Aberto com a cópia: envia o que foi feito, busca o que mudou e acerta a tela sem atrapalhar quem está usando. */
@@ -431,7 +431,7 @@ const sincronizar = (usuario) => (sincronizando ||= (async () => {
   perguntarAceite(dados);
   await debitar(dados);
   conferirChegadas();
-})().catch((e) => console.warn('Vard: acertar com o Firebase', e)).finally(() => { sincronizando = null; }));
+})().catch((e) => console.warn('Varde: acertar com o Firebase', e)).finally(() => { sincronizando = null; }));
 
 carregando();
 setTimeout(abrirDoAparelho, navigator.onLine ? DEMOROU : 0);

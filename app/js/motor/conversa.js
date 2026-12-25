@@ -40,7 +40,7 @@ const TIPOS = {
 const ORDEM = Object.keys(TIPOS);
 const LISTA = ORDEM.flatMap((tipo) => TIPOS[tipo].map((r) => [tipo, new RegExp(`^(?:${r})(?= |$)`)]));
 /** Quem é chamado e as palavras que só ligam: não dizem nada sozinhas. */
-const LIGA = /^(?:cara|mano|mana|irmao|irma|meu (?:amigo|bem|caro|parceiro|querido|irmao)|minha (?:amiga|querida)|amig[oa]|amigao|parceir[oa]|querid[oa]|bro|brother|velho|vei|veio|gente|pessoal|assistente|robo|vard|chefe|campeao|jovem|e|mas|entao|ai|por favor|viu|hein|ne|tambem|mesmo|de novo|novamente|agora|hoje|pra voce|para voce|por perguntar|que|bem|ei|so|voce|ja|pois|pow|po|poxa|eita|por enquanto|outra vez|mais uma vez|repetindo|a todos|me (?:diz|diga|fala|conta)(?: (?:ai|uma coisa))?|diz ai|diga|perguntei|eu perguntei|te perguntei)(?= |$)/;
+const LIGA = /^(?:cara|mano|mana|irmao|irma|meu (?:amigo|bem|caro|parceiro|querido|irmao)|minha (?:amiga|querida)|amig[oa]|amigao|parceir[oa]|querid[oa]|bro|brother|velho|vei|veio|gente|pessoal|assistente|robo|varde?|chefe|campeao|jovem|e|mas|entao|ai|por favor|viu|hein|ne|tambem|mesmo|de novo|novamente|agora|hoje|pra voce|para voce|por perguntar|que|bem|ei|so|voce|ja|pois|pow|po|poxa|eita|por enquanto|outra vez|mais uma vez|repetindo|a todos|me (?:diz|diga|fala|conta)(?: (?:ai|uma coisa))?|diz ai|diga|perguntei|eu perguntei|te perguntei)(?= |$)/;
 
 /**
  * O tipo da conversa ('comovai', 'tchau'...) ou '' se a frase diz mais do que isso.

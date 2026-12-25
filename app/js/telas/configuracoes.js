@@ -60,7 +60,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
       ${linha('#/categorias', icone('etiqueta', 20), 'Categorias')}
       ${linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
       ${linha('#/backup', icone('documento', 20), 'Backup')}
-      ${linha('#/sobre', logo(18), 'Sobre o Vard')}
+      ${linha('#/sobre', logo(18), 'Sobre o Varde')}
       <button type="button" class="conf__linha" data-apresentar>${icone('bussola', 20)}<span>Rever a apresentação</span>${icone('seta', 16)}</button>
       ${faltaInstalar() ? html`<button type="button" class="conf__linha" data-instalar>${icone('aparelho', 20)}<span>Pôr na tela inicial</span>${icone('seta', 16)}</button>` : ''}
       <button type="button" class="conf__linha" data-pesquisa>${icone('conversa', 20)}<span>Pesquisa de público</span><small class="conf__lado">${participa(dados) ? 'Participando' : 'Opcional'}</small>${icone('seta', 16)}</button>
@@ -84,7 +84,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
       <button type="button" class="conf__linha conf__sair" data-apagar-conta>${icone('lixeira', 20)}<span>Apagar a conta</span></button>
     </div>
-    ${temAtualizacao() ? html`<div class="conf__versao"><span data-versao role="status">Vard</span><button type="button" data-procurar>Procurar atualização</button></div>` : ''}</div>
+    ${temAtualizacao() ? html`<div class="conf__versao"><span data-versao role="status">Varde</span><button type="button" data-procurar>Procurar atualização</button></div>` : ''}</div>
   </section>`);
   consultarAtalho(dados).then(() => {
     const lado = raiz.querySelector('[data-atalho]');
@@ -102,7 +102,7 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
     if (chave.hasAttribute('data-ia')) ligarIA(chave.checked);
     else if (chave.hasAttribute('data-pin')) {
       if (chave.checked) {
-        if (pin.temPin() || await pedirPinNovo()) { pin.pedirPinParaAbrir(true); avisar('Pronto. O Vard vai pedir o PIN ao abrir.', 'sucesso'); }
+        if (pin.temPin() || await pedirPinNovo()) { pin.pedirPinParaAbrir(true); avisar('Pronto. O Varde vai pedir o PIN ao abrir.', 'sucesso'); }
       } else if (await confirmarPin()) { pin.pedirPinParaAbrir(false); avisar('O PIN não é mais pedido para abrir. Ele continua valendo para ações importantes.', 'sucesso'); }
       redesenharSeguranca();
     } else if (chave.hasAttribute('data-biometria')) {
@@ -112,8 +112,8 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
         else avisar('Não deu para confirmar que é você. O bloqueio continua ligado.', 'erro');
       }
       else {
-        try { await pin.ligarBiometria(); avisar(`Pronto. O Vard vai abrir com ${pin.artigoDaBiometria()}.`, 'sucesso'); } catch (erro) {
-          console.info('Vard: biometria', erro?.name);
+        try { await pin.ligarBiometria(); avisar(`Pronto. O Varde vai abrir com ${pin.artigoDaBiometria()}.`, 'sucesso'); } catch (erro) {
+          console.info('Varde: biometria', erro?.name);
           avisar(`Não deu para ligar. Confira se ${pin.nomeDaBiometria() === 'Face ID' ? 'o Face ID está ativo' : 'a biometria está ativa'} no aparelho.`, 'erro');
         }
       }

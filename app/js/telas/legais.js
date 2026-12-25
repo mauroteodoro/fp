@@ -41,15 +41,15 @@ export function montarLegal(alvo, qual) {
 
 /** Para quem já tinha conta. Fechar sem concordar não trava o app: volta a perguntar na próxima vez. */
 export function pedirAceite(dados) {
-  const folha = abrirFolha(html`${topoFolha('Termos do Vard')}
-    <p class="folha__titulo">O Vard agora tem Termos de Uso e Política de Privacidade</p>
+  const folha = abrirFolha(html`${topoFolha('Termos do Varde')}
+    <p class="folha__titulo">O Varde agora tem Termos de Uso e Política de Privacidade</p>
     <p class="suave legal__pedido">Eles explicam o que o app faz, onde ficam os seus dados e como apagar tudo quando quiser. Ao tocar em Concordo, você confirma que tem 18 anos ou mais, concorda com os Termos e leu a Política.</p>
     <div class="folha__acoes">
       <button type="button" class="botao botao--vidro" data-legal="termos">Ler os Termos de Uso</button>
       <button type="button" class="botao botao--vidro" data-legal="privacidade">Ler a Política de Privacidade</button>
       <button type="button" class="botao botao--branco" data-concordo>Concordo</button>
     </div>`, {
-    rotulo: 'Termos do Vard',
+    rotulo: 'Termos do Varde',
     aoClicar: (e) => {
       if (abrirLegal(e.target, { sobre: true })) return;
       if (!e.target.closest('[data-concordo]')) return;

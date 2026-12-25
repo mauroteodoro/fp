@@ -36,7 +36,7 @@
 .bkp-trilha li:first-child .bkp-no { background: #3FAE6A; border-color: #3FAE6A; color: #07160D; }
 .bkp-ponto { flex: 1; min-width: 0; }
 
-/* Sobre o Vard: para que serve e a história do nome */
+/* Sobre o Varde: para que serve e a história do nome */
 .sobre { display: grid; gap: 12px; line-height: 1.55; font-size: 15px; }
 .sobre h2 { font-size: 18px; font-weight: 500; margin-top: 14px; }
 .sobre__lema { font-size: 19px; line-height: 1.4; letter-spacing: -.01em; }

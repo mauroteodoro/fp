@@ -1,12 +1,12 @@
-// O servidor do Vard (Cloudflare Workers, plano grátis). O app Atalhos manda para cá
+// O servidor do Varde (Cloudflare Workers, plano grátis). O app Atalhos manda para cá
 // a notificação do banco; daqui ela vai para a caixa da pessoa no Firestore, como
-// sempre foi, e o iPhone recebe um aviso que põe o número no ícone do Vard.
+// sempre foi, e o iPhone recebe um aviso que põe o número no ícone do Varde.
 //
 //   POST /{uid}/{chave}            do Atalhos: guarda na caixa e avisa os aparelhos
-//   POST /{uid}/{chave}/aparelho   do Vard: este aparelho quer receber o número
-//   POST /{uid}/{chave}/sair       do Vard: este aparelho não quer mais
-//   POST /{uid}/{chave}/visto      do Vard: quantos movimentos faltam confirmar
-//   POST /{uid}/{chave}/estado     do Vard: quando o atalho mandou algo pela última vez
+//   POST /{uid}/{chave}/aparelho   do Varde: este aparelho quer receber o número
+//   POST /{uid}/{chave}/sair       do Varde: este aparelho não quer mais
+//   POST /{uid}/{chave}/visto      do Varde: quantos movimentos faltam confirmar
+//   POST /{uid}/{chave}/estado     do Varde: quando o atalho mandou algo pela última vez
 //   GET  /chave                    a chave pública com que os avisos são assinados
 //
 // Nada do banco fica guardado aqui: só os aparelhos, a contagem e a hora do último

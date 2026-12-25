@@ -1,4 +1,4 @@
-    // Vard: notificações do banco deixadas pelo app Atalhos.
+    // Varde: notificações do banco deixadas pelo app Atalhos.
     // Quem tem a chave só consegue deixar um texto curto; ler e apagar, só a própria pessoa.
     match /caixa/{uid}/{chave}/{item} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;

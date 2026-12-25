@@ -90,8 +90,8 @@ export function montarBackup(alvo, dados) {
     const hoje = new Date();
     const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
     if (b.dataset.ver) ver(lista.find((x) => String(x.id) === b.dataset.ver));
-    else if (b.hasAttribute('data-planilha')) baixar(`vard-lancamentos-${dia}.csv`, planilha(dados), 'text/csv');
-    else if (b.hasAttribute('data-copia')) baixar(`vard-copia-${dia}.json`, JSON.stringify(montarSnapshot(dados), null, 2), 'application/json');
+    else if (b.hasAttribute('data-planilha')) baixar(`varde-lancamentos-${dia}.csv`, planilha(dados), 'text/csv');
+    else if (b.hasAttribute('data-copia')) baixar(`varde-copia-${dia}.json`, JSON.stringify(montarSnapshot(dados), null, 2), 'application/json');
     else if (b.hasAttribute('data-criar') && !ocupado) {
       if (faltaInternet('Salvar um checkpoint precisa de internet.')) return;
       ocupado = true; b.disabled = true;

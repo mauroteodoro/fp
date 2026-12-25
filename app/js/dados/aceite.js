@@ -11,5 +11,5 @@ export function guardarAceite(dados) {
   const termos = { versao: VERSAO, em: new Date().toISOString() };
   dados.brutos.raiz.termos = termos;
   return insistir(() => escrever.campos(['userData', dados.uid], { termos }))
-    .catch((e) => { delete dados.brutos.raiz.termos; console.warn('Vard: aceite', e?.code || e); }); // pergunta de novo na próxima vez
+    .catch((e) => { delete dados.brutos.raiz.termos; console.warn('Varde: aceite', e?.code || e); }); // pergunta de novo na próxima vez
 }

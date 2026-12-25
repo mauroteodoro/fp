@@ -81,7 +81,7 @@ export function ligarFala(caixa, { transcrever, aoTexto, aoMudar, aoFalhar, semC
     try { aberto = await abrirMicrofone(aoSom, () => { if (minha === vez) terminar(); }); } catch (e) {
       if (minha !== vez) return;
       console.warn('Norte: microfone', e?.name);
-      desistir(e?.name === 'NotAllowedError' ? `O microfone não foi liberado para o Vard. ${TECLADO}` : `O microfone não abriu. ${TECLADO}`);
+      desistir(e?.name === 'NotAllowedError' ? `O microfone não foi liberado para o Varde. ${TECLADO}` : `O microfone não abriu. ${TECLADO}`);
       return;
     }
     if (minha !== vez) { aberto.soltar(); return; } // fechou enquanto a permissão era pedida

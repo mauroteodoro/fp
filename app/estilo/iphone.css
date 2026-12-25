@@ -134,7 +134,7 @@
 @keyframes ip-pisca { 50% { opacity: 0; } }
 .ip-resposta { padding: 48px 50px; font: 400 50px/61px ui-monospace, Menlo, monospace; letter-spacing: 0; white-space: pre; overflow: hidden; }
 
-/* a notificação do banco e o Vard */
+/* a notificação do banco e o Varde */
 .ip-tela.ip-bloqueio { background: linear-gradient(160deg, #26324A, #4C4461 48%, #8A5D5B); --ip-texto: #fff; --ip-vazia: rgba(255,255,255,.5); --ip-carga: #26324A; --ip-traco: rgba(255,255,255,.45); }
 .ip-redondo { display: grid; place-items: center; border-radius: 50%; background: rgba(20,16,30,.34); box-shadow: inset 0 0 0 2px rgba(255,255,255,.22); }
 .ip-redondo svg { fill: #fff; }
