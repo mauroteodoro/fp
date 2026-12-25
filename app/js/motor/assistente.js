@@ -16,7 +16,7 @@ import { corrigirNomes } from './vocabulario.js';
 import { escreverMarcas, marcasEm } from './marcas.js';
 import { capitalizar, limparFala, semRecomeco } from './escrita.js';
 import { BANCOS } from '../dados/bancos.js';
-import { listaDeCategorias } from '../dados/categorias.js';
+import { nomesDaSubcategoria, listaDeCategorias } from '../dados/categorias.js';
 import { falar, conversar } from './frases.js';
 import { lerConversa } from './conversa.js';
 import { consultar, cuidado, emTrabalho, mesDaPergunta } from './consultas.js';
@@ -188,9 +188,9 @@ export function lerFiltro(t, dados) {
   t = t.replace(/\bcomidas?\b/, 'alimentacao').replace(/\bremedios?\b/, 'saude').replace(/\b(roupas?|sapatos?|tenis)\b/, (x) => (listaDeCategorias(dados).some((c) => semAcento(c.nome) === 'vestuario') ? 'vestuario' : x));
   for (const [id, re] of Object.entries(APELIDOS)) if (re.test(t)) return { nome: NOME_HABITO[id], dito: t.match(re)[0], passa: (l) => habitoDe(l)?.id === id };
   const cats = listaDeCategorias(dados);
-  for (const c of cats) for (const s of c.subcategorias || []) {
-    const n = semAcento(s);
-    if (n.length > 3 && t.includes(n)) return { nome: s.toLowerCase(), passa: (l) => semAcento(l.subcategoria) === n || (!l.subcategoria && semAcento(l.descricao).includes(n)) };
+  for (const c of cats) for (const s of c.subcategorias || []) for (const dito of nomesDaSubcategoria(s)) {
+    const n = semAcento(dito);
+    if (n.length > 3 && t.includes(n)) return { nome: s.toLowerCase(), passa: (l) => l.subcategoria === s || semAcento(l.subcategoria) === n || (!l.subcategoria && semAcento(l.descricao).includes(n)) };
   }
   for (const c of cats) {
     const n = semAcento(c.nome);
@@ -475,7 +475,7 @@ function categoriaDita(t, dados) {
   const resto = t.slice(x.index + x[0].length);
   const comeca = (nome) => { const n = semAcento(nome); return resto.startsWith(n) && !/[a-z0-9]/.test(resto[n.length] || '') ? n.length : 0; };
   let melhor = null;
-  for (const c of listaDeCategorias(dados)) for (const [nome, sub] of [[c.nome, ''], ...(c.subcategorias || []).map((s) => [s, s])]) {
+  for (const c of listaDeCategorias(dados)) for (const [nome, sub] of [[c.nome, ''], ...(c.subcategorias || []).flatMap((s) => nomesDaSubcategoria(s).map((n) => [n, s]))]) {
     const n = comeca(nome);
     if (n > (melhor?.n || 0)) melhor = { n, categoria: c.nome, subcategoria: sub };
   }

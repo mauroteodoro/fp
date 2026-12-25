@@ -43,10 +43,18 @@ const { preparar } = require('./comum.cjs');
   t.conferir(/Móveis e reforma.*Seguro residencial/.test(await t.texto(pg, '[data-categoria=c1]')) && await pg.locator('[data-categoria=c21]').count() === 1, 'não completou as categorias');
   t.conferir(!await pg.evaluate(() => window.__gravacoes.length), 'gravou só de abrir');
   await pg.click('[data-categoria=c21]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
-  await pg.click('.folha [data-sub="Decoração"] [data-tirar]');
+  await pg.click('.folha [data-sub="Utensílios"] [data-tirar]');
   await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(600);
   const lista = await guardadas(), casa = lista.find((c) => c.nome === 'Casa');
-  t.conferir(casa && !casa.subcategorias.includes('Decoração') && casa.subcategorias.includes('Móveis') && lista.length === 4 && lista.find((c) => c.id === 'c2').subcategorias[0] === 'Minha clínica', `guardadas: ${JSON.stringify(lista)}`);
-  t.conferir(!/Decoração/.test(await t.texto(pg, '[data-categoria=c21]')), 'o que ela tirou voltou');
+  t.conferir(casa && !casa.subcategorias.includes('Utensílios') && casa.subcategorias.includes('Móveis/Decoração') && lista.length === 4 && lista.find((c) => c.id === 'c2').subcategorias[0] === 'Minha clínica', `guardadas: ${JSON.stringify(lista)}`);
+  t.conferir(!/Utensílios/.test(await t.texto(pg, '[data-categoria=c21]')), 'o que ela tirou voltou');
+
+  // "Móveis" e "Decoração" ao lado de "Móveis/Decoração": fica só uma, na tela e no formulário
+  const repetidas = t.falso.replace("'userData/teste/categorias': [],", `'userData/teste/categorias': [
+    { id: 'c21', nome: 'Casa', icon: 'home', padroes: 1, subcategorias: ['Móveis/Decoração', 'Eletrodomésticos', 'Móveis', 'Decoração'] }],`);
+  const r = await t.abrir({ tela: 'categorias', dados: repetidas });
+  const subs = await r.pg.locator('[data-categoria=c21] .cat-subs span').allTextContents();
+  t.conferir(subs.map((x) => x.trim()).join('|') === 'Móveis/Decoração|Eletrodomésticos', `repetidas: ${subs}`);
+  if (process.argv[2]) await r.pg.screenshot({ path: `${process.argv[2]}/casa.png` });
   await t.terminar();
 })();
