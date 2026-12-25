@@ -25,7 +25,7 @@
 .entrada:not([data-passo=oi]) .ent__serra--a { transform: translate(calc(var(--n) * -9vw), 18svh); }
 .entrada:not([data-passo=oi]) .ent__serra--b { transform: translate(calc(var(--n) * -16vw), 19svh); }
 .entrada:not([data-passo=oi]) .ent__serra--c { transform: translate(calc(var(--n) * -23vw), 20svh); }
-.ent__chao { width: 310vw; top: auto; height: 34svh; transition: transform var(--anda); transform: translateX(calc(var(--n) * -30vw)); }
+.ent__chao { width: 360vw; top: auto; height: 34svh; transition: transform var(--anda); transform: translateX(calc(var(--n) * -30vw)); }
 .entrada:not([data-passo=oi]) .ent__chao { transform: translate(calc(var(--n) * -30vw - 48vw), calc(34svh - var(--chao))); }
 .ent__serra--frente { width: 100%; height: 100%; fill: var(--frente); }
 .ent__marco { position: absolute; left: 50vw; bottom: 93%; width: min(38vw, 21svh); aspect-ratio: 680 / 647; transform: translateX(-50%); }
@@ -55,6 +55,9 @@
 .ent__fala[data-lugar=vem] { opacity: 0; transform: translateX(56px); transition-duration: .22s, .4s; pointer-events: none; }
 .ent__fala[data-lugar=agora] { transform: translateX(var(--dx, 0px)); transition-delay: .1s; }
 .ent__fala h1 { font-size: clamp(31px, 9.4vw, 42px); font-weight: 600; line-height: 1.08; letter-spacing: -.04em; display: grid; justify-items: center; gap: .1em; }
+/* onde tocar para usar aquilo de verdade */
+.ent__fala .ent__como { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px 8px 11px; border-radius: 14px; background: color-mix(in srgb, #E9B45C 26%, var(--ceu)); color: var(--texto); font-size: 14.5px; font-weight: 500; line-height: 1.25; }
+.ent__como svg { flex: none; }
 .ent__fala p { max-width: 21em; font-size: 16.5px; line-height: 1.4; color: var(--texto-2); text-wrap: balance; }
 /* a palavra que importa vai em cima de uma pedra do marco */
 .ent__pedra { position: relative; isolation: isolate; padding: .1em .42em .16em; color: var(--sobre-tinta); white-space: nowrap; }
@@ -65,10 +68,11 @@
 
 /* o celular */
 .ent__palco { perspective: 1200px; }
-.ent__fone { position: absolute; left: var(--cx); top: calc(env(safe-area-inset-top) + 236px); width: var(--l); margin-left: calc(var(--l) / -2); font-size: calc(var(--l) / 30); padding: .75em; border-radius: 4.6em; background: #171513; box-shadow: inset 0 0 0 1px #57504A, 0 3em 5em -2em rgba(42, 30, 18, .5); transition: transform .9s cubic-bezier(.3, .7, .2, 1); transform: translateY(78svh) rotate(6deg); }
+.ent__fone { position: absolute; left: var(--cx); top: calc(env(safe-area-inset-top) + 268px); width: var(--l); margin-left: calc(var(--l) / -2); font-size: calc(var(--l) / 30); padding: .75em; border-radius: 4.6em; background: #171513; box-shadow: inset 0 0 0 1px #57504A, 0 3em 5em -2em rgba(42, 30, 18, .5); transition: transform .9s cubic-bezier(.3, .7, .2, 1); transform: translateY(78svh) rotate(6deg); }
 [data-passo=saldo] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(-13deg) rotateX(5deg) rotate(1.5deg); }
 [data-passo=voz] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(11deg) rotateX(4deg) rotate(-1.5deg); }
 [data-passo=banco] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(-9deg) rotateX(6deg); }
+[data-passo=salario] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(-11deg) rotateX(5deg) rotate(1deg); }
 [data-passo=meses] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(10deg) rotateX(5deg) rotate(1deg); }
 .ent__vidro { position: relative; overflow: hidden; height: 62em; border-radius: 3.9em; background: var(--noite); }
 :root[data-tema="escuro"] .ent__vidro { background: #0D0C0C; }
@@ -96,7 +100,10 @@
 .ent-lista li + li { border-top: 1px solid var(--borda); }
 .ent-lista i { width: 2.5em; height: 2.5em; display: grid; place-items: center; border-radius: 50%; background: var(--sutil); color: var(--texto-2); }
 .ent-lista svg { width: 1.5em; height: 1.5em; }
-.ent-lista span { flex: 1; font-size: 1.4em; white-space: nowrap; }
+.ent-lista .selo { width: 2.8em; height: 2.8em; border-radius: .8em; }
+.ent-lista .logo-item { width: 2.6em; height: 2.6em; }
+.ent-lista .logo-item:not(.logo-item--cheio) img { width: 1.7em; height: 1.7em; }
+.ent-lista li > span:not(.selo, .logo-item) { flex: 1; font-size: 1.4em; white-space: nowrap; }
 .ent-lista b { font-size: 1.4em; font-weight: 600; font-variant-numeric: tabular-nums; }
 
 /* o que salta para fora da tela, do tamanho de tocar */
@@ -126,7 +133,7 @@
 .ent-mic::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: #E9B45C; z-index: -1; animation: ent-chama 1.9s ease-out infinite; }
 @keyframes ent-chama { from { transform: scale(1); opacity: .55; } to { transform: scale(1.65); opacity: 0; } }
 .ent-recibo { display: grid; padding-block: 4px; }
-.ent-recibo div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; font-size: 15px; }
+.ent-recibo div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; font-size: 15px; }
 .ent-recibo div + div { border-top: 1px solid var(--borda); }
 .ent-recibo dt { color: var(--texto-2); }
 .ent-recibo dd { font-weight: 600; opacity: 0; transform: translateY(8px); transition: opacity .25s, transform .4s var(--mola); }
@@ -135,20 +142,28 @@
 .ent-trava { display: grid; justify-items: center; padding-top: 1em; }
 .ent-trava small { font-size: 1.5em; color: var(--texto-2); }
 .ent-trava strong { font-size: 7.4em; font-weight: 600; letter-spacing: -.04em; line-height: 1.1; }
-.ent-lista--extrato { opacity: 0; transform: translateY(2em); transition: opacity .4s .1s, transform .6s .1s cubic-bezier(.3, .7, .2, 1); margin-top: -8.6em; }
+.ent-extrato > b { display: block; margin-bottom: -.2em; font-size: 1.7em; font-weight: 600; }
+.ent-extrato { opacity: 0; transform: translateY(2em); transition: opacity .4s .1s, transform .6s .1s cubic-bezier(.3, .7, .2, 1); margin-top: -8.6em; }
 .ent-trava { transition: opacity .3s, transform .4s; }
 .ent--lancou .ent-trava { opacity: 0; transform: translateY(-2em); }
-.ent--lancou .ent-lista--extrato { opacity: 1; transform: none; }
+.ent--lancou .ent-extrato { opacity: 1; transform: none; }
 .ent--lancou .ent-nova { animation: ent-nova 1.4s .3s ease-out backwards; }
 @keyframes ent-nova { 0%, 40% { background: color-mix(in srgb, #E9B45C 45%, transparent); box-shadow: 0 0 0 .6em color-mix(in srgb, #E9B45C 45%, transparent); border-radius: .4em; } }
 .ent-aviso { display: flex; align-items: center; gap: 12px; }
-.ent-aviso > i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--tinta); color: var(--sobre-tinta); }
-.ent-aviso > span { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.ent-aviso .selo { width: 40px; height: 40px; }
+.ent-aviso > span:not(.selo) { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .ent-aviso b { font-size: 15.5px; font-weight: 600; }
 .ent-aviso small { font-size: 13px; }
 .ent-aviso .botao { flex: none; height: 44px; padding: 0 16px; background: #E9B45C; color: #2A2622; }
 .ent-aviso .botao:disabled { opacity: 1; background: var(--ganho); color: #fff; }
 :root[data-tema="escuro"] .ent-aviso .botao:disabled { color: #0B2417; }
+
+.ent-salario { display: grid; gap: 10px; text-align: center; }
+.ent-salario p { font-size: 15px; font-weight: 600; }
+.ent-salario small { font-size: 13px; color: var(--texto-2); }
+.ent-salario > div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ent-salario button { height: 48px; border-radius: 14px; background: var(--sutil-forte); font-size: 16px; font-weight: 600; transition: background-color .2s, color .2s; }
+.ent-salario [aria-pressed=true] { background: var(--tinta); color: var(--sobre-tinta); }
 
 .ent-lista--meses { margin-top: 0; }
 .ent-lista--meses li { transition: background-color .3s, box-shadow .3s; }
@@ -200,7 +215,9 @@
   .ent__marca { top: calc(env(safe-area-inset-top) + 12svh - 24px); }
   .ent__sol { width: 25svh; margin-left: -12.5svh; top: 45svh; }
   .ent__marco { width: 17svh; }
-  .ent__fone { top: calc(env(safe-area-inset-top) + 178px); }
+  .ent__fala .ent__como { padding: 6px 11px 6px 9px; font-size: 13.5px; }
+  .ent__fone { top: calc(env(safe-area-inset-top) + 206px); }
+  .ent-salario { gap: 7px; padding-block: 10px; }
   .ent__instalar { top: calc(env(safe-area-inset-top) + 178px); gap: 10px; }
   .ent__instalar .inst__app { display: none; }
   .inst__passos li { padding: 7px 0; }
@@ -211,7 +228,7 @@
   .ent-voz__onda { visibility: hidden; }
   .ent-meses button { height: 68px; }
   .ent-meses button i { height: 30px; }
-  .ent-aviso > i { display: none; }
+
   .ent-mic { width: 52px; height: 52px; }
   .ent-voz p { font-size: 1.95em; }
   .ent__solto { gap: 8px; }
@@ -221,11 +238,11 @@
   .entrada { --l: min(330px, 40svh); --cx: 70vw; --lado-ent: 9vw; --chao: 16svh; }
   .ent__topo { max-width: none; padding: 14px 9vw 0; }
   .ent__trilho { max-width: 340px; margin-right: auto; }
-  .ent__marca { left: 9vw; right: auto; top: 20svh; }
-  .ent__fala, .ent__fala[data-fala="0"] { right: auto; width: 40vw; max-width: 560px; top: 30svh; justify-items: start; text-align: left; gap: 20px; }
+  .ent__marca { left: 9vw; right: auto; top: 15svh; }
+  .ent__fala, .ent__fala[data-fala="0"] { right: auto; width: 40vw; max-width: 560px; top: 26svh; justify-items: start; text-align: left; gap: 20px; }
   .ent__fala h1 { font-size: clamp(42px, 4.6vw, 70px); justify-items: start; }
   .ent__fala p { font-size: 20px; }
-  .ent__acoes { right: auto; width: 300px; height: auto; bottom: auto; top: calc(30svh + clamp(42px, 4.6vw, 70px) * 2.5 + 130px); }
+  .ent__acoes { right: auto; width: 300px; height: auto; bottom: auto; top: calc(26svh + clamp(42px, 4.6vw, 70px) * 2.5 + 176px); }
   .ent__seguir { background: var(--tinta); color: var(--sobre-tinta); }
   .ent__outro { color: var(--texto); }
   .ent__fone { top: 13svh; }
@@ -233,7 +250,7 @@
   .ent__marco { width: 24svh; bottom: 88%; }
   .ent__serra { width: 170vw; }
   .ent__serra--frente { width: 100%; }
-  .ent__chao { width: 260vw; }
+  .ent__chao { width: 300vw; }
   .ent__serra--a { transform: translate(calc(var(--n) * -4vw), 14svh) !important; }
   .ent__serra--b { transform: translate(calc(var(--n) * -7vw), 17svh) !important; }
   .ent__serra--c { transform: translate(calc(var(--n) * -10vw), 20svh) !important; }

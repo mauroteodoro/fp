@@ -22,7 +22,7 @@ const primeiroNome = (dados) => {
   return p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1);
 };
 
-// sem banco cadastrado, os mais comuns: os outros a pessoa põe no + do passo 3
+// sem banco cadastrado, os mais comuns: os outros a pessoa põe no + do passo 2
 const COMUNS = ['nubank', 'inter', 'itau', 'bradesco', 'santander', 'caixa', 'mp', 'picpay'];
 const noAtalhos = (id) => (id === 'bb' ? 'Banco do Brasil (ou BB)' : ip.nomeDoApp(id));
 
@@ -46,7 +46,7 @@ Nenhuma delas pode ficar com o Tipo Texto.
 
 Execute imediatamente, sem pedir confirmação e sem mostrar nada na tela.`;
 
-/** Para quando a IA recusa o primeiro: a mesma coisa numa frase, com um banco só. Os outros entram no + do passo 3. */
+/** Para quando a IA recusa o primeiro: a mesma coisa numa frase, com um banco só. Os outros entram no + do passo 2. */
 export const pedidoCurto = (ids) => `Quando eu receber uma notificação do app ${noAtalhos(ids[0])} com "R$" na mensagem, crie um texto com o app, o título e o corpo da notificação, separados por " | ", e envie por POST para ${EXEMPLO} com o corpo JSON {"fields": {"texto": {"stringValue": Texto}}}. Execute imediatamente.`;
 
 const juntar = (nomes) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]);
@@ -66,28 +66,30 @@ export function passosDoAtalho(dados) {
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
   return {
     ia: [
-      { titulo: 'Deixe os bancos avisarem', texto: 'O Vard só lê o que o banco avisa. Confira se as notificações estão ligadas no iPhone e, no app do banco, se ele avisa também Pix enviado e pagamentos.', cenas: [
+      { mostra: true, titulo: 'O banco avisa, o Vard anota', texto: 'É isso que você vai ligar agora. Antes, confira se o app do banco está com as notificações ligadas, também para Pix enviado e pagamentos.', cenas: [
         { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'O banco avisa no iPhone', longe: true, tempo: 3200, sobe: true },
         { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Vard mostra para você confirmar', tempo: 2400 }] },
-      { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho.', levar: ['pedido', pedido], reserva: pedidoCurto(noPedido), outro: 'mao', cenas: [
+      { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho. Se ele perguntar qual app usar (às vezes há dois com o nome Inter), escolha o seu.', levar: ['pedido', pedido], reserva: pedidoCurto(noPedido), outro: 'mao', cenas: [
         { cena: ip.biblioteca, diz: 'Toque no +', longe: true, tempo: 2000 },
         { cena: () => ip.descrever(), diz: 'Toque no campo de baixo', tempo: 1700, sobe: true },
         { cena: () => ip.descrever('colar'), diz: 'Toque em Colar', tempo: 1500 },
         { cena: () => ip.descrever('escrito', pedido), diz: 'Toque na seta para enviar', tempo: 2000 },
         { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500,
           frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'], horaNoFim: '04:30' },
+        // quem tem dois apps do mesmo banco vê uma pergunta aqui (Inter, 25/12/2026)
+        { cena: () => ip.esperar('Ainda finalizando…'), diz: 'Perguntou qual app? Escolha o banco que você usa', hora: '04:30', longe: true, seco: true, tempo: 3000 },
         { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', longe: true, tempo: 2800 }] },
-      { titulo: 'Troque o endereço', texto: 'Ele só recebe avisos: ninguém vê os seus dados nem mexe no banco por ele. Mesmo assim, não mostre a ninguém.', levar: ['endereço', endereco[0][1]], cenas: [
+      { titulo: 'Troque o endereço', texto: 'Apague só pelo teclado: o X do cartão tira a ação inteira. O endereço só recebe avisos, mas não mostre a ninguém.', levar: ['endereço', endereco[0][1]], errou: 'Tocou no X sem querer?', cenas: [
         { cena: () => ip.montado(), diz: 'Toque em Editar', longe: true, tempo: 1800 },
         { cena: () => ip.verBancos(bancos), diz: 'Faltou algum banco seu? Toque no +', tempo: 3200, espia: true },
         { cena: () => ip.acharEndereco(bancos), diz: 'Desça e toque em example.com', rola: true, seco: true, tempo: 1500 },
-        { cena: () => ip.apagarEndereco('https://example.com'), diz: 'Apague tudo', sobe: true, fica: true, olha: 0.6, tempo: 1300 },
+        { cena: () => ip.apagarEndereco('https://example.com'), diz: 'Apague pelo teclado, não pelo X', sobe: true, fica: true, olha: 0.6, tempo: 2600 },
         ...APAGANDO.map((t, i) => ({ cena: () => ip.apagarEndereco(t), seco: true, segura: true, olha: 0.6, tempo: 190, solta: i === APAGANDO.length - 1 })),
         { cena: () => ip.colarEndereco(false), diz: 'Toque no campo vazio', seco: true, olha: 0.6, tempo: 1500 },
         { cena: () => ip.colarEndereco(true), diz: 'Toque em Colar', olha: 0.6, tempo: 1500 },
         { cena: ip.enderecoColado, diz: 'Toque no ✓', olha: 0.6, tempo: 2000 },
         { cena: ip.enderecoTrocado, diz: 'Endereço trocado', tempo: 2200, olha: 0.4 }] },
-      { titulo: 'Faça o teste', texto: 'Rode o atalho uma vez. Depois volte aqui e toque em Conferir.', abrir: true, cenas: [
+      { titulo: 'Faça o teste', texto: 'Rode o atalho uma vez. Depois volte aqui e toque em Conferir.', abrir: true, errou: 'Deu erro?', cenas: [
         { cena: ip.rodar, diz: 'Toque em ▶', longe: true, tempo: 2000 },
         { cena: ip.permitir, diz: 'Toque em Permitir', tempo: 2000, sobe: true },
         { cena: ip.respondeu, diz: 'Apareceu este texto? Volte e toque em Conferir', tempo: 3600, olha: 0.45 }] },
@@ -114,15 +116,29 @@ export function passosDoAtalho(dados) {
 const copiavel = ([rotulo, texto, aVista = texto]) => html`<div class="guia__copia"><span><small>${rotulo}</small><code>${aVista}</code></span>
   <button type="button" class="botao botao--vidro botao--p" data-copiar="${texto}" aria-label="Copiar ${rotulo.toLowerCase()}"><span class="rot">Copiar</span></button></div>`;
 
+/** O plano B: quem tocou no X e repôs a ação à mão continuou com erro; só apagar o atalho
+ *  e pedir de novo resolveu (iPhone de verdade, 25/12/2026). Não conta como passo. */
+const REFAZER = { selo: 'Plano B', titulo: 'Apague e comece de novo', texto: 'É mais rápido que consertar. No Atalhos, segure o dedo no Vard e toque em Apagar. Depois volte aqui e cole o pedido outra vez.', abrir: true, cenas: [
+  { cena: () => ip.apagarAtalho('segurar'), diz: 'Segure o dedo no atalho Vard', longe: true, tempo: 2400, fica: true },
+  { cena: () => ip.apagarAtalho('apagar'), diz: 'Toque em Apagar e confirme', longe: true, tempo: 2400 },
+  { cena: ip.biblioteca, diz: 'Pronto. Agora é só pedir de novo', longe: true, espia: true, tempo: 2400 }] };
+
 const TROCAR = { mao: 'Montar à mão, sem a IA', ia: 'Fazer pela IA do iPhone' };
-const fala = (p, n, total, ativa) => html`<div class="guia__fala ${ativa ? '' : 'guia__fala--some'}" ${ativa ? '' : seguro('aria-hidden="true" inert')}>
-  <small><b>Passo ${n + 1}</b> de ${total}</small><h2 ${ativa ? seguro('tabindex="-1"') : ''}>${p.titulo}</h2><p>${p.texto}</p>
+/** O selo de cada fala. A demonstração do começo não conta: o passo 1 é o primeiro que se faz. */
+const seloDe = (p, passos) => {
+  if (p.selo || p.mostra) return html`<b>${p.selo || 'Como funciona'}</b>`;
+  const contam = passos.filter((x) => !x.mostra);
+  return html`<b>Passo ${contam.indexOf(p) + 1}</b> de ${contam.length}`;
+};
+const fala = (p, passos, ativa) => html`<div class="guia__fala ${ativa ? '' : 'guia__fala--some'}" ${ativa ? '' : seguro('aria-hidden="true" inert')}>
+  <small>${seloDe(p, passos)}</small><h2 ${ativa ? seguro('tabindex="-1"') : ''}>${p.titulo}</h2><p>${p.texto}</p>
   ${p.levar ? html`<div class="guia__levar"><button type="button" class="botao botao--vidro botao--p" data-levar="${p.levar[1]}"><span class="rot">Copiar o ${p.levar[0]}</span></button>
     <a class="botao botao--branco botao--p" href="${ABRIR_ATALHOS}" hidden><span class="rot">Copiado. Abrir o Atalhos</span></a></div>` : ''}
   ${(p.copiar || []).map(copiavel)}
   ${p.reserva ? html`<button type="button" class="guia__outro" data-reserva="${p.reserva}">Apareceu “Tente outra descrição”?</button>` : ''}
-  ${p.abrir || p.outro ? html`<div class="guia__extras">${p.abrir ? html`<a class="botao botao--vidro botao--p" href="${ABRIR_ATALHOS}"><span class="rot">Abrir o Atalhos</span></a>` : ''}
-    ${p.outro ? html`<button type="button" class="guia__outro" data-guia-modo="${p.outro}">${TROCAR[p.outro]}</button>` : ''}</div>` : ''}</div>`;
+  ${p.abrir || p.outro || p.errou ? html`<div class="guia__extras">${p.abrir ? html`<a class="botao botao--vidro botao--p" href="${ABRIR_ATALHOS}"><span class="rot">Abrir o Atalhos</span></a>` : ''}
+    ${p.outro ? html`<button type="button" class="guia__outro" data-guia-modo="${p.outro}">${TROCAR[p.outro]}</button>` : ''}
+    ${p.errou ? html`<button type="button" class="guia__outro" data-guia-refazer>${p.errou}</button>` : ''}</div>` : ''}</div>`;
 
 const ler = (chave, padrao) => { try { return JSON.parse(localStorage.getItem(chave)) ?? padrao; } catch { return padrao; } };
 const guardar = (chave, v) => localStorage.setItem(chave, JSON.stringify(v));
@@ -196,26 +212,28 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
   el.setAttribute('aria-label', 'Passo a passo do Atalhos');
 
   const lugar = () => Math.min(Math.max(Number(ler(LUGAR, {})[modo]) || 0, 0), caminhos[modo].length - 1);
+  const refazendo = () => modo === 'ia' && !!ler(LUGAR, {}).refazer; // guardado: a pessoa sai daqui para apagar o atalho
   let filme;
   let recado = false; // a resposta do Conferir fica na legenda; o filme segue sem ela
   const legenda = (t) => { if (!recado) el.querySelector('.guia__legenda').textContent = t; };
   const desenhar = () => {
-    const passos = caminhos[modo], n = lugar(), p = passos[n];
+    const passos = caminhos[modo], n = lugar(), refaz = refazendo(), p = refaz ? REFAZER : passos[n];
+    const feitos = passos.slice(0, n + 1), primeiro = passos.findIndex((x) => !x.mostra);
     guardar(ABERTO, Date.now());
     recado = false;
-    montar(el, html`<div class="guia__topo"><div class="guia__trilho" aria-hidden="true">${passos.map((_, i) => html`<i class="${i <= n ? 'feito' : ''}"></i>`)}</div>
+    montar(el, html`<div class="guia__topo"><div class="guia__trilho" aria-hidden="true">${passos.filter((x) => !x.mostra).map((x) => html`<i class="${feitos.includes(x) ? 'feito' : ''}"></i>`)}</div>
         <button type="button" class="botao-ic" data-guia-fechar aria-label="Fechar">${icone('fechar', 20)}</button></div>
-      <div class="guia__falas" aria-live="polite">${passos.map((x, i) => fala(x, i, passos.length, i === n))}</div>
+      <div class="guia__falas" aria-live="polite">${passos.map((x) => fala(x, passos, x === p))}${modo === 'ia' ? fala(REFAZER, passos, refaz) : ''}</div>
       <div class="filme"></div>
       <p class="guia__legenda"></p>
-      <div class="guia__passar"><button type="button" class="botao botao--vidro" data-guia="${n - 1}" ${n ? '' : seguro('disabled')}>Voltar</button>
-        ${n === passos.length - 1 ? html`<button type="button" class="botao botao--branco" data-guia-conferir>Conferir</button>` : html`<button type="button" class="botao botao--branco" data-guia="${n + 1}">Próximo</button>`}</div>`);
+      <div class="guia__passar"><button type="button" class="botao botao--vidro" data-guia="${refaz ? n : n - 1}" ${n ? '' : seguro('disabled')}>Voltar</button>
+        ${refaz ? html`<button type="button" class="botao botao--branco" data-guia="${primeiro}">Pedir de novo</button>` : n === passos.length - 1 ? html`<button type="button" class="botao botao--branco" data-guia-conferir>Conferir</button>` : html`<button type="button" class="botao botao--branco" data-guia="${n + 1}">${p.mostra ? 'Começar' : 'Próximo'}</button>`}</div>`);
     filme?.parar();
     filme = tocarFilme(el.querySelector('.filme'), p.cenas?.map((c) => ({ hora: horaDe(modo, n), ...c })) || [{ cena: p.tela, hora: horaDe(modo, n), diz: p.aproximado ? 'Desenho aproximado: o nome pode mudar.' : ' ', tempo: 1800 }], legenda);
     el.filme = filme;
     el.querySelector('h2[tabindex]').focus({ preventScroll: true });
   };
-  const irPara = (n) => { guardar(LUGAR, { ...ler(LUGAR, {}), [modo]: n }); desenhar(); };
+  const irPara = (n) => { guardar(LUGAR, { ...ler(LUGAR, {}), [modo]: n, refazer: false }); desenhar(); };
   /** Deu certo: a festa, com o que muda dali em diante. */
   const comemorar = () => {
     filme.parar();
@@ -252,6 +270,7 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     if (b.hasAttribute('data-guia-fechar')) fechar();
     else if (b.hasAttribute('data-guia-numero')) { b.disabled = true; if (await ligarNumero()) fechar(); else b.disabled = false; }
     else if (b.dataset.guia) irPara(Number(b.dataset.guia));
+    else if (b.hasAttribute('data-guia-refazer')) { guardar(LUGAR, { ...ler(LUGAR, {}), refazer: true }); desenhar(); }
     else if (b.dataset.guiaModo) { modo = b.dataset.guiaModo; localStorage.setItem(MODO, modo); desenhar(); }
     else if (b.dataset.copiar) {
       try { await navigator.clipboard.writeText(b.dataset.copiar); avisar('Copiado.', 'sucesso'); } catch { avisar('Não deu para copiar. Segure o dedo no texto.', 'erro'); }
@@ -275,8 +294,8 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     }
   });
   arrastarPassos(el, {
-    pode: (lado) => !el.classList.contains('guia--festa') && !!caminhos[modo][lugar() + lado],
-    ir: (lado) => irPara(lugar() + lado),
+    pode: (lado) => (refazendo() ? lado < 0 : !el.classList.contains('guia--festa') && !!caminhos[modo][lugar() + lado]),
+    ir: (lado) => irPara(refazendo() ? lugar() : lugar() + lado),
   });
   document.addEventListener('keydown', tecla, true);
   addEventListener('hashchange', fechar);

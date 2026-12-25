@@ -72,24 +72,25 @@ const TEXTOS = [
       await pg.waitForTimeout(700);
       return pg.locator('.guia__fala:not(.guia__fala--some) small b').first().textContent();
     };
-    for (const [dx, dy, fica] of [[150, 0, 1], [-30, 0, 1], [-20, 140, 1], [-150, 0, 2], [-150, 0, 3], [150, 0, 2], [150, 0, 1]]) {
+    for (const [dx, dy, fica] of [[150, 0, 0], [-30, 0, 0], [-20, 140, 0], [-150, 0, 1], [-150, 0, 2], [150, 0, 1], [150, 0, 0]]) {
       const passo = await arrastar(dx, dy);
-      t.conferir(passo === `Passo ${fica}`, `arrastar ${dx},${dy}: ${passo}, era ${fica}`);
+      t.conferir(passo === (fica ? `Passo ${fica}` : 'Como funciona'), `arrastar ${dx},${dy}: ${passo}, era ${fica}`);
     }
     t.conferir(await pg.evaluate(() => [...document.querySelectorAll('.guia__falas, .filme, .guia__legenda')].every((e) => !e.style.translate && !e.style.opacity)), 'sobrou deslocamento depois de arrastar');
     // o passo a passo: nada muda de lugar, o anel aparece inteiro e o texto cabe
     const ativa = '.guia__fala:not(.guia__fala--some)';
     const copiado = () => pg.evaluate(() => navigator.clipboard.readText());
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const dicas = new Set();
     for (const modo of ['ia', 'mao']) {
       if (modo === 'mao') {
         while (!await pg.locator(`${ativa} [data-guia-modo=mao]`).count()) await pg.click('.guia__passar .botao--vidro');
         await pg.click(`${ativa} [data-guia-modo=mao]`);
       }
-      const total = Number((await t.texto(pg, `${ativa} small`)).match(/de (\d+)/)[1]);
+      const passos = await pg.locator('.guia__trilho i').count(), abre = modo === 'ia' ? 1 : 0, total = passos + abre; // a demonstração não conta como passo
       let botoes = '';
       for (let i = 1; i <= total; i++) {
-        t.conferir((await t.texto(pg, `${ativa} small`)) === `Passo ${i} de ${total}`, `${modo}: esperava o passo ${i}`);
+        t.conferir((await t.texto(pg, `${ativa} small`)) === (i > abre ? `Passo ${i - abre} de ${passos}` : 'Como funciona'), `${modo}: esperava o passo ${i}`);
         await t.semVazar(pg, '.guia', `${modo} ${i} ${largura}`);
         // cada cena do filme, parada: o toque dentro do quadro e nenhum texto passando da peça
         const cenas = await pg.evaluate(() => document.querySelector('.guia').filme.total);
@@ -110,6 +111,8 @@ const TEXTOS = [
             return { falhas: v.join(), botoes: [...document.querySelectorAll('.guia__passar button')].map((x) => [x.offsetLeft, x.offsetTop, x.offsetWidth, x.offsetHeight]).join('|') };
           }, c);
           t.conferir(!v.falhas, `${modo} ${i}.${c} ${largura}: ${v.falhas}`);
+          const dica = (await t.texto(pg, '.guia__legenda')).match(/qual app|pelo X/)?.[0]; // os dois tropeços vistos em dez/2026
+          if (dica) { dicas.add(dica); await t.print(pg, `guia-${dica.replace(' ', '-')}-${tema}-${largura}`); }
           t.conferir(!botoes || v.botoes === botoes, `${modo} ${i}.${c} ${largura}: os botões saíram do lugar`);
           botoes = v.botoes;
         }
@@ -126,6 +129,22 @@ const TEXTOS = [
           const pedido = await copiado();
           t.conferir(/Obter App/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
         }
+        if (modo === 'ia' && i === 3) { // tocou no X: o plano B abre aqui, sobrevive à ida ao Atalhos e leva de volta ao pedido
+          await pg.click(`${ativa} [data-guia-refazer]`);
+          t.conferir(/^Plano B/.test(await t.texto(pg, `${ativa} small`)), 'o plano B não abriu');
+          await t.semVazar(pg, '.guia', `plano B ${largura}`);
+          for (const c of [0, 1, 2]) {
+            await pg.evaluate((n) => { document.querySelector('.filme__dedo').style.transition = 'none'; document.querySelector('.guia').filme.ir(n); }, c);
+            t.conferir(await pg.evaluate(() => { const l = document.querySelector('.guia__legenda'), f = document.querySelector('.filme').getBoundingClientRect(), d = document.querySelector('.filme__dedo'); const r = d.getBoundingClientRect(); return f.height >= 90 && l.scrollHeight <= l.clientHeight + 1 && (!d.classList.contains('filme__dedo--vem') || (r.top >= f.top && r.bottom <= f.bottom)); }), `plano B ${c} ${largura}: não coube`);
+            await t.print(pg, `guia-planob-${tema}-${largura}-${c}`);
+          }
+          t.conferir(await pg.evaluate(() => JSON.parse(localStorage.getItem('norte:guia-lugar')).refazer), 'o plano B não ficou guardado');
+          await pg.click('.guia__passar .botao--vidro');
+          t.conferir(/^Passo 2 /.test(await t.texto(pg, `${ativa} small`)), 'voltar do plano B não voltou ao passo');
+          await pg.click(`${ativa} [data-guia-refazer]`); await pg.click('.guia__passar .botao--branco');
+          t.conferir(/^Passo 1 /.test(await t.texto(pg, `${ativa} small`)), 'o plano B não levou ao pedido');
+          await pg.click('.guia__passar .botao--branco');
+        }
         if (modo === 'ia' && i === 3) { // foi ao Atalhos e o app recarregou: volta no mesmo passo
           const lugar = await pg.evaluate(() => localStorage.getItem('norte:guia-lugar'));
           const abrir = async (agora) => {
@@ -139,12 +158,13 @@ const TEXTOS = [
           t.conferir(/Atalho não conectado/.test(await t.texto(pg, '.cheg-estado')), 'não diz que falta conectar');
           await t.semVazar(pg, '.cheg-tela', `falta ${largura}`); await pg.waitForTimeout(400); await t.print(pg, `atalho-falta-${tema}-${largura}`, true);
           await abrir(false);
-          t.conferir(/^Passo 1 /.test(await t.texto(pg, `${ativa} small`)), 'depois de fechado, não voltou ao início');
+          t.conferir(/^Como funciona/.test(await t.texto(pg, `${ativa} small`)), 'depois de fechado, não voltou ao início');
           await abrir(true);
         }
         if (i < total) await pg.click('.guia__passar .botao--branco');
       }
     }
+    t.conferir(dicas.size === 2, `faltou avisar dos tropeços: ${[...dicas]}`);
     const nota = (re) => pg.waitForFunction((x) => new RegExp(x).test(document.querySelector('.guia__legenda').textContent), re);
     await pg.click('[data-guia-conferir]'); await nota('ainda não mandou');
     por(' |  | '); // o atalho rodado à mão, sem notificação
