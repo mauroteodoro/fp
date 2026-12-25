@@ -446,9 +446,10 @@
 .ent__onde { margin-bottom: 6px; font-size: 14.5px; line-height: 1.4; text-align: center; color: var(--texto-2); overflow-wrap: anywhere; }
 .ent__onde b { color: var(--texto); font-weight: 600; }
 /* os avisos: o ícone na tela inicial, com o número */
-.app-inicio { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--p) * 22) calc(var(--p) * 16); padding: calc(var(--p) * 34) calc(var(--p) * 4); }
+/* colunas de medida certa: com frações, o quadrado crescia além da coluna e um ficava sobre o outro */
+.app-inicio { display: grid; grid-template-columns: repeat(4, calc(var(--p) * 62)); justify-content: space-between; row-gap: calc(var(--p) * 22); padding: calc(var(--p) * 34) calc(var(--p) * 4); }
 .app-inicio > span { display: grid; justify-items: center; gap: calc(var(--p) * 6); font-size: calc(var(--p) * 12); }
-.app-inicio i { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 27%; background: var(--sutil-forte); }
+.app-inicio i { position: relative; display: grid; place-items: center; width: calc(var(--p) * 62); height: calc(var(--p) * 62); border-radius: 27%; background: var(--sutil-forte); }
 .app-inicio .varde i { background: var(--tinta); color: var(--sobre-tinta); }
 .app-inicio .varde svg { width: calc(var(--p) * 34); height: calc(var(--p) * 34); }
 .app-inicio .varde b { position: absolute; top: calc(var(--p) * -9); right: calc(var(--p) * -9); display: grid; place-items: center; min-width: calc(var(--p) * 28); height: calc(var(--p) * 28); border-radius: 99px; background: #E5484D; color: #fff; font-size: calc(var(--p) * 16); font-weight: 600; }

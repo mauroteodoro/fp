@@ -54,7 +54,7 @@ import { ligarBarras } from './ui/barras.js';
 import { ligarBloqueio, esquecerBloqueio, recriarPin } from './ui/bloqueio.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { ligarVoltarDoAndroid } from './ui/voltar-android.js';
-import { abrirEntrada, primeiraVez, faltaApresentar, marcarEntradaVista } from './telas/entrada.js';
+import { abrirEntrada, marcarApresentar, faltaApresentar } from './telas/entrada.js';
 import { conviteInstalar, dispensarInstalar, abrirInstalar } from './telas/instalar.js';
 import { paginaPronta, fimDaAbertura, surgir } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
@@ -383,15 +383,16 @@ function mostrarDados(dados) {
   definirNome(app, dados.perfil?.nome || dados.conta?.nome);
   definirAvatar(app, dados);
   atualizarRede();
-  // conta nova: direto ao passo a passo
+  // conta nova: primeiro a apresentação, inteira; depois o passo a passo
   const nova = veioDoLogin && semDados(dados);
-  if (nova) history.replaceState(history.state, '', '#/perfil/guia');
+  if (nova) marcarApresentar(dados.uid);
+  const apresentar = faltaApresentar(dados.uid);
+  if (apresentar) history.replaceState(history.state, '', '#/inicio');
   veioDoLogin = false;
   // a conta nova nasceu na tela que mostra os termos; quem já tinha conta é perguntado depois
   if (nova && !aceitou(dados)) guardarAceite(dados);
   mostrarTela();
-  // conta criada num aparelho que nunca mostrou a apresentação: ela vem por cima do passo a passo do Perfil
-  if (nova && faltaApresentar()) abrirEntrada({ rever: true, obrigatoria: true }); else marcarEntradaVista();
+  if (apresentar) abrirEntrada({ rever: true, obrigatoria: true, aoCriar: () => { if (!dadosAtuais) return; history.replaceState(history.state, '', '#/perfil/guia'); mostrarTela(); } });
   if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
   paginaPronta();
   telaPronta();
@@ -417,12 +418,9 @@ async function depoisDeAbrir(dados) {
 
 const lembrarAcesso = (usuario, { conta }) => { acessoUsado(usuario).then((usado) => { conta.usado = usado; }); };
 
-/** A tela de entrar. Quem nunca abriu o Varde neste aparelho passa antes pela apresentação. */
+/** A tela de entrar. A apresentação só abre se a pessoa pedir. */
 function porta() {
-  const mudar = telaLogin(norte, { aoApresentar: () => apresentar() });
-  // quem pede para ver pode pular; na primeira vez, não
-  const apresentar = (obrigatoria = false) => abrirEntrada({ obrigatoria, aoCriar: () => {}, aoEntrar: () => mudar('entrar', false) });
-  if (primeiraVez()) apresentar(true);
+  const mudar = telaLogin(norte, { aoApresentar: () => abrirEntrada({ aoCriar: () => {}, aoEntrar: () => mudar('entrar', false) }) });
 }
 
 let saiu = false;

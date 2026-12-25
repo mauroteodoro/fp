@@ -34,7 +34,6 @@ async function preparar(pasta, { barras = false } = {}) {
     if (rotas) await rotas(ctx);
     await ctx.addInitScript(([t, p]) => {
       localStorage.setItem('norte:tema', t);
-      localStorage.setItem('norte:entrada', '1'); // a apresentação de quem chega é conferida em entrada.cjs
       sessionStorage.setItem('norte:abertura-vista', '1');
       sessionStorage.setItem('norte:foco-guia', '1'); // o destaque da primeira visita é conferido em fluxos
       if (p) sessionStorage.setItem('falso:popup', p);
@@ -87,6 +86,14 @@ async function preparar(pasta, { barras = false } = {}) {
     if (erros.length) { console.error('PROBLEMAS:\n- ' + erros.join('\n- ')); process.exit(1); }
     console.log('ok');
   }
-  return { abrir, conferir, texto, textos, semVazar, fecharFolha, abrirDobras, print, terminar, falso };
+  /** Conta recém-criada: passa pela apresentação, que só fecha no último passo (ela é conferida em entrada.cjs). */
+  async function passarApresentacao(pg) {
+    await pg.waitForSelector('.ent--viva');
+    const sair = '.entrada:not(.entrada--sai) [data-ent-seguir]';
+    while (await pg.$(sair)) await pg.$eval(sair, (b) => b.click());
+    await pg.waitForSelector('.entrada', { state: 'detached' });
+  }
+
+  return { abrir, conferir, texto, textos, semVazar, fecharFolha, abrirDobras, print, terminar, falso, passarApresentacao };
 }
 module.exports = { preparar };

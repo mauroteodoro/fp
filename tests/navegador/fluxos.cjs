@@ -61,7 +61,7 @@ const { preparar } = require('./comum.cjs');
     conferir(/já tem conta/.test(await erro()) && await pg.inputValue('[name=email]') === 'mauro@exemplo.com', 'e-mail repetido: ' + await erro());
     await print(pg, `login-repetido-${tema}`);
     await pg.click('[data-criar]'); await pg.fill('[name=nome]', 'Ana Souza'); await pg.fill('[name=email]', 'ana@exemplo.com'); await pg.fill('[name=senha]', 'segredo-longo');
-    await pg.click('.login [type=submit]'); await pg.waitForSelector('.folha [name=regime]', { state: 'attached' }); await pg.waitForTimeout(500);
+    await pg.click('.login [type=submit]'); await t.passarApresentacao(pg); await pg.waitForSelector('.folha [name=regime]', { state: 'attached' }); await pg.waitForTimeout(500);
     conferir(/Ana/.test(await texto(pg, '.cabecalho')), 'cabeçalho sem o nome: ' + await texto(pg, '.cabecalho'));
     conferir(await pg.evaluate(() => window.__confirmacoes.join()) === 'ana@exemplo.com', 'não mandou a confirmação');
     await fecharFolha(pg); await pg.waitForSelector('[data-confirmar-email]'); await semVazar(pg, '.perfil', `perfil novo ${largura}`);
@@ -121,7 +121,7 @@ const { preparar } = require('./comum.cjs');
   // ---------- Primeira vez: passo a passo ----------
   {
     const { ctx, pg } = await abrir({ entrar: false, popup: 'nova' });
-    await pg.click('[data-prov=google]'); await pg.waitForSelector('.folha form');
+    await pg.click('[data-prov=google]'); await t.passarApresentacao(pg); await pg.waitForSelector('.folha form');
     conferir(!/já usava/i.test(await texto(pg, '#norte')), 'a pergunta voltou'); await pg.waitForTimeout(400);
     await print(pg, 'guia-1');
     // conta nova: a primeira pergunta é como a pessoa trabalha, sem nada marcado
@@ -163,7 +163,7 @@ const { preparar } = require('./comum.cjs');
   // ---------- Conta vazia com a sessão já aberta: não repete o passo a passo ----------
   {
     const { ctx, pg } = await abrir({ entrar: false, dados: t.falso.replace("criar('teste', ['password']);\n\n// firebase-app", "criar('novo', ['google.com']);\n\n// firebase-app"), popup: 'nova' });
-    await pg.click('[data-prov=google]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
+    await pg.click('[data-prov=google]'); await t.passarApresentacao(pg); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
     await fecharFolha(pg); await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio'); await print(pg, 'inicio-vazio');
     await pg.reload(); await pg.waitForSelector('.inicio'); await pg.waitForTimeout(600);
     conferir(!(await pg.$('.per-passos')), 'o passo a passo abriu de novo ao recarregar');
