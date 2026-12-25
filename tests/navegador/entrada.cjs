@@ -37,7 +37,8 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
       return [base.left, base.right].every((x) => alto(chao, x) < base.bottom - base.height * .15);
     }), `${onde}: sobra de paisagem ao lado do marco`);
     const total = await pg.$$eval('.ent__fala', (l) => l.length);
-    t.conferir(total === (celular ? 7 : 6), `${onde}: ${total} passos`);
+    t.conferir(total === (celular ? 11 : 10), `${onde}: ${total} passos`);
+    t.conferir(await pg.$$eval('.entrada svg.ic', (l) => l.every((x) => x.childElementCount)), `${onde}: há ícone que não existe`);
     for (let i = 0; i < total; i++) {
       if (i) await seguir(pg);
       const p = await passo(pg);
@@ -47,6 +48,9 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
         await pg.click('[data-extra="ferias"]'); t.conferir(/Férias.*Salário/.test(await t.texto(pg, '[data-cai-dias]')), `${onde}: férias`);
         await pg.click('[data-extra="decimo"]'); t.conferir(await t.texto(pg, '[data-cai]') === 'R$ 6.946,78', `${onde}: 13º ${await t.texto(pg, '[data-cai]')}`);
         await pg.click('[data-extra="ferias"]'); }
+      if (p === 'sobra') { await pg.click('[data-sobra="1"]'); t.conferir(/R\$ 1\.400.*R\$ 650.*R\$ 750/.test(await t.texto(pg, '[data-sobra-diz]')), `${onde}: sobra do vale`); }
+      if (p === 'analise') { await pg.click('[data-fatia="1"]'); t.conferir(/32%Alimentação/.test(await t.texto(pg, '[data-fatia-diz]')), `${onde}: fatia ${await t.texto(pg, '[data-fatia-diz]')}`); }
+      if (p === 'mais') { await t.print(pg, `entrada-${onde}-${i}-investir`); await pg.click('[data-ver="conquistas"]'); t.conferir(await pg.$('[data-tela=mais][data-ver=conquistas]'), `${onde}: conquistas`); await pg.waitForTimeout(500); }
       if (p === 'meses') { await pg.click('[data-mes="2"]'); t.conferir(/Em março.*Já tinhaR\$ 300Usa− R\$ 100Fica com= R\$ 200/.test(await t.texto(pg, '[data-mes-diz]')), `${onde}: mês`); }
       await assentar(pg);
       await t.print(pg, `entrada-${onde}-${i}-${p}`);
