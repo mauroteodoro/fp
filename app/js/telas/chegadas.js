@@ -238,7 +238,7 @@ const SABER = {
       ['Veja se o banco está no atalho', 'No app Atalhos, abra o atalho Varde (ou Vard, se for antigo). Os bancos ficam na frase “Quando eu receber uma notificação do app”. Se faltar o seu, toque no + e escolha o app.'],
       ['Tire o filtro, se houver', 'Se embaixo dos bancos estiver “Mensagem contém R$”, toque no − para apagar. Alguns bancos põem o valor em outro lugar.'],
     ]),
-    ['Teste com um Pix de R$ 0,01', `A hora do último envio, na tela Notificações, tem que mudar. Se ela não mudou, o ${ehAndroid() ? 'celular' : 'iPhone'} não mandou.`],
+    ['Se quiser, teste com um Pix', `Mande R$ 0,01 de uma conta sua para outra. A hora do último envio, na tela Notificações, tem que mudar. Se ela não mudou, o ${ehAndroid() ? 'celular' : 'iPhone'} não mandou.`],
   ]],
   seguro: () => ['É seguro?', [
     [`O ${ehAndroid() ? 'MacroDroid' : 'atalho'} só lê a notificação`, 'Ele não entra no app do banco e não sabe a sua senha. Manda só as notificações dos apps que você escolheu.'],

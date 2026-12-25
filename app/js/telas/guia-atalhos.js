@@ -84,7 +84,7 @@ export function passosDoAtalho(dados) {
         { cena: () => ip.descrever('escrito', pedido), diz: 'Toque na seta para enviar', cabe: [0, 1580], tempo: 2000 },
         { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', cabe: [0, 1240], tempo: 1500,
           frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'], horaNoFim: '04:30' },
-        // quem tem dois apps do mesmo banco vê uma pergunta aqui (Inter, 25/12/2026)
+        // quem tem dois apps do mesmo banco vê uma pergunta aqui (iPhone de verdade, 25/12/2026)
         { cena: () => ip.esperar('Ainda finalizando…'), diz: 'Dois apps com nome parecido? Escolha o seu', hora: '04:30', seco: true, cabe: [0, 1240], tempo: 3000 },
         { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', cabe: [0, 1480], tempo: 2800 }] },
       { titulo: 'Troque o endereço', texto: 'Apague só pelo teclado: o X do cartão tira a ação inteira. O endereço só recebe avisos, mas não mostre a ninguém.', levar: ['endereço', endereco[0][1]], errou: 'Tocou no X sem querer?', cenas: [
@@ -252,7 +252,7 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
         <svg viewBox="0 0 48 48"><path d="M14 25.5 21 32.5 35 17"/></svg></div>
       <h2 tabindex="-1">${nome ? `Parabéns, ${nome}!` : 'Parabéns!'}</h2>
       <p class="guia__festa-diz">O atalho já fala com o Varde.</p>
-      <p>Agora teste cada banco: peça um Pix de R$ 0,01. O movimento aparece na Carteira para você confirmar. Se não aparecer, abra o atalho Varde e veja se o banco está na lista.</p></div>
+      <p>O próximo aviso do banco aparece na Carteira para você confirmar. Se quiser ver agora, faça um Pix de R$ 0,01 de uma conta sua para outra.</p></div>
       ${ligarNumero ? html`<div class="guia__fim"><button type="button" class="botao botao--branco" data-guia-numero>Mostrar o número no ícone</button><button type="button" class="botao botao--vidro" data-guia-fechar>Agora não</button></div>`
       : html`<button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`}`);
     el.classList.add('guia--festa');
