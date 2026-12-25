@@ -122,12 +122,12 @@ function recolherMenu(botao) {
 function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
   const desenho = (ic) => [icone(ic, 22, 'ic--vazio'), icone(CHEIOS[ic] || ic, 22, 'ic--cheio')];
-  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${aba(desenho(ic), TELAS[id])}</a>`;
-  const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
+  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" data-dica="${TELAS[id]}" ${id === atual ? html`aria-current="page"` : ''}>${aba(desenho(ic), TELAS[id])}</a>`;
+  const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" data-dica="${TELAS[id]}" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">
     <a class="lado__marca so-pc" href="#/inicio" aria-label="Varde, ir para a Carteira">${logotipo(26)}<span class="lado__v">${logo(26)}</span></a>
     <button type="button" class="lado__recolher so-pc" data-recolher ${seguro(comoRecolher())}>${icone('voltar', 16)}</button>
-    <div class="lado__novo so-pc"><button type="button" class="botao botao--branco" data-novo-global>${icone('mais', 18)}<span class="rot">Lançar</span></button></div>
+    <div class="lado__novo so-pc"><button type="button" class="botao botao--branco" data-dica="Lançar" data-novo-global>${icone('mais', 18)}<span class="rot">Lançar</span></button></div>
     ${NA_BARRA.slice(0, 2).map(item)}
     <button type="button" class="barra-telas__novo" data-novo-global aria-label="Novo lançamento">${icone('mais', 26)}</button>
     ${NA_BARRA.slice(2).map(item)}
@@ -136,7 +136,7 @@ function barra(atual) {
     <i class="lado__fio so-pc" aria-hidden="true"></i>
     ${NO_LADO.slice(1).map(doLado)}
     <i class="lado__fio lado__fio--fim so-pc" aria-hidden="true"></i>
-    <button type="button" class="barra-telas__item so-pc" data-assistente>${aba(icone('conversa', 22), 'Assistente')}</button>
+    <button type="button" class="barra-telas__item so-pc" data-dica="Assistente" data-assistente>${aba(icone('conversa', 22), 'Assistente')}</button>
     ${doLado(['ajustes', 'ajustes'])}</nav>`;
 }
 

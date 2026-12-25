@@ -57,29 +57,37 @@
   .com-barra .previa { left: var(--lado); }
   .com-barra #avisos { left: calc(50% + var(--lado) / 2); bottom: 32px; }
 
-  /* Recolher: só os ícones, com o nome ao passar o mouse. A escolha fica guardada (js/main.js). */
-  .com-barra :is(.barra-telas, #app) { transition: width .26s var(--suave), padding .26s var(--suave); }
+  /* Recolher: só os ícones, com o nome ao passar o mouse. A escolha fica guardada (js/main.js).
+     Os ícones não saem do lugar: a coluna fecha por cima dos nomes, que somem dentro dela. */
+  .com-barra :is(.barra-telas, #app) { transition: width .32s var(--suave), padding .32s var(--suave); }
+  .com-barra :is(.barra-telas__item, .lado__novo .botao) .rot { min-width: 0; overflow: hidden; white-space: nowrap; text-box: normal; transition: opacity .2s .08s, max-width .32s var(--suave); }
+  .com-barra .barra-telas__item .rot { flex: 1 1 0; }
+  .com-barra .barra-telas__item .barra-telas__ic { flex: none; }
+  .com-barra .barra-telas__item { transition: background-color .15s, color .15s, padding .32s var(--suave); }
+  .com-barra .lado__novo .botao { transition: background-color .15s, padding .32s var(--suave), gap .32s var(--suave); }
+  .com-barra .lado__novo .rot { max-width: 80px; }
+  .com-barra .lado__marca { position: relative; transition: transform .32s var(--suave); }
+  .lado__v { position: absolute; inset: 0 auto auto 0; }
+  .com-barra .lado__marca .logotipo { transition: opacity .2s .08s; }
   /* o botão redondo fica em cima da borda do menu, na altura do logo (fixo: a rolagem do menu não o corta) */
-  .com-barra .lado__recolher { display: grid !important; place-items: center; position: fixed; z-index: 3; top: 24px; left: calc(var(--lado) - 15px); width: 30px; height: 30px; border: 1px solid var(--borda-forte); border-radius: 50%; color: var(--texto-2); background: var(--folha); box-shadow: 0 2px 8px color-mix(in srgb, var(--sombra) 40%, transparent); transition: left .26s var(--suave), background-color .15s, color .15s; }
+  .com-barra .lado__recolher { display: grid !important; place-items: center; position: fixed; z-index: 3; top: 24px; left: calc(var(--lado) - 15px); width: 30px; height: 30px; border: 1px solid var(--borda-forte); border-radius: 50%; color: var(--texto-2); background: var(--folha); box-shadow: 0 2px 8px color-mix(in srgb, var(--sombra) 40%, transparent); transition: left .32s var(--suave), background-color .15s, color .15s; }
   .com-barra .lado__recolher:hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 9%, var(--folha)); }
   .lado__recolher .ic { transform: translateX(-.5px); }
   .lado-fino .lado__recolher .ic { transform: translateX(.5px) rotate(180deg); }
   html.lado-fino { --lado: 76px; }
   .lado-fino .com-barra .barra-telas { overflow: visible; }
-  .lado__v { display: none; }
-  .lado-fino .com-barra .lado__marca { align-self: center; margin: 2px 0 22px; }
-  .lado-fino .lado__marca .logotipo { display: none; }
-  .lado-fino .lado__v { display: block; }
-  .lado-fino .com-barra .lado__novo { justify-content: center; margin-bottom: 12px; }
-  .lado-fino .lado__novo .botao { flex: none; width: 44px; padding: 0; gap: 0; }
-  .lado-fino .com-barra .barra-telas__item { position: relative; justify-content: center; gap: 0; padding: 0; }
-  .lado-fino .com-barra .lado__novo .botao { position: relative; }
-  .lado-fino .com-barra .lado__recolher::after, .lado-fino .com-barra :is(.barra-telas__item, .lado__novo .botao) .rot {
-    position: absolute; left: calc(100% + 12px); top: 50%; z-index: 2; padding: 7px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 500; line-height: 18px; letter-spacing: 0; white-space: nowrap; text-box: normal;
-    color: var(--sobre-tinta); background: var(--tinta); opacity: 0; transform: translate(-4px, -50%); transition: opacity .14s, transform .14s; pointer-events: none;
+  .lado-fino .com-barra .lado__marca { transform: translateX(-4px); }
+  .lado-fino .com-barra :is(.lado__marca .logotipo, .barra-telas__item .rot, .lado__novo .rot) { opacity: 0; transition-delay: 0s; transition-duration: .12s, .32s; }
+  .lado-fino .com-barra .lado__novo .botao { min-width: 0; padding: 0; gap: 0; }
+  .lado-fino .com-barra .lado__novo .rot { max-width: 0; }
+  .lado-fino .com-barra .barra-telas__item { padding-inline: 10.5px; }
+  .lado-fino .com-barra :is(.barra-telas__item, .lado__novo .botao) { position: relative; }
+  /* a etiqueta é uma peça à parte: só existe para quem está com o mouse em cima */
+  .lado-fino .com-barra :is(.lado__recolher, .barra-telas__item, .lado__novo .botao)::after {
+    content: attr(data-dica); position: absolute; left: calc(100% + 12px); top: 50%; z-index: 2; padding: 7px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 500; line-height: 18px; letter-spacing: 0; white-space: nowrap;
+    color: var(--sobre-tinta); background: var(--tinta); opacity: 0; visibility: hidden; transform: translate(0, -50%); pointer-events: none;
   }
-  .lado-fino .com-barra .lado__recolher::after { content: attr(data-dica); }
-  .lado-fino .com-barra .lado__recolher:is(:hover, :focus-visible)::after, .lado-fino .com-barra :is(.barra-telas__item, .lado__novo .botao):is(:hover, :focus-visible) .rot { opacity: 1; transform: translate(0, -50%); transition-delay: .25s; }
+  .lado-fino .com-barra :is(.lado__recolher, .barra-telas__item, .lado__novo .botao):is(:hover, :focus-visible)::after { opacity: 1; visibility: visible; animation: surgir-dica .14s .2s both; }
 
   /* ===== Peças ===== */
   .com-barra .extrato__topo { margin: 8px 0 20px; }
@@ -478,6 +486,7 @@
   .com-barra .cq-desafios { grid-auto-flow: row; gap: 10px; }
 }
 
+@keyframes surgir-dica { from { opacity: 0; transform: translate(-4px, -50%); } }
 @keyframes abrir-janela { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes surgir-conversa { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 

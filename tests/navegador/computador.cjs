@@ -105,11 +105,27 @@ async function cantosVazando(pg) {
     // o menu se recolhe, a tela aproveita o espaço e a escolha fica guardada
     const largo = () => pg.$eval('.barra-telas', (e) => e.getBoundingClientRect().width);
     const inteiro = await largo();
+    // quadro a quadro: os ícones ficam parados, nenhum nome passa da coluna e nenhuma etiqueta aparece
+    const rastro = pg.evaluate(() => new Promise((ok) => {
+      const icones = {}, fora = new Set(), ini = performance.now();
+      (function quadro() {
+        const borda = document.querySelector('.barra-telas').getBoundingClientRect().right;
+        for (const e of document.querySelectorAll('.barra-telas__item.so-pc, .lado__novo .botao')) {
+          if (e.matches('a')) { const c = e.querySelector('.ic').getBoundingClientRect(); const x = icones[e.dataset.dica] ||= { x: c.x, y: c.y, andou: 0 }; x.andou = Math.max(x.andou, Math.abs(c.x - x.x), Math.abs(c.y - x.y)); }
+          const r = e.querySelector('.rot'), o = +getComputedStyle(r).opacity;
+          if (o > 0.02 && r.getBoundingClientRect().right > borda) fora.add(e.dataset.dica);
+          if (getComputedStyle(e, '::after').visibility === 'visible' && getComputedStyle(e, '::after').content.includes(e.dataset.dica)) fora.add(`etiqueta ${e.dataset.dica}`);
+        }
+        if (performance.now() - ini < 600) requestAnimationFrame(quadro);
+        else ok({ andou: Math.max(...Object.values(icones).map((x) => x.andou)), fora: [...fora] });
+      })();
+    }));
     await pg.click('[data-recolher]'); await pg.waitForTimeout(450);
+    conferir((await rastro).andou <= 2 && !(await rastro).fora.length, `${n}: rastro ao recolher (${JSON.stringify(await rastro)})`);
     conferir(await largo() < 90 && await pg.getAttribute('[data-recolher]', 'aria-expanded') === 'false', `${n}: o menu recolhe (${await largo()})`);
     await semVazar(pg, '#norte', `${n} menu recolhido`);
     await pg.hover('.barra-telas a[href="#/metas"]'); await pg.waitForTimeout(600);
-    conferir(await pg.$eval('.barra-telas a[href="#/metas"] .rot', (e) => getComputedStyle(e).opacity === '1' && e.getBoundingClientRect().left > 60), `${n}: recolhido, o nome aparece com o mouse`);
+    conferir(await pg.$eval('.barra-telas a[href="#/metas"]', (e) => { const c = getComputedStyle(e, '::after'); return c.opacity === '1' && c.content === '"Metas"'; }), `${n}: recolhido, o nome aparece com o mouse`);
     await print(pg, `${n}-recolhido`);
     await pg.click('.barra-telas [data-assistente]'); await pg.waitForSelector('.as-caixa');
     conferir(await pg.evaluate(() => +getComputedStyle(document.querySelector('.barra-telas')).zIndex > +getComputedStyle(document.querySelector('.folha-fundo')).zIndex), `${n}: na conversa, o nome do ícone fica por cima`);
