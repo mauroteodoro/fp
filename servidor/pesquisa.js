@@ -9,13 +9,19 @@
 //   DELETE /pesquisa          retira tudo (também ao apagar a conta)
 //   GET    /pesquisa/totais   só o dono do app: totais, sem grupos pequenos
 import { PERGUNTAS, limparRespostas, chaveDaResposta, montarTotais } from '../app/js/motor/pesquisa.js';
+import { ehDono } from './dono.js';
 
 const MAXIMO = 2000;
 const PARTICIPA = 'participa';
 const CAMPOS = [PARTICIPA, ...Object.keys(PERGUNTAS)];
 
 const responder = (dados, status = 200) => Response.json(dados, { status, headers: { 'Cache-Control': 'no-store' } });
-const ehDono = (env, { email, email_verified: confirmado }) => !!env.DONO && confirmado === true && String(email).toLowerCase() === env.DONO.trim().toLowerCase();
+
+const falar = (env, corpo) => env.PESQUISA.get(env.PESQUISA.idFromName('geral')).fetch('https://pesquisa/', { method: 'POST', body: JSON.stringify(corpo) });
+/** Retira as respostas de uma conta que o dono apagou (servidor/pessoas.js). */
+export async function esquecerRespostas(env, uid) {
+  if (!(await falar(env, { acao: 'retirar', uid })).ok) throw new Error('pesquisa');
+}
 
 /** `cracha`: já conferido por servidor/app.js. */
 export async function atenderPesquisa(pedido, env, cracha) {
@@ -33,9 +39,8 @@ export async function atenderPesquisa(pedido, env, cracha) {
     if (corpo?.aceito !== true) return responder({ erro: 'aceite' }, 400);
     respostas = limparRespostas(corpo.respostas);
   }
-  const caixa = env.PESQUISA.get(env.PESQUISA.idFromName('geral'));
   const acao = totais ? 'totais' : { GET: 'ler', PUT: 'guardar', DELETE: 'retirar' }[metodo];
-  const r = await caixa.fetch('https://pesquisa/', { method: 'POST', body: JSON.stringify({ acao, uid: cracha.sub, respostas }) });
+  const r = await falar(env, { acao, uid: cracha.sub, respostas });
   if (!r.ok) return responder({ erro: 'pesquisa' }, 502);
   return responder({ ...await r.json(), ...(acao === 'ler' ? { dono } : {}) });
 }

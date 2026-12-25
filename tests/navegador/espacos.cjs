@@ -3,7 +3,7 @@
 // Uso: node tests/navegador/espacos.cjs <pasta-de-saida>   (LISTA=1 mostra as medidas)
 const { preparar } = require('./comum.cjs');
 
-const TELAS = ['inicio', 'extrato', 'salario', 'analise', 'calendario', 'investimentos', 'metas', 'contas', 'cartoes', 'conquistas', 'perfil', 'ritmo', 'ajustes', 'categorias', 'backup', 'sobre', 'notificacoes'];
+const TELAS = ['inicio', 'extrato', 'salario', 'analise', 'calendario', 'investimentos', 'metas', 'contas', 'cartoes', 'conquistas', 'perfil', 'ritmo', 'ajustes', 'categorias', 'backup', 'comunidade', 'sobre', 'notificacoes'];
 
 /** Pares de cartões vizinhos, na vertical ou lado a lado, com menos que --vao entre eles. */
 const apertados = () => {

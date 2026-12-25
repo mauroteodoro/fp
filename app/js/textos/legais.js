@@ -11,6 +11,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2026-12-25-7', texto: 'privacidade', secao: 'Quem pode acessar',
+    oQue: 'O app mostra a todos quantas pessoas usam o Vard, só o número. O responsável vê a lista de cadastros (nome, e-mail, data e último uso), sem os registros de ninguém.',
+    porque: 'Para saber quem usa o app e poder congelar ou apagar um acesso.' },
   { versao: '2026-12-25-6', texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'O servidor conta quanto da IA cada conta usou no dia, sem nome nem e-mail.',
     porque: 'Para dividir a cota por igual e mostrar quanto resta a você.' },
@@ -115,6 +118,7 @@ export const TERMOS = {
     ['Encerrar a conta', [
       'Você pode apagar a conta a qualquer momento, em Ajustes, Apagar a conta. Isso apaga os seus registros e não pode ser desfeito.',
       'Podemos suspender ou encerrar uma conta que descumpra estes termos ou coloque outras pessoas em risco. Sempre que possível, avisaremos antes, para você explicar o que houve e baixar os seus dados.',
+      'Uma conta suspensa fica congelada: você não entra, mas os seus dados continuam guardados, e pode pedir uma cópia deles pelo nosso e-mail.',
     ]],
     ['Mudanças nestes termos', [
       'Quando houver mudança importante, o app avisa e pede o seu aceite de novo. A data da versão atual fica no alto desta página.',
@@ -140,7 +144,7 @@ export const PRIVACIDADE = {
     ]],
     ['Que dados o Vard guarda', [
       [
-        'Conta: nome, e-mail, foto (se você usar o Google ou escolher uma) e a data em que aceitou os termos. A senha é cuidada pelo Google Firebase e nós não a vemos.',
+        'Conta: nome, e-mail, foto (se você usar o Google ou escolher uma) e a data em que aceitou os termos. O Firebase também guarda a data do cadastro e a do último uso. A senha é cuidada pelo Google Firebase e nós não a vemos.',
         'Perfil de trabalho: tipo de contrato (o atual e os anteriores), salário ou ganhos, profissão (se você informar), jornada, cidade, vale, adicionais, dependentes, descontos e regras da empresa.',
         'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas, conquistas e as ações que você acompanha na Bolsa.',
         'Preferências: o tema, o jeito do assistente falar, se a IA está ligada, se os valores ficam escondidos e se você abre o app com PIN ou biometria, para não se perderem quando você troca de ícone ou de aparelho. O PIN em si não vai.',
@@ -160,7 +164,7 @@ export const PRIVACIDADE = {
     ['Para que usamos e com que base na lei', [
       [
         'Fazer o app funcionar, guardar os seus registros, calcular e responder as suas perguntas: execução do contrato com você (LGPD, art. 7º, V).',
-        'Proteger contas e evitar abuso: legítimo interesse (art. 7º, IX).',
+        'Saber quem usa o app, proteger contas e evitar abuso: legítimo interesse (art. 7º, IX).',
         'Pesquisa de público: só com o seu consentimento (art. 7º, I).',
         'Cumprir ordem judicial ou obrigação legal: art. 7º, II e VI.',
       ],
@@ -168,6 +172,7 @@ export const PRIVACIDADE = {
     ]],
     ['Quem pode acessar', [
       'Seus registros são protegidos por login e não aparecem para outros usuários. O responsável pelo Vard administra o banco de dados e, por isso, tem meios técnicos de acessar o que está guardado nele. Esse acesso só deve acontecer para manter o app, corrigir um problema, atender a um pedido seu ou cumprir a lei.',
+      'Para saber quem usa o app e cuidar dos acessos, o responsável tem uma tela com o cadastro de cada conta: nome, e-mail, se ele foi confirmado, como a pessoa entra, a data do cadastro e a do último uso. Os seus registros financeiros não aparecem nela. Os outros usuários veem só quantas pessoas usam o Vard, sem nenhum nome.',
       'Não vendemos nem alugamos dados. Eles passam pelas empresas abaixo, que prestam serviço para o app funcionar:',
       [
         'Google (Firebase): login, banco de dados e comprovantes.',

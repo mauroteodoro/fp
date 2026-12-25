@@ -29,7 +29,7 @@ const NAO_VALE = ['INVALID_OOB_CODE', 'EXPIRED_OOB_CODE', 'MISSING_OOB_CODE', 'U
 const PASSAGEIROS = {
   SEM_REDE: 'Sem conexão. Confira a internet e tente de novo.',
   TOO_MANY_ATTEMPTS_TRY_LATER: 'Muitas tentativas. Espere um pouco e tente de novo.',
-  USER_DISABLED: 'Esta conta está desativada.',
+  USER_DISABLED: 'Esta conta está congelada. Para voltar a usar, fale com quem cuida do Vard.',
   WEAK_PASSWORD: 'Essa senha é fraca. Use uma mais longa.',
   PASSWORD_DOES_NOT_MEET_REQUIREMENTS: 'Essa senha é fraca. Misture letras, números e símbolos.',
 };
