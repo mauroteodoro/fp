@@ -67,6 +67,19 @@ const TEXTOS = [
     await palavras(45, 'desligado'); await t.semVazar(pg, '.cheg-tela', `desligado ${largura}`); await t.print(pg, `desligado-${tema}-${largura}`);
     await saber('como', /só lê o que o banco avisa.*Pix enviado/); await saber('seguro', /não sabe a sua senha/);
     await pg.click('[data-ligar]'); await pg.waitForSelector('.guia');
+    // a demonstração: o topo do iPhone, a data e o aviso do banco inteiros no quadro; tocar passa a cena
+    const demo = await pg.evaluate(() => { const g = document.querySelector('.guia'), n = [], r = (s) => document.querySelector(s).getBoundingClientRect();
+      g.filme.ir(0); document.querySelectorAll('.filme *').forEach((e) => e.getAnimations().forEach((a) => a.finish()));
+      const q = r('.filme'), b = r('.ip-banner');
+      if (r('.filme__aparelho').top < q.top) n.push('topo do iPhone cortado');
+      if (b.top < q.top || b.bottom > q.bottom - 12) n.push('aviso do banco cortado');
+      if (!/13 de mar/.test(g.innerText) || !/289,00 de Isabella/.test(g.innerText)) n.push('faltou a data ou o Pix');
+      return n.join(); });
+    t.conferir(!demo, `demonstração ${largura}: ${demo}`);
+    for (const diz of ['O Varde já sabe', 'toque em Lançar', 'já está na sua Carteira']) {
+      await pg.click('.filme'); await pg.waitForFunction((d) => document.querySelector('.guia__legenda').textContent.includes(d), diz, { timeout: 1500 });
+      await pg.waitForTimeout(900); await t.print(pg, `demo-${tema}-${largura}-${diz.split(' ').at(-1)}`);
+    }
     // arrastar para os lados passa os passos; na ponta, arrastando pouco ou para baixo, fica onde está
     const arrastar = async (dx, dy = 0) => {
       await pg.evaluate(async ([ax, ay]) => {
@@ -119,7 +132,7 @@ const TEXTOS = [
             return { falhas: v.join(), botoes: [...document.querySelectorAll('.guia__passar button')].map((x) => [x.offsetLeft, x.offsetTop, x.offsetWidth, x.offsetHeight]).join('|') };
           }, c);
           t.conferir(!v.falhas, `${modo} ${i}.${c} ${largura}: ${v.falhas}`);
-          const dica = (await t.texto(pg, '.guia__legenda')).match(/qual app|pelo X/)?.[0]; // os dois tropeços vistos em dez/2026
+          const dica = (await t.texto(pg, '.guia__legenda')).match(/nome parecido|pelo X/)?.[0]; // os dois tropeços vistos em dez/2026
           if (dica) { dicas.add(dica); await t.print(pg, `guia-${dica.replace(' ', '-')}-${tema}-${largura}`); }
           t.conferir(!botoes || v.botoes === botoes, `${modo} ${i}.${c} ${largura}: os botões saíram do lugar`);
           botoes = v.botoes;
@@ -133,7 +146,10 @@ const TEXTOS = [
           await t.semVazar(pg, '.guia', `pedido curto ${largura}`); await t.print(pg, `guia-curto-${tema}-${largura}`);
           await pg.click(`${ativa} [data-levar]`);
           t.conferir(/destes apps: Itaú, Nubank, Inter, Mercado Pago, Revolut\. O nome/.test(await copiado()), `pedido só com os bancos da pessoa: ${await copiado()}`);
-          await pg.waitForSelector(`${ativa} a[href^="shortcuts:"]`);
+          // copiar primeiro, abrir depois: o destaque passa de um botão para o outro e, na volta, para o Próximo
+          t.conferir(/Copiado.*Abrir Atalhos/s.test(await t.texto(pg, `${ativa} .guia__levar--copiado`)), 'não disse que copiou nem o que fazer');
+          await pg.evaluate((a) => { const l = document.querySelector(`${a} a[href^="shortcuts:"]`); l.addEventListener('click', (e) => e.preventDefault(), { once: true }); l.click(); }, ativa);
+          t.conferir(!await pg.locator('.guia--levar').count(), 'depois de abrir o Atalhos, o Próximo não ganhou destaque');
           const pedido = await copiado();
           t.conferir(!/nome exato|contém/.test(pedido) && /Obter App/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
         }

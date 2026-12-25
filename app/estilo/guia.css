@@ -1,5 +1,5 @@
-/* O passo a passo do Atalhos (telas/guia-atalhos.js), em tela cheia. As falas de
-   todos os passos ocupam o mesmo lugar: a altura é a da maior e nada muda de posição. */
+/* O passo a passo do Atalhos (telas/guia-atalhos.js), em tela cheia. Os
+   botões de baixo ficam sempre no mesmo lugar; a fala cresce e o iPhone usa o resto. */
 .guia { position: fixed; inset: 0; z-index: 45; display: grid; grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 12px; padding: calc(env(safe-area-inset-top) + 12px) max(20px, calc((100vw - 440px) / 2)) calc(env(safe-area-inset-bottom) + 14px); background: var(--noite); animation: aparecer-fundo .2s ease; }
 .com-guia, .com-guia body { overflow: hidden; }
 .com-guia #avisos { bottom: calc(env(safe-area-inset-bottom) + 74px); }
@@ -9,7 +9,8 @@
 .guia__trilho .feito { background: var(--tinta); }
 .guia__falas { display: grid; }
 .guia__fala { grid-area: 1 / 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; }
-.guia__fala--some { visibility: hidden; }
+.guia__fala--some { display: none; } /* o iPhone fica com o espaço que sobra */
+.guia--mostra .filme::before { content: ''; position: absolute; inset: -6% 0; background: radial-gradient(60% 50% at 50% 52%, color-mix(in srgb, #E9B45C 42%, transparent), transparent); }
 .guia__fala > small { justify-self: start; margin-bottom: 4px; padding: 5px 12px; border-radius: 20px; font-size: 14px; line-height: 1.3; color: var(--texto-2); background: var(--sutil-forte); }
 .guia__fala > small b { font-weight: 600; color: var(--texto); }
 .guia__fala h2 { font-size: 22px; font-weight: 600; line-height: 1.2; outline: none; }
@@ -50,9 +51,20 @@
 .conf__lado[data-atalho=falta] { color: var(--atencao); }
 .guia__legenda { min-height: 44px; display: grid; place-items: center; font-size: 15.5px; font-weight: 500; line-height: 1.35; text-align: center; text-wrap: balance; }
 .guia__legenda--ok { font-size: 14px; }
-.guia__levar { margin-top: 8px; }
-.guia__levar .botao { width: 100%; justify-content: center; }
-.guia__levar [hidden] { display: none; }
+/* 1 copiar, 2 abrir: só um botão da tela fica cheio, o que falta tocar */
+.guia__levar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+.guia__levar .botao { min-width: 0; padding: 0 8px; white-space: nowrap; }
+.guia__levar .botao > i, .guia__extras .botao > i { flex: none; }
+.guia__levar button > i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 13px; font-weight: 600; font-style: normal; color: var(--tinta); background: var(--sobre-tinta); }
+.guia__levar:not(.guia__levar--copiado) a { opacity: .55; }
+.guia__levar--copiado button { background: none; color: var(--ganho); }
+.guia__levar--copiado button > i { color: var(--sobre-tinta); background: var(--ganho); }
+.guia__levar--copiado a, .guia__levar--copiado a:hover { background: var(--tinta); color: var(--sobre-tinta); }
+.guia--levar .guia__levar--copiado a { animation: guia-chama 1.5s ease-out 3; }
+.guia:not(.guia--levar) .guia__levar--copiado a, .guia--levar .guia__passar .botao--branco { background: var(--sutil); color: var(--texto); box-shadow: inset 0 0 0 1px var(--borda); }
+@keyframes guia-chama { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--tinta) 45%, transparent); } 70%, to { box-shadow: 0 0 0 14px transparent; } }
+@media (max-width: 359px) { .guia__levar { gap: 8px; } .guia__levar .botao { padding: 0 4px; gap: 4px; font-size: 12.5px; } .guia__levar button > i { width: 18px; height: 18px; font-size: 11.5px; } }
+@media (prefers-reduced-motion: reduce) { .guia--levar .guia__levar--copiado a { animation: none; } }
 
 /* deu certo */
 .guia--festa { grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
