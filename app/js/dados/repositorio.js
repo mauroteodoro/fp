@@ -99,7 +99,7 @@ function montarDados(uid, { raiz, despesas, contas, categorias }, conta) {
   });
 
   return {
-    existe: Object.keys(raiz).some((k) => k !== 'termos'), // só o aceite dos termos ainda é conta nova
+    existe: Object.keys(raiz).some((k) => !['termos', 'preferencias'].includes(k)), // só o aceite dos termos ou o tema ainda é conta nova
     perfil: { ...PERFIL_PADRAO, ...(raiz.perfil || {}), norte: raiz.perfilNorte || {} },
     perfilNorte: raiz.perfilNorte || {},
     recebimentos: raiz.recebimentos || {},

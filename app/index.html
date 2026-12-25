@@ -9,7 +9,7 @@
       var p; try { p = localStorage.getItem('norte:tema'); } catch (e) {}
       var noModo = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
       /* Ícone recém-instalado no iPhone: começa no modo do aparelho, o mesmo da tela de lançamento que ele guardou. */
-      try { if (!p && navigator.standalone && !localStorage.getItem('norte:nome')) localStorage.setItem('norte:tema', p = 'sistema'); } catch (e) {}
+      try { if (!p && navigator.standalone && !localStorage.getItem('norte:nome')) { localStorage.setItem('norte:tema', p = 'sistema'); localStorage.setItem('norte:tema-auto', '1'); } } catch (e) {}
       if (p !== 'escuro' && p !== 'sistema') p = 'claro';
       var t = p === 'sistema' ? noModo : p;
       document.documentElement.dataset.tema = t;

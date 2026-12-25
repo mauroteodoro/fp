@@ -1,6 +1,7 @@
 // Como o Norte mostra dinheiro: inteiro grande, centavos menores e esmaecidos.
 // Tudo com a classe .valor é borrado quando o usuário toca no olho.
 import { html } from './dom.js';
+import { escolheu } from './escolha.js';
 import { partesMoeda, formatarMoeda } from '../motor/dinheiro.js';
 
 const partesHTML = (n) => {
@@ -49,6 +50,7 @@ export function alternarOcultos() {
   const ocultar = !valoresOcultos();
   localStorage.setItem(CHAVE, ocultar ? '1' : '0');
   document.documentElement.classList.toggle('ocultar-valores', ocultar);
+  escolheu('ocultar');
   return ocultar;
 }
 export const aplicarOcultos = () => document.documentElement.classList.toggle('ocultar-valores', valoresOcultos());
