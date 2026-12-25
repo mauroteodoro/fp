@@ -99,3 +99,17 @@
 /* Pílula com ícone na frente: o ícone fica concêntrico com a ponta redonda.
    Raio = altura / 2; espaço do lado do ícone = raio − metade do ícone (32px e ícone 16 → 8px). */
 .pilula:has(> .ic:first-child) { padding-left: calc(var(--alt-pilula, 32px) / 2 - 8px); }
+
+/* Dobra (ui/dobra.js): título e resumo à vista; o resto abre ao tocar */
+.dobra { border-bottom: 1px solid var(--borda); }
+.dobra > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; min-height: 60px; -webkit-tap-highlight-color: transparent; }
+.dobra > summary::-webkit-details-marker { display: none; }
+.dobra > summary > h2 { flex: 1; min-width: 0; margin: 0; font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+.dobra > summary > .ic { flex: none; color: var(--texto-3); transform: rotate(90deg); transition: transform .25s var(--suave); }
+.dobra[open] > summary > .ic { transform: rotate(-90deg); }
+.dobra__resumo { font-size: 16px; white-space: nowrap; }
+.dobra__resumo b { font-weight: 500; }
+.dobra__dentro { padding-bottom: 16px; }
+.dobra[open] > .dobra__dentro { animation: dobra-abre .28s var(--suave); }
+@keyframes dobra-abre { from { opacity: 0; transform: translateY(-8px); } }
+@media (prefers-reduced-motion: reduce) { .dobra[open] > .dobra__dentro { animation: none; } }

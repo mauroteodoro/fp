@@ -6,7 +6,6 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { campoMoeda, campoNumero, segmento, formatarDigitacao } from '../ui/campos.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
-import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { comparar } from '../motor/investimentos.js';
 import { quando } from '../motor/bolsa.js';
 import { taxasAgora, aoMudarTaxas } from '../dados/taxas.js';
@@ -27,13 +26,6 @@ const lerForm = () => {
 };
 const guardarForm = (form) => { try { sessionStorage.setItem(CHAVE, JSON.stringify(form)); } catch { /* sem armazenamento: vale só nesta visita */ } };
 const pct = (n, casas = 2) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas === 4 ? 4 : casas });
-// o IPCA é mensal: diz o mês; as outras, o dia
-const curta = (data, k) => {
-  const d = lerDataBR(data);
-  if (!d) return '';
-  return k === 'ipca' ? `até ${nomeMesCurto(d.getMonth())}/${d.getFullYear()}` : data.slice(0, 5);
-};
-
 const AVISO = 1500; // o Banco Central responde em menos de 1 s: o aviso fica o tempo de ler
 
 /** De onde vêm as taxas e de quando são. Só diz "atualizado" quando as quatro responderam. */
@@ -79,7 +71,7 @@ function montarCalculadora(alvo) {
     <div class="inv-cartao">
       <p class="inv-taxas__topo suave" role="status">${situacao(taxas, consultando)}</p>
       <dl class="inv-taxas">${TAXAS.map(([k, nome, unidade]) => html`
-        <div><dt>${nome}</dt><dd><b>${Number.isFinite(u[k]) ? `${pct(u[k], k === 'poupanca' ? 4 : 2)}%` : '–'}</b><small>${unidade}</small><small>${aMao[k] !== undefined ? 'digitada' : curta(taxas[k]?.data, k)}</small></dd></div>`)}
+        <div><dt>${nome}</dt><dd><b>${Number.isFinite(u[k]) ? `${pct(u[k], k === 'poupanca' ? 4 : 2)}%` : '–'}</b><small>${unidade}${aMao[k] !== undefined ? ', digitada' : ''}</small></dd></div>`)}
       </dl>
     </div>`;
   };
@@ -128,7 +120,7 @@ function montarCalculadora(alvo) {
       </details>
     </form>
     <div data-resultado aria-live="polite">${resultado()}</div>
-    <p class="inv-nota suave">Estimativa com as taxas de hoje até o fim do prazo. IR pela tabela regressiva; não conta taxa de corretora. Não é recomendação de investimento.</p>`);
+    <p class="inv-nota suave">Estimativa com as taxas de hoje, sem taxa de corretora. Não é recomendação de investimento.</p>`);
 
   const redesenhar = () => {
     montar($('[data-resultado]', raiz), resultado());

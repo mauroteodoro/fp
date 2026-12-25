@@ -74,9 +74,9 @@
   --suave: cubic-bezier(.22, .9, .28, 1);
 
   /* Espaçamento único (pedido do Mauro, 23/dez): --vao entre um cartão e outro;
-     --vao-secao (o dobro) antes de um título de seção. */
+     --vao-secao (o triplo) antes de um título de seção. */
   --vao: 12px;
-  --vao-secao: 24px;
+  --vao-secao: 36px;
 
   /* Medidas */
   --barra-altura: 64px;

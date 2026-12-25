@@ -26,8 +26,6 @@
 .cat-icones label span { height: 44px; display: grid; place-items: center; border-radius: 14px; border: 1px solid var(--borda); background: var(--campo); cursor: pointer; }
 .cat-icones input:checked + span { background: var(--tinta); color: var(--sobre-tinta); }
 .cat-pilha--mira { border-color: var(--tinta); box-shadow: 0 0 0 1px var(--tinta); }
-.cat-item small.cat-subs { display: flex; flex-wrap: wrap; gap: 4px 10px; white-space: normal; max-height: 40px; }
-.cat-subs span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
 [data-antigos][hidden] { display: none; }
 .bkp-trilha { list-style: none; display: grid; gap: 10px; }
 .bkp-trilha li { position: relative; display: flex; align-items: center; gap: 10px; }
@@ -41,14 +39,13 @@
 .sobre h2 { font-size: 18px; font-weight: 500; margin-top: 14px; }
 .sobre__lema { font-size: 19px; line-height: 1.4; letter-spacing: -.01em; }
 .sobre__marca { display: grid; justify-items: center; gap: 14px; padding: 14px 0 22px; color: var(--tinta); }
-.sobre__faz, .sobre__varder { list-style: none; display: grid; gap: 12px; }
+.sobre__faz { list-style: none; display: grid; gap: 12px; }
 .sobre__faz li { display: flex; gap: 12px; align-items: flex-start; }
 .sobre__ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--sutil-forte); }
 .sobre__faz li > span:last-child { display: grid; gap: 2px; }
 .sobre small { font-size: 13.5px; color: var(--texto-2); }
 .sobre b { font-weight: 500; }
-.sobre__varder li { padding-left: 14px; border-left: 2px solid var(--borda-forte); }
-.sobre__varder p { color: var(--texto-2); font-size: 14.5px; }
+.sobre__varder p { color: var(--texto-2); }
 .login__sobre { justify-self: center; font-size: 14px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; padding: 10px; }
 
 /* Ajustes */

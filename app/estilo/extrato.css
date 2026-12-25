@@ -67,7 +67,7 @@
 .ext-alerta .valor { font-weight: 500; }
 
 /* Grupos: "A pagar" e "Já pago" */
-.ext-grupo { margin-top: var(--vao-secao); }
+.ext-grupo { margin-top: calc(2 * var(--vao)); } /* a lista vem logo: menos que --vao-secao */
 .ext-grupo__topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
 .ext-grupo__topo h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
 .ext-grupo__qtd { font-size: 13px; font-weight: 400; color: var(--texto-2); }

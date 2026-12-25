@@ -24,7 +24,7 @@ function tela(dados) {
       <button type="button" class="ini-mais" data-nova>${icone('mais', 16)}<span class="rot">Categoria</span></button></header>
     <ul class="cat-lista">${cats.map((c) => html`<li><button type="button" class="cat-item" data-categoria="${c.id}">
       <span class="cat-ic">${icone(iconeDaCategoria(c), 20)}</span>
-      <span class="cat-item__texto"><b>${c.nome}</b><small class="cat-subs">${c.subcategorias?.length ? c.subcategorias.map((s) => html`<span>${icone(iconeDaSubcategoria(c, s), 14)}${s}</span>`) : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
+      <span class="cat-item__texto"><b>${c.nome}</b><small>${c.subcategorias?.length ? c.subcategorias.join(', ') : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
     </ul>
     ${novas.length ? html`<h2 class="cat-sub">Sugestões para adicionar</h2>
       <div class="cat-sugestoes">${novas.map((s) => html`<button type="button" data-sugestao="${s.id}">${icone(s.icone, 16)}<span class="rot">${s.nome}</span></button>`)}</div>

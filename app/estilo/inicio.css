@@ -6,6 +6,10 @@
 .sai { color: var(--perda); }
 .inicio { max-width: 720px; margin: 0 auto; padding: 6px 16px calc(120px + env(safe-area-inset-bottom)); }
 
+/* As partes de baixo surgem quando a rolagem chega nelas (ui/revelar.js) */
+.revela { opacity: 0; transform: translateY(24px); }
+.revela--sim { opacity: 1; transform: none; transition: opacity .5s var(--suave), transform .5s var(--suave); }
+
 /* Você tem hoje: o primeiro cartão, com o número grande */
 .ini-hoje { padding: 4px 0 0; }
 .ini-heroi { position: relative; overflow: hidden; border-radius: 24px; padding: 18px 20px 22px; background: var(--cartao); color: var(--texto); margin-bottom: var(--vao); }
@@ -37,34 +41,30 @@
 .ini-secao__topo h2 small { font-size: 14px; font-weight: 400; color: var(--texto-2); }
 .ini-setas { display: flex; margin-right: -10px; }
 .ini-setas .ext-mes__seta { width: 40px; height: 40px; }
-.ini-saldos { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
-.ini-saldos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.ini-saldo { width: 100%; height: 100%; display: grid; grid-template-rows: auto auto auto auto; gap: 10px; align-content: start; padding: 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 0; transition: background .2s; -webkit-tap-highlight-color: transparent; }
-.ini-saldo > * { min-width: 0; }
-.ini-saldo__topo { display: grid; gap: 2px; }
-.ini-saldo__topo > *, .ini-saldo__valor small, .ini-saldo__conta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ini-saldo__topo b { font-size: 15.5px; font-weight: 500; }
-.ini-saldo small { font-size: 12.5px; color: var(--texto-2); }
-.ini-saldo__valor { display: grid; }
-.ini-saldo__valor b { font-size: 21px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
-.ini-saldo .ini-meta__barra { height: 7px; }
+.ini-saldos, .ini-faturas, .ini-adiante { list-style: none; padding: 6px 0; border-radius: 24px; background: var(--cartao); }
+.ini-saldos li + li, .ini-faturas li + li, .ini-adiante > * + * { border-top: 1px solid var(--borda); }
+.ini-saldo { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 18px 20px; text-align: left; -webkit-tap-highlight-color: transparent; }
+.ini-saldo__topo { display: grid; gap: 2px; min-width: 0; }
+.ini-saldo__topo b { font-size: 16px; font-weight: 500; }
+.ini-saldo__topo small { font-size: 12.5px; color: var(--texto-2); }
+.ini-saldo__valor { font-size: 18px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+.ini-saldo .ini-meta__barra { grid-column: 1 / -1; }
 .ini-meta__barra--falta i { background: var(--perda); }
-.ini-saldo__conta .valor { white-space: nowrap; }
-@media (max-width: 359px) { .ini-saldo { padding: 12px; } .ini-saldo__valor b { font-size: 18px; } }
 .ini-pergunta { width: 100%; min-height: 56px; margin-top: var(--vao); padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14.5px; border-radius: 24px; background: rgba(var(--atencao-rgb), .1); }
 .ini-pergunta span { flex: 1; min-width: 0; }
 .ini-pergunta .ic { flex: none; }
 
 /* Pode gastar: uma linha; a explicação abre ao tocar */
-.ini-gastar { width: 100%; margin-top: var(--vao); padding: 16px 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; text-align: left; border-radius: 20px; background: var(--cartao); border: 0; transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.ini-gastar { width: 100%; padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px; text-align: left; -webkit-tap-highlight-color: transparent; }
 .ini-gastar__texto { flex: 1 1 150px; min-width: 0; display: grid; gap: 3px; }
-.ini-gastar__texto b { font-size: 15px; font-weight: 500; }
+.ini-gastar__texto b { font-size: 16px; font-weight: 500; }
 .ini-gastar__texto small { font-size: 12.5px; line-height: 1.35; color: var(--texto-2); }
 .ini-gastar__valor { font-size: 21px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; color: var(--ganho); }
 .ini-gastar--zero .ini-gastar__valor { color: var(--texto); }
 .ini-gastar--falta .ini-gastar__valor { color: var(--perda); }
-@media (hover: hover) { .ini-tile:hover, .ini-saldo:hover, .ini-gastar:hover { background: var(--sutil-forte); } }
-.ini-tile:active, .ini-saldo:active, .ini-gastar:active { background: var(--sutil-forte); }
+@media (hover: hover) { .ini-tile:hover { background: var(--sutil-forte); } }
+.ini-tile:active { background: var(--sutil-forte); }
+:is(.ini-saldo, .ini-fatura, .ini-gastar, .ini-linha):active { opacity: .6; }
 .ini-mais--so { padding: 0 12px; }
 
 /* Metas: barra fina de progresso, prazo e se as sobras cobrem */
@@ -203,9 +203,9 @@
 .ini-hoje__topo .ini-mais--so { margin-left: auto; padding: 0 12px; }
 
 /* Linha de atalho (próximos meses) */
-.ini-linha { width: 100%; min-height: 56px; margin-top: var(--vao); padding: 0 16px; display: flex; align-items: center; gap: 12px; text-align: left; border-radius: 20px; background: var(--cartao); border: 0; font-size: 15px; -webkit-tap-highlight-color: transparent; }
+.ini-linha { width: 100%; min-height: 60px; padding: 0 20px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 16px; -webkit-tap-highlight-color: transparent; }
 .ini-linha .rot { flex: 1; }
-.ini-linha:active { background: var(--sutil-forte); }
+.ini-linha .ic { color: var(--texto-2); }
 /* Escolher gastos pagos com férias, 13º ou bônus */
 .ini-escolher { list-style: none; }
 .ini-escolher li { border-bottom: 1px solid var(--borda); }
@@ -216,7 +216,6 @@
 .ini-escolher__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ini-escolher__texto b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-escolher__texto small { font-size: 12px; color: var(--texto-2); }
-@media (max-width: 345px) { .ini-saldo__conta { font-size: 11.5px !important; } .ini-saldo { padding: 12px 10px; } }
 
 /* Tela Contas */
 .contas__banco { display: grid; gap: 10px; margin-top: var(--vao); padding: 16px; border-radius: 22px; background: var(--cartao); border: 0; }
@@ -227,22 +226,25 @@
 .contas__unica .selo { flex: none; }
 .contas__unica .ini-conta__texto b { font-size: 16px; }
 .contas__unica > .ic { flex: none; margin-left: -6px; color: var(--texto-3); }
-.contas__acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 
 /* Cartões do Painel: lisos e sóbrios. Uma superfície só, sem borda, brilho ou
    sombra; o que separa é o tom do fundo e o respiro. */
-.ini-tile, .ini-saldo, .ini-gastar, .ini-vidro, .inicio .ini-linha[data-meses] {
-  position: relative; border: 0; border-radius: 24px; background: var(--cartao);
-  transition: transform .2s var(--suave), background-color .2s; }
-.ini-tile:active, .ini-saldo:active, .ini-gastar:active, .ini-vidro:active, .inicio .ini-linha[data-meses]:active { transform: scale(.98); }
-@media (prefers-reduced-motion: reduce) { .ini-tile, .ini-saldo, .ini-gastar, .ini-vidro { transition: none; } }
-.ini-vidro.ini-perguntar { display: flex; align-items: center; gap: 12px; margin-top: var(--vao); padding: 14px 16px; }
-.ini-perguntar__ic { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--sutil-forte); }
-.ini-perguntar__texto { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.ini-perguntar__texto b { font-size: 15px; font-weight: 500; }
-.ini-perguntar__texto small { font-size: 12.5px; color: var(--texto-2); }
-.ini-perguntar > .ic { color: var(--texto-2); }
-.ini-resumo { display: grid; gap: var(--vao); margin-top: var(--vao); }
+.ini-tile, .ini-vidro { position: relative; border: 0; border-radius: 24px; background: var(--cartao); transition: transform .2s var(--suave), background-color .2s; }
+.ini-tile:active, .ini-vidro:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .ini-tile, .ini-vidro { transition: none; } }
+/* o convite ao assistente fecha a tela, sem disputar com os números */
+.ini-perguntar { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: var(--vao-secao); font-size: 15px; color: var(--texto-2); -webkit-tap-highlight-color: transparent; }
+.ini-resumo { display: grid; gap: var(--vao); }
+/* Gastos: um cartão por vez no celular (no computador, os dois: computador.css) */
+.ini-visoes { display: flex; padding: 3px; border-radius: var(--pilula); background: var(--sutil-forte); }
+.ini-visoes button { height: 34px; padding: 0 14px; border-radius: var(--pilula); font-size: 13.5px; color: var(--texto-2); transition: background-color .2s, color .2s; -webkit-tap-highlight-color: transparent; }
+.ini-visoes button[aria-pressed=true] { background: var(--tinta); color: var(--sobre-tinta); font-weight: 500; }
+@media (max-width: 1023px) {
+  [data-visao-atual=onde] .ini-linha-mes, [data-visao-atual=ritmo] .ini-gastos { display: none; }
+  [data-visao-atual] .ini-vidro { animation: ini-troca .32s var(--suave); }
+}
+@keyframes ini-troca { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { [data-visao-atual] .ini-vidro { animation: none; } }
 .ini-vidro { width: 100%; min-width: 0; display: grid; align-content: start; gap: 6px; padding: 20px; text-align: left; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .ini-vidro__rotulo { font-size: 14px; color: var(--texto-2); padding-right: 20px; }
 .ini-vidro__seta { position: absolute; top: 16px; right: 16px; color: var(--texto-2); }
@@ -252,30 +254,23 @@
 .ini-gastos { --fatia-resto: color-mix(in srgb, var(--texto-2) 45%, transparent); }
 .ini-fatias { display: flex; gap: 6px; height: 24px; margin-top: 12px; }
 .ini-fatias i { flex-basis: 0; min-width: 6px; border-radius: 8px; background: var(--cor); }
-.ini-legenda { display: grid; gap: 6px; margin-top: 6px; font-size: 14px; }
-.ini-legenda > span { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ini-legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 14px; }
+.ini-legenda > span { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .ini-legenda i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cor); }
-.ini-legenda > span > span:not(.valor) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ini-gastos__quantas { justify-self: end; font-size: 14px; color: var(--texto-2); margin-top: 4px; }
+.ini-legenda > span > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-grafico { position: relative; display: block; height: 96px; margin: 10px 6px 0 0; color: var(--perda); }
 .ini-grafico svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ini-grafico__ponto { position: absolute; right: -6px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: currentColor; }
-.ini-faturas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
-.ini-faturas > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-.ini-fatura { padding: 18px 16px; }
-.ini-fatura__topo { display: flex; align-items: center; gap: 8px; margin-bottom: 26px; min-width: 0; }
-.ini-fatura__topo .selo { width: 40px; height: 40px; }
-.ini-fatura__topo b { font-size: 15px; font-weight: 500; white-space: nowrap; }
-/* sozinho na linha, o cartão de parcelas deita: ícone ao lado do texto */
-.ini-fatura--parcelas:last-child:nth-child(odd) { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; align-items: center; row-gap: 2px; }
-.ini-fatura--parcelas:last-child:nth-child(odd) > .ini-fatura__topo { grid-row: 1 / 4; margin: 0; }
-.ini-fatura--parcelas:last-child:nth-child(odd) > :not(.ini-fatura__topo, .ini-vidro__seta) { grid-column: 2; }
-.ini-fatura__valor { font-size: 23px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; }
-.ini-fatura small { font-size: 12.5px; color: var(--texto-2); }
-@media (max-width: 370px) { .ini-fatura { padding: 16px 12px; } .ini-fatura__valor { font-size: 19px; } .ini-fatura__topo b { font-size: 13.5px; } .ini-fatura__topo .selo { width: 28px; height: 28px; } .ini-fatura__topo { gap: 5px; margin-right: 14px; } .ini-fatura .ini-vidro__seta { right: 8px; } .ini-vidro__total { font-size: 30px; } }
+.ini-fatura { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 20px; text-align: left; -webkit-tap-highlight-color: transparent; }
+.ini-fatura .selo { flex: none; width: 36px; height: 36px; }
+.ini-fatura__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ini-fatura__texto b { font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ini-fatura__texto small { font-size: 13px; color: var(--texto-2); }
+.ini-fatura__texto small.sai { color: var(--perda); }
+.ini-fatura__valor { flex: none; font-size: 18px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+@media (max-width: 370px) { .ini-vidro__total { font-size: 30px; } .ini-saldo, .ini-fatura, .ini-gastar { padding-inline: 16px; } .ini-fatura { gap: 10px; } .ini-visoes button { padding: 0 11px; } }
 /* Pé do cartão de categorias e o ritmo contra o mês passado */
-.ini-gastos__pe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; margin-top: 4px; font-size: 14px; color: var(--texto-2); }
-.ini-gastos__pe .ini-gastos__quantas { margin: 0 0 0 auto; }
+.ini-gastos__pe { margin-top: 6px; font-size: 14px; color: var(--texto-2); }
 .ini-ritmo__selo { justify-self: start; }
 .ini-grafico__antes { fill: none; stroke: var(--texto-2); stroke-width: 2; stroke-dasharray: 2 6; stroke-linecap: round; stroke-linejoin: round; }
 .ini-ritmo__legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; font-size: 12.5px; color: var(--texto-2); }
