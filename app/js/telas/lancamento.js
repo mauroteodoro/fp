@@ -3,7 +3,7 @@
 // atual) e grava por dados/gravacao.js (backup antes).
 import { bancoValido } from '../ui/selo.js';
 import { nomeDoModelo } from '../ui/cartao-visual.js';
-import { html, avisar } from '../ui/dom.js';
+import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
@@ -19,7 +19,11 @@ import { perfilEm } from '../motor/fases.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { sugerirCategoria } from '../motor/categorizar.js';
 import { entenderFala } from '../motor/assistente.js';
-import { ouvir } from '../ui/voz.js';
+import { precisaLapidar, juntarLapidado } from '../motor/lapidar.js';
+import { ouvir, EXEMPLO } from '../ui/voz.js';
+import { ligarFala } from '../ui/falar.js';
+import { semInternet } from '../ui/rede.js';
+import { transcrever, lapidar, iaLigada, voltaDaIA } from '../dados/ia.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
 
@@ -112,17 +116,19 @@ function aplicarForma(form, dados, editando) {
   const conta = campoDe('contaId');
   if (cartao) form.elements.contaId.value = cartao.contaId;
   if (conta) conta.hidden = !!cartao;
+  // a data da 1ª parcela foi dita: vale ela, e não a fatura da data da compra
+  const marcada = !!form.dataset.primeira && form.querySelector('[name=tipo]:checked')?.value === TIPOS.parcelado;
   const credito = forma === 'credito' && !!cartao && !editando;
   let aviso = form.querySelector('[data-fatura]');
   const venc = campoDe('vencimento');
-  if (venc) venc.hidden = credito;
+  if (venc) venc.hidden = credito && !marcada;
   const pago = campoDe('pago');
   if (pago) pago.hidden = credito;
   if (!credito) { aviso?.remove(); return; }
   form.elements.pago.checked = false;
   const compra = lerDataBR(isoParaBR(form.elements.dataLancamento.value));
   if (!compra) return;
-  const f = faturaDaCompra(cartao, compra);
+  const f = marcada ? { vencimento: lerDataBR(isoParaBR(form.elements.vencimento.value)) || compra } : faturaDaCompra(cartao, compra);
   form.elements.vencimento.value = dataISO(f.vencimento);
   // "Sai de" mostra os dinheiros do mês em que a fatura vence
   const origem = form.querySelector('[data-origem]');
@@ -133,7 +139,7 @@ function aplicarForma(form, dados, editando) {
     origem.outerHTML = blocoOrigem(dados, atual, dataBR(f.vencimento)).__html;
   }
   if (!aviso) { aviso = document.createElement('p'); aviso.className = 'sal-previa'; aviso.dataset.fatura = ''; form.querySelector('[data-forma]').append(aviso); }
-  aviso.textContent = `Entra na fatura de ${nomeMes(f.vencimento.getMonth())}: vence em ${dataBR(f.vencimento)} e só então sai da conta.`;
+  aviso.textContent = marcada ? `1ª parcela em ${dataBR(f.vencimento)}. As outras seguem nos meses seguintes.` : `Entra na fatura de ${nomeMes(f.vencimento.getMonth())}: vence em ${dataBR(f.vencimento)} e só então sai da conta.`;
 }
 
 // ---------- Formulário de lançamento (novo ou edição) ----------
@@ -310,7 +316,9 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       atualizarVisiveis(form, dados);
     });
     form.addEventListener('click', (e) => { if (e.target.closest('[data-ir-cartoes]')) folha.fechar(); });
-  form.addEventListener('change', (e) => {
+    form.addEventListener('change', (e) => {
+      // mudou à mão o cartão ou a data da compra: volta a valer a fatura
+      if (!preenchendo && ['forma', 'cartaoId', 'dataLancamento'].includes(e.target.name)) delete form.dataset.primeira;
       if (e.target.name === 'forma') {
         const caixa = form.querySelector('[data-forma]');
         caixa.outerHTML = blocoForma(dados, e.target.value, ultimaForma(dados.lancamentos.filter((l) => l.forma === e.target.value), null).cartaoId).__html;
@@ -367,9 +375,36 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   }
 
   let calar = () => {};
+  let preenchendo = false; // os campos estão mudando pela fala, não pela mão da pessoa
 
   /** Preenche o formulário com o que foi falado; a pessoa confere e toca em Salvar. */
-  function preencher(fl, f) {
+  function preencher(fl, f, dito = '') {
+    preenchendo = true;
+    try { porNosCampos(fl, f); } finally { preenchendo = false; }
+    if (!f.falta) revisar(fl, f, dito);
+  }
+
+  /** Ficou algo com jeito de fala: a IA arruma por trás, sem tocar no que a pessoa já tiver mudado. */
+  async function revisar(fl, f, dito) {
+    const aviso = fl.corpo.querySelector('.voz__pronto');
+    if (!dito || !aviso || !precisaLapidar(f) || !iaLigada() || voltaDaIA() || semInternet()) return;
+    const form = fl.corpo.querySelector('form'), el = form.elements;
+    aviso.textContent = 'Preenchido. Revisando o texto…';
+    let novo = {};
+    try { novo = juntarLapidado(f, await lapidar(dito), dito, listaDeCategorias(dados)); } catch (e) { console.warn('Norte: revisão da fala', e?.code || e?.message); }
+    if (!form.isConnected) return;
+    if (novo.descricao && el.descricao.value === f.descricao) el.descricao.value = novo.descricao;
+    if (novo.observacao && el.observacao.value === f.observacao) el.observacao.value = el.observacao.dataset.falada = novo.observacao;
+    if (novo.categoria && el.categoria.value === f.categoria && !el.subcategoria.value) {
+      el.categoria.value = novo.categoria;
+      el.subcategoria.innerHTML = opcoesSub(dados, novo.categoria, novo.subcategoria).__html;
+      el.subcategoria.dataset.cat = novo.categoria;
+      el.categoria.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (aviso.isConnected) aviso.textContent = 'Preenchido. Confira e toque em Salvar.';
+  }
+
+  function porNosCampos(fl, f) {
     const modoDele = f.natureza === 'Receita' ? 'entrada' : 'saida';
     if (fl.corpo.querySelector('form').dataset.natureza !== f.natureza) { fl.trocar(montarForm(modoDele)); preparar(fl); desenharGaleria(); }
     const form = fl.corpo.querySelector('form');
@@ -392,8 +427,9 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       atualizarVisiveis(form, dados);
     }
     if (f.cartaoId && el().cartaoId) { el().cartaoId.value = f.cartaoId; avisar_('cartaoId'); }
-    if (f.tipo !== 'À Vista') marcar('tipo', f.tipo === 'Recorrente' ? TIPOS.fixa : TIPOS.parcelado);
-    if (f.tipo === 'A Prazo') el().parcelas.value = f.parcelas;
+    form.dataset.primeira = f.primeira ? '1' : '';
+    marcar('tipo', f.tipo === 'Recorrente' ? TIPOS.fixa : f.tipo === 'A Prazo' ? TIPOS.parcelado : TIPOS.avista);
+    if (f.tipo === 'A Prazo') { el().parcelas.value = f.parcelas; el().tipoValor.value = f.tipoValor || 'total'; }
     el().dataLancamento.value = brParaISO(f.dataLancamento);
     el().vencimento.value = brParaISO(f.vencimento);
     avisar_('vencimento');
@@ -423,7 +459,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       if (completa && !completa.falta) { f = completa; inteira = `${base}, ${texto}`; }
     }
     incompleta = f.falta ? inteira : '';
-    if (!f.falta) { setTimeout(() => preencher(fl, f), 0); return true; }
+    if (!f.falta) { setTimeout(() => preencher(fl, f, inteira), 0); return true; }
     const pergunta = f.falta === 'valor' ? `Entendi “${f.descricao}”. Quanto foi?` : `Entendi ${formatarMoeda(f.valor)}. Com o que foi?`;
     const mudou = form.dataset.natureza !== f.natureza;
     preencher(fl, f);
@@ -431,9 +467,37 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     return pergunta;
   }
 
+  /** Ouve pela mesma via do assistente; sem internet, sem a IA ou sem microfone, pelo ditado do aparelho. */
   function escutar(fl, pergunta) {
     calar();
-    calar = ouvir(fl.corpo.querySelector('[data-voz-caixa]'), (texto) => receberFala(fl, texto), pergunta);
+    if (iaLigada() && !voltaDaIA() && !semInternet() && navigator.mediaDevices?.getUserMedia && window.AudioWorkletNode) gravar(fl, pergunta);
+    else ditar(fl, pergunta);
+  }
+
+  function ditar(fl, pergunta, motivo) {
+    calar();
+    calar = ouvir(fl.corpo.querySelector('[data-voz-caixa]'), (texto) => receberFala(fl, texto), pergunta, motivo);
+  }
+
+  function gravar(fl, pergunta) {
+    const caixa = fl.corpo.querySelector('[data-voz-caixa]');
+    montar(caixa, html`<div class="voz voz--gravar"><p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>` : html`Diga, por exemplo, ${EXEMPLO}.`}</p><div class="as-voz"></div>
+      <button type="button" class="voz__escrever" data-voz-teclado>Prefiro ditar pelo teclado</button></div>`);
+    const quadro = caixa.firstElementChild;
+    const fala = ligarFala(quadro.querySelector('.as-voz'), {
+      transcrever: (audio) => transcrever(audio, { lancamento: true }),
+      aoMudar: (falando) => { if (!falando) quadro.remove(); },
+      aoTexto: (texto) => {
+        const r = receberFala(fl, texto);
+        if (r === false) ditar(fl, pergunta, `Não entendi “${texto}”.`);
+        else if (r !== true) escutar(fl, r);
+      },
+      aoFalhar: (motivo) => ditar(fl, pergunta, motivo.replace(/ Use o microfone do teclado\.$/, '')),
+      semCota: voltaDaIA,
+    });
+    quadro.querySelector('[data-voz-teclado]').addEventListener('click', () => ditar(fl, pergunta, ' '));
+    calar = () => { calar = () => {}; fala.cancelar(); quadro.remove(); };
+    fala.comecar();
   }
 
   const folha = abrirFolha(montarForm(modo), {

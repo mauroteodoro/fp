@@ -4,6 +4,7 @@
 // 2) Grava o documento inteiro, no mesmo formato do app atual.
 // A memória (e a tela) muda na hora; o envio segue por trás, em dados/fila.js.
 // Se o Firebase recusar, a memória volta ao que era e a pessoa é avisada.
+import { categoriasEmDia, completarCategorias, marcarEmDia } from './categorias.js';
 import { ler, escrever } from '../firebase.js';
 import { listarDocumentos } from './listar.js';
 import { passoReler } from './registro.js';
@@ -227,10 +228,13 @@ export async function gravarRaiz(dados, campos) {
 export async function gravarCategorias(dados, { docs = [], apagar = [] }, padrao = []) {
   if (!docs.length && !apagar.length) return;
   // Sem categorias salvas, o app atual grava as padrão; fazemos o mesmo antes de mudar.
-  if (!dados.brutos.categorias.length) {
+  // As que ainda não têm as subcategorias novas são gravadas completas, com a marca: o que for tirado agora não volta.
+  const salvas = dados.brutos.categorias;
+  if (!categoriasEmDia(salvas)) {
     const ids = new Set(docs.map((c) => c.id).concat(apagar));
-    docs = [...padrao.filter((c) => !ids.has(c.id)).map((c) => structuredClone(c)), ...docs];
+    docs = [...(salvas.length ? completarCategorias(salvas) : padrao).filter((c) => !ids.has(c.id)).map((c) => structuredClone(c)), ...docs];
   }
+  docs = docs.map(marcarEmDia);
   despachar(dados, passosDe(dados, 'categorias', docs, apagar));
 }
 
