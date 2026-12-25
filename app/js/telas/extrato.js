@@ -3,10 +3,11 @@
 // "A pagar" (vencimento mais próximo primeiro, atrasados no topo) e "Já pago"
 // (mais recente primeiro, com a marca de pago). Visual de app de banco: fundo
 // claro, título grande, listas com divisória fina e valor à direita, saldo com
-// olho. O botão "Novo" abre o formulário de gasto, entrada ou transferência.
+// olho (o do cabeçalho). No celular o resumo do mês fica numa linha e abre numa folha: a primeira
+// coisa que se vê é a lista. O botão "Novo" abre o formulário de gasto, entrada ou transferência.
 import { html, montar, $ } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
+import { valor, valorGrande, valoresOcultos } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje, focoExtrato } from '../ui/estado.js';
 import { extratoDoMes, item, prazo } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
@@ -148,12 +149,10 @@ function detalheContas(c) {
 
 function resumo(dados, hoje) {
   const { totais: t } = doMes(dados, hoje);
-  const oculto = valoresOcultos();
   return html`
   <div class="ext-saldo">
     <div class="ext-saldo__topo">
       <span>${rotuloMes(t.saldo, estado.mes)}</span>
-      <button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>
     </div>
     <div class="ext-saldo__valor ${t.saldo < 0 ? 'negativo' : ''}">${valorGrande(Math.abs(t.saldo))}</div>
     <p class="ext-saldo__nota">O que entra menos o que sai neste mês, pago ou não</p>
@@ -166,6 +165,13 @@ function resumo(dados, hoje) {
   ${avisoContas(dados, hoje)}
   ${avisoProjecao(dados, hoje, t.saldo)}
   ${blocoProjecao(dados, estado.ano, estado.mes)}`;
+}
+
+/** No celular o resumo é uma linha só, para a lista começar no alto; tocar abre a folha dele. */
+function linhaResumo(dados, hoje) {
+  const { totais: t } = doMes(dados, hoje);
+  return html`
+  <button type="button" class="ext-resumo" data-ver-resumo aria-haspopup="dialog"><span>${rotuloMes(t.saldo, estado.mes)}</span><b class="${valoresOcultos() ? '' : t.saldo < -0.005 ? 'sai' : 'entra'}">${valor(Math.abs(t.saldo))}</b>${icone('seta', 16)}</button>`;
 }
 
 function abas(dados, hoje) {
@@ -208,7 +214,8 @@ export function telaExtrato(dados, hoje = new Date()) {
       <span class="extrato__acoes">${botaoHoje(hoje)}<a class="ext-cal" href="#/calendario" aria-label="Ver no calendário">${icone('calendario', 20)}</a></span>
     </header>
     <div class="col">${barraMes()}
-    <div data-resumo>${resumo(dados, hoje)}</div></div>
+    <div class="so-pc" data-resumo>${resumo(dados, hoje)}</div>
+    <div class="ext-resumo-celular" data-linha-resumo>${linhaResumo(dados, hoje)}</div></div>
     <div class="col col--b"><div data-abas>${abas(dados, hoje)}</div>
     <div data-lista class="ext-listas">${listas(dados, hoje)}</div></div>
   </section>
@@ -225,6 +232,7 @@ export function montarExtrato(alvo, dados) {
   const renderizar = () => montar(raiz, telaExtrato(dados, hoje()));
   const atualizar = () => {
     montar($('[data-resumo]', raiz), resumo(dados, hoje()));
+    montar($('[data-linha-resumo]', raiz), linhaResumo(dados, hoje()));
     montar($('[data-abas]', raiz), abas(dados, hoje()));
     montar($('[data-lista]', raiz), listas(dados, hoje()));
   };
@@ -239,8 +247,23 @@ export function montarExtrato(alvo, dados) {
   };
   const det = criarDetalhe(dados, { itemPorId, atualizar, renderizar: atualizar });
 
+  /** O que se toca no resumo, na tela (computador) ou na folha (celular). Com a folha aberta, a conta abre por cima e a seta volta ao resumo. */
+  const tocarResumo = (e) => {
+    const b = e.target.closest('[data-projecao],[data-porque],[data-contas-hoje]');
+    if (!b) return false;
+    if (b.hasAttribute('data-porque')) abrirFolha(detalheMes(mesProjetado(dados, hoje()), { noExtrato: true }), { rotulo: 'Projeção do mês', sobre: true });
+    else if (b.hasAttribute('data-contas-hoje')) abrirFolha(detalheContas(daSobraAoSaldo(dados, hoje())), { rotulo: 'Por que é diferente', sobre: true });
+    else abrirProjecao(dados, { ano: estado.ano, mes: estado.mes, tipo: b.dataset.projecao, sobre: true });
+    return true;
+  };
+  const abrirResumo = () => abrirFolha(() => html`${topoFolha(`Resumo de ${nomeMes(estado.mes)}`)}<div class="ext-resumo-folha">${resumo(dados, hoje())}</div>`, {
+    rotulo: 'Resumo do mês',
+    aoClicar: tocarResumo,
+  });
+
   raiz.addEventListener('click', (e) => {
-    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-projecao],[data-porque],[data-contas-hoje],[data-novo],[data-olho]');
+    if (tocarResumo(e)) return;
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-ver-resumo],[data-novo]');
     if (!alvo) return;
     const d = alvo.dataset;
     if (d.mes) {
@@ -252,14 +275,9 @@ export function montarExtrato(alvo, dados) {
       montar($('[data-lista]', raiz), listas(dados, hoje()));
     } else if (d.abrir) det.abrir(d.abrir);
     else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: atualizar });
-    else if (alvo.hasAttribute('data-porque')) abrirFolha(detalheMes(mesProjetado(dados, hoje()), { noExtrato: true }), { rotulo: 'Projeção do mês' });
-    else if (alvo.hasAttribute('data-contas-hoje')) abrirFolha(detalheContas(daSobraAoSaldo(dados, hoje())), { rotulo: 'Por que é diferente' });
-    else if (d.projecao) abrirProjecao(dados, { ano: estado.ano, mes: estado.mes, tipo: d.projecao });
+    else if (alvo.hasAttribute('data-ver-resumo')) abrirResumo();
     else if (alvo.hasAttribute('data-novo')) {
       abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', falando: alvo.hasAttribute('data-falar'), aoSalvar: atualizar });
-    } else if (alvo.hasAttribute('data-olho')) {
-      alternarOcultos();
-      montar($('[data-resumo]', raiz), resumo(dados, hoje()));
     }
   });
   if (focoExtrato.aba) aba = focoExtrato.aba;

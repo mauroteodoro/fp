@@ -29,6 +29,13 @@
 .ext-mes__nome { text-align: center; font-size: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ext-mes__nome .suave { font-weight: 400; }
 
+/* O resumo do mês numa linha, no celular: tocar abre a folha com a conta inteira */
+.ext-resumo { width: 100%; min-height: 44px; margin-top: calc(var(--vao) * -1 + 4px); padding: 0 4px; display: flex; align-items: center; gap: 6px; font-size: 14px; text-align: left; color: var(--texto-2); -webkit-tap-highlight-color: transparent; }
+.ext-resumo:active { opacity: .6; }
+.ext-resumo > span { flex: 1; min-width: 0; }
+.ext-resumo b { font-size: 15px; font-weight: 500; white-space: nowrap; }
+.ext-resumo .ic { flex: none; }
+
 /* Saldo do mês, sem cartão: número grande e três partes abaixo */
 .ext-saldo { padding: 4px 0 20px; border-bottom: 1px solid var(--borda-forte); }
 .ext-saldo__topo { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--texto-2); }
