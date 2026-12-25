@@ -56,8 +56,16 @@ const TEXTOS = [
     };
     const { pg, ctx } = await t.abrir({ tema, largura, tela: 'ajustes', rotas: comServidor, ignorar: /status of 403/ });
     await pg.click('a[href="#/notificacoes"]'); await pg.waitForSelector('[data-ligar]');
-    await pg.click('.cheg-seguro summary'); await t.semVazar(pg, '.cheg-tela', `seguro ${largura}`); await t.print(pg, `seguro-${tema}-${largura}`, true);
-    t.conferir(/Desligado/.test(await t.texto(pg, '.cheg-estado')), 'não diz que está desligado');
+    // a tela só diz o essencial; o resto abre ao tocar
+    const palavras = async (limite, onde) => { const n = (await t.texto(pg, '.cheg-tela')).split(' ').length; t.conferir(n <= limite, `texto demais em ${onde}: ${n} palavras`); };
+    const saber = async (qual, re) => {
+      await pg.click(`[data-saber=${qual}]`); await pg.waitForSelector('.cheg-saber'); await pg.waitForTimeout(400);
+      t.conferir(re.test(await t.texto(pg, '.folha')), `${qual}: faltou a explicação`);
+      await t.semVazar(pg, '.folha', `${qual} ${largura}`); await t.print(pg, `saber-${qual}-${tema}-${largura}`); await t.fecharFolha(pg);
+    };
+    t.conferir(await pg.locator('.cheg-caminho li').count() === 3, 'desligado, não mostra o caminho');
+    await palavras(45, 'desligado'); await t.semVazar(pg, '.cheg-tela', `desligado ${largura}`); await t.print(pg, `desligado-${tema}-${largura}`);
+    await saber('como', /só lê o que o banco avisa.*Pix enviado/); await saber('seguro', /não sabe a sua senha/);
     await pg.click('[data-ligar]'); await pg.waitForSelector('.guia');
     // arrastar para os lados passa os passos; na ponta, arrastando pouco ou para baixo, fica onde está
     const arrastar = async (dx, dy = 0) => {
@@ -184,7 +192,8 @@ const TEXTOS = [
     t.conferir(await pg.locator('[data-copiar-endereco]').count() === 0, 'ainda pede para trocar o endereço');
     t.conferir(/Atalho conectado/.test(await t.texto(pg, '.cheg-estado')), 'a tela não diz que está conectado');
     await t.semVazar(pg, '.cheg-tela', `tela ${largura}`);
-    await t.print(pg, `notificacoes-tela-${tema}-${largura}`, true);
+    await palavras(45, 'conectado'); await saber('sumiu', /Mensagem contém R\$/);
+    await pg.waitForFunction(() => !document.querySelector('#avisos')?.textContent.trim()); await t.print(pg, `notificacoes-tela-${tema}-${largura}`);
     await pg.click('[data-testar]'); await pg.waitForFunction(() => /Tudo certo/.test(document.querySelector('[data-resultado]').textContent));
 
     caixa = []; TEXTOS.forEach((x, i) => por(x, i));
@@ -254,13 +263,13 @@ const TEXTOS = [
     // trocar e desligar só depois de confirmar
     const chave = () => pg.evaluate(() => window.__gravacoes.filter(([, , d]) => d && 'caixaNotificacoes' in d).length);
     const antesDaTroca = await chave();
-    await pg.click('[data-trocar]'); await pg.waitForSelector('[data-sim]'); await pg.waitForTimeout(400);
+    await pg.click('[data-endereco]'); await pg.waitForTimeout(400); await t.semVazar(pg, '.folha', `endereço ${largura}`); await t.print(pg, `endereco-${tema}-${largura}`); await pg.click('[data-trocar]'); await pg.waitForSelector('[data-sim]'); await pg.waitForTimeout(400);
     await t.semVazar(pg, '.folha', `trocar ${largura}`); await t.print(pg, `trocar-${tema}-${largura}`);
-    await t.fecharFolha(pg);
+    await pg.click('.folha__acoes [data-folha-voltar]'); await pg.waitForSelector('[data-desligar]'); await t.fecharFolha(pg);
     t.conferir(await chave() === antesDaTroca, 'trocou sem confirmar');
-    await pg.click('[data-trocar]'); await pg.click('[data-sim]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForSelector('[data-copiar-endereco], [data-numero]:checked');
+    await pg.click('[data-endereco]'); await pg.click('[data-trocar]'); await pg.click('[data-sim]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForSelector('[data-copiar-endereco], [data-numero]:checked');
     t.conferir(await chave() === antesDaTroca + 1, 'confirmou e não trocou');
-    await pg.click('[data-desligar]'); await pg.click('[data-sim]'); await pg.waitForSelector('[data-ligar]');
+    await pg.click('[data-endereco]'); await pg.click('[data-desligar]'); await pg.click('[data-sim]'); await pg.waitForSelector('[data-ligar]');
     await ctx.close();
   }
   await t.terminar();
