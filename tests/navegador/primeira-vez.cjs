@@ -65,6 +65,8 @@ async function alturaDoCursor(pg, sel) {
     const letra = await pg.$eval('.folha [name=salario]', (e) => parseFloat(getComputedStyle(e).fontSize));
     t.conferir(letra >= 22, `${n}: cursor pequeno (${letra}px)`);
     await pg.screenshot({ path: `${process.argv[2] || 'prints'}/${n}-salario-cursor.png`, caret: 'initial' });
+    const contorno = await pg.$eval('.folha [name=salario]', async (e) => { await new Promise((r) => { setTimeout(r, 300); }); const c = getComputedStyle(e), f = getComputedStyle(e.closest('.campo__caixa')); return { campo: `${c.boxShadow} ${c.borderTopWidth} ${c.outlineStyle}`, caixa: f.boxShadow }; });
+    t.conferir(contorno.campo === 'none 0px none' && contorno.caixa !== 'none', `${n}: contorno no lugar errado ${JSON.stringify(contorno)}`);
     const cursor = await alturaDoCursor(pg, '.campo__caixa');
     t.conferir(cursor >= 24, `${n}: o cursor do campo vazio tem ${cursor}px`);
     await pg.keyboard.type('350000'); await pg.keyboard.press('Enter');

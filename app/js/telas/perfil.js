@@ -9,7 +9,7 @@ import { valor } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { aoTocar } from '../ui/toque.js';
 import { escolherArquivos } from '../ui/arquivos.js';
-import { avatar, nomeDaPessoa, reduzirFoto } from '../ui/avatar.js';
+import { avatar, nomeDaPessoa, fotoDaPessoa, reduzirFoto, verFoto } from '../ui/avatar.js';
 import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, topoFolha, formatarDigitacao, nHoras } from '../ui/campos.js';
 import { TONS } from '../motor/assistente.js';
 import { tomAtual, escolherTom } from '../ui/tom.js';
@@ -332,8 +332,10 @@ const confirmarDesfazer = (dados) => html`
   <div class="folha__acoes"><button type="button" class="botao botao--branco" data-confirmar-desfazer><span class="rot">Desfazer a mudança</span></button></div>`;
 
 const folhaPessoa = (dados) => folhaForm('pessoa', 'Você', html`
-  <div class="per-foto">${avatar(dados, 'avatar--gg')}
-    <button type="button" class="botao botao--vidro botao--p" data-foto>${icone('camera', 18)}<span class="rot">Trocar foto</span></button>
+  <div class="per-foto">${fotoDaPessoa(dados) ? html`<button type="button" class="per-foto__ver" data-ver-foto aria-label="Ver foto">${avatar(dados, 'avatar--gg')}</button>` : avatar(dados, 'avatar--gg')}
+    <div class="per-foto__acoes">
+      ${fotoDaPessoa(dados) ? html`<button type="button" class="botao botao--vidro botao--p" data-ver-foto>${icone('olho', 18)}<span class="rot">Ver foto</span></button>` : ''}
+      <button type="button" class="botao botao--vidro botao--p" data-foto>${icone('camera', 18)}<span class="rot">Trocar foto</span></button></div>
     ${dados.perfil.norte?.foto ? html`<button type="button" class="botao botao--fantasma" data-tirar-foto>${dados.conta?.foto ? 'Usar a foto do Google' : 'Tirar foto'}</button>` : ''}</div>
   ${campoTexto('nome', 'Nome completo', nomeDaPessoa(dados), 'Seu nome completo')}
   <p class="suave pequeno">No alto do app aparece só o primeiro nome.</p>`);
@@ -648,7 +650,8 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   async function aoClicarFolha(e) {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.hasAttribute('data-tirar-foto')) mudarFoto('');
+    if (b.hasAttribute('data-ver-foto')) verFoto(dados);
+    else if (b.hasAttribute('data-tirar-foto')) mudarFoto('');
     else if (b.dataset.verFase) {
       estado.ano = Math.floor(b.dataset.verFase / 12); estado.mes = b.dataset.verFase % 12;
       verMesNoSalario();
