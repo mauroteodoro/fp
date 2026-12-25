@@ -15,7 +15,7 @@ import { separarObservacao } from './observacao.js';
 import { corrigirNomes } from './vocabulario.js';
 import { escreverMarcas, marcasEm } from './marcas.js';
 import { capitalizar, limparFala, semRecomeco } from './escrita.js';
-import { BANCOS } from '../dados/bancos.js';
+import { BANCOS, bancosCitaveis } from '../dados/bancos.js';
 import { nomesDaSubcategoria, listaDeCategorias } from '../dados/categorias.js';
 import { falar, conversar } from './frases.js';
 import { lerConversa } from './conversa.js';
@@ -418,10 +418,10 @@ function descricaoDe(original, contas = [], categorias = []) {
   const ALVO = `${DA}(?:(?:conta|cart[ãa]o|banco)(?: corrente| poupan[çc]a)?(?: de (?:cr[ée]dito|d[ée]bito))?(?: (?:do|da|no|na|de))? )?`;
   const escapa = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const AMBIGUOS = /^(caixa|original|next|inter|neon|pan|carteira|outros?)$/i; // também são palavras comuns
-  const nomes = [...new Set([...Object.values(BANCOS).filter((b) => !b.icone).map((b) => b.nome), 'C6', 'BTG Pactual', ...contas.map((c) => c.nome)])]
+  const nomes = [...new Set([...bancosCitaveis(contas).map(([, b]) => b.nome), 'C6', 'BTG Pactual', ...contas.map((c) => c.nome)])]
     .filter((n) => n && n.length > 1).sort((x, y) => y.length - x.length);
   for (const n of nomes) {
-    const exige = AMBIGUOS.test(n) || !Object.values(BANCOS).some((b) => b.nome === n);
+    const exige = AMBIGUOS.test(n) || !Object.values(BANCOS).some((b) => b.nome === n && !b.comum);
     tira(p(`${exige ? `(?:${PREP} ${ALVO}|(?:conta|cart[ãa]o|banco) )` : `(?:${PREP} )?${ALVO}`}${escapa(n)}`), ' | ');
   }
   tira(p(`(?:${PREP} )?${DA}(?:(?:cart[ãa]o|fun[çc][ãa]o|forma)(?: de)? )?(?:pix|d[ée]bito|cr[ée]dito)(?: autom[áa]tico)?`), ' | ');
@@ -715,7 +715,7 @@ const RE_QUANDO = new RegExp(`\\b(?:(?:em|de|do|no) )?(?:${RE_MES}(?: de \\d{4})
 const CONHECIDAS = new RegExp(`^(${MESES.join('|')}|a|o|as|os|e|eu|me|meu|meus|minha|minhas|de|da|do|das|dos|em|no|na|nos|nas|ate|com|para|pra|por|pelo|pela|um|uma|que|qual|quais|quanto|quantos|quanta|onde|como|ja|ainda|so|mais|maior|maiores|total|geral|tudo|foi|foram|fui|esta|estou|to|ta|estao|tenho|tem|ha|hoje|ontem|anteontem|amanha|agora|dia|dias|semana|semanas|mes|meses|ano|bimestre|trimestre|quadrimestre|semestre|quinzena|primeir[oa]|segund[oa]|terceir[oa]|quart[oa]|fim|final|passad[oa]|anterior|ultim[oa]s?|proxim[oa]s?|este|esse|neste|nesse|deste|desse|desta|dessa|essa|nesta|nessa|vem|entre|desde|gast[a-z]*|pag[a-z]*|compr[a-z]*|despesas?|saiu|sair|saida|saidas|entr[a-z]*|receb[a-z]*|ganh[a-z]*|receitas?|renda|resumo|balanco|panorama|saldo|contas?|banco|bancos|dinheiro|reais|fatura|faturas|cartao|cartoes|credito|debito|pix|limite|disponivel|posso|pode|folga|vou|vai|vao|voce|vc|diz|diga|mostra|mostre|ver|quero|saber|favor|anda|indo|lista|categoria|categorias|valor|\\d.*)$`);
 /** Toda palavra do pedido foi entendida? Se sobrou alguma, a resposta pode não ser sobre ela. */
 function conhece(t, filtro, dados) {
-  const nomes = semAcento([filtro?.nome || '', ...dados.contas.map((c) => c.nome), ...Object.values(BANCOS).map((b) => b.nome)].join(' '));
+  const nomes = semAcento([filtro?.nome || '', ...dados.contas.map((c) => c.nome), ...bancosCitaveis(dados.contas).map(([, b]) => b.nome)].join(' '));
   const filtrou = filtro && !/^“/.test(filtro.nome); // categoria ou banco conhecido, não uma palavra solta
   const sobrou = t.replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w && !CONHECIDAS.test(w) && !nomes.includes(w));
   return sobrou.length <= (filtrou || filtro ? 1 : 0);

@@ -1,7 +1,7 @@
 // Lê a notificação que o banco mandou ("Compra de R$ 17,00 em PADARIA SOL") e
 // monta um rascunho de lançamento para a pessoa confirmar. O texto chega do app
 // Atalhos como "App | Título | Mensagem". Sem DOM e sem gravar nada.
-import { BANCOS } from '../dados/bancos.js';
+import { BANCOS, bancosCitaveis } from '../dados/bancos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { semAcento, rascunho } from './assistente.js';
 import { sugerirCategoria } from './categorizar.js';
@@ -52,8 +52,9 @@ function arrumar(nome) {
 function acharBanco(app, texto) {
   const noIphone = { bb: 'bb', investimentos: 'xp', agi: 'agibank' }[semAcento(app).trim()]; // o nome do app não é o do banco
   if (noIphone) return noIphone;
-  for (const onde of [semAcento(app), semAcento(texto)]) {
-    for (const [id, b] of Object.entries(BANCOS)) {
+  // no texto, o banco de nome comum pode ser a loja ("compra em STONE…"): só o nome do app garante
+  for (const [onde, bancos] of [[semAcento(app), Object.entries(BANCOS)], [semAcento(texto), bancosCitaveis()]]) {
+    for (const [id, b] of bancos) {
       if (!b.icone && new RegExp(`\\b${semAcento(b.nome).replace(' bank', '')}\\b`).test(onde)) return id;
     }
   }

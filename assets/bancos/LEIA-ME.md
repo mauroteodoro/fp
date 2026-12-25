@@ -43,3 +43,12 @@ O Norte usa `logos/<id>.png`: a marca oficial sem quadrado atrás, gerada por
 Pan, Neon, Agibank e BMG (24/12/2026) vêm da mesma coleção (`icones/<id>.svg`). A do BMG fica
 dentro do círculo laranja, como a do Itaú, e a do Pan fica branca no tema escuro.
 Will Bank (liquidado pelo Banco Central em 01/2026) e iti (sem contas novas) ficaram de fora.
+
+## Os outros bancos do país (25/12/2026)
+
+Pedido do Mauro: todo banco útil da lista do Banco Central. A lista e os logos vêm do pacote npm
+`logos-bancos-br` (participantes do STR e do Pix no Banco Central; arte que cada instituição
+publica no Open Finance ou no próprio site). `tools/gerar-logos-bancos.cjs` tem o ISPB de cada um
+e o que foi feito com a arte (sai o fundo, ou fica dentro do círculo da cor dela). Wise e
+Carrefour: `simple-icons`. Ficaram de fora bancos de atacado, os de investimento de empresas e os
+liquidados pelo Banco Central (Will Bank, Pleno, Master e outros).

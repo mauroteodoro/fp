@@ -7,12 +7,14 @@ import { estaPagoNoMes, CONTA_PADRAO } from './saldos.js';
 import { lerDataBR, dataBR, diasNoMes, chaveMesCompacta } from './datas.js';
 import { paraNumero, arredondar } from './dinheiro.js';
 import { carimboAgora } from './acoes.js';
+import { BANCOS } from '../dados/bancos.js';
 
 export const FORMAS = { pix: 'Pix', debito: 'Débito', credito: 'Crédito', dinheiro: 'Dinheiro' };
 export const BANDEIRAS = { visa: 'Visa', master: 'Mastercard', elo: 'Elo', amex: 'American Express', outra: 'Outra' };
 export const CORES = { grafite: 'Grafite', preto: 'Preto', laranja: 'Laranja', azul: 'Azul', roxo: 'Roxo', verde: 'Verde', prata: 'Prata', dourado: 'Dourado' };
 const COR_DO_BANCO = { itau: 'grafite', inter: 'laranja', mp: 'azul', revolut: 'preto', picpay: 'verde', nubank: 'roxo', caixa: 'azul', pagbank: 'preto', bradesco: 'vinho', santander: 'vinho', original: 'verde', c6: 'preto', bb: 'azul', next: 'verde', btg: 'azul', pan: 'azul', neon: 'azul', agibank: 'azul', bmg: 'laranja', xp: 'preto', rico: 'laranja' };
-export const corDoBanco = (banco) => COR_DO_BANCO[banco] || 'grafite';
+/** Banco sem cartão desenhado: o cartão claro, onde o logo aparece nas cores dele. */
+export const corDoBanco = (banco) => COR_DO_BANCO[banco] || (BANCOS[banco] && !BANCOS[banco].icone ? 'prata' : 'grafite');
 
 const diaValido = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= 31 ? n : null; };
 

@@ -1,7 +1,7 @@
 // Como o texto de um lançamento fica escrito: a primeira palavra, as marcas e os
 // nomes de gente com maiúscula; palavra comum no meio da frase, minúscula. Também
 // tira da fala os recomeços ("quinhentos, quer dizer, seiscentos"). Sem DOM.
-import { BANCOS } from '../dados/bancos.js';
+import { bancosCitaveis } from '../dados/bancos.js';
 import { CATEGORIAS_PADRAO } from '../dados/categorias.js';
 import { escreverMarcas, marcasEm } from './marcas.js';
 import { arrumarFala } from './fala.js';
@@ -38,7 +38,7 @@ const LINHA = { slim: 'Slim', pro: 'Pro', max: 'Max', plus: 'Plus', ultra: 'Ultr
 const SIGLAS = { tv: 'TV', pc: 'PC', usb: 'USB', ssd: 'SSD', hd: 'HD', gb: 'GB', tb: 'TB', led: 'LED', ipva: 'IPVA', iptu: 'IPTU', inss: 'INSS', fgts: 'FGTS', irpf: 'IRPF', cnh: 'CNH', rg: 'RG', cpf: 'CPF', cnpj: 'CNPJ', mei: 'MEI', plr: 'PLR', cdb: 'CDB', cdi: 'CDI', iof: 'IOF' };
 const ALTO = (p) => p.charAt(0).toUpperCase() + p.slice(1);
 
-const nomesDosBancos = Object.values(BANCOS).filter((b) => !b.icone && !/^(?:Caixa|Original|Next|Inter|Neon|Pan|XP|Rico)$/.test(b.nome)).map((b) => [new RegExp(`(?<![\\p{L}\\p{N}])${b.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split('').map((c) => ({ a: '[aáâã]', u: '[uú]', i: '[ií]', o: '[oó]' }[c.toLowerCase()] || c)).join('')}(?![\\p{L}\\p{N}])`, 'giu'), b.nome]);
+const nomesDosBancos = bancosCitaveis().map(([, b]) => b).filter((b) => !/^(?:Caixa|Original|Next|Inter|Neon|Pan|XP|Rico)$/.test(b.nome)).map((b) => [new RegExp(`(?<![\\p{L}\\p{N}])${b.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split('').map((c) => ({ a: '[aáâã]', u: '[uú]', i: '[ií]', o: '[oó]' }[c.toLowerCase()] || c)).join('')}(?![\\p{L}\\p{N}])`, 'giu'), b.nome]);
 
 /** Põe as maiúsculas no lugar. Palavra que o app não conhece fica como veio. */
 export function capitalizar(texto) {
