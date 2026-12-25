@@ -87,6 +87,7 @@ export async function carregarDoAparelho() {
 
 function montarDados(uid, { raiz, despesas, contas, categorias }, conta) {
   const brutas = contas.map(([, d]) => d);
+  const cats = categorias.map(([, d]) => d);
   const lancamentos = [];
   const despesasBrutas = new Map();
   despesas.forEach(([nome, bruto]) => {
@@ -94,9 +95,8 @@ function montarDados(uid, { raiz, despesas, contas, categorias }, conta) {
     // documento; sem acertar aqui, apagar e editar iam para o documento errado
     if (String(bruto.id) !== nome) bruto.id = nome;
     despesasBrutas.set(nome, bruto);
-    lancamentos.push(adaptarLancamento(bruto));
+    lancamentos.push(adaptarLancamento(bruto, { categorias: cats }));
   });
-  const cats = categorias.map(([, d]) => d);
 
   return {
     existe: Object.keys(raiz).some((k) => k !== 'termos'), // só o aceite dos termos ainda é conta nova

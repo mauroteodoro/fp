@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sugerirCategoria } from '../../app/js/motor/categorizar.js';
 import { CATEGORIAS_PADRAO as categorias, listaDeCategorias, marcarEmDia } from '../../app/js/dados/categorias.js';
+import { adaptarLancamento } from '../../app/js/dados/adaptador.js';
 
 const s = (d, o = {}) => { const r = sugerirCategoria(d, { categorias, ...o }); return r && `${r.categoria}/${r.subcategoria}`; };
 
@@ -22,7 +23,7 @@ test('o que a pessoa fez antes vale mais', () => {
 
 test('cada compra na categoria do item', () => {
   const casos = {
-    'Guarda-roupa': 'Casa/Móveis', 'Geladeira Brastemp': 'Casa/Eletrodomésticos', 'Micro-ondas Panasonic': 'Casa/Eletrodomésticos', 'Jogo de lençol': 'Casa/Cama, mesa e banho',
+    'Guarda-roupa': 'Casa/Móveis/Decoração', 'Cortina da sala': 'Casa/Móveis/Decoração', 'Móveis da sala': 'Casa/Móveis/Decoração', 'Geladeira Brastemp': 'Casa/Eletrodomésticos', 'Micro-ondas Panasonic': 'Casa/Eletrodomésticos', 'Jogo de lençol': 'Casa/Cama, mesa e banho',
     'Conta de luz da casa': 'Moradia/Energia', 'iPhone 15': 'Compras/Celulares', 'Capinha do celular': 'Compras/Acessórios', 'Recarga de celular': 'Moradia/Celular',
     'Fatura do cartão': 'Pagto. Dívida/Cartão de Crédito', 'Fatura da Vivo': 'Moradia/Celular', 'Empréstimo do banco': 'Pagto. Dívida/Empréstimo', 'Spotify': 'Assinaturas/Música',
     'Aluguel de carro': 'Viagem/Aluguel de carro', 'Aluguel': 'Moradia/Aluguel', 'IPVA': 'Impostos e taxas/IPVA', 'Tênis Nike': 'Compras/Roupas e calçados',
@@ -43,4 +44,37 @@ test('quem já tem categorias ganha as que faltam, sem perder nem ver voltar nad
   // depois da primeira mudança dela, vale só o que ela deixou
   const depois = lista.filter((c) => c.nome !== 'Casa').map(marcarEmDia);
   assert.equal(listaDeCategorias({ categorias: depois }).some((c) => c.nome === 'Casa'), false);
+});
+
+test('subcategoria que diz a mesma coisa não aparece duas vezes', () => {
+  const casaDe = (subcategorias, padroes) => {
+    const categorias = [{ id: 'c1', nome: 'Casa', subcategorias, ...(padroes ? { padroes } : {}) }];
+    return listaDeCategorias({ categorias }).find((c) => c.nome === 'Casa').subcategorias;
+  };
+  const moveis = (subs) => subs.filter((s) => /m[óo]ve|decora/i.test(s));
+  // a da pessoa fica; as que o app pôs ao lado saem, já gravadas ou não
+  assert.deepEqual(moveis(casaDe(['Móveis/Decoração'])), ['Móveis/Decoração']);
+  assert.deepEqual(casaDe(['Móveis/Decoração', 'Eletrodomésticos', 'Móveis', 'Decoração'], 1), ['Móveis/Decoração', 'Eletrodomésticos']);
+  assert.deepEqual(moveis(casaDe(['Móveis e decoração', 'Móveis', 'Decoração'])), ['Móveis e decoração']);
+  assert.deepEqual(casaDe(['Eletrodomésticos', 'Móveis', 'Decoração'], 1), ['Eletrodomésticos', 'Móveis/Decoração']);
+  assert.deepEqual(casaDe(['Móveis', 'Limpeza'], 1), ['Móveis', 'Limpeza']); // tirou Decoração: não volta
+  assert.deepEqual(casaDe(['Móveis', 'Decoração'], 2), ['Móveis', 'Decoração']); // separou depois: vale o que ela fez
+  // nas outras categorias
+  const c = (nome, subcategorias, padroes) => listaDeCategorias({ categorias: [{ id: 'x', nome, subcategorias, padroes }] })[0].subcategorias;
+  assert.deepEqual(c('Lazer', ['Cinema']), ['Cinema']);
+  assert.deepEqual(c('Educação', ['Livro', 'Livros', 'Idiomas'], 1), ['Livro', 'Idiomas']);
+  assert.deepEqual(c('Educação', ['Livros', 'Livros e cursos']), ['Livros', 'Livros e cursos', 'Escola', 'Idiomas']); // as duas são dela
+});
+
+test('lançamento com o nome antigo aparece na subcategoria que ficou, sem mudar o que está guardado', () => {
+  const dados = { categorias: [{ id: 'c1', nome: 'Casa', subcategorias: ['Móveis/Decoração'] }] };
+  const bruto = (categoria, subcategoria) => ({ id: '1', descricao: 'x', valor: '10', categoria, subcategoria });
+  const ver = (c, x, d = dados) => adaptarLancamento(bruto(c, x), d).subcategoria;
+  assert.equal(ver('Casa', 'Móveis'), 'Móveis/Decoração');
+  assert.equal(ver('Casa', 'Decoração'), 'Móveis/Decoração');
+  assert.equal(ver('Casa', 'Decoração', { categorias: [] }), 'Móveis/Decoração');
+  assert.equal(ver('Casa', 'Minha'), 'Minha');
+  assert.equal(ver('Moradia', 'Móveis e reforma'), 'Móveis e reforma');
+  const b = bruto('Casa', 'Móveis'); adaptarLancamento(b, dados); assert.equal(b.subcategoria, 'Móveis');
+  assert.equal(sugerirCategoria('Sofá novo', { categorias: listaDeCategorias(dados) }).subcategoria, 'Móveis/Decoração');
 });

@@ -8,7 +8,7 @@
 import { semAcento } from './assistente.js';
 import { traduzir } from './traduzir.js';
 import { RE_PERIODOS } from './periodos.js';
-import { listaDeCategorias } from '../dados/categorias.js';
+import { nomesDaSubcategoria, listaDeCategorias } from '../dados/categorias.js';
 import { BANCOS } from '../dados/bancos.js';
 
 const MESES = 'janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro';
@@ -116,7 +116,7 @@ function assuntosDe(t, dados) {
   for (const [nome, re] of APELIDOS) tirar(re, `com ${nome}`);
   tirar(/\bpix\b/, 'no pix'); tirar(/\b(cartao de )?credito\b/, 'no credito'); tirar(/\b(cartao de )?debito\b/, 'no debito');
   const cats = listaDeCategorias(dados);
-  for (const n of cats.flatMap((c) => [...(c.subcategorias || []), c.nome]).map(semAcento)) {
+  for (const n of cats.flatMap((c) => [...(c.subcategorias || []).flatMap(nomesDaSubcategoria), c.nome]).map(semAcento)) {
     if (n.length > 3 && !/^(outros|salario|ferias|vale|bonus|investimentos?|reserva|metas?|transferencia|divida|dividas|parcelas)$/.test(n)) tirar(new RegExp(`\\b${n.replace(/[^a-z0-9 ]/g, '.')}\\b`), `com ${n}`);
   }
   for (const [id, b] of Object.entries(BANCOS)) if (!b.icone && dados.contas.some((c) => c.banco === id)) tirar(new RegExp(`\\b${semAcento(b.nome)}\\b`), `no ${semAcento(b.nome)}`);

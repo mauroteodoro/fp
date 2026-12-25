@@ -2,7 +2,7 @@
 // padrão do app atual (js/core/categorias.js). Nada é gravado aqui.
 export const CATEGORIAS_PADRAO = [
   { id: 'c1', nome: 'Moradia', icon: 'home', icone: 'l-house', subcategorias: ['Aluguel', 'Condomínio', 'Energia', 'Água', 'Gás', 'Internet', 'Celular', 'Seguro residencial'] },
-  { id: 'c21', nome: 'Casa', icon: 'home', icone: 'l-lamp', subcategorias: ['Eletrodomésticos', 'Móveis', 'Decoração', 'Utensílios', 'Cama, mesa e banho', 'Limpeza', 'Reforma e consertos'] },
+  { id: 'c21', nome: 'Casa', icon: 'home', icone: 'l-lamp', subcategorias: ['Eletrodomésticos', 'Móveis/Decoração', 'Utensílios', 'Cama, mesa e banho', 'Limpeza', 'Reforma e consertos'] },
   { id: 'c2', nome: 'Alimentação', icon: 'shopping-bag', icone: 'l-utensils', subcategorias: ['Supermercado', 'Delivery', 'Restaurantes', 'Padaria', 'Feira', 'Açougue', 'Lanches', 'Bebidas'] },
   { id: 'c3', nome: 'Transporte', icon: 'car', icone: 'l-car', subcategorias: ['Combustível', 'Aplicativo', 'Transporte Público', 'Manutenção', 'Estacionamento e pedágio', 'Seguro', 'Lavagem', 'Peças e pneus'] },
   { id: 'c4', nome: 'Saúde', icon: 'heart', icone: 'l-heart-pulse', subcategorias: ['Convênio', 'Farmácia', 'Consultas', 'Exames', 'Academia', 'Dentista', 'Terapia', 'Ótica', 'Suplementos'] },
@@ -166,8 +166,11 @@ export const iconeDaSubcategoria = (c, sub) => c?.iconesSub?.[sub] || peloNome(s
 
 // ---------- Subcategorias que chegaram depois ----------
 
-/** Muda quando o app ganha subcategorias: quem já tem as suas recebe as que faltam, uma vez. */
-const VERSAO = 1;
+/**
+ * Muda quando as subcategorias do app mudam. 1: quem já tem as suas recebe as que faltam.
+ * 2: as que o app tinha acrescentado ao lado de outra igual saem ("Móveis" ao lado de "Móveis/Decoração").
+ */
+const VERSAO = 2;
 const NOVAS = {
   'Moradia': ['Seguro residencial'],
   'Alimentação': ['Feira', 'Açougue', 'Lanches', 'Bebidas'],
@@ -188,6 +191,46 @@ const NOVAS = {
   'Salário': ['PLR'],
   'Renda Extra': ['Aluguel recebido', 'Cashback', 'Reembolso'],
 };
+const doTexto = (t) => semAcento(t).trim();
+const CASA = CATEGORIAS_PADRAO.find((c) => c.nome === 'Casa');
+const SEPARADAS = ['Móveis', 'Decoração']; // eram duas no app; hoje são uma só, em Casa
+const ACRESCENTADAS = Object.fromEntries([...Object.entries(NOVAS), ['Casa', CASA.subcategorias]].map(([n, subs]) => [doTexto(n), subs]));
+/** Nomes que o app pôs naquela categoria, hoje ou antes: só esses podem sair ou trocar de nome. */
+const doApp = (categoria) => { const n = doTexto(categoria); return [...(ACRESCENTADAS[n] || []), ...(n === 'casa' ? SEPARADAS : [])]; };
+
+/** "Móveis/Decoração" → movei, decoracao; "Livros" e "Livro" dão no mesmo. */
+const partes = (sub) => doTexto(sub).split(/\s*[/,]\s*|\s+e\s+/).map((p) => p.trim().replace(/s$/, '')).filter(Boolean);
+const mesmaCoisa = (a, b) => { const de = new Set(partes(a)); return partes(b).some((p) => de.has(p)); };
+
+/** Como a pessoa pode chamar a subcategoria: o nome inteiro e cada lado da barra. */
+export const nomesDaSubcategoria = (sub) => [...new Set([sub, ...sub.split('/')].map((s) => s.trim()).filter(Boolean))];
+
+/** A subcategoria da lista com esse nome ou, sem ela, a que diz a mesma coisa ("Móveis" → "Móveis/Decoração"); '' se não há. */
+export function subcategoriaParecida(c, nome) {
+  const subs = c?.subcategorias || [];
+  return subs.find((s) => doTexto(s) === doTexto(nome)) || (nome && subs.find((s) => mesmaCoisa(s, nome))) || '';
+}
+
+/** O nome de hoje da subcategoria de um lançamento: a que saiu por ser repetida aparece na que ficou. */
+export function subcategoriaDeHoje(dados, categoria, sub) {
+  if (!sub || !doApp(categoria).includes(sub)) return sub;
+  const c = listaDeCategorias(dados).find((x) => x.nome === categoria);
+  return subcategoriaParecida(c, sub) || sub;
+}
+
+/** Tira o que o app repetiu ao lado de uma da pessoa; em Casa, "Móveis" e "Decoração" viram uma. */
+function semRepetir(c, versao) {
+  let subs = c?.subcategorias || [];
+  const app = doApp(c?.nome);
+  if (versao === 1) subs = subs.filter((s) => !app.includes(s) || !subs.some((x) => !app.includes(x) && mesmaCoisa(x, s)));
+  if (doTexto(c?.nome) === 'casa') {
+    const junta = subs.find((s) => SEPARADAS.every((x) => partes(s).includes(partes(x)[0])));
+    if (junta) subs = subs.filter((s) => !SEPARADAS.includes(s));
+    else if (SEPARADAS.every((x) => subs.includes(x))) subs = subs.filter((s) => s !== 'Decoração').map((s) => (s === 'Móveis' ? 'Móveis/Decoração' : s));
+  }
+  return subs.length === (c?.subcategorias || []).length ? c : { ...c, subcategorias: subs };
+}
+
 const completas = new WeakMap(); // a lista da pessoa → a lista já completa
 
 /** A lista salva já passou por esta versão? (a marca vai junto na primeira vez que a pessoa mexe nas categorias) */
@@ -195,22 +238,19 @@ export const categoriasEmDia = (lista) => lista.some((c) => c?.padroes >= VERSAO
 export const marcarEmDia = (c) => ({ ...c, padroes: VERSAO });
 
 /**
- * Junta às categorias da pessoa o que falta, sem tirar nem renomear nada e sem gravar:
- * os lançamentos continuam com o nome que têm. O que ela apagar depois não volta.
+ * Junta às categorias da pessoa o que falta, sem repetir o que ela já tem com outro nome e
+ * sem gravar. O que ela apagar depois não volta.
  */
 export function completarCategorias(lista) {
   if (categoriasEmDia(lista)) return lista;
   const feita = completas.get(lista);
   if (feita?.de === lista.length) return feita.lista;
-  const nome = (t) => semAcento(t).trim();
-  const casa = CATEGORIAS_PADRAO.find((c) => c.nome === 'Casa');
-  const novas = Object.fromEntries([...Object.entries(NOVAS), ['Casa', casa.subcategorias]].map(([n, subs]) => [nome(n), subs]));
-  const saida = lista.map((c) => {
-    const tem = new Set((c?.subcategorias || []).map(nome));
-    const faltam = (novas[nome(c?.nome)] || []).filter((s) => !tem.has(nome(s)));
+  const versao = Math.max(0, ...lista.map((c) => c?.padroes || 0));
+  const saida = lista.map((c) => semRepetir(c, versao)).map((c) => {
+    const faltam = versao ? [] : (ACRESCENTADAS[doTexto(c?.nome)] || []).filter((s) => !subcategoriaParecida(c, s));
     return faltam.length ? { ...c, subcategorias: [...(c.subcategorias || []), ...faltam] } : c;
   });
-  if (!saida.some((c) => nome(c?.nome) === 'casa')) saida.push(structuredClone(casa));
+  if (!versao && !saida.some((c) => doTexto(c?.nome) === 'casa')) saida.push(structuredClone(CASA));
   completas.set(lista, { de: lista.length, lista: saida });
   return saida;
 }
