@@ -1,10 +1,30 @@
-// Entrar com o Enter, os cartões da configuração inicial no lugar certo da tela e o
+// Entrar com o Enter, o tamanho do cursor, os cartões da configuração inicial no lugar certo da tela e o
 // PIN de outra conta, que não pode valer para a de agora.
 // Firebase falso. Uso: node tests/navegador/primeira-vez.cjs <pasta-de-saida>
 const { preparar } = require('./comum.cjs');
 
+/** Altura do cursor piscando, medida na tela: a diferença entre as fotos com e sem ele. */
+async function alturaDoCursor(pg, sel) {
+  const fotos = [];
+  for (let i = 0; i < 8; i++) { fotos.push((await pg.locator(sel).screenshot({ caret: 'initial' })).toString('base64')); await pg.waitForTimeout(170); }
+  return pg.evaluate(async (lista) => {
+    const telas = await Promise.all(lista.map(async (b) => {
+      const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode();
+      const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d'); c.drawImage(i, 0, 0);
+      return c.getImageData(0, 0, i.width, i.height);
+    }));
+    let maior = 0;
+    for (const t of telas) {
+      let alto = Infinity, baixo = -1;
+      for (let p = 0; p < t.data.length; p += 4) if (Math.abs(t.data[p] - telas[0].data[p]) > 60) { const y = Math.floor(p / 4 / t.width); alto = Math.min(alto, y); baixo = Math.max(baixo, y); }
+      if (baixo >= 0) maior = Math.max(maior, (baixo - alto + 1) / devicePixelRatio);
+    }
+    return maior;
+  }, fotos);
+}
+
 (async () => {
-  const t = await preparar(process.argv[2]);
+  const t = await preparar(process.argv[2], { barras: true });
 
   // ---------- Enter no login ----------
   for (const como of ['no campo', 'depois do olho', 'sem cursor']) {
@@ -30,6 +50,12 @@ const { preparar } = require('./comum.cjs');
       await t.semVazar(pg, '.folha', `${n} ${id}`); await t.print(pg, `${n}-${id}`);
     };
     await conferirLugar('regime');
+    // a largura de dentro, quadro a quadro: a barra de rolagem não pode aparecer e sumir na troca de passo
+    await pg.evaluate(() => {
+      window.__larguras = [];
+      const ver = () => { const f = document.querySelector('.folha'); if (f) window.__larguras.push([f.querySelector('form')?.dataset.formFolha, f.clientWidth]); requestAnimationFrame(ver); };
+      ver();
+    });
     const fundo = await pg.$eval('.folha-fundo', (e) => getComputedStyle(e).backgroundColor);
     t.conferir(fundo === 'rgba(0, 0, 0, 0.8)', `${n}: o fundo não escureceu (${fundo})`);
     await pg.click('.folha .per-regime:has([value=CLT])'); await pg.click('.folha [type=submit]');
@@ -38,10 +64,14 @@ const { preparar } = require('./comum.cjs');
     else await pg.click('.folha [name=salario]');
     const letra = await pg.$eval('.folha [name=salario]', (e) => parseFloat(getComputedStyle(e).fontSize));
     t.conferir(letra >= 22, `${n}: cursor pequeno (${letra}px)`);
-    await t.print(pg, `${n}-salario-cursor`);
+    await pg.screenshot({ path: `${process.argv[2] || 'prints'}/${n}-salario-cursor.png`, caret: 'initial' });
+    const cursor = await alturaDoCursor(pg, '.campo__caixa');
+    t.conferir(cursor >= 24, `${n}: o cursor do campo vazio tem ${cursor}px`);
     await pg.keyboard.type('350000'); await pg.keyboard.press('Enter');
     await conferirLugar('contrato');
     for (const id of ['pagamento', 'vale', 'adicionais', 'dependentes', 'tom', 'pin']) { await pg.click('.folha [type=submit]'); await conferirLugar(id); }
+    const pulos = await pg.evaluate(() => { const p = {}; for (const [id, l] of window.__larguras) (p[id] ||= new Set()).add(l); return Object.entries(p).filter(([, v]) => v.size > 1).map(([id, v]) => `${id}: ${[...v]}`); });
+    t.conferir(!pulos.length, `${n}: a largura pulou em ${pulos.join('; ')}`);
     await ctx.close();
   }
 
