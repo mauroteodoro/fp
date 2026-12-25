@@ -77,7 +77,7 @@ const MICROFONE = (ctx) => ctx.addInitScript(() => {
     conferir(await valor('valor') === '200,00' && await valor('origemId') === a.id && await valor('destinoId') === b.id, `${n}: transferência falada: ${await valor('valor')} ${await valor('origemId')} ${await valor('destinoId')}`);
     await t.semVazar(pg, '.form-lanc', `${n} transferência falada`);
     await t.print(pg, `menu-${n}-transferencia-falada`);
-    await pg.click('.form-lanc [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' });
+    await pg.click('.form-lanc [type=submit]'); await pg.click('[data-lancar]'); await pg.waitForSelector('.folha', { state: 'detached' });
     const gravado = await pg.evaluate(() => JSON.stringify(window.__gravacoes));
     conferir(gravado.includes(`${a.nome} → ${b.nome}`), `${n}: não gravou a transferência`);
 
