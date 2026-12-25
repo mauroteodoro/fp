@@ -20,7 +20,7 @@ import { semAcento } from '../motor/busca.js';
 import { gravarRaiz, gravarMudancas } from '../dados/gravacao.js';
 
 /** "Nubank Ultravioleta", o nome do cartão. */
-const nomeDoCartao = (dados, c) => [nomeDoBanco(contaDe(dados, c)), nomeDoModelo(bancoDe(dados, c), c.estilo)].filter(Boolean).join(' ');
+const nomeDoCartao = (dados, c) => [nomeDoBanco(contaDe(dados, c)), nomeDoModelo(bancoDe(dados, c), c.estilo, c.tipo)].filter(Boolean).join(' ');
 
 const SITUACAO = { vazia: 'Sem compras', aberta: 'Aberta', fechada: 'Fechada', atrasada: 'Atrasada', paga: 'Paga' };
 

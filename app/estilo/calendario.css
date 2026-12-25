@@ -43,6 +43,28 @@
 .ocultar-valores .cal-dia__marcas i { background: var(--texto-3); }
 .ocultar-valores .cal-dia__marcas i + i { display: none; }
 
+/* Chavinha "Mês inteiro": discreta, à direita, acima dos dias */
+.cal-chave { width: fit-content; min-height: 44px; margin: 4px 0 -8px auto; padding: 0; gap: 8px; border: 0; background: none; font-size: 13px; color: var(--texto-2); }
+.cal-chave i { width: 36px; height: 22px; }
+.cal-chave i::after { width: 16px; height: 16px; }
+.cal-chave input:checked + i::after { transform: translateX(14px); }
+
+/* A folhinha: o mês inteiro numa folha só, sem linhas nem quadros em cada dia */
+.cal-folhinha { margin: var(--vao) 0 var(--vao-secao); padding: 14px 8px 12px; border-radius: 24px; background: var(--cartao); animation: cal-surge .28s var(--suave); }
+@keyframes cal-surge { from { opacity: 0; transform: translateY(-6px); } }
+.cal-folhinha :is(.cal-folhinha__semana, .cal-folhinha__dias) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.cal-folhinha__semana span { text-align: center; font-size: 12.5px; line-height: 20px; font-weight: 500; color: var(--texto-2); }
+.cal-folhinha .cal-dia { margin: 1px; padding: 9px 0 8px; border-radius: 14px; }
+.cal-folhinha .cal-dia b { font-size: 21px; line-height: 26px; }
+.cal-folhinha .cal-dia--domingo b { color: var(--texto-2); }
+.cal-folhinha .cal-dia--feriado b, .cal-folhinha__feriados b { color: var(--perda); }
+.cal-folhinha .cal-dia[aria-pressed="true"] { background: var(--sutil-forte); }
+.cal-folhinha .cal-dia.cal-dia--hoje { background: var(--tinta); }
+.cal-folhinha .cal-dia.cal-dia--hoje b { color: var(--sobre-tinta); }
+.cal-folhinha__feriados { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 8px 0; font-size: 13px; color: var(--texto-2); }
+.cal-folhinha__feriados b { font-weight: 600; }
+.cal-folhinha ~ .cal-agenda .cal-secao { scroll-margin-top: calc(max(16px, calc(env(safe-area-inset-top) + 9px)) + 56px + 12px); }
+
 /* Os dias */
 .cal-passado { display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 0 auto var(--vao); padding: 0 14px; border-radius: var(--pilula); font-size: 14px; font-weight: 500; color: var(--texto-2); }
 .cal-divisa { display: flex; align-items: center; gap: 12px; margin: var(--vao-secao) 0 var(--vao); font-size: 14px; font-weight: 500; color: var(--texto-2); }

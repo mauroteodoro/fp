@@ -62,8 +62,9 @@ def onda(x, y, h, cor='#fff', op=1):
         arcos.append(f'M{f2(cx + r*math.cos(a))} {f2(y - r*math.sin(a))}A{f2(r)} {f2(r)} 0 0 1 {f2(cx + r*math.cos(a))} {f2(y + r*math.sin(a))}')
     return f'<path d="{"".join(arcos)}" fill="none" stroke="{cor}" stroke-opacity="{op}" stroke-width="{f2(h*.095)}" stroke-linecap="round"/>'
 
-def master(cx, cy, r, modo='cor', palavra=True, cor_palavra='#fff'):
-    """O símbolo da Mastercard, sempre igual: colorido ou prata, com o nome embaixo.
+def master(cx, cy, r, modo='cor'):
+    """O símbolo da Mastercard, sempre igual: colorido ou prata, sem o nome escrito
+    (conferido em 25/dez/2026 nas fotos oficiais: nenhum destes cartões traz "mastercard").
     O tamanho é o mesmo em todos os cartões deitados (25) e em pé (34)."""
     r = 25 if RAIO[0] == 'deitado' else 34
     d = r * .63; a, b = f2(cx - d), f2(cx + d)
@@ -77,7 +78,7 @@ def master(cx, cy, r, modo='cor', palavra=True, cor_palavra='#fff'):
              f'<circle cx="{a}" cy="{cy}" r="{r}" fill="url(#{i}a)"/><circle cx="{b}" cy="{cy}" r="{r}" fill="url(#{i}b)"/>'
              f'<path d="{lente}" fill="#bbbdc0"/>'
              f'<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="{f2(r*.035)}"><circle cx="{a}" cy="{cy}" r="{r}"/><circle cx="{b}" cy="{cy}" r="{r}"/></g>')
-    return s + T('mastercard', cx, cy + r * 1.58, r * .74, 'r', cor_palavra, 0, 'middle', larg=r * 3)
+    return s
 
 RAIO = ['deitado']
 
@@ -186,7 +187,7 @@ def aadvantage():
     c += T('American Airlines', 160, 37, 12, 'r', '#fff', 0, 'end') + T('AAdvantage', 169, 57, 27, 'r', '#fff', 0, 'end', larg=142)
     c += santander(298, 40, 112) + chip(48, 93, 59, 43, 'prata', 'pads')
     c += '<path fill="#fff" d="M232 130c0 1.6-2 2.4-4 2.4h-6l-7 10h-3.6l3.4-10h-5.6l-2.6 3.4h-2.4l1.5-5.8-1.5-5.8h2.4l2.6 3.4h5.6l-3.4-10h3.6l7 10h6c2 0 4 .8 4 2.4z"/>'
-    c += onda(385, 108, 34) + master(366, 207, 25, 'cinza')
+    c += onda(385, 108, 34) + master(366, 222, 25, 'cinza')
     salva('santander-aadvantage', 428, 270, c, d)
 
 
@@ -220,8 +221,9 @@ def santander_free():
 # ---------------- Caixa ----------------
 
 # ---------------- Itaú ----------------
-def nivel_master(cx, cy, r, modo, texto, cor='#fff', palavra=True, pal_cor=None):
-    return master(cx, cy, r, modo, True, pal_cor or cor) + T(texto, cx, cy + 34 * 2.45, 21, 'r', cor, 0, 'middle')
+def nivel_master(cx, cy, r, modo, texto, cor='#fff'):
+    """O símbolo com o nível do cartão embaixo ("platinum", "black"), como nos cartões do Itaú."""
+    return master(cx, cy, r, modo) + T(texto, cx, cy + 34 * 1.75, 21, 'r', cor, 0, 'middle')
 def personnalite(x_c, y, s, cor='#fff'):
     """O selo Itaú, o fio laranja e o nome."""
     return itau(x_c - s / 2, y, s, '#e9e9e9', '#1d1d1f') + f'<path stroke="#d9632c" stroke-width="2" d="M{x_c-72} {y+s+13}h144"/>' + T('Personnalité', x_c, y + s + 44, 24, 'r', cor, .3, 'middle', larg=150)
@@ -237,7 +239,7 @@ def signature():
 def personblack():
     W, H = 360, 570
     c = R('#2a2a2b', W, H) + riscos(500, W, H, '#fff', .05, 5, 90)
-    c += nivel_master(84, 76, 34, 'cinza', 'black', '#8d8e91', True, '#c9cacc') + chip(172, 44, 62, 79, 'prata', 'pads', True)
+    c += nivel_master(84, 76, 34, 'cinza', 'black', '#8d8e91') + chip(172, 44, 62, 79, 'prata', 'pads', True)
     c += personnalite(115, 390, 56)
     salva('itau-personblack', W, H, c)
 def theone():
@@ -260,7 +262,7 @@ def uniclass():
 def azul():
     W, H = 360, 570
     d = (grad('f', [(0, '#b5d0e0'), (.3, '#dde5e8'), (1, '#eef0ea')], 0, 0, 1, .12, False) + radial('l', [(0, '#fff'), (.2, '#cfe4ff', .8), (1, '#cfe4ff', 0)], 64, 50, 46, .4))
-    c = R('url(#f)', W, H) + nivel_master(88, 80, 34, 'cinza', 'skyline', '#86888c', True, '#9a9c9f')
+    c = R('url(#f)', W, H) + nivel_master(88, 80, 34, 'cinza', 'skyline', '#86888c')
     c += chip(181, 61, 57, 74, 'prata', 'pads', True) + onda(266, 98, 32, '#9a9c9f')
     c += T('Azul', 25, 541, 55, 's', '#14224a', 0, larg=116)
     mapa = [(10,0,9,6),(20,2,10,7),(0,8,12,9),(13,9,13,10),(27,10,12,8),(6,18,9,7),(16,20,14,9),(31,19,8,8),(22,30,10,7),(17,37,8,6),(12,18,4,5),(33,1,5,5),(28,38,5,5)]
@@ -269,7 +271,7 @@ def azul():
     salva('itau-azul', W, H, c, d)
 def pda():
     W, H = 360, 570
-    c = R('#121213', W, H) + nivel_master(88, 80, 34, 'cinza', 'black', '#d2d3d5', True) + chip(180, 60, 57, 73, 'prata', 'pads', True) + onda(272, 96, 34)
+    c = R('#121213', W, H) + nivel_master(88, 80, 34, 'cinza', 'black', '#d2d3d5') + chip(180, 60, 57, 73, 'prata', 'pads', True) + onda(272, 96, 34)
     c += '<g fill="none" stroke="#fff" stroke-width="1.7"><path d="M31 509C29 476 50 438 71 439C90 440 101 474 97 489C91 512 50 517 31 509Z"/><path d="M65 509C62 494 79 466 100 468C118 470 133 494 130 508C118 518 79 517 65 509Z"/></g>'
     c += T('Pão de Açúcar', 24, 538, 17, 'wi', '#fff', 0, larg=112) + itau(290, 494, 52, '#f2f2f2', '#141415')
     salva('itau-pda', W, H, c)
@@ -278,7 +280,7 @@ def worldlegend():
     pontos = ''.join(f'<circle cx="{r.uniform(0,428):.1f}" cy="{r.uniform(0,270):.1f}" r="{r.choice([.4,.5,.6,.7,.8,1.1,1.6])}" fill="{r.choice(["#8d8d8a","#6f6f6d","#b0b0ac","#fff"])}"/>' for _ in range(1300))
     c = R('#dcdcd8') + pontos + T('the', 46, 37, 17, 'r', '#55565a') + T('world legend', 46, 53, 17, 'b', '#55565a', 0, larg=117)
     c += chip(46, 91, 55, 43) + itau(338, 24, 38, '#6d6e72', '#fff') + '<path stroke="#d9632c" stroke-width="1.6" d="M307 72h99"/>' + T('Personnalité', 357, 94, 17, 'r', '#55565a', 0, 'middle', larg=100)
-    c += master(366, 207, 25, 'cinza', True, '#6d6e72')
+    c += master(366, 222, 25, 'cinza')
     salva('itau-worldlegend', 428, 270, c)
 
 # ---------------- Nubank, Inter ----------------
@@ -333,7 +335,7 @@ def ultra():
     d = grad('f', [(0, '#c8cacd'), (.16, '#77797d'), (.34, '#1d1e20'), (.55, '#2f3033'), (.75, '#85878b'), (1, '#2a2b2e')], 0, 1, 1, 0)
     canel = ''.join(f'M{x} 0V270' for x in range(2, 428, 5))
     c = R('url(#f)') + f'<path d="{canel}" stroke="#000" stroke-opacity=".34" stroke-width="2"/><path d="{canel}" transform="translate(1.6 0)" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>'
-    c += logo(REVOLUT, 25, 24, 126, 30, '#b9bbbf') + chip(48, 89, 54, 41) + master(366, 207, 25, 'cinza')
+    c += logo(REVOLUT, 25, 24, 126, 30, '#b9bbbf') + chip(48, 89, 54, 41) + master(366, 222, 25, 'cinza')
     salva('revolut-ultra', 428, 270, c, d)
 
 # ---------------- PicPay ----------------
@@ -471,13 +473,13 @@ def btg(nome, cores, cor, cor_onda):
     forca = [(620, 0), (634, .01), (695, .042), (767, .088), (844, .152), (921, .24), (992, .335), (1054, .41), (1101, .455), (1141, .5)]
     d = grad('f', [(0, cores[0]), (1, cores[1])], 0, 0, 1, 0) + grad('arco', [(f2((x - 620) / 521), cor, o) for x, o in forca], f2(X(620)), 0, f2(X(1141)), 0, True)
     c = R('url(#f)') + f'<circle cx="{f2(X(843.7))}" cy="{f2(Y(410.5))}" r="{f2(297.2*k)}" fill="none" stroke="url(#arco)" stroke-width="{f2(5.8*k)}"/>'
-    c += btg_logo(X(630.9), Y(323.4), 427.75 * k, cor) + btg_frente(cor_onda) + master(366, 207, 25)
+    c += btg_logo(X(630.9), Y(323.4), 427.75 * k, cor) + btg_frente(cor_onda) + master(366, 222, 25)
     salva(nome, 428, 270, c, d)
 def btg_black():
     # no lugar do arco, uma lente azul que acende para a direita
     d = grad('l', [(0, '#061c2d'), (.12, '#051e31'), (.5, '#06253b'), (.78, '#072f4a'), (1, '#0c3a5c')], 246, 0, 402, 0, True)
     c = R('#061c2d') + '<circle cx="288.5" cy="135" r="113.5" fill="url(#l)"/>'
-    c += btg_logo(209, 103.2, 158.5, '#bccde9') + btg_frente('#5b6b7a') + master(366, 207, 25, 'cinza', cor_palavra='#c3c4c6')
+    c += btg_logo(209, 103.2, 158.5, '#bccde9') + btg_frente('#5b6b7a') + master(366, 222, 25, 'cinza')
     salva('btg-black', 428, 270, c, d)
 def btg_ultrablue():
     # azul escovado: claro numa faixa que desce da direita para a esquerda, escuro no canto de baixo
@@ -485,7 +487,7 @@ def btg_ultrablue():
          + grad('e', [(0, '#0a2348', .55), (1, '#0a2348', 0)], 0, 0, 110, 0, True))
     c = R('url(#f)') + R('url(#e)') + riscos(900, 428, 270, '#a9c8f5', .085, 11) + riscos(450, 428, 270, '#020c1e', .16, 12)
     c += T('Ultrablue', 45, 57, 17, 'sr', '#e3eaf6', 0, larg=67) + btg_logo(269, 31.5, 139.5, '#dbe6f8')
-    c += btg_frente('#e3eaf6') + master(366, 207, 25, 'cinza', cor_palavra='#d5d9e0')
+    c += btg_frente('#e3eaf6') + master(366, 222, 25, 'cinza')
     salva('btg-ultrablue', 428, 270, c, d)
 
 # ---------------- Neon, Agibank, BMG e Pan ----------------
@@ -504,13 +506,11 @@ def neon_virtual():
     salva('neon-virtual', 428, 270, c, d)
 
 AGI = arquivo(f'{REPO}/assets/bancos/icones/agibank.svg')
-def agi(nome, cores, consignado):
+def agi(nome, cores):
     d = grad('f', cores, 428, 0, 90, 330, True)
-    c = R('url(#f)') + chip(30, 95, 56, 41, 'ouro') + onda(111, 115, 29, '#fff') + master(366, 207, 25)
-    if consignado: c += logo(arquivo(f'{REPO}/tools/agi-consignado.svg'), 188, 31, 212, 37.6)
-    else:
-        vb, m = AGI
-        c += logo((vb, m.replace('#0068ff', '#fff')), 314, 32, 72, 52)
+    c = R('url(#f)') + chip(30, 95, 56, 41, 'ouro') + onda(111, 115, 29, '#fff') + master(366, 222, 25)
+    vb, m = AGI
+    c += logo((vb, m.replace('#0068ff', '#fff')), 314, 32, 72, 52)
     salva(nome, 428, 270, c, d)
 
 BMG_D = re.findall(r'<path[^>]*?\sd="([^"]+)"', open(f'{REPO}/assets/bancos/icones/bmg.svg').read())
@@ -581,11 +581,11 @@ def inter_logo(x, y, w, cor):
 def inter_empresas():
     d = grad('f', [(0, '#f3f0eb'), (.45, '#efeada'), (.8, '#ece2c4'), (1, '#e9dbb2')], 60, 0, 370, 270, True)
     c = R('url(#f)') + inter_logo(230, 31.5, 170, '#ec7a17') + fina('empresas', 392, 103, 97, '#a29a9f') + chip(46, 97, 56, 41)
-    salva('inter-empresas', 428, 270, c + master(366, 207, 25, cor_palavra='#3a3533'), d)
+    salva('inter-empresas', 428, 270, c + master(366, 222, 25), d)
 def inter_prime():
     d = radial('f', [(0, '#29292a'), (1, '#121213')], 250, 120, 300, .8)
     c = R('url(#f)') + inter_logo(227, 25, 170, '#fff') + fina('prime', 392, 92, 65, '#f1f1f1') + chip(58, 97, 56, 41)
-    c += '<g transform="rotate(180 45 226)">' + onda(45, 226, 32, '#6f7072') + '</g>' + master(366, 207, 25, 'cinza')
+    c += '<g transform="rotate(180 45 226)">' + onda(45, 226, 32, '#6f7072') + '</g>' + master(366, 222, 25, 'cinza')
     salva('inter-prime', 428, 270, c, d)
 def itau_empresas():
     W, H = 360, 570
@@ -594,13 +594,13 @@ def itau_empresas():
     salva('itau-empresas', W, H, c)
 def itau_black():
     W, H = 360, 570
-    c = R('#0c0c0d', W, H) + nivel_master(89, 80, 34, 'cinza', 'black', '#a5a6a9', True, '#c9cacc') + chip(183, 60, 52, 71, 'prata', 'pads', True) 
+    c = R('#0c0c0d', W, H) + nivel_master(89, 80, 34, 'cinza', 'black', '#a5a6a9') + chip(183, 60, 52, 71, 'prata', 'pads', True) 
     c += itau(79.5, 371, 85, '#fff', '#0c0c0d') + '<path stroke="#d9632c" stroke-width="2.4" d="M51 457h142"/>' + T('Personnalité', 122, 488, 24, 'r', '#fff', .3, 'middle', larg=142)
     salva('itau-black', W, H, c)
 def nu_empresas():
     W, H = 360, 570
     d = grad('f', [(0, '#efedf2'), (.5, '#e6e2ea'), (1, '#dcd6e2')], 0, 0, .7, 1)
-    c = R('url(#f)', W, H) + master(95, 80, 34, 'cor', cor_palavra='#2b2730') + chip(188, 62, 57, 76, 'prata', 'curva', True)
+    c = R('url(#f)', W, H) + master(95, 80, 34, 'cor') + chip(188, 62, 57, 76, 'prata', 'curva', True)
     c += nu(40, 466, 108, '#6d2fb5') + T('business', 320, 497, 20, 's', '#7d47bd', .8, 'end', larg=112)
     salva('nubank-empresas', W, H, c, d)
 def pp_empresas():
@@ -622,8 +622,8 @@ def bradesco_infinite():
     salva('bradesco-infinite', 428, 270, c, d)
 
 sx()
-premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 207, 25, 'cor'))
-premium('santander-unique', 'UNIQUE', ('#332d28', '#1f1b18'), .05, '#f1efec', master(366, 207, 25, 'cinza'), 'prata')
+premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 222, 25, 'cor'))
+premium('santander-unique', 'UNIQUE', ('#332d28', '#1f1b18'), .05, '#f1efec', master(366, 222, 25, 'cinza'), 'prata')
 inter_empresas(); inter_prime(); bradesco_infinite()
 RAIO[0] = 'em-pe'; FREE and santander_free(); RAIO[0] = 'deitado'
 RAIO[0] = 'em-pe'
@@ -638,14 +638,14 @@ btg('btg-platinum', ('#405263', '#4a5c6b'), '#d6dfe1', '#a3aeb8')
 btg('btg-gold', ('#001f87', '#122e8d'), '#eef1fa', '#98a2cc')
 btg_black(); btg_ultrablue()
 neon_virtual()
-agi('agibank-azul', [(0, '#2583ff'), (.35, '#0a65f2'), (.7, '#0257ea'), (1, '#014fdf')], False)
-agi('agibank-consignado', [(0, '#2cc96d'), (.35, '#17b457'), (.7, '#0cab4c'), (1, '#04a344')], True)
+agi('agibank-azul', [(0, '#2583ff'), (.35, '#0a65f2'), (.7, '#0257ea'), (1, '#014fdf')])
+agi('agibank-consignado', [(0, '#2cc96d'), (.35, '#17b457'), (.7, '#0cab4c'), (1, '#04a344')])
 RAIO[0] = 'em-pe'
 neon_card()
 bmg('bmg-mais', '#f26322', '#fff', '#462a71', .25); bmg('bmg-consignado', '#37404e', '#fff', '#f26322', .1)
 pan('pan-azul', '#00b0ff', '#16181d'); pan('pan-grafite', '#3b404b', '#00b0ff'); pan_estelar()
 RAIO[0] = 'deitado'
-mc_cor = master(366, 207, 25)
+mc_cor = master(366, 222, 25)
 original('original-verde', '#015c2b', '#019244', '#35b56a4d', mc_cor)
 original('original-gold', '#7b6231', '#9a7942', '#f1dca040', mc_cor)
 original('original-platinum', '#4d4e51', '#585a5e', '#ffffff1c', mc_cor)
