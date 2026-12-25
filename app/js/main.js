@@ -126,7 +126,7 @@ function barra(atual) {
   const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">
     <a class="lado__marca so-pc" href="#/inicio" aria-label="Varde, ir para a Carteira">${logotipo(26)}<span class="lado__v">${logo(26)}</span></a>
-    <button type="button" class="lado__recolher so-pc" data-recolher ${seguro(comoRecolher())}>${icone('lateral', 20)}</button>
+    <button type="button" class="lado__recolher so-pc" data-recolher ${seguro(comoRecolher())}>${icone('voltar', 16)}</button>
     <div class="lado__novo so-pc"><button type="button" class="botao botao--branco" data-novo-global>${icone('mais', 18)}<span class="rot">Lançar</span></button></div>
     ${NA_BARRA.slice(0, 2).map(item)}
     <button type="button" class="barra-telas__novo" data-novo-global aria-label="Novo lançamento">${icone('mais', 26)}</button>

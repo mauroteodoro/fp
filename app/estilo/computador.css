@@ -12,6 +12,16 @@
   .com-barra #app { padding-left: var(--lado); }
   .com-barra .cabecalho, .com-barra .extrato, .com-barra .inicio, .com-barra .voltar-tela, .com-barra .cheg-aviso { max-width: var(--largura-conteudo); padding-inline: 36px; }
   .com-barra .cabecalho { padding-block: 20px; }
+  .com-barra .cabecalho__marca { gap: 18px; }
+  .com-barra .cabecalho__nome { font-size: 22px; letter-spacing: -.015em; }
+  .com-barra .conta-botao, .com-barra .conta-botao :is([data-avatar], .avatar--topo) { width: 54px; height: 54px; }
+  .com-barra .conta-botao .avatar--topo { font-size: 17px; }
+  .com-barra .cabecalho__acoes { gap: 10px; }
+  .com-barra .cabecalho .botao-redondo { width: 48px; height: 48px; }
+  .com-barra .cabecalho .botao-redondo svg { width: 22px; height: 22px; }
+  .com-barra .cabecalho .botao-tema { width: 86px; height: 48px; padding: 0 7px; border-radius: 24px; }
+  .com-barra .cabecalho .botao-tema span { width: 34px; height: 34px; }
+  .com-barra .cabecalho .botao-tema svg { width: 19px; height: 19px; }
   .com-barra :is(.extrato, .inicio, .analise, .cartoes) { padding-top: 6px; padding-bottom: 56px; }
   .com-barra .cheg-aviso { padding-top: 8px; padding-bottom: 8px; }
 
@@ -22,6 +32,7 @@
     background: var(--noite); border-right: 1px solid var(--borda); -webkit-backdrop-filter: none; backdrop-filter: none;
   }
   .com-barra.com-folha .barra-telas { visibility: visible; }
+  .com-barra.com-folha:has(.folha--conversa) .barra-telas { z-index: 45; } /* o nome do ícone passa por cima da conversa */
   .com-barra .barra-telas > * { flex: none; }
   .com-barra .barra-telas :is([data-mais], .barra-telas__novo) { display: none; }
   .com-barra .lado__marca { display: block !important; align-self: flex-start; margin: 2px 12px 22px; color: var(--tinta); }
@@ -48,15 +59,17 @@
 
   /* Recolher: só os ícones, com o nome ao passar o mouse. A escolha fica guardada (js/main.js). */
   .com-barra :is(.barra-telas, #app) { transition: width .26s var(--suave), padding .26s var(--suave); }
-  .com-barra .lado__recolher { display: grid !important; place-items: center; position: absolute; top: 18px; right: 14px; width: 36px; height: 36px; border-radius: 12px; color: var(--texto-3); transition: background-color .15s, color .15s; }
-  .com-barra .lado__recolher:hover { color: var(--texto); background: var(--sutil); }
+  /* o botão redondo fica em cima da borda do menu, na altura do logo (fixo: a rolagem do menu não o corta) */
+  .com-barra .lado__recolher { display: grid !important; place-items: center; position: fixed; z-index: 3; top: 24px; left: calc(var(--lado) - 15px); width: 30px; height: 30px; border: 1px solid var(--borda-forte); border-radius: 50%; color: var(--texto-2); background: var(--folha); box-shadow: 0 2px 8px color-mix(in srgb, var(--sombra) 40%, transparent); transition: left .26s var(--suave), background-color .15s, color .15s; }
+  .com-barra .lado__recolher:hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 9%, var(--folha)); }
+  .lado__recolher .ic { transform: translateX(-.5px); }
+  .lado-fino .lado__recolher .ic { transform: translateX(.5px) rotate(180deg); }
   html.lado-fino { --lado: 76px; }
   .lado-fino .com-barra .barra-telas { overflow: visible; }
   .lado__v { display: none; }
-  .lado-fino .com-barra .lado__marca { align-self: center; margin: 2px 0 10px; }
+  .lado-fino .com-barra .lado__marca { align-self: center; margin: 2px 0 22px; }
   .lado-fino .lado__marca .logotipo { display: none; }
   .lado-fino .lado__v { display: block; }
-  .lado-fino .com-barra .lado__recolher { position: relative; top: 0; right: 0; align-self: center; margin-bottom: 10px; }
   .lado-fino .com-barra .lado__novo { justify-content: center; margin-bottom: 12px; }
   .lado-fino .lado__novo .botao { flex: none; width: 44px; padding: 0; gap: 0; }
   .lado-fino .com-barra .barra-telas__item { position: relative; justify-content: center; gap: 0; padding: 0; }
@@ -95,34 +108,47 @@
   .com-barra :is(.extrato--mes, .salario, .metas) .ext-saldo { margin: 0; padding: 20px 24px; border: 0; border-radius: 24px; background: var(--cartao); }
   .com-barra :is(.extrato--mes, .salario, .ritmo) .ext-grupo { padding-bottom: 8px; }
   .com-barra :is(.ext-lista, .sal-linhas, .per-lista) > li:last-child { border-bottom: 0; }
-  .com-barra .ext-linha { padding-block: 12px; }
+  /* o destaque do mouse tem folga dos dois lados: a linha vai além do texto e o fio, não */
+  .com-barra .ext-lista { margin-inline: -16px; }
+  .com-barra .ext-lista > li { position: relative; border: 0; }
+  .com-barra .ext-lista > li:not(:last-child)::after { content: ''; position: absolute; inset: auto 16px 0; height: 1px; background: var(--borda); }
+  .com-barra .ext-linha { width: 100%; margin: 0; padding: 12px 16px; border-radius: 16px; }
 
   /* ===== Carteira: quanto tem, sobra do mês e daqui para frente; as contas; os gastos ===== */
-  .com-barra .inicio .ini-hoje, .com-barra .inicio [data-visao-atual], .com-barra .inicio .ini-resumo { display: contents; }
+  .com-barra .inicio [data-visao-atual], .com-barra .inicio .ini-resumo { display: contents; }
   .com-barra .inicio [data-visao-atual] > .ini-secao__topo { display: none; } /* cada cartão já diz o que mostra */
-  .com-barra .ini-heroi { grid-column: 1 / span 5; grid-row: 2; display: flex; flex-direction: column; margin: 0; padding: 24px 28px 22px; }
-  .com-barra .ini-heroi .ini-hoje__valor { margin-block: auto; padding-block: 16px; font-size: 60px; }
-  .com-barra .ini-hoje__valor .centavos { font-size: 28px; }
+  /* quanto tem, com as contas que somam isso ao lado: um cartão só, na largura toda */
+  .com-barra .inicio:not(.contas) .ini-hoje { grid-row: 2; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 36px; padding: 28px 28px 28px 32px; border-radius: 28px; background: var(--cartao); }
+  .com-barra .inicio:not(.contas) .ini-heroi { margin: 0; padding: 0; border-radius: 0; background: none; overflow: visible; }
+  .com-barra .inicio .ini-hoje__topo { font-size: 16px; }
+  .com-barra .inicio .ini-hoje__valor { margin: 4px 0 0; font-size: clamp(48px, 4.6vw, 72px); line-height: 1.1; }
+  .com-barra .inicio .ini-hoje__valor .centavos { font-size: .44em; }
+  .com-barra .inicio .ini-partes { width: auto; margin-top: 18px; padding: 14px 0 0; }
+  .com-barra .ini-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .com-barra .ini-tiles > li { grid-column: auto; }
+  .com-barra .ini-tiles:not(:has(> :nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .com-barra .ini-tiles > :is(:only-child, :nth-child(3)):last-child { grid-column: 1 / -1; }
+  .com-barra .ini-tile { min-height: 72px; padding: 12px 14px; grid-template: auto auto / auto minmax(0, 1fr); gap: 2px 12px; align-content: center; border-radius: 18px; background: var(--sutil); }
+  .com-barra .ini-tile .selo { grid-row: 1 / -1; align-self: center; margin: 0; }
+  .com-barra .ini-tile b { font-size: 17px; }
+  .com-barra .ini-tile--novo { grid-template: auto / auto auto; place-content: center; background: none; }
   .com-barra .inicio:not(.contas) .ini-secao:not([data-visao-atual]) { display: flex; flex-direction: column; min-width: 0; padding: 18px 0 8px; border-radius: 24px; background: var(--cartao); overflow: hidden; }
-  .com-barra .inicio:not(.contas) .ini-secao:not([data-visao-atual]) > .ini-secao__topo { margin: 0; padding: 0 20px 8px; min-height: 36px; }
+  .com-barra .inicio:not(.contas) .ini-secao:not([data-visao-atual]) > .ini-secao__topo { margin: 0; padding: 0 20px 10px; min-height: 36px; }
   .com-barra .inicio .ini-secao .ini-secao__topo h2 { font-size: 16px; }
   .com-barra .inicio .ini-secao :is(.ini-saldos, .ini-faturas, .ini-adiante) { padding: 0; border-radius: 0; background: none; }
   .com-barra .inicio .ini-secao .per-guia { margin: 0 12px 8px; background: var(--sutil); border: 0; }
   .com-barra .inicio .ini-secao > .ini-nota { padding: 0 20px 14px; }
-  .com-barra .inicio .col > .ini-secao:has(#ini-saldos-titulo, > .per-guia) { grid-column: 6 / span 4; grid-row: 2; }
-  .com-barra .inicio .col > .ini-secao:has(.ini-adiante) { grid-column: 10 / -1; grid-row: 2; }
-  .com-barra .inicio .ini-pergunta { width: calc(100% - 24px); min-height: 48px; margin: auto 12px 4px; padding-block: 10px; border-radius: 16px; }
-  .com-barra .ini-adiante { flex: 1; display: flex; flex-direction: column; }
-  .com-barra .ini-adiante > .ini-gastar { flex: 1; flex-flow: column nowrap; align-items: flex-start; justify-content: center; gap: 14px; }
-  .com-barra .ini-adiante .ini-gastar__texto { flex: none; }
-  .com-barra .ini-adiante .ini-gastar__valor { font-size: 30px; }
-  /* as contas numa linha só; quando passam de seis, em linhas cheias */
-  .com-barra .ini-tiles { grid-column: 1 / -1; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  .com-barra .ini-tiles > li { grid-column: auto; }
-  .com-barra .ini-tiles:has(> :nth-child(7)) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .com-barra .ini-tiles:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .com-barra .ini-tiles:has(> :nth-child(11)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .com-barra .ini-tiles > :is(:nth-child(7), :nth-child(9), :nth-child(11)):last-child { grid-column: span 2; }
+  .com-barra .inicio .col > .ini-secao:has(#ini-saldos-titulo, > .per-guia) { grid-column: 1 / span 7; grid-row: 3; }
+  .com-barra .inicio .col > .ini-secao:has(.ini-adiante) { grid-column: 8 / -1; grid-row: 3; }
+  .com-barra .inicio .ini-pergunta { width: calc(100% - 32px); min-height: 48px; margin: auto 16px 8px; padding-block: 10px; border-radius: 18px; }
+  .com-barra .inicio .ini-saldos { flex: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 16px 8px; }
+  .com-barra .inicio .ini-saldos > li { border: 0; }
+  .com-barra .inicio .ini-saldos > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .com-barra .inicio .ini-saldo { height: 100%; align-content: center; padding: 14px 16px; border-radius: 18px; background: var(--sutil); }
+  .com-barra .inicio .ini-adiante { flex: 1; display: grid; grid-template-rows: 1fr auto; gap: 10px; margin: 0 16px 8px; }
+  .com-barra .inicio .ini-adiante > * { border: 0; border-radius: 18px; background: var(--sutil); }
+  .com-barra .inicio .ini-adiante > .ini-gastar { padding: 14px 16px; }
+  .com-barra .inicio .ini-adiante .ini-gastar__valor { font-size: 26px; }
   .com-barra .inicio .ini-perguntar { display: none; } /* o Assistente está no menu */
   .ini-visoes { display: none; } /* aqui cabem os dois cartões de gastos */
   .com-barra .ini-resumo > *, .com-barra .inicio .col > .ini-secao:has(.ini-faturas) { grid-column: span 4; }
@@ -133,29 +159,60 @@
   .com-barra .ini-resumo .ini-linha-mes { grid-template-rows: auto auto auto 1fr auto; }
   .com-barra .ini-resumo .ini-grafico { height: 100%; min-height: 96px; }
 
-  /* ===== Extrato: o resumo numa faixa, o que falta e o que já foi lado a lado ===== */
+  /* ===== Extrato: a lista é a tela; o mês e o resumo ficam ao lado dela ===== */
   .com-barra .ext-resumo-celular { display: none; }
   .com-barra .extrato--mes .col { display: contents; }
-  .com-barra :is(.extrato--mes, .salario) .ext-mes { grid-column: 1 / span 4; grid-row: 2; margin: 0; }
-  .com-barra .extrato--mes [data-abas], .com-barra .salario > .sal-abas { grid-column: 5 / -1; grid-row: 2; }
+  .com-barra .extrato--mes { grid-template-rows: auto auto 1fr; }
+  .com-barra .extrato--mes .ext-mes { grid-column: 9 / -1; grid-row: 2; margin: 0; }
+  .com-barra .extrato--mes [data-abas] { grid-column: 1 / span 8; grid-row: 2; }
+  .com-barra .extrato--mes [data-lista] { grid-column: 1 / span 8; grid-row: 3; display: grid; gap: var(--vao); align-content: start; }
+  .com-barra .extrato--mes [data-resumo] { grid-column: 9 / -1; grid-row: 3; align-self: start; display: grid !important; gap: var(--vao); }
+  .com-barra .extrato--mes [data-resumo] > * { width: auto; margin: 0; }
+  .com-barra .salario .ext-mes { grid-column: 1 / span 4; grid-row: 2; margin: 0; }
+  .com-barra .salario > .sal-abas { grid-column: 5 / -1; grid-row: 2; }
   .com-barra :is(.extrato--mes, .salario) .ext-abas { height: 52px; margin: 0; padding: 0 8px; }
-  .com-barra .extrato--mes [data-resumo], .com-barra .salario > .col:not(.col--b) { grid-column: 1 / -1; display: flex !important; flex-wrap: wrap; gap: var(--vao); }
-  .com-barra .extrato--mes [data-resumo] > *, .com-barra .salario > .col:not(.col--b) > * { flex: 1 1 240px; min-width: 0; width: auto; margin: 0; }
-  .com-barra .extrato--mes [data-resumo] > .ext-saldo { flex: 1.6 1 340px; }
+  .com-barra .salario > .col:not(.col--b) { grid-column: 1 / -1; display: flex !important; flex-wrap: wrap; gap: var(--vao); }
+  .com-barra .salario > .col:not(.col--b) > * { flex: 1 1 240px; min-width: 0; width: auto; margin: 0; }
+  /* a linha larga: quem recebeu à esquerda; a situação e o valor em colunas à direita */
+  .com-barra .extrato--mes .ext-grupo { padding: 22px 28px 12px; }
+  .com-barra .extrato--mes .ext-grupo__topo { padding-bottom: 12px; }
+  .com-barra .extrato--mes .ext-grupo__topo h2 { font-size: 20px; }
+  .com-barra .extrato--mes .ext-grupo__topo > span { font-size: 17px; font-weight: 500; color: var(--texto); }
+  .com-barra .extrato--mes .ext-linha { gap: 18px; padding-block: 13px; }
+  .com-barra .extrato--mes .ext-linha__marca { width: 46px; }
+  .com-barra .extrato--mes .ext-linha .logo-item { width: 40px; height: 40px; }
+  .com-barra .extrato--mes .ext-linha__texto b { font-size: 16.5px; }
+  .com-barra .extrato--mes .ext-linha__fim { display: flex; flex-direction: row-reverse; align-items: center; gap: 16px; }
+  .com-barra .extrato--mes .ext-linha__fim > b { min-width: 124px; font-size: 17px; }
+  .com-barra .extrato--mes [data-resumo] .ext-saldo__partes { max-width: none; grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
+  .com-barra .extrato--mes [data-resumo] .ext-saldo__partes div { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; border-top: 1px solid var(--borda); }
   .com-barra :is(.extrato--mes, .salario) .ext-saldo__topo { margin-top: -6px; }
   .com-barra :is(.extrato--mes, .salario) .ext-saldo__valor { font-size: 42px; }
   .com-barra :is(.extrato--mes, .salario) .ext-saldo__partes { gap: 12px 8px; }
   .com-barra .ext-saldo__partes dd { font-size: 14.5px; letter-spacing: -.02em; }
   .com-barra .proj { padding: 20px 24px 10px; border: 0; border-radius: 24px; }
   .com-barra .ext-porque { padding: 20px 24px; border: 0; border-radius: 24px; }
-  .com-barra .extrato--mes .ext-listas { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); align-items: start; }
   .com-barra .ext-alerta { grid-column: 1 / -1; margin: 0; }
 
   /* ===== Simulador: o que cai em cima, a conta aberta embaixo ===== */
   .com-barra .salario > .col--b { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--vao); }
   .com-barra .salario > .col--b > :is(.ini-nota, .sal-acoes, .ini-meses) { grid-column: 1 / -1; margin: 0; }
-  .com-barra .sal-recebe { padding: 6px 24px; border-radius: 24px; background: var(--cartao); align-content: center; }
-  .com-barra .sal-saldo { display: grid; align-content: center; }
+  /* quanto cai no mês e quando: uma faixa só, com cada data ao lado do total */
+  .com-barra .salario > .col:not(.col--b) > :is(.sal-cai, .proj) { flex-basis: 100%; }
+  .com-barra .sal-cai { display: flex; align-items: center; gap: 28px; padding: 18px 16px 18px 28px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .salario .sal-saldo { flex: none; padding: 0; border-radius: 0; background: none; }
+  .com-barra .salario .sal-saldo .ext-saldo__topo, .com-barra .salario .sal-saldo .ext-saldo__valor { margin: 0; }
+  .com-barra .sal-recebe { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin: 0; }
+  .com-barra .sal-recebe > li::after { display: none; }
+  .com-barra .sal-recebe .ext-linha { gap: 10px; padding: 12px 16px 12px 12px; background: var(--sutil); }
+  .com-barra .sal-recebe .ext-linha:hover { background: var(--sutil-forte); }
+  .com-barra .salario .proj { display: flex; align-items: center; gap: 28px; padding: 14px 16px 14px 28px; }
+  .com-barra .salario :is(.sal-saldo, .proj__topo) { width: 236px; padding: 0; }
+  .com-barra .salario .proj__topo { flex: none; }
+  .com-barra .salario .proj ul { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+  .com-barra .salario .proj li { border: 0; }
+  .com-barra .salario .proj__linha { padding: 10px 16px; border-radius: 16px; background: var(--sutil); }
+  .com-barra .salario .proj__linha:hover { background: var(--sutil-forte); }
   .com-barra .sal-bloco { padding-block: 8px; }
   .com-barra .salario .ext-saldo__partes { max-width: 460px; }
   .com-barra .salario > .col > :is(.sal-por, .sal-aviso) { flex-basis: 100%; }
@@ -331,7 +388,8 @@
   /* ===== Janelas: no meio da tela, do tamanho do que mostram ===== */
   .folha-fundo { align-items: center; justify-content: center; padding: 24px; }
   .folha { width: min(100%, 540px); height: auto; max-height: min(100%, 860px); border: 1px solid var(--borda-forte); border-radius: 28px; box-shadow: 0 30px 80px var(--sombra); animation: abrir-janela .24s var(--suave); }
-  .folha-fundo.saindo .folha { transform: scale(.98); }
+  .folha-fundo.saindo .folha { transform: none; transition: none; } /* só some: nada na tela anda ao fechar */
+  .folha :is(.cc, .cc-entrando) { animation: none; } /* o cartão já chega no lugar com a janela */
   .form-lanc[data-form] > .folha__topo { margin-inline: -28px; padding-inline: 28px; }
 
   /* ===== Assistente: a conversa no meio da tela, com o menu à mão ===== */
@@ -368,13 +426,21 @@
 
   /* a janela cobre também a faixa da barra de rolagem, sem a tela de trás andar para o lado (--rolagem: ui/folha.js) */
   html.com-folha, html:has(body:not(.com-barra)) { scrollbar-gutter: auto; }
-  html.com-folha body { padding-right: var(--rolagem, 0px); }
+  html.com-folha body { padding-right: var(--rolagem, 0px); overflow: clip; } /* quem trava a rolagem é o html: no body, o cabeçalho preso saía do lugar */
   .campo__caixa input:focus { box-shadow: none; }
   .campo select { appearance: none; -webkit-appearance: none; padding-right: 36px; background: var(--campo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238C877E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center; }
 
   /* Barra de rolagem discreta, no tom do app */
   html { scrollbar-color: color-mix(in srgb, var(--texto) 22%, transparent) transparent; }
-  .folha, .cat-icones { scrollbar-width: thin; }
+  .cat-icones { scrollbar-width: thin; }
+  /* sem as setas do sistema; nas janelas e nos menus, o trilho para antes do canto redondo */
+  @supports selector(::-webkit-scrollbar) {
+    :is(html, .folha, .opc__miolo, .cat-icones) { scrollbar-color: auto; scrollbar-width: auto; }
+    :is(html, .folha, .opc__miolo, .cat-icones)::-webkit-scrollbar { width: 12px; }
+    :is(html, .folha, .opc__miolo, .cat-icones)::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 6px; background: color-mix(in srgb, var(--texto) 22%, transparent) content-box; }
+    :is(html, .folha, .opc__miolo, .cat-icones)::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--texto) 40%, transparent); }
+    .folha::-webkit-scrollbar-track { margin-block: 26px; }
+  }
 }
 
 /* Tela baixa de notebook: o menu inteiro continua cabendo sem rolar */
@@ -389,13 +455,13 @@
   :root { --lado: 216px; }
   .com-barra :is(.cabecalho, .extrato, .inicio, .voltar-tela, .cheg-aviso) { padding-inline: 24px; }
   .com-barra .pesq-convite { width: calc(100% - 48px); }
-  .com-barra .ini-heroi { grid-column: 1 / -1; }
+  .com-barra .inicio:not(.contas) .ini-hoje { gap: 24px; padding: 24px; }
+  .com-barra .ini-tiles.ini-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .com-barra .extrato--mes .ext-linha__fim > b { min-width: 104px; }
+  .com-barra .salario :is(.sal-cai, .proj) { flex-direction: column; align-items: stretch; gap: 12px; padding: 18px; }
+  .com-barra .salario :is(.sal-saldo, .proj__topo) { width: auto; padding-inline: 6px; }
+  .com-barra .sal-recebe { width: auto; }
   .com-barra .sobre__faz { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .com-barra .inicio .col > .ini-secao:has(#ini-saldos-titulo, > .per-guia) { grid-column: 1 / span 7; grid-row: 3; }
-  .com-barra .inicio .col > .ini-secao:has(.ini-adiante) { grid-column: 8 / -1; grid-row: 3; }
-  .com-barra .ini-tiles:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .com-barra .ini-tiles > :nth-child(5):last-child { grid-column: span 2; }
-  .com-barra .ini-tiles > :nth-child(9):last-child { grid-column: auto; }
   .com-barra .ini-resumo > * { grid-column: span 6; }
   .com-barra .inicio .col > .ini-secao:has(.ini-faturas), .com-barra .inicio .ini-resumo > :only-child { grid-column: 1 / -1; }
   .com-barra .analise .ana-total, .com-barra .analise .ana-duplas, .com-barra .analise .ana-bloco:has(.ana-habitos), .com-barra .analise .ana-bloco--graf.ana-bloco--graf { grid-column: 1 / -1; grid-row: auto; }

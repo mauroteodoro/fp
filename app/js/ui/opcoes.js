@@ -1,7 +1,8 @@
 // Menus do próprio app para listas (select), datas e meses. No app instalado, o
 // iPhone às vezes não mostra os menus dele (falha conhecida do Safari com select,
-// data e arquivo); estes são desenhados na página e abrem sempre. O campo original
-// continua lá com o valor e os eventos `input` e `change`; com mouse, nada muda.
+// data e arquivo), e no computador os do sistema destoam; estes são desenhados na
+// página e abrem sempre: no celular sobem de baixo, no computador abrem junto do campo.
+// O campo original continua lá com o valor e os eventos `input` e `change`.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
 import { aoTocar } from './toque.js';
@@ -10,31 +11,75 @@ import { dataISO, diasNoMes, nomeMes, nomeMesCurto } from '../motor/datas.js';
 const CAMPO = 'select, input[type=date], input[type=month]';
 const dois = (n) => String(n).padStart(2, '0');
 
+const noComputador = () => matchMedia('(min-width: 1024px)').matches;
+
 let aberto = null;
 
 export function fecharMenu() {
   if (!aberto) return;
-  const { el, aoTeclar } = aberto;
+  const { el, aoTeclar, ancora } = aberto;
+  const comFoco = el.contains(document.activeElement);
   aberto = null;
   removeEventListener('keydown', aoTeclar, true);
+  if (ancora) { removeEventListener('resize', fecharMenu); removeEventListener('scroll', aoRolar, true); }
   el.remove();
+  if (comFoco && ancora?.isConnected) ancora.focus({ preventScroll: true });
+}
+
+/** Se a tela atrás anda, o menu vai com o campo. */
+function aoRolar(e) { if (!aberto.el.contains(e.target)) porJunto(aberto.el.firstElementChild, aberto.ancora); }
+
+/** Põe a caixa embaixo do campo; sem lugar, em cima dele ou onde couber. */
+function porJunto(caixa, ancora) {
+  const c = ancora.getBoundingClientRect();
+  const largura = Math.min(Math.max(c.width, ancora.matches('select') ? 220 : 320), innerWidth - 24);
+  caixa.style.width = `${largura}px`;
+  const h = caixa.offsetHeight, embaixo = innerHeight - c.bottom - 18, emcima = c.top - 18;
+  const topo = h <= embaixo ? c.bottom + 6 : h <= emcima ? c.top - 6 - h : Math.max(12, Math.min(c.bottom + 6, innerHeight - h - 12));
+  caixa.style.left = `${Math.max(12, Math.min(c.left, innerWidth - largura - 12))}px`;
+  caixa.style.top = `${topo}px`;
+  caixa.classList.toggle('opc--acima', topo < c.top);
+}
+
+/** Setas, Início e Fim andam pelas opções; uma letra vai para a próxima que começa com ela. */
+function andar(miolo, e) {
+  const casas = [...miolo.querySelectorAll('[role=radio]:not(:disabled)')];
+  if (!casas.length) return false;
+  const grade = miolo.querySelector('.opc__dias') ? 7 : miolo.querySelector('.opc__meses') ? 3 : 1;
+  const passo = { ArrowDown: grade, ArrowUp: -grade, ArrowRight: grade > 1 ? 1 : 0, ArrowLeft: grade > 1 ? -1 : 0 }[e.key];
+  const onde = casas.indexOf(document.activeElement);
+  let vai = null;
+  if (passo) vai = onde < 0 ? casas.find((c) => c.matches('[aria-checked=true], .opc__casa--hoje')) || casas[0] : casas[onde + passo];
+  else if (e.key === 'Home') vai = casas[0];
+  else if (e.key === 'End') vai = casas.at(-1);
+  else if (grade === 1 && e.key.length === 1 && e.key !== ' ') vai = [...casas.slice(onde + 1), ...casas].find((c) => c.textContent.trim().toLowerCase().startsWith(e.key.toLowerCase()));
+  else return false;
+  vai?.focus();
+  return true;
 }
 
 /**
- * Menu que sobe de baixo, por cima de tudo. `desenhar()` devolve o miolo;
- * `aoEscolher(botao, refazer)` recebe os toques nos botões [data-op].
+ * Menu que sobe de baixo, por cima de tudo; no computador, com `campo`, abre junto dele.
+ * `desenhar()` devolve o miolo; `aoEscolher(botao, refazer)` recebe os toques nos botões [data-op].
  */
-export function abrirMenu(titulo, desenhar, aoEscolher) {
+export function abrirMenu(titulo, desenhar, aoEscolher, campo = null) {
   fecharMenu();
-  document.activeElement?.blur?.(); // recolhe o teclado
+  const ancora = campo && noComputador() ? campo : null;
+  if (!ancora) document.activeElement?.blur?.(); // recolhe o teclado
   const el = document.createElement('div');
-  el.className = 'opc-fundo';
+  el.className = `opc-fundo ${ancora ? 'opc-fundo--junto' : ''}`;
   montar(el, html`<div class="opc" role="dialog" aria-modal="true" aria-label="${titulo}">
     <div class="opc__topo"><span>${titulo}</span><button type="button" class="botao-ic botao-ic--p" data-op-fechar aria-label="Fechar">${icone('fechar', 18)}</button></div>
     <div class="opc__miolo"></div></div>`);
   const miolo = el.querySelector('.opc__miolo');
   const refazer = () => montar(miolo, desenhar());
-  const aoTeclar = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharMenu(); } };
+  const aoTeclar = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fecharMenu(); return; }
+    if (!ancora || e.ctrlKey || e.metaKey) return;
+    const naData = document.activeElement === ancora; // a data também se digita: o calendário sai da frente
+    if (e.key === 'Tab' || (naData && !/^Arrow(Up|Down)$/.test(e.key))) { fecharMenu(); return; }
+    if (andar(miolo, e)) { e.preventDefault(); e.stopPropagation(); }
+  };
   el.addEventListener('click', (e) => {
     e.stopPropagation();
     if (e.target === el || e.target.closest('[data-op-fechar]')) { fecharMenu(); return; }
@@ -44,8 +89,15 @@ export function abrirMenu(titulo, desenhar, aoEscolher) {
   addEventListener('keydown', aoTeclar, true);
   refazer();
   document.body.append(el);
-  aberto = { el, aoTeclar };
+  aberto = { el, aoTeclar, ancora };
   const marcada = miolo.querySelector('[aria-checked="true"]');
+  if (ancora) {
+    ancora.focus({ preventScroll: true });
+    porJunto(el.firstElementChild, ancora);
+    addEventListener('resize', fecharMenu);
+    addEventListener('scroll', aoRolar, true);
+    if (ancora.matches('select')) (marcada || miolo.querySelector('[data-op]'))?.focus({ preventScroll: true });
+  }
   if (marcada) miolo.scrollTop = marcada.offsetTop - miolo.clientHeight / 2 + marcada.offsetHeight / 2;
 }
 
@@ -71,7 +123,7 @@ function gravar(campo, mudar) {
 function abrirLista(sel) {
   const lista = [...sel.options].map((o, i) => ({ o, i })).filter(({ o }) => !o.disabled && !o.hidden);
   abrirMenu(tituloDe(sel), () => html`<div role="radiogroup">${lista.map(({ o, i }) => opcao(i, o.textContent.trim(), { marcada: i === sel.selectedIndex }))}</div>`,
-    (b) => gravar(sel, () => { sel.selectedIndex = Number(b.dataset.op); }));
+    (b) => gravar(sel, () => { sel.selectedIndex = Number(b.dataset.op); }), sel);
 }
 
 function abrirData(campo) {
@@ -120,7 +172,7 @@ function abrirData(campo) {
     else if (b.hasAttribute('data-hoje') || op.length === (soMes ? 7 : 10)) gravar(campo, () => { campo.value = op; });
     else if (op.length === 4) { ano = Number(op); nivel = 'meses'; refazer(); }
     else { mes = Number(op.slice(5)) - 1; nivel = 'dias'; refazer(); }
-  });
+  }, campo);
 }
 
 /** O campo tocado: ele mesmo ou o do rótulo em volta. */
@@ -135,15 +187,22 @@ function campoDe(alvo) {
 export function ligarOpcoes() {
   const abrir = (c) => (c.matches('select') ? abrirLista(c) : abrirData(c));
   aoTocar(document, campoDe, abrir, { aoClique: false });
-  // leitor de tela no celular: chega como clique, sem toque
-  if (matchMedia('(pointer: coarse)').matches) {
-    document.addEventListener('mousedown', (e) => { if (campoDe(e.target)) e.preventDefault(); }, true);
-    document.addEventListener('click', (e) => {
-      const c = campoDe(e.target);
-      if (!c) return;
-      e.preventDefault();
-      if (!aberto) abrir(c);
-    }, true);
-  }
+  // mouse, ou leitor de tela no celular (chega como clique, sem toque). Com mouse, o clique na data ainda leva a digitar
+  const comMouse = matchMedia('(pointer: fine)').matches;
+  document.addEventListener('mousedown', (e) => { const c = campoDe(e.target); if (c && !(comMouse && c.matches('input'))) e.preventDefault(); }, true);
+  document.addEventListener('click', (e) => {
+    const c = campoDe(e.target);
+    if (!c) return;
+    e.preventDefault();
+    if (!aberto) abrir(c);
+  }, true);
+  // teclado: o que abriria o menu do sistema abre este
+  document.addEventListener('keydown', (e) => {
+    if (aberto || e.ctrlKey || e.metaKey || !e.target.matches?.(CAMPO) || !campoDe(e.target)) return;
+    const abre = e.target.matches('select') ? [' ', 'Enter', 'F4', 'ArrowDown', 'ArrowUp'].includes(e.key) : e.key === ' ' || e.key === 'F4' || (e.altKey && e.key === 'ArrowDown');
+    if (!abre) return;
+    e.preventDefault();
+    abrir(e.target);
+  });
   addEventListener('hashchange', fecharMenu);
 }

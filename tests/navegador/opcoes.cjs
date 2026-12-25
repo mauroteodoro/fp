@@ -1,5 +1,6 @@
 // Botões que abrem opções: no toque, listas, datas e meses abrem o menu do app em
-// todo toque, mudam o valor do campo e avisam a tela; com mouse, nada muda.
+// todo toque, mudam o valor do campo e avisam a tela; no computador, abrem junto
+// do campo, no clique e no teclado.
 // Firebase falso; data fixa: 21/12/2026.
 // Uso: node tests/navegador/opcoes.cjs <pasta-de-saida>
 const { preparar } = require('./comum.cjs');
@@ -95,13 +96,35 @@ const { preparar } = require('./comum.cjs');
     await ctx.close();
   }
 
-  // computador: o menu do app não aparece no clique do mouse
-  const { ctx, pg } = await abrir({ largura: 1366, altura: 768, tela: 'extrato' });
-  await pg.click('.lado__novo [data-novo-global]'); await pg.waitForSelector('.folha form'); await espera(pg);
-  await pg.click('.folha [name=categoria]');
-  conferir(await pg.locator('.opc').count() === 0, 'computador: abriu o menu do celular');
-  await pg.keyboard.press('Escape');
-  await Promise.all([pg.waitForEvent('filechooser'), pg.click('.folha [data-adicionar-anexo]')]);
-  await ctx.close();
+  // computador: o mesmo menu, junto do campo, com mouse e com teclado
+  for (const [tema, largura, altura] of [['claro', 1536, 893], ['escuro', 1366, 650]]) {
+    const n = `computador ${largura}`;
+    const { ctx, pg } = await abrir({ tema, largura, altura, tela: 'extrato' });
+    const v = (nome) => pg.$eval(`.folha [name=${nome}]`, (c) => c.value);
+    const menu = () => pg.locator('.opc').count();
+    await pg.click('.lado__novo [data-novo-global]'); await pg.waitForSelector('.folha form'); await espera(pg);
+    for (const c of ['categoria', 'contaId', 'dataLancamento', 'vencimento']) {
+      await pg.click(`.folha [name=${c}]`); await espera(pg, 200);
+      const [campo, caixa] = await pg.evaluate((s) => ['.folha ' + s, '.opc'].map((x) => { const r = document.querySelector(x).getBoundingClientRect(); return { x: r.x, y: r.y, r: r.right, b: r.bottom }; }), `[name=${c}]`);
+      conferir(caixa.x >= 0 && caixa.y >= 0 && caixa.r <= largura && caixa.b <= altura, `${n}: ${c} fora da tela ${JSON.stringify(caixa)}`);
+      conferir(caixa.y < campo.b + 12 && caixa.b > campo.y - 12 && caixa.x < campo.r, `${n}: ${c} longe do campo`);
+      await print(pg, `${n}-${c}`);
+      await pg.mouse.click(5, 5); // fora: fecha só o menu
+      conferir(await menu() === 0 && await pg.locator('.folha').count() === 1, `${n}: ${c} fora`);
+    }
+    await pg.click('.folha [name=categoria]'); await pg.click('.opc__linha:has-text("Transporte")');
+    conferir(await v('categoria') === 'Transporte', `${n}: categoria`);
+    // teclado: seta abre, letra pula, Enter escolhe e o foco volta ao campo
+    await pg.focus('.folha [name=categoria]'); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('l'); await pg.keyboard.press('Enter');
+    conferir(await v('categoria') === 'Lazer' && await pg.evaluate(() => document.activeElement.name) === 'categoria', `${n}: teclado ${await v('categoria')}`);
+    await pg.click('.folha [name=vencimento]'); await pg.click('.opc [data-op=depois]'); await pg.click('.opc [data-op="2027-01-15"]');
+    conferir(await v('vencimento') === '2027-01-15', `${n}: vencimento`);
+    await pg.focus('.folha [name=vencimento]'); await pg.keyboard.press('Space'); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('ArrowDown'); await pg.keyboard.press('Enter');
+    conferir(await v('vencimento') === '2027-01-22', `${n}: seta no calendário ${await v('vencimento')}`);
+    await pg.click('.folha [name=categoria]'); await pg.keyboard.press('Escape');
+    conferir(await menu() === 0 && await pg.locator('.folha').count() === 1, `${n}: Esc`);
+    await Promise.all([pg.waitForEvent('filechooser'), pg.click('.folha [data-adicionar-anexo]')]);
+    await ctx.close();
+  }
   await terminar();
 })().catch((e) => { console.error(e); process.exit(1); });

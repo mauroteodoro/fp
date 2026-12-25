@@ -71,7 +71,7 @@ function bloco(id, titulo, lista, { editar, rotulo = 'Editar', nota = '' } = {})
 function resumoMes(calc) {
   const total = calc.recebimentos.reduce((s, r) => s + r.valor, 0);
   return html`
-  <div class="ext-saldo sal-saldo">
+  <div class="grp sal-cai"><div class="ext-saldo sal-saldo">
     <div class="ext-saldo__topo"><span>${calc.clt ? `Você recebe em ${nomeMes(estado.mes)}` : `Sobra de ${nomeMes(estado.mes)}`}</span></div>
     <div class="ext-saldo__valor ${total < 0 ? 'negativo' : ''}">${valorGrande(total)}</div>
   </div>
@@ -80,7 +80,7 @@ function resumoMes(calc) {
       <span class="ext-linha__data" aria-hidden="true"><b>${r.data.getDate()}</b><small>${nomeMesCurto(r.data.getMonth())}</small></span>
       <span class="ext-linha__texto"><b>${r.nome}</b><small>${r.editado ? 'Valor editado' : maiuscula(SEMANA[r.data.getDay()])}</small></span>
       <span class="ext-linha__fim"><b class="entra">${valor(r.valor)}</b></span>
-    </button></li>`)}</ul>`;
+    </button></li>`)}</ul></div>`;
 }
 
 /** O que ainda não tem no mês e dá para pôr. */

@@ -69,7 +69,7 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel} .grafico__t
     await print(pg, `${n}-3-acompanhando`, true);
     // Estados Unidos: lista em dólar, busca, detalhe e acompanhar, sem misturar com a B3
     await pg.click('label:has(input[value=eua])');
-    const lista = await pedido(pg, '[data-painel]');
+    const lista = await pedido(pg, '[data-conhecidas]');
     conferir(lista.tipo === 'market-overview' && ['AAPL', 'MSFT', 'AMZN', 'TSLA'].every((c) => lista.tabs[0].symbols.some((x) => x.s === `NASDAQ:${c}`)), `${n}: mais conhecidas`);
     conferir(/Preços em dólar/.test(await texto(pg, '[data-destaques]')) && !/TEST4/.test(await texto(pg, '[data-meus]')), `${n}: dólar e lista própria`);
     await pg.fill('[name=papel]', 'tesla');
@@ -88,7 +88,7 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel} .grafico__t
     // trocar o tema redesenha o gráfico com as cores novas
     const outro = tema === 'escuro' ? 'light' : 'dark';
     await pg.evaluate((x) => { document.documentElement.dataset.tema = x; }, tema === 'escuro' ? 'claro' : 'escuro');
-    await pg.waitForFunction((x) => JSON.parse(document.querySelector('[data-painel] .grafico__tela--vista iframe')?.dataset.pedido || '{}').colorTheme === x, outro);
+    await pg.waitForFunction((x) => JSON.parse(document.querySelector('[data-conhecidas] .grafico__tela--vista iframe')?.dataset.pedido || '{}').colorTheme === x, outro);
     await pg.click('label:has(input[value=b3])'); await pg.waitForSelector('[data-ibovespa]');
     conferir(!/TSLA/.test(await texto(pg, '[data-meus]')) && /TEST4/.test(await texto(pg, '[data-meus]')), `${n}: a B3 não mostra a ação de fora`);
     // Trocar de parte leva à calculadora e volta
@@ -110,6 +110,7 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel} .grafico__t
   await print(pg, 'bolsa-bova11');
   conferir(!await pg.locator('.bol-ibovespa').isVisible(), 'sem gráfico, sem cartão vazio');
   await pg.click('.bol-ibov--fundo'); await pg.waitForSelector('[data-acompanhar]');
+  await pg.waitForSelector('[data-grafico] .grafico__falha');
   conferir(/gráfico não carregou/.test(await texto(pg, '[data-grafico]')), 'aviso de gráfico fora do ar');
   await ctx.close();
   await terminar();

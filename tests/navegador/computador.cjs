@@ -30,7 +30,7 @@ async function cantosVazando(pg) {
 }
 
 (async () => {
-  const t = await preparar(process.argv[2]);
+  const t = await preparar(process.argv[2], { barras: true });
   const { abrir, conferir, semVazar, fecharFolha, print, terminar } = t;
   const casos = [['claro', 1536, 730], ['escuro', 1366, 650], ['claro', 1024, 700]].filter(([a, b]) => !process.env.CASO || process.env.CASO === `${a}-${b}`);
   await Promise.all(casos.map(async ([tema, largura, altura]) => {
@@ -71,7 +71,25 @@ async function cantosVazando(pg) {
     const meio = await pg.$eval('.folha', (e) => { const b = e.getBoundingClientRect(); return { x: b.left - (innerWidth - b.right), y: b.top - (innerHeight - b.bottom), cabe: b.top >= 0 && b.bottom <= innerHeight }; });
     conferir(Math.abs(meio.x) < 2 && Math.abs(meio.y) < 2 && meio.cabe, `${n}: a janela abre no meio da tela (${JSON.stringify(meio)})`);
     await print(pg, `${n}-lancar`);
+    // com a tela rolada: nada anda ao abrir nem ao fechar (a barra de rolagem é de verdade neste teste)
     await fecharFolha(pg);
+    await pg.click('.barra-telas a[href="#/extrato"]'); await pg.waitForSelector('.ext-linha'); await pg.waitForTimeout(400);
+    await pg.locator('.ext-linha:has-text("Uber")').scrollIntoViewIfNeeded(); await pg.evaluate(() => scrollBy(0, 40)); await pg.waitForTimeout(100);
+    const lugares = (ms) => pg.evaluate((t) => new Promise((ok) => {
+      const vistos = {}, ini = performance.now();
+      (function quadro() {
+        for (const x of ['.folha', '.cabecalho__acoes', '.ext-grupo']) { const e = document.querySelector(x); if (e) { const b = e.getBoundingClientRect(); (vistos[x] ||= new Set()).add(`${Math.round(b.x)},${Math.round(b.y)}`); } }
+        if (performance.now() - ini < t) requestAnimationFrame(quadro); else ok(Object.entries(vistos).filter(([, v]) => v.size > 1).map(([x, v]) => `${x}: ${[...v].join(' ')}`));
+      })();
+    }), ms);
+    const quieto = lugares(700);
+    await pg.click('.ext-linha:has-text("Uber")'); await pg.waitForTimeout(100);
+    conferir(!(await quieto).filter((x) => !x.startsWith('.folha')).length, `${n}: a tela anda ao abrir a janela: ${await quieto}`);
+    conferir(await pg.locator('.folha .folha__quem .logo-item img').count() === 1, `${n}: o logo vem junto do lançamento aberto`);
+    const saindo = lugares(500); await pg.keyboard.press('Escape');
+    conferir(!(await saindo).length, `${n}: treme ao fechar a janela: ${await saindo}`);
+    const lista = await pg.evaluate(() => { const g = document.querySelector('.ext-grupo').getBoundingClientRect(), t = document.querySelector('#norte').getBoundingClientRect(), l = document.querySelector('.ext-linha'), c = l.getBoundingClientRect(); return { parte: g.width / t.width, folga: Math.min(l.firstElementChild.getBoundingClientRect().left - c.left, c.right - l.lastElementChild.getBoundingClientRect().right) }; });
+    conferir(lista.parte > 0.55 && lista.folga >= 14, `${n}: a lista ocupa a maior parte da tela, com folga no destaque (${JSON.stringify(lista)})`);
     await pg.click('.barra-telas [data-assistente]'); await pg.waitForSelector('.as-caixa'); await pg.waitForTimeout(400);
     // a conversa: no meio do espaço ao lado do menu, que continua funcionando
     const conversa = () => pg.evaluate(() => { const c = document.querySelector('.as-caixa').getBoundingClientRect(), lado = document.querySelector('.barra-telas').getBoundingClientRect().right; return { torto: Math.round(c.left - lado - (innerWidth - c.right)), base: innerHeight - c.bottom }; });
@@ -93,6 +111,9 @@ async function cantosVazando(pg) {
     await pg.hover('.barra-telas a[href="#/metas"]'); await pg.waitForTimeout(600);
     conferir(await pg.$eval('.barra-telas a[href="#/metas"] .rot', (e) => getComputedStyle(e).opacity === '1' && e.getBoundingClientRect().left > 60), `${n}: recolhido, o nome aparece com o mouse`);
     await print(pg, `${n}-recolhido`);
+    await pg.click('.barra-telas [data-assistente]'); await pg.waitForSelector('.as-caixa');
+    conferir(await pg.evaluate(() => +getComputedStyle(document.querySelector('.barra-telas')).zIndex > +getComputedStyle(document.querySelector('.folha-fundo')).zIndex), `${n}: na conversa, o nome do ícone fica por cima`);
+    await fecharFolha(pg);
     conferir(await pg.evaluate(() => localStorage.getItem('norte:lado')) === 'fino', `${n}: a escolha fica guardada`);
     await pg.click('[data-recolher]'); await pg.waitForTimeout(450);
     conferir(await largo() === inteiro, `${n}: o menu volta inteiro`);

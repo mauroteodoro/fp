@@ -7,6 +7,8 @@ import { abrirLancamento } from './lancamento.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc, comAnexos } from '../dados/anexos.js';
 import { icone } from '../ui/icones.js';
+import { logoDoLancamento } from '../ui/logo-marca.js';
+import { listaDeCategorias } from '../dados/categorias.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { estado } from '../ui/estado.js';
 import { nomeMes, chaveMesCompacta } from '../motor/datas.js';
@@ -47,7 +49,7 @@ function detalhe(l, dados) {
     <span class="etiqueta etiqueta--${l.isAjuste ? 'neutro' : l._pago ? 'ok' : l._atrasado ? 'perigo' : 'atencao'}">${l.isAjuste ? 'Ajuste de saldo' : l._pago ? (l._receita ? 'Recebido' : 'Pago') : l._atrasado ? 'Atrasado' : (l._receita ? 'A receber' : 'A pagar')}</span>
     <button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button>
   </header>
-  <h2 class="folha__titulo">${l.descricao || 'Sem descrição'}</h2>
+  <div class="folha__quem">${logoDoLancamento(l, dados, listaDeCategorias(dados))}<h2 class="folha__titulo">${l.descricao || 'Sem descrição'}</h2></div>
   <div class="folha__valor ${l.isAjuste || (l.isTransferencia && !l.isTerceiro) ? '' : l._receita ? 'entra' : 'sai'}">${valorGrande(l._receita ? l._valor : -l._valor)}</div>
   <dl class="folha__campos">${campos.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
   ${doTrabalho ? html`<p class="sal-previa">Conta como ${doTrabalho.nome.toLowerCase()} de ${nomeMes(estado.mes)}${Math.abs(doTrabalho.previsto - doTrabalho.valor) > 0.01 ? html`; o simulador calcula ${valor(doTrabalho.previsto)}` : ''}.${temDoc && !l.isRecorrente ? html` <button type="button" class="sal-link" data-nao-e="${l.id}">Não é o meu ${doTrabalho.nome.toLowerCase()}</button>` : ''}</p>` : ''}
