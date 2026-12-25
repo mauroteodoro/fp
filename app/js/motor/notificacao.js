@@ -60,6 +60,9 @@ function acharBanco(app, texto) {
   return '';
 }
 
+/** O que o MacroDroid (Android) manda: ele troca cada nome pelo que veio na notificação, na ordem que o Vard lê. */
+export const CORPO_MACRO = '{not_app_name} | {not_title} | {notification}';
+
 /**
  * Devolve { f, banco, texto, avisos, tipo, motivo, semConta } ou null quando não há o
  * que lançar. `f` é o rascunho; `avisos` diz o que conferir; `tipo` e `motivo` vêm da

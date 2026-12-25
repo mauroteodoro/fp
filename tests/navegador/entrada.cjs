@@ -1,0 +1,104 @@
+// A apresentação de quem chega (telas/entrada.js): aparece uma vez, antes da conta;
+// passa com botão, dedo e seta; as cenas respondem ao toque; o último passo ensina a
+// instalar conforme o navegador; quem já usou o Vard não vê.
+const { preparar } = require('./comum.cjs');
+
+const IPHONE = (v) => `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${v}.0 Mobile/15E148 Safari/604.1`;
+const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
+
+(async () => {
+  const t = await preparar(process.argv[2]);
+  const abrir = async (o) => {
+    // o init do comum marca como vista a cada carga; aqui a chave verdadeira é respeitada
+    const r = await t.abrir({ entrar: false, ...o, rotas: async (ctx) => { await ctx.addInitScript(() => {
+      const por = Storage.prototype.setItem; let primeira = true;
+      Storage.prototype.setItem = function (k, v) { if (k === 'norte:entrada' && primeira) { primeira = false; return; } por.call(this, k, v); };
+    }); await o.rotas?.(ctx); } });
+    return r.pg;
+  };
+  const passo = (pg) => pg.$eval('.entrada', (e) => e.dataset.passo);
+  const assentar = (pg) => pg.waitForFunction(() => !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState !== 'finished'));
+  const seguir = async (pg) => { await pg.click('[data-ent-seguir]'); await pg.waitForTimeout(60); await assentar(pg); };
+
+  await Promise.all([['claro', 390, 844], ['escuro', 390, 844], ['claro', 320, 568], ['escuro', 360, 640], ['claro', 430, 932], ['claro', 768, 1024], ['claro', 1366, 768]].map(async ([tema, largura, altura]) => {
+    const onde = `${tema}-${largura}`, celular = largura < 800;
+    const pg = await abrir({ tema, largura, altura, agente: celular ? IPHONE(27) : undefined });
+    await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1300);
+    const total = await pg.$$eval('.ent__fala', (l) => l.length);
+    t.conferir(total === (celular ? 6 : 5), `${onde}: ${total} passos`);
+    for (let i = 0; i < total; i++) {
+      if (i) await seguir(pg);
+      const p = await passo(pg);
+      if (p === 'voz') { await pg.click('[data-falar-demo]'); await pg.waitForSelector('.ent--anotou'); await pg.waitForTimeout(900); }
+      if (p === 'banco') { await pg.click('[data-lancar-demo]'); await pg.waitForTimeout(900); t.conferir(await t.texto(pg, '[data-lancar-demo]') === 'Lançado', `${onde}: não lançou`); }
+      if (p === 'meses') { await pg.click('[data-mes="2"]'); t.conferir(/Março: faltam R\$ 100/.test(await t.texto(pg, '[data-mes-diz]')), `${onde}: mês`); }
+      await assentar(pg);
+      await t.print(pg, `entrada-${onde}-${i}-${p}`);
+      // nada da vez cobre a fala nem os botões, nem sai da tela
+      const ruim = await pg.evaluate(() => {
+        const cx = (s) => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); }, n = [];
+        const fala = cx('.ent__fala[data-lugar=agora]'), botao = cx('[data-ent-seguir]');
+        const passo = document.querySelector('.entrada').dataset.passo;
+        for (const [nome, r] of [['solto', cx('.ent__solto[data-lugar=agora]')], ['passos', passo === 'instalar' && cx('.ent__instalar')]]) {
+          if (!r) continue;
+          if (r.left < 0 || r.right > innerWidth) n.push(`${nome} sai da tela`);
+          if (innerWidth < 900 && r.top < fala.bottom - 1) n.push(`${nome} cobre a fala`);
+          if (innerWidth < 900 && r.bottom > botao.top + 1) n.push(`${nome} cobre o botão`);
+        }
+        if (fala.left < 0 || fala.right > innerWidth) n.push('fala sai da tela');
+        return n;
+      });
+      t.conferir(!ruim.length, `${onde} ${p}: ${ruim}`);
+    }
+    await pg.click('[data-ent-seguir]');
+    await pg.waitForSelector('.entrada', { state: 'detached' });
+    t.conferir(await pg.isVisible('.login'), `${onde}: não chegou à conta`);
+    t.conferir(await pg.evaluate(() => localStorage.getItem('norte:entrada') === '1'), `${onde}: não lembrou`);
+    // pelo login dá para rever; Já tenho conta leva a entrar
+    await pg.click('[data-sobre]'); await pg.waitForSelector('.ent--viva');
+    await pg.click('[data-ent-outro]'); await pg.waitForSelector('.entrada', { state: 'detached' });
+    await pg.context().close();
+  }));
+
+  // dedo, setas, voltar e Pular
+  {
+    const pg = await abrir({ agente: IPHONE(26) });
+    await pg.waitForSelector('.ent--viva');
+    const cdp = await pg.context().newCDPSession(pg);
+    const arrastar = async (de, ate) => {
+      const ponto = (x) => [{ x, y: 500 }];
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: ponto(de) });
+      for (let i = 1; i <= 6; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: ponto(de + (ate - de) * i / 6) }); await pg.waitForTimeout(16); }
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await pg.waitForTimeout(200);
+    };
+    await arrastar(320, 90); t.conferir(await passo(pg) === 'saldo', 'o dedo não avançou');
+    await arrastar(90, 320); t.conferir(await passo(pg) === 'oi', 'o dedo não voltou');
+    await arrastar(90, 320); t.conferir(await passo(pg) === 'oi', 'passou do começo');
+    await arrastar(200, 170); t.conferir(await passo(pg) === 'oi' && await pg.$eval('.entrada', (e) => e.style.getPropertyValue('--n')) === '0', 'arrasto curto não voltou ao lugar');
+    await pg.keyboard.press('ArrowRight'); t.conferir(await passo(pg) === 'saldo', 'seta');
+    await pg.click('[data-ent-voltar]'); t.conferir(await passo(pg) === 'oi', 'voltar');
+    await pg.click('[data-ent-pular]'); await pg.waitForSelector('.entrada', { state: 'detached' });
+    await pg.context().close();
+  }
+
+  // cada navegador, o seu caminho
+  for (const [agente, espera] of [
+    [IPHONE(27), /menu ao lado do endereço/], [IPHONE(26), /três pontos do endereço/], [IPHONE(18), /Toque em Compartilhar/],
+    [`${IPHONE(27)} Instagram 400.0`, /abrir no Safari/], [ANDROID, /Instalar e criar atalho/],
+    [ANDROID.replace('Chrome/', 'SamsungBrowser/29.0 Chrome/'), /Adicionar página a/], ['Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0', /Toque em Instalar/],
+  ]) {
+    const pg = await abrir({ agente });
+    await pg.waitForSelector('.ent--viva');
+    t.conferir(espera.test(await t.texto(pg, '[data-instalar-como]')), `passos de ${agente.slice(-40)}: ${await t.texto(pg, '[data-instalar-como]')}`);
+    await pg.context().close();
+  }
+
+  // quem já usou o Vard neste aparelho não vê; e quem já entrou fica marcado
+  {
+    const pg = await abrir({ agente: IPHONE(27), rotas: (ctx) => ctx.addInitScript(() => localStorage.setItem('norte:nome', 'Mauro')) });
+    await pg.waitForTimeout(600);
+    t.conferir(!await pg.$('.entrada'), 'apareceu para quem já usava');
+    await pg.context().close();
+  }
+  await t.terminar();
+})();

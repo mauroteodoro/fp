@@ -4,6 +4,7 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
+import { faltaInstalar } from '../ui/aparelho.js';
 import { avatar, nomeDaPessoa } from '../ui/avatar.js';
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { nomeMesCurto } from '../motor/datas.js';
@@ -60,6 +61,8 @@ export function montarConfiguracoes(caixa, dados, { email, sair }) {
       ${linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
       ${linha('#/backup', icone('documento', 20), 'Backup')}
       ${linha('#/sobre', logo(18), 'Sobre o Vard')}
+      <button type="button" class="conf__linha" data-apresentar>${icone('bussola', 20)}<span>Rever a apresentação</span>${icone('seta', 16)}</button>
+      ${faltaInstalar() ? html`<button type="button" class="conf__linha" data-instalar>${icone('aparelho', 20)}<span>Pôr na tela inicial</span>${icone('seta', 16)}</button>` : ''}
       <button type="button" class="conf__linha" data-pesquisa>${icone('conversa', 20)}<span>Pesquisa de público</span><small class="conf__lado">${participa(dados) ? 'Participando' : 'Opcional'}</small>${icone('seta', 16)}</button>
       ${linha('#/termos', icone('documento', 20), 'Termos de Uso')}
       ${linha('#/privacidade', icone('escudo', 20), 'Política de Privacidade')}

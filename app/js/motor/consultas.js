@@ -382,7 +382,7 @@ const APP = [
   [/\bpontos?\b|\bnivel|medalha|conquista|desafio/, 'Em Mais, Conquistas: seu nível, de onde veio cada ponto, os próximos desafios e as medalhas. Cada lançamento vale 10 pontos, cada dia da sua melhor sequência 20, cada checkpoint 30 e cada meta 50.'],
   [/\bpin\b|face ?id|biometria|bloque|senha (do|no|para abrir o) app/, 'Toque na sua foto, no alto: em Configurações, Segurança, você liga o PIN e, se o aparelho tiver, o Face ID.'],
   [/backup|copia de seguranca|export/, 'Toque na sua foto, no alto, e depois em Backup.'],
-  [/notificac|atalho/, 'Toque na sua foto, no alto, e depois em Notificações do banco. O passo a passo mostra como o iPhone manda as compras para cá.'],
+  [/notificac|atalho/, 'Toque na sua foto, no alto, e depois em Notificações do banco. O passo a passo mostra como o iPhone ou o Android manda as compras para cá.'],
   [/categoria/, 'Toque na sua foto, no alto, e depois em Categorias.'],
   [/(foto|nome|perfil|senha)/, 'Toque na sua foto, no alto, e depois no seu nome para abrir o perfil.'],
   [/(escond|ocult|esconder) .*(valor|saldo)|olho/, 'Toque no olho, no alto da tela. Os valores somem até você tocar de novo.'],

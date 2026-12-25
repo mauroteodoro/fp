@@ -4,7 +4,8 @@
 //   2. pronto o V, as outras letras completam "Vard";
 //   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
 //   4. o V dá lugar à foto da pessoa (ou às iniciais).
-// No computador a palavra não se recolhe: pousa no "Vard" do menu do lado.
+// No computador a palavra não se recolhe: pousa no "Vard" do menu do lado. Na
+// primeira vez, em qualquer tela, no "Vard" da apresentação (telas/entrada.js).
 // Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
 // mesmo, do primeiro quadro ao último, e nunca fica meio transparente: ver `surgir`.
 // Com o app bloqueado (ui/bloqueio.js), a palavra não se recolhe: sobe e para no
@@ -46,7 +47,7 @@ export function paginaPronta() {
 }
 
 /** O que tem desenho na tela, sem os fundos lisos que a cobrem inteira. */
-const conteudo = () => document.querySelectorAll('#norte > :not(.barra-telas), .barra-telas > *, .bloqueio > *');
+const conteudo = () => document.querySelectorAll('#norte > :not(.barra-telas), .barra-telas > *, .bloqueio > *, .entrada > :not(.ent__instalar, .ent__soltos)');
 /**
  * A tela aparece (ou some, com `de` 1 e `ate` 0) pelo conteúdo. Nunca pelo fundo:
  * desfazer uma camada lisa sobre outra da mesma cor arredonda a mistura ora para um
@@ -146,7 +147,7 @@ export function tocarAbertura(alvo, revelar = []) {
   // no computador, a palavra inteira pousa na do menu do lado (medido na hora de subir: antes o menu ainda não existe)
   let menu = null;
   const pousarNoMenu = () => {
-    const palavra = document.querySelector('.lado__marca .logotipo');
+    const palavra = document.querySelector('.ent__marca .logotipo') || document.querySelector('.lado__marca .logotipo');
     if (porta || !palavra?.getBoundingClientRect().width) return;
     menu = palavra;
     menu.style.visibility = 'hidden';

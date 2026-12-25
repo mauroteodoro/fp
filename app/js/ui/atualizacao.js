@@ -37,7 +37,7 @@ const ultimaRecarga = () => { try { return JSON.parse(sessionStorage.getItem(REC
 
 /** Há janela aberta, algo digitado ou gravação a caminho? */
 export const emUso = () => ocupado() || digitou
-  || !!document.querySelector('.folha-fundo, .calc-fundo, .opc-fundo, .visor, .guia, .per-foco, .abertura, .bloqueio')
+  || !!document.querySelector('.folha-fundo, .calc-fundo, .opc-fundo, .visor, .guia, .entrada, .per-foco, .abertura, .bloqueio')
   || !!document.activeElement?.matches('input, textarea, select');
 
 function tentar() {
