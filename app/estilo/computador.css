@@ -105,6 +105,7 @@
   .com-barra .inicio > .col--b > .ini-secao { margin-top: 0; }
 
   /* ===== Extrato e Simulador ===== */
+  .com-barra .ext-resumo-celular { display: none; }
   .com-barra .extrato--mes .ext-saldo__partes, .com-barra .salario .ext-saldo__partes { gap: 12px 8px; }
   .com-barra .ext-saldo__partes dd { font-size: 14.5px; letter-spacing: -.02em; }
   .com-barra :is(.extrato--mes, .salario) .ext-saldo__valor { font-size: 42px; }
