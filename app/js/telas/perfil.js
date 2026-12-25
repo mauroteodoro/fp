@@ -109,7 +109,7 @@ const valorTexto = (d, v) => (d.tipo === 'fretadoPct' ? `${nHoras(v)}%` : valor(
 function blocoDescontos(dados, hoje) {
   const lista = descontosDoPerfil(dados.perfil, dados.configHolerite, hoje.getFullYear(), hoje.getMonth());
   return html`
-  <section class="per-bloco">
+  <section class="per-bloco" data-descontos>
     <header class="ini-secao__topo"><h2>Descontos de todo mês</h2>
       <button type="button" class="ini-mais" data-desconto="">${icone('mais', 14)}<span class="rot">Desconto</span></button></header>
     ${lista.length ? html`<ul class="per-lista">${lista.map((d) => {
@@ -465,9 +465,10 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (folha && document.body.contains(folha.el)) folha.trocar(conteudo);
     else {
       folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => {
-        const noGuia = passo !== null;
+        const noGuia = passo !== null, noFim = noGuia && passo === passosAgora().length - 1;
         folha = null; passo = null;
         if (noGuia && raiz.isConnected) renderizar(); // a tela de trás só se redesenha no fim do passo a passo
+        if (noFim) destacarDescontos();
       } });
       folha.corpo.addEventListener('input', (e) => { formatarDigitacao(e.target); acertar(e.target.form); });
       aoTocar(folha.corpo, (el) => el.closest('[data-foto]'), (_, comDedo) => escolherArquivos(aoTrocarFoto, { titulo: 'Trocar foto', menu: comDedo || matchMedia('(pointer: coarse)').matches }));
@@ -526,6 +527,36 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     });
     document.body.append(foco);
     foco.querySelector('[data-comecar]').focus({ preventScroll: true });
+  }
+
+  /**
+   * Fim do passo a passo na CLT: por uns segundos o resto da tela escurece e "Descontos
+   * de todo mês" pulsa, para a pessoa saber que pode preencher ali. Qualquer toque encerra.
+   */
+  async function destacarDescontos() {
+    if (!raiz.isConnected || !dados.perfil.norte?.guia || dados.perfil.norte.descontos?.length) return;
+    await new Promise((r) => { setTimeout(r, 200); }); // a janela acaba de sair, e a tela volta a rolar
+    const bloco = raiz.querySelector('[data-descontos]');
+    if (!bloco) return;
+    const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    bloco.scrollIntoView({ block: 'center', behavior: parado ? 'auto' : 'smooth' });
+    const luz = document.createElement('div');
+    luz.className = 'per-luz';
+    luz.setAttribute('aria-hidden', 'true');
+    document.body.append(luz);
+    const folga = getComputedStyle(bloco).paddingLeft === '0px' ? 12 : 0; // no celular o bloco não tem cartão
+    const seguir = () => {
+      if (!luz.isConnected) return;
+      if (!bloco.isConnected) { sair(); return; }
+      const r = bloco.getBoundingClientRect();
+      Object.assign(luz.style, { left: `${r.left - folga}px`, top: `${r.top - folga}px`, width: `${r.width + 2 * folga}px`, height: `${r.height + 2 * folga}px` });
+      requestAnimationFrame(seguir);
+    };
+    const sair = () => { luz.remove(); removeEventListener('pointerdown', sair, true); removeEventListener('keydown', sair, true); };
+    luz.addEventListener('animationend', (e) => { if (e.target === luz && !e.pseudoElement) sair(); });
+    addEventListener('pointerdown', sair, true);
+    addEventListener('keydown', sair, true);
+    seguir();
   }
 
   const pronto = () => (recebeVariado(dados.perfil) ? 'Pronto. Agora é só lançar o que você recebe.' : 'Pronto. O Vard já calculou os seus meses.');
@@ -596,9 +627,11 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (!ok) { botao.disabled = false; return; }
     if (trocou) { trocou = false; abrirPasso(0); return; } // o novo regime tem as perguntas dele
     if (passo !== null && passo < passosAgora().length - 1) { abrirPasso(passo + 1); return; }
+    const noFim = passo !== null;
     passo = null;
     renderizar();
     folha?.fechar();
+    if (noFim) destacarDescontos();
   }
 
   async function mudarFoto(foto) {

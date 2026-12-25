@@ -40,6 +40,13 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 .per-foco__cartao { width: min(100%, 360px); display: grid; gap: var(--vao); padding: 24px 20px 16px; text-align: center; border-radius: 24px; background: var(--folha); color: var(--texto); }
 .per-foco__cartao p { font-size: 18px; line-height: 1.4; font-weight: 500; }
 
+/* Fim da configuração inicial: o resto escurece e os descontos pulsam duas vezes */
+.per-luz { position: fixed; z-index: 38; border-radius: 24px; pointer-events: none; box-shadow: 0 0 0 200vmax rgba(0,0,0,.72); animation: per-luz 3s ease both; }
+.per-luz::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--texto); animation: per-pulsa .95s .4s ease-in-out 2 both; }
+@keyframes per-luz { 0%, 100% { opacity: 0; } 13%, 82% { opacity: 1; } }
+@keyframes per-pulsa { 0%, 100% { opacity: 0; transform: scale(1); } 50% { opacity: 1; transform: scale(1.015); } }
+@media (prefers-reduced-motion: reduce) { .per-luz::after { animation: none; } }
+
 /* Passo a passo: fundo bem escuro e campos mais evidentes */
 .folha-fundo.folha-fundo--passos { background: rgba(0,0,0, calc(.8 * var(--folha-esmaece, 1))); animation: none; }
 .folha-fundo--passos .folha { --folha: #1B1B1B; --campo: #2A2A2A; }

@@ -1,4 +1,4 @@
-// Descontos de todo mês: lançar um que começou em meses que já passaram e ver a conta daqueles meses.
+// Descontos de todo mês: o destaque ao terminar a configuração inicial (só CLT), lançar um que começou em meses que já passaram e ver a conta daqueles meses.
 // Firebase falso. Uso: node tests/navegador/descontos.cjs <pasta-de-saida>
 const { preparar } = require('./comum.cjs');
 
@@ -15,7 +15,18 @@ const mesDe = (n) => { const h = new Date(), d = new Date(h.getFullYear(), h.get
     await pg.click('.folha .per-regime:has([value=CLT])'); await pg.click('.folha [type=submit]');
     await pg.waitForSelector('[data-form-folha=salario]'); await pg.fill('.folha [name=salario]', '350000');
     for (const id of ['contrato', 'pagamento', 'vale', 'adicionais', 'dependentes', 'tom', 'pin']) { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(350); }
-    await t.fecharFolha(pg);
+    await pg.click('.folha [data-fechar]');
+
+    // ---------- O destaque: o resto escurece, o bloco fica à vista e tudo volta sozinho ----------
+    await pg.waitForSelector('.per-luz'); const comeco = Date.now(); await pg.waitForTimeout(900);
+    const luz = await pg.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect(), a = r('.per-luz'), b = r('[data-descontos]');
+      return { opaca: getComputedStyle(document.querySelector('.per-luz')).opacity, emVolta: a.left <= b.left && a.top <= b.top && a.right >= b.right && a.bottom >= b.bottom, aVista: b.top >= 0 && b.bottom <= innerHeight, dentro: a.left >= 0 && a.right <= innerWidth };
+    });
+    t.conferir(luz.opaca === '1' && luz.emVolta && luz.aVista && luz.dentro, `${n}: destaque fora do lugar ${JSON.stringify(luz)}`);
+    await pg.screenshot({ path: `${process.argv[2] || 'prints'}/${n}-0-destaque.png` });
+    await pg.waitForSelector('.per-luz', { state: 'detached', timeout: 4000 });
+    t.conferir(Date.now() - comeco < 4500, `${n}: o destaque demorou a sair`);
 
     // ---------- Um desconto que começou três meses atrás ----------
     await pg.click('[data-desconto=""]'); await pg.waitForSelector('[data-form-folha=desconto]');
@@ -49,5 +60,16 @@ const mesDe = (n) => { const h = new Date(), d = new Date(h.getFullYear(), h.get
     }
     await ctx.close();
   }));
+
+  // ---------- PJ não tem descontos: nada escurece ----------
+  {
+    const { ctx, pg } = await t.abrir({ largura: 390, altura: 844, entrar: false, popup: 'nova' });
+    await pg.click('[data-prov=google]'); await t.passarApresentacao(pg);
+    await pg.waitForSelector('[data-form-folha=regime]'); await pg.click('.folha .per-regime:has([value=PJ])');
+    for (const id of ['ganhos', 'tom', 'pin']) { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(350); }
+    await pg.click('.folha [data-fechar]'); await pg.waitForTimeout(700);
+    t.conferir(!await pg.$('.per-luz'), 'PJ: apareceu o destaque dos descontos');
+    await ctx.close();
+  }
   await t.terminar();
 })().catch((e) => { console.error(e); process.exit(1); });
