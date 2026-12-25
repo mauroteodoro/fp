@@ -2,7 +2,7 @@
 // dois formatos de resposta e para quando a cota grátis acaba.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import servidor, { quemE, limparConversa, lerResposta, conversar, ouvir, mesmaFala } from '../../servidor/app.js';
+import servidor, { quemE, limparConversa, lerResposta, conversar, ouvir, comPausas, mesmaFala } from '../../servidor/app.js';
 
 const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
 const PROJETO = 'financas-pessoais-mauro';
@@ -70,6 +70,17 @@ test('a fala vira texto: a revisão só vale se não mexer no que foi dito', asy
   assert.equal(await ouvir({ run: (m) => (/whisper/.test(m) ? Promise.resolve({ text: dito }) : new Promise(() => {})) }, 'x', { espera: 5 }), dito); // demorou
   assert.ok(mesmaFala('paguei R$ 1.500,00 hoje', 'Paguei R$ 1500 hoje.'));
   await assert.rejects(ouvir({ run: async () => { throw new Error('4006: daily free allocation'); } }, 'x'), /4006/);
+});
+
+test('as pausas da fala vão marcadas, à parte do texto', async () => {
+  const w = (word, start, end) => ({ word, start, end });
+  const r = { text: ' ida à casa da Isa Natal na casa do tio', segments: [{ words: [w(' ida', 0, 0.2), w(' à', 0.2, 0.3), w(' casa', 0.3, 0.6), w(' da', 0.6, 0.7), w(' Isa', 0.7, 1)] }, { words: [w(' Natal', 1.9, 2.2), w(' na', 2.2, 2.3), w(' casa', 2.3, 2.6), w(' do', 2.6, 2.7), w(' tio', 2.7, 3)] }] };
+  assert.equal(comPausas(r), 'ida à casa da Isa ¶ Natal na casa do tio');
+  assert.equal(comPausas({ text: 'a b', segments: [{ text: 'a', start: 0, end: 1 }, { text: 'b', start: 1.8, end: 2 }] }), 'a ¶ b'); // só o tempo dos trechos
+  assert.equal(comPausas({ text: 'a b' }), '');
+  assert.equal(comPausas({ ...r, text: 'outra coisa' }), ''); // os tempos não batem com o texto
+  let pausas; const dito = await ouvir({ run: async () => r }, 'x', { lancamento: true, aoPausar: (p) => { pausas = p; } });
+  assert.deepEqual([dito, pausas], [r.text.trim(), comPausas(r)]);
 });
 
 test('fala curta não gasta a revisão, e sem crachá ninguém é ouvido', async () => {

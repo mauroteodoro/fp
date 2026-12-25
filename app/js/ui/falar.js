@@ -4,6 +4,7 @@
 // O som é colhido em amostras (AudioWorklet) e vira WAV aqui mesmo.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
+import { segurarTela } from './tela-acesa.js';
 import { TAXA, volume, reamostrar, soAVoz, paraWav, paraBase64 } from '../motor/fala.js';
 
 const LIMITE = 90;      // segundos de uma fala
@@ -44,7 +45,8 @@ async function abrirMicrofone(aoSom, aoCair) {
 export function ligarFala(caixa, { transcrever, aoTexto, aoMudar, aoFalhar, semCota }) {
   let vez = 0;          // muda a cada começo e fim: o que chegar atrasado é ignorado
   let mic = null, blocos = [], amostras = 0, vigia = 0, estado = 'parado';
-  const calar = () => { clearTimeout(vigia); mic?.soltar(); mic = null; };
+  let soltarTela = null;
+  const calar = () => { soltarTela?.(); soltarTela = null; clearTimeout(vigia); mic?.soltar(); mic = null; };
   const mudar = (e) => { estado = e; caixa.hidden = e === 'parado'; aoMudar(e !== 'parado'); };
   function cancelar() { vez += 1; calar(); blocos = []; if (estado !== 'parado') { mudar('parado'); caixa.replaceChildren(); } }
   const desistir = (motivo) => { cancelar(); aoFalhar(motivo); };
@@ -86,6 +88,7 @@ export function ligarFala(caixa, { transcrever, aoTexto, aoMudar, aoFalhar, semC
     }
     if (minha !== vez) { aberto.soltar(); return; } // fechou enquanto a permissão era pedida
     mic = aberto;
+    soltarTela = segurarTela();
     mudar('gravando');
     quadro(html`<span class="as-voz__barras" aria-hidden="true">${Array.from({ length: BARRAS }, () => html`<i></i>`)}</span><span class="as-voz__tempo">0:00</span>`,
       html`<button type="button" class="as-voz__bt as-voz__bt--ok" data-voz-pronto aria-label="Pronto, virar texto">${icone('pagar', 20)}</button>`);

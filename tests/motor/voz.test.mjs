@@ -172,3 +172,16 @@ test('pagar a fatura continua sendo dívida, e sai da conta', () => {
   const f = doc('paguei o cartão de crédito do Itaú 500 reais');
   assert.deepEqual([f.descricao, f.categoria, f.subcategoria, f.forma === 'credito', f.contaId], ['Fatura do cartão', 'Pagto. Dívida', 'Cartão de Crédito', false, 'i']);
 });
+
+test('datas ditas com nome não viram descrição, e a observação sai em tópicos', () => {
+  const f = (t) => { const x = doc(t); return [x.descricao, x.valor, x.dataLancamento, x.vencimento, x.pago, x.forma, x.contaId, x.observacao]; };
+  const obs = '• Ida à casa da Isa\n• Natal na casa do tio Rubens\n• Pagamento para a mãe';
+  const certo = ['Combustível', 14, '24/12/2026', '25/12/2026', false, 'pix', 'i', obs];
+  const comeco = 'combustível, R$ 14, data da compra, 24 de dezembro, data de vencimento, 25 de dezembro, ainda não paguei. Será no Pix, conta Itaú. Coloque nas observações: ';
+  for (const o of ['ida à casa da Isa, ponto final. Natal na casa do tio Rubens, ponto final. Pagamento para a mãe.',
+    'ida à casa da Isa ¶ Natal na casa do tio Rubens ¶ pagamento para a mãe', 'ida à casa da Isa. Natal na casa do tio Rubens. Pagamento para a mãe.',
+    'ida à casa da Isa, Natal na casa do tio Rubens, pagamento para a mãe']) assert.deepEqual(f(comeco + o), certo, o);
+  for (const t of ['a data da compra foi ontem e a data de vencimento é amanhã', 'data de hoje', 'comprado em 24/12 vencimento dia 25/12', 'data do pagamento 25 de dezembro']) assert.equal(doc(`combustível 14 reais, ${t}`).descricao, 'Combustível', t);
+  // uma lista de coisas continua sendo uma lista
+  assert.equal(doc('mercado 40 reais, observações: arroz, feijão e carne').observacao, 'Arroz, feijão e carne');
+});

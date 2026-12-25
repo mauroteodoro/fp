@@ -11,7 +11,7 @@ import { faturaDoMes, faturaAtual, faturaDaCompra, ultimaForma, FORMAS } from '.
 import { lerDataBR, dataBR, nomeMes, diasNoMes } from './datas.js';
 import { formatarMoeda, paraNumero } from './dinheiro.js';
 import { sugerirCategoria, falaDeDivida } from './categorizar.js';
-import { separarObservacao } from './observacao.js';
+import { separarObservacao, escreverObservacao } from './observacao.js';
 import { corrigirNomes } from './vocabulario.js';
 import { escreverMarcas, marcasEm } from './marcas.js';
 import { capitalizar, limparFala, semRecomeco } from './escrita.js';
@@ -407,7 +407,8 @@ function descricaoDe(original, contas = [], categorias = []) {
   tira(p('(?:(?:em|por|de) )?(?:at[ée] )?\\d+ ?(?:x|vezes|parcelas?|presta[çc](?:[ãa]o|[õo]es))(?: (?:mensais|iguais|fixas))*(?: (?:sem|com) juros)?(?: (?:de|por)(?: (?:r\\$ ?)?\\d[\\d.,]*)?(?: reais)?)?'), ' | ');
   tira(p('(?:(?:de |por )?cada(?: (?:parcela|uma|presta[çc][ãa]o))?|(?:por|a|na) (?:parcela|presta[çc][ãa]o))(?= *(?:\\||$))'), ' | ');
   // como se conta uma compra ("a compra foi feita no…", "data da compra…"): diz a data, não o item
-  tira(p('(?:(?:a|na|com|e) )*data (?:da |de |do )?(?:compra|lan[çc]amento|pagamento)(?: (?:foi|[ée]|era|ser[áa]))?'), ' | ');
+  tira(p('(?:(?:a|o|na|no|com|e|sendo) )*(?:data|dia) (?:da |de |do |para )?(?:o |a )?(?:compra|lan[çc]amento|pagamento|vencimento)(?: (?:foi|[ée]|era|ser[áa]|para|no|em))*'), ' | ');
+  tira(p('(?:(?:a|na|com|e) )*data(?: (?:de|do|da|[ée]|foi|ser[áa]))*(?= *(?:\\||$|(?:dia )?\\d|hoje|ontem|anteontem|amanh[ãa]))'), ' | ');
   tira(p('(?:(?:a|e|essa|esta|que) )*(?:compra )?(?:foi |foram |ser[áa] )(?:feit|realizad|efetuad|comprad|adquirid)[oa]s?'), ' | ');
   tira(p('(?:(?:a|e|essa|esta) )*compra (?:foi|[ée])|(?:que )?(?:eu )?(?:comprad|adquirid)[oa]s?|compra (?:feit|realizad|efetuad)a'), ' | ');
   tira(p('(?:que )?(?:custou|custa|saiu por|no total(?: de)?|ao todo|total de|(?:o )?pre[çc]o(?: (?:foi|[ée]))?(?: de)?)|(?:[àa] vista)|(?:sem|com) juros|dividid[oa]|(?:com )?(?:o )?(?:cart[ãa]o )?final \\d{4}'), ' | ');
@@ -433,17 +434,17 @@ function descricaoDe(original, contas = [], categorias = []) {
   tira(p('por favor|(?:na |a |com a )?descri[çc][ãa]o'), ' | ');
   tira(p('(?:ainda )?n[ãa]o (?:paguei|recebi|(?:foi|est[áa]|t[áa]) pag[oa])|j[áa] (?:paguei|recebi|(?:foi |est[áa] |t[áa] )?pag[oa])|vou pagar|vou receber|(?:conta )?a (?:pagar|receber)|pendente|em aberto'), ' | ');
   tira(p('(?:eu )?(?:gastei|paguei|comprei|torrei|recebi|ganhei|entrou|caiu)'), ' | ');
-  tira(new RegExp(`${L}(?:(?:que|com|o|a|e) )*venc(?:e|endo|imento)(?: (?:[ée]|no|para|pro|em|todo))*(?= (?:dia \\d|\\d|hoje|amanh[ãa]))|${L}(?:(?:com|e|sendo|a|na) )*(?:(?:1[ªa]?|primeira) parcela|primeiro (?:vencimento|pagamento))(?: (?:[ée]|no|para|pro|em|vence|ser[áa]|cai|vai|ser))*(?= (?:dia \\d|\\d|hoje|amanh[ãa]))`, 'giu'), ' | ');
+  tira(new RegExp(`${L}(?:(?:que|com|o|a|e) )*venc(?:e|eu|endo|imento)(?: (?:[ée]|foi|ser[áa]|no|para|pro|em|todo))*(?= (?:dia \\d|\\d|hoje|amanh[ãa]))|${L}(?:(?:com|e|sendo|a|na) )*(?:(?:1[ªa]?|primeira) parcela|primeiro (?:vencimento|pagamento))(?: (?:[ée]|no|para|pro|em|vence|ser[áa]|cai|vai|ser))*(?= (?:dia \\d|\\d|hoje|amanh[ãa]))`, 'giu'), ' | ');
   tira(p(`(?:(?:no|em|na|para|pra) )?(?:dia )?\\d{1,2}[ºo°]? de (?:${MESES.join('|').replace('marco', 'mar[çc]o')})(?: (?:de|do ano de) \\d{4})?`), ' | ');
   tira(p('hoje|ontem|anteontem|amanh[ãa]|reais|real|contos?|pilas?|r\\$'), ' | ');
-  tira(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' | ');
+  tira(p('(?:(?:no|em|na|para|pra) )?(?:dia )?\\d{1,2}\\/\\d{1,2}(?:\\/\\d{2,4})?'), ' | ');
   tira(p('(?:no )?dia \\d{1,2}|(?:parcelad[oa] )?(?:em )?\\d+ ?(?:x|vezes|parcelas)|parcelad[oa]|(?:todo|por|ao) m[êe]s|mensal|fix[oa]'), ' | ');
   tira(p('(?:eu )?(?:vou|vai|terei|quero|preciso|tenho que|queria|pode)(?: ter| pagar| receber| lan[çc]ar| anotar| adicionar| colocar| registrar| incluir)*(?: com)?(?: (?:um|uma))?(?: mais)?(?: (?:um|uma))?(?: nov[oa])?(?: (?:gasto|despesa|conta|entrada|receita))?(?: nov[oa])?'), ' | ');
 
   tira(p(`(?:(?:neste|nesse|este|esse|no|em) )?(?:m[êe]s de )?(?:${MESES.join('|').replace('marco', 'mar[çc]o')}) de \\d{4}`), ' | ');
 
   // "com a conta |", "| que foi", "por |": sobras coladas no que saiu
-  const SOBRA = '(?:com|no|na|em|de|do|da|por|para|pro|pra|pelo|pela|a|o|e|que|foi|era|[ée]|sendo|usando|via|minha|meu|conta|cart[ãa]o|banco|pagamento|pago)';
+  const SOBRA = '(?:com|no|na|em|de|do|da|por|para|pro|pra|pelo|pela|a|o|e|que|foi|era|[ée]|sendo|usando|via|minha|meu|conta|cart[ãa]o|banco|pagamento|pago|ser[áa]|vai ser|est[áa])';
   const antes = new RegExp(`(?:${L}${SOBRA}${R} *)+(?=\\||$)`, 'giu');
   const depois = new RegExp(`(\\||^)(?: *${L}(?:que|foi|era|[ée]|sendo|e)${R})+`, 'giu');
   for (let i = 0; i < 3; i++) t = t.replace(/\s+/g, ' ').trim().replace(antes, '').replace(depois, '$1');
@@ -619,7 +620,7 @@ export const separar = (fala, dados) => separarObservacao(fala, {
  */
 export function entenderFala(fala, dados, hoje = new Date(), { parcial = false, natureza = 'Despesa' } = {}) {
   const { resto, observacao } = separar(escreverMarcas(corrigirNomes(limparFala(fala), dados)), dados);
-  const original = semRecomeco(numerosFalados(resto));
+  const original = juntarDatas(semRecomeco(numerosFalados(resto)));
   const t = semAcento(original);
   const v = lerValor(t);
   if (!v && !parcial) return null;
@@ -630,15 +631,19 @@ export function entenderFala(fala, dados, hoje = new Date(), { parcial = false, 
   return falta.length > 1 ? null : { ...f, falta: falta[0] || '' };
 }
 
+/** "data de vencimento, 25 de dezembro": a pausa entre o nome da data e a data não separa as duas. */
+const juntarDatas = (texto) => texto.replace(/((?<![\p{L}])(?:data|dia|venc(?:e|eu|endo|imento)|parcela|comprad[oa]|compra|pagamento)(?: (?:da|de|do|para|o|a|compra|pagamento|lan[çc]amento|vencimento|[ée]|foi|ser[áa]|em|no|na|dia))*)\s*[,:.]\s*(?=(?:(?:no |em |[ée] |foi |ser[áa] )?(?:dia )?\d{1,2}(?:[ºo°]? de \p{L}|\/\d)|(?:no )?dia \d|hoje|ontem|anteontem|amanh[ãa]))/giu, '$1 ');
+
 const DATA_DITA = `(hoje|amanha|(?:dia )?\\d{1,2} de ${RE_MES}(?: (?:de|do ano de) \\d{4})?|dia \\d{1,2}|\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?)`;
-const RE_VENCE = new RegExp(`\\b(?:venc(?:e|endo|imento)|((?:1[ªa]?|primeira) parcela|primeiro (?:vencimento|pagamento)))(?: (?:e|no|para|pro|em|todo|vence|sera|cai|vai|ser))* ${DATA_DITA}`);
+const RE_VENCE = new RegExp(`\\b(?:(?:data|dia) (?:de |do |para )?(?:o )?pagamento|venc(?:e|eu|endo|imento)|((?:1[ªa]?|primeira) parcela|primeiro (?:vencimento|pagamento)))(?: (?:e|foi|no|na|para|pro|em|o|a|todo|vence|sera|cai|vai|ser|data|de))* ${DATA_DITA}`);
 /** "vence dia 10", "primeira parcela em 5 de janeiro": a próxima vez que esse dia chega. Devolve { data, resto, primeira } ou null. */
 function lerVencimento(t, hoje) {
   const x = t.match(RE_VENCE);
   const p = x && lerPeriodo(`vai ${x[2]}`, hoje);
   if (!p) return null;
   let d = p.de;
-  if (d < dia(hoje)) d = /^dia \d+$/.test(x[2]) ? new Date(d.getFullYear(), d.getMonth() + 1, d.getDate()) : /\d{4}|\/\d+\//.test(x[2]) ? d : new Date(d.getFullYear() + 1, d.getMonth(), d.getDate());
+  // "vencimento 20 de dezembro", dito no dia 25: já venceu, não é do ano que vem
+  if (d < dia(hoje) && (/^dia \d+$/.test(x[2]) || (dia(hoje) - d) / 864e5 > 45)) d = /^dia \d+$/.test(x[2]) ? new Date(d.getFullYear(), d.getMonth() + 1, d.getDate()) : /\d{4}|\/\d+\//.test(x[2]) ? d : new Date(d.getFullYear() + 1, d.getMonth(), d.getDate());
   return { data: dataBR(d), resto: t.replace(x[0], ' '), primeira: !!x[1] };
 }
 
@@ -696,7 +701,7 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
   const comeco = descricao.split(/ - | (?:com|no|na|nos|nas|em|para|pra|pro) /i)[0];
   const principal = comeco !== descricao && sugerirCategoria(comeco, { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita });
   const f = rascunho(dados, {
-    natureza: receita ? 'Receita' : 'Despesa', descricao, valor: v?.valor, forma, observacao: capitalizar(observacao),
+    natureza: receita ? 'Receita' : 'Despesa', descricao, valor: v?.valor, forma, observacao: escreverObservacao(observacao),
     ...(cat ? { categoria: cat.categoria, subcategoria: cat.subcategoria } : principal || {}),
     data: quando ? dataBR(quando) : '', primeira: !!venc?.primeira, tipoValor: v?.parcela ? 'parcela' : 'total',
     vencimento: venc?.data, pago: naoPago ? false : /\bja (paguei|recebi|(foi |esta |ta )?pag[oa])\b/.test(t) ? true : null,

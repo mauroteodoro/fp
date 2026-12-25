@@ -24,6 +24,7 @@ import { logoDoLancamento, logoDaEmpresa } from '../ui/logo-marca.js';
 import { COM_LOGO } from '../dados/logos.js';
 import { entenderFala } from '../motor/assistente.js';
 import { entenderTransferencia, pareceTransferencia } from '../motor/transferir.js';
+import { semPausas } from '../motor/observacao.js';
 import { precisaLapidar, juntarLapidado } from '../motor/lapidar.js';
 import { ouvir, EXEMPLO } from '../ui/voz.js';
 import { ligarFala } from '../ui/falar.js';
@@ -404,7 +405,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     if (el.observacao.value.trim()) linhas.push(['Observação', el.observacao.value.trim()]);
     folha.avancar(html`${topoFolha('Confirmar?')}
       <p class="conf-valor">${formatarMoeda(n > 1 && !transferencia ? docs.reduce((s, d) => s + paraNumero(d.valor), 0) : paraNumero(el.valor.value))}</p>
-      <div class="as-conf"><dl>${linhas.filter(([, v]) => v).map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></div>
+      <div class="as-conf"><dl>${linhas.filter(([, v]) => v).map(([k, v]) => html`<div><dt>${k}</dt><dd class="${v.includes('\n') ? 'topicos' : ''}">${v}</dd></div>`)}</dl></div>
       <div class="folha__acoes"><button type="button" class="botao botao--branco" data-lancar>${transferencia ? 'Confirmar transferência' : 'Confirmar lançamento'}</button>
         <button type="button" class="botao botao--vidro" data-corrigir>Corrigir</button></div>`);
     folha.corpo.querySelector('[data-corrigir]').addEventListener('click', () => folha.voltar());
@@ -461,7 +462,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     const form = fl.corpo.querySelector('form'), el = form.elements;
     aviso.textContent = 'Preenchido. Revisando o texto…';
     let novo = {};
-    try { novo = juntarLapidado(f, await lapidar(dito), dito, listaDeCategorias(dados)); } catch (e) { console.warn('Norte: revisão da fala', e?.code || e?.message); }
+    try { novo = juntarLapidado(f, await lapidar(semPausas(dito)), semPausas(dito), listaDeCategorias(dados)); } catch (e) { console.warn('Norte: revisão da fala', e?.code || e?.message); }
     if (!form.isConnected) { aviso.textContent = 'Preenchido. Confira e toque em Salvar.'; return; } // já está conferindo: nada muda por trás
     if (novo.descricao && el.descricao.value === f.descricao) el.descricao.value = novo.descricao;
     if (novo.observacao && el.observacao.value === f.observacao) el.observacao.value = el.observacao.dataset.falada = novo.observacao;
@@ -599,7 +600,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       aoMudar: (falando) => { if (!falando) quadro.remove(); },
       aoTexto: (texto) => {
         const r = receberFala(fl, texto);
-        if (r === false) ditar(fl, pergunta, `Não entendi “${texto}”.`);
+        if (r === false) ditar(fl, pergunta, `Não entendi “${semPausas(texto)}”.`);
         else if (r !== true) escutar(fl, r);
       },
       aoFalhar: (motivo) => ditar(fl, pergunta, motivo.replace(/ Use o microfone do teclado\.$/, '')),

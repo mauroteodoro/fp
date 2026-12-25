@@ -6,6 +6,7 @@ import { semAcento, lerValor, numerosFalados, separar, lerDia } from './assisten
 import { ehCofrinho } from './contas.js';
 import { corrigirNomes } from './vocabulario.js';
 import { limparFala, capitalizar } from './escrita.js';
+import { escreverObservacao } from './observacao.js';
 import { dataBR } from './datas.js';
 import { TERCEIRO } from './lancamentos.js';
 
@@ -149,7 +150,7 @@ export function entenderTransferencia(fala, dados, hoje = new Date(), antes = nu
   return {
     valor, origemId, destinoId, terceiroNome,
     data: antes && !dia ? antes.data : dataBR(quando), pago: antes && !dia ? antes.pago : !depois,
-    observacao: capitalizar(observacao) || antes?.observacao || '',
+    observacao: escreverObservacao(observacao) || antes?.observacao || '',
     falta: !origemId && !destinoId ? 'contas' : !origemId ? 'origem' : !destinoId ? 'destino' : !valor ? 'valor' : '',
   };
 }

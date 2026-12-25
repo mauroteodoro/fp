@@ -13,7 +13,7 @@ const NAO_E_ITEM = /\b(?:cartao|credito|debito|pix|parcelas?|parcelad[oa]|vezes|
 /** A descrição ou a observação ainda parece fala, ou ninguém sabe a categoria? */
 export function precisaLapidar(f) {
   const d = chave(f.descricao), o = chave(f.observacao);
-  return ENROLADA.test(d) || palavras(d).length > 7 || d.split(' - ').length > 2 || palavras(o).length > 7 || (f.categoria === 'Outros' && !f.subcategoria);
+  return ENROLADA.test(d) || palavras(d).length > 7 || d.split(' - ').length > 2 || (palavras(o).length > 7 && !f.observacao.includes('\n')) || (f.categoria === 'Outros' && !f.subcategoria);
 }
 
 /** Quantas letras mudam de uma palavra para a outra (para em 3). */
@@ -41,7 +41,7 @@ export function juntarLapidado(f, r, fala, categorias) {
   if (d && d !== f.descricao && d.length <= 80 && !NAO_E_ITEM.test(chave(d)) && foiDito(d, fala) && (ENROLADA.test(chave(f.descricao)) || palavras(f.descricao).length > 7 || f.descricao.split(' - ').length > 2)) saida.descricao = d;
   const o = capitalizar(r?.observacao || '');
   const antes = palavras(f.observacao);
-  if (o && antes.length && o !== f.observacao && foiDito(o, fala, Math.max(1, Math.floor(antes.length * 0.15))) && palavras(o).length >= antes.length * 0.6
+  if (o && antes.length && !f.observacao.includes('\n') && o !== f.observacao && foiDito(o, fala, Math.max(1, Math.floor(antes.length * 0.15))) && palavras(o).length >= antes.length * 0.6
     && palavras(f.observacao).filter((p) => /\d/.test(p)).every((p) => palavras(o).includes(p))) saida.observacao = o;
   if (f.categoria === 'Outros' && !f.subcategoria) {
     const c = categorias.find((x) => chave(x.nome) === chave(r?.categoria));

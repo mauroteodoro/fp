@@ -10,6 +10,8 @@ const ROTAS = async (ctx) => {
   await ctx.route('**/ia', (r) => r.fulfill({ status: 502, json: { erro: 'ia' } }));
   await ctx.addInitScript(() => {
     window.__mic = { volume: 0.2, abertos: 0, parados: 0 };
+    window.__tela = 0; // quantas travas de tela acesa estão valendo
+    Object.defineProperty(navigator, 'wakeLock', { value: { async request() { window.__tela += 1; return { async release() { window.__tela -= 1; } }; } } });
     navigator.mediaDevices.getUserMedia = async () => {
       if (window.__mic.nega) throw new DOMException('não', 'NotAllowedError');
       const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(), d = c.createMediaStreamDestination();
@@ -57,6 +59,7 @@ const ROTAS = async (ctx) => {
     await t.print(pg, `conversa-${tema}-${largura}`);
 
     await falar(2300);
+    t.conferir(await pg.evaluate(() => window.__tela) === 1, 'a tela pode apagar enquanto a pessoa fala');
     t.conferir(/não fica guardado/.test(await t.texto(pg, '.as-voz')), 'não diz para onde vai a voz');
     t.conferir(/0:0[12]/.test(await t.texto(pg, '.as-voz__tempo')), 'o tempo não anda');
     t.conferir(await pg.$eval('.as-voz__barras i:last-child', (e) => Number(e.style.transform.match(/[\d.]+/)?.[0]) > 0.3), 'as barras não seguem a voz');
@@ -68,6 +71,7 @@ const ROTAS = async (ctx) => {
     t.conferir((await valor()).startsWith('Quanto eu gastei no mercado este mês? E quanto'), `texto: ${await valor()}`);
     t.conferir(await pg.locator('.as-fala--voce').count() === 0, 'enviou sem a pessoa conferir');
     t.conferir(await pg.evaluate(() => window.__mic.abertos === window.__mic.parados), 'o microfone ficou ligado');
+    t.conferir(await pg.evaluate(() => window.__tela) === 0, 'a tela ficou presa acesa');
     await t.semVazar(pg, '.as', `texto falado ${largura}`); await t.print(pg, `conferir-${tema}-${largura}`);
 
     // falar de novo completa; descartar não muda nada

@@ -76,6 +76,7 @@ html { scrollbar-gutter: stable; }
 .folha__campos dd { text-align: right; }
 .folha__anexos { display: grid; gap: 8px; margin-top: 16px; }
 .anexo { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-radius: 14px; background: var(--sutil); border: 1px solid var(--borda); color: var(--gelo); font-size: 14px; }
+.folha dd.topicos { white-space: pre-line; text-align: left; }
 .conf-valor { margin: 18px 0 14px; font-size: 34px; line-height: 1.1; font-weight: 600; font-variant-numeric: tabular-nums; }
 .folha__acoes { display: grid; gap: 10px; margin-top: 20px; }
 body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)); }

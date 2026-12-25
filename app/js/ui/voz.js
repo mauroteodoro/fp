@@ -6,6 +6,7 @@
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
 import { ehAndroid } from './aparelho.js';
+import { segurarTela } from './tela-acesa.js';
 
 const iOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -22,7 +23,8 @@ export const EXEMPLO = '“Geladeira Electrolux R$ 4.000 em 10 parcelas no cart�
  */
 export function ouvir(caixa, aoFalar, pergunta = '', motivo = '', exemplo = EXEMPLO) {
   let rec = null, vigia = 0, vivo = true;
-  const parar = () => { vivo = false; clearTimeout(vigia); try { rec?.abort(); } catch { /* já parado */ } rec = null; caixa.replaceChildren(); };
+  const soltarTela = segurarTela(); // ouvindo ou no ditado do teclado
+  const parar = () => { vivo = false; soltarTela(); clearTimeout(vigia); try { rec?.abort(); } catch { /* já parado */ } rec = null; caixa.replaceChildren(); };
   const pulsar = () => {
     caixa.querySelector('.voz__bola')?.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.28)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' });
   };
