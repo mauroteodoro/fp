@@ -124,10 +124,10 @@ const TEXTOS = [
           t.conferir(/^Quando eu receber/.test(await copiado()) && (await copiado()).length < 330, `pedido curto: ${await copiado()}`);
           await t.semVazar(pg, '.guia', `pedido curto ${largura}`); await t.print(pg, `guia-curto-${tema}-${largura}`);
           await pg.click(`${ativa} [data-levar]`);
-          t.conferir(/destes apps: Itaú, Nubank, Inter, Mercado Pago, Revolut\. Procure/.test(await copiado()), `pedido só com os bancos da pessoa: ${await copiado()}`);
+          t.conferir(/destes apps: Itaú, Nubank, Inter, Mercado Pago, Revolut\. O nome/.test(await copiado()), `pedido só com os bancos da pessoa: ${await copiado()}`);
           await pg.waitForSelector(`${ativa} a[href^="shortcuts:"]`);
           const pedido = await copiado();
-          t.conferir(/Obter App/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
+          t.conferir(!/nome exato|contém/.test(pedido) && /Obter App/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
         }
         if (modo === 'ia' && i === 3) { // tocou no X: o plano B abre aqui, sobrevive à ida ao Atalhos e leva de volta ao pedido
           await pg.click(`${ativa} [data-guia-refazer]`);

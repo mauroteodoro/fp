@@ -20,6 +20,9 @@ const NAO_FOI = /\brecusad|\bnegad[oa]|\bnao (?:foi |pode ser |foi possivel )?(?
 const CODIGO = /\b(?:codigo|token|senha) (?:de|para|do) (?:seguranca|verificacao|confirmacao|acesso|autoriza|confirmar|validar)|\b(?:seu|o) (?:codigo|token) (?:e\b|:)|\bnao (?:compartilhe|informe) (?:este|esse|o|seu) codigo/;
 const DA_FATURA = /\bpagamento (?:da |de |do )?(?:sua |seu )?fatura\b|\bfatura\b.{0,60}\b(?:fech|venc|dispon|pag[ao]|aberta|atual|total|chegou)|\b(?:fech|venc|chegou|valor|total)\S* .{0,30}\bfatura\b/;
 
+// sem o valor, só estes contam dinheiro que andou ("você recebeu uma mensagem" não)
+const DE_DINHEIRO = /\b(?:pix|ted|transferencia|pagamento|compra|deposito|boleto|saque|estorno|reembolso|venda)\b|\b(?:debitad|creditad|estornad|reembolsad)/;
+
 // promessa ou convite no lugar de um fato
 const FALSO = /\brecebeu (?:um |uma |o |a |seu |sua |mais )?(?:nov[oa] |super )?(?:cupo[mn]|oferta|convite|proposta|desconto|beneficio|presente|limite|aumento)|\b(?:a cada|cada|toda|proxim[oa]s?|qualquer) (?:nova )?(?:compra|pix|transferencia|pagamento|venda|recarga)\b.{0,30}|\bpre-? ?aprovad[oa]s?/g;
 const CONVITE = /\bnao (?:perca|deixe|fique de fora)|\bganh(?:e|ar|em)\b|\baproveit(?:e|ar)\b|\bainda da tempo|\bultim[oa]s? (?:dias?|chances?|horas?)|\bso (?:hoje|ate)\b|\bconvid(?:e|ar)\b|\bindi(?:que|car)\b|\bsimul(?:e|ar)\b|\bcontrat(?:e|ar)\b|\bpeca (?:ja|agora|o seu|seu)|\bconcorr(?:a|er)\b|\bparticip(?:e|ar)\b|\bgarant(?:a|ir)\b|\bconheca\b|\bque tal\b|\bcorr(?:e|a) (?:que|para|pra)|\bcadastr(?:e|ar) (?:sua|seu|uma|a|o)\b|\binvista\b|\bantecip(?:e|ar)\b|\bparcel(?:e|ar) (?:sua|seu|em|a|o)\b|\bate r\$/;
@@ -53,7 +56,7 @@ export function peneirar(texto) {
   // uma frase inteira conta o fato, com o valor, sem negar nem convidar
   const certa = fatos.some((f, i) => aconteceu(f) && temValor(f) && !negada(partes[i]) && !convidaAntes(f));
   if (CODIGO.test(t) && !certa) return { tipo: 'nada' };
-  if (!temValor(t)) return positiva && convida(t) < 2 && !/\bfatura\b/.test(t) ? { tipo: 'barrada', motivo: 'Veio sem o valor' } : { tipo: 'nada' };
+  if (!temValor(t)) return positiva && !naoFoi && DE_DINHEIRO.test(t) && !convida(t) && !/\bfatura\b/.test(t) ? { tipo: 'duvida', motivo: 'Veio sem o valor' } : { tipo: 'nada' };
 
   if (naoFoi && !certa) return positiva ? { tipo: 'duvida', motivo: 'Confira se foi concluída' } : { tipo: 'barrada', motivo: 'Não foi concluída' };
   if (DA_FATURA.test(t) && !/\bcompra\b/.test(t)) {

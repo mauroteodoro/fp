@@ -24,15 +24,20 @@ const primeiroNome = (dados) => {
 
 // sem banco cadastrado, os mais comuns: os outros a pessoa põe no + do passo 2
 const COMUNS = ['nubank', 'inter', 'itau', 'bradesco', 'santander', 'caixa', 'mp', 'picpay'];
-const noAtalhos = (id) => (id === 'bb' ? 'Banco do Brasil (ou BB)' : ip.nomeDoApp(id));
+// na loja, o app do BTG é "BTG Pactual Banking"
+const OUTRO_NOME = { bb: 'Banco do Brasil (ou BB)', btg: 'BTG Pactual (ou BTG Banking)' };
+const noAtalhos = (id) => OUTRO_NOME[id] || ip.nomeDoApp(id);
 
 /** O pedido que a pessoa cola na IA do Atalhos, só com os bancos dela: com a lista inteira
  *  do Vard (20 nomes), a IA respondeu "Tente outra descrição." (25/12/2026). Ela costuma deixar
  *  "Entrada do Atalho" no lugar de App; não precisa trocar: numa notificação de verdade
- *  (Itaú, 24/12/2026) ela trouxe o nome do banco. */
+ *  (Itaú, 24/12/2026) ela trouxe o nome do banco. Sem "nome exato" (o iPhone pode dar ao app
+ *  um nome um pouco diferente, e a IA o pulava calada) e sem filtro de "R$" na mensagem (há banco
+ *  que põe o valor no título): um Pix no BTG não saiu do iPhone (25/12/2026). Quem separa o que
+ *  não é movimento é a peneira. */
 export const pedidoPara = (ids) => `Crie um atalho chamado Vard, com uma automação do tipo Notificação.
 
-Gatilho: quando eu receber uma notificação ${ids.length > 1 ? `de qualquer um destes apps: ${ids.map(noAtalhos).join(', ')}. Procure cada um pelo nome exato e adicione todos os que estão instalados neste iPhone. Pule os que não estão instalados, sem me perguntar.` : `do app ${noAtalhos(ids[0])}.`} Filtro: Mensagem contém "R$".
+Gatilho: quando eu receber uma notificação ${ids.length > 1 ? `de qualquer um destes apps: ${ids.map(noAtalhos).join(', ')}. O nome no iPhone pode ser um pouco diferente: procure pelo nome do banco e adicione todos os que estão instalados. Pule só os que não estão instalados, sem me perguntar.` : `do app ${noAtalhos(ids[0])}.`} Não use filtro: quero todas as notificações ${ids.length > 1 ? 'desses apps' : 'desse app'}.
 
 O atalho tem só duas ações:
 
@@ -47,7 +52,7 @@ Nenhuma delas pode ficar com o Tipo Texto.
 Execute imediatamente, sem pedir confirmação e sem mostrar nada na tela.`;
 
 /** Para quando a IA recusa o primeiro: a mesma coisa numa frase, com um banco só. Os outros entram no + do passo 2. */
-export const pedidoCurto = (ids) => `Quando eu receber uma notificação do app ${noAtalhos(ids[0])} com "R$" na mensagem, crie um texto com o app, o título e o corpo da notificação, separados por " | ", e envie por POST para ${EXEMPLO} com o corpo JSON {"fields": {"texto": {"stringValue": Texto}}}. Execute imediatamente.`;
+export const pedidoCurto = (ids) => `Quando eu receber uma notificação do app ${noAtalhos(ids[0])}, crie um texto com o app, o título e o corpo da notificação, separados por " | ", e envie por POST para ${EXEMPLO} com o corpo JSON {"fields": {"texto": {"stringValue": Texto}}}. Execute imediatamente.`;
 
 const juntar = (nomes) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]);
 
@@ -81,7 +86,7 @@ export function passosDoAtalho(dados) {
         { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', longe: true, tempo: 2800 }] },
       { titulo: 'Troque o endereço', texto: 'Apague só pelo teclado: o X do cartão tira a ação inteira. O endereço só recebe avisos, mas não mostre a ninguém.', levar: ['endereço', endereco[0][1]], errou: 'Tocou no X sem querer?', cenas: [
         { cena: () => ip.montado(), diz: 'Toque em Editar', longe: true, tempo: 1800 },
-        { cena: () => ip.verBancos(bancos), diz: 'Faltou algum banco seu? Toque no +', tempo: 3200, espia: true },
+        { cena: () => ip.verBancos(bancos), diz: 'Todos os seus bancos estão aqui? Se faltar, toque no +', tempo: 4200, espia: true },
         { cena: () => ip.acharEndereco(bancos), diz: 'Desça e toque em example.com', rola: true, seco: true, tempo: 1500 },
         { cena: () => ip.apagarEndereco('https://example.com'), diz: 'Apague pelo teclado, não pelo X', sobe: true, fica: true, olha: 0.6, tempo: 2600 },
         ...APAGANDO.map((t, i) => ({ cena: () => ip.apagarEndereco(t), seco: true, segura: true, olha: 0.6, tempo: 190, solta: i === APAGANDO.length - 1 })),
@@ -99,7 +104,6 @@ export function passosDoAtalho(dados) {
       { titulo: 'Abra Automação', texto: 'Puxe o painel de baixo para cima e toque em Automação.', tela: ip.acoes },
       { titulo: 'Escolha Notificação', texto: 'Role até a parte Apps e toque em Notificação, a do sino vermelho.', tela: ip.gatilhos },
       { titulo: 'Marque os seus apps', texto: `Toque em App e marque ${juntar(nomes)}.`, aproximado: true, tela: ip.escolherBancos },
-      { titulo: 'Deixe passar só o que tem valor', texto: 'Toque na seta depois dos apps e em Adicionar Filtro. Troque Título por Mensagem e escreva R$.', copiar: [['Filtro', 'R$']], tela: () => ip.porFiltro(ids) },
       { titulo: 'Adicione a ação Texto', texto: 'Na busca de baixo, escreva Texto e toque na ação com esse nome.', aproximado: true, tela: () => ip.procurar('Texto', 'app_texto', 'Texto') },
       { titulo: 'Coloque o que a notificação diz', texto: 'Insira a variável Notificação três vezes, com uma barra entre elas. Toque em cada uma e escolha App, Título e Corpo.', copiar: [['Barra', ' | ']], tela: () => ip.porVariaveis(ids) },
       { titulo: 'Ponha o começo e o fim', texto: 'Cole o começo antes de App e o fim depois de Corpo. Não digite: o teclado troca as aspas.', copiar: [['Começo', '{"fields":{"texto":{"stringValue":"'], ['Fim', '"}}}']], aproximado: true, tela: ip.porJson },
@@ -240,8 +244,8 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     montar(el, html`<div class="guia__festa"><div class="guia__selo" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i style="--a:${Math.round(i * 360 / 14)}deg;--d:${i % 2 ? 92 : 116}px"></i>`)}
         <svg viewBox="0 0 48 48"><path d="M14 25.5 21 32.5 35 17"/></svg></div>
       <h2 tabindex="-1">${nome ? `Parabéns, ${nome}!` : 'Parabéns!'}</h2>
-      <p class="guia__festa-diz">O Vard está ligado aos seus bancos.</p>
-      <p>Na próxima compra ou Pix que o banco avisar, o movimento aparece na Carteira. É só confirmar. O que o banco não avisar, lance à mão.</p></div>
+      <p class="guia__festa-diz">O atalho já fala com o Vard.</p>
+      <p>Agora teste cada banco: peça um Pix de R$ 0,01. O movimento aparece na Carteira para você confirmar. Se não aparecer, abra o atalho Vard e veja se o banco está na lista.</p></div>
       ${ligarNumero ? html`<div class="guia__fim"><button type="button" class="botao botao--branco" data-guia-numero>Mostrar o número no ícone</button><button type="button" class="botao botao--vidro" data-guia-fechar>Agora não</button></div>`
       : html`<button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`}`);
     el.classList.add('guia--festa');
