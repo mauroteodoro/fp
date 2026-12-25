@@ -19,7 +19,7 @@ export const MODELOS = { itau: 'em-pe', mp: 'em-pe', pagbank: 'em-pe', inter: 'e
 const arte = (desenho, bandeira, extra) => ({ arte: desenho, bandeira, ...extra });
 const EM_PE = { emPe: true };
 export const ESTILOS = {
-  itau: [['', 'Platinum laranja', { nivel: 'Platinum' }],
+  itau: [['', 'Platinum', { nivel: 'Platinum' }],
     ['uniclass', 'Uniclass Platinum', arte('uniclass', 'master', EM_PE)],
     ['empresas', 'Empresas', arte('empresas', 'master', EM_PE)],
     ['personnalite', 'Personnalité Signature', arte('signature', 'visa', { emPe: true, dono: true })],
@@ -31,7 +31,7 @@ export const ESTILOS = {
   inter: [['', 'Gold', arte('gold', 'master')],
     ['platinum', 'Platinum', arte('platinum', 'master')],
     ['empresas', 'Empresas', arte('empresas', 'master', { claro: true })],
-    ['prime', 'Prime Black', arte('prime', 'master', { pos: 'recuo' })]],
+    ['prime', 'Prime', arte('prime', 'master', { pos: 'recuo' })]],
   bradesco: [['', 'Neo Visa Platinum', arte('neo', 'visa')],
     ['elomais', 'Elo Mais', arte('elomais', 'elo')],
     ['elografite', 'Elo Grafite', arte('elografite', 'elo')],
@@ -43,7 +43,7 @@ export const ESTILOS = {
   nubank: [['', 'Roxinho', arte('roxinho', 'master', { emPe: true, dono: true })],
     ['empresas', 'Empresas', arte('empresas', 'master', { emPe: true, claro: true, dono: true })],
     ['ultravioleta', 'Ultravioleta', arte('ultravioleta', 'master', { emPe: true, dono: true })]],
-  picpay: [['', 'PicPay Card', arte('card', 'master', EM_PE)],
+  picpay: [['', 'Card', arte('card', 'master', EM_PE)],
     ['platinum', 'Platinum', arte('platinum', 'master', { emPe: true, claro: true })],
     ['empresas', 'Empresas', arte('empresas', 'master', EM_PE)],
     ['black', 'Black', arte('black', 'master', EM_PE)]],
@@ -51,7 +51,7 @@ export const ESTILOS = {
     ['gold', 'Gold', arte('gold', 'master', { dono: true, claro: true })],
     ['platinum', 'Platinum', arte('platinum', 'master', { dono: true })]],
   c6: [['', 'Carbon', arte('carbon', 'master', EM_PE)]],
-  next: [['', 'next Visa', arte('visa', 'visa', EM_PE)]],
+  next: [['', 'Visa', arte('visa', 'visa', EM_PE)]],
   btg: [['', 'Platinum', arte('platinum', 'master')],
     ['gold', 'Gold', arte('gold', 'master')],
     ['black', 'Black', arte('black', 'master')],
@@ -64,11 +64,11 @@ export const ESTILOS = {
   agibank: [['', 'Azul', arte('azul', 'master')],
     ['consignado', 'Consignado', arte('consignado', 'master')]],
   bmg: [['', 'Elo Mais', arte('mais', 'elo', EM_PE)],
-    ['consignado', 'Consignado Elo Mais', arte('consignado', 'elo', EM_PE)]],
-  xp: [['', 'XP Visa', arte('visa', 'visa', { dono: true })],
+    ['consignado', 'Consignado', arte('consignado', 'elo', EM_PE)]],
+  xp: [['', 'Visa', arte('visa', 'visa', { dono: true })],
     ['one', 'Infinite One', arte('one', 'visa', { dono: true, claro: true })]],
-  rico: [['', 'Rico Visa Infinite', arte('visa', 'visa', EM_PE)],
-    ['virtual', 'Rico virtual', arte('virtual', 'visa')]],
+  rico: [['', 'Visa Infinite', arte('visa', 'visa', EM_PE)],
+    ['virtual', 'Virtual', arte('virtual', 'visa')]],
   bb: [['', 'Ourocard Visa', arte('ourocard', 'visa', { emPe: true, claro: true })],
     ['gold', 'Ourocard Gold', arte('gold', 'visa', { emPe: true, claro: true })],
     ['platinum', 'Ourocard Platinum', arte('platinum', 'visa', { emPe: true, claro: true })],
@@ -91,18 +91,24 @@ export const formatoDe = (banco, estilo) => {
   return MODELOS[banco] || 'deitado';
 };
 
-/** Nome do modelo escolhido ("Prime", "Metal preto"); '' se o banco só tem um. */
-export const nomeDoModelo = (banco, estilo) => {
+/** Nome do modelo escolhido ("Prime", "Gold"); '' se o banco só tem um. No débito, sem o nível do crédito. */
+export const nomeDoModelo = (banco, estilo, tipo) => {
   const lista = estilosDoBanco(banco);
-  return lista.length > 1 ? (lista.find(([id]) => id === (estilo || '')) || lista[0])[1] : '';
+  if (lista.length < 2 || (tipo === 'debito' && detalhesDe(banco, estilo).nivel)) return '';
+  return (lista.find(([id]) => id === (estilo || '')) || lista[0])[1];
 };
 
 export const bandeiraPadrao = (banco, tipo) => (['agibank', 'btg', 'c6', 'inter', 'nubank', 'original', 'pan', 'picpay'].includes(banco) || (banco === 'itau' && tipo === 'debito') ? 'master' : banco in MODELOS ? 'visa' : 'master');
 
 const ARTE = '../assets/cartoes';
 const VISA = `<svg class="cc-visa" viewBox="0 8.2 24 7.6" role="img" aria-label="Visa"><path d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"/></svg>`;
-// o símbolo da Mastercard, igual em todos os cartões (os em vetor usam o mesmo)
-const MASTER = '<svg class="cc-master" viewBox="0 0 39 34.0" role="img" aria-label="Mastercard"><circle cx="11.94" cy="12.4" r="12" fill="#eb001b"/><circle cx="27.06" cy="12.4" r="12" fill="#f79e1b"/><path d="M19.5 3.08A12 12 0 0 1 19.5 21.72A12 12 0 0 1 19.5 3.08Z" fill="#ff5f00"/><g fill="currentColor"><path transform="translate(1.50 31.36) scale(0.00685 -0.00888)" d="M66 0V475H156V0ZM387 0V287Q387 340 354.5 370.5Q322 401 273 401Q240 401 214.0 387.0Q188 373 172.0 348.0Q156 323 156 288L119 306Q119 360 142.5 400.0Q166 440 207.0 462.5Q248 485 299 485Q349 485 389.5 463.0Q430 441 453.5 401.0Q477 361 477 306V0ZM708 0V287Q708 340 675.5 370.5Q643 401 595 401Q562 401 535.5 387.0Q509 373 493.0 348.0Q477 323 477 288L426 306Q429 361 455.5 400.5Q482 440 524.0 462.5Q566 485 616 485Q668 485 709.0 463.0Q750 441 774.5 401.0Q799 361 799 305V0Z"/><path transform="translate(7.35 31.36) scale(0.00685 -0.00888)" d="M268 -10Q203 -10 150.0 22.5Q97 55 66.5 111.0Q36 167 36 237Q36 307 66.5 363.0Q97 419 149.5 452.0Q202 485 268 485Q322 485 364.5 462.5Q407 440 433.0 400.5Q459 361 462 309V166Q459 115 433.5 75.0Q408 35 365.5 12.5Q323 -10 268 -10ZM283 75Q350 75 391.0 120.5Q432 166 432 237Q432 286 413.5 322.5Q395 359 361.0 379.5Q327 400 282 400Q237 400 202.5 379.0Q168 358 148.5 321.5Q129 285 129 238Q129 190 148.5 153.5Q168 117 203.0 96.0Q238 75 283 75ZM426 0V128L443 244L426 359V475H517V0Z"/><path transform="translate(11.34 31.36) scale(0.00685 -0.00888)" d="M217 -10Q177 -10 141.5 0.5Q106 11 76.0 30.5Q46 50 24 77L82 135Q108 103 142.0 87.5Q176 72 218 72Q260 72 283.0 86.5Q306 101 306 127Q306 153 287.5 167.5Q269 182 240.0 191.5Q211 201 178.5 210.5Q146 220 117.0 235.0Q88 250 69.5 276.0Q51 302 51 345Q51 388 72.0 419.5Q93 451 130.5 468.0Q168 485 221 485Q277 485 320.5 465.5Q364 446 392 407L334 349Q314 375 284.5 389.0Q255 403 218 403Q179 403 158.5 389.5Q138 376 138 352Q138 328 156.0 315.0Q174 302 203.5 293.0Q233 284 265.0 274.5Q297 265 326.0 249.0Q355 233 373.5 206.0Q392 179 392 135Q392 68 344.5 29.0Q297 -10 217 -10Z"/><path transform="translate(14.26 31.36) scale(0.00685 -0.00888)" d="M139 0V674H229V0ZM22 393V475H346V393Z"/><path transform="translate(16.78 31.36) scale(0.00685 -0.00888)" d="M286 -10Q215 -10 158.0 22.5Q101 55 68.0 111.0Q35 167 35 238Q35 308 67.5 364.0Q100 420 155.5 452.5Q211 485 280 485Q346 485 396.5 455.0Q447 425 475.5 372.0Q504 319 504 252Q504 242 503.0 230.5Q502 219 499 204H98V279H451L418 250Q418 298 401.0 331.5Q384 365 353.0 383.5Q322 402 278 402Q232 402 197.0 382.0Q162 362 143.0 326.0Q124 290 124 241Q124 191 144.0 153.5Q164 116 201.0 95.5Q238 75 286 75Q326 75 359.5 89.0Q393 103 417 131L475 72Q441 32 391.5 11.0Q342 -10 286 -10Z"/><path transform="translate(20.45 31.36) scale(0.00685 -0.00888)" d="M66 0V475H156V0ZM156 271 122 286Q122 377 164.0 431.0Q206 485 285 485Q321 485 350.0 472.5Q379 460 404 431L345 370Q330 386 312.0 393.0Q294 400 270 400Q220 400 188.0 368.0Q156 336 156 271Z"/><path transform="translate(23.32 31.36) scale(0.00685 -0.00888)" d="M283 -10Q213 -10 156.5 23.0Q100 56 67.5 112.5Q35 169 35 238Q35 308 67.5 364.0Q100 420 156.5 452.5Q213 485 283 485Q338 485 385.0 464.5Q432 444 466 405L406 345Q384 371 352.5 384.5Q321 398 283 398Q238 398 203.0 377.5Q168 357 148.0 321.0Q128 285 128 238Q128 191 148.0 155.0Q168 119 203.0 98.0Q238 77 283 77Q321 77 352.5 90.5Q384 104 407 130L466 70Q433 32 385.5 11.0Q338 -10 283 -10Z"/><path transform="translate(26.66 31.36) scale(0.00685 -0.00888)" d="M268 -10Q203 -10 150.0 22.5Q97 55 66.5 111.0Q36 167 36 237Q36 307 66.5 363.0Q97 419 149.5 452.0Q202 485 268 485Q322 485 364.5 462.5Q407 440 433.0 400.5Q459 361 462 309V166Q459 115 433.5 75.0Q408 35 365.5 12.5Q323 -10 268 -10ZM283 75Q350 75 391.0 120.5Q432 166 432 237Q432 286 413.5 322.5Q395 359 361.0 379.5Q327 400 282 400Q237 400 202.5 379.0Q168 358 148.5 321.5Q129 285 129 238Q129 190 148.5 153.5Q168 117 203.0 96.0Q238 75 283 75ZM426 0V128L443 244L426 359V475H517V0Z"/><path transform="translate(30.65 31.36) scale(0.00685 -0.00888)" d="M66 0V475H156V0ZM156 271 122 286Q122 377 164.0 431.0Q206 485 285 485Q321 485 350.0 472.5Q379 460 404 431L345 370Q330 386 312.0 393.0Q294 400 270 400Q220 400 188.0 368.0Q156 336 156 271Z"/><path transform="translate(33.52 31.36) scale(0.00685 -0.00888)" d="M267 -10Q201 -10 149.0 22.5Q97 55 66.5 111.0Q36 167 36 237Q36 307 66.5 363.0Q97 419 149.0 452.0Q201 485 267 485Q320 485 363.0 462.5Q406 440 432.5 400.5Q459 361 462 309V166Q459 115 433.0 75.0Q407 35 364.0 12.5Q321 -10 267 -10ZM282 75Q327 75 360.5 96.0Q394 117 413.0 153.5Q432 190 432 237Q432 286 412.5 322.0Q393 358 359.5 379.0Q326 400 281 400Q236 400 202.0 379.0Q168 358 148.5 321.5Q129 285 129 238Q129 190 148.5 153.5Q168 117 202.5 96.0Q237 75 282 75ZM517 0H426V128L443 244L426 359V714H517Z"/></g></svg>';
+// o símbolo da Mastercard, igual em todos os cartões (os em vetor usam o mesmo) e sem
+// o nome escrito: os cartões de verdade trazem só os dois círculos
+const MASTER = '<svg class="cc-master" viewBox="0 0 39 24.8" role="img" aria-label="Mastercard"><circle cx="11.94" cy="12.4" r="12" fill="#eb001b"/><circle cx="27.06" cy="12.4" r="12" fill="#f79e1b"/><path d="M19.5 3.08A12 12 0 0 1 19.5 21.72A12 12 0 0 1 19.5 3.08Z" fill="#ff5f00"/></svg>';
+// as marcas da Elo e da American Express, no lugar do nome digitado
+const ELO = '<svg class="cc-elo" viewBox="44 66 1218 383" role="img" aria-label="Elo"><path fill-rule="evenodd" d="M44 222H136A190 192 0 0 1 506 296H212A118 120 0 0 0 425 326L482 380A190 192 0 0 1 134 296H44Z M212 222H428A118 120 0 0 0 212 222ZM555 66H639V367H781V446H630A75 75 0 0 1 555 371Z M1172 222H1262V296H1172A192 192 0 1 1 1172 222Z M1097 257A114 114 0 1 0 869 257A114 114 0 0 0 1097 257Z"/></svg>';
+const AMEX = '<svg class="cc-amex" viewBox="0 0 24 24" role="img" aria-label="American Express"><path d="M16.015 14.378c0-.32-.135-.496-.344-.622-.21-.12-.464-.135-.81-.135h-1.543v2.82h.675v-1.027h.72c.24 0 .39.024.478.125.12.13.104.38.104.55v.35h.66v-.555c-.002-.25-.017-.376-.108-.516-.06-.08-.18-.18-.33-.234l.02-.008c.18-.072.48-.297.48-.747zm-.87.407l-.028-.002c-.09.053-.195.058-.33.058h-.81v-.63h.824c.12 0 .24 0 .33.05.098.048.156.147.15.255 0 .12-.045.215-.134.27zM20.297 15.837H19v.6h1.304c.676 0 1.05-.278 1.05-.884 0-.28-.066-.448-.187-.582-.153-.133-.392-.193-.73-.207l-.376-.015c-.104 0-.18 0-.255-.03-.09-.03-.15-.105-.15-.21 0-.09.017-.166.09-.21.083-.046.177-.066.272-.06h1.23v-.602h-1.35c-.704 0-.958.437-.958.84 0 .9.776.855 1.407.87.104 0 .18.015.225.06.046.03.082.106.082.18 0 .077-.035.15-.08.18-.06.053-.15.07-.277.07zM0 0v10.096L.81 8.22h1.75l.225.464V8.22h2.043l.45 1.02.437-1.013h6.502c.295 0 .56.057.756.236v-.23h1.787v.23c.307-.17.686-.23 1.12-.23h2.606l.24.466v-.466h1.918l.254.465v-.466h1.858v3.948H20.87l-.36-.6v.585h-2.353l-.256-.63h-.583l-.27.614h-1.213c-.48 0-.84-.104-1.08-.24v.24h-2.89v-.884c0-.12-.03-.12-.105-.135h-.105v1.036H6.067v-.48l-.21.48H4.69l-.202-.48v.465H2.235l-.256-.624H1.4l-.256.624H0V24h23.786v-7.108c-.27.135-.613.18-.973.18H21.09v-.255c-.21.165-.57.255-.914.255H14.71v-.9c0-.12-.018-.12-.12-.12h-.075v1.022h-1.8v-1.066c-.298.136-.643.15-.928.136h-.214v.915h-2.18l-.54-.617-.57.6H4.742v-3.93h3.61l.518.602.554-.6h2.412c.28 0 .74.03.942.225v-.24h2.177c.202 0 .644.045.903.225v-.24h3.265v.24c.163-.164.508-.24.803-.24h1.89v.24c.194-.15.464-.24.84-.24h1.176V0H0zM21.156 14.955c.004.005.006.012.01.016.01.01.024.01.032.02l-.042-.035zM23.828 13.082h.065v.555h-.065zM23.865 15.03v-.005c-.03-.025-.046-.048-.075-.07-.15-.153-.39-.215-.764-.225l-.36-.012c-.12 0-.194-.007-.27-.03-.09-.03-.15-.105-.15-.21 0-.09.03-.16.09-.204.076-.045.15-.05.27-.05h1.223v-.588h-1.283c-.69 0-.96.437-.96.84 0 .9.78.855 1.41.87.104 0 .18.015.224.06.046.03.076.106.076.18 0 .07-.034.138-.09.18-.045.056-.136.07-.27.07h-1.288v.605h1.287c.42 0 .734-.118.9-.36h.03c.09-.134.135-.3.135-.523 0-.24-.045-.39-.135-.526zM18.597 14.208v-.583h-2.235V16.458h2.235v-.585h-1.57v-.57h1.533v-.584h-1.532v-.51M13.51 8.787h.685V11.6h-.684zM13.126 9.543l-.007.006c0-.314-.13-.5-.34-.624-.217-.125-.47-.135-.81-.135H10.43v2.82h.674v-1.034h.72c.24 0 .39.03.487.12.122.136.107.378.107.548v.354h.677v-.553c0-.25-.016-.375-.11-.516-.09-.107-.202-.19-.33-.237.172-.07.472-.3.472-.75zm-.855.396h-.015c-.09.054-.195.056-.33.056H11.1v-.623h.825c.12 0 .24.004.33.05.09.04.15.128.15.25s-.047.22-.134.266zM15.92 9.373h.632v-.6h-.644c-.464 0-.804.105-1.02.33-.286.3-.362.69-.362 1.11 0 .512.123.833.36 1.074.232.238.645.31.97.31h.78l.255-.627h1.39l.262.627h1.36v-2.11l1.272 2.11h.95l.002.002V8.786h-.684v1.963l-1.18-1.96h-1.02V11.4L18.11 8.744h-1.004l-.943 2.22h-.3c-.177 0-.362-.03-.468-.134-.125-.15-.186-.36-.186-.662 0-.285.08-.51.194-.63.133-.135.272-.165.516-.165zm1.668-.108l.464 1.118v.002h-.93l.466-1.12zM2.38 10.97l.254.628H4V9.393l.972 2.205h.584l.973-2.202.015 2.202h.69v-2.81H6.118l-.807 1.904-.876-1.905H3.343v2.663L2.205 8.787h-.997L.01 11.597h.72l.26-.626h1.39zm-.688-1.705l.46 1.118-.003.002h-.915l.457-1.12zM11.856 13.62H9.714l-.85.923-.825-.922H5.346v2.82H8l.855-.932.824.93h1.302v-.94h.838c.6 0 1.17-.164 1.17-.945l-.006-.003c0-.78-.598-.93-1.128-.93zM7.67 15.853l-.014-.002H6.02v-.557h1.47v-.574H6.02v-.51H7.7l.733.82-.764.824zm2.642.33l-1.03-1.147 1.03-1.108v2.253zm1.553-1.258h-.885v-.717h.885c.24 0 .42.098.42.344 0 .243-.15.372-.42.372zM9.967 9.373v-.586H7.73V11.6h2.237v-.58H8.4v-.564h1.527V9.88H8.4v-.507"/></svg>';
+const MARCAS = { master: MASTER, visa: VISA, elo: ELO, amex: AMEX };
 const ONDA = '<svg class="cc-onda" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8.500a5 5 0 0 1 0 7M9.500 6a9 9 0 0 1 0 12M14 3.500a13 13 0 0 1 0 17"/></svg>';
 
 const chip = (metal, emPe) => {
@@ -141,7 +147,7 @@ const numero = (c) => `<span class="cc-final">•••• ${String(c.final).rep
 function miolo(banco, c, conta, dono) {
   const debito = c.tipo === 'debito';
   const bandeira = c.bandeira || bandeiraPadrao(banco, c.tipo);
-  const marca = bandeira === 'master' ? MASTER : bandeira === 'visa' ? VISA : bandeira === 'elo' || bandeira === 'amex' ? `<b class="cc-elo">${bandeira}</b>` : '';
+  const marca = MARCAS[bandeira] || '';
   const tipo = debito ? 'débito' : 'crédito';
   const nivel = debito ? '' : detalhesDe(banco, c.estilo).nivel; // "Platinum" é de crédito
   if (banco === 'itau') {
@@ -219,6 +225,6 @@ export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = 
     <span class="cc__brilho" aria-hidden="true"></span>
     ${logo ? html`<img class="cc-logo cc-logo--${banco}" src="${logo}" alt="${nome}">` : html`<b class="cc-banco">${conta?.nome || nome}</b>`}
     <small class="cc-tipo">${c.tipo === 'debito' ? 'débito' : 'crédito'}</small>${seguro(chip('ouro'))}${seguro(ONDA)}
-    ${seguro(bandeira === 'master' ? MASTER : bandeira === 'visa' ? VISA : bandeira === 'elo' || bandeira === 'amex' ? `<b class="cc-elo">${bandeira}</b>` : '')}
+    ${seguro(MARCAS[bandeira] || '')}
     ${seguro(numero(c))}</span></span>`;
 }

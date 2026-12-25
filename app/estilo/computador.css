@@ -149,9 +149,12 @@
   .com-barra .cal-resumo :is(dt, dd small) { font-size: 13px; }
   .com-barra .cal-fita { top: 79px; margin: var(--vao) -8px; padding: 6px 8px; }
   .com-barra .cal-fita__dias { grid-auto-columns: minmax(0, 1fr); overflow: visible; }
-  .com-barra .cal-vaga { display: none; }
+  .com-barra .cal-fita .cal-vaga { display: none; } /* na folhinha as vagas ficam: são elas que põem o dia 1 no dia da semana certo */
+  .com-barra .calendario .extrato > .cal-chave { flex: none; margin: var(--vao) 0 0 auto; }
+  .com-barra .cal-folhinha { padding: 18px 16px 16px; }
   .com-barra .cal-dia { margin: 0 1px; border-radius: 14px; }
   .com-barra .cal-dia b { font-size: 17px; }
+  .com-barra .cal-folhinha .cal-dia b { font-size: 21px; }
   .com-barra .cal-dia small { font-size: 11px; }
   .com-barra .cal-dia__marcas i { width: 9px; }
   .com-barra .cal-secao { scroll-margin-top: 186px; }

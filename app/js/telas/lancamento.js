@@ -86,7 +86,7 @@ const ORIGENS = new Set(Object.values(SALDOS));
 // ---------- Como foi pago ----------
 
 const modelo = (dados, c) => {
-  const nome = nomeDoModelo(bancoValido(dados.contas.find((x) => x.id === c.contaId) || {}), c.estilo);
+  const nome = nomeDoModelo(bancoValido(dados.contas.find((x) => x.id === c.contaId) || {}), c.estilo, c.tipo);
   return nome ? ` ${nome}` : '';
 };
 const rotuloCartao = (dados, c) => `${c.apelido ? `${c.apelido} · ` : ''}${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}${modelo(dados, c)} •••• ${c.final}`;
