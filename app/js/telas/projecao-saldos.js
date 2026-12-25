@@ -41,7 +41,7 @@ export const contaDoSaldo = (s) => html`
     <div class="ini-conta-mes__total"><dt>${rotulo(s)}${confirmado(s) ? '' : html`<small>projeção</small>`}</dt><dd class="${cor(s)}">${valor(Math.abs(s.saldo))}</dd></div>
   </dl>`;
 
-export function abrirProjecao(dados, { ano, mes, tipo }) {
+export function abrirProjecao(dados, { ano, mes, tipo, sobre = false }) {
   const s = saldosDoMes(dados, ano, mes).find((x) => x.tipo === tipo);
   if (!s) return;
   abrirFolha(html`
@@ -55,5 +55,5 @@ export function abrirProjecao(dados, { ano, mes, tipo }) {
         <span class="ini-item__texto">${l.descricao}${l.pago ? html` <small>${l.receita ? 'recebido' : 'pago'}</small>` : ''}</span>
         <span class="${l.receita ? 'entra' : 'sai'}">${l.receita ? '+' : '−'}${valor(l.valor)}</span></li>`;
     })}</ul>` : html`<p class="ini-nota">Nenhuma despesa lançada para este dinheiro. Conforme você lança, a sobra se ajusta.</p>`}
-    <p class="ini-nota">${icone('ajuda', 14)} É uma projeção: ela se confirma quando você recebe e paga o que está na lista.</p>`, { rotulo: s.nome });
+    <p class="ini-nota">${icone('ajuda', 14)} É uma projeção: ela se confirma quando você recebe e paga o que está na lista.</p>`, { rotulo: s.nome, sobre });
 }

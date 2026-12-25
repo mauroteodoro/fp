@@ -24,7 +24,7 @@ const ic = (nome, t, estilo = '') => {
   return html`<i class="ip-ic" style="width:${w}px;height:${w}px;background-position:-${x}px -${y}px;zoom:${t / w};${estilo}"></i>`;
 };
 /** O ícone do app Atalhos, para a pessoa reconhecer no botão. */
-export const iconeDoAtalhos = (t) => ic('app_atalho', t);
+export const iconeDoAtalhos = (t) => html`<img class="ip-appatalhos" src="guia/atalhos.svg" width="${t}" height="${t}" alt="">`;
 export const em = (x, y, conteudo) => html`<span class="ip-em" style="${lugar(x, y)}">${conteudo}</span>`;
 /** Texto de uma linha: `y` é o meio da letra maiúscula, como medido no print. */
 export const tx = (texto, x, y, { t = 51, p = 400, cor = 'texto', meio = false, fim = false } = {}) => html`<span class="ip-tx" style="${fim ? `right:${LARGURA - x}px` : `left:${x}px`};top:${y - 50}px;font-size:${t}px;font-weight:${p};color:var(--ip-${cor})${meio ? ';transform:translateX(-50%)' : ''}">${texto}</span>`;
@@ -193,7 +193,7 @@ const DO_VARD = ['https://', ...(SERVIDOR ? [`${CASA}/`] : [`${CASA}/v1/`, 'proj
 const atalho = (ids, url, alvo = '') => editor(350, html`${receber}${automacao(ids, { alvo })}${textoDaIA()}${fio}${url}`, { cab: cabVard });
 
 /** O editor aberto, com os bancos que a IA achou. */
-export const verBancos = (ids) => atalho(ids, enderecoEm(DE_EXEMPLO), 'mais');
+export const verBancos = (ids) => atalho(ids, enderecoEm(DO_VARD), 'mais');
 /** O fim do editor, com o teclado aberto. */
 const comTeclado = (url, alvo, menu = '', y = 330) => tela(html`<div class="ip-rolo" style="top:${y}px">${automacao([], { so: true })}${textoDaIA()}${fio}${url}</div>${menu}${cabVard}${tecladoUrl(alvo)}`);
 export const acharEndereco = (ids) => atalho(ids, enderecoEm(DE_EXEMPLO, { alvo: true }));

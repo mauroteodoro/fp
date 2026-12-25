@@ -257,7 +257,7 @@ const { preparar } = require('./comum.cjs');
     await ir(pg, 'extrato'); await pg.click('[data-aba=entradas]');
     conferir((await textos(pg, '.ext-linha__texto b')).filter((x) => x === 'Vale').length === 1, 'vale em dobro no extrato');
     // Mês que vem: a projeção de cada dinheiro, e editar só o previsto do mês.
-    await pg.click('.ext-mes [data-mes="1"]'); await pg.waitForSelector('[data-projecao=vale]');
+    await pg.click('.ext-mes [data-mes="1"]'); await pg.waitForSelector('[data-projecao=vale]', { state: 'attached' });
     const antes = await texto(pg, '[data-projecao=vale]');
     await print(pg, 'extrato-projecao');
     await abrirFolha(pg, '[data-receber=vale]');
@@ -270,7 +270,7 @@ const { preparar } = require('./comum.cjs');
     conferir(novo?.recebimento === 'vale' && !novo.pago && novo.vencimento === '15/01/2027', 'previsto editado errado: ' + JSON.stringify(novo));
     conferir((await textos(pg, '.ext-linha__texto b')).filter((x) => x === 'Vale').length === 1, 'vale editado em dobro');
     conferir(await texto(pg, '[data-projecao=vale]') !== antes, 'projeção não acompanhou o valor');
-    await abrirFolha(pg, '[data-projecao=salario]'); await print(pg, 'projecao-salario'); await fecharFolha(pg);
+    await abrirFolha(pg, '[data-ver-resumo]'); await pg.click('.folha [data-projecao=salario]'); await pg.waitForTimeout(400); await print(pg, 'projecao-salario'); await fecharFolha(pg);
     await ir(pg, 'salario'); await print(pg, 'salario-projecao');
     await ctx.close();
   }
