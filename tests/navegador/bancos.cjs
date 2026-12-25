@@ -28,6 +28,11 @@ const { preparar } = require('./comum.cjs');
     conferir((await vistos()).length === antes, `${n}: limpar a busca volta à lista`);
     await pg.click('.folha [data-todos-bancos]');
     conferir((await vistos()).length === await pg.locator('.folha [data-banco]').count(), `${n}: "Ver todos" mostra todos`);
+    // ao rolar, o campo sobe junto: parado, ficava por cima dos logos
+    const topo = () => pg.$eval(busca, (e) => e.getBoundingClientRect().top);
+    const parado = await topo();
+    await pg.locator('.folha [data-banco]').last().scrollIntoViewIfNeeded(); await pg.waitForTimeout(150);
+    conferir(await topo() < parado - 200, `${n}: o campo de busca rola com a lista`);
     await print(pg, `${n}-todos`, true);
     // [valor da opção, banco]: quem já tem conta nos dados de teste vem com o id da conta
     const opcoes = (await pg.$$eval('.cc-bancos label', (l) => l.map((x) => [x.querySelector('input').value, x.querySelector('img')?.src.match(/([a-z0-9]+)\.png/)?.[1]]))).filter(([, b]) => b && (!so.length || so.includes(b)));
