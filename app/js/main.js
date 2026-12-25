@@ -18,7 +18,7 @@ import { montarInvestimentos } from './telas/investimentos.js';
 import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas, reenviarPendentes } from './dados/gravacao.js';
 import { temPendentes, entregue, insistir, quantasPedidas } from './dados/fila.js';
-import { aplicarPreferencias, lembrar } from './dados/preferencias.js';
+import { aplicarPreferencias, eraDeOutraConta, lembrar } from './dados/preferencias.js';
 import { limparCopias } from './dados/copia.js';
 import { ligarTaxas } from './dados/taxas.js';
 import { ligarReflexo } from './ui/reflexo.js';
@@ -375,6 +375,7 @@ const atualizarRede = ligarRede(app, () => dadosAtuais);
 function mostrarDados(dados) {
   dadosAtuais = dados;
   reenviarPendentes(dados);
+  if (eraDeOutraConta(dados)) esquecerBloqueio(); // o PIN de quem usava antes não vale para esta conta
   aplicarPreferencias(dados, { entrou: veioDoLogin });
   // sem nome cadastrado, não usa o começo do e-mail como nome
   definirNome(app, dados.perfil?.nome || dados.conta?.nome);

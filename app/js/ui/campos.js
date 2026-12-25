@@ -8,8 +8,9 @@ import { formatarNumero, arredondar } from '../motor/dinheiro.js';
 export const nHoras = (n) => String(arredondar(n)).replace('.', ',');
 
 const ajuda = (dica) => (dica ? html`<small class="suave">${dica}</small>` : '');
-export const campoMoeda = (nome, rotulo, v, { dica, exemplo = '0,00' } = {}) => html`
-  <label class="campo"><span>${rotulo}</span><div class="campo__caixa"><small>R$</small><input name="${nome}" inputmode="numeric" data-moeda value="${v ? formatarNumero(v) : ''}" placeholder="${exemplo}" autocomplete="off"></div>${ajuda(dica)}</label>`;
+/** `direto`: digita-se no próprio campo, sem abrir a calculadora. */
+export const campoMoeda = (nome, rotulo, v, { dica, exemplo = '0,00', direto = false } = {}) => html`
+  <label class="campo"><span>${rotulo}</span><div class="campo__caixa ${direto ? 'campo__caixa--direto' : ''}"><small>R$</small><input name="${nome}" inputmode="numeric" data-moeda ${direto ? 'data-direto' : ''} value="${v ? formatarNumero(v) : ''}" placeholder="${exemplo}" autocomplete="off"></div>${ajuda(dica)}</label>`;
 export const campoNumero = (nome, rotulo, v, sufixo, { dica, exemplo = '0' } = {}) => html`
   <label class="campo"><span>${rotulo}</span><div class="campo__caixa"><input name="${nome}" inputmode="decimal" data-numero value="${v ? nHoras(v) : ''}" placeholder="${exemplo}" autocomplete="off"><small>${sufixo}</small></div>${ajuda(dica)}</label>`;
 export const campoTexto = (nome, rotulo, v, exemplo) => html`

@@ -22,14 +22,16 @@ const { preparar } = require('./comum.cjs');
     await passo(pg, 'ganhos');
     const folha = await texto(pg, '.folha');
     conferir(!/Cidade|horas extras|Salário bruto|dia útil anterior/.test(folha) && !(await pg.isVisible('.folha [name=diaSalario]')), `${n}: pergunta de CLT no PJ: ${folha}`);
-    conferir((await pg.$$('.per-passos i')).length === 3, `${n}: passos do PJ`);
+    conferir((await pg.$$('.per-passos i')).length === 4, `${n}: passos do PJ`);
     await print(pg, `${n}-2-ganhos`); await semVazar(pg, '.folha', `${n} ganhos`);
     await marcar(pg, 'fixo'); await print(pg, `${n}-2-ganhos-fixo`);
+    await pg.click('.folha [name=salario]'); conferir(!(await pg.$('.calc')), `${n}: calculadora no valor do PJ`);
     await pg.click('.folha [type=submit]'); await espera(pg);
     conferir(await pg.$('[data-form-folha=ganhos]'), `${n}: passou sem o valor do contrato`);
     await marcar(pg, 'variado');
     await passo(pg, 'tom'); // sem média: é opcional
-    await enviar(pg);
+    await passo(pg, 'pin');
+    await pg.click('.folha [type=submit]'); await pg.waitForSelector('.bloqueio'); for (const d of '25802580') { await pg.click(`.bloqueio [data-n="${d}"]`); await pg.waitForTimeout(250); } await pg.waitForSelector('.folha', { state: 'detached' }); await espera(pg);
     const pn = await ultima(pg, 'perfilNorte');
     conferir(pn.guia === true && pn.recebePJ === 'variado' && !pn.mediaPJ && (await ultima(pg, 'perfil')).regime === 'PJ', `${n}: gravou errado: ${JSON.stringify(pn)}`);
     conferir(await texto(pg, '.barra-telas a[href="#/salario"]') === 'Simulador', `${n}: nome da aba`);

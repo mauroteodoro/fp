@@ -41,12 +41,16 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 .per-foco__cartao p { font-size: 18px; line-height: 1.4; font-weight: 500; }
 
 /* Passo a passo: fundo bem escuro e campos mais evidentes */
-.folha-fundo.guia { background: rgba(0,0,0, calc(.8 * var(--folha-esmaece, 1))); animation: none; }
-.guia .folha { --folha: #1B1B1B; --campo: #2A2A2A; }
-[data-tema="claro"] .guia .folha { --folha: #E9E6DF; --campo: #FFFFFF; background: var(--folha); }
-.guia .campo > :is(select, input), .guia .campo__caixa, .guia .valor-campo, .guia .interruptor { background-color: var(--campo); border: 1px solid var(--borda-forte); }
-.guia .valor-campo, .guia .interruptor { border-radius: 16px; padding: 12px 14px; }
-.guia .campo > span:first-child { font-weight: 600; color: var(--texto); }
+.folha-fundo.folha-fundo--passos { background: rgba(0,0,0, calc(.8 * var(--folha-esmaece, 1))); animation: none; }
+.folha-fundo--passos .folha { --folha: #1B1B1B; --campo: #2A2A2A; }
+[data-tema="claro"] .folha-fundo--passos .folha { --folha: #E9E6DF; --campo: #FFFFFF; background: var(--folha); }
+.folha-fundo--passos .campo > :is(select, input), .folha-fundo--passos .campo__caixa, .folha-fundo--passos .valor-campo, .folha-fundo--passos .interruptor { background-color: var(--campo); border: 1px solid var(--borda-forte); }
+.folha-fundo--passos .valor-campo, .folha-fundo--passos .interruptor { border-radius: 16px; padding: 12px 14px; }
+.folha-fundo--passos .campo__caixa--direto { height: 60px; gap: 10px; }
+.folha-fundo--passos .campo__caixa--direto small { font-size: 16px; }
+.folha-fundo--passos .campo__caixa--direto input { font-size: 24px; line-height: 32px; font-weight: 500; caret-color: var(--texto); }
+.campo__caixa--direto input:focus::placeholder { color: transparent; } /* o cursor não encosta no 0,00 */
+.folha-fundo--passos .campo > span:first-child { font-weight: 600; color: var(--texto); }
 
 /* Folhas */
 .per-foto { display: grid; justify-items: center; gap: 12px; padding: 6px 0; }

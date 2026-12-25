@@ -112,7 +112,7 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForTimeout(200);
     await ir(pg, 'perfil');
     if (await pg.$('.per-guia')) {
-      await pg.click('.per-foco [data-comecar]'); await pg.waitForSelector('.folha-fundo.guia [data-form-folha=regime]');
+      await pg.click('.per-foco [data-comecar]'); await pg.waitForSelector('.folha-fundo--passos [data-form-folha=regime]');
       conferir(!(await pg.$('.per-foco')), 'destaque ficou por cima do passo a passo');
     }
     await ctx.close();
@@ -131,11 +131,25 @@ const { preparar } = require('./comum.cjs');
     await pg.click('.folha .per-regime:has([value=CLT])'); await pg.click('.folha [type=submit]'); await pg.waitForSelector('[data-form-folha=salario]'); await pg.waitForTimeout(400);
     await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
     conferir(await pg.$('[data-form-folha=salario]'), 'passou sem salário');
-    await pg.fill('.folha [name=salario]', '400000');
+    // o valor se digita no campo, sem calculadora
+    await pg.click('.folha [name=salario]'); await pg.waitForTimeout(150);
+    conferir(!(await pg.$('.calc')) && await pg.getAttribute('.folha [name=salario]', 'inputmode') === 'numeric', 'a calculadora abriu na configuração inicial');
+    await pg.keyboard.type('400000');
+    conferir(await pg.inputValue('.folha [name=salario]') === '4.000,00', 'salário digitado: ' + await pg.inputValue('.folha [name=salario]'));
     const continuar = async (id) => { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(150); };
     await continuar('contrato'); await continuar('pagamento'); await continuar('vale');
     await print(pg, 'guia-4');
-    await continuar('adicionais'); await conferirAdicionais(pg, 'guia'); await continuar('dependentes'); await continuar('tom'); await salvar(pg);
+    await continuar('adicionais'); await conferirAdicionais(pg, 'guia'); await continuar('dependentes'); await continuar('tom'); await continuar('pin');
+    // o PIN é o último passo: cancelar volta para ele, fechar deixa o lembrete no Perfil
+    await pg.waitForTimeout(300); await print(pg, 'guia-pin'); await semVazar(pg, '.folha', 'passo do PIN');
+    await pg.click('.folha [type=submit]'); await pg.click('.bloqueio [data-lado]'); await pg.waitForSelector('.bloqueio', { state: 'detached' });
+    conferir(await pg.isEnabled('[data-form-folha=pin] [type=submit]'), 'cancelar o PIN travou o passo');
+    await fecharFolha(pg);
+    conferir(/Falta só criar o seu PIN/.test(await texto(pg, '.per-guia')), 'fechou sem PIN e o Perfil não lembra');
+    await pg.click('[data-criar-pin]'); await pg.waitForSelector('.bloqueio');
+    for (const d of '25802580') { await pg.click(`.bloqueio [data-n="${d}"]`); await pg.waitForTimeout(250); }
+    await pg.waitForSelector('.bloqueio', { state: 'detached' });
+    conferir(await pg.evaluate(() => { const p = JSON.parse(localStorage.getItem('norte:pin')); return p.soConfirma && !!p.resumo; }), 'o PIN da configuração não devia abrir o app');
     const pn = await ultima(pg, 'perfilNorte');
     conferir(pn.guia === true && pn.pctVale === 40, 'guia gravou errado: ' + JSON.stringify(pn));
     conferir(pn.adicionais.periculosidade === true && pn.adicionais.insalubridade === 0, 'adicionais gravados: ' + JSON.stringify(pn.adicionais));
