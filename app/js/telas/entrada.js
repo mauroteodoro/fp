@@ -13,7 +13,7 @@ import { detalharINSS, detalharIRRF } from '../motor/impostos.js';
 import { logo, logotipo, PEDRAS } from '../ui/marca.js';
 import { instalado, ehIOS, faltaInstalar, instalaComToque, aoPoderInstalar } from '../ui/aparelho.js';
 import { fimDaAbertura } from '../ui/abertura.js';
-import { listaDeInstalar, instalarComAviso, dispensarInstalar } from './instalar.js';
+import { comoInstalar, tocarInstalar, instalarComAviso, dispensarInstalar } from './instalar.js';
 
 const VISTA = 'norte:entrada';
 // o que não prova que alguém já usou o app: nasce sozinho ou é de quem desenvolve
@@ -167,10 +167,14 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
 
   // ---------- Passos ----------
   const ultimo = () => n === passos.length - 1;
+  let pararFilme = () => {};
   function mostrarInstalar() {
+    pararFilme();
     const area = q('[data-instalar-como]');
     if (!area) return;
-    montar(area, instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Varde pelo ícone.</p>` : listaDeInstalar());
+    montar(area, instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Varde pelo ícone.</p>` : comoInstalar());
+    area.parentElement.classList.toggle('ent__instalar--filme', !!area.querySelector('.inst__filme'));
+    if (passos[n] === INSTALAR) pararFilme = tocarInstalar(area);
     if (passos[n] === INSTALAR) rotular();
   }
   function rotular() {
@@ -184,6 +188,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     if (para < 0 || para >= passos.length) return;
     vez += 1;
     tempos.forEach(clearTimeout); tempos.clear();
+    pararFilme();
     n = para;
     const p = passos[n];
     el.dataset.passo = p.id;
@@ -212,7 +217,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     andando = true;
     vez += 1;
     marcarEntradaVista();
-    pararInstalar();
+    pararInstalar(); pararFilme();
     document.removeEventListener('keydown', tecla, true);
     document.documentElement.classList.remove('com-guia');
     aberta = null;

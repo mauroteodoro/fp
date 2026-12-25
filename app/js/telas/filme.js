@@ -16,8 +16,8 @@ const FIM = Symbol('fim');
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** Toca `cenas` dentro de `caixa`. `aoDizer(texto)` recebe a legenda de cada cena.
- *  Com `toque`, tocar no iPhone passa para a cena seguinte. */
-export function tocarFilme(caixa, cenas, aoDizer, { toque = false } = {}) {
+ *  Com `toque`, tocar no iPhone passa para a cena seguinte. `aoPassar(n)` avisa a cena da vez. */
+export function tocarFilme(caixa, cenas, aoDizer, { toque = false, aoPassar } = {}) {
   montar(caixa, html`<div class="filme__aparelho" aria-hidden="true"><div class="filme__tela"><i class="filme__dedo"></i></div></div>`);
   const aparelho = caixa.querySelector('.filme__aparelho'), tela = caixa.querySelector('.filme__tela');
   const dedo = caixa.querySelector('.filme__dedo');
@@ -89,6 +89,7 @@ export function tocarFilme(caixa, cenas, aoDizer, { toque = false } = {}) {
       if (!parado && !calmo()) { rolo.getBoundingClientRect(); rolo.style.transition = 'transform 1.1s .15s cubic-bezier(.45,.05,.25,1)'; rolo.style.transform = `translateY(${ate}px)`; }
     }
     if (c.diz) aoDizer(c.diz);
+    aoPassar?.(n);
     return camada;
   };
   /** Troca só o texto da espera: a luz em volta continua girando. */
@@ -139,15 +140,17 @@ export function tocarFilme(caixa, cenas, aoDizer, { toque = false } = {}) {
   const medida = new ResizeObserver(medir);
   medida.observe(caixa);
   medir(); rodar();
-  const seguir = () => {
+  /** Toca a partir da cena `n`. */
+  const tocarDe = (n) => {
     vez += 1;
     dedo.classList.remove('filme__dedo--toca', 'filme__dedo--vem'); caixa.classList.remove('filme--fim');
-    rodar((agora + 1) % cenas.length);
+    rodar(n);
   };
   caixa.classList.toggle('filme--toque', toque);
-  if (toque) caixa.addEventListener('click', seguir);
+  if (toque) caixa.addEventListener('click', () => tocarDe((agora + 1) % cenas.length));
   return {
     total: cenas.length,
+    tocarDe,
     parar() { vivo = false; medida.disconnect(); },
     /** Para numa cena, sem movimento (os testes conferem uma por uma). */
     ir(n) {
