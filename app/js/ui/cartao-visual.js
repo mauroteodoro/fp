@@ -7,7 +7,7 @@ import { BANCOS, logoDoBanco } from '../dados/bancos.js';
 import { corDoBanco } from '../motor/cartoes.js';
 
 /** Bancos com desenho fiel; os "em pé" são impressos na vertical. */
-export const MODELOS = { itau: 'em-pe', mp: 'em-pe', pagbank: 'em-pe', inter: 'em-pe', revolut: 'deitado', caixa: 'deitado', bradesco: 'deitado', santander: 'deitado', nubank: 'deitado', original: 'deitado', picpay: 'em-pe', c6: 'em-pe', next: 'em-pe', btg: 'deitado', pan: 'em-pe', neon: 'em-pe', agibank: 'deitado', bmg: 'em-pe', xp: 'deitado', rico: 'em-pe', bb: 'em-pe' };
+export const MODELOS = { itau: 'em-pe', mp: 'em-pe', pagbank: 'em-pe', inter: 'em-pe', revolut: 'deitado', caixa: 'deitado', bradesco: 'deitado', santander: 'deitado', nubank: 'deitado', original: 'deitado', picpay: 'em-pe', c6: 'em-pe', next: 'em-pe', btg: 'deitado', pan: 'em-pe', neon: 'em-pe', agibank: 'deitado', bmg: 'em-pe', xp: 'deitado', rico: 'em-pe', bb: 'em-pe', sicoob: 'em-pe', sicredi: 'deitado', banrisul: 'deitado', digio: 'deitado' };
 /**
  * Aparências de cada banco: [id, nome, detalhes]. Só entram cartões que existem
  * (conferidos em 22/dez/2026); a primeira é o padrão ('' no cartão gravado).
@@ -77,6 +77,19 @@ export const ESTILOS = {
     ['sx', 'SX', arte('sx', 'visa', { pos: 'recuo' })],
     ['elite', 'Elite', arte('elite', 'master', { dono: true })],
     ['unique', 'Unique Black', arte('unique', 'master', { dono: true })]],
+  sicoob: [['', 'Clássico', arte('classico', 'master', { emPe: true, pos: 'alto' })],
+    ['debito', 'Débito', arte('debito', 'master', { emPe: true, pos: 'alto' })],
+    ['gold', 'Gold', arte('gold', 'master', { emPe: true, pos: 'alto' })],
+    ['platinum', 'Platinum', arte('platinum', 'master', { emPe: true, pos: 'alto' })],
+    ['merith', 'Merith Black', arte('merith', 'master', { emPe: true, pos: 'alto' })]],
+  sicredi: [['', 'Internacional', arte('internacional', 'master', { dono: true })],
+    ['gold', 'Gold', arte('gold', 'master', { dono: true })],
+    ['platinum', 'Platinum', arte('platinum', 'visa', { dono: true })],
+    ['black', 'Black', arte('black', 'master', { dono: true })]],
+  banrisul: [['', 'Gold', arte('gold', 'master', { claro: true })],
+    ['platinum', 'Platinum', arte('platinum', 'master', { claro: true })],
+    ['black', 'Black', arte('black', 'master')]],
+  digio: [['', 'Azul', arte('azul', 'visa')]],
 };
 export const estilosDoBanco = (banco) => ESTILOS[banco] || [['', 'Cor do banco']];
 /** Bandeira de uma aparência: a do cartão real que ela copia, ou a do banco. */
@@ -98,7 +111,7 @@ export const nomeDoModelo = (banco, estilo, tipo) => {
   return (lista.find(([id]) => id === (estilo || '')) || lista[0])[1];
 };
 
-export const bandeiraPadrao = (banco, tipo) => (['agibank', 'btg', 'c6', 'inter', 'nubank', 'original', 'pan', 'picpay'].includes(banco) || (banco === 'itau' && tipo === 'debito') ? 'master' : banco in MODELOS ? 'visa' : 'master');
+export const bandeiraPadrao = (banco, tipo) => (['agibank', 'banrisul', 'btg', 'c6', 'inter', 'nubank', 'original', 'pan', 'picpay', 'sicoob', 'sicredi'].includes(banco) || (banco === 'itau' && tipo === 'debito') ? 'master' : banco in MODELOS ? 'visa' : 'master');
 
 const ARTE = '../assets/cartoes';
 const VISA = `<svg class="cc-visa" viewBox="0 8.2 24 7.6" role="img" aria-label="Visa"><path d="M9.112 8.262L5.97 15.758H3.92L2.374 9.775c-.094-.368-.175-.503-.461-.658C1.447 8.864.677 8.627 0 8.479l.046-.217h3.3a.904.904 0 01.894.764l.817 4.338 2.018-5.102zm8.033 5.049c.008-1.979-2.736-2.088-2.717-2.972.006-.269.262-.555.822-.628a3.66 3.66 0 011.913.336l.34-1.59a5.207 5.207 0 00-1.814-.333c-1.917 0-3.266 1.02-3.278 2.479-.012 1.079.963 1.68 1.698 2.04.756.367 1.01.603 1.006.931-.005.504-.602.725-1.16.734-.975.015-1.54-.263-1.992-.473l-.351 1.642c.453.208 1.289.39 2.156.398 2.037 0 3.37-1.006 3.377-2.564m5.061 2.447H24l-1.565-7.496h-1.656a.883.883 0 00-.826.55l-2.909 6.946h2.036l.405-1.12h2.488zm-2.163-2.656l1.02-2.815.588 2.815zm-8.16-4.84l-1.603 7.496H8.34l1.605-7.496z"/></svg>`;
@@ -180,6 +193,9 @@ const BASES = {
   'inter-empresas': '#efeada', 'inter-prime': '#1c1c1d', 'inter-gold': '#f08b31', 'inter-platinum': '#9c9b9b', 'itau-black': '#0c0c0d', 'itau-empresas': '#16204b', 'itau-signature': '#112050', 'itau-uniclass': '#0534a6',
   'neon-gold': '#00a5d0', 'neon-virtual': '#1a96e6', 'next-visa': '#01ed5e', 'nubank-empresas': '#e6e2ea', 'nubank-roxinho': '#aa49f1', 'nubank-ultravioleta': '#3e2279', 'original-gold': '#8c6e3c',
   'original-platinum': '#535558', 'original-verde': '#057639', 'pan-azul': '#00b0ff', 'pan-estelar': '#063a60', 'pan-grafite': '#3b404b', 'picpay-black': '#151516', 'picpay-empresas': '#203226', 'picpay-card': '#037338', 'picpay-platinum': '#00e185',
+  'banrisul-black': '#161915', 'banrisul-gold': '#d3b052', 'banrisul-platinum': '#cfcfce', 'digio-azul': '#2a5fce',
+  'sicoob-classico': '#00b09b', 'sicoob-debito': '#7fbc03', 'sicoob-gold': '#bb9a38', 'sicoob-merith': '#050506', 'sicoob-platinum': '#707173',
+  'sicredi-black': '#080808', 'sicredi-gold': '#cdb575', 'sicredi-internacional': '#42b03f', 'sicredi-platinum': '#a0a69e',
   'rico-virtual': '#5f1b32', 'rico-visa': '#485696', 'santander-elite': '#3b3a3c', 'santander-free': '#1b1a1b',
   'santander-unique': '#29241f', 'santander-sx': '#e8333a', 'xp-one': '#d5d5d6', 'xp-visa': '#19191a',
 };

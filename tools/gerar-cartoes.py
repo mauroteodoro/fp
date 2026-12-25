@@ -621,6 +621,93 @@ def bradesco_infinite():
     c += bradesco(22, 17, 154, '#e9e9ea') + chip(52, 100, 56, 41) + onda(134, 121, 36, '#e9e9ea') + visa(313, 201, 98, 'url(#p)') + T('Infinite', 411, 251, 15.5, 'r', '#e9e9ea', 0, 'end', larg=50)
     salva('bradesco-infinite', 428, 270, c, d)
 
+# ---------------- Sicoob, Sicredi, Banrisul e Digio (25/12/2026) ----------------
+# Medidas e cores tiradas das imagens dos cartões que os bancos divulgaram (Sicoob: linha em pé
+# da Mastercard, 2024, e a de alta renda, 2026; Sicredi, Banrisul: linha de 2026; Digio: foto).
+# Os símbolos são os oficiais do Open Finance; os nomes saíram das imagens (tools/<banco>-nome.svg).
+OF = f'{NPM}/logos-bancos-br/package/logos/svg/'
+nome_de = lambda banco: arquivo(f'{REPO}/tools/{banco}-nome.svg')
+SICOOB = arquivo(OF + '02038232.svg')[1]; SICREDI = re.sub(r'<rect[^>]*/>', '', re.sub(r'<defs>.*?</defs>|</?g[^>]*>', '', arquivo(OF + '01181521.svg')[1], flags=re.S), count=1)
+BANRI_D = re.findall(r'\sd="([^"]+)"', open(OF + '92702067.svg').read()); BANRI_C = re.findall(r'<path class="cls-(\d)"', open(OF + '92702067.svg').read())
+DIGIO_D = re.findall(r'\sd="([^"]+)"', open(OF + '27098060.svg').read())
+
+def sicoob_simbolo(x, y, w, cor):
+    """Numa cor só, as três peças ficam separadas por um fio, como no cartão."""
+    m = re.sub(r'\sfill="[^"]*"', '', SICOOB)
+    return (f'<svg x="{x}" y="{y}" width="{w}" height="{f2(w * .94)}" viewBox="90 132 332 312"><mask id="sc"><g fill="#fff">{m}</g><g fill="none" stroke="#000" stroke-width="13">{m}</g></mask>'
+            f'<rect x="80" y="122" width="352" height="332" fill="{cor}" mask="url(#sc)"/></svg>')
+def sicoob(nome, fundo, sombra, forca, cor='#fff', modo='cor', defs=''):
+    W, H = 360, 570
+    faixa = lambda i, x1, y1, x2, y2: grad(i, [(0, sombra, 0), (1, sombra, forca)], x1, y1, x2, y2, True)
+    d = defs + faixa('a', 0, 382, 36, 370) + faixa('b', 0, 440, 60, 420) + faixa('c', 45, 400, 172, 400) + faixa('d', 10, 520, 128, 480) + faixa('e', 160, 570, 118, 500)
+    c = R(fundo, W, H)
+    c += '<path fill="url(#a)" d="M0 318L38 382H0Z"/><path fill="url(#b)" d="M0 382H38L60 417L6 508L0 498Z"/>'
+    c += '<path fill="url(#c)" d="M38 382H165Q181 382 173 402L133 474H92L60 417Z"/><path fill="url(#d)" d="M44 474H133L76 572H43L6 508Z"/><path fill="url(#e)" d="M133 474L190 572H76Z"/>'
+    c += chip(182, 66, 52, 71, 'prata', 'pads', True) + onda(314, 48, 37, cor)
+    c += sicoob_simbolo(70, 261, 56, cor) + logo(nome_de('sicoob'), 127, 270, 164, 35.5, cor) + master(283, 521, 34, modo)
+    salva(nome, W, H, c, d)
+def sicoob_merith():
+    W, H = 360, 570
+    c = R('#050506', W, H) + T('MERITH', 32, 97, 17, 'sr', '#8d8e90', 5.5, larg=112) + chip(190, 57, 52, 71, 'prata', 'pads', True) + onda(290, 91, 38, '#9b9c9e')
+    c += sicoob_simbolo(66, 259, 56, '#a5a6a8') + logo(nome_de('sicoob'), 124, 268, 166, 36, '#a5a6a8')
+    salva('sicoob-merith', W, H, c)
+
+def sicredi(nome, cores, agua, forca, nivel, cor='#fff', metal='prata', visao=None, modo='cor'):
+    d = grad('f', cores, 40, -30, 330, 290, True)
+    c = R('url(#f)') + f'<g opacity="{forca}">' + logo(('91 91 330 330', SICREDI), -52, -16, 292, 292, agua) + '</g>'
+    c += logo(('91 91 330 330', SICREDI), 43, 33, 34, 35, cor) + logo(nome_de('sicredi'), 82.5, 38.5, 101, 24, cor)
+    c += chip(43, 92, 56, 41, metal) + onda(407, 50, 23, cor)
+    if nivel: c += T(nivel, 416, 136.5, 17.5, 'r', cor, .2, 'end')
+    c += visa(313, 199, 92, '#fff', 'platinum') if visao else master(366, 222, 25, modo)
+    salva(nome, 428, 270, c, d)
+
+def banri_simbolo(x, y, w, cor=None):
+    cores = {'1': '#9a86c4', '2': '#54b9a4', '3': '#0a94d6'}
+    g = ''.join(f'<path fill="{cor or cores[k]}" d="{p}"/>' for k, p in zip(BANRI_C, BANRI_D))
+    return f'<svg x="{x}" y="{y}" width="{w}" height="{f2(w)}" viewBox="0 0 512 512" overflow="visible">{g}</svg>'
+def banrisul(nome, cores, faixa, forca, letra, simbolo, nivel, metal, modo='cor', linhas=False):
+    d = grad('f', cores, 20, 300, 350, -20, True)
+    c = R('url(#f)')
+    if linhas:
+        d += grad('l', [(0, '#0a86b8', 0), (.6, '#0a86b8')], 302, 71, 326, 112, True)
+        d += grad('m', [(0, '#3a9c90', 0), (.09, '#3a9c90'), (.6, '#3a9c90'), (.76, '#8d7fae'), (.93, '#0a86b8')], 137, 0, 328, 0, True)
+        d += grad('n', [(0, '#0a86b8'), (.13, '#0a86b8'), (.3, '#8d7fae'), (.48, '#4cb6a4'), (.9, '#4cb6a4'), (1, '#4cb6a4', 0)], 218, 0, 408, 0, True)
+        c += ('<g fill="none" stroke-width="2.6"><path stroke="url(#l)" d="M302 71L325 111"/><path stroke="url(#m)" d="M325 111Q329 118 325 126L275 224Q268 235 255 235H151Q143 235 137 227"/>'
+              '<path stroke="url(#n)" d="M408 172Q402 163 395 163H293Q280 163 273 174L217 271"/></g>')
+    else:
+        c += f'<path fill="none" stroke="{faixa}" stroke-opacity="{forca}" stroke-width="36.5" stroke-linejoin="round" d="M136 -20L128 8Q126 16 131 26L205 166Q212 179 226 179H305L336 128Q341 120 351 120H440M180 120H70M80 120L-6 270M303 179L352 280"/>'
+    c += banri_simbolo(219, 20, 47, simbolo) + logo(nome_de('banrisul'), 267, 31, 130.5, 25.2, letra) + T(nivel, 396.5, 79, 15.5, 'r', letra, .8, 'end')
+    c += chip(42, 98.5, 56, 41, metal) + onda(119, 119, 32, '#fff' if linhas else '#0b1c5a') + master(360, 222, 25, modo)
+    salva(nome, 428, 270, c, d)
+
+DIGIO_VB = '22 155 472 206'  # só o nome
+def digio():
+    """Azul com purpurina: claro do lado do chip, escuro do outro."""
+    d = grad('f', [(0, '#55b6e4'), (.3, '#3b85d6'), (.62, '#2456cc'), (1, '#1738bf')], 0, 60, 428, 170, True)
+    r = random.Random(7)
+    pontos = ''.join(f'<circle cx="{f2(r.uniform(0, 428))}" cy="{f2(r.uniform(0, 270))}" r="{f2(r.uniform(.3, .75))}" fill="{r.choice(["#fff", "#9fd4ff", "#0b2a9c"])}" opacity="{f2(r.uniform(.12, .4))}"/>' for _ in range(700))
+    c = R('url(#f)') + pontos + logo((DIGIO_VB, ''.join(f'<path d="{p}"/>' for p in DIGIO_D)), 264, 24, 135, 56, '#fff') + chip(47, 93, 56, 41) + onda(128, 114, 25, '#fff')
+    salva('digio-azul', 428, 270, c, d)
+
+def cooperativas_e_regionais():
+    RAIO[0] = 'em-pe'
+    sicoob('sicoob-classico', '#00b09b', '#00594f', .55); sicoob('sicoob-debito', '#7fbc03', '#3f6300', .6)
+    sicoob('sicoob-gold', 'url(#f)', '#7a5c10', .42, defs=grad('f', [(0, '#ac8400'), (.45, '#bb9a38'), (1, '#ccae62')], 340, 0, 60, 570, True))
+    sicoob('sicoob-platinum', 'url(#f)', '#2c2d30', .42, defs=grad('f', [(0, '#4f5155'), (.45, '#707173'), (1, '#97989a')], 340, 0, 60, 570, True))
+    sicoob_merith()
+    RAIO[0] = 'deitado'
+    sicredi('sicredi-internacional', [(0, '#8ee483'), (.3, '#5ac54c'), (.65, '#38a93b'), (1, '#1f9a3c')], '#1c7d1c', .2, 'internacional')
+    sicredi('sicredi-gold', [(0, '#eee4bc'), (.35, '#d9c78d'), (.7, '#c4a964'), (1, '#b3924d')], '#a5833b', .22, 'gold', metal='ouro')
+    sicredi('sicredi-platinum', [(0, '#c9cdc7'), (.4, '#a6aca4'), (1, '#7a8077')], '#6d746b', .22, '', visao=True)
+    sicredi('sicredi-black', [(0, '#000'), (.6, '#080808'), (1, '#262626')], '#5a5a5a', .38, '', '#dedcda', modo='cinza')
+    banrisul('banrisul-gold', [(0, '#ab893a'), (.35, '#c39f45'), (.65, '#dfbb59'), (1, '#ecca78')], '#fff3bd', .42, '#0b4a78', '#0b4a78', 'gold', 'ouro')
+    banrisul('banrisul-platinum', [(0, '#a6a6a6'), (.35, '#bdbdbd'), (.65, '#dcdcdb'), (1, '#ececeb')], '#fff', .5, '#0b4a78', None, 'platinum', 'prata')
+    banrisul('banrisul-black', [(0, '#0a0d0a'), (.5, '#131612'), (1, '#474a48')], None, 0, '#f1f1f1', '#f1f1f1', 'black', 'cinza', 'cinza', True)
+    digio()
+
+if os.environ.get('SO') == 'novos':  # só os de 25/12/2026, sem refazer os outros
+    cooperativas_e_regionais(); sys.exit()
+cooperativas_e_regionais()
 sx()
 premium('santander-elite', 'ELITE', ('#48474a', '#2c2b2e'), .09, '#fff', master(366, 222, 25, 'cor'))
 premium('santander-unique', 'UNIQUE', ('#332d28', '#1f1b18'), .05, '#f1efec', master(366, 222, 25, 'cinza'), 'prata')

@@ -52,3 +52,6 @@ publica no Open Finance ou no próprio site). `tools/gerar-logos-bancos.cjs` tem
 e o que foi feito com a arte (sai o fundo, ou fica dentro do círculo da cor dela). Wise e
 Carrefour: `simple-icons`. Ficaram de fora bancos de atacado, os de investimento de empresas e os
 liquidados pelo Banco Central (Will Bank, Pleno, Master e outros).
+
+Cartões desses bancos (25/12/2026): Sicoob, Sicredi, Banrisul e Digio têm a arte copiada das imagens
+que eles divulgaram (`tools/gerar-cartoes.py`, `SO=novos`). Os demais usam o cartão claro com o logo.
