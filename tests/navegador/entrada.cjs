@@ -1,4 +1,4 @@
-// A apresentação (telas/entrada.js): quem cria a conta vê até o fim, sem Pular, antes da
+// A apresentação (telas/entrada.js): quem cria a conta vê (ou pula) antes da
 // configuração inicial; antes do login só abre se a pessoa pedir, e aí dá para sair.
 // Passa com botão, dedo e seta; as cenas respondem ao toque; um passo ensina a instalar
 // conforme o navegador; o tema troca ali mesmo.
@@ -9,7 +9,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
 
 (async () => {
   const t = await preparar(process.argv[2]);
-  /** `conta`: acabou de criar a conta (a apresentação obrigatória). Sem ela: no login, pelo "Conheça o Vard". */
+  /** `conta`: acabou de criar a conta (a apresentação antes da configuração). Sem ela: no login, pelo "Conheça o Vard". */
   const abrir = async ({ conta, ...o }) => {
     const { pg } = await t.abrir({ entrar: false, popup: conta ? 'nova' : undefined, ...o });
     await pg.click(conta ? '[data-prov=google]' : '[data-sobre]');
@@ -37,14 +37,13 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     }), `${onde}: sobra de paisagem ao lado do marco`);
     const total = await pg.$$eval('.ent__fala', (l) => l.length);
     t.conferir(total === 12, `${onde}: ${total} passos`);
-    t.conferir(!(await pg.$('[data-ent-pular]')) && await pg.$eval('[data-ent-outro]', (b) => b.hidden), `${onde}: a primeira vez deixa pular`);
-    await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
-    t.conferir(!!(await pg.$('.entrada:not(.entrada--sai)')), `${onde}: Esc fechou a primeira vez`);
+    t.conferir(await pg.$eval('[data-ent-outro]', (b) => b.hidden), `${onde}: conta nova não tem "Já tenho conta"`);
     t.conferir(await pg.$$eval('.entrada svg.ic', (l) => l.every((x) => x.childElementCount)), `${onde}: há ícone que não existe`);
     for (let i = 0; i < total; i++) {
       if (i) await seguir(pg);
       const p = await passo(pg);
-      if (p === 'voz') { await pg.click('[data-falar-demo]'); await pg.waitForSelector('.ent--anotou'); await pg.waitForTimeout(900); }
+      if (p === 'voz') { await pg.waitForTimeout(2600); t.conferir(!(await pg.$('.ent--fala, .ent--anotou')), `${onde}: falou sem ninguém tocar`);
+        await pg.click('[data-falar-demo]'); await pg.waitForSelector('.ent--anotou', { timeout: 15000 }); await pg.waitForTimeout(900); }
       if (p === 'banco') { await pg.click('[data-lancar-demo]'); await pg.waitForTimeout(900); t.conferir(await t.texto(pg, '[data-lancar-demo]') === 'Lançado', `${onde}: não lançou`); }
       if (p === 'salario') { await pg.click('[data-salario="6000"]'); t.conferir(await t.texto(pg, '[data-cai]') === 'R$ 4.973,39', `${onde}: ${await t.texto(pg, '[data-cai]')}`);
         await pg.click('[data-extra="ferias"]'); t.conferir(/Férias.*Salário/.test(await t.texto(pg, '[data-cai-dias]')), `${onde}: férias`);
@@ -118,11 +117,23 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await ctx.close();
   }
 
-  // conta criada que fechou o app no meio: na volta a apresentação está lá, ainda sem Pular
+  // conta nova pode pular (com o botão ou o Esc) e cai direto na configuração inicial
+  for (const sair of [(pg) => pg.click('[data-ent-pular]'), (pg) => pg.keyboard.press('Escape')]) {
+    const pg = await abrir({ conta: true, agente: IPHONE(27) });
+    await pg.waitForSelector('.ent--viva');
+    t.conferir(await t.texto(pg, '[data-ent-pular]') === 'Pular', 'conta nova sem Pular');
+    await sair(pg);
+    await pg.waitForSelector('.entrada', { state: 'detached' });
+    await pg.waitForSelector('[data-form-folha=regime]').catch(() => t.conferir(false, 'pulou e não abriu a configuração inicial'));
+    t.conferir(await pg.evaluate(() => !localStorage.getItem('norte:entrada-falta')), 'pulou e continuou devendo');
+    await pg.context().close();
+  }
+
+  // conta criada que fechou o app no meio: na volta a apresentação está lá
   {
     const { pg, ctx } = await t.abrir({ agente: IPHONE(27), rotas: (c) => c.addInitScript(() => localStorage.setItem('norte:entrada-falta', 'teste')) });
     await pg.waitForSelector('.ent--viva').catch(() => t.conferir(false, 'não voltou para quem parou no meio'));
-    t.conferir(!(await pg.$('[data-ent-pular]')), 'na volta deixou pular');
+    t.conferir(await t.texto(pg, '[data-ent-pular]') === 'Pular', 'na volta não deixou pular');
     await ctx.close();
   }
 
