@@ -5,7 +5,23 @@ export const APP = 'https://app.vard-app.workers.dev/app/';
 export const ENDERECOS = { 'https://app.vard-app.workers.dev': APP, 'https://mauroteodoro.github.io': 'https://mauroteodoro.github.io/fp/app/' };
 
 /** A mesma peneira do app: propaganda e compra recusada não contam. */
-export { ehMovimento } from '../app/js/motor/peneira.js';
+import { ehMovimento, peneirar, separarApp } from '../app/js/motor/peneira.js';
+export { ehMovimento };
+
+const MAX_TEXTO = 600; // o que a regra do Firestore aceita (firestore-caixa.rules)
+/** O corpo que vai para a caixa. Uma aspa ou quebra de linha no aviso do banco quebra o JSON montado
+ *  à mão, e um texto longo é recusado: aqui os dois são acertados. O que não é dinheiro (código de
+ *  segurança, novidades) vai em branco: conta como envio, mas o texto não é guardado. */
+export function corpoDaCaixa(corpo) {
+  let texto;
+  try { texto = JSON.parse(corpo).fields.texto.stringValue; } catch {
+    texto = corpo.match(/^\s*\{\s*"fields"\s*:\s*\{\s*"texto"\s*:\s*\{\s*"stringValue"\s*:\s*"([\s\S]*)"\s*\}\s*\}\s*\}\s*$/)?.[1];
+  }
+  if (typeof texto !== 'string') return corpo;
+  texto = texto.replace(/\s+/g, ' ').slice(0, MAX_TEXTO);
+  if (!ehTeste(texto) && peneirar(separarApp(texto).texto).tipo === 'nada') texto = ' |  | ';
+  return JSON.stringify({ fields: { texto: { stringValue: texto } } });
+}
 
 /** O que o próprio Varde manda quando a pessoa toca em Testar ou Conferir. */
 export const ehTeste = (texto) => texto.startsWith('Vard | Teste | ');

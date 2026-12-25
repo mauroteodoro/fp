@@ -146,12 +146,10 @@ export function emendarApps(raiz) {
 }
 const listaDeApps = (ids) => ids.map((id, i) => html`${i ? (i === ids.length - 1 ? ' ou ' : ', ') : ''}${app(id)}`);
 
-const filtro = (alvo, tirar = true) => html`<hr class="ip-grosso"><div class="ip-linha ip-filtro"><span>${alvo ? toque(ficha('Mensagem')) : ficha('Mensagem')} contém ${ficha('R$')}</span>${tirar ? tr('menos', 'azul') : ''}</div>
-  <hr><div class="ip-linha ip-azul">${tr('maiscirculo', 'azul')}<span>Adicionar Filtro</span></div>`;
-/** A automação: `ids` são os bancos; `alvo` diz onde vai o anel (app, seta, lista ou filtro). */
-const automacao = (ids, { alvo = '', comFiltro = true, tirar = true, so = false } = {}) => (so ? html`<div class="ip-bloco">${filtro(false, false)}</div>` : html`<div class="ip-bloco"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${tr('sino', 'vermelho')}</i>Quando eu receber uma notificação do app ${ids.length
+/** A automação: `ids` são os bancos; `alvo` diz onde vai o anel (app, seta ou lista); `so` é o fim dela, com o resto já rolado. */
+const automacao = (ids, { alvo = '', so = false } = {}) => (so ? html`<div class="ip-bloco"><p class="ip-frase">${ficha(tr('maischip', 'azul'), 'ip-ficha--mais')} ${tr('setacirculo', 'azul', 'vertical-align:-16px')}</p></div>` : html`<div class="ip-bloco"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${tr('sino', 'vermelho')}</i>Quando eu receber uma notificação do app ${ids.length
   ? html`${listaDeApps(ids)}${alvo === 'mais' ? toque(ficha(tr('maischip', 'azul'), 'ip-ficha--mais')) : ficha(tr('maischip', 'azul'), 'ip-ficha--mais')} ${alvo === 'seta' ? toque(tr('setacirculo', 'azul')) : tr('setacirculo', 'azul', 'vertical-align:-16px')}`
-  : toque(ficha('App', 'ip-ficha--vazia'))}</p>${comFiltro ? filtro(alvo === 'filtro', tirar) : ''}</div>`);
+  : toque(ficha('App', 'ip-ficha--vazia'))}</p></div>`);
 
 const variavel = (nome, traco = 'sininho') => html`<span class="ip-var">${tr(traco, 'azul')}${nome}</span>`;
 const linhaDoTexto = (t, primeira = 'App') => html`${variavel(primeira, t)} | ${variavel('Título', t)} | ${variavel('Corpo', t)}`;
@@ -178,7 +176,7 @@ const enderecoEm = (linhas, { estilo = '', cursor = false, alvo = false } = {}) 
 const DE_EXEMPLO = ['https://', 'example.com'];
 /** Um endereço inventado, no formato do de verdade, que é secreto. */
 const DO_VARD = ['https://', ...(SERVIDOR ? [`${CASA}/`] : [`${CASA}/v1/`, 'projects/financas-pessoais-vard/', 'databases/(default)/documents/', 'caixa/']), 'Xk4TqLf9ZbR2iNc7VhJl8Pdtf3a/', 'exemplo2k7m4x9p3w'];
-const atalho = (ids, url, alvo = '') => editor(350, html`${receber}${automacao(ids, { alvo, tirar: false })}${textoDaIA()}${fio}${url}`, { cab: cabVard });
+const atalho = (ids, url, alvo = '') => editor(350, html`${receber}${automacao(ids, { alvo })}${textoDaIA()}${fio}${url}`, { cab: cabVard });
 
 /** O editor aberto, com os bancos que a IA achou. */
 export const verBancos = (ids) => atalho(ids, enderecoEm(DE_EXEMPLO), 'mais');
@@ -246,8 +244,7 @@ export const gatilhos = () => tela(html`${painel('', html`${cx(184, 225, 349, 73
   ${gatilho(1430, 237, 'bateria', 'texto', 108, 98, 'Nível da Bateria', ['“Quando o nível da bateria', 'ultrapassar 50%”'])}
   ${gatilho(1709, 237, 'carregador', 'texto', 108, 95, 'Carregador', ['“Quando este dispositivo se conectar à', 'alimentação”'])}
   ${anel(60, 1031, 1050, 237, 66)}${estado}`, 'ip-atras');
-export const escolherBancos = () => editor(351, automacao([], { comFiltro: false }));
-export const porFiltro = (ids) => editor(351, automacao(ids, { alvo: 'filtro' }));
+export const escolherBancos = () => editor(351, automacao([]));
 /** Procurar uma ação pelo nome. */
 export const procurar = (busca, icone, nome, outra) => tela(html`${painel(busca)}${linhaAcao(379, ic(icone, 78), nome)}${outra ? linhaAcao(577, ic(outra[0], 78), outra[1]) : ''}${anel(60, 379, 1050, 156)}${estado}`, 'ip-atras');
 export const porVariaveis = (ids) => editor(-350, html`${automacao(ids)}${blocoTexto(toque(linhaDoTexto()), 'ip-solto')}`, { rodape: html`${cx(48, 1356, 895, 144, 999, 'vidro', 'ip-vidro')}${em(98, 1396, tr('prancheta'))}${tx('Selecionar Variável', 180, 1428, { p: 500 })}${vidro(977, 1356, 145, 'fechar', 46, 46)}${teclado()}` });

@@ -98,7 +98,7 @@ function linha(dados, x) {
   return html`<li class="cheg" data-id="${x.id}">
     <div class="cheg__topo">${selo(x.banco || 'outros')}<span class="cheg__txt"><b>${duvida ? mensagemDe(x) : f.descricao}</b>
       <small>${detalhes.filter(Boolean).join(' · ')}</small></span>
-      ${duvida ? html`<b>${valor(f.valor)}</b>` : html`<b class="${entra ? 'entra' : 'sai'}">${entra ? '+' : '−'}${valor(f.valor)}</b>`}</div>
+      ${duvida ? html`<b>${f.valor ? valor(f.valor) : ''}</b>` : html`<b class="${entra ? 'entra' : 'sai'}">${entra ? '+' : '−'}${valor(f.valor)}</b>`}</div>
     ${(duvida ? [x.motivo] : x.avisos).map((a) => html`<p class="cheg__alerta">${icone('alerta', 14)} ${a}</p>`)}
     ${original(x)}
     ${duvida || x.semConta ? html`<div class="cheg__acoes cheg__acoes--duas">${duvida ? botaoAcao('vidro', html`data-editar`, 'Editar e lançar') : botaoAcao('branco', html`data-editar`, 'Escolher a conta')}${botaoAcao('vidro', html`data-ignorar`, 'Ignorar')}</div>`
@@ -201,7 +201,7 @@ function linhaNumero(dados) {
     : numeroNegado() ? (android ? 'Para ligar, libere as notificações do Varde nas configurações do celular' : 'Para ligar, libere em Ajustes, Notificações, Varde')
       : android ? 'Quando houver movimento para confirmar' : 'Quantos movimentos faltam confirmar';
   return html`<label class="interruptor"><span><b>${android ? 'Avisar neste celular' : 'Número no ícone do app'}</b><small>${falta}</small></span><input type="checkbox" data-numero ${ligado ? 'checked' : ''} ${podeNumero() && !numeroNegado() ? '' : 'disabled'}><i></i></label>
-    ${ligado && !android && !atalhoAtualizado(dados) ? html`<div class="cheg-trocar"><p>Falta um passo: no app Atalhos, abra o atalho do app (Vard ou Varde), toque no endereço, apague e cole o novo.</p>
+    ${ligado && !android && !atalhoAtualizado(dados) ? html`<div class="cheg-trocar"><p>Falta um passo: no app Atalhos, abra o atalho Varde (ou Vard, se for antigo), toque no endereço, apague e cole o novo.</p>
       <button type="button" class="botao botao--vidro" data-copiar-endereco>Copiar o endereço novo</button></div>` : ''}`;
 }
 
@@ -225,6 +225,12 @@ const SEGURANCA = () => [
 ];
 const seguranca = () => html`<details class="cheg-seguro"><summary><span>É seguro?</span>${icone('baixo', 16)}</summary>
     <ul>${SEGURANCA().map(([t, d]) => html`<li><b>${t}</b><small>${d}</small></li>`)}</ul></details>`;
+
+/** O atalho rodado à mão conecta, mas só um aviso de verdade mostra se cada banco está nele. */
+const naoApareceu = () => html`<details class="cheg-seguro"><summary><span>O banco avisou e não apareceu?</span>${icone('baixo', 16)}</summary>
+    <ul><li><b>Veja se o banco está no atalho</b><small>No app Atalhos, abra o atalho Varde (ou Vard, se for antigo). Os bancos ficam na frase “Quando eu receber uma notificação do app”. Se faltar o seu, toque no + e escolha o app.</small></li>
+      <li><b>Tire o filtro, se houver</b><small>Se embaixo dos bancos estiver “Mensagem contém R$”, toque no − para apagar. Alguns bancos põem o valor em outro lugar.</small></li>
+      <li><b>Teste com um Pix de R$ 0,01</b><small>A hora do último envio, aqui em cima, tem que mudar. Se ela não mudou, o iPhone não mandou.</small></li></ul></details>`;
 
 /** Trocar e desligar param o atalho na hora: só depois de a pessoa ler isso. */
 const PERGUNTAS = {
@@ -259,6 +265,7 @@ export function montarNotificacoes(caixa, dados) {
     <p class="suave">${android ? 'O app MacroDroid, grátis, manda' : 'O app Atalhos do iPhone (iOS 27 ou mais novo) manda'} para o Varde as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar.</p>
     ${cartao()}
     <div class="cheg-lembrete"><b>O Varde só lê o que o banco avisa</b><p>Veja no app do seu banco se os avisos de Pix enviado e pagamento estão ligados, não só os de recebimento. O que não chegar, é só lançar à mão.</p></div>
+    ${chaveDaCaixa(dados) && !android ? naoApareceu() : ''}
     ${seguranca()}
     ${chaveDaCaixa(dados) ? html`<button type="button" class="botao ${estadoDoAtalho(dados) === 'conectado' ? 'botao--vidro' : 'botao--branco'}" data-guia-abrir>Ver o passo a passo</button>
       ${!android && !ehIOS() ? html`<button type="button" class="botao botao--vidro" data-guia-android>Meu celular é Android</button>` : ''}

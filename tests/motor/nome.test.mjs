@@ -7,7 +7,7 @@ import * as marca from '../../app/js/ui/marca.js';
 
 const raiz = new URL('../../', import.meta.url);
 const ler = (p) => readFileSync(new URL(p, raiz), 'utf8');
-const PODE = /'Vard \| Teste \| '|\(Vard ou Varde\)/g; // o marcador que o servidor reconhece; o atalho criado antes da troca
+const PODE = /'Vard \| Teste \| '|\(ou Vard, se for antigo\)/g; // o marcador que o servidor reconhece; o atalho criado antes da troca
 
 test('o nome antigo não aparece nos textos', () => {
   const arquivos = ['app', 'conheca', 'servidor'].flatMap((p) => readdirSync(new URL(p, raiz), { recursive: true }).map((f) => `${p}/${f}`))

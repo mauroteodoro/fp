@@ -83,13 +83,16 @@ test('na dúvida aparece, sem certeza', () => {
     'PagBank | Pix | Ganhe R$ 10,00 de cashback com Pix enviado hoje', 'Nubank | Resumo | Você gastou R$ 1.200,00 este mês',
     'Itaú | Fatura paga | Recebemos o pagamento da sua fatura de R$ 1.200,00', 'Caixa | Boleto | Seu boleto de luz no valor de R$ 187,30 vence em 3 dias.',
     'Itaú | Compra aprovada | Compra de R$ 70,00 em POSTO. Transação cancelada',
+    // movimento sem o valor: aparece, e a pessoa completa
+    'Inter | Pix recebido | Você recebeu um Pix de Ana', 'BTG Pactual | Transferência recebida | Você recebeu uma transferência de Ana Lima',
   ], 'duvida'), []);
 });
 
 test('recusada, agendada e aviso de fatura são barradas; código e texto sem valor somem', () => {
   assert.deepEqual(errados([
     'Itaú | Compra não aprovada | Compra de R$ 45,90 em POSTO SHELL não foi aprovada', 'Itaú | Compra recusada | Compra de R$ 45,90 em POSTO',
-    'Inter | Pix agendado | Pix de R$ 50,00 agendado para 26/12', 'Itaú | Sua fatura fechou | Valor R$ 1.200,00 vence dia 12', 'Inter | Pix recebido | Você recebeu um Pix de Ana',
+    'Inter | Pix agendado | Pix de R$ 50,00 agendado para 26/12', 'Itaú | Sua fatura fechou | Valor R$ 1.200,00 vence dia 12',
   ], 'barrada'), []);
-  assert.deepEqual(errados(['', ' |  | ', 'Vard | Teste | Teste do Varde', 'Inter | Oi | Novidades', 'Itaú | Código | Seu código de segurança é 123456. Compra de R$ 50,00', 'Inter | Novo acesso | Sua conta foi acessada'], 'nada'), []);
+  assert.deepEqual(errados(['', ' |  | ', 'Vard | Teste | Teste do Varde', 'Inter | Oi | Novidades', 'Itaú | Código | Seu código de segurança é 123456. Compra de R$ 50,00', 'Inter | Novo acesso | Sua conta foi acessada',
+    'Inter | Mensagem | Você recebeu uma mensagem do gerente', 'Itaú | Pix agendado | Seu Pix foi agendado', 'Inter | Pix | Seu Pix não foi realizado', 'PicPay | Cashback | Pix enviado hoje rende cashback'], 'nada'), []);
 });

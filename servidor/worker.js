@@ -13,7 +13,7 @@
 // envio. Quem confere a chave da pessoa é a regra do Firestore (firestore-caixa.rules):
 // se ela recusar, ninguém é avisado. Como publicar: servidor/LEIA-ME.md.
 import { DurableObject } from 'cloudflare:workers';
-import { APP, ENDERECOS, ehMovimento, ehTeste, avisoDe, cifrar, assinar, novaChave } from './aviso.js';
+import { APP, ENDERECOS, ehMovimento, ehTeste, avisoDe, corpoDaCaixa, cifrar, assinar, novaChave } from './aviso.js';
 
 const CAIXA = 'https://firestore.googleapis.com/v1/projects/financas-pessoais-mauro/databases/(default)/documents/caixa';
 const DE_ANTES = 'https://mauroteodoro.github.io'; // aparelho cadastrado antes de o app mudar de endereço
@@ -46,7 +46,7 @@ async function responder(pedido, env, ctx, origem) {
   const pessoa = env.PESSOA.getByName(`${uid}/${chave}`);
 
   if (!acao) {
-    const r = await fetch(`${CAIXA}/${uid}/${chave}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corpo });
+    const r = await fetch(`${CAIXA}/${uid}/${chave}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: corpoDaCaixa(corpo) });
     const resposta = await r.text();
     if (r.ok) {
       let texto = '';
