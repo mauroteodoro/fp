@@ -95,7 +95,7 @@ function linhaDeParcelas(abertas) {
   const total = centavos(abertas.reduce((s, l) => s + paraNumero(l.valor), 0));
   return html`<li><button type="button" class="ini-fatura" data-parcelas>
     <span class="selo selo--icone">${icone('repetir', 18)}</span>
-    <span class="ini-fatura__texto"><b>Parcelamentos</b><small>${abertas.length} ${abertas.length === 1 ? 'parcela' : 'parcelas'} a pagar</small></span>
+    <span class="ini-fatura__texto"><b>Parcelas</b><small>${abertas.length} a pagar</small></span>
     <b class="ini-fatura__valor">${valor(total)}</b>
   </button></li>`;
 }
