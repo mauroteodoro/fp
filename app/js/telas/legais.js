@@ -1,5 +1,5 @@
 // Termos de Uso e Política de Privacidade: a linha do login, a leitura (numa folha ou
-// numa tela de Configurações) e o pedido de aceite a quem já tinha conta. Os textos
+// numa tela dos Ajustes) e o pedido de aceite a quem já tinha conta. Os textos
 // ficam em textos/legais.js.
 import { html, montar } from '../ui/dom.js';
 import { abrirFolha } from '../ui/folha.js';

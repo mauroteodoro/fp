@@ -90,7 +90,7 @@ const { preparar } = require('./comum.cjs');
     await fecharFolha(pg);
 
     // --- lançamento novo: troca de aba durante o envio, sem perder o giro
-    await pg.click('[data-novo], [data-novo-global]'); await pg.waitForSelector('.folha form'); await espera(pg);
+    await pg.click('.barra-telas__novo'); await pg.waitForSelector('.folha form'); await espera(pg);
     await pg.evaluate(() => { window.__soltar = null; }); await segurar(pg);
     await (await tocar()).setFiles([arq('nota.heic.png')]);
     await pg.waitForFunction(() => window.__soltar);

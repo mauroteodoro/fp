@@ -606,7 +606,7 @@ export function numerosFalados(texto) {
 }
 
 /** O pedido sem a observação, e a observação já resumida. */
-const separar = (fala, dados) => separarObservacao(fala, {
+export const separar = (fala, dados) => separarObservacao(fala, {
   achaValor: (x) => { const v = lerValor(semAcento(numerosFalados(x))); if (!v) return -1; const i = lerValor(semAcento(x))?.de ?? semAcento(x).indexOf(v.trecho); return i < 0 ? 0 : i; },
   soDados: (x) => !descricaoDe(numerosFalados(x), dados.contas),
 });
@@ -649,7 +649,7 @@ const VAI_SER = /\b(vou|vai|vao|agendad[oa]|programad[oa]|a (?:pagar|receber))\b
  * a frase fala do que vem, ou se ele chega em até 45 dias e nada diz que a compra já foi
  * ("dia 5 de janeiro", dito em dezembro).
  */
-function lerDia(t, hoje) {
+export function lerDia(t, hoje) {
   const x = t.match(new RegExp(`\\b(\\d{1,2})[ºo°]? de ${RE_MES}(?: (?:de|do ano de) (\\d{4}))?`)) || t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
   if (x) {
     const h = dia(hoje), d = Number(x[1]), m = /\d/.test(x[2]) ? x[2] - 1 : MESES.indexOf(x[2]);

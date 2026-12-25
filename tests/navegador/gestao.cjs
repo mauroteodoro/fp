@@ -15,7 +15,7 @@ const { preparar } = require('./comum.cjs');
     await t.semVazar(pg, '.categorias', `categorias ${largura}`);
     await t.print(pg, `categorias-${tema}`);
     await pg.evaluate(() => { location.hash = '#/extrato'; });
-    await pg.click('[data-novo]'); await pg.waitForSelector('.folha [name=descricao]'); await pg.waitForTimeout(500);
+    await pg.click('.barra-telas__novo'); await pg.waitForSelector('.folha [name=descricao]'); await pg.waitForTimeout(500);
     await pg.fill('.folha [name=descricao]', 'gasolina');
     t.conferir((await pg.inputValue('.folha [name=categoria]')) === 'Transporte', 'não sugeriu Transporte');
     await pg.fill('.folha [name=descricao]', 'mudas de alface');

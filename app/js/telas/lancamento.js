@@ -23,6 +23,7 @@ import { marcasSugeridas } from '../motor/marcas-sugeridas.js';
 import { logoDoLancamento, logoDaEmpresa } from '../ui/logo-marca.js';
 import { COM_LOGO } from '../dados/logos.js';
 import { entenderFala } from '../motor/assistente.js';
+import { entenderTransferencia, pareceTransferencia } from '../motor/transferir.js';
 import { precisaLapidar, juntarLapidado } from '../motor/lapidar.js';
 import { ouvir, EXEMPLO } from '../ui/voz.js';
 import { ligarFala } from '../ui/falar.js';
@@ -164,9 +165,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   <form class="form-lanc" data-form="lancamento" data-natureza="${natureza}" ${editando ? html`data-editando="1"` : ''} novalidate>
     ${topoFolha(editando ? 'Editar lançamento' : receita ? 'Nova entrada' : 'Novo gasto')}
     ${editando ? '' : html`${abasNovo(receita ? 'entrada' : 'saida')}
-    <button type="button" class="lanc-voz" data-voz><span class="lanc-voz__mic">${icone('microfone', 24)}</span>
-      <span class="lanc-voz__txt"><b>Lançar falando</b><small>${receita ? '“Recebi 200 reais de freela”' : '“Mercado 40 reais no Pix”'}</small></span></button>
-    <div data-voz-caixa></div>`}
+    ${botaoFalar(receita ? '“Recebi 200 reais de freela”' : '“Mercado 40 reais no Pix”')}`}
     ${campoValor(item ? paraNumero(item.valor) : 0)}
     ${campo('Descrição', html`<span class="desc-marca"><input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required><span class="desc-marca__logo" data-logo-desc></span></span>`)}
     <div class="duas">
@@ -204,10 +203,16 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   </form>`;
 }
 
-/** Os botões fixos no canto: falar é o principal; o + abre o formulário. `atributo` diz a tela que responde. */
-export const botoesLancar = (atributo) => html`<div class="lancar">
-  <button type="button" class="botao-novo botao-novo--mais" ${atributo} aria-label="Novo lançamento">${icone('mais', 22)}</button>
-  <button type="button" class="botao-novo" ${atributo} data-falar aria-label="Lançar falando">${icone('microfone', 22)}<span class="rot">Falar</span></button></div>`;
+/** Lançar falando: o mesmo botão em Gasto, Entrada e Transferência. */
+const botaoFalar = (exemplo) => html`<button type="button" class="lanc-voz" data-voz><span class="lanc-voz__mic">${icone('microfone', 24)}</span>
+      <span class="lanc-voz__txt"><b>Lançar falando</b><small>${exemplo}</small></span></button>
+    <div data-voz-caixa></div>`;
+
+/** Com as contas da própria pessoa; quem só tem uma manda para alguém. */
+function exemploTransferencia(dados) {
+  const [a, b] = dados.contas.filter((c) => c.id !== 'c_padrao' && c.banco !== 'carteira');
+  return b ? `“200 reais do ${a.nome} para o ${b.nome}”` : `“200 reais ${a ? `do ${a.nome} ` : ''}para a Ana”`;
+}
 
 function abasNovo(ativa) {
   return html`<div class="abas-lanc" role="tablist">
@@ -224,6 +229,7 @@ function formTransferencia(dados, pedido) {
   <form class="form-lanc" data-form="transferencia" novalidate>
     ${topoFolha('Transferência')}
     ${abasNovo('transferencia')}
+    ${botaoFalar(exemploTransferencia(dados))}
     ${campoValor(0)}
     <div class="duas">
       ${campo('De', html`<select name="origemId">${opcoesConta(dados, origem, true)}</select>`)}
@@ -316,7 +322,7 @@ function mascaraMoeda(input) {
  * `sobre`: abre por cima da folha atual, com seta para voltar a ela.
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
-export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, falando = false, inicial = null } = {}) {
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, inicial = null } = {}) {
   let anexos = item ? anexosDoDoc(item) : [];
   let anexosMudaram = false;
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
@@ -476,10 +482,45 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     fl.corpo.querySelector('[data-voz-caixa]').innerHTML = '<p class="voz__pronto" role="status">Preenchido. Confira e toque em Salvar.</p>';
   }
 
+  /** Põe a transferência falada no formulário. O lado que não foi dito fica por escolher, nunca chutado. */
+  function preencherTransferencia(fl, f) {
+    if (fl.corpo.querySelector('form').dataset.form !== 'transferencia') { fl.trocar(montarForm('transferencia')); preparar(fl); desenharGaleria(); }
+    const form = fl.corpo.querySelector('form'), el = form.elements;
+    if (f.valor) el.valor.value = formatarNumero(f.valor);
+    for (const [nome, id] of [['origemId', f.origemId], ['destinoId', f.destinoId]]) {
+      if (!id && !el[nome].querySelector('option[value=""]')) el[nome].insertAdjacentHTML('afterbegin', '<option value="" disabled>Escolha</option>');
+      el[nome].value = id;
+      el[nome].dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (f.terceiroNome) el.terceiroNome.value = f.terceiroNome;
+    el.data.value = brParaISO(f.data);
+    el.data.dispatchEvent(new Event('change', { bubbles: true }));
+    el.pago.checked = f.pago;
+    if (f.observacao || el.observacao.value === el.observacao.dataset.falada) el.observacao.value = el.observacao.dataset.falada = f.observacao;
+    if (!f.falta) fl.corpo.querySelector('[data-voz-caixa]').innerHTML = '<p class="voz__pronto" role="status">Preenchido. Confira e toque em Transferir.</p>';
+  }
+
+  let transferindo = null; // transferência falada que ainda espera uma resposta
+  const PERGUNTAS = { valor: 'Quanto foi?', contas: 'De qual conta sai e para qual vai?', origem: 'De qual conta sai?', destino: 'Para onde vai?' };
+
+  /** Como receberFala, para a transferência. Devolve null se a frase é de gasto ou entrada. */
+  function receberTransferencia(fl, texto) {
+    const naAba = fl.corpo.querySelector('form').dataset.form === 'transferencia';
+    if (!naAba && !pareceTransferencia(texto, dados)) return null;
+    const f = entenderTransferencia(texto, dados, new Date(), transferindo);
+    if (!f) { transferindo = null; return null; }
+    transferindo = f.falta ? f : null;
+    if (!f.falta || !naAba) { setTimeout(() => { preencherTransferencia(fl, f); if (f.falta) escutar(fl, PERGUNTAS[f.falta]); }, 0); return true; }
+    preencherTransferencia(fl, f);
+    return PERGUNTAS[f.falta];
+  }
+
   let incompleta = ''; // fala que ficou sem valor ou sem descrição
 
   /** Entende a fala; se faltou algo, preenche o que deu e pergunta o resto. */
   function receberFala(fl, texto) {
+    const t = receberTransferencia(fl, texto);
+    if (t) return t;
     const form = fl.corpo.querySelector('form');
     const ler = (t) => entenderFala(t, dados, new Date(), { parcial: true, natureza: form.dataset.natureza });
     let inteira = texto;
@@ -508,14 +549,16 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     else ditar(fl, pergunta);
   }
 
+  const exemploDe = (fl) => (fl.corpo.querySelector('form').dataset.form === 'transferencia' ? exemploTransferencia(dados) : EXEMPLO);
+
   function ditar(fl, pergunta, motivo) {
     calar();
-    calar = ouvir(fl.corpo.querySelector('[data-voz-caixa]'), (texto) => receberFala(fl, texto), pergunta, motivo);
+    calar = ouvir(fl.corpo.querySelector('[data-voz-caixa]'), (texto) => receberFala(fl, texto), pergunta, motivo, exemploDe(fl));
   }
 
   function gravar(fl, pergunta) {
     const caixa = fl.corpo.querySelector('[data-voz-caixa]');
-    montar(caixa, html`<div class="voz voz--gravar"><p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>` : html`Diga, por exemplo, ${EXEMPLO}.`}</p><div class="as-voz"></div>
+    montar(caixa, html`<div class="voz voz--gravar"><p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>` : html`Diga, por exemplo, ${exemploDe(fl)}.`}</p><div class="as-voz"></div>
       <button type="button" class="voz__escrever" data-voz-teclado>Prefiro ditar pelo teclado</button></div>`);
     const quadro = caixa.firstElementChild;
     const fala = ligarFala(quadro.querySelector('.as-voz'), {
@@ -539,15 +582,14 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     sobre,
     aoClicar: (e, fl) => {
       const aba = e.target.closest('[data-aba]');
-      if (aba) { calar(); fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
-      if (e.target.closest('[data-voz]')) escutar(fl);
+      if (aba) { calar(); transferindo = null; fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
+      if (e.target.closest('[data-voz]')) { transferindo = null; escutar(fl); }
     },
     aoFechar: () => calar(),
   });
   preparar(folha);
   const desenharGaleria = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });
   if (inicial) preencher(folha, inicial); // rascunho pronto para conferir
-  if (falando) escutar(folha);
   if (escolherArquivo) folha.corpo.querySelector('[data-adicionar-anexo]')?.click();
   return folha;
 }

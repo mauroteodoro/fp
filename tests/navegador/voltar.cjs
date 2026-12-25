@@ -59,7 +59,9 @@ const { preparar } = require('./comum.cjs');
     conferir(/Ainda vão vencer.*Presente/.test(await texto(pg, '.ritmo')), `${n}: mostra qual gasto vai vencer`);
     await pg.click('[data-voltar-tela]'); await pg.waitForSelector('.analise'); await espera(pg);
     await pg.click('[data-voltar-tela]'); await pg.waitForSelector('.ini-gastos');
-    await pg.click('.barra-telas a[href="#/analise"]'); await pg.waitForSelector('.analise'); await espera(pg);
+    await pg.click('.barra-telas [data-mais]'); await pg.click('.mais [data-ir=analise]'); await pg.waitForSelector('.analise'); await espera(pg);
+    conferir(await seta(pg) === 1, `${n}: a Análise abre por Mais, com seta`);
+    await pg.click('.barra-telas a[href="#/salario"]'); await espera(pg);
     conferir(await seta(pg) === 0, `${n}: pela barra, sem seta`);
     await ctx.close();
   }

@@ -1,6 +1,6 @@
 // Cabeçalho do app, nas medidas do app da XP (pedido do Mauro, 23/dez): o
 // círculo da pessoa e o nome à esquerda; busca, olho (esconder valores) e a
-// pílula de tema à direita. O círculo e o nome abrem as Configurações. Abaixo,
+// pílula de tema à direita. O círculo e o nome abrem o Perfil. Abaixo,
 // #norte recebe o conteúdo (ver main.js).
 import { html, montar } from '../ui/dom.js';
 import { logo } from '../ui/marca.js';
@@ -48,9 +48,9 @@ export function montarCabecalho(raiz) {
   montar(raiz, html`
   <header class="cabecalho">
     <div class="cabecalho__marca">
-      <a class="botao-ajustes conta-botao" href="#/ajustes" aria-label="Configurações" title="Configurações"><span data-avatar></span>${logo(20)}</a>
+      <a class="botao-perfil conta-botao" href="#/perfil" aria-label="Seu perfil" title="Seu perfil"><span data-avatar></span>${logo(20)}</a>
       <div class="cabecalho__quem">
-        <a class="cabecalho__nome" href="#/ajustes" data-saudacao>${saudacao(nomeGuardado())}</a>
+        <a class="cabecalho__nome" href="#/perfil" data-saudacao>${saudacao(nomeGuardado())}</a>
         <button type="button" class="cabecalho__rede" data-rede hidden></button>
       </div>
     </div>

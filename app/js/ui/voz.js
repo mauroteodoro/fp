@@ -18,9 +18,9 @@ export const EXEMPLO = '“Geladeira Electrolux R$ 4.000 em 10 parcelas no cart�
  * Abre o quadro de voz dentro de `caixa`. `aoFalar(texto)` recebe o que foi dito
  * e devolve true se entendeu, ou uma pergunta quando faltou algo: aí continua
  * ouvindo. `pergunta` abre o quadro já perguntando; `motivo` (por que não deu para
- * gravar) abre direto no ditado do teclado. Devolve uma função que fecha e para de ouvir.
+ * gravar) abre direto no ditado do teclado; `exemplo` é a frase sugerida. Devolve uma função que fecha e para de ouvir.
  */
-export function ouvir(caixa, aoFalar, pergunta = '', motivo = '') {
+export function ouvir(caixa, aoFalar, pergunta = '', motivo = '', exemplo = EXEMPLO) {
   let rec = null, vigia = 0, vivo = true;
   const parar = () => { vivo = false; clearTimeout(vigia); try { rec?.abort(); } catch { /* já parado */ } rec = null; caixa.replaceChildren(); };
   const pulsar = () => {
@@ -32,7 +32,7 @@ export function ouvir(caixa, aoFalar, pergunta = '', motivo = '') {
     if (r === true) { parar(); return ''; }
     if (r) return r;
     const aviso = caixa.querySelector('[data-voz-aviso]');
-    if (aviso) aviso.textContent = `Não entendi “${texto.trim()}”. Diga algo como ${EXEMPLO}.`;
+    if (aviso) aviso.textContent = `Não entendi “${texto.trim()}”. Diga algo como ${exemplo}.`;
     return '';
   };
 
@@ -40,7 +40,7 @@ export function ouvir(caixa, aoFalar, pergunta = '', motivo = '') {
     clearTimeout(vigia); try { rec?.abort(); } catch { /* já parado */ } rec = null;
     montar(caixa, html`<div class="voz">
       <span class="voz__bola" aria-hidden="true">${icone('microfone', 22)}</span>
-      <p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>${motivo ? html`<br>${motivo}` : ''}` : html`${motivo}Toque no microfone do teclado e diga, por exemplo, ${EXEMPLO}.`}</p>
+      <p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>${motivo ? html`<br>${motivo}` : ''}` : html`${motivo}Toque no microfone do teclado e diga, por exemplo, ${exemplo}.`}</p>
       <div class="voz__linha"><input data-voz-texto autocomplete="off" enterkeyhint="done" placeholder="Aparece aqui" aria-label="O que lançar">
         <button type="button" class="botao botao--branco botao--p" data-voz-ok><span class="rot">Preencher</span></button></div>
     </div>`);
@@ -65,7 +65,7 @@ export function ouvir(caixa, aoFalar, pergunta = '', motivo = '') {
   function escutar() {
     montar(caixa, html`<div class="voz voz--ouvindo">
       <button type="button" class="voz__bola" data-voz-parar aria-label="Parar de ouvir">${icone('microfone', 22)}</button>
-      <p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>` : html`Ouvindo… diga, por exemplo, ${EXEMPLO}.`}</p>
+      <p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>` : html`Ouvindo… diga, por exemplo, ${exemplo}.`}</p>
       <button type="button" class="voz__escrever" data-voz-teclado>Prefiro ditar pelo teclado</button>
     </div>`);
     let dito = '';

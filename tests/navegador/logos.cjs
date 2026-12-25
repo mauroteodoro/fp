@@ -39,7 +39,7 @@ const papeis = [{ c: 'PETR4', n: 'Petrobras', t: 'acao', p: 38.5, v: 1.2, l: 1 }
     await semVazar(pg, '.extrato', n); await print(pg, `${n}-extrato`, true);
 
     // formulário: nada de logo antes de escrever ou escolher a categoria
-    await pg.evaluate(() => document.querySelector('[data-novo]').click()); await pg.waitForSelector('.form-lanc');
+    await pg.evaluate(() => document.querySelector('.barra-telas__novo').click()); await pg.waitForSelector('.form-lanc');
     conferir(await pg.locator('.form-lanc .logo-item').count() === 0, `${n}: logo antes da hora`);
     await pg.selectOption('[name=categoria]', 'Assinaturas');
     const atalhos = await pg.$$eval('[data-marca]', (b) => b.map((x) => x.dataset.marca));
@@ -52,7 +52,7 @@ const papeis = [{ c: 'PETR4', n: 'Petrobras', t: 'acao', p: 38.5, v: 1.2, l: 1 }
     const logo = () => pg.$eval('[data-logo-desc]', (e) => e.querySelector('img')?.src.split('/').pop() || (e.querySelector('.logo-item') ? 'icone' : 'nada'));
     conferir(await logo() === 'spotify.webp', `${n}: logo do atalho`);
     await fecharFolha(pg);
-    await pg.evaluate(() => document.querySelector('[data-novo]').click()); await pg.waitForSelector('.form-lanc');
+    await pg.evaluate(() => document.querySelector('.barra-telas__novo').click()); await pg.waitForSelector('.form-lanc');
     for (const [escrito, quer] of [['Uber', 'uber.webp'], ['Padaria', 'icone'], ['zzzz', 'nada'], ['', 'nada'], ['Geladeira Electrolux', 'icone'], ['Mercado Livre', 'mercado-livre.webp']]) {
       await pg.fill('[name=descricao]', escrito);
       conferir(await logo() === quer, `${n}: escreveu "${escrito}" e veio ${await logo()}`);

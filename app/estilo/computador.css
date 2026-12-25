@@ -22,13 +22,11 @@
   }
   .com-barra.com-folha .barra-telas { visibility: visible; }
   .com-barra .barra-telas > * { flex: none; }
-  .com-barra .barra-telas [data-mais] { display: none; }
+  .com-barra .barra-telas :is([data-mais], .barra-telas__novo) { display: none; }
   .com-barra .lado__marca { display: block !important; align-self: flex-start; margin: 2px 12px 22px; color: var(--tinta); }
   .com-barra .lado__marca svg { display: block; }
   .com-barra .lado__novo { display: flex !important; gap: 8px; margin-bottom: 18px; }
   .lado__novo .botao { flex: 1; height: 44px; padding: 0 16px; font-size: 15px; }
-  .lado__falar { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--cartao); color: var(--texto); transition: background-color .2s; }
-  .lado__falar:hover { background: var(--sutil-forte); }
   .com-barra .barra-telas__item {
     display: flex !important; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 42px; padding: 0 12px;
     border-radius: 14px; font-size: 15px; letter-spacing: 0; text-align: left; transition: background-color .15s, color .15s;
@@ -40,8 +38,6 @@
   .com-barra .barra-telas__item:active { transform: none; }
   .com-barra .lado__fio { display: block !important; height: 1px; margin: 10px 12px; background: var(--borda-forte); }
   .com-barra .lado__fio--fim { margin-top: auto; background: none; }
-  /* lançar mora no menu: o botão que flutua no celular sai de cima do conteúdo */
-  .com-barra .lancar { display: none; }
   .com-barra .voltar-tela--no-lado { display: none; }
   .com-barra .voltar-tela--no-lado ~ * .extrato__topo { padding-left: 0; }
   .com-barra .voltar-tela--no-lado ~ .calendario .cal-controles { margin-left: 0; }
@@ -55,8 +51,8 @@
   .com-barra .col { display: block; min-width: 0; }
   .com-barra .col > :first-child, .com-barra .col > [data-abas]:first-child > * { margin-top: 0; }
   /* links e cartões que se clicam respondem ao mouse */
-  .com-barra :is(.ini-vidro, .ini-linha, .cat-item, .conf__pessoa, .cc-item, .bkp-ponto, .ini-pergunta) { transition: background-color .15s, transform .2s var(--suave); }
-  .com-barra :is(a, button):is(.ini-vidro, .ini-linha, .cat-item, .conf__pessoa, .bkp-ponto):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
+  .com-barra :is(.ini-vidro, .ini-linha, .cat-item, .cc-item, .bkp-ponto, .ini-pergunta) { transition: background-color .15s, transform .2s var(--suave); }
+  .com-barra :is(a, button):is(.ini-vidro, .ini-linha, .cat-item, .bkp-ponto):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
   .com-barra :is(.ini-tile, .ini-saldo, .ini-gastar):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
   .cal-linha:hover, .cal-ano button:hover, .cal-lancar:hover { background: var(--sutil); }
   .cal-dia:not([aria-pressed="true"]):hover { background: var(--sutil); }
@@ -193,7 +189,7 @@
   .com-barra .cat-item { height: 100%; }
   .com-barra .cat-lista > li { min-width: 0; }
 
-  /* ===== Perfil, Configurações e telas de leitura ===== */
+  /* ===== Perfil, Ajustes e telas de leitura ===== */
   .com-barra .perfil > :is(.per-pessoa, .per-guia) { grid-column: 1 / -1; }
   .com-barra .perfil > .per-pessoa { width: 100%; margin: 0 0 var(--vao); padding: 20px 24px; border-radius: 24px; background: var(--cartao); }
   .com-barra .perfil > .per-guia { margin: 0 0 var(--vao); padding: 16px 24px; border-radius: 24px; }

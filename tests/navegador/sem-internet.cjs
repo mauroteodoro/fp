@@ -87,7 +87,7 @@ for (let i = 0; i < 30; i++) docs.set(`userData/teste/despesas/${1000 + i}`, des
   const rede = () => pg.$eval('[data-rede]', (b) => (b.hidden ? '' : b.textContent));
   const lancar = async (nome, valor) => {
     await ir('extrato');
-    await pg.click('[data-novo], [data-novo-global]:not([data-falar])');
+    await pg.click('.barra-telas__novo');
     await pg.waitForSelector('.folha [name=descricao]'); await pg.waitForTimeout(400);
     await pg.fill('.folha [name=descricao]', nome); await pg.fill('.folha [name=valor]', valor);
     await pg.selectOption('.folha [name=categoria]', { index: 1 });

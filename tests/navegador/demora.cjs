@@ -23,7 +23,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   const semFolha = () => pg.waitForSelector('.folha-fundo:not(.saindo)', { state: 'detached' });
 
   // lançamento
-  await pg.click('[data-novo-global]:not([data-falar])'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(700);
+  await pg.click('.barra-telas__novo'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(700);
   await pg.fill('.folha [name=descricao]', 'Feira lenta'); await pg.fill('.folha [name=valor]', '4200');
   await pg.selectOption('.folha [name=categoria]', { index: 1 });
   await cronometro('lançamento', () => pg.click('.folha [type=submit]'), semFolha);

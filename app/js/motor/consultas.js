@@ -124,7 +124,7 @@ function respostaDinheiro(t, tipo, dados, hoje, tom) {
   if (!existe(s)) {
     const perfil = perfilEm(dados.perfil, onde.ano, onde.mes);
     if (tipo === 'salario' && recebeVariado(perfil)) return SEM_RECEBIMENTO(onde.citado ? ` em ${nome}` : '');
-    if (!saldosDoMes(dados, onde.ano, onde.mes).length && !(paraNumero(perfil?.salario) > 0)) return 'Ainda não sei quanto você ganha. Preencha isso em Configurações, no seu perfil, e eu calculo o que cai em cada mês.';
+    if (!saldosDoMes(dados, onde.ano, onde.mes).length && !(paraNumero(perfil?.salario) > 0)) return 'Ainda não sei quanto você ganha. Preencha isso no seu Perfil (toque no seu nome, no alto) e eu calculo o que cai em cada mês.';
     return `Não há ${{ salario: perfil?.regime === 'PJ' ? 'faturamento previsto' : 'salário previsto', vale: 'vale previsto', ferias: 'férias previstas', decimo: '13º previsto', bonus: 'bônus previsto' }[tipo]} ${onde.citado ? `em ${nome}` : 'nos próximos meses'}.${tipo === 'ferias' || tipo === 'bonus' ? ` Se for ter, acrescente na tela Simulador, no mês certo: entra sozinho no extrato e na projeção.` : ''}`;
   }
   const v = dinheiro(s.valor);
@@ -377,21 +377,21 @@ const APP = [
   [/transfer/, 'Toque em “+” e escolha Transferência para mover dinheiro entre as suas contas. Isso não conta como gasto.'],
   [/(cri|adicion|cadastr)\w* .*meta/, 'Em Mais, Metas: diga o nome, o valor e o mês. Dá para separar dinheiro de cada conta para ela.'],
   [/reserva pessoal/, 'A reserva pessoal fica em Mais, Metas. É um valor por mês que você separa para gastar com você; ele não aparece em “pode gastar”.'],
-  [/tema|modo (escuro|claro|noturno)/, 'O sol e a lua no alto da tela trocam o tema. Em Configurações você pode deixar igual ao do celular.'],
-  [/\btom\b|sincerao|acolhedor|jeito (que voce|de falar)/, 'Toque na sua foto, no alto: em Configurações você escolhe entre Acolhedor e Sincerão.'],
+  [/tema|modo (escuro|claro|noturno)/, 'O sol e a lua no alto da tela trocam o tema. Em Mais, Ajustes, você pode deixar igual ao do celular.'],
+  [/\btom\b|sincerao|acolhedor|jeito (que voce|de falar)/, 'Em Mais, Ajustes, você escolhe entre Acolhedor e Sincerão.'],
   [/\bpontos?\b|\bnivel|medalha|conquista|desafio/, 'Em Mais, Conquistas: seu nível, de onde veio cada ponto, os próximos desafios e as medalhas. Cada lançamento vale 10 pontos, cada dia da sua melhor sequência 20, cada checkpoint 30 e cada meta 50.'],
-  [/\bpin\b|face ?id|biometria|bloque|senha (do|no|para abrir o) app/, 'Toque na sua foto, no alto: em Configurações, Segurança, você liga o PIN e, se o aparelho tiver, o Face ID.'],
-  [/backup|copia de seguranca|export/, 'Toque na sua foto, no alto, e depois em Backup.'],
-  [/notificac|atalho/, 'Toque na sua foto, no alto, e depois em Notificações do banco. O passo a passo mostra como o iPhone ou o Android manda as compras para cá.'],
-  [/categoria/, 'Toque na sua foto, no alto, e depois em Categorias.'],
-  [/(foto|nome|perfil|senha)/, 'Toque na sua foto, no alto, e depois no seu nome para abrir o perfil.'],
+  [/\bpin\b|face ?id|biometria|bloque|senha (do|no|para abrir o) app/, 'Em Mais, Ajustes, Segurança, você liga o PIN e, se o aparelho tiver, o Face ID.'],
+  [/backup|copia de seguranca|export/, 'Em Mais, toque em Ajustes e depois em Backup.'],
+  [/notificac|atalho/, 'Em Mais, toque em Ajustes e depois em Notificações do banco. O passo a passo mostra como o iPhone ou o Android manda as compras para cá.'],
+  [/categoria/, 'Em Mais, toque em Ajustes e depois em Categorias.'],
+  [/(foto|nome|perfil|senha)/, 'Toque na sua foto ou no seu nome, no alto, para abrir o Perfil.'],
   [/(escond|ocult|esconder) .*(valor|saldo)|olho/, 'Toque no olho, no alto da tela. Os valores somem até você tocar de novo.'],
   [/busc|procur|pesquis|encontr/, 'Toque na lupa, no alto da tela, e digite nome, valor ou categoria.'],
   [/calendario/, 'O calendário fica em Mais, Calendário, ou no ícone do alto do Extrato.'],
   [/parcel/, 'Toque em “+”, escolha Parcelada e diga em quantas vezes. Falando também funciona: “tênis 300 reais em 10 vezes”.'],
   [/fix[oa]|todo mes|repet|recorrente/, 'Ao lançar, escolha Fixa mensal. Para parar, abra o lançamento e toque em Encerrar.'],
   [/investi/, 'Em Mais, Investimentos, você simula rendimentos com as taxas do dia.'],
-  [/lanc|anot|registr|adicion|coloc/, 'Toque em “+” ou em Falar, na Carteira. Ou escreva aqui, por exemplo “gastei 25 no mercado”, e confirme.'],
+  [/lanc|anot|registr|adicion|coloc/, 'Toque em “+”, no meio do menu, e preencha ou toque em Lançar falando. Ou escreva aqui, por exemplo “gastei 25 no mercado”, e confirme.'],
 ];
 const PERGUNTA_APP = /\b(como (eu )?(faco|que (eu )?(faco|\w+)|posso|se)|como (?:eu )?\w+(ar|er|ir|o)\b|onde (eu )?(fica|vejo|mudo|coloco|acho|encontro|esta|cadastro|edito|apago)|tem como|da (pra|para) (?!comprar|gastar|pagar)|consigo (?!comprar|pagar|gastar)|nao (consigo|acho|encontro))\b/;
 
@@ -414,7 +414,7 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
   if (triste) return ok('cuidado', triste);
   if (/quem (e|eh) (voce|vc|tu)|(seu|teu) nome|como (voce |vc )?se chama|voce e (o varde?|uma ia|um robo|humano)/.test(t)) return ok('quem', 'Sou o assistente do app, sem nome próprio. Varde é o nome do aplicativo. Eu leio os seus números e respondo sobre eles.');
   if (/o que (e|eh|significa) (o )?varde?\b|por que varde?\b/.test(t)) return ok('vard', 'Varde é o app. É a palavra norueguesa para o marco de pedras que os nórdicos empilhavam para indicar o caminho: ele mostra onde o seu dinheiro está e para onde seguir.');
-  if (/(meus dados|privacidade|e seguro|voce (guarda|manda|envia))/.test(t) && !/gast/.test(t)) return ok('privacidade', 'O que o app sabe, ele calcula no seu aparelho. Quando não sabe, a pergunta e um resumo das suas contas vão para a IA da Cloudflare, sem o seu nome nem e-mail; ela não guarda nem treina com isso. Dá para desligar em Configurações.');
+  if (/(meus dados|privacidade|e seguro|voce (guarda|manda|envia))/.test(t) && !/gast/.test(t)) return ok('privacidade', 'O que o app sabe, ele calcula no seu aparelho. Quando não sabe, a pergunta e um resumo das suas contas vão para a IA da Cloudflare, sem o seu nome nem e-mail; ela não guarda nem treina com isso. Dá para desligar em Ajustes.');
 
   const explica = conceito(t);
   if (explica) return ok('conceito', explica);

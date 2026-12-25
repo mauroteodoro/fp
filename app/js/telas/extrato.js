@@ -19,7 +19,6 @@ import { detalheMes } from './painel.js';
 import { abrirFolha } from '../ui/folha.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 import { criarDetalhe } from './detalhe.js';
-import { abrirLancamento, botoesLancar } from './lancamento.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { logoDoLancamento } from '../ui/logo-marca.js';
 
@@ -29,6 +28,8 @@ const ABAS = {
   entradas: { nome: 'Entradas', pendentes: 'A receber', feitos: 'Já recebido', marca: 'Recebido', vazioP: 'Nada a receber neste mês.', vazioF: 'Nada recebido ainda neste mês.' },
 };
 let aba = 'saidas';
+/** Quem está vendo Entradas quer lançar uma entrada (o + do menu, em main.js). */
+export const vendoEntradas = () => aba === 'entradas';
 
 /** O mês com o que está lançado e as entradas que o simulador calcula. */
 const doMes = (dados, hoje) => extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
@@ -211,8 +212,7 @@ export function telaExtrato(dados, hoje = new Date()) {
     <div data-resumo>${resumo(dados, hoje)}</div></div>
     <div class="col col--b"><div data-abas>${abas(dados, hoje)}</div>
     <div data-lista class="ext-listas">${listas(dados, hoje)}</div></div>
-  </section>
-  ${botoesLancar(html`data-novo`)}`;
+  </section>`;
 }
 
 /** Monta o extrato em `raiz` e liga os eventos. Redesenha a si mesmo depois de gravar. */
@@ -240,7 +240,7 @@ export function montarExtrato(alvo, dados) {
   const det = criarDetalhe(dados, { itemPorId, atualizar, renderizar: atualizar });
 
   raiz.addEventListener('click', (e) => {
-    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-projecao],[data-porque],[data-contas-hoje],[data-novo],[data-olho]');
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-projecao],[data-porque],[data-contas-hoje],[data-olho]');
     if (!alvo) return;
     const d = alvo.dataset;
     if (d.mes) {
@@ -255,9 +255,7 @@ export function montarExtrato(alvo, dados) {
     else if (alvo.hasAttribute('data-porque')) abrirFolha(detalheMes(mesProjetado(dados, hoje()), { noExtrato: true }), { rotulo: 'Projeção do mês' });
     else if (alvo.hasAttribute('data-contas-hoje')) abrirFolha(detalheContas(daSobraAoSaldo(dados, hoje())), { rotulo: 'Por que é diferente' });
     else if (d.projecao) abrirProjecao(dados, { ano: estado.ano, mes: estado.mes, tipo: d.projecao });
-    else if (alvo.hasAttribute('data-novo')) {
-      abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', falando: alvo.hasAttribute('data-falar'), aoSalvar: atualizar });
-    } else if (alvo.hasAttribute('data-olho')) {
+    else if (alvo.hasAttribute('data-olho')) {
       alternarOcultos();
       montar($('[data-resumo]', raiz), resumo(dados, hoje()));
     }

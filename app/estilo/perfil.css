@@ -30,7 +30,7 @@
 .per-ok { display: inline-flex; align-items: center; gap: 5px; }
 .per-falta { font-style: normal; color: var(--atencao); font-weight: 500; }
 .per-vazio { padding: 14px 0 0; font-size: 14px; color: var(--texto-2); }
-.per-tema { margin-top: 14px; }
+.per-ajustes { margin-top: var(--vao-secao, 28px); }
 .per-sair { margin: var(--vao-secao) 0 0 -8px; padding: 0 8px; }
 @media (hover: hover) { button.per-linha:hover, .per-pessoa:hover { background: var(--sutil); } }
 button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }

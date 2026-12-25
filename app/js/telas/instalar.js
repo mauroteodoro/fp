@@ -1,5 +1,5 @@
 // Pôr o Varde na tela inicial do celular. O mesmo passo a passo aparece na
-// apresentação (telas/entrada.js), no lembrete da Carteira e nas Configurações.
+// apresentação (telas/entrada.js), no lembrete da Carteira e nos Ajustes.
 // No Android que deixa, é um toque; nos outros, os passos do navegador em uso.
 import { html, seguro, montar, avisar } from '../ui/dom.js';
 import { logo } from '../ui/marca.js';

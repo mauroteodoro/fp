@@ -6,7 +6,7 @@ import { aoMudarSessao, sair, dadosDaConta, acessoUsado, gravando } from './fire
 import { carregarDados, carregarDoAparelho } from './dados/repositorio.js';
 import { montarCabecalho, definirNome, definirAvatar } from './telas/cabecalho.js';
 import { telaLogin } from './telas/login.js';
-import { montarExtrato } from './telas/extrato.js';
+import { montarExtrato, vendoEntradas } from './telas/extrato.js';
 import { montarInicio, montarContas } from './telas/painel.js';
 import { montarSalario } from './telas/salario.js';
 import { montarMetas } from './telas/metas.js';
@@ -33,7 +33,7 @@ import { recusarPesquisa } from './dados/pesquisa.js';
 import { pausarNumero } from './dados/numero.js';
 import { montarNotificacoes, buscarChegadas, avisoChegadas, abrirChegadas } from './telas/chegadas.js';
 import { montarConfiguracoes } from './telas/configuracoes.js';
-import { abrirLancamento, botoesLancar } from './telas/lancamento.js';
+import { abrirLancamento } from './telas/lancamento.js';
 import { ligarDeslizar } from './ui/deslizar.js';
 import { ligarCalculadora } from './ui/calculadora.js';
 import { ligarOpcoes } from './ui/opcoes.js';
@@ -87,24 +87,24 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Configurações' };
-/** Na barra: a Carteira (a tela inicial) primeiro; o resto entra em "Mais". */
-const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro'], ['analise', 'pizza']];
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+/** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
+const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
 
 /** Na aba atual o ícone fica cheio. */
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
-/** Telas que se abrem por "Mais"; as outras, pelas Configurações. */
-const DE_MAIS = ['calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'conquistas'];
+/** Telas que se abrem por "Mais", direto ou pelos Ajustes. */
+const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'conquistas', 'ajustes', 'categorias', 'notificacoes', 'backup', 'sobre', 'termos', 'privacidade'];
 
 /** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
-const NO_LADO = [['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['conquistas', 'medalha']];
+const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['conquistas', 'medalha']];
 /** Telas com lugar no menu do computador: abertas por ele, dispensam a seta de voltar. */
 const TEM_NO_LADO = [...NO_LADO.map(([id]) => id), 'ajustes'];
 
-/** Barra fixa: cinco abas iguais; "Mais" guarda o resto. No computador vira o menu do lado, com tudo à mostra. */
+/** Barra fixa: duas abas, o + de lançar no meio (só a bolinha), mais uma aba e "Mais", que guarda o resto. No computador vira o menu do lado, com tudo à mostra. */
 function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
   const desenho = (ic) => [icone(ic, 22, 'ic--vazio'), icone(CHEIOS[ic] || ic, 22, 'ic--cheio')];
@@ -112,26 +112,31 @@ function barra(atual) {
   const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">
     <a class="lado__marca so-pc" href="#/inicio" aria-label="Varde, ir para a Carteira">${logotipo(26)}</a>
-    <div class="lado__novo so-pc"><button type="button" class="botao botao--branco" data-novo-global>${icone('mais', 18)}<span class="rot">Lançar</span></button><button type="button" class="lado__falar" data-novo-global data-falar aria-label="Lançar falando" title="Lançar falando">${icone('microfone', 20)}</button></div>
-    ${NA_BARRA.map(item)}
+    <div class="lado__novo so-pc"><button type="button" class="botao botao--branco" data-novo-global>${icone('mais', 18)}<span class="rot">Lançar</span></button></div>
+    ${NA_BARRA.slice(0, 2).map(item)}
+    <button type="button" class="barra-telas__novo" data-novo-global aria-label="Novo lançamento">${icone('mais', 26)}</button>
+    ${NA_BARRA.slice(2).map(item)}
+    ${doLado(NO_LADO[0])}
     <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${DE_MAIS.includes(atual) ? html`aria-current="page"` : ''}>${aba(desenho('grade'), 'Mais')}</button>
     <i class="lado__fio so-pc" aria-hidden="true"></i>
-    ${NO_LADO.map(doLado)}
+    ${NO_LADO.slice(1).map(doLado)}
     <i class="lado__fio lado__fio--fim so-pc" aria-hidden="true"></i>
     <button type="button" class="barra-telas__item so-pc" data-assistente>${aba(icone('conversa', 22), 'Assistente')}</button>
     ${doLado(['ajustes', 'ajustes'])}</nav>`;
 }
 
-/** O que é do dinheiro e não cabe na barra. O que é do app fica em Configurações. */
+/** O que não cabe na barra. O que é do app fica em Ajustes; o que é da pessoa, no Perfil. */
 function abrirMais() {
   const tile = (attr, ic, nome) => html`<button type="button" class="mais__item" ${seguro(attr)}><span class="mais__ic" aria-hidden="true">${ic}</span><span>${nome}</span></button>`;
   const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
+    ${tile('data-ir="analise"', icone('pizza', 22), 'Análise')}
     ${tile('data-ir="calendario"', icone('calendario', 22), 'Calendário')}
     ${tile('data-ir="investimentos"', icone('investir', 22), 'Investimentos')}
     ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
     ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
     ${tile('data-ir="conquistas"', icone('medalha', 22), 'Conquistas')}
+    ${tile('data-ir="ajustes"', icone('ajustes', 22), 'Ajustes')}
     <button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 24)}</span><span>Assistente</span></button>
   </div>`, {
     rotulo: 'Mais',
@@ -165,7 +170,7 @@ function porAviso(caixa, { aVista = false } = {}) {
   // rolada, a tela fica onde está; no alto, o que está embaixo desliza até o lugar novo
   if (scrollY > 0) { scrollBy(0, andou); return; }
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  for (const el of caixa.children) if (!el.matches('.cheg-aviso, .lancar')) el.animate([{ transform: `translateY(${-andou}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+  for (const el of caixa.children) if (!el.matches('.cheg-aviso')) el.animate([{ transform: `translateY(${-andou}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2, .7, .3, 1)' });
 }
 
 function mostrarTela() {
@@ -193,7 +198,7 @@ function mostrarTela() {
   else if (atual === 'notificacoes') montarNotificacoes(caixa, dadosAtuais);
   else if (atual === 'sobre') montarSobre(caixa);
   else if (atual === 'termos' || atual === 'privacidade') montarLegal(caixa, atual);
-  else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { email: dadosAtuais.conta?.email, sair });
+  else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { sair });
   else if (atual === 'perfil') {
     const guia = location.hash === '#/perfil/guia';
     if (guia) history.replaceState(history.state, '', '#/perfil');
@@ -208,9 +213,6 @@ function mostrarTela() {
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
   if (!NA_BARRA.some(([x]) => x === atual) || (history.state?.de && atual !== 'inicio')) {
     caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela${!history.state?.de && TEM_NO_LADO.includes(atual) ? ' voltar-tela--no-lado' : ''}"><button type="button" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
-  }
-  if (atual === 'inicio' || atual === 'analise') {
-    caixa.insertAdjacentHTML('beforeend', botoesLancar(html`data-novo-global`).__html);
   }
   if (antiga) marcarAba(antiga, atual);
   else norte.insertAdjacentHTML('beforeend', barra(atual).__html);
@@ -249,7 +251,6 @@ function fotografar() {
   const caixa = norte.querySelector(':scope > div:not(.barra-telas):not(.previa)');
   if (!caixa || !dadosAtuais) return;
   const no = caixa.cloneNode(true);
-  no.querySelector('.lancar')?.remove();
   no.querySelectorAll('.arrastando').forEach((el) => { el.classList.remove('arrastando'); el.style.transform = el.style.transition = ''; });
   fotos.set(pos, { no, y: scrollY });
 }
@@ -299,7 +300,8 @@ norte.addEventListener('click', (e) => {
   if (e.target.closest('.barra-telas [data-mais]')) abrirMais();
   if (e.target.closest('[data-voltar-tela]')) voltar();
   if (e.target.closest('[data-novo-global]')) {
-    abrirLancamento(dadosAtuais, { modo: e.target.closest('[data-entrada]') ? 'entrada' : 'saida', falando: !!e.target.closest('[data-falar]'), aoSalvar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
+    const entrada = e.target.closest('[data-entrada]') || (telaDoEndereco() === 'extrato' && vendoEntradas());
+    abrirLancamento(dadosAtuais, { modo: entrada ? 'entrada' : 'saida', aoSalvar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
   }
 });
 addEventListener('hashchange', () => {

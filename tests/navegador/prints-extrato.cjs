@@ -123,7 +123,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     await pg.screenshot({ path: `${saida}/celular-${tema}-depois-de-pagar.png` });
 
     // Novo lançamento
-    await pg.click('[data-novo]'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
+    await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
     await pg.screenshot({ path: `${saida}/celular-${tema}-novo.png` });
     await pg.fill('[data-moeda]', '8590');
     await pg.fill('input[name=descricao]', 'Farmácia');
@@ -144,8 +144,8 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     await pg.click('[data-mes="1"]'); await pg.waitForTimeout(300);
     await pg.screenshot({ path: `${saida}/celular-${tema}-janeiro.png` });
 
-    // Configurações (pelo círculo do alto): "Sair" leva ao login
-    await pg.click('.botao-ajustes'); await pg.waitForSelector('.conf');
+    // Ajustes (em Mais): "Sair" leva ao login
+    await pg.click('.barra-telas [data-mais]'); await pg.click('.mais [data-ir=ajustes]'); await pg.waitForSelector('.conf');
     await pg.screenshot({ path: `${saida}/celular-${tema}-configuracoes.png` });
     await pg.click('[data-sair]'); await pg.waitForSelector('.login');
     await ctx.close();

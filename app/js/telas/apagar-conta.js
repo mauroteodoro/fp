@@ -1,4 +1,4 @@
-// Apagar a conta, em Configurações: dois avisos, o PIN e, por
+// Apagar a conta, em Ajustes: dois avisos, o PIN e, por
 // último, entrar de novo. Só então dados/apagar-conta.js apaga tudo.
 import { html, montar, avisar } from '../ui/dom.js';
 import { abrirFolha, fecharFolha } from '../ui/folha.js';

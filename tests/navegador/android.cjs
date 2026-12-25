@@ -49,7 +49,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     t.conferir(!await pg.$('.inst-convite'), 'o convite não saiu');
 
     // o botão voltar do Android (o pedido de fechar do navegador, que aqui vem pelo teclado)
-    await pg.click('.cabecalho .avatar, [data-config], a[href="#/ajustes"]').catch(() => pg.evaluate(() => { location.hash = '#/ajustes'; }));
+    await pg.evaluate(() => { location.hash = '#/ajustes'; });
     await pg.waitForSelector('[data-apresentar]');
     await pg.waitForTimeout(300); await t.print(pg, `config-${tema}-${largura}`, true);
     await pg.click('[data-apresentar]'); await pg.waitForSelector('.ent--viva');

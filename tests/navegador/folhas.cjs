@@ -42,7 +42,7 @@ const FOLHAS = [
   ['inicio', 'mover', async (pg) => { await pg.click('[data-saldo="decimo"]'); await pg.click('.folha [data-mover]'); }],
   ['inicio', 'guardado', async (pg) => { await pg.click('[data-saldo="decimo"]'); await pg.click('.folha [data-guardar]'); }],
   ['extrato', 'detalhe', async (pg) => pg.locator('.ext-linha').first().click()],
-  ['extrato', 'novo', async (pg) => pg.click('[data-novo]')],
+  ['extrato', 'novo', async (pg) => pg.click('.barra-telas__novo')],
   ...['horas', 'bonus', 'ferias', 'descontos', 'salario'].map((id) => ['salario', `salario-${id}`, async (pg) => pg.click(`[data-editar="${id}"]`)]),
   ['salario', 'conta-inss', async (pg) => pg.click('[data-linha="inss"]')],
   ['salario', 'conta-irrf', async (pg) => pg.click('[data-linha="irrf"]')],

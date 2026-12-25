@@ -23,7 +23,7 @@ const MICROFONE = (ctx) => SEM_IA(ctx).then(() => ctx.addInitScript(() => {
       await pg.click('[data-voz]'); await pg.waitForSelector('.voz__pronto'); await pg.waitForTimeout(200);
     };
     const campo = (n) => pg.$eval('.form-lanc', (f, nome) => f.elements[nome].value, n);
-    await pg.click('[data-novo]'); await pg.waitForSelector('.form-lanc');
+    await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc');
     await pg.waitForTimeout(400);
     await t.print(pg, `voz-novo-${tema}-${largura}`);
     await falar(FRASE);
@@ -48,10 +48,10 @@ const MICROFONE = (ctx) => SEM_IA(ctx).then(() => ctx.addInitScript(() => {
     const gravado = await pg.evaluate(() => JSON.stringify(window.__gravacoes));
     t.conferir(gravado.includes('Combustível - Festa Artefacto') && gravado.includes('Pagar a minha mãe'), 'não gravou descrição e observação');
 
-    // o "Falar" do canto já abre ouvindo; sem o valor, pergunta e completa com a resposta
+    // sem o valor, pergunta e completa com a resposta
     await pg.waitForSelector('.folha', { state: 'detached' });
     await pg.evaluate(() => { window.__falas = ['festa da artefacto', '32 reais no Pix com o Inter']; });
-    await pg.click('[data-falar]'); await pg.waitForSelector('.voz__pronto'); await pg.waitForTimeout(200);
+    await pg.click('.barra-telas__novo'); await pg.click('[data-voz]'); await pg.waitForSelector('.voz__pronto'); await pg.waitForTimeout(200);
     t.conferir(await campo('descricao') === 'Festa da Artefacto' && await campo('valor') === '32,00', `em duas falas: ${await campo('descricao')} ${await campo('valor')}`);
     // o X fica à vista mesmo com o formulário rolado, e fecha
     await pg.$eval('.folha', (f) => { f.scrollTop = 500; }); await pg.waitForTimeout(150);
@@ -67,7 +67,7 @@ const MICROFONE = (ctx) => SEM_IA(ctx).then(() => ctx.addInitScript(() => {
 
   // iPhone com o app instalado: sem microfone próprio, o campo do ditado pergunta e continua aberto
   const { pg } = await t.abrir({ tela: 'extrato', rotas: (ctx) => SEM_IA(ctx).then(() => ctx.addInitScript(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; })) });
-  await pg.click('[data-falar]'); await pg.waitForSelector('[data-voz-texto]');
+  await pg.click('.barra-telas__novo'); await pg.click('[data-voz]'); await pg.waitForSelector('[data-voz-texto]');
   t.conferir(await pg.evaluate(() => document.activeElement?.matches('[data-voz-texto]')), 'campo do ditado sem foco');
   await pg.fill('[data-voz-texto]', 'festa da artefacto'); await pg.press('[data-voz-texto]', 'Enter');
   t.conferir(/Quanto foi/.test(await t.texto(pg, '[data-voz-aviso]')), 'não perguntou o valor');
