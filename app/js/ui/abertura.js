@@ -4,7 +4,7 @@
 //   2. pronto o V, as outras letras completam "Varde";
 //   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
 //   4. o V dá lugar à foto da pessoa (ou às iniciais).
-// No computador a palavra não se recolhe: pousa no "Varde" do menu do lado. Na
+// No computador a palavra não se recolhe: pousa no "Varde" do menu do lado (ou no do login). Na
 // primeira vez, em qualquer tela, no "Varde" da apresentação (telas/entrada.js).
 // Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
 // mesmo, do primeiro quadro ao último, e nunca fica meio transparente: ver `surgir`.
@@ -147,7 +147,8 @@ export function tocarAbertura(alvo, revelar = []) {
   // no computador, a palavra inteira pousa na do menu do lado (medido na hora de subir: antes o menu ainda não existe)
   let menu = null;
   const pousarNoMenu = () => {
-    const palavra = document.querySelector('.ent__marca .logotipo') || document.querySelector('.lado__marca .logotipo');
+    const palavra = document.querySelector('.ent__marca .logotipo') || document.querySelector('.lado__marca .logotipo')
+      || (matchMedia('(min-width: 1024px)').matches && document.querySelector('.login__marca .logotipo'));
     if (porta || !palavra?.getBoundingClientRect().width) return;
     menu = palavra;
     menu.style.visibility = 'hidden';

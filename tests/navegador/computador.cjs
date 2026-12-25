@@ -50,5 +50,17 @@ const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoe
     await pg.click('.barra-telas [data-assistente]'); await pg.waitForSelector('.as-caixa'); await pg.waitForTimeout(300);
     await fecharFolha(pg);
   }));
+  // entrar e criar conta: tudo cabe sem rolar, e o alto não mostra a pessoa que ainda não existe
+  for (const [largura, altura] of [[1536, 825], [1366, 650], [1024, 768]]) {
+    const { pg, ctx } = await abrir({ largura, altura, entrar: false });
+    for (const jeito of ['inicio', 'entrar', 'criar']) {
+      if (jeito !== 'inicio') await pg.click(`.login__troca [data-${jeito === 'entrar' ? 'email' : 'criar'}]`);
+      if (jeito !== 'inicio') await pg.click('.login [type=submit]'); // com a mensagem de erro à vista
+      const sobra = await pg.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+      conferir(sobra <= 0, `login ${largura}, ${jeito}: rola ${sobra}px`);
+    }
+    conferir(!await pg.isVisible('.conta-botao') && !await pg.isVisible('.cabecalho__nome'), `login ${largura}: o boneco e o nome ainda aparecem`);
+    await ctx.close();
+  }
   await terminar();
 })();
