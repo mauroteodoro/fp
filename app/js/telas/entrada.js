@@ -3,7 +3,8 @@
 // com os passos e o mesmo celular mostra cada parte do app. Dá para passar com o
 // dedo, com os botões ou pelas setas, e quatro passos respondem ao toque. Cada passo
 // diz para que serve aquela parte e, na linha `como`, onde tocar para usar.
-// Aparece antes da conta, uma vez por aparelho; quem já usou o Varde não vê. Os
+// Aparece antes da conta, uma vez por aparelho, e na primeira vez vai até o fim,
+// sem Pular; quem já usou o Varde não vê. Os
 // números são inventados (os do Simulador saem da conta de verdade) e nada daqui toca nos dados de ninguém.
 import { html, seguro, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -14,20 +15,23 @@ import { calcularFolha, entradaDoMes } from '../motor/holerite.js';
 import { CORES } from '../ui/cores-categorias.js';
 import { nomeMes } from '../motor/datas.js';
 import { logo, logotipo, PEDRAS } from '../ui/marca.js';
-import { instalado, ehIOS, faltaInstalar, instalaComToque, aoPoderInstalar } from '../ui/aparelho.js';
+import { instalado, ehIOS, ehCelular, faltaInstalar, instalaComToque, aoPoderInstalar, navegador } from '../ui/aparelho.js';
+import { botaoTema, ligarBotaoTema } from '../ui/botao-tema.js';
 import { fimDaAbertura } from '../ui/abertura.js';
 import { comoInstalar, tocarInstalar, instalarComAviso, dispensarInstalar } from './instalar.js';
 
 const VISTA = 'norte:entrada';
+/** Começou a primeira vez e não chegou ao fim: fechar o app no meio não livra de ver. */
+const FALTA = 'norte:entrada-falta';
 // o que não prova que alguém já usou o app: nasce sozinho ou é de quem desenvolve
-const NAO_CONTA = ['norte:tema', 'norte:tema-auto', 'norte:sw', 'norte:instalar', VISTA];
+const NAO_CONTA = ['norte:tema', 'norte:tema-auto', 'norte:sw', 'norte:instalar', VISTA, FALTA];
 
 export const marcarEntradaVista = () => { try { localStorage.setItem(VISTA, '1'); } catch { /* sem armazenamento */ } };
 const viu = () => { try { return !!localStorage.getItem(VISTA); } catch { return true; } };
 /** Aparelho em que o Varde nunca abriu uma conta. No ícone recém-criado do iPhone a memória é outra, mas a pessoa acabou de ver a apresentação no Safari. */
 const novo = (() => { // visto ao carregar: sem conta aberta, o app logo apaga o nome guardado
   if (viu() || (ehIOS() && instalado())) return false;
-  try { return !Object.keys(localStorage).some((k) => k.startsWith('norte:') && !NAO_CONTA.includes(k)); } catch { return false; }
+  try { return !!localStorage.getItem(FALTA) || !Object.keys(localStorage).some((k) => k.startsWith('norte:') && !NAO_CONTA.includes(k)); } catch { return false; }
 })();
 export const primeiraVez = () => novo && !viu();
 /** Conta criada num aparelho que nunca mostrou a apresentação (já era de alguém). */
@@ -99,7 +103,7 @@ const doMes = ({ nome, sobra, soma, antes }) => html`<b>${sobra < 0 ? `Em ${NOME
   <span class="ent-soma">${antes ? html`<span><small>Já tinha</small>R$ ${antes}</span>` : ''}<span class="${sobra < 0 ? 'sai' : 'entra'}"><small>${sobra < 0 ? 'Usa' : 'Sobra'}</small>${sobra < 0 ? '−' : antes ? '+' : ''} R$ ${Math.abs(sobra)}</span><span><small>Fica com</small>= R$ ${soma}</span></span>`;
 
 const PASSOS = [
-  { id: 'oi', titulo: ['Seu dinheiro', 'com rumo'], texto: 'Veja para que serve cada parte do app. Pule quando quiser.' },
+  { id: 'oi', titulo: ['Seu dinheiro', 'com rumo'], texto: 'Veja para que serve cada parte do app. É rapidinho.' },
   { id: 'saldo', titulo: ['Quanto dá', 'para gastar?'], texto: 'A Carteira soma os seus bancos e diz quanto você pode gastar.', como: ['grade', 'Comece em Mais, Contas'],
     tela: () => comoNoApp('Carteira', 'carteira', html`<div class="app-hoje"><small>Você tem hoje</small><strong>R$ <span data-conta="6710.30">6.710<small>,30</small></span></strong>
       <div><span><small>Livre</small><b>R$ 4.010,30</b></span><span><small>Guardado</small><b>R$ 2.700,00</b></span>${icone('seta', 16)}</div></div>
@@ -113,7 +117,7 @@ const PASSOS = [
       <div class="ent-voz__onda" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => html`<i style="--i:${i};--h:${(0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}"></i>`)}</div></div>`),
     solto: () => html`<button type="button" class="ent-mic" data-falar-demo aria-label="Ouvir um exemplo">${icone('microfone', 30)}</button>
       <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Categoria', 'Casa'], ['Subcategoria', 'Eletrodomésticos']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
-  { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'A compra chega preenchida. O Varde não pede a senha do banco.', como: ['sino', 'Ligue em Mais, Ajustes'],
+  { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'No iPhone, a compra chega preenchida. O Varde não pede a senha do banco.', como: ['sino', 'Só no iPhone: Mais, Ajustes'],
     tela: () => html`<div class="ent-trava"><small>sexta-feira, 13 de março</small><strong>9:41</strong></div>
       <div class="ent-extrato">${comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['ifood', 'iFood', 'Alimentação · Nubank', '32,90', 'ent-nova'], ['uber', 'Uber', 'Transporte · Nubank', '18,40']].map(noExtrato)}
         <li class="entrou"><i>${icone('entrada', 18)}<small><b>13</b> sex</small></i><span><b>Salário</b><small>Itaú</small></span><span><b>+R$ 2.663,32</b><em>${icone('pagar', 12)}Recebido</em></span></li></ul>`)}</div>`,
@@ -142,15 +146,24 @@ const PASSOS = [
         <ul class="app-medalhas">${[['mais', 'Primeiro passo'], ['calendario', 'Semana firme'], ['alvo', 'Com meta']].map(([ic, nome]) => html`<li><i>${icone(ic, 24)}</i>${nome}</li>`)}</ul></div></div>`),
     solto: () => html`<div class="ent-cartao ent-dois">${[['renda', 'Renda fixa'], ['bolsa', 'Bolsa'], ['conquistas', 'Conquistas']].map(([id, nome]) => html`<button type="button" data-ver="${id}" aria-pressed="false">${nome}</button>`)}</div>` },
 ];
-const INSTALAR = { id: 'instalar', titulo: ['Deixe o Varde', 'à mão'], texto: 'Na tela inicial ele abre com um toque, em tela cheia, como os outros apps.' };
+const INSTALAR = { id: 'instalar', titulo: ['Deixe o Varde', 'à mão'], texto: 'É o melhor jeito de usar: abre com um toque, em tela cheia.' };
+/** Os quadrados dos outros apps, com o do Varde no meio deles e o número do que falta confirmar. */
+const telaInicial = () => html`<div class="app-inicio">${Array.from({ length: 12 }, (_, i) => (i === 1 ? html`<span class="varde"><i>${logo(34)}<b>2</b></i>Varde</span>` : html`<span><i></i></span>`))}</div>`;
+const AVISOS = { id: 'avisos', titulo: ['Depois,', 'ligue os avisos'], texto: 'Abra o Varde pelo ícone e ligue as notificações do banco e o número no ícone.', como: ['sino', 'Mais, Ajustes, Notificações do banco'],
+  tela: telaInicial,
+  solto: () => html`<dl class="ent-cartao ent-onde">${[['No iPhone', 'Número no ícone do app'], ['No Android', 'Um aviso no celular, com o MacroDroid']].map(([t, v]) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` };
 
 // ---------- A tela ----------
 
 let aberta = null;
-/** `aoCriar` e `aoEntrar`: para onde os botões do fim levam. `rever`: quem já tem conta só fecha. */
-export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
+/** `aoCriar` e `aoEntrar`: para onde os botões do fim levam. `rever`: quem já tem conta só fecha.
+ *  `obrigatoria`: a primeira vez, sem Pular nem Esc. */
+export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = false } = {}) {
   if (aberta) return;
-  const passos = [...PASSOS, ...(faltaInstalar() ? [INSTALAR] : [])];
+  if (obrigatoria) { try { localStorage.setItem(FALTA, '1'); } catch { /* sem armazenamento */ } }
+  // no computador o passo de instalar fala do celular, com o caminho do iPhone e o do Android
+  const passos = [...PASSOS, ...(!ehCelular() || faltaInstalar() ? [INSTALAR] : []), AVISOS];
+  let qual = 'iphone';
   const el = document.createElement('div');
   el.className = 'entrada';
   el.setAttribute('role', 'dialog');
@@ -158,13 +171,14 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   el.setAttribute('aria-label', 'Conheça o Varde');
   const comTela = passos.filter((p) => p.tela);
   montar(el, html`
-    <div class="ent__cena" aria-hidden="true"><i class="ent__sol"></i>${SERRAS.map(serra)}</div>
+    <div class="ent__cena" aria-hidden="true"><i class="ent__sol"></i><i class="ent__lua"></i>${SERRAS.map(serra)}</div>
     <div class="ent__palco"><div class="ent__corpo" aria-hidden="true">${[8, 7, 6, 5, 4, 3, 2, 1].map((z) => html`<i class="ent__lado" style="--z:${z}"></i>`)}</div><div class="ent__fone" aria-hidden="true"><div class="ent__vidro">${comTela.map((p) => html`<div class="ent__tela" data-tela="${p.id}">${p.tela()}</div>`)}</div></div></div>
     <div class="ent__chao" aria-hidden="true">${FRENTE}${marco()}</div>
     <div class="ent__soltos">${comTela.map((p) => html`<div class="ent__solto" data-solto="${p.id}" inert>${p.solto()}</div>`)}</div>
     <div class="ent__topo"><button type="button" class="ent__voltar" data-ent-voltar aria-label="Voltar" hidden>${icone('voltar', 22)}</button>
       <div class="ent__trilho" role="img">${passos.map(() => html`<i></i>`)}</div>
-      <button type="button" class="ent__pular" data-ent-pular>${rever ? 'Fechar' : 'Pular'}</button></div>
+      ${botaoTema()}
+      ${obrigatoria ? '' : html`<button type="button" class="ent__pular" data-ent-pular>${rever ? 'Fechar' : 'Pular'}</button>`}</div>
     <div class="ent__marca">${logotipo(38)}</div>
     <div class="ent__falas">${passos.map((p, i) => html`<section class="ent__fala" data-fala="${i}" inert aria-hidden="true"><h1 tabindex="-1"><span>${p.titulo[0]}</span> <span class="ent__pedra">${p.titulo[1]}</span></h1><p>${p.texto}</p>${p.como ? html`<p class="ent__como">${icone(p.como[0], 18)}<span>${p.como[1]}</span></p>` : ''}</section>`)}</div>
     ${passos.includes(INSTALAR) ? html`<div class="ent__instalar" inert><span class="inst__app" aria-hidden="true">${logo(34)}</span><div data-instalar-como></div></div>` : ''}
@@ -247,7 +261,9 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     pararFilme();
     const area = q('[data-instalar-como]');
     if (!area) return;
-    montar(area, instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Varde pelo ícone.</p>` : comoInstalar());
+    montar(area, !ehCelular() ? html`<div class="ent__qual" role="group" aria-label="Seu celular">${[['iphone', 'iPhone'], ['android', 'Android']].map(([id, nome]) => html`<button type="button" data-qual="${id}" aria-pressed="${String(id === qual)}">${nome}</button>`)}</div>
+        <p class="ent__onde">No celular, abra <b>${location.host}${location.pathname.replace(/index\.html$/, '')}</b> no ${qual === 'iphone' ? 'Safari' : 'Chrome'}.</p>${comoInstalar(qual === 'iphone' ? 'safari-27' : 'chrome')}`
+      : instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Varde pelo ícone.</p>` : comoInstalar(navegador()));
     area.parentElement.classList.toggle('ent__instalar--filme', !!area.querySelector('.inst__filme'));
     if (passos[n] === INSTALAR) pararFilme = tocarInstalar(area);
     if (passos[n] === INSTALAR) rotular();
@@ -256,7 +272,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     const comToque = passos[n] === INSTALAR && instalaComToque();
     q('[data-ent-seguir] .rot').textContent = n === 0 ? 'Conhecer o Varde' : comToque ? 'Instalar o Varde' : !ultimo() ? 'Continuar' : rever ? 'Concluir' : 'Criar minha conta';
     const outro = q('[data-ent-outro]');
-    outro.textContent = rever ? '' : comToque ? 'Continuar sem instalar' : n === 0 || ultimo() ? 'Já tenho conta' : '';
+    outro.textContent = comToque ? 'Continuar sem instalar' : !rever && (ultimo() || (n === 0 && !obrigatoria)) ? 'Já tenho conta' : '';
     outro.hidden = !outro.textContent;
   }
   function ir(para, { foco = true } = {}) {
@@ -292,6 +308,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     andando = true;
     vez += 1;
     marcarEntradaVista();
+    try { localStorage.removeItem(FALTA); } catch { /* sem armazenamento */ }
     pararInstalar(); pararFilme();
     document.removeEventListener('keydown', tecla, true);
     document.documentElement.classList.remove('com-guia');
@@ -302,7 +319,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   }
 
   const tecla = (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(rever ? null : aoCriar); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!obrigatoria) fechar(rever ? null : aoCriar); }
     else if (e.key === 'ArrowRight') ir(n + 1);
     else if (e.key === 'ArrowLeft') ir(n - 1);
     else if (e.key === 'Tab') {
@@ -315,10 +332,11 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-ent-seguir')) {
-      if (passos[n] === INSTALAR && instalaComToque()) { if (await instalarComAviso()) { dispensarInstalar(true); fechar(aoCriar); } else mostrarInstalar(); } else if (ultimo()) fechar(aoCriar); else ir(n + 1);
+      if (passos[n] === INSTALAR && instalaComToque()) { if (await instalarComAviso()) { dispensarInstalar(true); ir(n + 1); } else mostrarInstalar(); } else if (ultimo()) fechar(aoCriar); else ir(n + 1);
     } else if (b.hasAttribute('data-ent-voltar')) ir(n - 1);
     else if (b.hasAttribute('data-ent-pular')) fechar(rever ? null : aoCriar);
-    else if (b.hasAttribute('data-ent-outro')) fechar(passos[n] === INSTALAR && instalaComToque() ? aoCriar : aoEntrar);
+    else if (b.hasAttribute('data-ent-outro')) { if (passos[n] === INSTALAR && instalaComToque()) ir(n + 1); else fechar(aoEntrar); }
+    else if (b.dataset.qual) { qual = b.dataset.qual; mostrarInstalar(); }
     else if (b.hasAttribute('data-falar-demo')) falar();
     else if (b.hasAttribute('data-lancar-demo')) { el.classList.add('ent--lancou'); b.querySelector('.rot').textContent = 'Lançado'; b.disabled = true; }
     else if (b.dataset.salario) { vez += 1; verSalario(Number(b.dataset.salario)); }
@@ -368,6 +386,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   document.documentElement.classList.add('com-guia');
   ir(0, { foco: false });
   mostrarInstalar();
+  ligarBotaoTema(el);
   document.body.append(el);
   aberta = el;
   // com a cena da abertura, a palavra "Varde" pousa no alto; só então o marco se ergue
