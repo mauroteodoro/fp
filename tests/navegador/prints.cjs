@@ -26,6 +26,7 @@ const servidor = http.createServer((req, res) => {
   const erros = [];
   async function pagina(opcoes) {
     const ctx = await navegador.newContext(opcoes);
+    await ctx.addInitScript(() => localStorage.setItem('norte:entrada', '1'));
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
     await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     const p = await ctx.newPage();

@@ -23,15 +23,16 @@ async function preparar(pasta) {
   const erros = [];
   const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
 
-  /** Abre o app. `popup` escolhe o que a janela do Google faz; `entrar: false` para no login. */
-  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas, ignorar } = {}) {
-    const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 2, hasTouch: largura < 800, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
+  /** Abre o app. `agente` é o navegador de quem abre. `popup` escolhe o que a janela do Google faz; `entrar: false` para no login. */
+  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas, ignorar, agente } = {}) {
+    const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 2, hasTouch: largura < 800, ...(agente && { userAgent: agente }), locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: dados }));
     await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     await require('./graficos-falsos.cjs').graficosFalsos(ctx);
     if (rotas) await rotas(ctx);
     await ctx.addInitScript(([t, p]) => {
       localStorage.setItem('norte:tema', t);
+      localStorage.setItem('norte:entrada', '1'); // a apresentação de quem chega é conferida em entrada.cjs
       sessionStorage.setItem('norte:abertura-vista', '1');
       sessionStorage.setItem('norte:foco-guia', '1'); // o destaque da primeira visita é conferido em fluxos
       if (p) sessionStorage.setItem('falso:popup', p);

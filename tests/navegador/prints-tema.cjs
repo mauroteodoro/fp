@@ -23,6 +23,7 @@ const servidor = http.createServer((req, res) => {
   const navegador = await chromium.launch();
   const erros = [];
   const ctx = await navegador.newContext({ viewport: { width: Number(process.env.LARGURA || 1440), height: 900 } });
+  await ctx.addInitScript(() => localStorage.setItem('norte:entrada', '1'));
   await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
   await require('./taxas-falsas.cjs').taxasFalsas(ctx);
   const pc = await ctx.newPage();

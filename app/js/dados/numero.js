@@ -1,5 +1,6 @@
 // O número no ícone do app. O servidor de avisos manda ao iPhone quantos movimentos
 // faltam confirmar; com o Vard aberto, o número é acertado aqui.
+import { ehAndroid } from '../ui/aparelho.js';
 import { SERVIDOR } from './servidor.js';
 import { chaveDaCaixa, enderecoDoAtalho } from './caixa.js';
 
@@ -9,8 +10,8 @@ const CHEGOU = 'norte:numero-chegou'; // o endereço por onde o atalho já falou
 
 export const temNumero = () => !!SERVIDOR;
 const registro = async () => (await navigator.serviceWorker?.getRegistration()) || null;
-/** No iPhone só existe com o Vard aberto pela tela de início. */
-export const podeNumero = () => 'PushManager' in window && 'Notification' in window && !!navigator.setAppBadge;
+/** No iPhone só existe com o Vard aberto pela tela de início. O Android não põe número no ícone: lá vale o aviso (sw.js). */
+export const podeNumero = () => 'PushManager' in window && 'Notification' in window && (!!navigator.setAppBadge || ehAndroid());
 export const numeroNegado = () => 'Notification' in window && Notification.permission === 'denied';
 export const numeroLigado = (dados) => podeNumero() && Notification.permission === 'granted' && localStorage.getItem(LIGADO) === enderecoDoAtalho(dados);
 /** O atalho já usa o endereço do servidor? */
@@ -79,7 +80,7 @@ export function acertarNumero(dados, n) {
   espera = setTimeout(async () => {
     if (Notification.permission !== 'granted' || !localStorage.getItem(LIGADO)) return;
     try {
-      await (n ? navigator.setAppBadge(n) : navigator.clearAppBadge());
+      await (n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.());
       (await (await registro())?.getNotifications?.())?.forEach((a) => a.close());
       const endereco = enderecoDoAtalho(dados);
       // o iPhone pode trocar a inscrição sozinho: confere uma vez por abertura

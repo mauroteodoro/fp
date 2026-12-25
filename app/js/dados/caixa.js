@@ -1,11 +1,11 @@
-// A caixa das notificações do banco: o app Atalhos do iPhone deixa o texto em
+// A caixa das notificações do banco: o app Atalhos do iPhone (ou o MacroDroid, no Android) deixa o texto em
 //   caixa/{uid}/{chave}/{item} = { texto }
 // e o Vard lê, mostra para confirmar e apaga. A chave é sorteada, fica no
 // documento da pessoa e só serve para deixar textos, nunca para ler dados. As
 // regras que o Firestore precisa ter estão em firestore-caixa.rules.
 import { usuarioAtual, enderecoDocumentos, escrever } from '../firebase.js';
 import { gravarRaiz } from './gravacao.js';
-import { SERVIDOR } from './servidor.js';
+import { SERVIDOR, PORTA_TEXTO } from './servidor.js';
 
 const LETRAS = 'abcdefghijkmnpqrstuvwxyz23456789';
 const sortear = () => [...crypto.getRandomValues(new Uint8Array(32))].map((n) => LETRAS[n % LETRAS.length]).join('');
@@ -15,6 +15,9 @@ const enderecoDaCaixa = (dados) => `${enderecoDocumentos}/caixa/${dados.uid}/${c
 /** Para onde o Atalhos manda: o servidor de avisos, que guarda na mesma caixa. O
  *  endereço direto do Firestore, de quem criou o atalho antes, continua valendo. */
 export const enderecoDoAtalho = (dados) => (SERVIDOR ? `${SERVIDOR}/${dados.uid}/${chaveDaCaixa(dados)}` : enderecoDaCaixa(dados));
+
+/** O endereço do MacroDroid, no Android: ele cola a notificação sem cuidar das aspas, então manda texto puro. */
+export const enderecoDoMacro = (dados) => `${PORTA_TEXTO}/${dados.uid}/${chaveDaCaixa(dados)}`;
 
 /** Quando o atalho mandou algo pela última vez, segundo o servidor (ou null). */
 export async function ultimoEnvio(dados) {
