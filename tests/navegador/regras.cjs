@@ -28,6 +28,7 @@ const { preparar } = require('./comum.cjs');
     await abrirFolha(pg, '.sal-por [data-editar=horas]'); await foto('4-horas'); await semVazar(pg, '.folha', 'horas');
     await pg.fill('.folha [name=ext50]', '10'); await pg.fill('.folha [name=ext3]', '2'); await salvar(pg);
     conferir(/Horas extras 60%/.test(await texto(pg, '[data-linha=ext50]')) && await pg.$('[data-linha=ext3]'), 'percentuais no recibo');
+    await t.abrirDobras(pg);
     await pg.click('[data-linha=ext50]'); await pg.waitForSelector('.folha .conta'); await pg.waitForTimeout(450); await foto('5-conta'); await semVazar(pg, '.folha', 'conta'); await t.fecharFolha(pg);
     await abrirFolha(pg, '.sal-por [data-editar=faltas]'); await pg.fill('.folha [name=faltas]', '1'); await foto('6-falta'); await semVazar(pg, '.folha', 'falta'); await salvar(pg);
     conferir(await pg.$('[data-linha=faltas]'), 'falta não entrou');

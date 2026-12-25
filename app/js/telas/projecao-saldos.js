@@ -21,11 +21,11 @@ export function blocoProjecao(dados, ano, mes) {
   if (!saldos.length) return '';
   return html`
   <section class="proj" aria-label="Quanto sobra em ${nomeMes(mes)}">
-    <header class="proj__topo"><h2>Quanto sobra em ${nomeMes(mes)}</h2><small>Conta as despesas do extrato, pagas ou não</small></header>
+    <header class="proj__topo"><h2>Quanto sobra em ${nomeMes(mes)}</h2></header>
     <ul>${saldos.map((s) => html`
       <li><button type="button" class="proj__linha" data-projecao="${s.tipo}">
-        <span class="proj__texto"><b>${s.nome}</b><small>${valor(s.valor + s.extras)} − ${valor(s.gasto + s.guardado)}</small></span>
-        <span class="proj__fim"><small>${rotulo(s)}</small><b class="${cor(s)}">${valor(Math.abs(s.saldo))}</b></span>
+        <span class="proj__texto"><b>${s.nome}</b></span>
+        <span class="proj__fim">${falta(s) ? html`<small>${rotulo(s)}</small>` : ''}<b class="${cor(s)}">${valor(Math.abs(s.saldo))}</b></span>
       </button></li>`)}</ul>
   </section>`;
 }

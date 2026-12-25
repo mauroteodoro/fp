@@ -236,8 +236,8 @@ const { preparar } = require('./comum.cjs');
     await pg.selectOption('.folha [name=origemManual]', 'Férias'); await print(pg, 'lancar-das-ferias');
     await salvar(pg);
     await ir(pg, 'inicio'); for (let i = 0; i < 5; i++) await pg.click('[data-saldos="1"]');
-    conferir(/Gastos R\$ 800,00/.test(await texto(pg, '[data-saldo=ferias]')), 'gasto não saiu das férias: ' + await texto(pg, '[data-saldo=ferias]'));
-    await abrirFolha(pg, '[data-saldo=ferias]'); await print(pg, 'saldo-ferias'); await fecharFolha(pg);
+    await abrirFolha(pg, '[data-saldo=ferias]');
+    conferir(/800,00/.test(await texto(pg, '.folha .ini-conta-mes')), 'gasto não saiu das férias: ' + await texto(pg, '.folha .ini-conta-mes')); await print(pg, 'saldo-ferias'); await fecharFolha(pg);
     await ctx.close();
   }
 

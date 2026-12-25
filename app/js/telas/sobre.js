@@ -1,6 +1,7 @@
 // Sobre o Varde: para que serve o app e de onde vem o nome (texto do Mauro).
 import { html, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
+import { dobra } from '../ui/dobra.js';
 import { logotipo } from '../ui/marca.js';
 
 const FAZ = [
@@ -26,7 +27,7 @@ export const conteudoSobre = () => html`
     </div><div class="col col--b"><h2>A história do nome</h2>
     <p>Na tradição nórdica e escandinava, as pedras empilhadas, conhecidas como <em>varder</em> (no singular, <em>varde</em>; em inglês, <em>cairns</em>), funcionavam como marcos de orientação em terra e no litoral, guiando viajantes e navegadores em meio à neblina densa e à neve.</p>
     <p>Na Era Viking, essas estruturas cumpriam papéis vitais de sobrevivência e navegação, muitas vezes complementando outras técnicas marítimas:</p>
-    <ul class="sobre__varder">${VARDER.map(([t, d]) => html`<li><b>${t}</b><p>${d}</p></li>`)}</ul>
+    <div class="sobre__varder">${VARDER.map(([t, d], i) => dobra(`sobre-${i}`, t, '', html`<p>${d}</p>`))}</div>
     <p>O símbolo do app é um desses marcos: três camadas de pedra que formam o V de Varde.</p></div>
   </div>`;
 

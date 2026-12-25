@@ -4,6 +4,9 @@
 .cq-bloco { display: grid; gap: var(--vao); }
 .cq-bloco .cat-sub { margin: 0; }
 .cq-bloco .cat-sub small { margin-left: 6px; font-size: 14px; font-weight: 400; color: var(--texto-2); }
+.cq-dobra { padding: 0 16px; border-radius: 24px; background: var(--cartao); }
+.cq-dobra > .dobra { border-bottom: 0; }
+.cq-dobra :is(.cq-origem, .cq-degraus) { padding-inline: 0; }
 .cq-nota { font-size: 13.5px; line-height: 1.45; color: var(--texto-2); }
 .cq-barra { display: block; height: 6px; border-radius: 6px; overflow: hidden; background: var(--sutil-forte); }
 .cq-barra i { display: block; height: 100%; border-radius: inherit; background: var(--ganho); }
