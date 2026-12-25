@@ -11,6 +11,7 @@ const LISTA = [
   l(107, 'Transferência', '300.00', '15', 'Transferência', { isTransferencia: true, transferenciaId: 'tr1', direcao: 'saida', subcategoria: 'Nubank' }),
   l(108, 'Transferência', '300.00', '15', 'Transferência', { natureza: 'Receita', tipo: 'Receita', contaId: 'conta_2', isTransferencia: true, transferenciaId: 'tr1', direcao: 'entrada', subcategoria: 'Itaú' }),
   l(109, 'TikTok Shop', '59.90', '14', 'Compras'), l(110, 'PlayStation Store', '299.90', '13', 'Lazer', { subcategoria: 'Jogos' }),
+  l(111, 'Claro celular', '54.90', '19', 'Moradia', { subcategoria: 'Celular' }), l(112, 'iCloud', '5.90', '19', 'Assinaturas', { subcategoria: 'Apps e nuvem' }),
 ];
 const papeis = [{ c: 'PETR4', n: 'Petrobras', t: 'acao', p: 38.5, v: 1.2, l: 1 }, { c: 'QUEB3', n: 'Logo que não chega', t: 'acao', p: 10, v: 0, l: 1 }, { c: 'SEML3', n: 'Sem logo', t: 'acao', p: 9, v: -1 }];
 

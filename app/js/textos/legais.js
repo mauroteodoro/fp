@@ -1,10 +1,38 @@
 // Os Termos de Uso e a Política de Privacidade. Descrevem o que o app faz de
-// verdade: mudou para onde um dado vai, muda aqui também, com uma VERSAO nova (quem
-// já tem conta é chamado a aceitar de novo, ver telas/legais.js).
+// verdade: mudou para onde um dado vai, muda aqui também, com uma linha nova em MUDANCAS.
+// Trocar só palavras, sem mudar o que vale para a pessoa, não é mudança: não entra lá.
 // Cada seção: [título, [parágrafos]]; um parágrafo em lista vira tópicos.
 
-/** O dia em que estes textos passam a valer (AAAA-MM-DD); outra mudança no mesmo dia leva um número no fim. */
-export const VERSAO = '2026-12-25-4';
+/**
+ * O que mudou desde a primeira versão, a mais nova no alto. `versao` é o dia em que passa a
+ * valer (AAAA-MM-DD; outra no mesmo dia leva um número no fim). `aceite`: a pessoa precisa
+ * concordar de novo. Só para mudança importante: dado que passa a ir para outra empresa,
+ * uso novo dos dados, obrigação ou preço. As outras ficam só na lista do alto do texto.
+ * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
+ */
+export const MUDANCAS = [
+  { versao: '2026-12-25-4', texto: 'privacidade', secao: 'Que dados o Varde guarda',
+    oQue: 'Suas escolhas nos Ajustes (tema, jeito do assistente, Face ID ligado) ficam guardadas na sua conta.',
+    porque: 'Para não se perderem quando você troca de ícone ou de aparelho.' },
+  { versao: '2026-12-25-3', aceite: true, texto: 'privacidade', secao: 'Notificações do banco',
+    oQue: 'No Android, quem manda as notificações do banco ao Varde é o MacroDroid, um app de outra empresa.',
+    porque: 'Porque o Varde passou a ler as notificações também no Android. Só vale se você ligar essa função.' },
+  { versao: '2026-12-25-2', aceite: true, texto: 'privacidade', secao: 'O assistente e a sua voz',
+    oQue: 'Ao lançar falando, o áudio vai para a Cloudflare só para virar texto.',
+    porque: 'Para o app entender melhor o que você fala. O áudio não fica guardado.' },
+  { versao: '2026-12-25', texto: 'privacidade', secao: 'O que fica no seu aparelho',
+    oQue: 'O aparelho guarda uma cópia dos seus dados enquanto você está na conta.',
+    porque: 'Para o app abrir mais rápido e funcionar sem internet.' },
+];
+const PRIMEIRA = '2026-12-24';
+export const VERSAO = MUDANCAS[0]?.versao || PRIMEIRA;
+
+const partes = (v) => String(v).split('-').map(Number);
+/** A versão `a` é mais nova que `b`? */
+const maisNova = (a, b) => { const x = partes(a), y = partes(b); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+export const maior = (a, b) => (!b || (a && maisNova(a, b)) ? a : b) || '';
+/** O que mudou depois da versão que a pessoa aceitou e precisa do aceite dela. */
+export const mudancasAAceitar = (aceita, mudancas = MUDANCAS) => mudancas.filter((m) => m.aceite && maisNova(m.versao, aceita));
 
 /** Quem responde pelo Varde. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
 export const RESPONSAVEL = { nome: 'Mauro Teodoro dos Santos Júnior', documento: '', email: 'mauroteojunior@gmail.com' };

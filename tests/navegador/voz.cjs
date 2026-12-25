@@ -44,7 +44,7 @@ const MICROFONE = (ctx) => SEM_IA(ctx).then(() => ctx.addInitScript(() => {
     t.conferir(await campo('observacao') === 'escrita à mão', 'apagou a observação digitada');
 
     await falar(FRASE);
-    await pg.click('.form-lanc [type=submit]'); await pg.waitForTimeout(700);
+    await pg.click('.form-lanc [type=submit]'); await pg.click('[data-lancar]'); await pg.waitForTimeout(700);
     const gravado = await pg.evaluate(() => JSON.stringify(window.__gravacoes));
     t.conferir(gravado.includes('Combustível - Festa Artefacto') && gravado.includes('Pagar a minha mãe'), 'não gravou descrição e observação');
 

@@ -51,7 +51,22 @@ const ROTAS = async (ctx) => {
     t.conferir(await campo('vencimento') === '2027-01-01' && await campo('categoria') === 'Casa' && await campo('subcategoria') === 'Eletrodomésticos', `futura: ${await campo('vencimento')} ${await campo('categoria')}/${await campo('subcategoria')}`);
     await t.print(pg, `ia-futura-${tema}`);
     const n0 = await pg.evaluate(() => window.__gravacoes.length);
-    await pg.click('.form-lanc [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(500);
+    // nada do que foi falado é gravado sem confirmar: nem pela tecla de ir, nem ao tocar em Salvar, nem no X
+    const gravadas = () => pg.evaluate((n) => window.__gravacoes.slice(n).filter((x) => x[1].includes('/despesas/')).length, n0);
+    await pg.focus('[name=descricao]'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(300);
+    t.conferir(await pg.locator('.form-lanc').count() === 1 && !await pg.locator('[data-lancar]').count(), 'a tecla de ir lançou');
+    await pg.click('.form-lanc [type=submit]'); await pg.waitForSelector('[data-lancar]'); await pg.waitForTimeout(300);
+    const resumo = await t.texto(pg, '.folha');
+    t.conferir(/4\.000,00/.test(resumo) && /Geladeira Electrolux/.test(resumo) && /10 de R\$\s?400,00/.test(resumo) && /01\/01\/2027/.test(resumo) && /Eletrodomésticos/.test(resumo), `resumo: ${resumo}`);
+    await t.semVazar(pg, '.folha', `confirmar ${largura}`); await t.print(pg, `ia-confirmar-${tema}`);
+    await pg.click('[data-corrigir]'); await pg.waitForSelector('.form-lanc');
+    t.conferir(await campo('descricao') === 'Geladeira Electrolux', 'voltar perdeu o que foi falado');
+    await pg.click('.form-lanc [type=submit]'); await pg.waitForSelector('[data-lancar]'); await pg.waitForTimeout(300);
+    await pg.click('.folha [data-fechar]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(700);
+    t.conferir(!await gravadas() && /Nada foi lançado/.test(await t.texto(pg, 'body')), 'fechar no X lançou ou não avisou');
+    await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
+    await falar(FUTURA); await preenchido();
+    await pg.click('.form-lanc [type=submit]'); await pg.click('[data-lancar]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(500);
     const docs = await pg.evaluate((n) => window.__gravacoes.slice(n).filter((x) => x[1].includes('/despesas/')).map((x) => x[2]), n0);
     t.conferir(docs.length === 10 && docs.every((d) => !d.pago) && docs[0].vencimento === '01/01/2027' && docs[9].vencimento === '01/10/2027', `parcelas: ${docs.length} ${docs.map((d) => d.vencimento)}`);
 

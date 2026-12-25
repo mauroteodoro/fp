@@ -61,6 +61,9 @@ function fonte(id, de) {
   return tipo === 'ic' ? colorido(nome) : tipo === 'acao' ? daAcao(nome) : tipo === 'b3' ? daB3(nome) : daqui(id);
 }
 
+// "aqui:" e "cheia:" vêm de tools/marcas; a cheia já traz o próprio fundo, como as da B3
+const ehCheia = (de) => /^(?:b3|cheia):/.test(de);
+
 /** No navegador: tira a margem, iguala a área pintada e devolve webp. */
 async function preparar([src, lado, cheia]) {
   const img = new Image(); img.src = src; await img.decode();
@@ -110,10 +113,10 @@ async function preparar([src, lado, cheia]) {
     for (const [id, de] of Object.entries(MARCAS)) {
       let src;
       try { src = fonte(id, de); } catch (e) { console.warn(`${id}: ${e.message}`); process.exitCode = 1; continue; }
-      const r = await gravar(path.join(pasta, `${id}.webp`), src, LADO, de.startsWith('b3:'));
+      const r = await gravar(path.join(pasta, `${id}.webp`), src, LADO, ehCheia(de));
       if (!r || r.claro) console.warn(`${id}: ${r ? 'clara demais para o fundo' : 'vazia'}`);
     }
-    guardarLista('CHEIAS', Object.keys(MARCAS).filter((id) => MARCAS[id].startsWith('b3:')));
+    guardarLista('CHEIAS', Object.keys(MARCAS).filter((id) => ehCheia(MARCAS[id])));
     guardarLista('MARCAS', fs.readdirSync(pasta).map((f) => f.replace('.webp', '')));
   }
   if (SO !== 'marcas') {

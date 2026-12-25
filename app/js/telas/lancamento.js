@@ -327,7 +327,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   let anexosMudaram = false;
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
     : formLancamento(dados, { dia, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos }));
-  let salvando = false;
+  let salvando = false, falado = false, salvou = false;
 
   const preparar = (folha) => {
     const form = folha.corpo.querySelector('form');
@@ -377,12 +377,41 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       atualizarVisiveis(form, dados);
     });
     form.addEventListener('submit', (e) => { e.preventDefault(); salvar(form, folha); });
+    // no celular, a tecla de ir do teclado só fecha o teclado: quem lança é o botão
+    form.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.defaultPrevented || !e.target.matches('input') || !(falado || matchMedia('(pointer: coarse)').matches)) return;
+      e.preventDefault(); e.target.blur();
+    });
     atualizarVisiveis(form, dados);
     // no celular o foco sozinho não ajuda (o valor abre no toque) e atrapalha os outros campos
     if (modo !== 'editar' && !escolherArquivo && matchMedia('(pointer: fine)').matches) setTimeout(() => { if (!form.querySelector('.voz')) form.querySelector('[data-moeda]')?.focus({ preventScroll: true }); }, 320);
   };
 
-  async function salvar(form, folha) {
+  /** O que foi falado só é gravado depois deste passo, com tudo o que vai entrar à vista. */
+  function conferir(form, folha, docs) {
+    const el = form.elements, escolhido = (nome) => el[nome]?.selectedOptions?.[0]?.textContent.trim() || '';
+    const transferencia = form.dataset.form === 'transferencia', n = docs.length;
+    const lado = (nome) => (el[nome].value === TERCEIRO && el.terceiroNome.value.trim()) || escolhido(nome);
+    const forma = form.querySelector('[name=forma]:checked')?.value;
+    const linhas = transferencia ? [['De', lado('origemId')], ['Para', lado('destinoId')], ['Data', isoParaBR(el.data.value)]] : [
+      ['Descrição', el.descricao.value.trim()],
+      ['Categoria', [el.categoria.value, el.subcategoria.value].filter(Boolean).join(' · ')],
+      ...(forma ? [['Forma', FORMAS[forma]]] : []),
+      ['Conta', el.cartaoId?.value ? escolhido('cartaoId') : escolhido('contaId')],
+      ...(n > 1 ? [['Parcelas', `${n} de ${formatarMoeda(paraNumero(docs[0].valor))}`]] : []),
+      [n > 1 ? '1ª parcela' : docs[0].isRecorrente ? 'Todo mês, desde' : 'Vencimento', docs[0].vencimento || docs[0].vencimentoOriginal],
+    ];
+    if (el.observacao.value.trim()) linhas.push(['Observação', el.observacao.value.trim()]);
+    folha.avancar(html`${topoFolha('Confirmar?')}
+      <p class="conf-valor">${formatarMoeda(n > 1 && !transferencia ? docs.reduce((s, d) => s + paraNumero(d.valor), 0) : paraNumero(el.valor.value))}</p>
+      <div class="as-conf"><dl>${linhas.filter(([, v]) => v).map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl></div>
+      <div class="folha__acoes"><button type="button" class="botao botao--branco" data-lancar>${transferencia ? 'Confirmar transferência' : 'Confirmar lançamento'}</button>
+        <button type="button" class="botao botao--vidro" data-corrigir>Corrigir</button></div>`);
+    folha.corpo.querySelector('[data-corrigir]').addEventListener('click', () => folha.voltar());
+    folha.corpo.querySelector('[data-lancar]').addEventListener('click', (e) => salvar(form, folha, e.currentTarget));
+  }
+
+  async function salvar(form, folha, confirmado = null) {
     if (salvando) return;
     if (form.elements.contaId && !form.elements.contaId.value) { form.elements.contaId.scrollIntoView({ block: 'center' }); avisar('Escolha a conta.', 'erro'); return; }
     const f = lerForm(form);
@@ -397,11 +426,13 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     }
     if (r.erro) { avisar(r.erro, 'erro'); return; }
     if (form.querySelector('.comp--enviando')) { avisar('Espere o comprovante terminar de enviar.'); return; }
+    if (falado && !confirmado) { calar(); conferir(form, folha, r.docs); return; }
     salvando = true;
-    const botao = form.querySelector('[type=submit]');
+    const botao = confirmado || form.querySelector('[type=submit]');
     botao.disabled = true; botao.textContent = 'Salvando…';
     try {
       await gravarMudancas(dados, { docs: r.docs });
+      salvou = true;
       folha.fechar();
       const n = r.docs.length;
       avisar(item ? 'Alterações salvas.' : form.dataset.form === 'transferencia' ? 'Transferência registrada.' : n > 1 ? `${n} parcelas lançadas.` : 'Lançamento salvo.', 'sucesso');
@@ -431,7 +462,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     aviso.textContent = 'Preenchido. Revisando o texto…';
     let novo = {};
     try { novo = juntarLapidado(f, await lapidar(dito), dito, listaDeCategorias(dados)); } catch (e) { console.warn('Norte: revisão da fala', e?.code || e?.message); }
-    if (!form.isConnected) return;
+    if (!form.isConnected) { aviso.textContent = 'Preenchido. Confira e toque em Salvar.'; return; } // já está conferindo: nada muda por trás
     if (novo.descricao && el.descricao.value === f.descricao) el.descricao.value = novo.descricao;
     if (novo.observacao && el.observacao.value === f.observacao) el.observacao.value = el.observacao.dataset.falada = novo.observacao;
     if (novo.categoria && el.categoria.value === f.categoria && !el.subcategoria.value) {
@@ -484,6 +515,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
 
   /** Põe a transferência falada no formulário. O lado que não foi dito fica por escolher, nunca chutado. */
   function preencherTransferencia(fl, f) {
+    falado = true;
     if (fl.corpo.querySelector('form').dataset.form !== 'transferencia') { fl.trocar(montarForm('transferencia')); preparar(fl); desenharGaleria(); }
     const form = fl.corpo.querySelector('form'), el = form.elements;
     if (f.valor) el.valor.value = formatarNumero(f.valor);
@@ -526,6 +558,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     let inteira = texto;
     let f = ler(texto);
     if (!f) return false;
+    falado = true;
     if (f.falta) {
       // "25 reais no Pix" completa o que já foi dito ou digitado
       const noForm = f.falta === 'valor' ? (paraNumero(form.elements.valor.value || '0') > 0 ? `${form.elements.valor.value} reais` : '') : form.elements.descricao.value.trim();
@@ -582,10 +615,10 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     sobre,
     aoClicar: (e, fl) => {
       const aba = e.target.closest('[data-aba]');
-      if (aba) { calar(); transferindo = null; fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
+      if (aba) { calar(); transferindo = null; falado = false; fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
       if (e.target.closest('[data-voz]')) { transferindo = null; escutar(fl); }
     },
-    aoFechar: () => calar(),
+    aoFechar: () => { calar(); if (falado && !salvou) avisar('Nada foi lançado.'); },
   });
   preparar(folha);
   const desenharGaleria = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });
