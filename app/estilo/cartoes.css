@@ -193,7 +193,7 @@
 [data-so-credito] .interruptor { margin-top: 6px; }
 
 /* a lupinha da escolha do banco (ui/escolher-banco.js) */
-.banco-busca { position: static; margin: 0 0 4px; height: 48px; }
+.busca__campo.banco-busca { position: static; margin: 0 0 4px; height: 48px; }
 .banco-busca input, .banco-busca input:focus { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 [data-escolher-banco] [hidden] { display: none; }
 [data-escolher-banco] > .botao { margin-top: 10px; }
