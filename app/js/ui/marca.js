@@ -40,3 +40,6 @@ export function logotipo(altura = 28) {
   const largura = Math.round(altura * LOGOTIPO.largura / LOGOTIPO.altura);
   return seguro(`<svg class="logotipo" width="${largura}" height="${altura}" viewBox="0 0 ${LOGOTIPO.largura} ${LOGOTIPO.altura}" fill="currentColor" role="img" aria-label="Varde"><path d="${CAMINHO_LOGOTIPO}"/></svg>`);
 }
+
+/** O V se empilhando, pedra por pedra, enquanto algo carrega (estilo/folhas.css). */
+export const carregando = (rotulo = 'Pensando') => seguro(`<svg class="empilha" viewBox="0 0 ${SIMBOLO.largura} ${SIMBOLO.altura}" fill="currentColor" role="img" aria-label="${rotulo}">${Object.values(PEDRAS).map((d) => `<path d="${d}"/>`).join('')}</svg>`);

@@ -7,7 +7,7 @@
 // tests/motor/lancamentos.test.mjs rodam o código antigo e comparam.
 
 import { origemDoLancamento } from './calendario.js';
-import { lerDataBR } from './datas.js';
+import { lerDataBR, dataBR } from './datas.js';
 import { carimboAgora } from './acoes.js';
 
 const dois = (n) => String(n).padStart(2, '0');
@@ -15,8 +15,25 @@ const normalizarData = (s) => {
   const p = String(s).split('/');
   return p.length === 3 ? `${p[0].padStart(2, '0')}/${p[1].padStart(2, '0')}/${p[2]}` : s;
 };
-const grupo = (d) => d.transacaoId || d.id;
+export const grupo = (d) => d.transacaoId || d.id;
 export const TIPOS = { avista: 'À Vista', parcelado: 'A Prazo', fixa: 'Recorrente' };
+/** A fixa que acaba: o 1º mês (AAAAMM) em que ela não aparece mais, para a última vez ser até `ate`. Sem `ate`, null. */
+export function mesDoFim(ate, venc) {
+  const f = lerDataBR(ate), v = lerDataBR(venc);
+  if (!f || !v) return null;
+  const naoChega = Math.min(v.getDate(), new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate()) > f.getDate();
+  const m = new Date(f.getFullYear(), f.getMonth() + (naoChega ? 0 : 1), 1);
+  return m.getFullYear() * 100 + m.getMonth() + 1;
+}
+/** A data da última vez de uma fixa que acaba; '' se ela não tem fim. */
+export function ultimoMes(d) {
+  const v = lerDataBR(d?.vencimentoOriginal);
+  if (!d?.encerradoEm || !v) return '';
+  const a = Math.floor(d.encerradoEm / 100), m = (d.encerradoEm % 100) - 2, fim = new Date(a, m + 1, 0);
+  return dataBR(new Date(fim.getFullYear(), fim.getMonth(), Math.min(v.getDate(), fim.getDate())));
+}
+/** Como a fixa se chama nas listas: "Fixa" ou "Até out/27". */
+export const rotuloFixa = (d) => { const u = ultimoMes(d); return u ? `Até ${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][Number(u.slice(3, 5)) - 1]}/${u.slice(8)}` : 'Fixa'; };
 export const PERIODICIDADES = ['Mensal', 'Semanal', 'Diário', 'Trimestral', 'Anual'];
 
 /** Data da parcela `offset` posições depois da base, pela periodicidade (31/01 → 28/02). */
@@ -110,9 +127,10 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
   }
   if (tipo === TIPOS.fixa) {
     const [, m, a] = venc.split('/');
+    if (f.ate && !(lerDataBR(f.ate) >= lerDataBR(venc))) return { erro: 'A última vez não pode ser antes da primeira.' };
     return { docs: [{
       ...comum, id: idBase, valorCompraOriginal: valorBase, valor: valorBase.toFixed(2), origem: origem(venc),
-      vencimentoOriginal: venc, vencimento: '', isRecorrente: true, encerradoEm: null,
+      vencimentoOriginal: venc, vencimento: '', isRecorrente: true, encerradoEm: mesDoFim(f.ate, venc),
       pago: false, dataPagamento: null, pagamentos: f.pago ? { [`${a}${m}`]: carimbo } : {}, mesesOcultos: [],
       dataEfetivacao: efetivacao,
     }] };
@@ -161,6 +179,10 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
       const n = venc.split('/');
       if (o.length === 3 && n.length === 3) d.vencimentoOriginal = `${n[0].padStart(2, '0')}/${o[1]}/${o[2]}`;
     } else d.vencimentoOriginal = normalizarData(venc);
+    if (d.isRecorrente && f.ate !== undefined) {
+      if (f.ate && !(lerDataBR(f.ate) >= lerDataBR(d.vencimentoOriginal))) return { erro: 'A última vez não pode ser antes da primeira.' };
+      d.encerradoEm = mesDoFim(f.ate, d.vencimentoOriginal);
+    }
     return { docs: [d] };
   }
 

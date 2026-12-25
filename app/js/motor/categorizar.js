@@ -10,6 +10,8 @@ export const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u030
 const ACESSORIO = /(?:capinha|capa|pelicula|carregador|cabo|suporte|case)\b.*\b(?:celular|iphone|galaxy|notebook|tablet|ipad)/; // "capinha do celular" não é a conta do celular
 // [palavras, nomes de categoria que servem (na ordem), subcategoria]
 const PISTAS = [
+  // o que se paga para comprar a casa: antes de "obra" e "casa"
+  [/taxa (?:de|da) obra|juros (?:de|da) obra|evolucao (?:de|da) obra|\bitbi\b|escritura|(?:entrada|sinal|parcela|prestacao|documentacao|registro|compra) d[aeo] (?:minha |meu |nossa |nosso )?(?:casa|apartamento|apto|imovel|terreno|lote)\b/, ['Moradia', 'Casa'], 'Compra do imóvel'],
   // coisas para a casa: antes das outras, para "forno para pizza" não virar delivery
   [/geladeira|refrigerador|frigobar|freezer|fogao|cooktop|\bforno\b|micro-?ondas|lava ?(?:e seca|loucas?|roupas?)|lavadora|secadora de roupa|maquina de (?:lavar|secar|cafe|costura|pao)|\bair ?fryer\b|fritadeira|liquidificador|batedeira|cafeteira|torradeira|sanduicheira|grill|chaleira|panela eletrica|panela de pressao eletrica|espremedor|processador de alimentos|\bmixer\b|aspirador|ventilador|climatizador|ar[- ]condicionado|aquecedor|umidificador|purificador|bebedouro|ferro de passar|\bcoifa\b|exaustor|depurador|eletrodomestico|nespresso/, ['Casa', 'Moradia'], 'Eletrodomésticos'],
   [/\bmove(?:l|is)\b|\bsofa\b|guarda[- ]?roupa|\bcama\b(?!, mesa)|colchao|comoda\b|criado[- ]mudo|escrivaninha|estante|\brack\b|painel de tv|\bmesa\b|cadeiras?\b|poltrona|armario|prateleira|beliche|berco|penteadeira|aparador|sapateira|\bpuff\b/, ['Casa', 'Moradia'], 'Móveis'],
@@ -95,7 +97,7 @@ const PISTAS_ENTRADA = [
   [/rendimento|dividendo|juros/, ['Renda Extra'], 'Rendimentos'],
 ];
 
-const primeira = (t) => semAcento(t).split(/[^a-z0-9&]+/).find((p) => p.length > 3 && !/^(para|pela|pelo|com|compra|pagamento)$/.test(p));
+const primeira = (t) => semAcento(t).split(/[^a-z0-9&]+/).find((p) => p.length > 3 && !/^(para|pela|pelo|com|compra|pagamento|taxa|parcela|prestacao|mensalidade|conta)$/.test(p));
 
 const RE_DIVIDA = /\b(?:emprestimo|consignado|financiamento|consorcio|divida|renegociacao|acordo (?:do|da|com)|cheque especial|parcela d[oa] (?:acordo|emprestimo|financiamento|divida))\b|\bfatura(?! d[ae] (?:luz|agua|energia|gas|internet|celular|telefone|vivo|claro|tim|oi)\b)|\b(?:paguei|pagar|pagamento d[eo]|quitar|quitei)(?: (?:o|a|meu|minha))? cartao\b/;
 /** Fala em pagar o que deve (fatura, empréstimo, acordo), e não em comprar algo com o cartão? */

@@ -365,9 +365,9 @@ function respostaMotivo(dados, hoje, tom) {
 const APP = [
   [/(apag|exclu|delet|remov)\w* .*(cartao)/, 'Em Mais, Cartões, toque no cartão: a opção Apagar aparece embaixo.'],
   [/cadastr\w* .*cartao|(adicion|coloc|cri|inclu)\w* .*cartao|cartao novo|novo cartao/, 'Em Mais, Cartões, toque em adicionar, escolha o banco e o modelo e diga o fechamento e o vencimento da fatura.'],
-  [/(apag|exclu|delet|remov)\w*/, 'Abra o Extrato, toque no lançamento e escolha Apagar. Se ele se repete ou é parcelado, você escolhe entre só aquele ou todos.'],
+  [/(apag|exclu|delet|remov)\w*/, 'Abra o Extrato, toque no lançamento e escolha Apagar. Se ele se repete ou é parcelado, você escolhe entre só aquele ou todos. Também dá para pedir aqui: “apaga o Uber de ontem”.'],
   [/(edit|corrig|alter|mud|troc)\w* .*(salario|vale|ferias|holerite)/, 'No Extrato, em Entradas, toque no salário ou no vale para mudar valor, data ou conta só daquele mês. Para mudar o cálculo, use a tela Simulador.'],
-  [/(edit|corrig|alter|mud|troc)\w* .*(lancamento|gasto|despesa|valor|data|conta de)/, 'Abra o Extrato, toque no lançamento e escolha Editar.'],
+  [/(edit|corrig|alter|mud|troc)\w* .*(lancamento|gasto|despesa|valor|data|conta de)/, 'Abra o Extrato, toque no lançamento e escolha Editar. Também dá para pedir aqui: “muda o valor do aluguel para 1.500”.'],
   [/(coloc|adicion|inclu|cadastr|inform|po(e|nho)|registr|lanc)\w* .*(ferias|bonus|plr|salario|13|decimo|vale\b)/, 'Na tela Simulador, escolha o mês e use os botões de acrescentar (hora extra, bônus, férias, desconto). O valor entra sozinho no extrato do mês em que é pago.'],
   [/hora extra|horas extras|hora-extra/, 'Na tela Simulador, escolha o mês e toque em Hora extra. O valor entra sozinho no extrato do mês em que é pago.'],
   [/(marc|efetiv|confirm)\w* .*(pag|receb|salario|vale|conta)/, 'No Extrato, toque no lançamento e marque como pago ou recebido. O salário e o vale que o simulador calcula têm o botão Efetivar.'],

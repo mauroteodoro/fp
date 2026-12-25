@@ -41,6 +41,52 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     await t.fecharFolha(pg);
     await ctx.close();
   }
+  // o caso do Mauro (25/dez): período com fim, correção depois de lançar, mudar, apagar, transferir e o histórico
+  {
+    const { pg: p2, ctx } = await t.abrir({ largura: 390 });
+    const dizer = async (q) => { await p2.fill('.as-caixa textarea', q); await p2.press('.as-caixa textarea', 'Enter'); await p2.waitForTimeout(300); };
+    const falas = () => t.texto(p2, '.as-falas'), ultima = () => t.texto(p2, '.as-fala:last-child');
+    const taxa = () => p2.evaluate(() => window.__gravacoes.map((g) => JSON.stringify(g)).filter((g) => /Taxa/i.test(g)).at(-1) || '');
+    await p2.click('[data-assistente]'); await p2.waitForSelector('.as-caixa');
+    await dizer('Lança um gasto de 500 reais, taxa de obra, casa 289T, desde o dia 20 de março de 2027 até o dia 20 de outubro de 2027, categoria Moradia');
+    t.conferir(/Taxa de obra - Casa 289T/.test(await ultima()) && /20\/10\/2027, 8 vezes/.test(await ultima()), `período: ${await ultima()}`);
+    t.conferir(await p2.locator('[data-campo=subcategoria]').inputValue() === 'Compra do imóvel', 'sem subcategoria sugerida');
+    await t.print(p2, 'periodo');
+    await dizer('o valor é 600');
+    t.conferir(/Trocado pelo de baixo/.test(await falas()) && /600,00/.test(await ultima()) && await p2.locator('[data-confirmar]').count() === 1, 'correção antes de confirmar');
+    await p2.click('[data-confirmar]'); await p2.waitForTimeout(700);
+    t.conferir(/202711/.test(await taxa()), `sem fim gravado: ${await taxa()}`);
+    await dizer('o lançamento não está correto, de março era até setembro apenas e não era uma conta fixa eterna');
+    t.conferir(/outubro de 2027/.test(await ultima()) && /setembro de 2027/.test(await ultima()), `perdeu o assunto: ${await ultima()}`);
+    await t.semVazar(p2, '.as', 'mudança'); await t.print(p2, 'mudanca');
+    await p2.click('[data-confirmar]'); await p2.waitForTimeout(700);
+    t.conferir(/202710/.test(await taxa()), 'a correção não foi gravada');
+    await dizer('transfere 300 do Itaú para o Nubank');
+    t.conferir(await p2.locator('[data-confirmar]').count() === 1 && /De\s*Itaú/.test(await ultima()), `transferência: ${await ultima()}`);
+    await p2.click('[data-cancelar]');
+    await dizer('apaga o aluguel');
+    t.conferir(await p2.locator('[data-escopo] option').count() === 3, 'apagar uma fixa pergunta quais meses');
+    await t.semVazar(p2, '.as', 'apagar'); await t.print(p2, 'apagar');
+    const antes = await p2.evaluate(() => window.__gravacoes.length);
+    await p2.click('[data-cancelar]'); await p2.waitForTimeout(200);
+    t.conferir(await p2.evaluate(() => window.__gravacoes.length) === antes, 'cancelar não pode gravar');
+    await dizer('apaga a padaria'); await p2.click('[data-confirmar]'); await p2.waitForTimeout(700);
+    t.conferir(/Apagado do extrato/.test(await falas()), 'não apagou');
+    // nova conversa, e a de antes volta com o mesmo assunto
+    await p2.click('[data-nova-conversa]');
+    t.conferir(!/Taxa de obra/.test(await falas()), 'nova conversa veio com a antiga');
+    await p2.click('[data-historico]'); await p2.waitForSelector('.as-historico');
+    t.conferir(await p2.locator('[data-abrir-conversa]').count() === 1, 'conversa não ficou guardada');
+    await t.semVazar(p2, '.as-historico', 'histórico'); await t.print(p2, 'historico');
+    await p2.click('[data-abrir-conversa]'); await p2.waitForSelector('.as-caixa');
+    t.conferir(/Taxa de obra/.test(await falas()), 'a conversa antiga não abriu');
+    await dizer('quanto gastei este mês?');
+    t.conferir(/você gastou R\$/.test(await ultima()), 'não continua a conversa antiga');
+    await p2.click('[data-historico]'); await p2.click('[data-folha-voltar]'); await p2.waitForSelector('.as-caixa');
+    await p2.click('[data-historico]'); await p2.click('[data-apagar-conversa]');
+    t.conferir(/Nenhuma conversa guardada/.test(await t.texto(p2, '.as-historico')), 'não apagou a conversa');
+    await ctx.close();
+  }
   const { pg } = await t.abrir({ rotas: IA_FALSA, ignorar: /status of 429/ });
   await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
   const enviar = async (q) => { await pg.fill('.as-caixa textarea', q); await pg.press('.as-caixa textarea', 'Enter'); await pg.waitForTimeout(700); };

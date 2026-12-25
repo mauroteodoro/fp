@@ -5,7 +5,8 @@
 // exigindo a confirmação da pessoa na tela.
 import { escolheu } from '../ui/escolha.js';
 import { usuarioAtual } from '../firebase.js';
-import { responder, totais, rascunho, descreverRascunho, dinheiro, semAcento } from '../motor/assistente.js';
+import { ferramentas } from '../motor/ferramentas-ia.js';
+import { dinheiro, semAcento } from '../motor/assistente.js';
 import { porCategoria, resumoDoMes } from '../motor/analise.js';
 import { projecaoMensal } from '../motor/projecao.js';
 import { projecaoPorDinheiro, ganhoPorHora, mesDaPergunta } from '../motor/consultas.js';
@@ -17,11 +18,9 @@ import { contasPorBanco } from '../motor/contas.js';
 import { listaDeCategorias } from './categorias.js';
 import { BANCOS } from './bancos.js';
 import { aprender } from './memoria.js';
-import { lerDataBR, dataBR, dataISO, nomeMes } from '../motor/datas.js';
+import { dataBR, dataISO, nomeMes } from '../motor/datas.js';
 
 const ESPERA = 30000;
-const FALAS = 8;        // o que volta da conversa
-const FALA = 600;       // e quanto de cada resposta
 const CHAVE = 'norte:ia';
 
 /** A IA entra sozinha no que o app não sabe; quem não quiser, desliga em Ajustes. */
@@ -33,60 +32,9 @@ let semCotaAte = 0;
 /** A hora em que a IA volta ("21h"), ou '' se ela não parou. */
 export const voltaDaIA = () => (Date.now() < semCotaAte ? `${new Date(semCotaAte).getHours()}h` : '');
 
-const deISO = (s) => { const [a, m, d] = String(s).split('-').map(Number); return new Date(a, m - 1, d); };
-const linha = (l) => ({ descricao: l.descricao, valor: l._valor, data: dataISO(l._quando), categoria: l.categoria || '' });
-
-/** As ferramentas que o modelo pode pedir. */
-export function ferramentas(dados, hoje, guardarRascunho, { tom, responderPeloApp = () => {} } = {}) {
-  return {
-    perguntar_ao_app({ pergunta }) {
-      const r = responder(String(pergunta || ''), dados, { hoje, tom });
-      if (!r.certo || r.rascunho) return { erro: 'O app não responde isso sozinho. Responda você, com a situação ou as outras ferramentas.' };
-      responderPeloApp(r, String(pergunta));
-      return { mostrado: true };
-    },
-    consultar_periodo({ de, ate, termo }) {
-      const d = deISO(de), a = deISO(ate);
-      if (Number.isNaN(d.getTime()) || Number.isNaN(a.getTime()) || d > a) return { erro: 'Período inválido.' };
-      const q = semAcento(termo);
-      const filtro = q ? { passa: (l) => semAcento(`${l.descricao} ${l.categoria} ${l.subcategoria}`).includes(q) } : null;
-      const inteiro = d.getDate() === 1 && new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1).getDate() === 1;
-      const t = totais(dados, { de: d, ate: a, tipo: inteiro ? 'mes' : 'dias' }, hoje, filtro);
-      return {
-        gasto_ate_hoje: t.gasto, ainda_vai_sair: t.vaiSair, entrou_ate_hoje: t.entrou, ainda_vai_entrar: t.vaiEntrar,
-        por_categoria: porCategoria(t.saidas).map((g) => ({ categoria: g.nome, valor: g.valor })),
-        maiores_gastos: [...t.saidas].sort((x, y) => y._valor - x._valor).slice(0, 8).map(linha),
-        entradas: t.entradas.slice(0, 8).map(linha),
-      };
-    },
-    projetar_mes({ mes }) {
-      const [a, m] = String(mes || '').split('-').map(Number);
-      const k = a * 12 + m - 1 - (hoje.getFullYear() * 12 + hoje.getMonth());
-      if (!(m >= 1 && m <= 12) || k < 0 || k > 35) return { erro: 'Só do mês atual até 3 anos à frente. Para o passado, use consultar_periodo.' };
-      const p = projecaoMensal(dados, hoje, { meses: k + 1 }).meses[k];
-      return {
-        so_do_mes: { entra: p.entradas, sai: p.saidas, resultado: p.resultado }, veio_do_mes_anterior: p.inicio, termina_acumulado: p.fim,
-        por_dinheiro: saldosDoMes(dados, a, m - 1).map((s) => ({ nome: s.nome, recebe: s.valor + s.extras, dia: s.data ? dataISO(s.data) : '', despesas: s.gasto, guardado: s.guardado, sobra: s.saldo, itens: s.itens.slice(0, 12).map((x) => `${x.descricao} ${dinheiro(x.valor)}${x.pago ? ' (pago)' : ''}`) })),
-      };
-    },
-    preparar_lancamento({ natureza, descricao, valor, categoria, conta, data, forma, parcelas, fixa }) {
-      if (!(Number(valor) > 0)) return { erro: 'Falta o valor.' };
-      const cat = listaDeCategorias(dados).find((c) => semAcento(c.nome) === semAcento(categoria));
-      const c = dados.contas.find((x) => semAcento(x.nome) === semAcento(conta)) || dados.contas.find((x) => semAcento(BANCOS[x.banco]?.nome) === semAcento(conta) && !x.cofrinho);
-      const dt = data && !Number.isNaN(deISO(data).getTime()) ? dataBR(deISO(data)) : '';
-      const f = rascunho(dados, {
-        natureza: natureza === 'Receita' ? 'Receita' : 'Despesa', descricao: String(descricao || '').slice(0, 80), valor: Number(valor), categoria: cat?.nome,
-        contaId: c?.id, data: lerDataBR(dt) ? dt : '', forma: ['pix', 'debito', 'credito', 'dinheiro'].includes(forma) ? forma : '', parcelas, fixa: !!fixa,
-      }, descricao, hoje);
-      guardarRascunho(f);
-      return { mostrado_para_confirmar: Object.fromEntries(descreverRascunho(dados, f)), ainda_nao_salvo: true };
-    },
-  };
-}
-
 const lista = (itens, vazio = 'nada') => itens.join('; ') || vazio;
 
-const RE_LANCAR = /\d|\b(lanc|anot|registr|adicion|inclu|coloc)|\b(gastei|paguei|comprei|recebi|ganhei|vou (ter|pagar|receber)|nov[oa])\b/;
+const RE_LANCAR = /\d|\b(mud|troc|edit|corrig|corrij|alter|apag|exclu|transfer|errad|certo|lanc|anot|registr|adicion|inclu|coloc)|\b(gastei|paguei|comprei|recebi|ganhei|vou (ter|pagar|receber)|nov[oa])\b/;
 const RE_DINHEIROS = /salario|\bvale\b|ferias|13|decimo|bonus|receb|ganh|holerite/;
 /** Fala de como usar o app? Só aí as instruções de uso vão junto. */
 export const falaDoApp = (t) => /\b(app|aplicativo|varde?|tela|botao|menu|aba|onde|configur\w*|cadastr\w*|como (eu )?(faco|mudo|vejo|troco|uso|coloco|apago|edito|\w+(ar|er|ir))|tem como|da (pra|para)|consigo)\b/.test(semAcento(t));
@@ -144,14 +92,6 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
   ].filter(Boolean).join('\n');
 }
 
-let conversa = null; // { dados, mensagens }
-
-/** Guarda na conversa o que o próprio app respondeu, para a IA entender a sequência. */
-export function lembrar(dados, pergunta, resposta) {
-  if (!conversa || conversa.dados !== dados) conversa = { dados, mensagens: [] };
-  conversa.mensagens = [...conversa.mensagens, { role: 'user', content: pergunta }, { role: 'assistant', content: resposta.slice(0, FALA) }].slice(-FALAS);
-}
-
 /** Uma porta do servidor do app, com o crachá de quem está na conta. */
 export async function chamar(endereco, corpo, tipo) {
   const token = await usuarioAtual().getIdToken();
@@ -176,17 +116,15 @@ export async function transcrever(audio, { lancamento = false } = {}) {
 /** Um lançamento dito de um jeito que o app não soube limpar sozinho: { descricao, observacao, categoria, subcategoria }. */
 export const lapidar = (texto) => chamar('/lancar', JSON.stringify({ texto: texto.slice(0, 600) }), 'application/json');
 
-/** Devolve { texto, rascunho?, ctx? }. Lança se a IA não responder. O que der para aprender fica guardado. */
-export async function perguntarIA(texto, { dados, tom, hoje = new Date() }) {
-  if (!conversa || conversa.dados !== dados) conversa = { dados, mensagens: [] };
-  const antes = [...conversa.mensagens];
+/** Devolve { texto, rascunho?, proposta?, ctx? }. `antes`: as falas até aqui (motor/conversas.js). Lança se a IA não responder. O que der para aprender fica guardado. */
+export async function perguntarIA(texto, { dados, tom, antes = [], hoje = new Date() }) {
   const mensagens = [...antes, { role: 'user', content: texto }];
   // "e em fevereiro?": o assunto está na pergunta de antes
   const segue = texto.length < 25 || /^\s*(e|mas|ent[ãa]o)\b|\b(isso|disso|nisso)\b/i.test(texto);
   const assunto = [segue && antes.findLast((m) => m.role === 'user')?.content, texto].filter(Boolean).join(' ');
   const base = { tom, app: falaDoApp(assunto), hoje: `${dataISO(hoje)}, ${hoje.toLocaleDateString('pt-BR', { weekday: 'long' })}`, contexto: contextoFinanceiro(dados, hoje, mesDaPergunta(semAcento(texto), hoje).citado ? texto : assunto) };
-  let novo = null, doApp = null, forma = '';
-  const fs = ferramentas(dados, hoje, (f) => { novo = f; }, { tom, responderPeloApp: (x, q) => { doApp = x; forma = q; } });
+  let novo = null, proposta = null, doApp = null, forma = '';
+  const fs = ferramentas(dados, hoje, (f) => { novo = f; }, { tom, guardarProposta: (p) => { proposta = p; }, responderPeloApp: (x, q) => { doApp = x; forma = q; } });
   let r = await pedir({ ...base, conversa: mensagens });
   for (let i = 0; i < 3 && r.pedidos?.length; i++) {
     mensagens.push({ role: 'assistant', content: r.texto || '', tool_calls: r.pedidos.map((p) => ({ id: p.id, type: 'function', function: { name: p.nome, arguments: p.args } })) });
@@ -196,15 +134,13 @@ export async function perguntarIA(texto, { dados, tom, hoje = new Date() }) {
       mensagens.push({ role: 'tool', tool_call_id: p.id, content: JSON.stringify(saida) });
     }
     // com o lançamento para confirmar, ou a conta do app na tela, não precisa de outra volta
-    if (novo) { r = { texto: r.texto }; break; }
+    if (novo || proposta) { r = { texto: r.texto }; break; }
     if (doApp) { r = { texto: doApp.texto }; break; }
     r = await pedir({ ...base, conversa: mensagens });
   }
-  const resposta = (r.texto || '').replace(/\*\*/g, '') || (novo ? 'Confere antes de eu salvar:' : '');
+  const resposta = (r.texto || '').replace(/\*\*/g, '') || (novo || proposta ? proposta?.acao === 'apagar' ? 'Apago este lançamento? Só some depois que você confirmar.' : 'Confere antes de eu salvar:' : '');
   if (!resposta) throw new Error('sem resposta');
-  if (doApp && !novo) aprender(texto, { forma }, hoje);
-  else if (r.geral && !novo) aprender(texto, { texto: resposta, tom }, hoje);
-  // guarda só as falas: os números velhos das ferramentas não voltam na próxima pergunta
-  conversa.mensagens = [...antes, { role: 'user', content: texto }, { role: 'assistant', content: resposta.slice(0, FALA) }].slice(-FALAS);
-  return { texto: resposta, rascunho: novo, ctx: doApp?.ctx };
+  if (doApp && !novo && !proposta) aprender(texto, { forma }, hoje);
+  else if (r.geral && !novo && !proposta) aprender(texto, { texto: resposta, tom }, hoje);
+  return { texto: resposta, rascunho: novo, proposta: novo ? null : proposta, ctx: doApp?.ctx };
 }

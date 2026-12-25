@@ -40,6 +40,21 @@ const ALTO = (p) => p.charAt(0).toUpperCase() + p.slice(1);
 
 const nomesDosBancos = bancosCitaveis().map(([, b]) => b).filter((b) => !/^(?:Caixa|Original|Next|Inter|Neon|Pan|XP|Rico)$/.test(b.nome)).map((b) => [new RegExp(`(?<![\\p{L}\\p{N}])${b.nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split('').map((c) => ({ a: '[aáâã]', u: '[uú]', i: '[ií]', o: '[oó]' }[c.toLowerCase()] || c)).join('')}(?![\\p{L}\\p{N}])`, 'giu'), b.nome]);
 
+const LUGAR = '(?:casa|apartamento|apto|ap|lote|bloco|quadra|unidade|torre|sala|loja|box|chal[ée])';
+const SEPARA_LUGAR = new RegExp(`(?<=[\\p{L}\\p{N}])(?:\\s*,\\s*|\\s+)(?:d[ao] )?(?=${LUGAR} (?:n[ºo°.]* ?|n[úu]mero )?\\d)`, 'giu');
+const TRACO_DITO = /\s*,?\s*(?<![\p{L}])(?:espa[çc]o,? )?(?:h[íi]fen|tra[çc]o|tracinho)(?:,? espa[çc]o)?(?![\p{L}])\s*,?\s*/giu;
+/** Separa o que é do lugar: "taxa de obra, casa 289t" ou "taxa de obra hífen casa 289T" → "taxa de obra - casa 289T". */
+export const separarLugar = (texto) => String(texto || '').replace(TRACO_DITO, ' - ')
+  .replace(SEPARA_LUGAR, (x, i, t) => (/(?:^|[^\p{L}])(?:da|do|de|na|no|em|a|o|para|pra|com|e|minha|meu)$/iu.test(t.slice(0, i)) ? x : ' - '))
+  .replace(new RegExp(`(?<![\\p{L}])(${LUGAR} (?:n[ºo°.]* ?|n[úu]mero )?\\d+) ?([a-z])(?![\\p{L}\\p{N}])`, 'giu'), (_, a, b) => a + b.toUpperCase());
+
+/** Uma descrição que já veio pronta (da IA ou de quem corrige): "Gasto - Detalhe", cada lado com a inicial maiúscula. */
+export function arrumarDescricao(texto) {
+  let t = separarLugar(texto).replace(/\s+[–—]\s+/g, ' - ').replace(/[\s.;]+$/, '').trim();
+  if ((t.match(/,/g) || []).length === 1 && !/,\d|\se\s/.test(t)) t = t.replace(/\s*,\s*/, ' - ');
+  return capitalizar(t.split(' - ').map((x) => x.trim()).filter(Boolean).map((x) => x.charAt(0).toUpperCase() + x.slice(1)).join(' - '));
+}
+
 /** Põe as maiúsculas no lugar. Palavra que o app não conhece fica como veio. */
 export function capitalizar(texto) {
   let t = escreverMarcas(String(texto || '').normalize('NFC').replace(/\s+/g, ' ').trim());

@@ -12,6 +12,7 @@ import { estaPagoNoMes, ehReceita } from '../motor/saldos.js';
 import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { podeAlternarPago } from '../motor/acoes.js';
+import { rotuloFixa } from '../motor/lancamentos.js';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const STATUS = [['todos', 'Todos'], ['apagar', 'A pagar'], ['pagos', 'Pagos'], ['entradas', 'Entradas'], ['saidas', 'Saídas']];
@@ -66,7 +67,7 @@ function linha(l, contas) {
   const conta = contas.find((c) => c.id === l.contaId)?.nome;
   const detalhes = [l.categoria, conta].filter(Boolean).join(' · ');
   const marcas = [
-    l.isRecorrente ? html`<span class="marca">${icone('repetir', 12)}<span class="rot">Fixa</span></span>` : '',
+    l.isRecorrente ? html`<span class="marca">${icone('repetir', 12)}<span class="rot">${rotuloFixa(l)}</span></span>` : '',
     l.totalParcelas ? html`<span class="marca">${l.parcelaAtual}/${l.totalParcelas}</span>` : '',
     l._atrasado && !l._receita ? html`<span class="marca marca--perigo">Atrasada</span>` : '',
     l._anexos?.length ? html`<span class="clipe" title="Tem comprovante">${icone('clipe', 14)}</span>` : '',
