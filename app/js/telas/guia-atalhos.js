@@ -94,9 +94,10 @@ export function passosDoAtalho(dados) {
         ...APAGANDO.map((t, i) => ({ cena: () => ip.apagarEndereco(t), seco: true, segura: true, cabe: [1060, 2200], tempo: 190, solta: i === APAGANDO.length - 1 })),
         { cena: () => ip.colarEndereco(false), diz: 'Toque no campo vazio', seco: true, cabe: [880, 1800], tempo: 1500 },
         { cena: () => ip.colarEndereco(true), diz: 'Toque em Colar', cabe: [880, 1800], tempo: 1500 },
-        { cena: ip.enderecoColado, diz: 'Toque no ✓', cabe: [1080, 2350], tempo: 2000 },
-        { cena: ip.enderecoTrocado, diz: 'Endereço trocado', tempo: 2000, olha: 0.4 },
-        { cena: () => ip.verBancos(bancos), diz: 'Confira se todos os seus bancos estão aqui. Se faltar, toque no +', tempo: 3600, espia: true }] },
+        { cena: ip.enderecoColado, diz: 'Toque no ✓ do teclado', cabe: [1080, 2350], tempo: 2600 }] },
+      { titulo: 'Confira os seus bancos', texto: 'Suba até o começo do atalho. Todo banco que você usa tem de estar na lista.', cenas: [
+        { cena: ip.enderecoTrocado, diz: 'O endereço já está trocado. Agora suba a tela', tempo: 2200, olha: 0.4 },
+        { cena: () => ip.verBancos(bancos), diz: 'Faltou um banco? Toque no +', tempo: 3600, espia: true }] },
       { titulo: 'Faça o teste', texto: 'Rode o atalho uma vez. Depois volte aqui e toque em Conferir.', abrir: true, errou: 'Deu erro?', cenas: [
         { cena: ip.rodar, diz: 'Toque em ▶', cabe: [0, 2532], tempo: 2000 },
         { cena: ip.permitir, diz: 'Toque em Permitir', cabe: [0, 1010], tempo: 2000, sobe: true },
@@ -151,7 +152,7 @@ const ler = (chave, padrao) => { try { return JSON.parse(localStorage.getItem(ch
 const guardar = (chave, v) => localStorage.setItem(chave, JSON.stringify(v));
 
 /** O relógio do iPhone desenhado anda com os passos: começa 04:29 e termina 04:31. */
-const horaDe = (modo, n) => ['04:29', '04:30', '04:31'][modo === 'ia' ? Math.max(n - 1, 0) : Math.min(Math.floor(n / 5), 2)];
+const horaDe = (modo, n) => ['04:29', '04:30', '04:31'][modo === 'ia' ? Math.min(Math.max(n - 1, 0), 2) : Math.min(Math.floor(n / 5), 2)];
 
 /** Estava com o guia aberto há pouco (foi ao Atalhos e o app recarregou)? */
 export const guiaEmUso = () => Date.now() - ler(ABERTO, 0) < VALE;
