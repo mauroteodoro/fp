@@ -64,6 +64,10 @@ html { scrollbar-gutter: stable; }
 .folha-fundo { background: rgba(0,0,0, calc(.5 * var(--folha-esmaece, 1))); }
 .folha__topo { display: flex; justify-content: space-between; align-items: center; }
 .folha__titulo { font-size: 22px; font-weight: 500; letter-spacing: -.01em; margin-top: 14px; }
+/* o logo ou o ícone do lançamento vem junto do nome */
+.folha__quem { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.folha__quem .folha__titulo { min-width: 0; margin-top: 0; overflow-wrap: anywhere; }
+.folha__quem .logo-item { flex: none; width: 44px; height: 44px; }
 .folha__valor { font-size: 36px; font-weight: 500; letter-spacing: -.035em; margin: 2px 0 14px; }
 .folha__valor .centavos { font-size: 18px; color: var(--texto-2); }
 .folha__campos { display: grid; }

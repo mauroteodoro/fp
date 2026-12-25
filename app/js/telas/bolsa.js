@@ -66,7 +66,7 @@ function montarEUA(alvo, dados) {
   montar(raiz, html`<label class="busca__campo bol-busca">${icone('busca', 18)}<input type="search" name="papel" placeholder="Empresa ou código" autocomplete="off" enterkeyhint="search" aria-label="Buscar ação dos Estados Unidos"></label>
     <div data-corpo></div>
     <div data-destaques><h2 class="bol-titulo">Mais conhecidas</h2>
-      <div class="inv-cartao bol-cartao"><p class="suave bol-moeda">Preços em dólar (US$)</p><div class="bol-painel" data-painel></div></div></div>
+      <div class="inv-cartao bol-cartao"><p class="suave bol-moeda">Preços em dólar (US$)</p><div class="bol-painel" data-conhecidas></div></div></div>
     <p class="inv-nota suave">Preços e gráficos da TradingView, com atraso. Não é recomendação de investimento.</p>`);
   const desenhar = () => {
     const buscando = !!texto.trim(), achados = procurarEUA(texto, papeisEUA());
@@ -79,7 +79,7 @@ function montarEUA(alvo, dados) {
   };
   desenhar();
   carregarEUA().then((veio) => { if (veio && raiz.isConnected) desenhar(); });
-  desenharGrafico($('[data-painel]', raiz), painel(DESTAQUES));
+  desenharGrafico($('[data-conhecidas]', raiz), painel(DESTAQUES));
   raiz.addEventListener('input', (e) => { if (e.target.name === 'papel') { texto = e.target.value; desenhar(); } });
   raiz.addEventListener('click', (e) => {
     const s = e.target.closest('[data-papel]')?.dataset.papel;

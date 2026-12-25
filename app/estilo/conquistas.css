@@ -59,7 +59,9 @@
 .med--onix { --m1: #CFC6B4; --m2: #575047; --m3: #1D1A16; --m4: #7D7466; --traco: #F6E9CB; --claro: rgba(0,0,0,.45); }
 .med--fosca { --m1: #E4E0D8; --m2: #D3CEC4; --m3: #BBB5A9; --m4: #DDD8CF; --traco: #6B665C; --claro: rgba(255,255,255,.6); }
 [data-tema="escuro"] .med--fosca { --m1: #45423E; --m2: #393632; --m3: #2A2825; --m4: #403D38; --traco: #A7A198; --claro: rgba(0,0,0,.35); }
-.med__giro { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(10deg) rotateY(-20deg); transition: transform .95s cubic-bezier(.3, 1.35, .45, 1); }
+.med__giro { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transform: rotateX(10deg) rotateY(-20deg); transition: transform .95s cubic-bezier(.3, 1.35, .45, 1); animation: med-balanco 5.6s calc(var(--atraso) * -2.3) ease-in-out infinite alternate; }
+/* parada, ela balança de leve de um lado para o outro (`rotate` soma com a virada do toque, que é `transform`) */
+@keyframes med-balanco { from { rotate: y -14deg; } to { rotate: y 36deg; } }
 .med[aria-pressed=true] .med__giro { transform: rotateX(10deg) rotateY(160deg); }
 .med:active .med__giro { transition-duration: .5s; }
 .med__giro > i { position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(100deg, var(--m3), var(--m2) 30%, var(--m3) 55%, var(--m4) 78%, var(--m3)); transform: translateZ(calc(var(--z) * 1.1px)); }
@@ -81,4 +83,4 @@
 .med--fosca .med__luz { display: none; }
 @keyframes med-luz { 0% { transform: translateX(-75%); } 22%, 100% { transform: translateX(75%); } }
 @keyframes med-luz-verso { 0% { transform: translateX(-75%); } 22%, 100% { transform: translateX(75%); } }
-@media (prefers-reduced-motion: reduce) { .med__luz { animation: none !important; transform: translateX(-12%); opacity: .5; } .med__giro { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .med__luz { animation: none !important; transform: translateX(-12%); opacity: .5; } .med__giro { transition: none; animation: none; } }

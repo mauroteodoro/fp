@@ -8,7 +8,8 @@ const path = require('path');
 const raiz = path.resolve(__dirname, '../..', process.env.RAIZ || '.'); // RAIZ=publicado confere o que vai para a Cloudflare
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 
-async function preparar(pasta) {
+/** `barras`: com a barra de rolagem à vista, como no Chrome do computador. */
+async function preparar(pasta, { barras = false } = {}) {
   const saida = path.resolve(pasta || 'prints');
   fs.mkdirSync(saida, { recursive: true });
   const servidor = http.createServer((req, res) => {
@@ -19,7 +20,7 @@ async function preparar(pasta) {
     fs.createReadStream(arq).pipe(res);
   }).listen(0);
   const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
-  const navegador = await chromium.launch();
+  const navegador = await chromium.launch(barras ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
   const erros = [];
   const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
 

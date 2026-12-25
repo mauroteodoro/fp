@@ -29,3 +29,28 @@
 .opc__pe { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 8px; }
 /* fora da vista, mas presente: com display none alguns aparelhos ignoram o toque */
 .seletor-arquivo { position: fixed; left: 0; bottom: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* No computador o menu abre junto do campo, do tamanho dele, com os cantos redondos do app */
+@media (min-width: 1024px) {
+  .opc-fundo--junto { display: block; background: none; }
+  .opc-fundo--junto .opc { position: fixed; width: 320px; max-height: min(348px, calc(100dvh - 24px)); padding: 6px; border: 1px solid var(--borda-forte); border-radius: 18px; box-shadow: 0 18px 50px var(--sombra); transform-origin: 50% 0; animation: abrir-opc .14s var(--suave); }
+  .opc-fundo--junto .opc--acima { transform-origin: 50% 100%; }
+  .opc-fundo--junto .opc:has(.opc__nav) { max-height: calc(100dvh - 24px); padding: 12px; }
+  .opc-fundo--junto .opc__topo { display: none; }
+  .opc-fundo--junto .opc__linha { min-height: 40px; padding: 6px 12px; border-radius: 12px; font-size: 15px; }
+  .opc__linha:is(:hover, :focus-visible) { background: var(--sutil); }
+  .opc-fundo--junto .opc__linha:focus-visible, .opc-fundo--junto .opc__casa:focus-visible { outline: 2px solid var(--borda-forte); outline-offset: -2px; }
+  .opc-fundo--junto .opc__nav { margin-bottom: 6px; }
+  .opc-fundo--junto .opc__nome { min-height: 36px; font-size: 15px; }
+  .opc__nome:not(:disabled):hover { background: var(--sutil-forte); }
+  .opc-fundo--junto .opc__grade { min-height: 252px; }
+  .opc-fundo--junto .opc__casa { height: 38px; border-radius: 12px; font-size: 14.5px; }
+  .opc-fundo--junto .opc__meses { padding-top: 6px; }
+  .opc-fundo--junto .opc__meses .opc__casa { height: 54px; }
+  .opc__casa:not([aria-checked="true"], :disabled):hover { background: var(--sutil-forte); }
+  .opc-fundo--junto .opc__pe { min-height: 36px; margin-top: 4px; }
+  /* o ícone da data no traço do app, no lugar do que o sistema desenha */
+  .campo input:is([type=date], [type=month]) { display: block; }
+  :is(input[type=date], input[type=month])::-webkit-calendar-picker-indicator { width: 18px; height: 18px; padding: 0; opacity: 1; cursor: pointer; filter: none !important; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238C877E' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.5' y='5' width='17' height='15.5' rx='4'/%3E%3Cpath d='M3.5 10h17M8 3v4M16 3v4'/%3E%3C/svg%3E") center / 18px no-repeat; }
+}
+@keyframes abrir-opc { from { opacity: 0; transform: scale(.98); } }

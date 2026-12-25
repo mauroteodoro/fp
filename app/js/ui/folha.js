@@ -91,11 +91,13 @@ export function fecharFolha(imediato = false) {
   if (!atual) return;
   const f = atual; atual = null;
   for (let x = f; x; x = x._anterior) x._limpar(); // as que esperavam por baixo também se vão
-  document.body.classList.remove('com-folha');
-  document.documentElement.classList.remove('com-folha');
-  if (imediato) { f.el.remove(); return; }
+  const soltar = () => { if (!atual) for (const x of [document.body, document.documentElement]) x.classList.remove('com-folha'); };
+  if (imediato) { soltar(); f.el.remove(); return; }
   f.el.classList.add('saindo');
-  setTimeout(() => f.el.remove(), 150);
+  // no computador a barra de rolagem só volta depois: antes, ela empurrava a janela que ainda sumia
+  const computador = matchMedia('(min-width: 1024px)').matches;
+  if (!computador) soltar();
+  setTimeout(() => { f.el.remove(); if (computador) soltar(); }, 150);
 }
 
 export const folhaAberta = () => atual;
