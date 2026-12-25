@@ -148,7 +148,7 @@ export function tocarAbertura(alvo, revelar = []) {
   let menu = null;
   const pousarNoMenu = () => {
     const palavra = document.querySelector('.ent__marca .logotipo') || document.querySelector('html:not(.lado-fino) .lado__marca .logotipo')
-      || (matchMedia('(min-width: 1024px)').matches && document.querySelector('.login__marca .logotipo'));
+      || (matchMedia('(min-width: 1024px)').matches ? document.querySelector('.login__marca .logotipo') : null);
     if (porta || !palavra?.getBoundingClientRect().width) return;
     menu = palavra;
     menu.style.visibility = 'hidden';
