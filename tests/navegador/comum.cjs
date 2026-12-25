@@ -30,6 +30,7 @@ async function preparar(pasta, { barras = false } = {}) {
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: dados }));
     await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     await require('./graficos-falsos.cjs').graficosFalsos(ctx);
+    await ctx.route('**/cota', (r) => r.fulfill({ json: { resta: 82, geral: 90 } })); // o medidor da IA (servidor/cota.js)
     if (rotas) await rotas(ctx);
     await ctx.addInitScript(([t, p]) => {
       localStorage.setItem('norte:tema', t);

@@ -8,11 +8,11 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   const corpo = r.request().postDataJSON();
   pedidos.push({ corpo, conta: r.request().headers().authorization });
   const ultima = corpo.conversa.at(-1), pergunta = corpo.conversa.findLast((m) => m.role === 'user').content;
-  if (/acabou/.test(pergunta)) return r.fulfill({ status: 429, json: { erro: 'cota' } });
+  if (/acabou/.test(pergunta)) return r.fulfill({ status: 429, json: { erro: 'parte', cota: { resta: 0, geral: 40 } } });
   if (/enrolar/.test(pergunta)) return r.fulfill({ json: { texto: '', pedidos: [{ id: 'c', nome: 'perguntar_ao_app', args: '{"pergunta":"como fica março"}' }] } });
   if (/padaria/.test(pergunta)) return r.fulfill({ json: { texto: '', pedidos: [{ id: 'b', nome: 'preparar_lancamento', args: '{"natureza":"Despesa","descricao":"Pão","valor":12}' }] } });
   if (ultima.role === 'user') return r.fulfill({ json: { texto: '', pedidos: [{ id: 'a', nome: 'consultar_periodo', args: '{"de":"2026-12-01","ate":"2026-12-31"}' }] } });
-  return r.fulfill({ json: { texto: 'Resposta da **IA**', pedidos: [] } });
+  return r.fulfill({ json: { texto: 'Resposta da **IA**', pedidos: [], cota: { resta: 57, geral: 90 } } });
 });
 
 (async () => {
@@ -97,7 +97,9 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   t.conferir(/do vale de janeiro/.test(await t.texto(pg, '.as-falas')), 'não projetou o vale');
   t.conferir(!pedidos.length, 'o que o app sabe não pode gastar a IA');
   await t.semVazar(pg, '.as', 'IA ligada');
+  t.conferir(/restam 82%/.test(await t.texto(pg, '.as-resta')), 'não diz quanto da IA resta');
   await enviar('o que você acha dos meus gastos?');
+  t.conferir(/restam 57%/.test(await t.texto(pg, '.as-resta')), 'o medidor não andou com a resposta');
   t.conferir(/Resposta da IA/.test(await t.texto(pg, '.as-falas')), 'IA não respondeu');
   const [primeiro, segundo] = pedidos;
   t.conferir(primeiro.conta === 'Bearer token-falso', 'sem o crachá da pessoa');
@@ -129,14 +131,17 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   await t.print(pg, 'despesa-futura');
   if (process.env.VER) console.log(primeiro.corpo.contexto);
   await enviar('acabou a cota? por que meu dinheiro some?');
-  t.conferir(/volta às 21h/.test(await t.texto(pg, '#avisos')), 'não diz quando a IA volta');
+  t.conferir(/Sua parte da IA de hoje acabou e volta às 21h/.test(await t.texto(pg, '#avisos')) && /volta às 21h/.test(await t.texto(pg, '.as-resta')), 'não diz quando a IA volta');
   t.conferir(/O que mais pesa/.test(await t.texto(pg, '.as-falas')), 'sem a IA, o app responde sozinho');
   // desligada em Configurações, nada sai do aparelho
   await t.fecharFolha(pg);
   await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('.conf__ia:has([data-ia])');
   t.conferir(/já aprendeu 1 pergunta/.test(await t.texto(pg, '[data-aprendidas]')), 'não mostra o que aprendeu');
+  t.conferir(/Restam 82%/.test(await t.texto(pg, '[data-cota]')) && /igual à das outras pessoas/.test(await t.texto(pg, '[data-cota]')), 'Ajustes sem o medidor da IA');
+  t.conferir(await pg.locator('.conf__cota-barra i').evaluate((x) => x.offsetHeight > 4 && x.offsetWidth / x.parentElement.offsetWidth > 0.8), 'a barra do medidor não aparece');
   await t.semVazar(pg, '.conf', 'configurações com a IA'); await t.print(pg, 'configuracoes-ia', true);
   await pg.click('[data-esquecer]'); await pg.click('.conf__ia:has([data-ia])');
+  t.conferir(await pg.locator('[data-cota]').isHidden(), 'medidor à vista com a IA desligada');
   await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('[data-assistente]');
   await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
   antes = pedidos.length;

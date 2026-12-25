@@ -10,7 +10,8 @@ import { nomeMesCurto } from '../motor/datas.js';
 import { TONS } from '../motor/assistente.js';
 import { tomAtual, escolherTom } from '../ui/tom.js';
 import { estadoDoAtalho, consultarAtalho } from './chegadas.js';
-import { iaLigada, ligarIA } from '../dados/ia.js';
+import { iaLigada, ligarIA, quantoResta, aoMudarCota, verCota, horaDaVirada } from '../dados/ia.js';
+import { semInternet } from '../ui/rede.js';
 import { quantasAprendidas, esquecerTudo } from '../dados/memoria.js';
 import * as pin from '../dados/pin.js';
 import { participa } from '../dados/pesquisa.js';
@@ -37,6 +38,13 @@ const aprendidas = () => {
 };
 
 /** O que abre o app (rosto ou digital, PIN, os dois ou nada) e o PIN, que também confirma ações importantes. */
+/** Quanto da IA ainda resta hoje, de 100% a 0%. */
+const medidor = (c, falhou) => (c ? html`<p class="conf__cota-n"><span>IA de hoje</span><b>${c.resta ? `Restam ${c.resta}%` : 'Acabou'}</b></p>
+    <div class="conf__cota-barra" role="img" aria-label="Restam ${c.resta}%"><i style="--p:${c.resta}%"></i></div>
+    <p class="suave pequeno">${!c.geral ? `A cota de todos acabou antes da sua parte. Volta às ${horaDaVirada()}.`
+    : `${c.geral <= 10 && c.resta ? 'A cota de todos está quase no fim. ' : ''}É a sua parte do dia, igual à das outras pessoas, e volta a 100% às ${horaDaVirada()}. Conta o assistente e o lançamento falado. O número é uma estimativa.`}</p>`
+  : html`<p class="suave pequeno">${falhou ? 'Não deu para ver agora quanto resta da IA de hoje.' : 'Vendo quanto resta da IA de hoje…'}</p>`);
+
 const seguranca = (biometria) => {
   const nome = pin.nomeDaBiometria();
   return html`${biometria ? html`<label class="interruptor conf__ia"><span><b>Abrir com ${nome}</b><small>Bloqueia a tela do app. Funciona com ou sem PIN.</small></span><input type="checkbox" data-biometria ${pin.usaBiometria() ? 'checked' : ''}><i></i></label>` : ''}
@@ -73,6 +81,7 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     </div>
     <p class="suave pequeno conf__dica">O Sincerão é sério e direto: mostra a realidade sem suavizar.</p>
     <label class="interruptor conf__ia"><span><b>IA no assistente</b><small>Entra sozinha quando o app não sabe responder. Vão a pergunta (e o áudio, se você falar) e um resumo das suas contas para a Cloudflare, sem seu nome nem e-mail. Ela não guarda nem treina com isso.</small></span><input type="checkbox" data-ia ${iaLigada() ? 'checked' : ''}><i></i></label>
+    <div class="conf__cota" data-cota aria-live="polite" hidden></div>
     <div data-aprendidas>${aprendidas()}</div></section>
     <div class="conf__grupo">
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
@@ -88,12 +97,20 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
   const versao = raiz.querySelector('[data-versao]');
   const dizer = (r) => { if (r.publicada) versao.textContent = `Versão de ${dataDaVersao(r.publicada)}`; };
   if (versao) procurarVersao().then(dizer);
+  const caixaCota = raiz.querySelector('[data-cota]');
+  const mostrarCota = (falhou = false) => {
+    caixaCota.hidden = !iaLigada();
+    montar(caixaCota, medidor(quantoResta(), falhou));
+  };
+  const buscarCota = () => { mostrarCota(); if (iaLigada()) (semInternet() ? Promise.reject(new Error('rede')) : verCota()).catch(() => { if (!quantoResta()) mostrarCota(true); }); };
+  aoMudarCota(caixaCota, () => mostrarCota());
+  buscarCota();
   let temBiometria = true; // aparece desde já; só some se o aparelho disser que não tem
   const redesenharSeguranca = () => montar(raiz.querySelector('[data-seguranca]'), seguranca(temBiometria));
   pin.temBiometria().then((tem) => { if (!tem && !pin.usaBiometria()) { temBiometria = false; redesenharSeguranca(); } });
   raiz.addEventListener('change', async (e) => {
     const chave = e.target;
-    if (chave.hasAttribute('data-ia')) ligarIA(chave.checked);
+    if (chave.hasAttribute('data-ia')) { ligarIA(chave.checked); buscarCota(); }
     else if (chave.hasAttribute('data-pin')) {
       if (chave.checked) {
         if (pin.temPin() || await pedirPinNovo()) { pin.pedirPinParaAbrir(true); avisar('Pronto. O Varde vai pedir o PIN ao abrir.', 'sucesso'); }
