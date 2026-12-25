@@ -12,6 +12,7 @@
 const PREFIXO = 'vard-';
 const META = 'vard-meta';
 const FIXOS = 'vard-fixos'; // bibliotecas com a versão no endereço: nunca mudam
+const LOGOS = 'vard-logos';
 const INICIO = self.registration.scope;
 const RAIZ = new URL('../', INICIO).pathname;
 const ESPERA = 1800; // rede lenta: abre com o que está guardado
@@ -132,8 +133,11 @@ async function arquivo(pedido) {
   }
 }
 
-async function fixo(pedido) {
-  const cache = await caches.open(FIXOS);
+/** Logo de ação: guardado na primeira vez que aparece e mantido entre as versões. */
+const ehLogo = (caminho) => /^(logo|assets\/acoes)\//.test(caminho.slice(RAIZ.length));
+
+async function fixo(pedido, onde = FIXOS) {
+  const cache = await caches.open(onde);
   const guardado = await cache.match(pedido);
   if (guardado) return guardado;
   const r = await fetch(pedido);
@@ -148,7 +152,8 @@ self.addEventListener('fetch', (e) => {
   if (url.origin === location.origin) {
     if (p.mode === 'navigate') {
       if (url.pathname === new URL(INICIO).pathname) e.respondWith(abrirPagina());
-    } else if (url.pathname.startsWith(RAIZ) && !url.pathname.endsWith('/sw.js')) e.respondWith(arquivo(p));
+    } else if (url.pathname.startsWith(RAIZ) && ehLogo(url.pathname)) e.respondWith(fixo(p, LOGOS));
+    else if (url.pathname.startsWith(RAIZ) && !url.pathname.endsWith('/sw.js')) e.respondWith(arquivo(p));
   } else if (/^https:\/\/(www\.gstatic\.com\/firebasejs|fonts\.gstatic\.com)\//.test(p.url)) e.respondWith(fixo(p));
 });
 

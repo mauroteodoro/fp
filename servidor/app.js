@@ -1,14 +1,14 @@
 // O servidor do app (https://app.vard-app.workers.dev). Os arquivos saem direto
 // dos "assets"; só /ia (a IA do assistente), /ouvir (a fala vira texto) e /lancar (limpa um lançamento falado), na Cloudflare
 // (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra), /bolsa (as
-// cotações, servidor/bolsa.js) e /pesquisa (a pesquisa de público, servidor/pesquisa.js) passam por aqui.
+// cotações, servidor/bolsa.js), /logo (os logos dos papéis da B3) e /pesquisa (a pesquisa de público, servidor/pesquisa.js) passam por aqui.
 //
 // O que chega: a conversa, a fala e os números que o app montou no aparelho. Nada é
 // guardado nem registrado aqui, e a Cloudflare não treina modelos com isso
 // (developers.cloudflare.com/workers-ai/privacy). Só quem está na própria conta
 // do Vard consegue usar. As instruções e as ferramentas moram aqui, para este
 // endereço não virar uma IA aberta para outros usos.
-import { cotacoes } from './bolsa.js';
+import { cotacoes, logo } from './bolsa.js';
 import { atenderPesquisa } from './pesquisa.js';
 import { CATEGORIAS_PADRAO } from '../app/js/dados/categorias.js';
 
@@ -281,8 +281,16 @@ async function bolsa(pedido, env) {
   }
 }
 
+/** /logo/PETR4: o desenho da empresa, só para as telas do próprio app. A brapi não fica sabendo quem pediu. */
+async function logoDoPapel(pedido, codigo) {
+  if (pedido.method !== 'GET' || pedido.headers.get('sec-fetch-site') !== 'same-origin') return responder({ erro: 'metodo' }, 405);
+  try { return (await logo(codigo)) || new Response(null, { status: 404 }); } catch { return new Response(null, { status: 502 }); }
+}
+
 export default {
   fetch(pedido, env) {
+    const papel = new URL(pedido.url).pathname.match(/^\/logo\/([A-Z0-9]{5,7})$/)?.[1];
+    if (papel) return logoDoPapel(pedido, papel);
     const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa }[new URL(pedido.url).pathname];
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },

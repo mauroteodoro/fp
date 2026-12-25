@@ -13,7 +13,7 @@ import { item } from '../motor/extrato.js';
 import { nomeMes } from '../motor/datas.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 import { criarDetalhe } from './detalhe.js';
-import { linhaExtrato } from './extrato.js';
+import { linhasExtrato } from './extrato.js';
 import { conviteRecebimento } from './painel.js';
 
 const maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -33,7 +33,7 @@ function grupo(titulo, lista, dados, hoje) {
   return html`
   <section class="ext-grupo">
     <header class="ext-grupo__topo"><h2><span class="rot">${titulo}</span> <span class="ext-grupo__qtd">${lista.length}</span></h2><span class="num">${valor(total(lista))}</span></header>
-    <ul class="ext-lista">${lista.map((r) => linhaExtrato(item(r.lancados[0], estado.ano, estado.mes, hoje), dados.contas))}</ul>
+    <ul class="ext-lista">${linhasExtrato(lista.map((r) => item(r.lancados[0], estado.ano, estado.mes, hoje)), dados)}</ul>
   </section>`;
 }
 

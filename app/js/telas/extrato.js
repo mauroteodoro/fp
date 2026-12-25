@@ -20,6 +20,8 @@ import { abrirFolha } from '../ui/folha.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirLancamento, botoesLancar } from './lancamento.js';
+import { listaDeCategorias } from '../dados/categorias.js';
+import { logoDoLancamento } from '../ui/logo-marca.js';
 
 const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const ABAS = {
@@ -31,13 +33,14 @@ let aba = 'saidas';
 /** O mês com o que está lançado e as entradas que o simulador calcula. */
 const doMes = (dados, hoje) => extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
 
-/** A linha do extrato no Dia a dia: o dia já está no título, então entra o ícone da categoria. */
-export function linhaExtrato(l, contas, desenho) {
-  return linha(l, contas, ABAS[l._receita ? 'entradas' : 'saidas'], desenho);
+/** As linhas do extrato em outra tela. `semData`: no Dia a dia, o dia já está no título. */
+export function linhasExtrato(itens, dados, { semData = false } = {}) {
+  const categorias = listaDeCategorias(dados);
+  return itens.map((l) => linha(l, dados, ABAS[l._receita ? 'entradas' : 'saidas'], categorias, semData));
 }
 
-function linha(l, contas, ab, desenho) {
-  const conta = contas.find((c) => c.id === l.contaId)?.nome;
+function linha(l, dados, ab, categorias, semData) {
+  const conta = dados.contas.find((c) => c.id === l.contaId)?.nome;
   const extras = l._calculado ? (l._editado ? 'Valor editado por você' : 'Do seu simulador') : [
     l.categoria,
     conta,
@@ -53,14 +56,15 @@ function linha(l, contas, ab, desenho) {
   return html`
   <li>
     <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" ${l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
-      ${desenho ? html`<span class="ext-linha__ic" aria-hidden="true">${icone(desenho, 18)}</span>` : html`<span class="ext-linha__data ${l._atrasado ? 'atrasado' : ''}" aria-hidden="true"><b>${d ? d.getDate() : '–'}</b><small>${d ? SEMANA[d.getDay()] : ''}</small></span>`}
+      <span class="ext-linha__marca">${logoDoLancamento(l, dados, categorias)}${semData ? '' : html`<small class="ext-linha__dia ${l._atrasado ? 'atrasado' : ''}">${d ? html`<b>${d.getDate()}</b> ${SEMANA[d.getDay()]}` : '–'}</small>`}</span>
       <span class="ext-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
       <span class="ext-linha__fim"><b class="${l._transferencia || l.isAjuste ? '' : l._receita ? 'entra' : 'sai'}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${status}</span>
     </button>
   </li>`;
 }
 
-function grupo(titulo, total, itens, vazio, contas, ab, classe = '') {
+function grupo(titulo, total, itens, vazio, dados, ab, classe = '') {
+  const categorias = listaDeCategorias(dados);
   return html`
   <section class="ext-grupo ${classe}">
     <header class="ext-grupo__topo">
@@ -68,7 +72,7 @@ function grupo(titulo, total, itens, vazio, contas, ab, classe = '') {
       ${itens.length ? html`<span class="num">${valor(total)}</span>` : ''}
     </header>
     ${itens.length
-      ? html`<ul class="ext-lista">${itens.map((l) => linha(l, contas, ab))}</ul>`
+      ? html`<ul class="ext-lista">${itens.map((l) => linha(l, dados, ab, categorias))}</ul>`
       : html`<p class="ext-grupo__vazio">${vazio}</p>`}
   </section>`;
 }
@@ -84,8 +88,8 @@ function listas(dados, hoje) {
   return html`
   ${aba === 'saidas' && atrasados.length ? html`
   <p class="ext-alerta">${icone('alerta', 16)}<span class="rot">${atrasados.length} ${atrasados.length === 1 ? 'conta atrasada' : 'contas atrasadas'} · ${valor(t.atrasado)}</span></p>` : ''}
-  ${grupo(ab.pendentes, totP, lado.pendentes, ab.vazioP, dados.contas, ab, 'ext-grupo--pendente')}
-  ${grupo(ab.feitos, totF, lado.feitos, ab.vazioF, dados.contas, ab, 'ext-grupo--feito')}`;
+  ${grupo(ab.pendentes, totP, lado.pendentes, ab.vazioP, dados, ab, 'ext-grupo--pendente')}
+  ${grupo(ab.feitos, totF, lado.feitos, ab.vazioF, dados, ab, 'ext-grupo--feito')}`;
 }
 
 /** O mês aberto na projeção, ou null se ele já passou ou está longe demais. */

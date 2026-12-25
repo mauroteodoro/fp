@@ -9,7 +9,7 @@ const path = require('path');
 const raiz = path.resolve(__dirname, '../..');
 const saida = path.resolve(process.argv[2] || 'prints');
 fs.mkdirSync(saida, { recursive: true });
-const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 const servidor = http.createServer((req, res) => {
   let arq = path.join(raiz, decodeURIComponent(req.url.split('?')[0]));
   if (arq.startsWith(raiz) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');

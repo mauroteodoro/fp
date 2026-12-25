@@ -32,13 +32,16 @@ export function nomeCurto(nome, codigo) {
   return limpo.split(' ').map((p, i) => (i && LIGACAO.test(p) ? p.toLowerCase() : /^[A-ZÀ-Ý]{4,}[,.]?$/.test(p) ? p[0] + p.slice(1).toLowerCase() : p)).join(' ').slice(0, 80);
 }
 
-/** Só o que o app mostra, de quem movimenta mais dinheiro para quem movimenta menos: { c: código, n: nome, t: tipo, p: preço, v: variação % }. */
+/** Quem não tem logo vem com o da própria brapi. */
+const temLogo = (x) => /\/icons\/[A-Z0-9]+\.svg$/.test(x.logo || '') && !x.logo.endsWith('/BRAPI.svg');
+
+/** Só o que o app mostra, de quem movimenta mais dinheiro para quem movimenta menos: { c: código, n: nome, t: tipo, p: preço, v: variação %, l: 1 se tem logo }. */
 export function resumir(lista) {
   return (Array.isArray(lista) ? lista : [])
     // o IBOV11 é só a referência das opções do índice, não se compra
     .filter((x) => PAPEL.test(x?.stock) && x.stock !== 'IBOV11' && x.subType !== 'warrant' && numero(x.close) > 0)
     .sort((a, b) => b.close * b.volume - a.close * a.volume)
-    .map((x) => ({ c: x.stock, n: nomeCurto(x.name, x.stock), t: TIPOS[x.subType] || (x.type === 'fund' ? 'fundo' : 'acao'), p: numero(x.close), v: numero(x.change) }));
+    .map((x) => ({ c: x.stock, n: nomeCurto(x.name, x.stock), t: TIPOS[x.subType] || (x.type === 'fund' ? 'fundo' : 'acao'), p: numero(x.close), v: numero(x.change), ...(temLogo(x) ? { l: 1 } : {}) }));
 }
 
 async function consultar(caminho, chave, agora) {
@@ -49,6 +52,18 @@ async function consultar(caminho, chave, agora) {
   if (!r.ok) throw Object.assign(new Error(`brapi ${r.status}`), { name: `brapi ${r.status}` });
   // a resposta pode ter saído do que a Cloudflare guardou: `Age` diz há quantos segundos
   return { corpo: await r.json(), em: agora - (Number(r.headers.get('Age')) || 0) * 1000 };
+}
+
+const UM_MES = 30 * 24 * 60 * 60;
+/** O logo de um papel (SVG), pelo mesmo endereço que a brapi devolve em cada cotação. */
+export async function logo(codigo) {
+  if (!PAPEL.test(codigo)) return null;
+  const r = await fetch(`https://icons.brapi.dev/icons/${codigo}.svg`, { signal: AbortSignal.timeout(ESPERA), cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': UM_MES, '300-599': 0 } } });
+  if (!r.ok || !/svg/.test(r.headers.get('content-type') || '')) return null;
+  return new Response(r.body, { headers: {
+    'Content-Type': 'image/svg+xml', 'Cache-Control': `public, max-age=${UM_MES}`, 'X-Content-Type-Options': 'nosniff',
+    'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox", // é desenho de fora: nada nele roda
+  } });
 }
 
 let guardada = null; // { ate, dados }

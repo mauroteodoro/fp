@@ -18,6 +18,10 @@ import { recebeVariado } from '../motor/trabalho.js';
 import { perfilEm } from '../motor/fases.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { sugerirCategoria } from '../motor/categorizar.js';
+import { marcaDoLancamento } from '../motor/marcas-lancamento.js';
+import { marcasSugeridas } from '../motor/marcas-sugeridas.js';
+import { logoDoLancamento, logoDaEmpresa } from '../ui/logo-marca.js';
+import { COM_LOGO } from '../dados/logos.js';
 import { entenderFala } from '../motor/assistente.js';
 import { precisaLapidar, juntarLapidado } from '../motor/lapidar.js';
 import { ouvir, EXEMPLO } from '../ui/voz.js';
@@ -163,11 +167,12 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
       <span class="lanc-voz__txt"><b>Lançar falando</b><small>${receita ? '“Recebi 200 reais de freela”' : '“Mercado 40 reais no Pix”'}</small></span></button>
     <div data-voz-caixa></div>`}
     ${campoValor(item ? paraNumero(item.valor) : 0)}
-    ${campo('Descrição', html`<input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required>`)}
+    ${campo('Descrição', html`<span class="desc-marca"><input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required><span class="desc-marca__logo" data-logo-desc></span></span>`)}
     <div class="duas">
       ${campo('Categoria', html`<select name="categoria" required>${opcoesCategoria(dados, item?.categoria)}</select>`)}
       ${campo('Subcategoria', html`<select name="subcategoria">${opcoesSub(dados, item?.categoria, item?.subcategoria)}</select>`)}
     </div>
+    <div class="marcas-sug" data-marcas hidden></div>
     ${campo(receita ? 'Entra na conta' : 'Sai da conta', html`<select name="contaId">${opcoesConta(dados, item?.contaId || 'c_padrao')}</select>`)}
     ${receita ? '' : blocoForma(dados, pagamento.forma, pagamento.cartaoId)}
     ${editando ? '' : campo('Como é', segmento('tipo', [[TIPOS.avista, 'Única'], [TIPOS.parcelado, 'Parcelada'], [TIPOS.fixa, 'Fixa mensal']], tipo))}
@@ -249,6 +254,28 @@ function lerForm(form) {
   };
 }
 
+/** O logo da empresa escrita na descrição e, se a categoria foi escolhida antes de escrever, atalhos com as mais comuns dela. */
+function mostrarMarca(form, dados) {
+  const lugar = form.querySelector('[data-logo-desc]');
+  if (!lugar || form.dataset.natureza === 'Receita') return;
+  const { descricao, observacao, categoria, subcategoria } = form.elements;
+  const escrito = descricao.value.trim();
+  const l = { descricao: escrito, observacao: observacao.value, categoria: categoria.value };
+  const chave = escrito && (categoria.value || marcaDoLancamento(l)) ? `${marcaDoLancamento(l)?.id || ''}|${categoria.value}` : '';
+  if (lugar.dataset.chave !== chave) {
+    lugar.dataset.chave = chave;
+    montar(lugar, chave ? logoDoLancamento(l, dados, listaDeCategorias(dados)) : '');
+    lugar.parentElement.classList.toggle('desc-marca--com', !!chave);
+  }
+  const caixa = form.querySelector('[data-marcas]');
+  const lista = escrito ? [] : marcasSugeridas(categoria.value, subcategoria.value, COM_LOGO);
+  const quais = lista.map((m) => m.id).join(' ');
+  if (caixa.dataset.quais === quais) return;
+  caixa.dataset.quais = quais;
+  caixa.hidden = !lista.length;
+  montar(caixa, html`${lista.map((m) => html`<button type="button" data-marca="${m.nome}">${logoDaEmpresa(m.id)}<span>${m.nome}</span></button>`)}`);
+}
+
 function atualizarVisiveis(form, dados) {
   const tipo = form.querySelector('[name="tipo"]:checked')?.value;
   const parcelas = form.querySelector('[data-parcelas]');
@@ -275,6 +302,7 @@ function atualizarVisiveis(form, dados) {
     if (sub.dataset.iniciado) sub.innerHTML = opcoesSub(dados, form.categoria.value, '').__html;
     sub.dataset.iniciado = '1';
   }
+  mostrarMarca(form, dados);
 }
 
 function mascaraMoeda(input) {
@@ -315,7 +343,11 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       if (e.target.matches('[data-moeda]')) mascaraMoeda(e.target);
       atualizarVisiveis(form, dados);
     });
-    form.addEventListener('click', (e) => { if (e.target.closest('[data-ir-cartoes]')) folha.fechar(); });
+    form.addEventListener('click', (e) => {
+      if (e.target.closest('[data-ir-cartoes]')) folha.fechar();
+      const marca = e.target.closest('[data-marca]')?.dataset.marca;
+      if (marca) { form.elements.descricao.value = marca; atualizarVisiveis(form, dados); }
+    });
     form.addEventListener('change', (e) => {
       // mudou à mão o cartão ou a data da compra: volta a valer a fatura
       if (!preenchendo && ['forma', 'cartaoId', 'dataLancamento'].includes(e.target.name)) delete form.dataset.primeira;
@@ -401,6 +433,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       el.subcategoria.dataset.cat = novo.categoria;
       el.categoria.dispatchEvent(new Event('change', { bubbles: true }));
     }
+    atualizarVisiveis(form, dados);
     if (aviso.isConnected) aviso.textContent = 'Preenchido. Confira e toque em Salvar.';
   }
 
