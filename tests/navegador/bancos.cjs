@@ -56,6 +56,7 @@ const { preparar } = require('./comum.cjs');
     const criar = so.filter((nome) => ids.includes(`novo:${nome}`)); // os que ainda não têm conta nos dados de teste
     for (const nome of criar) { // cria a conta por aqui e salva o cartão
       if (!await pg.$('.folha .cc-bancos')) { await pg.click('.cartoes [data-novo-cartao]'); await pg.waitForSelector('.folha .cc-bancos'); await pg.waitForTimeout(500); }
+      if (await pg.isVisible('.folha [data-todos-bancos]')) await pg.click('.folha [data-todos-bancos]'); // os da busca começam escondidos
       await pg.click(`.cc-bancos label:has([value="novo:${nome}"])`); await pg.waitForTimeout(300);
       await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha [name=banco]:checked', { state: 'attached' });
       conferir(await pg.$eval('.folha [name=banco]:checked', (e) => e.value) === nome, `${n} ${nome}: a conta nova já vem no banco`);
