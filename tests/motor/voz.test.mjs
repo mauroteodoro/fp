@@ -108,3 +108,67 @@ test('fala incompleta diz o que falta, em vez de ser recusada', () => {
   assert.equal(p('bolo 80 reais', 'Receita').natureza, 'Receita');
   assert.equal(p('gastei 80 reais com bolo', 'Receita').natureza, 'Despesa');
 });
+
+// ---------- Os casos do documento do Mauro (24/12/2026) ----------
+
+const casa = {
+  lancamentos: [], perfil: {},
+  contas: [{ id: 'c_padrao', nome: 'Carteira', banco: 'carteira' }, { id: 'i', nome: 'Itaú', banco: 'itau' }, { id: 'n', nome: 'Nubank', banco: 'nubank' }],
+  cartoes: [{ id: 'ci', tipo: 'credito', contaId: 'i', final: '1111', fechamento: 28, vencimento: 5 }, { id: 'cn', tipo: 'credito', contaId: 'n', final: '2222', fechamento: 5, vencimento: 12 }],
+};
+const doc = (t, dados_ = casa) => entenderFala(t, dados_, new Date(2026, 11, 24), { parcial: true });
+
+test('caso 1: notebook com número no modelo', () => {
+  for (const t of [
+    'Notebook Lenovo IdeaPad 3 Slim 4.299,90 em 10 parcelas no cartão de crédito do Itaú comprado no dia 22 de dezembro de 2026 e coloque nas observações Mercado Livre.',
+    'notebook leno idea pad três slim quatro mil duzentos e noventa e nove reais e noventa centavos em dez parcelas no cartão de crédito do itaú comprado no dia vinte e dois de dezembro de dois mil e vinte e seis e coloque nas observações mercado livre',
+  ]) {
+    const f = doc(t);
+    assert.deepEqual([f.descricao, f.valor, f.parcelas, f.tipoValor, f.forma, f.cartaoId, f.dataLancamento, f.observacao, f.categoria, f.subcategoria],
+      ['Notebook Lenovo IdeaPad 3 Slim', 4299.9, 10, 'total', 'credito', 'ci', '22/12/2026', 'Mercado Livre', 'Compras', 'Eletrônicos'], t);
+  }
+  assert.equal(doc('Notebook Lenovo IdeaPad 3 Slim em 10 vezes no cartão do Itaú').falta, 'valor'); // o 3 não é R$ 3,00
+});
+
+test('caso 2: Air Fryer no cartão é da Casa, e não dívida', () => {
+  for (const meio of ['data da compra 20 de dezembro', 'compra foi feita no dia 20 de dezembro', 'comprado em 20/12', 'a compra foi feita dia 20 de dezembro']) {
+    const f = doc(`air fryer philco R$ 399,90 em 5 vezes no cartão de crédito Itaú, ${meio} e observações Amazon`);
+    assert.deepEqual([f.descricao, f.valor, f.parcelas, f.cartaoId, f.dataLancamento, f.observacao, f.categoria, f.subcategoria],
+      ['Air Fryer Philco', 399.9, 5, 'ci', '20/12/2026', 'Amazon', 'Casa', 'Eletrodomésticos'], meio);
+  }
+  const errado = { ...casa, lancamentos: [{ descricao: 'Air Fryer Philco - Compra foi feita', categoria: 'Pagto. Dívida', subcategoria: 'Cartão de Crédito', tipo: 'Despesa' }] };
+  assert.equal(doc('air fryer philco 399,90 no cartão de crédito do Itaú', errado).categoria, 'Casa'); // o erro antigo não ensina
+});
+
+test('valor: com ou sem centavos, por parcela, e nunca a medida nem o modelo', () => {
+  const v = (t) => { const f = doc(t); return [f.descricao, f.valor, f.parcelas, f.tipoValor]; };
+  assert.deepEqual(v('Geladeira Brastemp duas portas 4.331 e 90 centavos em 10x no cartão do Itaú'), ['Geladeira Brastemp duas portas', 4331.9, 10, 'total']);
+  assert.deepEqual(v('sofá 10 parcelas de 430 reais no cartão Nubank'), ['Sofá', 430, 10, 'parcela']);
+  assert.deepEqual(v('sofá 4.299,90 em 10x de 429,99 no cartão Nubank'), ['Sofá', 4299.9, 10, 'total']);
+  assert.deepEqual(v('TV Samsung 50 polegadas 2300 no crédito do Nubank'), ['TV Samsung 50 polegadas', 2300, 1, 'total']);
+  assert.deepEqual(v('iphone 15 pro 7.500 em 12 vezes no nubank'), ['iPhone 15 Pro', 7500, 12, 'total']);
+  assert.deepEqual(v('mercado 99 reais'), ['Mercado', 99, 1, 'total']);
+  assert.deepEqual(v('quatro pneus 3 mil e 200 no pix'), ['Quatro pneus', 3200, 1, 'total']);
+});
+
+test('data que ainda não chegou é a da 1ª parcela, sem marcar como pago', () => {
+  const f = doc('geladeira electrolux 4000 reais em 10 parcelas no cartão de crédito do Itaú dia 1º de janeiro de 2027');
+  assert.deepEqual([f.pago, f.vencimento, f.primeira, f.parcelas], [false, '01/01/2027', true, 10]);
+  assert.equal(doc('já paguei academia 90 reais no pix dia 1º de janeiro de 2027').pago, false);
+  assert.equal(doc('tênis 300 reais comprado no dia 28 de dezembro').dataLancamento, '28/12/2025'); // sem ano e já comprado: a última vez
+  assert.equal(doc('presente 80 reais dia 5 de janeiro').dataLancamento, '05/01/2027'); // chega em 12 dias
+  const g = doc('guarda-roupa 900 reais em 3 vezes no cartão do Itaú, primeira parcela em 10 de janeiro');
+  assert.deepEqual([g.descricao, g.dataLancamento, g.vencimento, g.primeira], ['Guarda-roupa', '24/12/2026', '10/01/2027', true]);
+});
+
+test('fala com pausa, gaguejo e correção sai limpa', () => {
+  const f = doc('então, é, comprei uma gela... geladeira geladeira brastemp, 3 mil reais, quer dizer, 3 mil e 500 reais, no cartão de crédito do itaú');
+  assert.deepEqual([f.descricao, f.valor], ['Geladeira Brastemp', 3500]);
+  assert.equal(doc('Combustível Carro 50 reais no pix').descricao, 'Combustível carro');
+  assert.equal(doc('pagamento para isabela 200 reais no pix').descricao, 'Pagamento para Isabela');
+});
+
+test('pagar a fatura continua sendo dívida, e sai da conta', () => {
+  const f = doc('paguei o cartão de crédito do Itaú 500 reais');
+  assert.deepEqual([f.descricao, f.categoria, f.subcategoria, f.forma === 'credito', f.contaId], ['Fatura do cartão', 'Pagto. Dívida', 'Cartão de Crédito', false, 'i']);
+});

@@ -4,7 +4,7 @@
 // Cada seção: [título, [parágrafos]]; um parágrafo em lista vira tópicos.
 
 /** O dia em que estes textos passam a valer (AAAA-MM-DD). */
-export const VERSAO = '2026-12-25';
+export const VERSAO = '2026-12-25-2';
 
 /** Quem responde pelo Vard. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
 export const RESPONSAVEL = { nome: 'Mauro Teodoro dos Santos Júnior', documento: '', email: 'mauroteojunior@gmail.com' };
@@ -143,9 +143,10 @@ export const PRIVACIDADE = {
     ]],
     ['O assistente e a sua voz', [
       'Quando o app não sabe responder sozinho, a sua pergunta segue para a inteligência artificial da Cloudflare com o resumo financeiro necessário: saldos, gastos por categoria, contas a pagar, faturas, metas e a profissão, se você informou. Seu nome de cadastro e seu e-mail não vão junto. Nomes que você escreveu em perguntas, contas ou lançamentos podem ir.',
-      'Se você falar com o assistente, o áudio vai para a Cloudflare só para virar texto. O Vard não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
+      'Se você falar com o assistente ou lançar falando, o áudio vai para a Cloudflare só para virar texto. O Vard não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
       'Para desligar a inteligência artificial: Configurações, IA no assistente.',
-      'No lançamento por voz, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',
+      'No lançamento falado ou ditado, o texto pode voltar à inteligência artificial da Cloudflare quando a descrição ou a observação precisa de correção. Vai só o que você disse, sem saldos nem outros lançamentos.',
+      'Sem internet, com a inteligência artificial desligada ou no ditado do teclado, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',
     ]],
     ['Notificações do banco', [
       'Se você ligar essa função, o app Atalhos do iPhone manda ao Vard o texto das notificações que você escolher. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',

@@ -2,6 +2,7 @@
 // aba), o botão já escuta. No iPhone com o app na tela de início o Safari não
 // entrega o reconhecimento (bug 225298 do WebKit): ali quem transcreve é o
 // ditado do próprio teclado, que funciona sempre e não pede permissão de novo.
+// Com internet e IA ligada, quem ouve é ui/falar.js (a mesma do assistente); isto é a reserva.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
 
@@ -10,15 +11,15 @@ const instalado = () => navigator.standalone === true || matchMedia('(display-mo
 const Reconhecimento = () => window.SpeechRecognition || window.webkitSpeechRecognition;
 export const escutaDireto = () => !!Reconhecimento() && !(iOS() && instalado());
 
-const EXEMPLO = '“combustível 25 reais no Pix, observação: pagar minha mãe”';
+export const EXEMPLO = '“Geladeira Electrolux R$ 4.000 em 10 parcelas no cartão de crédito do Itaú, observações: Casas Bahia”';
 
 /**
  * Abre o quadro de voz dentro de `caixa`. `aoFalar(texto)` recebe o que foi dito
  * e devolve true se entendeu, ou uma pergunta quando faltou algo: aí continua
- * ouvindo. `pergunta` abre o quadro já perguntando. Devolve uma função que fecha
- * e para de ouvir.
+ * ouvindo. `pergunta` abre o quadro já perguntando; `motivo` (por que não deu para
+ * gravar) abre direto no ditado do teclado. Devolve uma função que fecha e para de ouvir.
  */
-export function ouvir(caixa, aoFalar, pergunta = '') {
+export function ouvir(caixa, aoFalar, pergunta = '', motivo = '') {
   let rec = null, vigia = 0, vivo = true;
   const parar = () => { vivo = false; clearTimeout(vigia); try { rec?.abort(); } catch { /* já parado */ } rec = null; caixa.replaceChildren(); };
   const pulsar = () => {
@@ -38,7 +39,7 @@ export function ouvir(caixa, aoFalar, pergunta = '') {
     clearTimeout(vigia); try { rec?.abort(); } catch { /* já parado */ } rec = null;
     montar(caixa, html`<div class="voz">
       <span class="voz__bola" aria-hidden="true">${icone('microfone', 22)}</span>
-      <p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>` : html`${motivo}Toque no microfone do teclado e diga, por exemplo, ${EXEMPLO}.`}</p>
+      <p data-voz-aviso aria-live="polite">${pergunta ? html`<b class="voz__pergunta">${pergunta}</b>${motivo ? html`<br>${motivo}` : ''}` : html`${motivo}Toque no microfone do teclado e diga, por exemplo, ${EXEMPLO}.`}</p>
       <div class="voz__linha"><input data-voz-texto autocomplete="off" enterkeyhint="done" placeholder="Aparece aqui" aria-label="O que lançar">
         <button type="button" class="botao botao--branco botao--p" data-voz-ok><span class="rot">Preencher</span></button></div>
     </div>`);
@@ -58,7 +59,7 @@ export function ouvir(caixa, aoFalar, pergunta = '') {
     campo.focus();
   }
 
-  if (!escutaDireto()) { teclado(); return parar; }
+  if (motivo || !escutaDireto()) { teclado(motivo.trim() && `${motivo.trim()} `); return parar; }
 
   function escutar() {
     montar(caixa, html`<div class="voz voz--ouvindo">

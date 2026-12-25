@@ -166,8 +166,11 @@ export async function chamar(endereco, corpo, tipo) {
 
 const pedir = (corpo) => chamar('/ia', JSON.stringify(corpo), 'application/json');
 
-/** A fala gravada (WAV em base64) volta em texto, com pontuação. Lança se não der. */
-export const transcrever = async (audio) => (await chamar('/ouvir', audio, 'text/plain')).texto || '';
+/** A fala gravada (WAV em base64) volta em texto, com pontuação. Lança se não der. `lancamento`: ouve esperando marcas, valores e parcelas. */
+export const transcrever = async (audio, { lancamento = false } = {}) => (await chamar(lancamento ? '/ouvir?para=lancamento' : '/ouvir', audio, 'text/plain')).texto || '';
+
+/** Um lançamento dito de um jeito que o app não soube limpar sozinho: { descricao, observacao, categoria, subcategoria }. */
+export const lapidar = (texto) => chamar('/lancar', JSON.stringify({ texto: texto.slice(0, 600) }), 'application/json');
 
 /** Devolve { texto, rascunho?, ctx? }. Lança se a IA não responder. O que der para aprender fica guardado. */
 export async function perguntarIA(texto, { dados, tom, hoje = new Date() }) {
