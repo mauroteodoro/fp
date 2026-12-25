@@ -12,6 +12,7 @@ Cada merge na `main` vai para o ar pela Cloudflare (`wrangler.toml`), em https:/
 
 ## Organização
 
+- `conheca/`: a página de divulgação (https://app.vard-app.workers.dev/conheca/). As telas e a imagem do link saem do próprio app, com uma pessoa e bancos inventados: `node tools/gerar-telas-conheca.cjs`. A voz e o salário usam os motores do app (`motores.js`). Conferência: `tests/navegador/conheca.cjs`.
 - `app/js/motor/`: cálculos sem tela (dinheiro, datas, saldos, INSS/IRRF, calendário).
 - `app/js/dados/`: leitura do Firestore e adaptação dos dados. Toda gravação passa por `gravacao.js`, que faz um backup antes da primeira gravação da sessão. As três coleções ficam guardadas no aparelho (`copia.js`, IndexedDB); cada gravação registra no documento principal o que tocou (`registro.js`), e a abertura lê só isso. Gravação nova que não passe por `gravacao.js` precisa registrar também.
 - `app/js/telas/` e `app/js/ui/`: telas e componentes; `app/estilo/`: visual (tokens em `tokens.css`).

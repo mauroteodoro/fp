@@ -38,6 +38,11 @@ await build({
 await build({ ...comum, entryPoints: [de('app/conta/conta.js')], outfile: para('app/conta/conta.js'), format: 'esm', target: 'es2022', banner: { js: DIREITOS } });
 fs.writeFileSync(para('app/conta/index.html'), fs.readFileSync(de('app/conta/index.html'), 'utf8')
   .replace(/( *<link rel="stylesheet" href="\.\.\/estilo\/[\w-]+\.css">\n)+/, '  <link rel="stylesheet" href="../estilo/vard.css">\n').replace(/<!--[\s\S]*?-->\n?/g, ''));
+// a página de divulgação: o conheca.js busca os motores só quando precisa deles
+for (const p of ['conheca/telas', 'conheca/capa.jpg']) fs.cpSync(de(p), para(p), { recursive: true });
+for (const nome of ['conheca', 'motores']) await build({ ...comum, entryPoints: [de(`conheca/${nome}.js`)], outfile: para(`conheca/${nome}.js`), format: 'esm', target: 'es2022', external: ['./motores.js'], banner: { js: DIREITOS } });
+await build({ ...comum, entryPoints: [de('conheca/conheca.css')], outfile: para('conheca/conheca.css'), external: ['*.woff2'], banner: { css: DIREITOS } });
+fs.writeFileSync(para('conheca/index.html'), fs.readFileSync(de('conheca/index.html'), 'utf8').replace(/ *<!--[\s\S]*?-->\n?/g, ''));
 let primeiro = true;
 pagina = pagina.replace(ESTILO, () => { const r = primeiro ? '  <link rel="stylesheet" href="estilo/vard.css">\n' : ''; primeiro = false; return r; })
   .replace(/<!--[\s\S]*?-->\n?/g, '');
@@ -50,16 +55,17 @@ fs.writeFileSync(para('app/sw.js'), sw.code);
 fs.writeFileSync(para('index.html'), fs.readFileSync(de('index.html'), 'utf8').replace(/ *<!--[\s\S]*?-->\n?/g, ''));
 
 // a marca da versão vai no cabeçalho X-Versao, que o app/sw.js confere: mudou
-// qualquer arquivo, muda a marca. (A Cloudflare tira o ETag das páginas comprimidas.)
+// qualquer arquivo do app, muda a marca (a página de divulgação não conta). (A Cloudflare tira o ETag das páginas comprimidas.)
 const todos = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? todos(path.join(d, f.name)) : [path.join(d, f.name)])).sort();
+const doApp = (f) => !path.relative(saida, f).startsWith('conheca/');
 const soma = createHash('sha256').update(pagina);
-for (const f of todos(saida)) soma.update(path.relative(saida, f)).update(fs.readFileSync(f));
+for (const f of todos(saida).filter(doApp)) soma.update(path.relative(saida, f)).update(fs.readFileSync(f));
 const versao = soma.digest('hex').slice(0, 12);
 fs.writeFileSync(para('app/index.html'), pagina.replace('<title>', `<meta name="versao" content="${versao}">\n  <title>`));
 
 // o que o app/sw.js deixa no aparelho para abrir sem internet: cada arquivo com a sua soma
 // (o que não mudou não é baixado de novo) e as bibliotecas que o main.js importa
-const daVersao = todos(saida).filter((f) => !/(^|\/)(sw\.js|index\.html|robots\.txt)$|app\/(conta|marca\/inicio)\//.test(path.relative(saida, f)));
+const daVersao = todos(saida).filter((f) => doApp(f) && !/(^|\/)(sw\.js|index\.html|robots\.txt)$|app\/(conta|marca\/inicio)\//.test(path.relative(saida, f)));
 const bibliotecas = [...new Set(fs.readFileSync(para('app/js/main.js'), 'utf8').match(/https:\/\/www\.gstatic\.com\/firebasejs\/[\w./-]+\.js/g))];
 if (bibliotecas.length !== 3) throw new Error(`esperava 3 bibliotecas do Firebase, achei ${bibliotecas.length}`);
 fs.writeFileSync(para('app/arquivos.json'), JSON.stringify({
@@ -76,7 +82,7 @@ fs.writeFileSync(para('_headers'), `/*
   X-Versao: ${versao}
   X-Publicado: ${new Date().toUTCString()}
 `);
-fs.writeFileSync(para('robots.txt'), 'User-agent: *\nDisallow: /\n');
+fs.writeFileSync(para('robots.txt'), 'User-agent: *\nAllow: /conheca/\nDisallow: /\n');
 
 const tamanho = todos(saida).reduce((s, f) => s + fs.statSync(f).size, 0);
 console.log(`publicado/ pronto: versão ${versao}, ${todos(saida).length} arquivos, ${(tamanho / 1e6).toFixed(1)} MB`);
