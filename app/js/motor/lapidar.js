@@ -8,12 +8,19 @@ import { numerosFalados } from './assistente.js';
 const chave = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const palavras = (t) => chave(t).match(/[a-z0-9]+/g) || [];
 const ENROLADA = /\b(?:que|eu|aquel[ea]s?|daquel[ea]s?|tipo|assim|entao|comprei|foi|estava|tava|era|ele|ela|meio|sabe|acho|ne|la)\b|\.{3}|…/;
+const PEDIDO = /\b(?:coloc\w+|lanc(?:a|ar|e)|anot(?:a|ar|e)|registr(?:a|ar|e)|por favor|favor|descricao|valor|observacao|forma de|voce|pra mim|para mim)\b/;
 const NAO_E_ITEM = /\b(?:cartao|credito|debito|pix|parcelas?|parcelad[oa]|vezes|reais|r\$|compra foi|data da|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/;
+
+/** A descrição ainda tem jeito de conversa: o pedido, o nome de um campo ou frase demais. */
+export function pareceFala(descricao) {
+  const d = chave(descricao);
+  return ENROLADA.test(d) || PEDIDO.test(d) || palavras(d).length > 7 || d.split(' - ').length > 2;
+}
 
 /** A descrição ou a observação ainda parece fala, ou ninguém sabe a categoria? */
 export function precisaLapidar(f) {
-  const d = chave(f.descricao), o = chave(f.observacao);
-  return ENROLADA.test(d) || palavras(d).length > 7 || d.split(' - ').length > 2 || (palavras(o).length > 7 && !f.observacao.includes('\n')) || (f.categoria === 'Outros' && !f.subcategoria);
+  const o = chave(f.observacao);
+  return pareceFala(f.descricao) || (palavras(o).length > 7 && !f.observacao.includes('\n')) || (f.categoria === 'Outros' && !f.subcategoria);
 }
 
 /** Quantas letras mudam de uma palavra para a outra (para em 3). */
@@ -38,7 +45,7 @@ function foiDito(texto, fala, novas = 0) {
 export function juntarLapidado(f, r, fala, categorias) {
   const saida = {};
   const d = capitalizar(r?.descricao || '');
-  if (d && d !== f.descricao && d.length <= 80 && !NAO_E_ITEM.test(chave(d)) && foiDito(d, fala) && (ENROLADA.test(chave(f.descricao)) || palavras(f.descricao).length > 7 || f.descricao.split(' - ').length > 2)) saida.descricao = d;
+  if (d && d !== f.descricao && d.length <= 80 && !NAO_E_ITEM.test(chave(d)) && foiDito(d, fala) && pareceFala(f.descricao)) saida.descricao = d;
   const o = capitalizar(r?.observacao || '');
   const antes = palavras(f.observacao);
   if (o && antes.length && !f.observacao.includes('\n') && o !== f.observacao && foiDito(o, fala, Math.max(1, Math.floor(antes.length * 0.15))) && palavras(o).length >= antes.length * 0.6

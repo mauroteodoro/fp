@@ -4,6 +4,7 @@
 import { semAcento, lerValor, lerDia, lerBanco, rascunho, dinheiro, categoriaDita, numerosFalados, separar } from './assistente.js';
 import { lerIntervalo, semIntervalo } from './intervalo.js';
 import { arrumarDescricao, limparFala } from './escrita.js';
+import { nomeDito, pedeLancamento } from './pedido.js';
 import { buscarLancamentos } from './busca.js';
 import { criarLancamento, editarLancamento, apagarLancamento, criarTransferencia, encerrarFixa, mesDoFim, grupo, TERCEIRO, TIPOS } from './lancamentos.js';
 import { alternarPago, carimboAgora } from './acoes.js';
@@ -364,6 +365,8 @@ export function lerPedidoDeMudanca(fala, dados, { hoje = new Date(), sobre = nul
       }
     }
   }
+  // disse tudo de novo, do nome ao valor e à conta: é um lançamento inteiro, não a correção de um campo
+  if (sobre && !CORRIGE.test(t) && !/\b(?:mud|troc|alter|corrig|corrij|edit)/.test(t) && pedeLancamento(o) && nomeDito(o) && lerValor(semAcento(numerosFalados(o))) && [/\b(?:pix|debito|credito|dinheiro)\b/, /\b(?:conta|banco)\b/, /\b(?:periodo|data|dia \d|a partir)\b/].filter((r) => r.test(t)).length > 1) return null;
   if (!sobre || OUTRO_ASSUNTO.test(t) || (NOVO.test(t) && !CORRIGE.test(t))) return null;
   const deQue = sobre.rascunho || (sobre.id && docDe(dados, sobre.id)) || {};
   // passou um tempo: só se a frase disser de que lançamento fala

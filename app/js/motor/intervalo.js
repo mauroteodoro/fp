@@ -65,11 +65,13 @@ export function lerIntervalo(t, hoje, { solto = false } = {}) {
     de = montar({ ano, mes, dia: d }, d);
     if (de < h) de = montar({ ano: mes === 11 ? ano + 1 : ano, mes: (mes + 1) % 12, dia: d }, d);
   }
+  const diaDito = ini?.dia || Number(outroDia?.[1]);
   let ate;
   if (fim) {
     if (!fim.ano) { const base = de || h; fim.ano = base.getFullYear() + (fim.mes < base.getMonth() ? 1 : 0); }
-    ate = montar(fim, 31);
-  } else if (de) { const k = de.getMonth() + n - 1; ate = montar({ ano: de.getFullYear() + Math.floor(k / 12), mes: k % 12, dia: 31 }, 31); } else return null;
+    // "até outubro", sem o dia: a última vez cai no mesmo dia das outras
+    ate = montar(fim, diaDito || 31);
+  } else if (de) { const k = de.getMonth() + n - 1; ate = montar({ ano: de.getFullYear() + Math.floor(k / 12), mes: k % 12, dia: diaDito || 31 }, 31); } else return null;
   // já passou inteiro, ou começou lá atrás: o que se lança é daqui para a frente
   if (ate < h) return null;
   if (de && de < h && !solto) { const d = de.getDate(); de = montar({ ano, mes, dia: d }, d); if (de < h) de = montar({ ano: mes === 11 ? ano + 1 : ano, mes: (mes + 1) % 12, dia: d }, d); }

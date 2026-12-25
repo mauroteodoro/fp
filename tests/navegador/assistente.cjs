@@ -88,6 +88,26 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     t.conferir(/Nenhuma conversa guardada/.test(await t.texto(p2, '.as-historico')), 'não apagou a conversa');
     await ctx.close();
   }
+  // falar do jeito de cada um: o pedido fica de fora; se o nome ainda parecer conversa, a IA arruma só o texto
+  {
+    const revisadas = [];
+    const { pg: pf, ctx } = await t.abrir({ rotas: async (c) => { await IA_FALSA(c); await c.route('**/lancar', (r) => { revisadas.push(r.request().postDataJSON().texto); return r.fulfill({ json: { descricao: 'Negócio da feira', observacao: '', categoria: '', subcategoria: '' } }); }); } });
+    await pf.click('[data-assistente]'); await pf.waitForSelector('.as-caixa');
+    const dizer = async (q) => { await pf.fill('.as-caixa textarea', q); await pf.press('.as-caixa textarea', 'Enter'); await pf.waitForTimeout(500); };
+    const cartao = async () => (await pf.locator('.as-conf').last().innerText()).replace(/\s+/g, ' ');
+    const inteira = 'Ó, coloca para mim, fazendo o favor, o lançamento de um gasto a partir de dia 20 de março de 2027 e vai até outubro de 2027, também no dia 20. A forma de pagamento será no Pix. E é no valor de R$ 1.000. A conta é do Itaú. A descrição é taxa de obra casa 289T. E coloque na observação que é uma estimativa no valor de R$ 2.000 que será dividido entre mim e a Isa.';
+    await dizer(inteira);
+    const c = await cartao();
+    t.conferir(/Descrição Taxa de obra - Casa 289T Valor R\$ 1\.000,00 todo mês/.test(c) && /20\/10\/2027, 8 vezes/.test(c) && /Observação É uma estimativa no valor de R\$ 2\.000 que será dividido entre mim e a Isa/.test(c), `fala natural: ${c}`);
+    t.conferir(!revisadas.length, 'gastou IA sem precisar');
+    await t.semVazar(pf, '.as', 'fala natural'); await t.print(pf, 'fala-natural');
+    await dizer(inteira);
+    t.conferir(await pf.locator('[data-confirmar]').count() === 1, 'dito de novo, ficaram dois cartões abertos');
+    await pf.click('[data-cancelar]');
+    await dizer('lança 50 reais daquele negócio que eu peguei lá na feira');
+    t.conferir(revisadas.length === 1 && /Descrição Negócio da feira/.test(await cartao()), `a IA não arrumou o nome: ${await cartao()}`);
+    await ctx.close();
+  }
   // no computador: nada encosta no menu nem na borda, e todo botão diz o que faz
   for (const [largura, tema, fino] of [[1440, 'claro', true], [1024, 'escuro', false]]) {
     const { pg: pc, ctx } = await t.abrir({ largura, altura: 900, tema });

@@ -15,6 +15,7 @@ import { separarObservacao, escreverObservacao } from './observacao.js';
 import { corrigirNomes } from './vocabulario.js';
 import { escreverMarcas, marcasEm } from './marcas.js';
 import { capitalizar, limparFala, semRecomeco, separarLugar } from './escrita.js';
+import { lerRotulos, semConversaFiada, nomeDito, pedeLancamento } from './pedido.js';
 import { lerIntervalo, semIntervalo, quantasVezes } from './intervalo.js';
 import { BANCOS, bancosCitaveis } from '../dados/bancos.js';
 import { nomesDaSubcategoria, listaDeCategorias } from '../dados/categorias.js';
@@ -455,7 +456,7 @@ function descricaoDe(original, contas = [], categorias = []) {
   const LIGA = /^(?:de|da|do|das|dos|no|na|nos|nas|em|com|para|pro|pra|por|e)\s+/iu;
   const partes = [];
   for (const bruta of t.split('|')) {
-    let x = bruta.replace(/^[\s–—-]+|[\s–—-]+$/g, '').replace(abre, '').replace(/^(?:[oa]s?|que)\s+/iu, '');
+    let x = bruta.replace(/^[\s:–—-]+|[\s:–—-]+$/g, '').replace(abre, '').replace(/^(?:[oa]s?|que)\s+/iu, '');
     if (!partes.length) for (let i = 0; i < 3; i++) x = x.replace(LIGA, '').replace(/^[oa]s?\s+/iu, '').replace(abre, '');
     for (let i = 0; i < 3; i++) x = x.replace(/(?:^|\s+)(?:de|da|do|no|na|em|com|para|pro|pra|por|o|a|e)$/iu, '');
     x = x.trim();
@@ -558,17 +559,23 @@ const RE_INICIO = /\b(?:a partir|a come[çc]ar|come[çc]ando|come[çc]a) (?:de|d
 
 /** Pediu para lançar e não disse o valor: o que falta perguntar, sem mandar a pessoa para outra tela. */
 function pedidoSemValor(t) {
-  if (/\?|\b(quanto|quantos|quantas|quais|qual|onde|quando|como|posso|devo|apag|exclu|edit)/.test(t) || lerValor(t)) return false;
+  if (/\?|\b(quanto|quantos|quantas|quais|qual|onde|quando|como|posso|devo|apag|exclu|edit)/.test(t) || lerValor(semAcento(numerosFalados(t)))) return false;
   return VEM_GASTO.test(t) || (VERBO_LANCA.test(t) && /\b(gasto|despesa|conta|compra|entrada|receita|lancamento|mensalidade|assinatura)\b/.test(t));
 }
 
-function lerLancamento(fala, dados, hoje) {
+/** A fala limpa, com a observação à parte e os nomes dos campos já lidos. */
+function lerPedido(fala, dados) {
   const { resto, observacao } = separar(escreverMarcas(corrigirNomes(limparFala(fala), dados)), dados);
-  const original = juntarDatas(semRecomeco(numerosFalados(resto)));
+  return { resto, observacao, original: juntarDatas(lerRotulos(semRecomeco(numerosFalados(resto)))) };
+}
+
+function lerLancamento(fala, dados, hoje) {
+  const { resto, observacao, original } = lerPedido(fala, dados);
   const t = semAcento(original);
+  const pedido = pedeLancamento(resto);
   const entrada = VERBO_ENTRADA.test(t) && !VERBO_SAIDA.test(t);
-  const pergunta = /\?|\b(quanto|quantos|quantas|quais|qual|onde|quando|como|posso|devo)\b/.test(t);
-  if (pergunta || /\?/.test(fala) || !(VERBO_SAIDA.test(t) || VERBO_ENTRADA.test(t) || VERBO_LANCA.test(t) || VEM_GASTO.test(t) || RE_INICIO.test(original) || lerIntervalo(t, hoje))) return null;
+  const pergunta = /\b(quanto|quantos|quantas|quais|qual|onde|quando|como|posso|devo)\b/.test(t);
+  if ((!pedido && (pergunta || /\?/.test(semConversaFiada(fala)))) || !(pedido || VERBO_SAIDA.test(t) || VERBO_ENTRADA.test(t) || VERBO_LANCA.test(t) || VEM_GASTO.test(t) || RE_INICIO.test(original) || lerIntervalo(t, hoje))) return null;
   const v = lerValor(t);
   if (!v) return null;
   return montarFalado(t, original, v, entrada || /\b(entrada|receita)\b/.test(t), dados, hoje, observacao);
@@ -616,7 +623,7 @@ export function numerosFalados(texto) {
 /** O pedido sem a observação, e a observação já resumida. */
 export const separar = (fala, dados) => separarObservacao(fala, {
   achaValor: (x) => { const v = lerValor(semAcento(numerosFalados(x))); if (!v) return -1; const i = lerValor(semAcento(x))?.de ?? semAcento(x).indexOf(v.trecho); return i < 0 ? 0 : i; },
-  soDados: (x) => !descricaoDe(numerosFalados(x), dados.contas),
+  soDados: (x) => !descricaoDe(semConversaFiada(lerRotulos(numerosFalados(x))), dados.contas),
 });
 
 /**
@@ -626,8 +633,7 @@ export const separar = (fala, dados) => separarObservacao(fala, {
  * vale quando a fala não diz se é gasto ou entrada.
  */
 export function entenderFala(fala, dados, hoje = new Date(), { parcial = false, natureza = 'Despesa' } = {}) {
-  const { resto, observacao } = separar(escreverMarcas(corrigirNomes(limparFala(fala), dados)), dados);
-  const original = juntarDatas(semRecomeco(numerosFalados(resto)));
+  const { observacao, original } = lerPedido(fala, dados);
   const t = semAcento(original);
   const v = lerValor(t);
   if (!v && !parcial) return null;
@@ -707,7 +713,10 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
   if (divida && forma === 'credito') forma = '';
   // "em 12 vezes no Nubank": parcelou no banco em que tem cartão
   if (!forma && !receita && !divida && parc?.[1] > 1 && (dados.cartoes || []).some((c) => c.tipo === 'credito' && lerBanco(t, dados)?.ids.includes(c.contaId))) forma = 'credito';
-  let descricao = descricaoDe(semCat, dados.contas, listaDeCategorias(dados));
+  // o nome dito com todas as letras vale mais que o que sobra da frase
+  const nomear = (x) => descricaoDe(x, dados.contas, listaDeCategorias(dados));
+  const dito = nomeDito(semCat);
+  let descricao = (dito && nomear(dito)) || nomear(semConversaFiada(semCat));
   // "paguei o cartão do Itaú": aí, sim, o cartão é o assunto
   if (divida && (!descricao || /^fatura$/i.test(descricao))) descricao = 'Fatura do cartão';
   const naoPago = /\bnao (paguei|recebi|(foi|esta|ta) pag[oa])\b|\ba (pagar|receber)\b|\bvou (pagar|receber)\b|\bpendente\b|\bem aberto\b/.test(t);
