@@ -1,12 +1,13 @@
 // Calculadora dos campos de valor: tocar num campo de dinheiro abre um teclado
 // próprio (o do celular não sobe). Digite o valor e confirme, ou faça a conta antes.
+// Na configuração inicial os campos são `data-direto`: digita-se neles, sem calculadora.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
 import { aoTocar } from './toque.js';
 import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
 import { nova, tecla, resultado, SINAIS } from '../motor/calculadora.js';
 
-const CAMPO = 'input[data-moeda]';
+const CAMPO = 'input[data-moeda]:not([data-direto])';
 /** Número como se escreve numa calculadora: milhar com ponto, sem forçar centavos. */
 const simples = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }).replace('-', '−');
 /** O que foi digitado, guardando a vírgula e os zeros depois dela. */

@@ -1,4 +1,4 @@
-// Apagar a conta: dois avisos, o PIN (quem não tem cria), entrar de novo; desistir em
+// Apagar a conta: dois avisos, o PIN (só de quem tem), entrar de novo; desistir em
 // qualquer passo não apaga nada; no fim não sobra documento, login nem memória do aparelho.
 const { preparar } = require('./comum.cjs');
 
@@ -54,12 +54,10 @@ const CHAVE = 'k'.repeat(32);
     // desistir em cada passo
     await ate(1); await pg.waitForTimeout(400); await t.semVazar(pg, '.folha', `aviso 1 ${nome}`); await t.print(pg, `1-aviso-${tema}`); await pg.click('.folha__acoes [data-fechar]'); await pg.waitForSelector('.folha', { state: 'detached' });
     await ate(2); await pg.waitForTimeout(200); await t.semVazar(pg, '.folha', `aviso 2 ${nome}`); await t.print(pg, `2-certeza-${tema}`); await t.fecharFolha(pg);
-    // sem PIN: cria ali; cancelar não segue adiante
-    await ate(3); await titulo('Crie um PIN'); await t.semVazar(pg, '.bloqueio', `pin ${nome}`); await t.print(pg, `3-pin-${tema}`);
-    await pg.click('.bloqueio [data-lado]'); await livre();
-    t.conferir(await pg.locator('[data-apagar]').count() === 0, `${nome}: seguiu sem PIN`);
-    await pg.click('[data-passo=confirmar]'); await titulo('Crie um PIN'); await digitar('2580'); await titulo('Repita o PIN'); await digitar('2580'); await livre();
-    await pg.waitForSelector('[data-apagar]'); await t.fecharFolha(pg);
+    // sem PIN: não pede nem manda criar, segue para o login (que é a prova de quem é a pessoa)
+    await pg.click('[data-apagar-conta]'); await pg.click('[data-passo=certeza]'); await pg.click('[data-passo=confirmar]'); await pg.waitForSelector('[data-apagar]');
+    t.conferir(await pg.locator('.bloqueio').count() === 0, `${nome}: pediu PIN a quem não tem`); await t.fecharFolha(pg);
+    await pg.click('[data-trocar-pin]'); await titulo('Crie um PIN'); await digitar('2580'); await titulo('Repita o PIN'); await digitar('2580'); await livre();
     t.conferir(await pg.locator('[data-trocar-pin]:has-text("Trocar o PIN")').count() === 1, `${nome}: Configurações não viu o PIN novo`);
     // com PIN: errado não passa
     await ate(3); await titulo('Digite seu PIN'); await digitar('1111'); await pg.waitForTimeout(500);

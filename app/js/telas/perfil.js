@@ -13,6 +13,8 @@ import { avatar, nomeDaPessoa, reduzirFoto } from '../ui/avatar.js';
 import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, topoFolha, formatarDigitacao, nHoras } from '../ui/campos.js';
 import { TONS } from '../motor/assistente.js';
 import { tomAtual, escolherTom } from '../ui/tom.js';
+import { temPin, TAMANHO } from '../dados/pin.js';
+import { pedirPinNovo } from '../ui/bloqueio.js';
 import { recebeVariado, mediaDoPJ, salarioVigente, percentualDoVale, salvarTrabalho, aplicarEmDiante, descontosDoPerfil, comDesconto, valorDoDesconto, horasNoMes, horasNoturnasPorDia, faixasExtra, ganhaComissao, comissaoPadrao, ehHorista, chaveISO, JORNADAS, TIPOS_DESCONTO, FRETADO_MAXIMO, PCT_VALE_PADRAO } from '../motor/trabalho.js';
 import { dadosEm, dadosAtuais, fasesDe, indiceDoMes, inicioDaAtual, momentoDaAtual, primeiraTroca, mesISO, juntarNaAtual, trocarRegime, desfazerTroca } from '../motor/fases.js';
 import { estado } from '../ui/estado.js';
@@ -44,6 +46,11 @@ const nomeRegime = (p) => (ehPJ(p) ? 'PJ ou autônomo' : 'CLT');
 const temHistorico = (d) => !!d.perfilNorte.fases?.length || (jaEscolheu(d.perfil) && (Object.keys(d.configHolerite).length > 0 || paraNumero(d.perfil.salario) > 0
   || (ehPJ(d.perfil) ? d.lancamentos.some((l) => (l.natureza || l.tipo) === 'Receita') : ganhaComissao(d.perfil))));
 const temVale = (p) => percentualDoVale(p) > 0;
+
+// Quem fechou o passo a passo na hora do PIN ainda vê o lembrete no Perfil deste aparelho.
+const FALTA_PIN = 'norte:falta-pin';
+const marcarFaltaPin = (sim) => { try { if (sim) localStorage.setItem(FALTA_PIN, '1'); else localStorage.removeItem(FALTA_PIN); } catch { /* sem armazenamento */ } };
+const faltaPin = () => { try { return !!localStorage.getItem(FALTA_PIN) && !temPin(); } catch { return false; } };
 
 // ---------- O que cada linha mostra ----------
 
@@ -143,7 +150,9 @@ export function telaPerfil(todos, hoje = new Date()) {
       ${avatar(dados, 'avatar--g')}
       <span><b>${nomeDaPessoa(dados)}</b><small>${c.email}</small><small class="per-editar">Editar nome e foto</small></span>${icone('seta', 18)}
     </button>
-    ${dados.perfil.norte?.guia ? '' : html`
+    ${dados.perfil.norte?.guia ? (faltaPin() ? html`
+    <div class="per-guia"><p>Falta só criar o seu PIN.</p>
+      <button type="button" class="botao botao--branco botao--p" data-criar-pin><span class="rot">Criar PIN</span></button></div>` : '') : html`
     <div class="per-guia"><p>${salarioVigente(dados.perfil, quando.getFullYear(), quando.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Varde calcula o que cai em cada mês.'}</p>
       <button type="button" class="botao botao--branco botao--p" data-guia><span class="rot">Começar</span></button></div>`}
     <div class="col"><section class="per-bloco">
@@ -197,7 +206,7 @@ const FOLHAS = {
     const atual = salarioVigente(d.perfil, hoje.getFullYear(), hoje.getMonth());
     const futuro = (d.perfil.norte?.reajustes || []).find((r) => r.desde > mesSeguinteISO());
     return folhaForm('salario', 'Salário bruto', html`
-      ${ehHorista(d.perfil) ? campoMoeda('valorHora', 'Valor da hora, sem descontos', atual / horasNoMes(d.perfil.horas, hoje.getFullYear(), hoje.getMonth())) : campoMoeda('salario', 'Valor por mês, sem descontos', atual)}
+      ${ehHorista(d.perfil) ? campoMoeda('valorHora', 'Valor da hora, sem descontos', atual / horasNoMes(d.perfil.horas, hoje.getFullYear(), hoje.getMonth()), { direto: op.guia }) : campoMoeda('salario', 'Valor por mês, sem descontos', atual, { direto: op.guia })}
       ${atual > 0 && !op.guia ? aPartirDe(op.inicio, 'Vale a partir do pagamento de') : ''}`, { ...op, intro: futuro ? html`Já tem um reajuste marcado: ${valor(futuro.valor)} em ${mesPorExtenso(futuro.desde)}.` : '' });
   },
   // PJ não tem dia do salário: quem fecha negócios lança cada um; o contrato fixo se repete.
@@ -206,9 +215,9 @@ const FOLHAS = {
     const como = n.recebePJ || (op.guia || !(atual > 0) ? 'variado' : 'fixo');
     return folhaForm('ganhos', 'Como você recebe?', html`
       ${escolhas('recebePJ', 'Como você recebe', RECEBE, como)}
-      <div data-se-variado ${como === 'variado' ? '' : 'hidden'}>${campoMoeda('mediaPJ', 'Média por mês (opcional)', paraNumero(n.mediaPJ), { dica: 'Só para prever os próximos meses. O que vale é cada recebimento que você lançar.' })}</div>
+      <div data-se-variado ${como === 'variado' ? '' : 'hidden'}>${campoMoeda('mediaPJ', 'Média por mês (opcional)', paraNumero(n.mediaPJ), { direto: op.guia, dica: 'Só para prever os próximos meses. O que vale é cada recebimento que você lançar.' })}</div>
       <div class="sal-grupo" data-se-fixo ${como === 'fixo' ? '' : 'hidden'}>
-        ${campoMoeda('salario', 'Valor por mês', atual)}
+        ${campoMoeda('salario', 'Valor por mês', atual, { direto: op.guia })}
         ${campoLista('diaSalario', 'Cai na conta', [[0, '5º dia útil'], ...DIAS], n.diaSalario || 0)}
       </div>`, op);
   },
@@ -232,7 +241,7 @@ const FOLHAS = {
       <div class="sal-grupo" data-se-vale ${sim ? '' : 'hidden'}>
         ${campoSegmento('Quanto', 'tipoVale', [['pct', '% do salário'], ['valor', 'Valor fixo']], fixo ? 'valor' : 'pct')}
         <div data-vale-pct ${fixo ? 'hidden' : ''}>${campoNumero('pctVale', 'Percentual', n.pctVale || PCT_VALE_PADRAO, '% do bruto')}</div>
-        <div data-vale-valor ${fixo ? '' : 'hidden'}>${campoMoeda('valorVale', 'Valor por mês', paraNumero(n.valorVale))}</div>
+        <div data-vale-valor ${fixo ? '' : 'hidden'}>${campoMoeda('valorVale', 'Valor por mês', paraNumero(n.valorVale), { direto: op.guia })}</div>
         ${campoLista('diaVale', 'Cai na conta', DIAS, diaMarcadoDoVale(p))}
         ${campoLista('valeFerias', 'No mês em que sai de férias', [['quinze', 'Só se trabalhar 15 dias ou mais'], ['proporcional', 'Sempre, pelos dias trabalhados']], n.valeFerias || 'quinze', 'Cada empresa tem sua regra.')}
       </div>`, op);
@@ -270,6 +279,9 @@ const FOLHAS = {
   tom: (_d, _h, op) => folhaForm('tom', 'Seu assistente', html`
     ${campoSegmento('Como ele deve falar com você', 'tom', Object.entries(TONS), tomAtual())}
     <p class="suave pequeno">O Sincerão zoa e fala palavrão. Dá para trocar depois em Ajustes.</p>`, op),
+  pin: (_d, _h, op) => folhaForm('pin', 'Crie seu PIN', html`
+    <p>São ${TAMANHO} números para confirmar o que é importante, como apagar a conta.</p>
+    <p class="suave pequeno">Ele fica só neste aparelho. Se quiser que o Varde também peça o PIN para abrir, ligue em Ajustes.</p>`, { ...op, botao: 'Criar PIN' }),
 };
 const DICA_INSALUBRIDADE = 'Calculada sobre o salário mínimo.';
 // O regime vem primeiro: é ele que decide o resto.
@@ -396,6 +408,8 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   const quando = () => momentoDaAtual(dados.perfil);
   const inicio = () => inicioDaAtual(dados.perfil);
   let passo = null; // passo a passo em andamento: índice, ou null
+  let pedePin = false; // decidido ao começar: o PIN criado no fim não muda a conta dos passos
+  const passosAgora = (p = dados.perfil) => { const l = passosDaPessoa(p); return pedePin && !fasesDe(p).length ? [...l, 'pin'] : l; };
   const renderizar = () => { montar(raiz, telaPerfil(dados, new Date())); aoMudar?.(); };
 
   async function gravar(campos, mensagem) {
@@ -468,20 +482,24 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
    * entra deslizando e a altura da folha acompanha, sem pulo.
    */
   function abrirPasso(i, lado = 1) {
-    const passos = passosDaPessoa(dados.perfil);
+    if (passo === null) pedePin = !temPin();
+    const passos = passosAgora();
     passo = i;
+    if (passos[i] === 'pin') marcarFaltaPin(true);
     const caixa = folha && document.body.contains(folha.el) ? folha.el.querySelector('.folha') : null;
     const antes = caixa?.offsetHeight;
     abrir(FOLHAS[passos[i]](atual(), quando(), { guia: true, botao: i === passos.length - 1 ? 'Concluir' : 'Continuar' }), 'Seus dados');
     if (passos.length > 1) folha.corpo.querySelector('form').insertAdjacentHTML('afterbegin', html`<div class="per-passos" role="img" aria-label="Passo ${i + 1} de ${passos.length}">${passos.map((_, k) => html`<i class="${k <= i ? 'ok' : ''}"></i>`)}</div>`.__html);
     folha.aoVoltar(i > 0 ? () => abrirPasso(i - 1, -1) : null);
-    folha.el.classList.add('guia');
+    folha.el.classList.add('folha-fundo--passos');
     const folhaEl = folha.el.querySelector('.folha');
     if (antes && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const tempo = { duration: 280, easing: 'cubic-bezier(.22, .9, .28, 1)' };
       folhaEl.animate([{ height: `${antes}px` }, { height: `${folhaEl.offsetHeight}px` }], tempo);
       folha.corpo.animate([{ opacity: 0, transform: `translateX(${28 * lado}px)` }, { opacity: 1, transform: 'none' }], tempo);
     }
+    // com teclado de verdade, já dá para ir digitando; no celular o teclado só sobe quando a pessoa toca
+    if (matchMedia('(pointer: fine)').matches) folha.corpo.querySelector('[data-form-folha=salario] [data-moeda]')?.focus({ preventScroll: true });
   }
 
   /** Primeira visita: a tela escurece e só o convite (texto e botão) fica em destaque. */
@@ -506,6 +524,13 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     foco.querySelector('[data-comecar]').focus({ preventScroll: true });
   }
 
+  const pronto = () => (recebeVariado(dados.perfil) ? 'Pronto. Agora é só lançar o que você recebe.' : 'Pronto. O Varde já calculou os seus meses.');
+  async function criarPin() {
+    if (!await pedirPinNovo()) return false;
+    marcarFaltaPin(false);
+    return true;
+  }
+
   let trocou = false;
   async function salvarFolha(id, form) {
     const f = lerFolha(id, form, atual().perfil);
@@ -522,11 +547,11 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (f.recebePJ === 'fixo' && !(f.salario > 0)) { avisar('Digite o valor do contrato.', 'erro'); return false; }
     // no passo a passo de uma fase nova, o que se responde vale desde o começo dela
     const desde = form.elements.desde?.value || (passo !== null && inicio()) || [mesSeguinteISO(), inicio() || ''].sort().at(-1);
-    const ultimo = passo !== null && passo === passosDaPessoa({ ...dados.perfil, ...f }).length - 1;
+    const ultimo = passo !== null && passo === passosDaPessoa({ ...dados.perfil, ...f }).length - 1; // o PIN, se vier depois, não é dado da conta
     if (ultimo) f.guia = true;
     const { norte: _n, ...perfilBruto } = dados.perfil;
     const campos = salvarTrabalho({ ...f, nome: nomeDaPessoa(dados) }, { ...atual(), perfilBruto }, desde);
-    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? (recebeVariado(dados.perfil) ? 'Pronto. Agora é só lançar o que você recebe.' : 'Pronto. O Varde já calculou os seus meses.') : '');
+    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : passo === passosAgora({ ...dados.perfil, ...f }).length - 1 ? pronto() : '');
   }
 
   async function salvarDesconto(form, encerrar) {
@@ -552,6 +577,10 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     const botao = form.querySelector('[type=submit]');
     const id = form.dataset.formFolha;
     botao.disabled = true;
+    if (id === 'pin') { // o teclado do PIN cobre a tela; cancelar volta para cá
+      if (await criarPin()) { avisar(pronto(), 'sucesso'); folha?.fechar(); } else botao.disabled = false;
+      return;
+    }
     // no passo a passo o conteúdo já vai saindo enquanto grava
     const saindo = passo !== null && !matchMedia('(prefers-reduced-motion: reduce)').matches
       ? folha.corpo.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-28px)' }], { duration: 160, easing: 'ease-in', fill: 'forwards' }) : null;
@@ -562,7 +591,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     saindo?.cancel();
     if (!ok) { botao.disabled = false; return; }
     if (trocou) { trocou = false; abrirPasso(0); return; } // o novo regime tem as perguntas dele
-    if (passo !== null && passo < passosDaPessoa(dados.perfil).length - 1) { abrirPasso(passo + 1); return; }
+    if (passo !== null && passo < passosAgora().length - 1) { abrirPasso(passo + 1); return; }
     passo = null;
     renderizar();
     folha?.fechar();
@@ -610,6 +639,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
       abrir(folhaDesconto(lista.find((y) => y.id === d.desconto), lista, hoje, inicio()), 'Desconto');
     } else if (b.hasAttribute('data-pessoa')) abrir(folhaPessoa(dados), 'Você');
     else if (b.hasAttribute('data-guia')) abrirPasso(0);
+    else if (b.hasAttribute('data-criar-pin')) { if (await criarPin()) { avisar('PIN criado.', 'sucesso'); renderizar(); } }
     else if (b.hasAttribute('data-sair-conta')) { if (!faltaInternet('Sem internet não daria para entrar de novo. Saia quando ela voltar.')) sair(); }
     else if (b.hasAttribute('data-confirmar-email')) {
       b.disabled = true;

@@ -96,6 +96,7 @@ function telaDeSenha(email) {
       <button type="submit" class="botao botao--branco">Salvar senha</button>
     </form>`);
   const form = $('form', area), { senha } = form;
+  $('[data-ver]', form).onmousedown = (e) => e.preventDefault(); // o cursor fica na senha: o Enter salva
   $('[data-ver]', form).onclick = (e) => {
     senha.type = senha.type === 'password' ? 'text' : 'password';
     e.currentTarget.setAttribute('aria-label', senha.type === 'password' ? 'Mostrar senha' : 'Esconder senha');
