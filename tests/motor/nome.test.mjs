@@ -24,3 +24,10 @@ test('o logotipo escrito é o mesmo no app, no arquivo e na página de divulgaç
     for (const [letra, d] of Object.entries(marca.LETRAS)) assert.ok(texto.includes(d), `${p}: ${letra}`);
   }
 });
+
+test('o primeiro quadro (index.html) e a abertura usam as mesmas medidas da palavra', () => {
+  const [, vw, px] = ler('app/js/ui/abertura.js').match(/vw \* 0\.(\d+), (\d+)/);
+  const inicial = ler('app/index.html');
+  assert.ok(inicial.includes(`min(${vw}vw, ${px}px)`));
+  assert.ok(inicial.includes(`viewBox="0 0 ${marca.LOGOTIPO.largura} ${marca.LOGOTIPO.altura}"`));
+});
