@@ -20,8 +20,15 @@
 .ent__serra--a { fill: var(--s-a); transform: translate(calc(var(--n) * -9vw), 12svh); } /* na primeira cena fica atrás do chão: só o marco e o sol no horizonte */
 .ent__serra--b { fill: var(--s-b); transform: translate(calc(var(--n) * -16vw), 6svh); }
 .ent__serra--c { fill: var(--s-c); transform: translate(calc(var(--n) * -23vw), 7svh); }
-.ent__sol { position: absolute; left: 50vw; top: 41svh; width: min(58vw, 30svh); aspect-ratio: 1; margin-left: calc(min(58vw, 30svh) / -2); border-radius: 50%; background: var(--sol); transition: transform 1.1s cubic-bezier(.3, .7, .2, 1); transform: translate(calc(var(--n) * 9vw), calc(var(--n) * -3svh)); }
-:root[data-tema="escuro"] .ent__sol { width: min(34vw, 18svh); margin-left: 4vw; top: 40svh; }
+.ent__sol, .ent__lua { position: absolute; left: 50vw; top: 41svh; aspect-ratio: 1; border-radius: 50%; transition: transform 1.1s cubic-bezier(.3, .7, .2, 1), translate 1.3s cubic-bezier(.55, .05, .25, 1); transform: translate(calc(var(--n) * 5vw), calc(var(--n) * -3svh)); }
+.ent__sol { width: min(58vw, 30svh); margin-left: calc(min(58vw, 30svh) / -2); background: #F7DDA9; }
+.ent__lua { width: min(34vw, 18svh); margin-left: 4vw; top: 40svh; background: radial-gradient(circle at 32% 36%, #DFDACD 0 9%, transparent 10%), radial-gradient(circle at 63% 61%, #E3DED2 0 13%, transparent 14%), radial-gradient(circle at 61% 27%, #E3DED2 0 5%, transparent 6%), #F4F1EA; }
+/* trocar o tema: o sol se põe de um lado e a lua nasce do outro, atrás das serras */
+.ent__lua { translate: -30vw 75svh; }
+:root[data-tema="escuro"] .ent__sol { translate: 30vw 75svh; }
+:root[data-tema="escuro"] .ent__lua { translate: 0 0; }
+/* a troca de tema desliga as transições (barras.css); o sol e a lua seguem andando */
+.trocando-tema .ent__sol, .trocando-tema .ent__lua { transition: translate 1.3s cubic-bezier(.55, .05, .25, 1) !important; }
 .entrada:not([data-passo=oi]) .ent__serra--a { transform: translate(calc(var(--n) * -9vw), 18svh); }
 .entrada:not([data-passo=oi]) .ent__serra--b { transform: translate(calc(var(--n) * -16vw), 19svh); }
 .entrada:not([data-passo=oi]) .ent__serra--c { transform: translate(calc(var(--n) * -23vw), 20svh); }
@@ -32,7 +39,7 @@
 .ent__marco svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--frente); opacity: 0; }
 .ent--viva .ent__marco svg { animation: ent-pedra .62s calc(var(--i) * .2s + .1s) both; }
 @keyframes ent-pedra { 0% { transform: translateY(-90px); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 35% { opacity: 1; } 62% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 78% { transform: translateY(-5px); animation-timing-function: cubic-bezier(.5, 0, .8, .4); } 100% { transform: none; opacity: 1; } }
-.ent--dedo :is(.ent__serra, .ent__sol, .ent__chao, .ent__corpo, .ent__fone, .ent__fala, .ent__solto) { transition: none !important; }
+.ent--dedo :is(.ent__serra, .ent__sol, .ent__lua, .ent__chao, .ent__corpo, .ent__fone, .ent__fala, .ent__solto) { transition: none !important; }
 
 /* o alto */
 .ent__topo { position: absolute; z-index: 2; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 6px); display: flex; align-items: center; gap: 12px; padding: 0 12px 0 14px; max-width: 560px; margin: 0 auto; }
@@ -86,7 +93,7 @@
 /* o botão lateral, que salta; o da câmera é rente ao metal */
 .ent__lado::after { right: calc(var(--mm) * -.45); background: linear-gradient(270deg, #5E5E59, #8B8B86) 0 calc(var(--mm) * 46.48) / 100% calc(var(--mm) * 17.7) no-repeat; }
 [data-passo=saldo] :is(.ent__corpo, .ent__fone), [data-passo=analise] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(-13deg) rotateX(5deg) rotate(1.5deg); }
-[data-passo=voz] :is(.ent__corpo, .ent__fone), [data-passo=sobra] :is(.ent__corpo, .ent__fone), [data-passo=mais] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(11deg) rotateX(4deg) rotate(-1.5deg); }
+[data-passo=voz] :is(.ent__corpo, .ent__fone), [data-passo=avisos] :is(.ent__corpo, .ent__fone), [data-passo=sobra] :is(.ent__corpo, .ent__fone), [data-passo=mais] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(11deg) rotateX(4deg) rotate(-1.5deg); }
 [data-passo=logos] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(8deg) rotateX(5deg) rotate(-1deg); }
 [data-passo=banco] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(-9deg) rotateX(6deg); }
 [data-passo=salario] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(-11deg) rotateX(5deg) rotate(1deg); }
@@ -202,7 +209,7 @@
 .app-papeis small { font-size: calc(var(--p) * 13); color: var(--texto-2); }
 .app-papel { flex: none; width: calc(var(--p) * 38); height: calc(var(--p) * 38); display: grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--sutil-forte); }
 .app-papel:has(img) { background: #fff; }
-.app-papel img { width: 100%; height: 100%; object-fit: cover; }
+.app-papel img { width: 60%; height: 60%; object-fit: contain; }
 .app-nivel { display: flex; align-items: center; gap: calc(var(--p) * 16); padding: calc(var(--p) * 18) calc(var(--p) * 16); border-radius: calc(var(--p) * 26); background: #24211D; color: #F6F3EC; }
 .app-nivel > div { flex: 1; display: grid; gap: calc(var(--p) * 3); }
 .app-nivel > div b { font-size: calc(var(--p) * 20); font-weight: 600; }
@@ -242,7 +249,7 @@
 .ent__solto[data-lugar=vem] { opacity: 0; transform: translate(-50%, 46px); }
 .ent-cartao { width: 100%; padding: 14px 16px; border-radius: 22px; background: var(--folha); box-shadow: 0 0 0 1px var(--borda), 0 22px 44px -18px rgba(30, 20, 10, .5); }
 :root[data-tema="escuro"] .ent-cartao { background: #262422; }
-.ent__solto:is([data-solto=saldo], [data-solto=salario], [data-solto=meses], [data-solto=logos], [data-solto=sobra], [data-solto=analise], [data-solto=mais]) { bottom: calc(var(--chao) - 40px); } /* desce, para a tela do celular aparecer mais */
+.ent__solto:is([data-solto=saldo], [data-solto=salario], [data-solto=meses], [data-solto=logos], [data-solto=sobra], [data-solto=analise], [data-solto=mais], [data-solto=avisos]) { bottom: calc(var(--chao) - 40px); } /* desce, para a tela do celular aparecer mais */
 .ent-gastar { width: auto; display: flex; align-items: center; gap: 12px; padding: 11px 22px 11px 13px; }
 .ent-gastar i { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--ganho); color: #fff; }
 :root[data-tema="escuro"] .ent-gastar i { color: #0B2417; }
@@ -377,6 +384,7 @@
   .ent__fala[data-fala="0"] { top: calc(env(safe-area-inset-top) + 12svh + 32px); }
   .ent__marca { top: calc(env(safe-area-inset-top) + 12svh - 24px); }
   .ent__sol { width: 25svh; margin-left: -12.5svh; top: 45svh; }
+  .ent__lua { top: 45svh; }
   .ent__marco { width: 17svh; }
   .ent__fala .ent__como { padding: 6px 11px 6px 9px; font-size: 13.5px; }
   .ent__corpo, .ent__fone { top: calc(env(safe-area-inset-top) + 202px); }
@@ -396,6 +404,9 @@
   .ent-salario button { height: 38px; }
   .ent-salario p { display: none; }
   .ent__solto[data-solto=voz] { bottom: calc(var(--chao) - 36px); }
+  .ent__solto[data-solto=avisos] { bottom: calc(var(--chao) - 8px); }
+  .ent-onde { padding-block: 6px; font-size: 14px; }
+  .ent-onde div { padding: 6px 0; }
 
   .ent-mic { width: 52px; height: 52px; }
   .ent-voz p { font-size: 1.95em; }
@@ -414,7 +425,8 @@
   .ent__seguir { background: var(--tinta); color: var(--sobre-tinta); }
   .ent__outro { color: var(--texto); }
   .ent__corpo, .ent__fone { top: 13svh; }
-  .ent__marco, .ent__sol { left: 70vw; }
+  .ent__marco, .ent__sol, .ent__lua { left: 70vw; }
+  .ent__sol, .ent__lua { transform: translate(calc(var(--n) * 2vw), calc(var(--n) * -3svh)); }
   .ent__marco { width: 24svh; bottom: 88%; }
   .ent__serra { width: 170vw; }
   .ent__serra--frente { width: 100%; }
@@ -426,6 +438,30 @@
   .entrada:not([data-passo=oi]) .ent__chao { transform: translate(calc(var(--n) * -14vw - 90vw), 0svh); }
 }
 @media (prefers-reduced-motion: reduce) { .ent__marco svg { opacity: 1; } .ent-mic::before { display: none; } }
+
+/* no computador, o passo de instalar fala do celular: a pessoa escolhe o dela */
+.ent__qual { display: flex; gap: 4px; margin: 0 auto 8px; width: max-content; padding: 4px; border-radius: 99px; background: var(--folha); box-shadow: 0 0 0 1px var(--borda); }
+.ent__qual button { min-height: 36px; padding: 0 18px; border-radius: 99px; font-size: 14.5px; font-weight: 600; color: var(--texto-2); }
+.ent__qual button[aria-pressed=true] { background: var(--tinta); color: var(--sobre-tinta); }
+.ent__onde { margin-bottom: 6px; font-size: 14.5px; line-height: 1.4; text-align: center; color: var(--texto-2); overflow-wrap: anywhere; }
+.ent__onde b { color: var(--texto); font-weight: 600; }
+/* os avisos: o ícone na tela inicial, com o número */
+.app-inicio { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--p) * 22) calc(var(--p) * 16); padding: calc(var(--p) * 34) calc(var(--p) * 4); }
+.app-inicio > span { display: grid; justify-items: center; gap: calc(var(--p) * 6); font-size: calc(var(--p) * 12); }
+.app-inicio i { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 27%; background: var(--sutil-forte); }
+.app-inicio .varde i { background: var(--tinta); color: var(--sobre-tinta); }
+.app-inicio .varde svg { width: calc(var(--p) * 34); height: calc(var(--p) * 34); }
+.app-inicio .varde b { position: absolute; top: calc(var(--p) * -9); right: calc(var(--p) * -9); display: grid; place-items: center; min-width: calc(var(--p) * 28); height: calc(var(--p) * 28); border-radius: 99px; background: #E5484D; color: #fff; font-size: calc(var(--p) * 16); font-weight: 600; }
+.ent-onde { width: 100%; }
+.ent-onde div { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 9px 0; }
+.ent-onde div + div { border-top: 1px solid var(--borda); }
+.ent-onde dt { font-weight: 600; white-space: nowrap; }
+.ent-onde dd { text-align: right; color: var(--texto-2); }
+@media (min-width: 900px) {
+  .ent__instalar, .ent__instalar--filme { left: 52vw; right: 6vw; top: 11svh; max-width: 460px; margin-inline: auto; }
+  .ent__instalar .inst__app { display: none; }
+  .ent__instalar .inst__filme .filme { height: calc(100svh - 11svh - 190px); }
+}
 
 /* o passo a passo do Android (telas/guia-android.js) */
 .and-passos { display: grid; gap: 22px; margin-top: 14px; list-style: none; }

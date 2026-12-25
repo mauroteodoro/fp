@@ -37,7 +37,10 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
       return [base.left, base.right].every((x) => alto(chao, x) < base.bottom - base.height * .15);
     }), `${onde}: sobra de paisagem ao lado do marco`);
     const total = await pg.$$eval('.ent__fala', (l) => l.length);
-    t.conferir(total === (celular ? 11 : 10), `${onde}: ${total} passos`);
+    t.conferir(total === 12, `${onde}: ${total} passos`);
+    t.conferir(!(await pg.$('[data-ent-pular]')) && await pg.$eval('[data-ent-outro]', (b) => b.hidden), `${onde}: a primeira vez deixa pular`);
+    await pg.keyboard.press('Escape'); await pg.waitForTimeout(100);
+    t.conferir(!!(await pg.$('.entrada:not(.entrada--sai)')), `${onde}: Esc fechou a primeira vez`);
     t.conferir(await pg.$$eval('.entrada svg.ic', (l) => l.every((x) => x.childElementCount)), `${onde}: há ícone que não existe`);
     for (let i = 0; i < total; i++) {
       if (i) await seguir(pg);
@@ -97,6 +100,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     t.conferir(await pg.evaluate(() => localStorage.getItem('norte:entrada') === '1'), `${onde}: não lembrou`);
     // pelo login dá para rever; Já tenho conta leva a entrar
     await pg.click('[data-sobre]'); await pg.waitForSelector('.ent--viva');
+    t.conferir(await t.texto(pg, '[data-ent-pular]') === 'Pular', `${onde}: quem pede para ver não consegue pular`);
     await pg.click('[data-ent-outro]'); await pg.waitForSelector('.entrada', { state: 'detached' });
     await pg.context().close();
   }));
@@ -118,7 +122,34 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await arrastar(200, 170); t.conferir(await passo(pg) === 'oi' && await pg.$eval('.entrada', (e) => e.style.getPropertyValue('--n')) === '0', 'arrasto curto não voltou ao lugar');
     await pg.keyboard.press('ArrowRight'); t.conferir(await passo(pg) === 'saldo', 'seta');
     await pg.click('[data-ent-voltar]'); t.conferir(await passo(pg) === 'oi', 'voltar');
-    await pg.click('[data-ent-pular]'); await pg.waitForSelector('.entrada', { state: 'detached' });
+    // fechar no meio não livra: na volta, a apresentação está lá, ainda sem Pular
+    await pg.evaluate(() => localStorage.setItem('norte:qualquer', '1'));
+    await pg.reload(); await pg.waitForSelector('.ent--viva');
+    t.conferir(!(await pg.$('[data-ent-pular]')), 'recarregar no meio deixou pular');
+    await pg.context().close();
+  }
+
+  // trocar o tema nela: o sol se põe e a lua nasce; no computador, o passo de instalar fala do celular
+  {
+    const pg = await abrir({ tema: 'claro', largura: 1366, altura: 768 });
+    await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1500);
+    const astros = () => pg.evaluate(() => ['.ent__sol', '.ent__lua'].map((s) => document.querySelector(s).getBoundingClientRect().top < innerHeight));
+    t.conferir(String(await astros()) === 'true,false', `no claro: ${await astros()}`);
+    await pg.click('.entrada .botao-tema'); await pg.waitForTimeout(650);
+    // no meio do caminho: o sol já desceu um pouco, sem ter saído de uma vez
+    const meio = await pg.$eval('.ent__sol', (e) => getComputedStyle(e).translate);
+    t.conferir(/px/.test(meio) && parseFloat(meio.split(' ')[1]) < 768 * 0.7, `o sol pulou em vez de se pôr: ${meio}`);
+    await t.print(pg, 'entrada-por-do-sol'); await pg.waitForTimeout(1100);
+    t.conferir(String(await astros()) === 'false,true', `no escuro: ${await astros()}`);
+    await t.print(pg, 'entrada-lua');
+    for (let i = 0; i < 10; i++) await seguir(pg);
+    t.conferir(await passo(pg) === 'instalar', `computador: ${await passo(pg)}`);
+    for (const [id, espera] of [['android', /Instalar e criar atalho/], ['iphone', /linhas ao lado do endereço/]]) {
+      await pg.click(`[data-qual="${id}"]`); await pg.waitForTimeout(700);
+      t.conferir(espera.test(await t.texto(pg, '[data-instalar-como]')), `computador, ${id}: ${await t.texto(pg, '[data-instalar-como]')}`);
+      t.conferir(await pg.evaluate(() => { const c = document.querySelector('.ent__instalar').getBoundingClientRect(), f = document.querySelector('.ent__fala[data-lugar=agora]').getBoundingClientRect(); return c.left >= f.right && c.right <= innerWidth && c.bottom <= innerHeight; }), `computador, ${id}: não cabe`);
+      await t.print(pg, `entrada-computador-${id}`);
+    }
     await pg.context().close();
   }
 

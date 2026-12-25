@@ -388,7 +388,7 @@ function mostrarDados(dados) {
   if (nova && !aceitou(dados)) guardarAceite(dados);
   mostrarTela();
   // conta criada num aparelho que nunca mostrou a apresentação: ela vem por cima do passo a passo do Perfil
-  if (nova && faltaApresentar()) abrirEntrada({ rever: true }); else marcarEntradaVista();
+  if (nova && faltaApresentar()) abrirEntrada({ rever: true, obrigatoria: true }); else marcarEntradaVista();
   if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
   paginaPronta();
   telaPronta();
@@ -417,8 +417,9 @@ const lembrarAcesso = (usuario, { conta }) => { acessoUsado(usuario).then((usado
 /** A tela de entrar. Quem nunca abriu o Varde neste aparelho passa antes pela apresentação. */
 function porta() {
   const mudar = telaLogin(norte, { aoApresentar: () => apresentar() });
-  const apresentar = () => abrirEntrada({ aoCriar: () => {}, aoEntrar: () => mudar('entrar', false) });
-  if (primeiraVez()) apresentar();
+  // quem pede para ver pode pular; na primeira vez, não
+  const apresentar = (obrigatoria = false) => abrirEntrada({ obrigatoria, aoCriar: () => {}, aoEntrar: () => mudar('entrar', false) });
+  if (primeiraVez()) apresentar(true);
 }
 
 let saiu = false;

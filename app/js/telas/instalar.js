@@ -32,7 +32,7 @@ const FILME = [
   { cena: safari.adicionar, diz: 'Toque em Adicionar', cabe: [0, 1120], tempo: 2600 },
   { cena: safari.naTelaInicial, diz: 'Pronto. Abra o Varde pelo ícone', cabe: [0, 1500], tempo: 3000, sobe: true },
 ];
-const emFilme = () => navegador() === 'safari-27';
+const emFilme = (n = navegador()) => n === 'safari-27';
 const PASSOS = {
   'safari-26': [[DEITADOS, 'Toque nos três pontos do endereço', 'Ficam à direita. Depois, em Compartilhar.'], ...NO_IPHONE],
   safari: [[COMPARTILHAR, 'Toque em Compartilhar', 'É o quadrado com a seta, na barra do Safari.'], ...NO_IPHONE],
@@ -47,10 +47,10 @@ const DENTRO = () => [
   [FORA, `Escolha abrir no ${ehIOS() ? 'Safari' : 'Chrome'}`, 'O nome pode ser “Abrir no navegador”.'],
 ];
 
-const passosDeInstalar = () => { const n = navegador(); return n === 'dentro' ? DENTRO() : PASSOS[n]; };
+const passosDeInstalar = (n) => (n === 'dentro' ? DENTRO() : PASSOS[n]);
 /** Como fazer neste navegador: o filme, no Safari do iOS 27, ou a lista com o desenho de cada botão. */
-export const comoInstalar = () => (emFilme() ? html`<div class="inst__filme"><div class="filme"></div><ol>${FILME.map((c, i) => html`<li><button type="button" data-cena="${i}"><i>${i < FILME.length - 1 ? i + 1 : icone('pagar', 13)}</i><span>${c.diz}</span></button></li>`)}</ol></div>`
-  : html`<ol class="inst__passos">${passosDeInstalar().map(([ic, t, d]) => html`<li><span class="inst__ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></li>`)}</ol>`);
+export const comoInstalar = (n = navegador()) => (emFilme(n) ? html`<div class="inst__filme"><div class="filme"></div><ol>${FILME.map((c, i) => html`<li><button type="button" data-cena="${i}"><i>${i < FILME.length - 1 ? i + 1 : icone('pagar', 13)}</i><span>${c.diz}</span></button></li>`)}</ol></div>`
+  : html`<ol class="inst__passos">${passosDeInstalar(n).map(([ic, t, d]) => html`<li><span class="inst__ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></li>`)}</ol>`);
 /** Põe o filme para tocar dentro de `area`, se houver um. Tocar num passo vai até ele. Devolve como parar. */
 export function tocarInstalar(area) {
   const caixa = area?.querySelector('.inst__filme .filme');
