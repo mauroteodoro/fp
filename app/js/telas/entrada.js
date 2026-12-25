@@ -9,7 +9,8 @@ import { html, seguro, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { selo } from '../ui/selo.js';
 import { logoDaEmpresa } from '../ui/logo-marca.js';
-import { detalharINSS, detalharIRRF } from '../motor/impostos.js';
+import { calcularFolha, entradaDoMes } from '../motor/holerite.js';
+import { nomeMes } from '../motor/datas.js';
 import { logo, logotipo, PEDRAS } from '../ui/marca.js';
 import { instalado, ehIOS, faltaInstalar, instalaComToque, aoPoderInstalar } from '../ui/aparelho.js';
 import { fimDaAbertura } from '../ui/abertura.js';
@@ -31,6 +32,8 @@ export const primeiraVez = () => novo && !viu();
 export const faltaApresentar = () => !viu() && !(ehIOS() && instalado());
 
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Os centavos menores, como no app. Só recebe número. */
+const grande = (v) => real(v).replace(/,(\d\d)$/, '<small>,$1</small>');
 const real = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 // ---------- A paisagem ----------
@@ -46,48 +49,61 @@ const marco = () => html`<div class="ent__marco">${Object.values(PEDRAS).map((d,
 
 // ---------- O que o celular mostra em cada passo ----------
 
-const linha = (ic, nome, v, classe = '') => html`<li class="${classe}"><i>${icone(ic, 16)}</i><span>${nome}</span><b>${v}</b></li>`;
-/** Os bancos e as lojas aparecem com o logo de verdade, que a pessoa reconhece. */
-const linhaCom = (marca, nome, v, classe = '') => html`<li class="${classe}">${marca}<span>${nome}</span><b>${v}</b></li>`;
 const SALARIOS = [2000, 3500, 6000];
-/** O que sobra do salário na carteira, sem dependentes nem vale: a mesma conta do Simulador. */
-export function doSalario(bruto) {
-  const inss = detalharINSS(bruto).valor, ir = detalharIRRF({ rendimento: bruto, inss }).valor;
-  return { bruto, inss, ir, cai: Math.round((bruto - inss - ir) * 100) / 100 };
+const EXTRAS = { nada: [2, {}], hora: [2, { ext50: 10 }], ferias: [2, { ferias: { ativa: true, dias: 20, inicio: 16 } }], decimo: [11, {}] };
+/** O mês de quem ganha `bruto`, com hora extra, férias ou 13º: a mesma conta do Simulador, sem vale nem dependentes. */
+export function doSimulador(bruto, extra = 'nada') {
+  const [mes, muda] = EXTRAS[extra], ano = 2026;
+  const dados = { perfil: { regime: 'CLT', cidade: 'São Paulo - SP', temVale: 'Não', dependentes: '0', horas: '220', salario: String(bruto) }, configHolerite: {}, saldoBaseMensal: {}, decimoTerceiro: {} };
+  const c = calcularFolha({ ...entradaDoMes(dados, ano, mes), ...muda }, dados, ano, mes);
+  return { mes, cai: c.liquido, ganhos: c.proventos, descontos: c.descontos, entradas: c.recebimentos.filter((r) => r.valor > 0).sort((x, y) => y.data - x.data || (x.tipo === 'salario') - (y.tipo === 'salario')) };
 }
+const DETALHE = { hora: 'Com 10 horas extras', ferias: '20 dias, com 1/3', decimo: '2ª parcela' };
+
+// O app dentro do celular copia o de verdade (cabecalho.js, painel.js, extrato.js,
+// barra-telas em main.js), com pessoa e valores inventados: mudou lá, muda aqui.
+const ROSTO = seguro('<svg class="app-rosto" viewBox="0 0 40 40"><rect width="40" height="40" fill="#CFE0D6"/><path d="M11 20c-1-10 3-14 9-14s10 4 9 14l1 8H10z" fill="#4A3228"/><path d="M5 42c0-9 6-12 15-12s15 3 15 12z" fill="#2F7D5B"/><path d="M16.500 25h7v7a3.500 3.500 0 0 1-7 0z" fill="#D9A07C"/><ellipse cx="20" cy="19" rx="6.600" ry="8" fill="#E8B793"/><path d="M13 19c0-6 3-8 6-8 2 3 6 4 8 4v4c1-8-2-11-7-11s-8 3-7 11z" fill="#4A3228"/><path d="M17.300 22.300q2.700 2.300 5.400 0" fill="none" stroke="#9A5B45" stroke-width=".9" stroke-linecap="round"/></svg>');
+const ABAS = [['carteira', 'banco', 'Carteira'], ['extrato', 'movimentos', 'Extrato'], ['simulador', 'dinheiro', 'Simulador'], ['analise', 'pizza', 'Análise'], ['mais', 'grade', 'Mais']];
+const comoNoApp = (titulo, aba, corpo) => html`<div class="app">
+  <div class="app__topo">${ROSTO}<b>Olá, Ana!</b><i>${icone('busca', 18)}</i><i>${icone('olho', 18)}</i><span><em>${icone('sol', 16)}</em><em>${icone('lua', 16)}</em></span></div>
+  <h2>${titulo}</h2>${corpo}
+  <div class="app__botoes"><i>${icone('mais', 22)}</i><b>${icone('microfone', 22)}Falar</b></div>
+  <div class="app__abas">${ABAS.map(([id, ic, nome]) => html`<span class="${id === aba ? 'agora' : ''}">${icone(id === aba ? `${ic}Cheio` : ic, 22)}${nome}</span>`)}</div></div>`;
+/** A janela que sobe por cima da Carteira, com o X, como no app. */
+const janelaNoApp = (titulo, corpo) => html`${comoNoApp('Carteira', 'carteira', '')}<div class="app-janela"><header><b>${titulo}</b><i>${icone('fechar', 18)}</i></header>${corpo}</div>`;
+const bancoNoApp = (id, nome, v) => html`<li>${selo(id)}<small>${nome}</small><b>R$ ${v}</b></li>`;
+
 const FRASE = 'Geladeira 4 mil em 10 vezes no crédito';
 const MESES = [['Jan', 200], ['Fev', 100], ['Mar', -100], ['Abr', 250]].map(([nome, sobra], i, l) => ({ nome, sobra, soma: l.slice(0, i + 1).reduce((s, [, v]) => s + v, 0), antes: l.slice(0, i).reduce((s, [, v]) => s + v, 0) }));
 const NOMES = { Jan: 'janeiro', Fev: 'fevereiro', Mar: 'março', Abr: 'abril' };
-/** O que aconteceu no mês, em uma frase: a sobra de um ajuda o seguinte. */
-function doMes({ nome, sobra, soma, antes }) {
-  const t = NOMES[nome].charAt(0).toUpperCase() + NOMES[nome].slice(1);
-  if (sobra < 0) return html`<b>${t}: faltam R$ ${-sobra}</b><span>Os R$ ${antes} que sobraram antes cobrem. Ainda ficam <em>R$ ${soma}</em>.</span>`;
-  return html`<b>${t}: sobram R$ ${sobra}</b><span>${antes ? html`Somando o que já vinha, ficam <em>R$ ${soma}</em>.` : 'Essa sobra passa para o mês seguinte.'}</span>`;
-}
+/** O mês numa conta que se lê de cima a baixo: o que já vinha, o que o mês põe ou usa e com quanto a pessoa fica. */
+const doMes = ({ nome, sobra, soma, antes }) => html`<b>${sobra < 0 ? `Em ${NOMES[nome]}, sai mais do que entra` : `Em ${NOMES[nome]}, sobra dinheiro`}</b>
+  <span class="ent-soma">${antes ? html`<span><small>Já tinha</small>R$ ${antes}</span>` : ''}<span class="${sobra < 0 ? 'sai' : 'entra'}"><small>${sobra < 0 ? 'Usa' : 'Sobra'}</small>${sobra < 0 ? '−' : antes ? '+' : ''} R$ ${Math.abs(sobra)}</span><span><small>Fica com</small>= R$ ${soma}</span></span>`;
 
 const PASSOS = [
   { id: 'oi', titulo: ['Seu dinheiro', 'com rumo'], texto: 'Veja para que serve cada parte do app. Leva um minuto.' },
   { id: 'saldo', titulo: ['Quanto dá', 'para gastar?'], texto: 'A Carteira soma os seus bancos e diz quanto você pode gastar.', como: ['grade', 'Comece em Mais, Contas'],
-    tela: () => html`<div class="ent-saldo"><small>Você tem hoje</small><strong>R$ <span data-conta="6710.30">6.710,30</span></strong>
-      <div class="ent-saldo__barra"><i></i></div><p><span>Livre<b>R$ 4.010,30</b></span><span>Guardado<b>R$ 2.700,00</b></span></p></div>
-      <ul class="ent-lista">${linhaCom(selo('itau'), 'Itaú', '2.830,30')}${linhaCom(selo('nubank'), 'Nubank', '1.180,00')}${linhaCom(selo('mp'), 'Cofrinho', '2.700,00')}</ul>`,
+    tela: () => comoNoApp('Carteira', 'carteira', html`<div class="app-hoje"><small>Você tem hoje</small><strong>R$ <span data-conta="6710.30">6.710<small>,30</small></span></strong>
+      <div><span><small>Livre</small><b>R$ 4.010,30</b></span><span><small>Guardado</small><b>R$ 2.700,00</b></span>${icone('seta', 16)}</div></div>
+      <ul class="app-bancos">${bancoNoApp('itau', 'Itaú', '2.830,30')}${bancoNoApp('nubank', 'Nubank', '1.180,00')}${bancoNoApp('mp', 'Mercado Pago', '2.700,00')}${bancoNoApp('inter', 'Inter', '0,00')}</ul>`),
     solto: () => html`<div class="ent-cartao ent-gastar"><i>${icone('pagar', 20)}</i><span><small>Pode gastar</small><b>R$ 640,00</b></span></div>` },
   { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Comprou, pagou ou recebeu? Diga em voz alta e o Varde preenche para você.', como: ['microfone', 'Na Carteira, toque em Falar'],
-    tela: () => html`<div class="ent-voz"><p data-frase><span class="ent-voz__dica">Toque e fale o que você comprou</span></p>
-      <div class="ent-voz__onda" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => html`<i style="--i:${i};--h:${(0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}"></i>`)}</div></div>`,
+    tela: () => janelaNoApp('Novo gasto', html`<div class="ent-voz"><p data-frase><span class="ent-voz__dica">Toque e fale o que você comprou</span></p>
+      <div class="ent-voz__onda" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => html`<i style="--i:${i};--h:${(0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}"></i>`)}</div></div>`),
     solto: () => html`<button type="button" class="ent-mic" data-falar-demo aria-label="Ouvir um exemplo">${icone('microfone', 30)}</button>
-      <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Categoria', 'Casa']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
+      <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Categoria', 'Casa'], ['Subcategoria', 'Eletrodomésticos']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
   { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'A compra chega preenchida. O Varde não pede a senha do banco.', como: ['sino', 'Ligue em Configurações'],
     tela: () => html`<div class="ent-trava"><small>sexta-feira, 13 de março</small><strong>9:41</strong></div>
-      <div class="ent-extrato"><b>Extrato</b><ul class="ent-lista">${linhaCom(logoDaEmpresa('ifood'), 'iFood', '− 32,90', 'ent-nova')}${linhaCom(logoDaEmpresa('uber'), 'Uber', '− 18,40')}${linha('entrada', 'Salário', '+ 2.663,32')}</ul></div>`,
+      <div class="ent-extrato">${comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[[logoDaEmpresa('ifood'), 'iFood', 'Alimentação · Nubank', '−R$ 32,90', 'Pago', 'ent-nova'], [logoDaEmpresa('uber'), 'Uber', 'Transporte · Nubank', '−R$ 18,40', 'Pago', ''], [icone('entrada', 18), 'Salário', 'Itaú', '+R$ 2.663,32', 'Recebido', 'entrou']]
+        .map(([marca, nome, onde, v, estado, classe]) => html`<li class="${classe}"><i>${marca}<small><b>13</b> sex</small></i><span><b>${nome}</b><small>${onde}</small></span><span><b>${v}</b><em>${icone('check', 12)}${estado}</em></span></li>`)}</ul>`)}</div>`,
     solto: () => html`<div class="ent-cartao ent-aviso">${selo('nubank')}<span><b>Compra de R$ 32,90</b><small>iFood, no débito</small></span>
       <button type="button" class="botao botao--p" data-lancar-demo><span class="rot">Lançar</span></button></div>` },
-  { id: 'salario', titulo: ['Quanto cai', 'na conta?'], texto: 'O Simulador tira o INSS e o imposto e mostra quanto sobra do seu salário.', como: ['dinheiro', 'Abra a aba Simulador'],
-    tela: () => html`<div class="ent-saldo"><small>Cai na conta</small><strong data-cai></strong></div>
-      <ul class="ent-lista">${[['Salário', 'bruto'], ['INSS', 'inss'], ['Imposto de renda', 'ir']].map(([t, k]) => html`<li><span>${t}</span><b data-desconto="${k}"></b></li>`)}</ul>`,
-    solto: () => html`<div class="ent-cartao ent-salario"><p>Toque em um salário</p><div>${SALARIOS.map((v) => html`<button type="button" data-salario="${v}" aria-pressed="false">${v.toLocaleString('pt-BR')}</button>`)}</div><small>Exemplo para carteira assinada em 2026</small></div>` },
-  { id: 'meses', titulo: ['O mês que vem,', 'já hoje'], texto: 'O Varde mostra o mês em que vai faltar dinheiro antes de ele chegar.', como: ['calendario', 'Na Carteira: Próximos meses'],
-    tela: () => html`<ul class="ent-lista ent-lista--meses">${MESES.map((m, i) => html`<li data-linha-mes="${i}"><span>${m.nome}</span><small>${m.sobra < 0 ? `− ${-m.sobra}` : `+ ${m.sobra}`}</small><b>R$ ${real(m.soma)}</b></li>`)}</ul>`,
+  { id: 'salario', titulo: ['Quanto cai', 'na conta?'], texto: 'Hora extra, férias, 13º e descontos: ele calcula tudo e já põe no seu Extrato.', como: ['dinheiro', 'Abra a aba Simulador'],
+    tela: () => comoNoApp('Simulador', 'simulador', html`<div class="app-recebe"><small data-cai-mes></small><strong data-cai></strong><p data-cai-conta></p></div><ul class="app-datas" data-cai-dias></ul>`),
+    solto: () => html`<div class="ent-cartao ent-salario"><p>Toque e veja a conta mudar</p><div>${SALARIOS.map((v) => html`<button type="button" data-salario="${v}" aria-pressed="false">${v.toLocaleString('pt-BR')}</button>`)}</div>
+      <div>${[['hora', 'Hora extra'], ['ferias', 'Férias'], ['decimo', '13º']].map(([id, nome]) => html`<button type="button" data-extra="${id}" aria-pressed="false">${nome}</button>`)}</div><small>Exemplo CLT. Também tem para PJ.</small></div>` },
+  { id: 'meses', titulo: ['Veja os próximos', 'meses hoje'], texto: 'O Varde mostra quanto deve sobrar em cada mês e avisa cedo se algum for apertar, para você se organizar antes.', como: ['calendario', 'Na Carteira: Próximos meses'],
+    tela: () => janelaNoApp('Próximos meses', html`<ul class="app-meses">${MESES.map((m, i) => { const nome = NOMES[m.nome]; return html`<li data-linha-mes="${i}"><b>${nome.charAt(0).toUpperCase() + nome.slice(1)}</b><b>R$ ${real(m.soma)}</b><small>${m.sobra < 0 ? `Gasta R$ ${-m.sobra} a mais do que entra` : `Sobra R$ ${m.sobra} no mês`}</small></li>`; })}</ul>`),
     solto: () => html`<div class="ent-cartao ent-meses"><p data-mes-diz aria-live="polite"></p>
       <div>${MESES.map((m, i) => html`<button type="button" data-mes="${i}" aria-pressed="false" aria-label="${NOMES[m.nome]}"><i class="${m.sobra < 0 ? 'falta' : ''}" style="--v:${Math.abs(m.sobra) / 250}"></i><span>${m.nome}</span></button>`)}</div></div>` },
 ];
@@ -108,7 +124,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   const comTela = passos.filter((p) => p.tela);
   montar(el, html`
     <div class="ent__cena" aria-hidden="true"><i class="ent__sol"></i>${SERRAS.map(serra)}</div>
-    <div class="ent__palco"><div class="ent__fone" aria-hidden="true"><div class="ent__vidro">${comTela.map((p) => html`<div class="ent__tela" data-tela="${p.id}">${p.id === 'banco' ? '' : html`<div class="ent__topo-app"><i>${icone('pessoa', 14)}</i><b>${{ saldo: 'Carteira', voz: 'Novo lançamento', salario: 'Simulador', meses: 'Mês a mês' }[p.id]}</b></div>`}${p.tela()}</div>`)}</div></div></div>
+    <div class="ent__palco"><div class="ent__fone" aria-hidden="true"><div class="ent__vidro">${comTela.map((p) => html`<div class="ent__tela" data-tela="${p.id}">${p.tela()}</div>`)}</div></div></div>
     <div class="ent__chao" aria-hidden="true">${FRENTE}${marco()}</div>
     <div class="ent__soltos">${comTela.map((p) => html`<div class="ent__solto" data-solto="${p.id}" inert>${p.solto()}</div>`)}</div>
     <div class="ent__topo"><button type="button" class="ent__voltar" data-ent-voltar aria-label="Voltar" hidden>${icone('voltar', 22)}</button>
@@ -130,9 +146,9 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     const fim = Number(alvo.dataset.conta), minha = vez, comeco = performance.now();
     if (calmo()) return;
     const andar = (agora) => {
-      if (minha !== vez) { alvo.textContent = real(fim); return; }
+      if (minha !== vez) { alvo.innerHTML = grande(fim); return; }
       const t = Math.min(1, (agora - comeco) / 1100);
-      alvo.textContent = real(fim * (1 - (1 - t) ** 4));
+      alvo.innerHTML = grande(fim * (1 - (1 - t) ** 4));
       if (t < 1) requestAnimationFrame(andar);
     };
     requestAnimationFrame(andar);
@@ -151,17 +167,22 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     el.querySelectorAll('[data-mes]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     el.querySelectorAll('[data-linha-mes]').forEach((l, k) => l.classList.toggle('agora', k === i));
   };
-  const verSalario = (v) => {
-    const s = doSalario(v);
-    q('[data-cai]').textContent = `R$ ${real(s.cai)}`;
-    el.querySelectorAll('[data-desconto]').forEach((b) => { const x = s[b.dataset.desconto]; b.textContent = b.dataset.desconto === 'bruto' || !x ? real(x) : `− ${real(x)}`; });
+  let salario = SALARIOS[0], extra = 'nada';
+  const verSalario = (v, e = extra) => {
+    salario = v; extra = e;
+    const c = doSimulador(v, e);
+    q('[data-cai-mes]').textContent = `Você recebe em ${nomeMes(c.mes)}`;
+    q('[data-cai]').innerHTML = `R$ ${grande(c.cai)}`;
+    montar(q('[data-cai-conta]'), html`<span>Ganhos <b class="entra">R$ ${real(c.ganhos)}</b></span><span>Descontos <b class="sai">R$ ${real(c.descontos)}</b></span>`);
+    montar(q('[data-cai-dias]'), html`${c.entradas.map((r) => html`<li><i><b>${r.data.getDate()}</b>${nomeMes(r.data.getMonth()).slice(0, 3)}</i><span><b>${r.nome}</b><small>${r.tipo === 'salario' ? (e === 'hora' ? DETALHE.hora : 'Já com os descontos') : DETALHE[r.tipo]}</small></span><b class="entra">R$ ${real(r.valor)}</b></li>`)}`);
     el.querySelectorAll('[data-salario]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.salario) === v)));
+    el.querySelectorAll('[data-extra]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.extra === e)));
   };
   const AO_CHEGAR = {
     saldo: () => contar(q('[data-conta]')),
     voz: () => { montar(q('[data-frase]'), html`<span class="ent-voz__dica">Toque e fale o que você comprou</span>`); depois(2200, falar); },
-    salario: () => { verSalario(SALARIOS[0]); depois(1700, () => verSalario(SALARIOS[1])); },
-    meses: () => { verMes(0); depois(1500, () => verMes(1)); depois(3200, () => verMes(2)); },
+    salario: () => { verSalario(SALARIOS[0], 'nada'); depois(1500, () => verSalario(SALARIOS[1])); depois(3000, () => verSalario(SALARIOS[1], 'hora')); depois(4700, () => verSalario(SALARIOS[1], 'ferias')); },
+    meses: () => { verMes(0); depois(1500, () => verMes(1)); depois(3200, () => verMes(2)); depois(6400, () => verMes(3)); },
     instalar: () => mostrarInstalar(),
   };
 
@@ -247,6 +268,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
     else if (b.hasAttribute('data-falar-demo')) falar();
     else if (b.hasAttribute('data-lancar-demo')) { el.classList.add('ent--lancou'); b.querySelector('.rot').textContent = 'Lançado'; b.disabled = true; }
     else if (b.dataset.salario) { vez += 1; verSalario(Number(b.dataset.salario)); }
+    else if (b.dataset.extra) { vez += 1; verSalario(salario, extra === b.dataset.extra ? 'nada' : b.dataset.extra); }
     else if (b.dataset.mes) { vez += 1; verMes(Number(b.dataset.mes)); }
   });
 

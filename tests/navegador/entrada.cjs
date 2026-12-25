@@ -24,6 +24,18 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     const onde = `${tema}-${largura}`, celular = largura < 800;
     const pg = await abrir({ tema, largura, altura, agente: celular ? IPHONE(27) : undefined });
     await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1300);
+    // primeira cena: nenhuma serra vaza por cima do chão e a base do marco encosta nele, dos dois lados
+    if (celular) t.conferir(await pg.evaluate(() => {
+      const alto = (e, x) => { // onde o contorno do desenho começa, na coluna x da tela
+        const p = e.querySelector('path'), m = p.getScreenCTM(), total = p.getTotalLength(); let y = Infinity;
+        for (let i = 0; i <= 900; i++) { const q = p.getPointAtLength(total * i / 900).matrixTransform(m); if (Math.abs(q.x - x) < 6) y = Math.min(y, q.y); }
+        return y;
+      };
+      const chao = document.querySelector('.ent__serra--frente'), base = [...document.querySelectorAll('.ent__marco path')].map((p) => p.getBoundingClientRect()).sort((a, b) => b.bottom - a.bottom)[0];
+      const serras = [...document.querySelectorAll('.ent__cena .ent__serra')];
+      for (let x = 4; x < innerWidth; x += 12) if (serras.some((s) => alto(s, x) < alto(chao, x))) return false;
+      return [base.left, base.right].every((x) => alto(chao, x) < base.bottom - base.height * .15);
+    }), `${onde}: sobra de paisagem ao lado do marco`);
     const total = await pg.$$eval('.ent__fala', (l) => l.length);
     t.conferir(total === (celular ? 7 : 6), `${onde}: ${total} passos`);
     for (let i = 0; i < total; i++) {
@@ -31,8 +43,11 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
       const p = await passo(pg);
       if (p === 'voz') { await pg.click('[data-falar-demo]'); await pg.waitForSelector('.ent--anotou'); await pg.waitForTimeout(900); }
       if (p === 'banco') { await pg.click('[data-lancar-demo]'); await pg.waitForTimeout(900); t.conferir(await t.texto(pg, '[data-lancar-demo]') === 'Lançado', `${onde}: não lançou`); }
-      if (p === 'salario') { await pg.click('[data-salario="6000"]'); t.conferir(/R\$ 4\.\d{3},\d\d/.test(await t.texto(pg, '[data-cai]')), `${onde}: ${await t.texto(pg, '[data-cai]')}`); }
-      if (p === 'meses') { await pg.click('[data-mes="2"]'); t.conferir(/Março: faltam R\$ 100/.test(await t.texto(pg, '[data-mes-diz]')), `${onde}: mês`); }
+      if (p === 'salario') { await pg.click('[data-salario="6000"]'); t.conferir(await t.texto(pg, '[data-cai]') === 'R$ 4.973,39', `${onde}: ${await t.texto(pg, '[data-cai]')}`);
+        await pg.click('[data-extra="ferias"]'); t.conferir(/Férias.*Salário/.test(await t.texto(pg, '[data-cai-dias]')), `${onde}: férias`);
+        await pg.click('[data-extra="decimo"]'); t.conferir(await t.texto(pg, '[data-cai]') === 'R$ 6.946,78', `${onde}: 13º ${await t.texto(pg, '[data-cai]')}`);
+        await pg.click('[data-extra="ferias"]'); }
+      if (p === 'meses') { await pg.click('[data-mes="2"]'); t.conferir(/Em março.*Já tinhaR\$ 300Usa− R\$ 100Fica com= R\$ 200/.test(await t.texto(pg, '[data-mes-diz]')), `${onde}: mês`); }
       await assentar(pg);
       await t.print(pg, `entrada-${onde}-${i}-${p}`);
       // nada da vez cobre a fala nem os botões, nem sai da tela
