@@ -117,7 +117,11 @@ const TEXTOS = [
         t.conferir(await pg.locator('.filme button').count() === 0, `${modo} ${i}: o filme tem botão`);
         await t.print(pg, `guia-${modo}-${tema}-${largura}-${String(i).padStart(2, '0')}`);
         if (modo === 'ia' && i === 2) {
+          await pg.click(`${ativa} [data-reserva]`);
+          t.conferir(/^Quando eu receber/.test(await copiado()) && (await copiado()).length < 330, `pedido curto: ${await copiado()}`);
+          await t.semVazar(pg, '.guia', `pedido curto ${largura}`); await t.print(pg, `guia-curto-${tema}-${largura}`);
           await pg.click(`${ativa} [data-levar]`);
+          t.conferir(/destes apps: Itaú, Nubank, Inter, Mercado Pago, Revolut\. Procure/.test(await copiado()), `pedido só com os bancos da pessoa: ${await copiado()}`);
           await pg.waitForSelector(`${ativa} a[href^="shortcuts:"]`);
           const pedido = await copiado();
           t.conferir(/Obter App/.test(pedido) && pedido.includes('{"fields": {"texto": {"stringValue": Texto}}}') && !pedido.includes('/caixa/'), `pedido: ${pedido}`);
