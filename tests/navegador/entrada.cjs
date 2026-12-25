@@ -50,7 +50,19 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
         await pg.click('[data-extra="ferias"]'); }
       if (p === 'sobra') { await pg.click('[data-sobra="1"]'); t.conferir(/R\$ 1\.400.*R\$ 650.*R\$ 750/.test(await t.texto(pg, '[data-sobra-diz]')), `${onde}: sobra do vale`); }
       if (p === 'analise') { await pg.click('[data-fatia="1"]'); t.conferir(/32%Alimentação/.test(await t.texto(pg, '[data-fatia-diz]')), `${onde}: fatia ${await t.texto(pg, '[data-fatia-diz]')}`); }
-      if (p === 'mais') { await t.print(pg, `entrada-${onde}-${i}-investir`); await pg.click('[data-ver="conquistas"]'); t.conferir(await pg.$('[data-tela=mais][data-ver=conquistas]'), `${onde}: conquistas`); await pg.waitForTimeout(500); }
+      if (p === 'mais') { // a cada troca, durante e depois, só um painel à vista e no mesmo lugar
+        for (const id of ['bolsa', 'conquistas', 'renda', 'conquistas', 'bolsa']) {
+          await pg.click(`[data-ver="${id}"]`);
+          const v = await pg.evaluate(async (qual) => {
+            const l = [...document.querySelectorAll('[data-painel]')], x = l.map((e) => e.getBoundingClientRect().left), t0 = performance.now(); let dois = 0;
+            while (performance.now() - t0 < 600) { await new Promise(requestAnimationFrame); if (l.filter((e) => +getComputedStyle(e).opacity > .05 && getComputedStyle(e).visibility === 'visible').length > 1) dois += 1; }
+            const vistos = l.filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => e.dataset.painel).join();
+            return dois ? `dois painéis juntos em ${dois} quadros` : vistos !== qual ? `ficou ${vistos}` : l.some((e, i) => Math.abs(e.getBoundingClientRect().left - x[i]) > .5) ? 'o painel andou' : '';
+          }, id);
+          t.conferir(!v, `${onde} ${id}: ${v}`);
+          await t.print(pg, `entrada-${onde}-${i}-${id}`);
+        }
+      }
       if (p === 'meses') { await pg.click('[data-mes="2"]'); t.conferir(/Em março.*Já tinhaR\$ 300Usa− R\$ 100Fica com= R\$ 200/.test(await t.texto(pg, '[data-mes-diz]')), `${onde}: mês`); }
       await assentar(pg);
       await t.print(pg, `entrada-${onde}-${i}-${p}`);
