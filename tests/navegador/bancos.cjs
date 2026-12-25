@@ -13,6 +13,22 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForSelector('.cartoes');
     await pg.click('.cartoes [data-novo-cartao]'); await pg.waitForSelector('.folha .cc-bancos'); await pg.waitForTimeout(700);
     await print(pg, `${n}-lista`);
+    // a lupinha: acha sem acento, pelo número e pela loja; o Enter não salva; nada achado avisa
+    const vistos = () => pg.$$eval('.folha [data-banco]:not([hidden])', (l) => l.map((x) => x.dataset.banco));
+    const busca = '.folha [data-busca-banco]';
+    const antes = (await vistos()).length;
+    for (const [dito, id] of [['banpara', 'banpara'], ['756', 'sicoob'], ['renner', 'realize'], ['mercado pago', 'mp'], ['INFINITE PAY', 'infinitepay']]) {
+      await pg.fill(busca, dito); await pg.waitForTimeout(80);
+      conferir((await vistos())[0] === id, `${n}: buscar "${dito}" devia achar ${id}, achou ${await vistos()}`);
+    }
+    await print(pg, `${n}-busca`);
+    await pg.fill(busca, 'xyzw'); await pg.press(busca, 'Enter'); await pg.waitForTimeout(80);
+    conferir(!(await vistos()).length && await pg.isVisible('.folha [data-sem-banco]') && await pg.isVisible('.folha'), `${n}: busca sem resultado avisa e não salva`);
+    await pg.fill(busca, '');
+    conferir((await vistos()).length === antes, `${n}: limpar a busca volta à lista`);
+    await pg.click('.folha [data-todos-bancos]');
+    conferir((await vistos()).length === await pg.locator('.folha [data-banco]').count(), `${n}: "Ver todos" mostra todos`);
+    await print(pg, `${n}-todos`, true);
     // [valor da opção, banco]: quem já tem conta nos dados de teste vem com o id da conta
     const opcoes = (await pg.$$eval('.cc-bancos label', (l) => l.map((x) => [x.querySelector('input').value, x.querySelector('img')?.src.match(/([a-z0-9]+)\.png/)?.[1]]))).filter(([, b]) => b && (!so.length || so.includes(b)));
     const ids = opcoes.map(([v]) => v);

@@ -1,7 +1,7 @@
 // Nomes que o ditado escreve do jeito dele ("arte facto", "artefato") voltam a
 // ser escritos como a pessoa já escreveu nos lançamentos ("Artefacto"). Só troca
 // quando o som é o mesmo; sem histórico, o texto fica como veio. Sem DOM.
-import { BANCOS } from '../dados/bancos.js';
+import { bancosCitaveis } from '../dados/bancos.js';
 
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const MINIMO = 5; // letras: palavra curta soa igual a muita coisa
@@ -12,7 +12,7 @@ const som = (p) => semAcento(p).replace(/ph/g, 'f').replace(/[cp]t/g, 't').repla
 
 function nomesDe(dados) {
   const nomes = new Map(); // som → { escrita, nome próprio? }
-  for (const b of Object.values(BANCOS)) if (!b.icone && b.nome.length >= MINIMO && !b.nome.includes(' ')) nomes.set(som(b.nome), { escrita: b.nome, proprio: false });
+  for (const [, b] of bancosCitaveis(dados.contas)) if (b.nome.length >= MINIMO && !b.nome.includes(' ')) nomes.set(som(b.nome), { escrita: b.nome, proprio: false });
   for (const l of dados.lancamentos || []) {
     const palavras = String(l.descricaoOriginal || l.descricao || '').match(/[\p{L}\p{N}]+/gu) || [];
     palavras.forEach((p, i) => { if (p.length >= MINIMO && /^\p{L}+$/u.test(p)) nomes.set(som(p), { escrita: p, proprio: i > 0 && /^\p{Lu}/u.test(p) }); });

@@ -1,7 +1,7 @@
 // Transferência falada: "200 reais do Itaú para o Nubank" vira os campos do
 // formulário. De onde sai e para onde vai vêm da palavra antes da conta ("do",
 // "para o"); o que não der para saber volta em `falta`, e nunca é chutado. Sem DOM.
-import { BANCOS } from '../dados/bancos.js';
+import { BANCOS, bancosCitaveis } from '../dados/bancos.js';
 import { semAcento, lerValor, numerosFalados, separar, lerDia } from './assistente.js';
 import { ehCofrinho } from './contas.js';
 import { corrigirNomes } from './vocabulario.js';
@@ -21,7 +21,7 @@ const NAO_E_NOME = /^(?:hoje|ontem|amanha|anteontem|pix|conta|banco|reais|dia|co
 
 const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const carteiraDe = (dados) => dados.contas.find((c) => c.id === 'c_padrao' || c.banco === 'carteira')?.id || '';
-const bancosDele = () => Object.entries(BANCOS).filter(([, b]) => !b.icone).flatMap(([id, b]) => [[semAcento(b.nome), id], ...(id === 'c6' ? [['c6', id]] : id === 'bb' ? [['bb', id]] : [])]);
+const bancosDele = (contas) => bancosCitaveis(contas).flatMap(([id, b]) => [[semAcento(b.nome), id], ...(id === 'c6' ? [['c6', id]] : id === 'bb' ? [['bb', id]] : [])]);
 
 /** A conta do banco citado: o cofrinho, se foi dito; senão a conta comum. Na dúvida entre duas, ''. */
 function doBanco(dados, banco, cofre) {
@@ -37,7 +37,7 @@ function citadas(t, dados) {
     for (const x of t.matchAll(new RegExp(`(?<![a-z0-9])${escapar(nome)}(?![a-z0-9])`, 'g'))) achados.push({ de: x.index, ate: x.index + nome.length, ...dados_ });
   };
   for (const c of dados.contas) procurar(semAcento(c.nome).trim(), { conta: c });
-  for (const [nome, banco] of bancosDele()) procurar(nome, { banco });
+  for (const [nome, banco] of bancosDele(dados.contas)) procurar(nome, { banco });
   procurar('carteira', { id: carteiraDe(dados) });
   // o nome mais longo vence; no mesmo trecho, o nome da conta vence o do banco
   achados.sort((a, b) => (b.ate - b.de) - (a.ate - a.de) || !!b.conta - !!a.conta);

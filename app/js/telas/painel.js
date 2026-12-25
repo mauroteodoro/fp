@@ -27,6 +27,7 @@ import { saldosDoMes, marcarGuardado, SALDOS, EXTRAS } from '../motor/recebiment
 import { salarioVigente, recebeVariado, comissaoPadrao } from '../motor/trabalho.js';
 import { selo, bancoValido } from '../ui/selo.js';
 import { mascara, topoFolha } from '../ui/campos.js';
+import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { abrirRecebimento } from './recebimento.js';
 import { blocoGastos, blocoCartoes, verGastos, parcelasEmAberto } from './painel-resumo.js';
 import { revelar } from '../ui/revelar.js';
@@ -411,11 +412,7 @@ function formConta(c, { banco, cofrinho } = {}) {
   return html`
   <form class="form-lanc" data-form-conta="${c?.id || ''}" novalidate>
     <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${c ? 'Editar' : cofre ? 'Novo cofrinho' : 'Nova conta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-    <div class="campo"><span>Banco</span>
-      <div class="ini-bancos-op" role="radiogroup" aria-label="Banco">${BANCOS_ORDEM.map((id) => html`
-        <label class="ini-banco-op"><input type="radio" name="banco" value="${id}" ${id === bancoAtual ? 'checked' : ''}>${selo(id)}<small>${BANCOS[id].nome}</small></label>`)}
-      </div>
-    </div>
+    ${escolherBanco({ nome: 'banco', opcoes: BANCOS_ORDEM.map((id) => [id, id]), atual: bancoAtual })}
     <div class="campo"><span>Tipo</span>
       <div class="segmento" role="radiogroup" aria-label="Tipo">${Object.entries(TIPOS_CONTA).map(([id, rot]) => html`
         <label class="segmento__op"><input type="radio" name="tipo" value="${id}" ${id === tipo ? 'checked' : ''}><span>${rot}</span></label>`)}
@@ -505,6 +502,8 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
   const abrir = (conteudo, rotulo) => {
     if (folha && document.body.contains(folha.el)) { folha.avancar(conteudo); return; }
     folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => { folha = null; } });
+    const form = folha.corpo.querySelector('form:has([data-escolher-banco])');
+    if (form) ligarEscolhaDeBanco(form, 'Nenhum banco com esse nome. Você pode usar “Outra Conta”.');
     folha.corpo.addEventListener('input', (e) => {
       if (e.target.matches('[data-moeda]')) mascara(e.target);
     });

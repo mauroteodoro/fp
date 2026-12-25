@@ -97,6 +97,8 @@
 .cc--prata .cc__face { --c1: #e9e9ea; --c2: #a9abae; --cor-texto: #1d1d1f; }
 .cc--dourado .cc__face { --c1: #f0d79a; --c2: #a67c35; --cor-texto: #2a1f08; }
 .cc--generico .cc-logo { left: 5cqw; top: 4cqw; width: 34cqw; height: 14cqw; object-fit: contain; object-position: left; }
+/* no cartão claro o logo fica nas cores dele, também no tema escuro */
+:root[data-tema] .cc--prata img.cc-logo { filter: none; }
 .cc--generico .cc-banco { left: 6cqw; top: 8cqw; font-size: 5.5cqw; }
 .cc--generico .cc-tipo { right: 6cqw; top: 9cqw; font-size: 4.2cqw; }
 .cc--generico .cc-chip { left: 6cqw; top: 36%; width: 13cqw; }
@@ -189,6 +191,15 @@
 
 [data-so-credito]:not([hidden]) { display: grid; gap: 16px; }
 [data-so-credito] .interruptor { margin-top: 6px; }
+
+/* a lupinha da escolha do banco (ui/escolher-banco.js) */
+.banco-busca { position: static; margin: 0 0 4px; height: 48px; }
+.banco-busca input, .banco-busca input:focus { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+[data-escolher-banco] [hidden] { display: none; }
+[data-escolher-banco] > .botao { margin-top: 10px; }
+/* a folha não encolhe enquanto se digita */
+[data-escolher-banco]:has([data-busca-banco]:not(:placeholder-shown)) { min-height: 55dvh; align-content: start; }
+[data-sem-banco] { margin: 6px 4px; }
 
 /* todos os bancos no cadastro; os sem conta dizem "criar conta" */
 .cc-bancos .ini-banco-op em { font-size: 11px; font-style: normal; color: var(--texto-2); opacity: .75; margin-top: -4px; }

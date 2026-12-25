@@ -8,6 +8,7 @@ import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, folhaForm, campoTexto, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido, selo } from '../ui/selo.js';
+import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { pedidoDeConta } from '../ui/estado.js';
 import { cartaoVisual, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo, preCarregarCartoes } from '../ui/cartao-visual.js';
 import { ligarLeque } from '../ui/leque.js';
@@ -71,11 +72,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   if (!c.bandeira) c.bandeira = bandeiraPadrao(bancoDe(dados, c), c.tipo);
   const dias = [['', 'Escolha'], ...Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`])];
   const folha = abrirFolha(folhaForm('cartao', cartao ? 'Editar cartão' : 'Novo cartão', html`
-    <div class="campo"><span>Banco</span>
-      <div class="cc-bancos" role="radiogroup" aria-label="Banco">${bancos.map(([id, b]) => html`
-        <label class="ini-banco-op"><input type="radio" name="contaId" value="${id}" ${id === c.contaId ? 'checked' : ''}>${selo(b)}<small>${BANCOS[b].nome}</small>${semConta(id) ? html`<em>criar conta</em>` : ''}</label>`)}
-      </div>
-    </div>
+    ${escolherBanco({ nome: 'contaId', opcoes: bancos.map(([id, b]) => [id, b, semConta(id) ? 'criar conta' : 'meu']), atual: c.contaId, classe: 'cc-bancos' })}
     <div class="cc-resto" data-resto ${c.contaId ? '' : 'hidden'}>
     <div class="cc-escolha">
       <div class="cc-carrossel" data-carrossel></div>
@@ -103,6 +100,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     </div>
     </div>`), { rotulo: 'Cartão', sobre });
   const form = folha.corpo.querySelector('form');
+  ligarEscolhaDeBanco(form, 'Nenhum banco com esse nome.');
   const final = form.elements.final;
   final.value = c.final;
   final.maxLength = 4;
