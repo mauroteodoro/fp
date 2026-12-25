@@ -77,7 +77,7 @@ const bancoNoApp = (id, nome, v) => html`<li>${selo(id)}<small>${nome}</small><b
 const noExtrato = ([id, nome, onde, v, classe = '', dia = '13', semana = 'sex']) => html`<li class="${classe}"><i>${logoDaEmpresa(id)}<small><b>${dia}</b> ${semana}</small></i><span><b>${nome}</b><small>${onde}</small></span><span><b>−R$ ${v}</b><em>${icone('pagar', 12)}Pago</em></span></li>`;
 const LOGOS = ['itau', 'nubank', 'bradesco', 'caixa', 'santander', 'inter', 'mp', 'picpay', 'bb', 'c6', 'pagbank', 'neon'];
 /** De onde sai cada gasto: a sobra de cada dinheiro do mês, como nos cartões da Carteira. */
-const SOBRAS = [['Salário', 'Caiu 6 mar', 3191, 1900], ['Vale', 'Cai 20 mar', 1400, 650], ['Férias', 'Caiu 13 mar', 2849, 900]].map(([nome, quando, entrou, gasto]) => ({ nome, quando, entrou, gasto, sobra: entrou - gasto }));
+const SOBRAS = [['Salário', 3191, 1900], ['Vale', 1400, 650], ['Férias', 2849, 900]].map(([nome, entrou, gasto]) => ({ nome, entrou, gasto, sobra: entrou - gasto }));
 const FATIAS = [['Casa', 1450, 'l-lamp'], ['Alimentação', 980, 'l-utensils'], ['Transporte', 420, 'l-car'], ['Lazer', 250, 'l-party-popper']];
 const TOTAL = FATIAS.reduce((t, [, v]) => t + v, 0);
 const inteiro = (v) => v.toLocaleString('pt-BR');
@@ -117,8 +117,8 @@ const PASSOS = [
     tela: () => comoNoApp('Simulador', 'simulador', html`<div class="app-recebe"><small data-cai-mes></small><strong data-cai></strong><p data-cai-conta></p></div><ul class="app-datas" data-cai-dias></ul>`),
     solto: () => html`<div class="ent-cartao ent-salario"><p>Toque e veja a conta mudar</p><div>${SALARIOS.map((v) => html`<button type="button" data-salario="${v}" aria-pressed="false">${v.toLocaleString('pt-BR')}</button>`)}</div>
       <div>${[['hora', 'Hora extra'], ['ferias', 'Férias'], ['decimo', '13º']].map(([id, nome]) => html`<button type="button" data-extra="${id}" aria-pressed="false">${nome}</button>`)}</div><small>Exemplo CLT. Também tem para PJ.</small></div>` },
-  { id: 'sobra', titulo: ['Salário, vale', 'ou férias'], texto: 'Você diz de onde sai cada gasto e vê quanto ainda sobra de cada dinheiro.', como: ['banco', 'Na Carteira, depois das contas'],
-    tela: () => comoNoApp('Carteira', 'carteira', html`<h3>Março</h3><ul class="app-sobras">${SOBRAS.map((x, i) => html`<li data-sobra-cartao="${i}"><b>${x.nome}</b><small>${x.quando}</small><small>Sobra</small><strong>R$ ${inteiro(x.sobra)}</strong><u><i style="width:${Math.round((x.sobra / x.entrou) * 100)}%"></i></u></li>`)}</ul>`),
+  { id: 'sobra', titulo: ['Salário, vale', 'ou férias'], texto: 'Você diz de onde sai cada gasto e vê quanto ainda sobra de cada dinheiro.', como: ['banco', 'Na Carteira, em Sobra'],
+    tela: () => comoNoApp('Carteira', 'carteira', html`<h3>Sobra em março</h3><ul class="app-sobras">${SOBRAS.map((x, i) => html`<li data-sobra-cartao="${i}"><b>${x.nome}</b><b>R$ ${inteiro(x.sobra)},00</b><u><i style="width:${Math.round((x.sobra / x.entrou) * 100)}%"></i></u></li>`)}</ul>`),
     solto: () => html`<div class="ent-cartao ent-meses"><p data-sobra-diz aria-live="polite"></p><div class="ent-tres">${SOBRAS.map((x, i) => html`<button type="button" data-sobra="${i}" aria-pressed="false">${x.nome}</button>`)}</div></div>` },
   { id: 'meses', titulo: ['Veja os próximos', 'meses hoje'], texto: 'O Varde mostra quanto deve sobrar em cada mês e avisa cedo se algum for apertar, para você se organizar antes.', como: ['calendario', 'Na Carteira: Próximos meses'],
     tela: () => janelaNoApp('Próximos meses', html`<ul class="app-meses">${MESES.map((m, i) => { const nome = NOMES[m.nome]; return html`<li data-linha-mes="${i}"><b>${nome.charAt(0).toUpperCase() + nome.slice(1)}</b><b>R$ ${real(m.soma)}</b><small>${m.sobra < 0 ? `Gasta R$ ${-m.sobra} a mais do que entra` : `Sobra R$ ${m.sobra} no mês`}</small></li>`; })}</ul>`),
