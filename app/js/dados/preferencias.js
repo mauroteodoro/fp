@@ -52,11 +52,13 @@ export function lembrar(dados, qual) {
   gravarRaiz(dados, { preferencias: novas }).catch((e) => console.warn('Varde: preferências', e?.code || e));
 }
 
+/** As escolhas (e o bloqueio) deste aparelho são de outra conta? Apagar a conta e criar de novo também dá outra. */
+export const eraDeOutraConta = (dados) => { const dono = ler(DONO); return !!dono && dono !== dados.uid; };
+
 /** Os dados chegaram: põe no aparelho o que está na conta. `entrou`: acabou de passar pelo login. */
 export function aplicarPreferencias(dados, { entrou = false } = {}) {
   const salvas = dados.brutos.raiz.preferencias || {};
-  const dono = ler(DONO);
-  if (dono && dono !== dados.uid) { // outra pessoa usava este aparelho: as escolhas são dela
+  if (eraDeOutraConta(dados)) { // outra pessoa usava este aparelho: as escolhas são dela
     for (const k of ['tom', 'ia', 'ocultar']) por(CHAVES[k], null);
     por(TEMA_AUTO, '1');
   }

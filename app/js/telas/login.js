@@ -126,6 +126,17 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
     } catch (err) { mostrarErro(mensagemDeLogin(err)); }
   }
 
+  // o olho da senha não tira o cursor do campo: com ele no botão, o Enter só mostrava e escondia a senha
+  area.addEventListener('mousedown', (e) => { if (e.target.closest('[data-ver]')) e.preventDefault(); });
+  // Enter vale mesmo sem o cursor num campo (o navegador preencheu a senha, ou a pessoa clicou fora)
+  document.addEventListener('keydown', function enter(e) {
+    if (!area.isConnected) { document.removeEventListener('keydown', enter); return; }
+    const form = $('form', area);
+    if (e.key !== 'Enter' || e.defaultPrevented || e.target !== document.body || !form || form.querySelector('[type=submit]').disabled || document.querySelector('.entrada, .folha-fundo, .bloqueio')) return;
+    e.preventDefault();
+    form.requestSubmit();
+  });
+
   raiz.querySelector('.login').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || abrirLegal(b)) return;

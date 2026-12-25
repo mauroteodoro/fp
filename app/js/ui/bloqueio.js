@@ -199,7 +199,5 @@ export async function confirmarRosto() {
   try { return await pin.conferirBiometria(); } catch (e) { console.info('Varde: biometria', e?.name); return false; }
 }
 
-/** Antes de uma ação importante, sempre o PIN: quem ainda não tem cria um ali mesmo. `para`: "Para apagar a conta". */
-export const confirmarComPin = (para) => (pin.temPin()
-  ? confirmarPin({ titulo: 'Digite seu PIN', texto: `${para}.` })
-  : pedirPinNovo({ texto: `${para}, é preciso ter um PIN. Escolha ${pin.TAMANHO} números.` }));
+/** Antes de uma ação importante, o PIN de quem tem um. Ninguém é levado a criar ali: parecia um PIN que já existia. `para`: "Para apagar a conta". */
+export const confirmarComPin = async (para) => !pin.temPin() || confirmarPin({ titulo: 'Digite seu PIN', texto: `${para}.` });

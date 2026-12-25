@@ -18,7 +18,7 @@ import { montarInvestimentos } from './telas/investimentos.js';
 import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas, reenviarPendentes } from './dados/gravacao.js';
 import { temPendentes, entregue, insistir, quantasPedidas } from './dados/fila.js';
-import { aplicarPreferencias, lembrar } from './dados/preferencias.js';
+import { aplicarPreferencias, eraDeOutraConta, lembrar } from './dados/preferencias.js';
 import { limparCopias } from './dados/copia.js';
 import { ligarTaxas } from './dados/taxas.js';
 import { ligarReflexo } from './ui/reflexo.js';
@@ -375,6 +375,7 @@ const atualizarRede = ligarRede(app, () => dadosAtuais);
 function mostrarDados(dados) {
   dadosAtuais = dados;
   reenviarPendentes(dados);
+  if (eraDeOutraConta(dados)) esquecerBloqueio(); // o PIN de quem usava antes não vale para esta conta
   aplicarPreferencias(dados, { entrou: veioDoLogin });
   // sem nome cadastrado, não usa o começo do e-mail como nome
   definirNome(app, dados.perfil?.nome || dados.conta?.nome);
@@ -388,7 +389,7 @@ function mostrarDados(dados) {
   if (nova && !aceitou(dados)) guardarAceite(dados);
   mostrarTela();
   // conta criada num aparelho que nunca mostrou a apresentação: ela vem por cima do passo a passo do Perfil
-  if (nova && faltaApresentar()) abrirEntrada({ rever: true }); else marcarEntradaVista();
+  if (nova && faltaApresentar()) abrirEntrada({ rever: true, obrigatoria: true }); else marcarEntradaVista();
   if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
   paginaPronta();
   telaPronta();
@@ -417,8 +418,9 @@ const lembrarAcesso = (usuario, { conta }) => { acessoUsado(usuario).then((usado
 /** A tela de entrar. Quem nunca abriu o Varde neste aparelho passa antes pela apresentação. */
 function porta() {
   const mudar = telaLogin(norte, { aoApresentar: () => apresentar() });
-  const apresentar = () => abrirEntrada({ aoCriar: () => {}, aoEntrar: () => mudar('entrar', false) });
-  if (primeiraVez()) apresentar();
+  // quem pede para ver pode pular; na primeira vez, não
+  const apresentar = (obrigatoria = false) => abrirEntrada({ obrigatoria, aoCriar: () => {}, aoEntrar: () => mudar('entrar', false) });
+  if (primeiraVez()) apresentar(true);
 }
 
 let saiu = false;
