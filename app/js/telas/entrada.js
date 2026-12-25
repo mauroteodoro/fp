@@ -64,12 +64,11 @@ const DETALHE = { hora: 'Com 10 horas extras', ferias: '20 dias, com 1/3', decim
 // O app dentro do celular copia o de verdade (cabecalho.js, painel.js, extrato.js,
 // barra-telas em main.js), com pessoa e valores inventados: mudou lá, muda aqui.
 const ROSTO = seguro('<svg class="app-rosto" viewBox="0 0 40 40"><rect width="40" height="40" fill="#CFE0D6"/><path d="M11 20c-1-10 3-14 9-14s10 4 9 14l1 8H10z" fill="#4A3228"/><path d="M5 42c0-9 6-12 15-12s15 3 15 12z" fill="#2F7D5B"/><path d="M16.500 25h7v7a3.500 3.500 0 0 1-7 0z" fill="#D9A07C"/><ellipse cx="20" cy="19" rx="6.600" ry="8" fill="#E8B793"/><path d="M13 19c0-6 3-8 6-8 2 3 6 4 8 4v4c1-8-2-11-7-11s-8 3-7 11z" fill="#4A3228"/><path d="M17.300 22.300q2.700 2.300 5.400 0" fill="none" stroke="#9A5B45" stroke-width=".9" stroke-linecap="round"/></svg>');
-const ABAS = [['carteira', 'banco', 'Carteira'], ['extrato', 'movimentos', 'Extrato'], ['simulador', 'dinheiro', 'Simulador'], ['analise', 'pizza', 'Análise'], ['mais', 'grade', 'Mais']];
+const ABAS = [['carteira', 'banco', 'Carteira'], ['extrato', 'movimentos', 'Extrato'], ['novo'], ['simulador', 'dinheiro', 'Simulador'], ['mais', 'grade', 'Mais']];
 const comoNoApp = (titulo, aba, corpo) => html`<div class="app">
   <div class="app__topo">${ROSTO}<b>Olá, Ana!</b><i>${icone('busca', 18)}</i><i>${icone('olho', 18)}</i><span><em>${icone('sol', 16)}</em><em>${icone('lua', 16)}</em></span></div>
   <h2>${titulo}</h2>${corpo}
-  <div class="app__botoes"><i>${icone('mais', 22)}</i><b>${icone('microfone', 22)}Falar</b></div>
-  <div class="app__abas">${ABAS.map(([id, ic, nome]) => html`<span class="${id === aba ? 'agora' : ''}">${icone(id === aba && ['banco', 'movimentos', 'dinheiro'].includes(ic) ? `${ic}Cheio` : ic, 22)}${nome}</span>`)}</div></div>`;
+  <div class="app__abas">${ABAS.map(([id, ic, nome]) => (id === 'novo' ? html`<em>${icone('mais', 26)}</em>` : html`<span class="${id === aba ? 'agora' : ''}">${icone(id === aba && ['banco', 'movimentos', 'dinheiro'].includes(ic) ? `${ic}Cheio` : ic, 22)}${nome}</span>`))}</div></div>`;
 /** A janela que sobe por cima da Carteira, com o X, como no app. */
 const janelaNoApp = (titulo, corpo) => html`${comoNoApp('Carteira', 'carteira', '')}<div class="app-janela"><header><b>${titulo}</b><i>${icone('fechar', 18)}</i></header>${corpo}</div>`;
 const bancoNoApp = (id, nome, v) => html`<li>${selo(id)}<small>${nome}</small><b>R$ ${v}</b></li>`;
@@ -102,12 +101,12 @@ const PASSOS = [
   { id: 'logos', titulo: ['Seus bancos', 'e suas lojas'], texto: 'O Varde reconhece e mostra o logo de cada banco e de cada loja.', como: ['movimentos', 'Veja no Extrato'],
     tela: () => comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['mercado-livre', 'Mercado Livre', 'Compras · Itaú', '129,90'], ['netflix', 'Netflix', 'Lazer · Nubank', '44,90', '', '12', 'qui'], ['shopee', 'Shopee', 'Compras · Mercado Pago', '58,70', '', '11', 'qua'], ['spotify', 'Spotify', 'Lazer · Nubank', '23,90', '', '10', 'ter'], ['amazon', 'Amazon', 'Compras · Itaú', '89,00', '', '9', 'seg']].map(noExtrato)}</ul>`),
     solto: () => html`<div class="ent-cartao ent-logos" aria-hidden="true"><div>${[...LOGOS, ...LOGOS].map((id) => selo(id))}</div></div>` },
-  { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Comprou, pagou ou recebeu? Diga em voz alta e o Varde preenche para você.', como: ['microfone', 'Na Carteira, toque em Falar'],
+  { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Comprou, pagou ou recebeu? Diga em voz alta e o Varde preenche para você.', como: ['microfone', 'Toque no + e em Lançar falando'],
     tela: () => janelaNoApp('Novo gasto', html`<div class="ent-voz"><p data-frase><span class="ent-voz__dica">Toque e fale o que você comprou</span></p>
       <div class="ent-voz__onda" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => html`<i style="--i:${i};--h:${(0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}"></i>`)}</div></div>`),
     solto: () => html`<button type="button" class="ent-mic" data-falar-demo aria-label="Ouvir um exemplo">${icone('microfone', 30)}</button>
       <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Categoria', 'Casa'], ['Subcategoria', 'Eletrodomésticos']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
-  { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'A compra chega preenchida. O Varde não pede a senha do banco.', como: ['sino', 'Ligue em Configurações'],
+  { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'A compra chega preenchida. O Varde não pede a senha do banco.', como: ['sino', 'Ligue em Mais, Ajustes'],
     tela: () => html`<div class="ent-trava"><small>sexta-feira, 13 de março</small><strong>9:41</strong></div>
       <div class="ent-extrato">${comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['ifood', 'iFood', 'Alimentação · Nubank', '32,90', 'ent-nova'], ['uber', 'Uber', 'Transporte · Nubank', '18,40']].map(noExtrato)}
         <li class="entrou"><i>${icone('entrada', 18)}<small><b>13</b> sex</small></i><span><b>Salário</b><small>Itaú</small></span><span><b>+R$ 2.663,32</b><em>${icone('pagar', 12)}Recebido</em></span></li></ul>`)}</div>`,
@@ -124,8 +123,8 @@ const PASSOS = [
     tela: () => janelaNoApp('Próximos meses', html`<ul class="app-meses">${MESES.map((m, i) => { const nome = NOMES[m.nome]; return html`<li data-linha-mes="${i}"><b>${nome.charAt(0).toUpperCase() + nome.slice(1)}</b><b>R$ ${real(m.soma)}</b><small>${m.sobra < 0 ? `Gasta R$ ${-m.sobra} a mais do que entra` : `Sobra R$ ${m.sobra} no mês`}</small></li>`; })}</ul>`),
     solto: () => html`<div class="ent-cartao ent-meses"><p data-mes-diz aria-live="polite"></p>
       <div>${MESES.map((m, i) => html`<button type="button" data-mes="${i}" aria-pressed="false" aria-label="${NOMES[m.nome]}"><i class="${m.sobra < 0 ? 'falta' : ''}" style="--v:${Math.abs(m.sobra) / 250}"></i><span>${m.nome}</span></button>`)}</div></div>` },
-  { id: 'analise', titulo: ['Para onde foi', 'o dinheiro?'], texto: 'A Análise separa os gastos por categoria e compara com o mês passado.', como: ['pizza', 'Abra a Análise'],
-    tela: () => comoNoApp('Análise', 'analise', html`<div class="app-analise"><small>Gastos do mês</small><strong>R$ ${inteiro(TOTAL)}<small>,00</small></strong><div>${rosca()}<span data-fatia-diz></span></div></div>`),
+  { id: 'analise', titulo: ['Para onde foi', 'o dinheiro?'], texto: 'A Análise separa os gastos por categoria e compara com o mês passado.', como: ['pizza', 'Fica em Mais, Análise'],
+    tela: () => comoNoApp('Análise', 'mais', html`<div class="app-analise"><small>Gastos do mês</small><strong>R$ ${inteiro(TOTAL)}<small>,00</small></strong><div>${rosca()}<span data-fatia-diz></span></div></div>`),
     solto: () => html`<div class="ent-cartao ent-fatias">${FATIAS.map(([nome, v], i) => html`<button type="button" data-fatia="${i}" aria-pressed="false" style="--cor:${CORES[i]}"><i></i><span>${nome}</span><b>R$ ${inteiro(v)}</b></button>`)}</div>` },
   { id: 'mais', titulo: ['E ainda', 'tem mais'], texto: 'Simule quanto o seu dinheiro pode render e ganhe pontos por cuidar dele.', como: ['grade', 'Os dois ficam em Mais'],
     tela: () => html`<div data-painel="investir">${comoNoApp('Investimentos', 'mais', html`<div class="app-bloco"><small>Guardando R$ 100 por mês</small><ul class="app-rende">${[1, 5, 10].map((a) => html`<li><i style="--v:${Math.max(.06, rende(a) / rende(10)).toFixed(2)}"></i><b>R$ ${inteiro(Math.round(rende(a)))}</b><small>${a} ${a === 1 ? 'ano' : 'anos'}</small></li>`)}</ul><small>Exemplo com 10% ao ano, antes do imposto</small></div>`)}</div>

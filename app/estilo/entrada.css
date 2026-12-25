@@ -186,12 +186,11 @@
 .app-medalhas li { display: grid; justify-items: center; gap: calc(var(--p) * 8); font-size: calc(var(--p) * 13); text-align: center; }
 .app-medalhas i { width: calc(var(--p) * 72); height: calc(var(--p) * 72); }
 .app-medalhas svg { width: calc(var(--p) * 24); height: calc(var(--p) * 24); }
-.app__botoes { position: absolute; right: calc(var(--p) * 18); bottom: calc(var(--p) * 98); display: flex; gap: calc(var(--p) * 10); }
-.app__botoes > * { display: flex; align-items: center; justify-content: center; gap: calc(var(--p) * 8); height: calc(var(--p) * 56); min-width: calc(var(--p) * 56); border-radius: 99px; background: var(--folha); box-shadow: 0 0 0 1px var(--borda), 0 .6em 1.4em -.6em rgba(0, 0, 0, .4); }
-.app__botoes b { padding: 0 calc(var(--p) * 22); font-size: calc(var(--p) * 16); font-weight: 500; background: var(--tinta); color: var(--sobre-tinta); }
 .app__abas { position: absolute; left: 0; right: 0; bottom: 0; display: flex; padding: calc(var(--p) * 14) calc(var(--p) * 6) calc(var(--p) * 26); background: var(--noite); }
 :root[data-tema="escuro"] .app__abas { background: #0D0C0C; }
 .app__abas span { flex: 1; display: grid; justify-items: center; gap: calc(var(--p) * 6); font-size: calc(var(--p) * 11); color: var(--texto-2); }
+.app__abas em { flex: 0 0 auto; display: grid; place-items: center; width: calc(var(--p) * 54); height: calc(var(--p) * 54); margin: calc(var(--p) * -6) calc(var(--p) * 8); border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); }
+.app__abas em svg { width: calc(var(--p) * 26); height: calc(var(--p) * 26); }
 .app__abas .agora { color: var(--texto); font-weight: 600; }
 .app__abas .agora :is(path, rect) { fill: currentColor; }
 .app-janela { position: absolute; inset: calc(var(--p) * 44) 0 0; padding: calc(var(--p) * 14) calc(var(--p) * 20) 0; border-radius: calc(var(--p) * 30) calc(var(--p) * 30) 0 0; background: var(--folha); box-shadow: 0 0 0 40em rgba(0, 0, 0, .28); }
