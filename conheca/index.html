@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vard: saiba quanto você pode gastar</title>
+  <meta name="description" content="O Vard junta suas contas, seu salário e suas despesas e mostra quanto dá para gastar sem apertar os próximos meses.">
+  <!-- Os amigos recebem o link; o Google ainda não. Para aparecer na busca, tirar esta linha e liberar no robots.txt (tools/publicar.mjs). -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#F2EFE8">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:site_name" content="Vard">
+  <meta property="og:title" content="Saiba quanto você pode gastar">
+  <meta property="og:description" content="Suas contas, seu salário e suas despesas em um app só. Com clareza, sem planilha.">
+  <meta property="og:url" content="https://app.vard-app.workers.dev/conheca/">
+  <meta property="og:image" content="https://app.vard-app.workers.dev/conheca/capa.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../app/marca/vard.svg?v=8" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../app/marca/icones/apple-touch-icon.png?v=8" sizes="180x180">
+  <link rel="preload" href="../app/fonte/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="conheca.css">
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="module" src="conheca.js"></script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logotipo" viewBox="0 0 2030 655"><path d="M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6ZM204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8ZM18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5ZM856 139C998 139 1114 255 1114 397C1114 539 998 655 856 655C714 655 598 539 598 397C598 255 714 139 856 139ZM856 253C776 253 712 317 712 397C712 477 776 541 856 541C936 541 1000 477 1000 397C1000 317 936 253 856 253ZM1000 147H1114V647H1000ZM1174 147H1474V261H1374A86 86 0 0 0 1288 347V647H1174ZM1772 139C1914 139 2030 255 2030 397C2030 539 1914 655 1772 655C1630 655 1514 539 1514 397C1514 255 1630 139 1772 139ZM1772 253C1692 253 1628 317 1628 397C1628 477 1692 541 1772 541C1852 541 1916 477 1916 397C1916 317 1852 253 1772 253ZM1916 0H2030V647H1916Z"/></symbol>
+  <symbol id="p-base" viewBox="0 0 680 647"><path d="M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6Z"/></symbol>
+  <symbol id="p-meio" viewBox="0 0 680 647"><path d="M204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8Z"/></symbol>
+  <symbol id="p-topo" viewBox="0 0 680 647"><path d="M18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z"/></symbol>
+  <symbol id="marco" viewBox="0 0 680 647"><use href="#p-base"/><use href="#p-meio"/><use href="#p-topo"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="barras" viewBox="0 0 66 14"><path d="M1 9.5h2v3H1zM5 7h2v5.5H5zM9 4.500h2v8H9zM13 2h2v10.5h-2z"/><path d="M28 3.200c2.400 0 4.600 1 6.200 2.500l1.100-1.200A10.600 10.600 0 0 0 28 1.600c-2.800 0-5.400 1.100-7.300 2.900l1.100 1.200A9 9 0 0 1 28 3.200Zm0 3.700c1.400 0 2.700.500 3.700 1.400l1.100-1.200A7.100 7.100 0 0 0 28 5.200c-1.900 0-3.600.700-4.800 1.900l1.100 1.200c1-.900 2.300-1.400 3.700-1.400Zm0 3.500-2 2.100 2 .1 2-.1Z"/><path d="M44 2.500h15a2.500 2.500 0 0 1 2.500 2.500v4.500A2.500 2.500 0 0 1 59 12H44a2.500 2.500 0 0 1-2.500-2.500V5A2.500 2.500 0 0 1 44 2.500Z" opacity=".35"/><path d="M44.600 4h11.900a1.100 1.100 0 0 1 1.100 1.100v4.300a1.100 1.100 0 0 1-1.100 1.100H44.600a1.100 1.100 0 0 1-1.100-1.100V5.100A1.100 1.100 0 0 1 44.600 4ZM62.500 5.800v2.900c.700-.300 1-.800 1-1.450s-.3-1.150-1-1.450Z"/></symbol>
+</svg>
+
+<header class="topo">
+  <a class="topo__marca" href="#inicio" aria-label="Vard, início"><svg><use href="#logotipo"/></svg></a>
+  <nav aria-label="Seções"><a href="#como">Como funciona</a><a href="#voz">Por voz</a><a href="#salario">Salário</a><a href="#seguranca">Segurança</a></nav>
+  <a class="botao botao--p" href="../app/">Abrir o Vard</a>
+</header>
+
+<main>
+<section class="heroi" id="inicio">
+  <div class="heroi__texto">
+    <h1>Saiba quanto você pode gastar</h1>
+    <p>O Vard junta suas contas, seu salário e suas despesas e mostra se o mês fecha. Com clareza, sem planilha.</p>
+    <div class="acoes"><a class="botao" href="../app/">Começar grátis</a><a class="botao botao--claro" href="#como">Como funciona</a></div>
+  </div>
+  <div class="paisagem" aria-hidden="true">
+    <i class="sol" data-fundo=".28"></i>
+    <svg class="serra" data-fundo=".2" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice"><path fill="#EBD3B2" d="M0 250C120 210 190 150 300 160S470 240 560 215 720 90 830 110s170 120 270 105 150-105 250-95 160 90 250 70V500H0Z"/></svg>
+    <svg class="serra" data-fundo=".12" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice"><path fill="#D3AE86" d="M0 330C90 300 170 235 290 245s160 95 280 80 170-110 290-105 170 120 300 100 170-90 260-80 110 45 180 35V500H0Z"/><g fill="#B98F68"><use href="#marco" x="1296" y="203" width="38" height="36"/></g></svg>
+    <svg class="serra" data-fundo=".05" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice"><path fill="#94694A" d="M0 385c130-45 220-70 350-55s200 75 340 60 240-95 390-80 210 70 320 50 140-40 200-35V500H0Z"/><g fill="#6E4A33"><use href="#marco" x="1126" y="249" width="64" height="61"/></g></svg>
+    <svg class="serra serra--frente" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice"><path fill="#2A2622" d="M0 420c150-32 300-38 470-14s330 52 560 30 400-50 570-26V500H0Z"/></svg>
+    <div class="marco"><svg style="--i:0"><use href="#p-base"/></svg><svg style="--i:1"><use href="#p-meio"/></svg><svg style="--i:2"><use href="#p-topo"/></svg></div>
+  </div>
+  <div class="heroi__fone"><div class="fone" data-giro><div class="marco marco--celular" aria-hidden="true"><svg style="--i:0"><use href="#p-base"/></svg><svg style="--i:1"><use href="#p-meio"/></svg><svg style="--i:2"><use href="#p-topo"/></svg></div><div class="fone__tela"><div class="fone__barra"><b>9:41</b><svg><use href="#barras"/></svg></div><img src="telas/inicio-claro.webp" width="780" height="1608" alt="Tela Carteira do Vard: você tem hoje R$ 6.710,30, com R$ 4.010,30 livres e R$ 2.700,00 guardados" fetchpriority="high"></div></div></div>
+</section>
+
+<section class="passeio" id="como">
+  <div class="passeio__preso"><div class="fone"><div class="fone__tela"><div class="fone__barra"><b>9:41</b><svg><use href="#barras"/></svg></div><div class="fone__pilha" data-pilha></div></div></div></div>
+  <div class="passeio__passos">
+    <article data-tela="inicio-claro"><h2>Quanto você tem, de verdade</h2><p>O saldo de todas as contas em um número só, separado em dois: o que está livre e o que já está guardado para uma meta.</p></article>
+    <article data-tela="conta-claro" data-janela><h2>Quanto cabe gastar hoje</h2><p>O Vard olha os próximos meses, acha o mais apertado e diz quanto dá para gastar sem faltar nele. A conta fica aberta para você conferir.</p></article>
+    <article data-tela="extrato-claro"><h2>O que falta pagar neste mês</h2><p>Entradas, saídas e o que ainda vai vencer. Aluguel, parcelas e faturas de cartão entram no mês certo, sem você lembrar.</p></article>
+    <article data-tela="analise-claro"><h2>Para onde o dinheiro foi</h2><p>Cada gasto na sua categoria, comparado com o mês passado. Dá para ver em segundos o que pesou.</p></article>
+    <article data-tela="metas-claro"><h2>Quanto guardar por mês</h2><p>Diga o que você quer e para quando. O Vard mostra quanto separar por mês e se as sobras até lá dão conta.</p></article>
+  </div>
+</section>
+
+<section data-escuro class="voz" id="voz">
+  <div class="voz__texto"><h2>Fale o gasto. O Vard preenche.</h2><p>Diga do seu jeito. Ele separa o valor, a categoria, a data e a forma de pagamento, e você só confirma. Teste aqui, com o mesmo entendimento do app:</p></div>
+  <div class="voz__cena">
+    <form class="voz__campo" data-voz>
+      <div class="onda" aria-hidden="true"></div>
+      <label class="sr" for="frase">Escreva um gasto como você falaria</label>
+      <textarea id="frase" rows="2" maxlength="120" autocomplete="off" enterkeyhint="done">Mercado 84 reais no Pix</textarea>
+      <div class="voz__exemplos"><button type="button">Mercado 84 reais no Pix</button><button type="button">Gasolina cinquenta reais ontem no débito</button><button type="button">Geladeira mil e duzentos em dez vezes no crédito</button><button type="button">Recebi 180 reais de um bolo</button></div>
+    </form>
+    <output class="recibo" for="frase" aria-live="polite">
+      <span class="recibo__tipo" data-c="tipo">Gasto</span><b class="recibo__valor" data-c="valor">R$ 84,00</b>
+      <dl><div><dt>Descrição</dt><dd data-c="descricao">Mercado</dd></div><div><dt>Categoria</dt><dd data-c="categoria">Alimentação, Supermercado</dd></div><div><dt data-c="rotulo">Pagamento</dt><dd data-c="como">Pix</dd></div><div><dt>Data</dt><dd data-c="data">Hoje</dd></div></dl>
+    </output>
+  </div>
+</section>
+
+<section class="aviso" id="avisos">
+  <div class="aviso__texto"><h2>O banco avisou? Já está no Vard.</h2>
+    <p>No iPhone, o app Atalhos entrega ao Vard as notificações do seu banco. A compra chega com valor, loja e categoria, e só entra depois do seu toque em Lançar.</p>
+    <p class="menor">Precisa do iOS 27 ou mais novo. O Vard mostra como ligar, passo a passo. Propaganda fica de fora.</p></div>
+  <div class="aviso__cena" data-cena>
+    <div class="fone"><div class="fone__tela bloqueio"><div class="fone__barra"><b></b><svg><use href="#barras"/></svg></div>
+      <div class="bloqueio__dia">Sexta, 16 de outubro</div><div class="bloqueio__hora">9:41</div>
+      <div class="notif"><span class="notif__ic"><svg viewBox="0 0 96 96"><path d="M30 48a18 18 0 1 0 18-18M48 48h.1" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/></svg></span><span><b>Conta digital</b><small>agora</small><span>Compra aprovada no débito: R$ 32,90 em PADARIA DA PRAÇA</span></span></div>
+      <img class="cena-1" src="telas/chegou-claro.webp" width="780" height="1608" loading="lazy" alt=""><img class="cena-2" src="telas/conferir-claro.webp" width="780" height="1608" loading="lazy" alt="Vard mostrando a compra na Padaria da Praça, R$ 32,90, com os botões Lançar, Editar e Ignorar">
+      <i class="dedo"></i></div></div>
+  </div>
+</section>
+
+<section class="salario" id="salario">
+  <div class="salario__texto"><h2>Do salário no papel ao que cai na conta</h2><p>O simulador calcula INSS, imposto de renda, vale, horas extras, férias e 13º, e mostra quanto sobra de cada pagamento. Quem é PJ ou autônomo usa com ganhos que mudam todo mês.</p></div>
+  <form class="folha" data-salario onsubmit="return false">
+    <div class="folha__campos">
+      <label for="bruto">Salário bruto</label>
+      <div class="folha__valor"><span>R$</span><input id="bruto" inputmode="numeric" autocomplete="off" value="2.900,00"></div>
+      <input id="faixa" type="range" min="1600" max="12000" step="50" value="2900" aria-label="Arraste para mudar o salário bruto">
+      <fieldset><legend>Dependentes</legend><div class="folha__dep"><label><input type="radio" name="dep" value="0" checked><span>0</span></label><label><input type="radio" name="dep" value="1"><span>1</span></label><label><input type="radio" name="dep" value="2"><span>2</span></label><label><input type="radio" name="dep" value="3"><span>3</span></label></div></fieldset>
+    </div>
+    <div class="folha__conta" aria-live="polite">
+      <span>Você recebe</span><b data-s="liquido">R$ 2.663,32</b>
+      <div class="fatias" aria-hidden="true"><i data-f="liquido"></i><i data-f="inss"></i><i data-f="irrf"></i></div>
+      <dl><div><dt>INSS</dt><dd data-s="inss">R$ 236,68</dd></div><div><dt>Imposto de renda</dt><dd data-s="irrf">Isento</dd></div></dl>
+      <p class="menor">Estimativa com as tabelas de <span data-s="ano">2026</span>, sem vale nem outros descontos. No app entram os seus.</p>
+    </div>
+  </form>
+</section>
+
+<section class="conversa" id="assistente">
+  <div class="conversa__texto"><h2>Pergunte antes de comprar</h2><p>O assistente responde com os seus números, não com conselho pronto. Escolha se ele fala com carinho ou sem rodeios.</p><p class="menor">Pode usar inteligência artificial, que dá para desligar, e pode errar. Nada é lançado sem você confirmar.</p></div>
+  <ol class="falas" data-falas>
+    <li class="eu">Quanto gastei com alimentação este mês?</li>
+    <li>Neste mês você gastou <b>R$ 507,72</b> com alimentação, em 3 lançamentos.</li>
+    <li class="eu">Posso comprar 600 em 6 vezes?</li>
+    <li>Cabe: 6 vezes de <b>R$ 100,00</b>, e nenhum mês fica no vermelho. Custa 7 dias de trabalho seus.</li>
+  </ol>
+</section>
+
+<section class="claro-escuro" data-modo="claro">
+  <div class="ce__texto"><h2>No celular ou na tela grande</h2><p>A mesma conta em qualquer aparelho, no claro ou no escuro.</p>
+    <div class="modo" role="group" aria-label="Aparência"><button type="button" data-tema="claro" aria-pressed="true">Claro</button><button type="button" data-tema="escuro" aria-pressed="false">Escuro</button></div></div>
+  <div class="ce__cena">
+    <div class="note"><div class="note__tela"><img src="telas/pc-inicio-claro.webp" width="1800" height="1125" loading="lazy" alt="Vard no computador, com menu ao lado, saldo, contas, categorias e quanto pode gastar"><img class="troca" src="telas/pc-inicio-escuro.webp" width="1800" height="1125" loading="lazy" alt=""></div><i></i></div>
+    <div class="fone"><div class="fone__tela"><div class="fone__barra"><b>9:41</b><svg><use href="#barras"/></svg></div><img src="telas/inicio-claro.webp" width="780" height="1608" loading="lazy" alt="Vard no celular"><div class="troca troca--fone"><div class="fone__barra"><b>9:41</b><svg><use href="#barras"/></svg></div><img src="telas/inicio-escuro.webp" width="780" height="1608" loading="lazy" alt=""></div></div></div>
+  </div>
+</section>
+
+<section data-escuro class="mais" id="mais">
+  <h2>E ainda tem</h2>
+  <div class="mais__fila">
+    <figure><div class="fone"><div class="fone__tela"><div class="fone__barra"><b>9:41</b><svg><use href="#barras"/></svg></div><img src="telas/cartoes-escuro.webp" width="780" height="1608" loading="lazy" alt=""></div></div><figcaption><b>Cartões</b>Fatura, limite e a compra no mês certo.</figcaption></figure>
+    <figure><div class="fone"><div class="fone__tela"><div class="fone__barra"><b>9:41</b><svg><use href="#barras"/></svg></div><img src="telas/calendario-escuro.webp" width="780" height="1608" loading="lazy" alt=""></div></div><figcaption><b>Calendário</b>O que entra e o que vence, dia a dia.</figcaption></figure>
+    <figure><div class="fone"><div class="fone__tela"><div class="fone__barra"><b>9:41</b><svg><use href="#barras"/></svg></div><img src="telas/conquistas-escuro.webp" width="780" height="1608" loading="lazy" alt=""></div></div><figcaption><b>Conquistas</b>Pontos e medalhas por manter o hábito.</figcaption></figure>
+  </div>
+</section>
+
+<section class="seguranca" id="seguranca">
+  <h2>O Vard não pede a senha do seu banco</h2>
+  <ul>
+    <li><b>Ele não mexe no seu dinheiro</b>O Vard não se conecta às suas contas nem faz pagamentos. Você informa, ele organiza.</li>
+    <li><b>Sem anúncio e sem venda de dados</b>Seus registros servem para o app funcionar para você.</li>
+    <li><b>PIN e Face ID</b>Dá para trancar a tela do app no seu aparelho.</li>
+    <li><b>Seus dados saem com você</b>Baixe uma cópia ou apague a conta quando quiser, em Configurações.</li>
+  </ul>
+</section>
+
+<section data-escuro class="fim">
+  <div class="fim__texto">
+  <div class="noite" aria-hidden="true"><i class="lua"></i>
+    <svg class="serra" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice"><path fill="#1B1A1B" d="M0 330C90 300 170 235 290 245s160 95 280 80 170-110 290-105 170 120 300 100 170-90 260-80 110 45 180 35V500H0Z"/><path fill="#121112" d="M0 385c130-45 220-70 350-55s200 75 340 60 240-95 390-80 210 70 320 50 140-40 200-35V500H0Z"/><path d="M800 500c-60-22 74-40 26-62s-70-30-26-62" fill="none" stroke="#E9B45C" stroke-width="3.5" stroke-linecap="round" stroke-dasharray=".1 13"/><g fill="#E9B45C"><use href="#marco" x="761" y="296" width="78" height="74"/></g></svg></div>
+    <h2>Comece hoje, sem pagar nada</h2>
+    <p>O nome vem do nórdico <i lang="is">varða</i>: o marco de pedras que mostrava o caminho antes dos mapas.</p>
+    <a class="botao botao--claro" href="../app/">Abrir o Vard</a>
+    <ol class="instalar"><li><b>Abra no Safari</b>É um site que vira app. Não precisa de loja.</li><li><b>Toque em Compartilhar</b>É o quadrado com a seta para cima.</li><li><b>Adicionar à Tela de Início</b>O ícone do Vard aparece junto dos outros.</li></ol>
+    <p class="menor">No Android, abra no Chrome e escolha Adicionar à tela inicial. No computador, é só abrir.</p>
+  </div>
+  <footer><svg role="img" aria-label="Vard"><use href="#logotipo"/></svg><nav aria-label="Informações"><button type="button" data-legal="TERMOS">Termos de Uso</button><button type="button" data-legal="PRIVACIDADE">Privacidade</button></nav>
+    <p>Hoje o Vard é gratuito, para maiores de 18 anos. As telas mostram uma pessoa e contas inventadas. Os cálculos são estimativas.</p></footer>
+</section>
+</main>
+<dialog class="legal" aria-labelledby="legal-titulo"><form method="dialog"><button aria-label="Fechar">×</button></form><div data-legal-texto></div></dialog>
+</body>
+</html>
