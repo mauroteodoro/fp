@@ -495,7 +495,11 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     const folhaEl = folha.el.querySelector('.folha');
     if (antes && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const tempo = { duration: 280, easing: 'cubic-bezier(.22, .9, .28, 1)' };
-      folhaEl.animate([{ height: `${antes}px` }, { height: `${folhaEl.offsetHeight}px` }], tempo);
+      const depois = folhaEl.offsetHeight;
+      // crescendo, a folha fica por um instante menor que o conteúdo: sem isto a barra de rolagem aparecia e sumia, e a largura pulava
+      if (folhaEl.scrollHeight <= folhaEl.clientHeight) folhaEl.style.overflowY = 'hidden';
+      const cresce = folhaEl.animate([{ height: `${antes}px` }, { height: `${depois}px` }], tempo);
+      cresce.finished.catch(() => {}).then(() => { if (folhaEl.getAnimations().every((x) => x === cresce || x.playState === 'finished')) folhaEl.style.overflowY = ''; });
       folha.corpo.animate([{ opacity: 0, transform: `translateX(${28 * lado}px)` }, { opacity: 1, transform: 'none' }], tempo);
     }
     // com teclado de verdade, já dá para ir digitando; no celular o teclado só sobe quando a pessoa toca
