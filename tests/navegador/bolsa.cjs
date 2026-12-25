@@ -35,7 +35,7 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel} .grafico__t
     await semVazar(pg, '.investimentos', n);
     await print(pg, `${n}-1-vazia`, true);
     await pg.click('label:has(input[value=fii])');
-    conferir((await textos(pg, '.bol-lista b'))[0] === 'FUND11' && await pg.locator('.bolsa').count() === 1, `${n}: fundos imobiliários`);
+    conferir((await textos(pg, '.bol-nome b'))[0] === 'FUND11' && await pg.locator('.bolsa').count() === 1, `${n}: fundos imobiliários`);
     // Busca, abre e acompanha
     await pg.fill('[name=papel]', 'exemplo de energia');
     conferir(await pg.locator('.bol-lista li').count() === 1, `${n}: busca pelo nome`);
@@ -81,7 +81,7 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel} .grafico__t
     await pg.click('[data-acompanhar]'); await pg.waitForSelector('.folha', { state: 'detached' });
     // a lista inteira vem com o app: empresas menores e ETFs também aparecem
     await pg.fill('[name=papel]', 'hilton worldwide'); await pg.waitForSelector('[data-papel="NASDAQ:HLT"]');
-    await pg.fill('[name=papel]', 'VOO'); conferir((await textos(pg, '.bol-lista b'))[0] === 'VOO', `${n}: ETF`);
+    await pg.fill('[name=papel]', 'VOO'); conferir((await textos(pg, '.bol-nome b'))[0] === 'VOO', `${n}: ETF`);
     await pg.fill('[name=papel]', '');
     conferir(/TSLATesla/.test(await texto(pg, '[data-meus]')), `${n}: acompanha nos Estados Unidos`);
     await semVazar(pg, '.investimentos', `${n} EUA`);

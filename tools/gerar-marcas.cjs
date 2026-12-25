@@ -4,7 +4,7 @@
 //   node tools/gerar-marcas.cjs <pasta com simple-icons-16, simple-icons-13, simple-icons-9, iconify-logos, us-stock-logos e b3> [marcas|acoes]
 // Fontes: npm simple-icons 16.41.0, 13.0.0 e 9.0.0 (CC0), @iconify-json/logos (CC0), us-stock-logos
 // (ferramenta MIT) e os logos que a brapi.dev devolve com cada papel da B3 (b3/<código>.svg).
-// Os que não estão nessas coleções ficam em tools/marcas/<id>.(svg|png), com a origem em
+// Os que não estiverem nessas coleções entram em tools/marcas/<id>.(svg|png), com a origem em
 // tools/marcas/ORIGENS.md. As marcas são dos donos delas.
 const { chromium } = require('playwright');
 const fs = require('fs');
