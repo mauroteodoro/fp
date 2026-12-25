@@ -12,7 +12,7 @@ command = "npm run publicar"
 [assets]
 directory = "./publicado"
 binding = "ASSETS"
-run_worker_first = ["/ia", "/ouvir", "/lancar", "/bolsa", "/logo/*", "/pesquisa", "/pesquisa/totais", "/cota", "/avisos/*"] # o resto sai direto, sem passar pelo servidor
+run_worker_first = ["/ia", "/ouvir", "/lancar", "/bolsa", "/logo/*", "/pesquisa", "/pesquisa/totais", "/cota", "/pessoas", "/pessoas/*", "/avisos/*"] # o resto sai direto, sem passar pelo servidor
 
 # a IA do assistente (servidor/app.js), no plano grátis
 [ai]
@@ -25,6 +25,10 @@ service = "avisos"
 
 # o Ibovespa (servidor/bolsa.js) pede o segredo BRAPI_TOKEN, a chave grátis de
 # brapi.dev. Ele fica só no painel da Cloudflare, nunca aqui.
+
+# quem usa o Vard (servidor/pessoas.js) pede o segredo FIREBASE_ADMIN: o conteúdo do arquivo
+# .json de uma conta de serviço do Firebase (Configurações do projeto, Contas de serviço,
+# Gerar nova chave privada). Ele abre o banco inteiro: fica só no painel da Cloudflare.
 
 # a pesquisa de público (servidor/pesquisa.js). Só quem tem o e-mail do segredo DONO
 # (npx wrangler secret put DONO) vê os totais; sem ele, ninguém vê.

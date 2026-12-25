@@ -18,6 +18,7 @@ Cada merge na `main` vai para o ar pela Cloudflare (`wrangler.toml`), em https:/
 - `app/js/telas/` e `app/js/ui/`: telas e componentes; `app/estilo/`: visual (tokens em `tokens.css`).
 - `app/js/textos/legais.js`: Termos de Uso e Política de Privacidade. Mudou para onde um dado vai, muda aqui, com uma `VERSAO` nova.
 - `servidor/pesquisa.js`: a pesquisa de público, sem nome nem e-mail. Os totais só abrem para o e-mail do segredo `DONO` (`npx wrangler secret put DONO`).
+- `servidor/pessoas.js`: quantos usam o Vard (tela Comunidade, para todos) e o controle do dono: a lista de cadastros, congelar e apagar. Quem é o dono sai do segredo `DONO`, conferido no servidor. Precisa do segredo `FIREBASE_ADMIN` (o `.json` de uma conta de serviço do Firebase), só no painel da Cloudflare.
 - `tests/motor/`: testes dos cálculos (`npm test`, só precisa do Node 20+). Alguns comparam com o código do app antigo, guardado em `tests/legado/` só para isso.
 - `firestore-caixa.rules`: trecho que as regras do Firestore precisam ter para o Vard receber as notificações do banco pelo app Atalhos.
 - `tests/navegador/`: conferências das telas com Firebase falso (precisam do Playwright). `sincronia.cjs` usa dois aparelhos na mesma conta e conta as leituras.

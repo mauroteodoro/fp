@@ -29,6 +29,7 @@ import { montarCategorias } from './telas/categorias.js';
 import { montarBackup } from './telas/backup.js';
 import { montarConquistas } from './telas/conquistas.js';
 import { montarSobre } from './telas/sobre.js';
+import { montarComunidade } from './telas/comunidade.js';
 import { montarLegal, pedirAceite } from './telas/legais.js';
 import { aceitou, guardarAceite, reenviarAceite } from './dados/aceite.js';
 import { abrirPesquisa, convitePesquisa } from './telas/pesquisa.js';
@@ -91,7 +92,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -101,7 +102,7 @@ let dadosAtuais = null;
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais", direto ou pelos Ajustes. */
-const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'conquistas', 'ajustes', 'categorias', 'notificacoes', 'backup', 'sobre', 'termos', 'privacidade'];
+const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'conquistas', 'ajustes', 'categorias', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
 
 /** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
 const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['conquistas', 'medalha']];
@@ -213,6 +214,7 @@ function mostrarTela() {
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
   else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);
   else if (atual === 'notificacoes') montarNotificacoes(caixa, dadosAtuais);
+  else if (atual === 'comunidade') montarComunidade(caixa);
   else if (atual === 'sobre') montarSobre(caixa);
   else if (atual === 'termos' || atual === 'privacidade') montarLegal(caixa, atual);
   else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { sair });

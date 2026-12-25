@@ -2,6 +2,7 @@
 // e-mail e senha) e, para quem já tem, entrar. Ver js/firebase.js.
 import { conteudoSobre } from './sobre.js';
 import { linhaDoAceite, abrirLegal } from './legais.js';
+import { RESPONSAVEL } from '../textos/legais.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { html, montar, avisar, seguro, $ } from '../ui/dom.js';
@@ -19,7 +20,7 @@ const ERROS = {
   'auth/wrong-password': 'E-mail ou senha incorretos.',
   'auth/user-not-found': 'E-mail ou senha incorretos.',
   'auth/invalid-email': 'Esse e-mail não parece válido.',
-  'auth/user-disabled': 'Esta conta está desativada.',
+  'auth/user-disabled': `Esta conta está congelada. Seus dados continuam guardados. Para voltar a usar, escreva para ${RESPONSAVEL.email}.`,
   'auth/too-many-requests': 'Muitas tentativas. Espere um pouco e tente de novo.',
   'auth/network-request-failed': 'Sem conexão. Confira a internet e tente de novo.',
   'auth/popup-blocked': 'O navegador bloqueou a janela de login. Libere janelas para este site e tente de novo.',

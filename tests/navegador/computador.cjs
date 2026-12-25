@@ -4,7 +4,7 @@
 const { preparar } = require('./comum.cjs');
 
 const MENU = ['inicio', 'extrato', 'salario', 'analise', 'calendario', 'investimentos', 'contas', 'cartoes', 'metas', 'conquistas', 'ajustes'];
-const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoes', 'termos', 'privacidade'];
+const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'comunidade', 'sobre', 'notificacoes', 'termos', 'privacidade'];
 
 /** Linhas de borda reta encostadas no canto redondo de um cartão que não as recorta: o fundo do mouse apareceria por fora. */
 async function cantosVazando(pg) {

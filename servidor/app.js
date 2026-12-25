@@ -2,7 +2,7 @@
 // dos "assets"; só /ia (a IA do assistente), /ouvir (a fala vira texto) e /lancar (limpa um lançamento falado), na Cloudflare
 // (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra), /bolsa (as
 // cotações, servidor/bolsa.js), /logo (os logos dos papéis da B3), /pesquisa (a pesquisa de público,
-// servidor/pesquisa.js), /cota (quanto da IA resta a cada um, servidor/cota.js) e /avisos (a notificação do banco que vem do Android) passam por aqui.
+// servidor/pesquisa.js), /pessoas (quantos usam e o controle do dono, servidor/pessoas.js), /cota (quanto da IA resta a cada um, servidor/cota.js) e /avisos (a notificação do banco que vem do Android) passam por aqui.
 //
 // O que chega: a conversa, a fala e os números que o app montou no aparelho. Nada é
 // guardado nem registrado aqui, e a Cloudflare não treina modelos com isso
@@ -12,6 +12,7 @@
 import { cotacoes, logo } from './bolsa.js';
 import { atenderPesquisa } from './pesquisa.js';
 import { cota, comMedidor } from './cota.js';
+import { atenderPessoas } from './pessoas.js';
 import { CATEGORIAS_PADRAO } from '../app/js/dados/categorias.js';
 
 export { Pesquisa } from './pesquisa.js';
@@ -323,6 +324,13 @@ async function pesquisa(pedido, env) {
   return atenderPesquisa(pedido, env, cracha);
 }
 
+async function pessoas(pedido, env) {
+  const cracha = await lerCracha(crachaDe(pedido));
+  if (!cracha) return responder({ erro: 'entrar' }, 401);
+  if (rapidoDemais(cracha.sub)) return responder({ erro: 'devagar' }, 429);
+  return atenderPessoas(pedido, env, cracha, PROJETO);
+}
+
 async function bolsa(pedido, env) {
   const { nao } = await receber(pedido, 100);
   if (nao) return nao;
@@ -358,7 +366,7 @@ export default {
     if (papel) return logoDoPapel(pedido, papel);
     const [, caminho] = new URL(pedido.url).pathname.match(DO_ANDROID) || [];
     if (caminho) return avisoDoAndroid(pedido, env, caminho);
-    const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa, '/cota': minhaCota }[new URL(pedido.url).pathname];
+    const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa, '/cota': minhaCota, '/pessoas': pessoas, '/pessoas/lista': pessoas, '/pessoas/congelar': pessoas, '/pessoas/apagar': pessoas }[new URL(pedido.url).pathname];
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },
 };
