@@ -118,8 +118,6 @@
 .cheg__acoes--duas { grid-template-columns: 3fr 2fr; }
 .cheg__acoes .botao { padding: 0 8px; }
 .cheg-barradas { justify-self: center; display: block; margin: 0 auto; min-height: 44px; padding: 0 12px; font-size: 13.5px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }
-.cheg-tela__fim { display: flex; justify-content: space-between; }
-.cheg-tela__fim button { min-height: 44px; font-size: 13.5px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }
 .mudou p { max-width: 34ch; }
 
 /* Termos de Uso e Política de Privacidade (telas/legais.js) */
