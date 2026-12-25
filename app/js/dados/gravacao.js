@@ -153,7 +153,9 @@ function aplicarPassos(dados, passos) {
 
 function despachar(dados, passos, id) {
   if (!passos.length) return;
-  const backup = garantirBackup(dados);
+  // tema, tom e afins não mexem em nada que o backup guarde: não vale um retrato da conta
+  const soPreferencias = passos.every((p) => p.tipo === 'campos' && Object.keys(p.dados).every((k) => k === 'preferencias'));
+  const backup = soPreferencias ? Promise.resolve() : garantirBackup(dados);
   backup.catch(() => { /* quem trata é a fila */ });
   const desfazer = aplicarPassos(dados, passos);
   enfileirar(dados.uid, passos, { antes: () => backup, desfazer, id });
@@ -209,7 +211,7 @@ export async function gravarContas(dados, { docs = [], apagar = [] }) {
 
 /** Campos do documento principal que o Norte pode gravar (mesmos do syncToFirebase do app atual). */
 // Os CAMPOS_NORTE são só do Norte (dez/2026); o app antigo grava com merge e não os apaga.
-const CAMPOS_RAIZ = ['configHolerite', 'saldoBaseMensal', 'orcamentos', 'perfil', 'caixaNotificacoes', 'pesquisa', ...CAMPOS_NORTE]; // a chave da caixa e o aceite da pesquisa não vão para o backup
+const CAMPOS_RAIZ = ['configHolerite', 'saldoBaseMensal', 'orcamentos', 'perfil', 'caixaNotificacoes', 'pesquisa', 'preferencias', ...CAMPOS_NORTE]; // a chave da caixa, o aceite da pesquisa e as preferências não vão para o backup
 
 /**
  * Grava campos do documento principal (userData/{uid}), cada um inteiro, com

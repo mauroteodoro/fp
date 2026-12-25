@@ -18,7 +18,7 @@ import { comoInstalar, tocarInstalar, instalarComAviso, dispensarInstalar } from
 
 const VISTA = 'norte:entrada';
 // o que não prova que alguém já usou o app: nasce sozinho ou é de quem desenvolve
-const NAO_CONTA = ['norte:tema', 'norte:sw', 'norte:instalar', VISTA];
+const NAO_CONTA = ['norte:tema', 'norte:tema-auto', 'norte:sw', 'norte:instalar', VISTA];
 
 export const marcarEntradaVista = () => { try { localStorage.setItem(VISTA, '1'); } catch { /* sem armazenamento */ } };
 const viu = () => { try { return !!localStorage.getItem(VISTA); } catch { return true; } };

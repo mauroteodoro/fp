@@ -1,8 +1,11 @@
 // O bloqueio do Varde: o PIN e a biometria do aparelho (Face ID ou digital), cada um
 // sozinho ou os dois. O PIN também confirma ações importantes (apagar a conta), mesmo
-// quando não é pedido para abrir. Fica só neste aparelho: do PIN guarda um resumo com
+// quando não é pedido para abrir. Fica só neste aparelho (a conta lembra apenas o que
+// estava ligado, dados/preferencias.js): do PIN guarda um resumo com
 // sal, nunca os números. É uma porta para quem pegar o celular desbloqueado; não
 // embaralha os dados (isso é outra coisa).
+import { escolheu } from '../ui/escolha.js';
+
 const CHAVE = 'norte:pin';
 const ABERTO = 'norte:pin-aberto'; // sessionStorage: última vez em que o app estava aberto e desbloqueado
 const VOLTAS = 210000;
@@ -25,7 +28,7 @@ export const temPin = () => !!ler()?.resumo;
 export const temBloqueio = () => pinAbre() || usaBiometria();
 /** O PIN é pedido para abrir? (`soConfirma`: só serve para ações importantes.) */
 export const pinAbre = () => temPin() && !ler().soConfirma;
-export const pedirPinParaAbrir = (sim) => guardar({ ...ler(), soConfirma: !sim });
+export const pedirPinParaAbrir = (sim) => { const { recriar: _r, ...p } = ler() || {}; guardar({ ...p, soConfirma: !sim }); escolheu('bloqueio'); };
 
 /** Um PIN novo só confirma ações, até ser ligado para abrir; na troca, continua como estava. */
 export async function criarPin(pin) {
@@ -33,6 +36,20 @@ export async function criarPin(pin) {
   guardar({ ...ler(), soConfirma: !pinAbre(), sal: texto(sal), resumo: await resumo(pin, sal), erros: 0, ate: 0 });
   marcarAberto();
 }
+
+// ---------- O que a conta lembra ----------
+
+/** O que está ligado para trancar a tela, sem nada do PIN em si; null se nada. */
+export function oQueTranca() {
+  const p = ler() || {}, comPin = pinAbre() || !!p.recriar;
+  return p.biometria || comPin ? { ...(p.biometria && { biometria: p.biometria }), ...(comPin && { pin: true }) } : null;
+}
+/** Volta a ligar o que a conta lembrava. O PIN não foi junto: a pessoa cria outro. */
+export function retomar({ biometria, pin: comPin }) {
+  guardar({ ...ler(), ...(biometria && { biometria }), ...(comPin && { recriar: true }) });
+  marcarAberto(); // acabou de entrar com a conta: não pede agora
+}
+export const faltaRecriarPin = () => !!ler()?.recriar;
 
 /** Tira o PIN e a biometria: o aparelho abre direto. */
 export function apagarBloqueio() {
@@ -79,9 +96,10 @@ export async function ligarBiometria() {
     authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000,
   } });
   guardar({ ...ler(), biometria: texto(c.rawId) });
+  escolheu('bloqueio');
   marcarAberto();
 }
-export function desligarBiometria() { const { biometria, ...resto } = ler() || {}; guardar(resto); }
+export function desligarBiometria() { const { biometria, ...resto } = ler() || {}; guardar(resto); escolheu('bloqueio'); }
 
 /** Pede o rosto (ou a digital). Verdadeiro só se o aparelho confirmou a pessoa. */
 export async function conferirBiometria() {

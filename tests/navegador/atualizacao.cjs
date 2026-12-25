@@ -53,8 +53,15 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   await abrir();
   conferir(await noAr() === 1 && pedidos <= 4, `sem versão nova, abre com o que está no aparelho (${pedidos} pedidos)`);
 
+  // as escolhas da pessoa atravessam todas as versões daqui até o fim
+  const ESCOLHAS = { 'norte:tom': 'sincerao', 'norte:ia': '0', 'norte:tema': 'escuro', 'norte:ocultar': '1', 'norte:pin': '{"biometria":"AAAA"}' };
+  await pg.evaluate((e) => { for (const [k, v] of Object.entries(e)) localStorage.setItem(k, v); sessionStorage.setItem('norte:pin-aberto', String(Date.now() + 3e5)); }, ESCOLHAS);
+  const tirarBloqueio = () => pg.evaluate(() => localStorage.removeItem('norte:pin'));
+
   versao = 2;
   await abrir();
+  conferir(await pg.evaluate((e) => Object.entries(e).every(([k, v]) => localStorage.getItem(k) === v), ESCOLHAS), 'a versão nova não mexe em Face ID, tom, IA, tema nem valores escondidos');
+  await tirarBloqueio(); await abrir();
   conferir(await noAr() === 2, 'saiu versão nova: a próxima abertura já é ela');
 
   versao = 3;
@@ -110,6 +117,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   conferir(await noAr() === 6, 'sem rede, o app abre com a última versão');
   foraDoAr = false;
   await pg.waitForTimeout(500);
+  conferir(await pg.evaluate(() => localStorage.getItem('norte:tom')) === 'sincerao', 'no fim de todas as versões, o tom continua o escolhido');
   const nomes = await pg.evaluate(() => caches.keys());
   conferir(nomes.filter((n) => n.startsWith('vard-v-')).length === 1, 'versões antigas saem do aparelho');
 
