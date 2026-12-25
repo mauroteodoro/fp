@@ -44,6 +44,35 @@ const { preparar } = require('./comum.cjs');
       conferir((await raiz(pg)).perfil?.nome === 'Mauro Teodoro', `${nome}: o aceite mexeu nos dados`);
       await ctx.close();
     }
+    // quem já concordou: nada importante mudou, não pergunta; mudou, vê só o que mudou e em qual parte
+    const aceita = (versao) => t.falso.replace('9999-12-31', versao);
+    const { VERSAO, mudancasAAceitar } = await import('../../app/js/textos/legais.js');
+    for (const versao of [VERSAO, '2026-12-25-3']) {
+      const { ctx, pg } = await abrir({ tema, largura, altura, dados: aceita(versao) }); await pg.waitForTimeout(900);
+      conferir(!await pg.$('[data-concordo]'), `${nome}: perguntou a quem aceitou ${versao}`);
+      await ctx.close();
+    }
+    {
+      const { ctx, pg } = await abrir({ tema, largura, altura, dados: aceita('2026-12-24'), entrar: false });
+      await pg.click('[data-email]'); await pg.fill('[name=email]', 'mauro@exemplo.com'); await pg.fill('[name=senha]', 'certa'); await pg.click('.login [type=submit]');
+      await pg.waitForSelector('[data-concordo]'); await pousar(pg);
+      conferir(await pg.locator('.legal__mudancas li').count() === mudancasAAceitar('2026-12-24').length, `${nome}: lista do que mudou`);
+      conferir(/versão de 24 de dezembro de 2026/.test(await texto(pg, '.folha')), `${nome}: não diz qual versão a pessoa aceitou`);
+      await semVazar(pg, '.folha', `mudou ${nome}`); await print(pg, `4b-mudou-${tema}`);
+      const secao = await pg.getAttribute('.legal__mudancas [data-legal]', 'data-secao');
+      await pg.click('.legal__mudancas [data-legal]'); await pg.waitForSelector('.folha .legal'); await pousar(pg);
+      conferir(await pg.evaluate((s) => { const h = [...document.querySelectorAll('.legal section h2')].find((x) => x.textContent.endsWith(s)).getBoundingClientRect(); return h.top > 40 && h.top < innerHeight / 2; }, secao), `${nome}: não abriu na parte que mudou`);
+      await print(pg, `4c-parte-${tema}`);
+      // o Firebase não recebe: o aceite fica no aparelho, e na próxima abertura vai sem perguntar
+      await pg.click('[data-folha-voltar]'); await pg.waitForSelector('[data-concordo]');
+      await pg.evaluate(() => sessionStorage.setItem('falso:falhar', '1'));
+      await pg.click('[data-concordo]'); await pg.waitForTimeout(400);
+      await pg.evaluate(() => sessionStorage.removeItem('falso:falhar'));
+      await pg.reload(); await pg.waitForSelector('.barra-telas'); await pg.waitForTimeout(900);
+      conferir(!await pg.$('[data-concordo]'), `${nome}: concordou, fechou o app e foi perguntado de novo`);
+      conferir((await raiz(pg)).termos.versao === VERSAO && !await pg.evaluate(() => localStorage.getItem('norte:aceite:teste')), `${nome}: o aceite guardado no aparelho não foi enviado`);
+      await ctx.close();
+    }
     { // pesquisa
       const servidor = ligarPesquisa({ dono: 'mauro@exemplo.com' });
       const eu = { sub: 'teste', email: 'mauro@exemplo.com', email_verified: true };
