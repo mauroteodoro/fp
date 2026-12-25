@@ -42,8 +42,8 @@ import { abrirAssistente } from './telas/assistente.js';
 import { enderecoAntigo, telaMudou } from './telas/mudou.js';
 import { montarPerfil } from './telas/perfil.js';
 import { icone } from './ui/icones.js';
-import { logotipo } from './ui/marca.js';
-import { abrirFolha, folhaAberta } from './ui/folha.js';
+import { logo, logotipo } from './ui/marca.js';
+import { abrirFolha, fecharFolha, folhaAberta } from './ui/folha.js';
 import { topoFolha } from './ui/campos.js';
 import { aplicarOcultos } from './ui/valores.js';
 import { html, montar, avisar, seguro } from './ui/dom.js';
@@ -106,6 +106,18 @@ const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investime
 /** Telas com lugar no menu do computador: abertas por ele, dispensam a seta de voltar. */
 const TEM_NO_LADO = [...NO_LADO.map(([id]) => id), 'ajustes'];
 
+/** O menu do computador fica inteiro ou só com os ícones; a escolha é deste aparelho (index.html a aplica antes de pintar). */
+const fino = () => document.documentElement.classList.contains('lado-fino');
+const comoRecolher = () => { const t = fino() ? 'Expandir o menu' : 'Recolher o menu'; return `aria-expanded="${!fino()}" aria-label="${t}" data-dica="${t}"`; };
+function recolherMenu(botao) {
+  const ficou = document.documentElement.classList.toggle('lado-fino');
+  try { localStorage.setItem('norte:lado', ficou ? 'fino' : 'inteiro'); } catch { /* sem armazenamento: vale até fechar */ }
+  const t = ficou ? 'Expandir o menu' : 'Recolher o menu';
+  botao.setAttribute('aria-expanded', String(!ficou));
+  botao.setAttribute('aria-label', t);
+  botao.dataset.dica = t;
+}
+
 /** Barra fixa: duas abas, o + de lançar no meio (só a bolinha), mais uma aba e "Mais", que guarda o resto. No computador vira o menu do lado, com tudo à mostra. */
 function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
@@ -113,7 +125,8 @@ function barra(atual) {
   const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" ${id === atual ? html`aria-current="page"` : ''}>${aba(desenho(ic), TELAS[id])}</a>`;
   const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">
-    <a class="lado__marca so-pc" href="#/inicio" aria-label="Varde, ir para a Carteira">${logotipo(26)}</a>
+    <a class="lado__marca so-pc" href="#/inicio" aria-label="Varde, ir para a Carteira">${logotipo(26)}<span class="lado__v">${logo(26)}</span></a>
+    <button type="button" class="lado__recolher so-pc" data-recolher ${seguro(comoRecolher())}>${icone('lateral', 20)}</button>
     <div class="lado__novo so-pc"><button type="button" class="botao botao--branco" data-novo-global>${icone('mais', 18)}<span class="rot">Lançar</span></button></div>
     ${NA_BARRA.slice(0, 2).map(item)}
     <button type="button" class="barra-telas__novo" data-novo-global aria-label="Novo lançamento">${icone('mais', 26)}</button>
@@ -292,7 +305,11 @@ function atualizarBarra() {
   definirAvatar(app, dadosAtuais);
 }
 norte.addEventListener('click', (e) => {
-  if (e.target.closest('[data-assistente]')) { conversar(); return; }
+  const recolher = e.target.closest('[data-recolher]');
+  if (recolher) { recolherMenu(recolher); return; }
+  // no computador a conversa ocupa o meio da tela e o menu segue à mão: um clique nele sai da conversa
+  if (e.target.closest('.barra-telas a') && folhaAberta()) fecharFolha(true);
+  if (e.target.closest('[data-assistente]')) { if (!document.querySelector('.folha--conversa')) conversar(); return; }
   if (e.target.closest('[data-chegadas]')) { abrirChegadas(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('[data-apresentar]')) { abrirEntrada({ rever: true }); return; }
   if (e.target.closest('[data-instalar-nao]')) { dispensarInstalar(); refazerTela(); return; }

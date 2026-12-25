@@ -270,7 +270,7 @@ function linhaConta(c, p, dentro = false) {
   return html`
   <li>
     <button type="button" class="ini-conta ${dentro ? 'ini-conta--dentro' : ''}" data-conta="${c.id}">
-      ${dentro ? html`<span class="ini-conta__marca ${cofre ? 'cofre' : ''}" aria-hidden="true">${cofre ? icone('l-piggy-bank', 18) : ''}</span>` : selo(bancoValido(c))}
+      ${dentro ? html`<span class="ini-conta__marca ${cofre ? 'cofre' : ''}" aria-hidden="true">${cofre ? icone('l-piggy-bank', 18) : html`<span class="so-pc">${icone('l-landmark', 18)}</span>`}</span>` : selo(bancoValido(c))}
       <span class="ini-conta__texto"><b>${c.nome}</b><small>${tipo}${metas > 0 ? html` · ${valor(metas)} para metas` : ''}</small></span>
       <span class="ini-conta__valor ${c.saldo < 0 ? 'sai' : ''}">${valor(c.saldo)}</span>
     </button>

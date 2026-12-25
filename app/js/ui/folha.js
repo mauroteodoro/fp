@@ -1,4 +1,4 @@
-// Folha: painel que sobe de baixo no celular e abre na lateral no computador.
+// Folha: painel que sobe de baixo no celular e abre no meio da tela no computador.
 // Uma folha à vista por vez. Quem abre um passo a mais (`avancar`, ou outra folha
 // com `sobre`) ganha a seta de voltar no alto; o X fecha tudo. Fecha pelo X, tocando fora,
 // com Esc ou, no celular, arrastando a folha para baixo quando ela está no topo. Com a folha aberta, a tela de trás não rola.

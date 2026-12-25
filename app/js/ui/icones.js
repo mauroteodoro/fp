@@ -58,6 +58,7 @@ const P = {
   baixo: '<path d="m6 9 6 6 6-6"/>',
   ferramenta: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/>',
   voltar: '<path d="m15 18-6-6 6-6"/>',
+  lateral: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9.5 4v16"/>',
   bussola: '<circle cx="12" cy="12" r="9.5"/><path d="m12 6 2.2 6L12 18l-2.2-6z"/>',
   calendario: '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
   alerta: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',

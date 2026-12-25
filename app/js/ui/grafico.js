@@ -11,9 +11,10 @@ const ESPERA = 15000; // sem resposta até aqui, a tela segue sem o gráfico
 const PERIODOS = [['7D', '1 sem'], ['1M', '1 mês'], ['3M', '3 meses'], ['12M', '1 ano'], ['60M', '5 anos']];
 let quantos = 0;
 
+// hideMarketStatus: o selo de feriado da TradingView fica torto e só fecha nele mesmo; quem diz é a tela (telas/bolsa.js)
 /** Evolução de um papel em linha, com os períodos. `soLinha` tira o nome e o preço de cima. */
 export const evolucao = (simbolo, { soLinha = false } = {}) => ['symbol-overview', (escuro, periodo) => ({
-  symbols: [[`${simbolo}|${periodo}`]], chartType: 'area', chartOnly: soLinha, hideDateRanges: true, hideSymbolLogo: true, scalePosition: 'right',
+  symbols: [[`${simbolo}|${periodo}`]], chartType: 'area', chartOnly: soLinha, hideDateRanges: true, hideSymbolLogo: true, hideMarketStatus: true, scalePosition: 'right',
 }), PERIODOS];
 
 /** Lista de papéis com preço; tocar em um troca a linha de cima. `abas` = [[título, [[símbolo, nome]]]]. */

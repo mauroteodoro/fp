@@ -1,9 +1,10 @@
 /* Versão de computador (dez/2026): a mesma cara do celular, na estrutura da tela
    grande. A barra de baixo vira um menu fixo do lado, com tudo à mostra (sem "Mais"),
-   e cada tela se divide em duas colunas. No celular nada daqui vale: `.col` some do
+   e cada tela vira linhas de cartões. No celular nada daqui vale: `.col` some do
    desenho (display: contents) e o que é só do computador (`.so-pc`) não aparece. */
 .col { display: contents; }
 .so-pc { display: none !important; }
+.grp { display: contents; } /* no computador, um cartão com título */
 
 @media (min-width: 1024px) {
   :root { --lado: 248px; --vao: 16px; --vao-secao: 32px; }
@@ -45,85 +46,153 @@
   .com-barra .previa { left: var(--lado); }
   .com-barra #avisos { left: calc(50% + var(--lado) / 2); bottom: 32px; }
 
+  /* Recolher: só os ícones, com o nome ao passar o mouse. A escolha fica guardada (js/main.js). */
+  .com-barra :is(.barra-telas, #app) { transition: width .26s var(--suave), padding .26s var(--suave); }
+  .com-barra .lado__recolher { display: grid !important; place-items: center; position: absolute; top: 18px; right: 14px; width: 36px; height: 36px; border-radius: 12px; color: var(--texto-3); transition: background-color .15s, color .15s; }
+  .com-barra .lado__recolher:hover { color: var(--texto); background: var(--sutil); }
+  html.lado-fino { --lado: 76px; }
+  .lado-fino .com-barra .barra-telas { overflow: visible; }
+  .lado__v { display: none; }
+  .lado-fino .com-barra .lado__marca { align-self: center; margin: 2px 0 10px; }
+  .lado-fino .lado__marca .logotipo { display: none; }
+  .lado-fino .lado__v { display: block; }
+  .lado-fino .com-barra .lado__recolher { position: relative; top: 0; right: 0; align-self: center; margin-bottom: 10px; }
+  .lado-fino .com-barra .lado__novo { justify-content: center; margin-bottom: 12px; }
+  .lado-fino .lado__novo .botao { flex: none; width: 44px; padding: 0; gap: 0; }
+  .lado-fino .com-barra .barra-telas__item { position: relative; justify-content: center; gap: 0; padding: 0; }
+  .lado-fino .com-barra .lado__novo .botao { position: relative; }
+  .lado-fino .com-barra .lado__recolher::after, .lado-fino .com-barra :is(.barra-telas__item, .lado__novo .botao) .rot {
+    position: absolute; left: calc(100% + 12px); top: 50%; z-index: 2; padding: 7px 12px; border-radius: 10px; font-size: 13.5px; font-weight: 500; line-height: 18px; letter-spacing: 0; white-space: nowrap; text-box: normal;
+    color: var(--sobre-tinta); background: var(--tinta); opacity: 0; transform: translate(-4px, -50%); transition: opacity .14s, transform .14s; pointer-events: none;
+  }
+  .lado-fino .com-barra .lado__recolher::after { content: attr(data-dica); }
+  .lado-fino .com-barra .lado__recolher:is(:hover, :focus-visible)::after, .lado-fino .com-barra :is(.barra-telas__item, .lado__novo .botao):is(:hover, :focus-visible) .rot { opacity: 1; transform: translate(0, -50%); transition-delay: .25s; }
+
   /* ===== Peças ===== */
   .com-barra .extrato__topo { margin: 8px 0 20px; }
   .com-barra .extrato__titulo { font-size: 34px; }
-  .com-barra .col { display: block; min-width: 0; }
-  .com-barra .col > :first-child, .com-barra .col > [data-abas]:first-child > * { margin-top: 0; }
+  .com-barra .col { min-width: 0; }
   /* links e cartões que se clicam respondem ao mouse */
   .com-barra :is(.ini-vidro, .ini-linha, .cat-item, .cc-item, .bkp-ponto, .ini-pergunta) { transition: background-color .15s, transform .2s var(--suave); }
   .com-barra :is(a, button):is(.ini-vidro, .ini-linha, .cat-item, .bkp-ponto):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
   .com-barra .ini-tile:hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
-  .cal-linha:hover, .cal-ano button:hover, .cal-lancar:hover { background: var(--sutil); }
+  .cal-ano button:hover { background: var(--sutil); }
   .cal-dia:not([aria-pressed="true"]):hover { background: var(--sutil); }
   .cal-seta:hover, .voltar-tela button:hover { background: color-mix(in srgb, var(--texto) 7%, var(--cartao)); }
 
-  /* Duas colunas. --a: a da esquerda; o número grande sempre fica nela. */
-  .com-barra :is(.inicio:not(.contas, .conf), .extrato--mes, .salario, .analise, .ritmo, .cq, .conf:has(> .col), .bkp, .extrato > .sobre:not(.legal), .perfil) { display: grid; grid-template-columns: var(--a, 380px) minmax(0, 1fr); column-gap: var(--vao); row-gap: 0; align-items: start; }
-  .com-barra :is(.inicio, .extrato--mes, .salario, .analise, .ritmo, .cq, .conf, .bkp, .perfil) > .extrato__topo { grid-column: 1 / -1; }
-  .com-barra .inicio, .com-barra .analise { --a: minmax(0, 1.75fr); }
-  .com-barra :is(.conf, .cq, .perfil, .bkp, .extrato > .sobre:not(.legal)) { --a: minmax(0, 1fr); }
+  /* ===== As telas em linhas de cartões =====
+     Cada tela é uma grade de 12 colunas e cada linha começa e termina junto: nada de uma
+     coluna acabar antes da outra. As `.col` do HTML somem do desenho (como no celular) e
+     cada cartão diz quantas colunas ocupa. O título fica dentro do cartão. */
+  .com-barra :is(.inicio:not(.contas, .cheg-tela), .extrato--mes, .salario, .analise, .ritmo, .cq, .metas, .cartoes:has(.lq)) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--vao); align-items: stretch; align-content: start; }
+  .com-barra :is(.inicio, .extrato--mes, .salario, .analise, .ritmo, .cq, .metas, .cartoes:has(.lq)) > * { grid-column: 1 / -1; margin: 0; }
+  .com-barra :is(.inicio, .extrato--mes, .salario, .analise, .ritmo, .cq, .metas, .cartoes:has(.lq)) > .extrato__topo { margin: 8px 0 4px; }
+  .com-barra :is(.inicio, .analise, .ritmo, .cq) .col { display: contents; }
+  .com-barra :is(.inicio, .analise, .ritmo, .cq) .col > * { grid-column: 1 / -1; margin: 0; }
 
   /* O que no celular é lista solta, aqui é cartão: na tela larga, linha sem moldura se perde */
   .com-barra :is(.extrato--mes, .salario, .ritmo) .ext-grupo, .com-barra .sal-bloco, .com-barra .per-bloco,
-  .com-barra :is(.extrato--mes, .salario, .metas) .ext-saldo { margin-top: 0; margin-bottom: var(--vao); padding: 20px 24px; border: 0; border-radius: 24px; background: var(--cartao); }
+  .com-barra :is(.extrato--mes, .salario, .metas) .ext-saldo { margin: 0; padding: 20px 24px; border: 0; border-radius: 24px; background: var(--cartao); }
   .com-barra :is(.extrato--mes, .salario, .ritmo) .ext-grupo { padding-bottom: 8px; }
   .com-barra :is(.ext-lista, .sal-linhas, .per-lista) > li:last-child { border-bottom: 0; }
   .com-barra .ext-linha { padding-block: 12px; }
 
-  /* ===== Carteira ===== */
-  .com-barra .ini-hoje { padding: 0; }
-  .com-barra .ini-heroi { padding: 24px 28px 26px; }
-  .com-barra .ini-hoje__valor { font-size: 52px; }
-  .com-barra .ini-hoje__valor .centavos { font-size: 24px; }
-  /* três por linha; o que sobra na última estica, para nenhuma ficar com buraco */
-  .com-barra .ini-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .com-barra .ini-tiles > li { grid-column: span 2; }
-  .com-barra .ini-tiles > li:nth-child(3n+1):nth-last-child(2), .com-barra .ini-tiles > li:nth-child(3n+2):last-child { grid-column: span 3; }
-  .com-barra .ini-tiles > li:only-child { grid-column: 1 / -1; }
-  .com-barra .ini-tiles > li:nth-child(3n+1):nth-last-child(4), .com-barra .ini-tiles > li:nth-child(3n+1):nth-last-child(4) ~ * { grid-column: span 3; }
+  /* ===== Carteira: quanto tem, sobra do mês e daqui para frente; as contas; os gastos ===== */
+  .com-barra .inicio .ini-hoje, .com-barra .inicio [data-visao-atual], .com-barra .inicio .ini-resumo { display: contents; }
+  .com-barra .inicio [data-visao-atual] > .ini-secao__topo { display: none; } /* cada cartão já diz o que mostra */
+  .com-barra .ini-heroi { grid-column: 1 / span 5; grid-row: 2; display: flex; flex-direction: column; margin: 0; padding: 24px 28px 22px; }
+  .com-barra .ini-heroi .ini-hoje__valor { margin-block: auto; padding-block: 16px; font-size: 60px; }
+  .com-barra .ini-hoje__valor .centavos { font-size: 28px; }
+  .com-barra .inicio:not(.contas) .ini-secao:not([data-visao-atual]) { display: flex; flex-direction: column; min-width: 0; padding: 18px 0 8px; border-radius: 24px; background: var(--cartao); overflow: hidden; }
+  .com-barra .inicio:not(.contas) .ini-secao:not([data-visao-atual]) > .ini-secao__topo { margin: 0; padding: 0 20px 8px; min-height: 36px; }
+  .com-barra .inicio .ini-secao .ini-secao__topo h2 { font-size: 16px; }
+  .com-barra .inicio .ini-secao :is(.ini-saldos, .ini-faturas, .ini-adiante) { padding: 0; border-radius: 0; background: none; }
+  .com-barra .inicio .ini-secao .per-guia { margin: 0 12px 8px; background: var(--sutil); border: 0; }
+  .com-barra .inicio .ini-secao > .ini-nota { padding: 0 20px 14px; }
+  .com-barra .inicio .col > .ini-secao:has(#ini-saldos-titulo, > .per-guia) { grid-column: 6 / span 4; grid-row: 2; }
+  .com-barra .inicio .col > .ini-secao:has(.ini-adiante) { grid-column: 10 / -1; grid-row: 2; }
+  .com-barra .inicio .ini-pergunta { width: calc(100% - 24px); min-height: 48px; margin: auto 12px 4px; padding-block: 10px; border-radius: 16px; }
+  .com-barra .ini-adiante { flex: 1; display: flex; flex-direction: column; }
+  .com-barra .ini-adiante > .ini-gastar { flex: 1; flex-flow: column nowrap; align-items: flex-start; justify-content: center; gap: 14px; }
+  .com-barra .ini-adiante .ini-gastar__texto { flex: none; }
+  .com-barra .ini-adiante .ini-gastar__valor { font-size: 30px; }
+  /* as contas numa linha só; quando passam de seis, em linhas cheias */
+  .com-barra .ini-tiles { grid-column: 1 / -1; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .com-barra .ini-tiles > li { grid-column: auto; }
+  .com-barra .ini-tiles:has(> :nth-child(7)) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .com-barra .ini-tiles:has(> :nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .com-barra .ini-tiles:has(> :nth-child(11)) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .com-barra .ini-tiles > :is(:nth-child(7), :nth-child(9), :nth-child(11)):last-child { grid-column: span 2; }
   .com-barra .inicio .ini-perguntar { display: none; } /* o Assistente está no menu */
   .ini-visoes { display: none; } /* aqui cabem os dois cartões de gastos */
-  .com-barra .ini-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .com-barra .ini-resumo > :only-child { grid-column: 1 / -1; }
+  .com-barra .ini-resumo > *, .com-barra .inicio .col > .ini-secao:has(.ini-faturas) { grid-column: span 4; }
+  .com-barra .inicio:not(:has(.ini-faturas)) .ini-resumo > * { grid-column: span 6; }
+  .com-barra .inicio .ini-resumo > :only-child { grid-column: span 8; }
+  .com-barra .inicio:not(:has(.ini-faturas)) .ini-resumo > :only-child, .com-barra .inicio:not(:has(.ini-resumo)) .col > .ini-secao:has(.ini-faturas) { grid-column: 1 / -1; }
+  .com-barra .ini-resumo .ini-gastos { align-content: space-between; }
   .com-barra .ini-resumo .ini-linha-mes { grid-template-rows: auto auto auto 1fr auto; }
   .com-barra .ini-resumo .ini-grafico { height: 100%; min-height: 96px; }
-  .com-barra :is(.ini-saldo, .ini-fatura, .ini-gastar, .ini-linha):hover { background: var(--sutil); }
 
-  /* ===== Extrato e Simulador ===== */
+  /* ===== Extrato: o resumo numa faixa, o que falta e o que já foi lado a lado ===== */
   .com-barra .ext-resumo-celular { display: none; }
-  .com-barra .extrato--mes .ext-saldo__partes, .com-barra .salario .ext-saldo__partes { gap: 12px 8px; }
-  .com-barra .ext-saldo__partes dd { font-size: 14.5px; letter-spacing: -.02em; }
-  .com-barra :is(.extrato--mes, .salario) .ext-saldo__valor { font-size: 42px; }
-  .com-barra :is(.extrato--mes, .salario) .ext-abas { height: 52px; margin: 0 0 var(--vao); padding: 0 8px; }
-  .com-barra .proj { margin: 0 0 var(--vao); padding: 20px 24px 10px; border: 0; border-radius: 24px; }
-  .com-barra .ext-porque { margin: 0 0 var(--vao); padding: 16px 24px; border: 0; border-radius: 24px; }
+  .com-barra .extrato--mes .col { display: contents; }
+  .com-barra :is(.extrato--mes, .salario) .ext-mes { grid-column: 1 / span 4; grid-row: 2; margin: 0; }
+  .com-barra .extrato--mes [data-abas], .com-barra .salario > .sal-abas { grid-column: 5 / -1; grid-row: 2; }
+  .com-barra :is(.extrato--mes, .salario) .ext-abas { height: 52px; margin: 0; padding: 0 8px; }
+  .com-barra .extrato--mes [data-resumo], .com-barra .salario > .col:not(.col--b) { grid-column: 1 / -1; display: flex !important; flex-wrap: wrap; gap: var(--vao); }
+  .com-barra .extrato--mes [data-resumo] > *, .com-barra .salario > .col:not(.col--b) > * { flex: 1 1 240px; min-width: 0; width: auto; margin: 0; }
+  .com-barra .extrato--mes [data-resumo] > .ext-saldo { flex: 1.6 1 340px; }
   .com-barra :is(.extrato--mes, .salario) .ext-saldo__topo { margin-top: -6px; }
-  .com-barra .ext-alerta { margin: 0 0 var(--vao); }
-  .com-barra .salario > .ext-mes { grid-column: 1; grid-row: 2; }
-  .com-barra .salario > .sal-abas { grid-column: 2; grid-row: 2; }
-  .com-barra .salario > :is(.sal-fase, .sal-comece) { grid-column: 1 / -1; }
-  .com-barra .sal-recebe { margin-bottom: var(--vao); padding: 6px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra :is(.extrato--mes, .salario) .ext-saldo__valor { font-size: 42px; }
+  .com-barra :is(.extrato--mes, .salario) .ext-saldo__partes { gap: 12px 8px; }
+  .com-barra .ext-saldo__partes dd { font-size: 14.5px; letter-spacing: -.02em; }
+  .com-barra .proj { padding: 20px 24px 10px; border: 0; border-radius: 24px; }
+  .com-barra .ext-porque { padding: 20px 24px; border: 0; border-radius: 24px; }
+  .com-barra .extrato--mes .ext-listas { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); align-items: start; }
+  .com-barra .ext-alerta { grid-column: 1 / -1; margin: 0; }
+
+  /* ===== Simulador: o que cai em cima, a conta aberta embaixo ===== */
+  .com-barra .salario > .col--b { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--vao); }
+  .com-barra .salario > .col--b > :is(.ini-nota, .sal-acoes, .ini-meses) { grid-column: 1 / -1; margin: 0; }
+  .com-barra .sal-recebe { padding: 6px 24px; border-radius: 24px; background: var(--cartao); align-content: center; }
+  .com-barra .sal-saldo { display: grid; align-content: center; }
   .com-barra .sal-bloco { padding-block: 8px; }
-  .com-barra .sal-por { margin: 0 0 var(--vao); }
-  .com-barra .salario .ini-meses { padding: 8px 24px; border-radius: 24px; background: var(--cartao); }
-  .com-barra .sal-acoes { grid-auto-flow: column; justify-content: start; align-items: center; margin-top: 16px; }
+  .com-barra .salario .ext-saldo__partes { max-width: 460px; }
+  .com-barra .salario > .col > :is(.sal-por, .sal-aviso) { flex-basis: 100%; }
+  .com-barra .salario .ini-meses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; padding: 8px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .sal-acoes { grid-auto-flow: column; justify-content: start; align-items: center; }
 
   /* ===== Análise e Dia a dia ===== */
-  .com-barra .analise > .ext-mes { grid-column: 1; grid-row: 2; }
-  .com-barra .analise > .ana-modo { grid-column: 2; grid-row: 2; }
+  .com-barra .analise > .ext-mes { grid-column: 1 / span 4; grid-row: 2; }
+  .com-barra .analise > .ana-modo { grid-column: -4 / -1; grid-row: 2; }
   .com-barra .ana-modo button { height: 44px; }
-  .com-barra .ana-total { padding: 24px; margin-bottom: var(--vao); border-radius: 26px; background: var(--cartao); }
+  .com-barra .analise .ana-total { grid-column: 1 / span 4; grid-row: 3; align-content: center; justify-items: start; text-align: left; padding: 24px 28px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .analise:not(:has(.ana-habitos, .ana-duplas)) .ana-total { grid-column: 1 / -1; }
   .com-barra .ana-total .ext-saldo__valor { margin: 0; }
-  .com-barra .ana-bloco { padding: 22px 24px; }
-  .com-barra .col > .ana-bloco--graf:has(.ana-rosca) { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 32px; }
+  .com-barra .ana-bloco { padding: 22px 24px; border-radius: 24px; }
+  .com-barra .analise .ana-bloco:has(.ana-habitos) { grid-column: 5 / -1; grid-row: 3; }
+  .com-barra .ana-habitos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .com-barra .ana-habitos li:last-child:nth-child(odd) { grid-column: auto; }
+  .com-barra .analise .ana-bloco--graf { grid-column: 1 / span 7; grid-row: 4 / span 2; }
+  .com-barra .analise:has(.ana-duplas) .ana-bloco--graf { grid-row: 5 / span 2; }
+  .com-barra .analise .ana-bloco:is(:has(.ana-maiores), :has(> .ana-bloco__topo)) { grid-column: 8 / -1; }
+  .com-barra .analise:not(:has(.ana-bloco--graf)) .ana-bloco:has(> .ana-bloco__topo) { grid-column: 1 / -1; }
+  .com-barra .ana-bloco--graf:has(.ana-rosca) { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 32px; }
   .com-barra .ana-rosca { margin: 0; }
-  .com-barra .ana-colunas { height: 260px; }
+  .com-barra .ana-colunas { height: 240px; }
   .com-barra .ana-col__barras i { width: 12px; }
-  .com-barra .ritmo { --a: minmax(0, 1fr); }
-  .com-barra .ritmo > .col:not(.col--b) { position: sticky; top: 90px; }
-  .com-barra .ritmo .ini-linha-mes { padding: 24px; }
-  .com-barra .ritmo .ini-grafico { height: 200px; }
+  .com-barra .analise .ana-duplas { grid-column: 5 / -1; grid-row: 3; }
+  .com-barra .ana-duplas li { align-content: center; padding: 20px 24px; border-radius: 24px; }
+  .com-barra .ana-duplas b { font-size: 26px; }
+  .com-barra .analise:has(.ana-duplas) .ana-bloco:has(.ana-habitos) { grid-column: 8 / -1; grid-row: auto; }
+  .com-barra .analise .ana-vazio { border-radius: 24px; background: var(--cartao); }
+  /* Dia a dia: o gráfico em cima, na largura toda, e os dias dois a dois */
+  .com-barra .ritmo .ini-linha-mes { grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 40px; padding: 26px 28px; }
+  .com-barra .ritmo .ini-linha-mes > * { grid-column: 1; justify-self: start; }
+  .com-barra .ritmo .ini-linha-mes > .ini-grafico { grid-column: 2; grid-row: 1 / -1; justify-self: stretch; height: 190px; margin: 0; }
+  .com-barra .ritmo .ini-linha-mes > .ini-ritmo__legenda { align-self: end; }
+  .com-barra .ritmo .col > .ext-grupo { grid-column: span 6; }
+  .com-barra .ritmo .col > .ext-grupo:last-child:nth-child(odd) { grid-column: 1 / -1; }
 
   /* ===== Calendário: título, setas e Mês/Ano numa linha; a fita mostra o mês inteiro ===== */
   .com-barra .calendario .extrato { display: flex; flex-wrap: wrap; align-items: center; }
@@ -151,59 +220,151 @@
   .com-barra .cal-ano b { font-size: 15px; }
 
   /* ===== Investimentos ===== */
-  .com-barra .inv-partes { max-width: 380px; }
+  .com-barra .investimentos .extrato > .inv-partes, .com-barra [data-parte] > .inv-partes { max-width: 380px; }
   .com-barra .inv-cartao { padding: 20px 24px; }
-  .com-barra .inv-renda { display: grid; grid-template-columns: 420px minmax(0, 1fr); column-gap: var(--vao); align-items: start; }
+  .com-barra .inv-renda { display: grid; grid-template-columns: 420px minmax(0, 1fr); column-gap: var(--vao); align-items: stretch; }
   .com-barra .inv-renda > :is([data-quadro], .inv-nota) { grid-column: 1 / -1; }
+  .com-barra .inv-renda .inv-form { align-self: start; }
+  .com-barra .inv-renda :has(> .inv-vazio) { display: grid; }
+  .com-barra .inv-vazio { display: grid; place-content: center; text-align: center; font-size: 16px; }
   .com-barra .inv-taxas { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .com-barra .inv-taxas dd b { font-size: 26px; }
+  /* Bolsa: o que acompanha e os mais negociados lado a lado */
+  .com-barra .bolsa [data-corpo]:has(> .bol-titulo ~ .bol-titulo) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto; grid-auto-flow: column; column-gap: var(--vao); }
+  .com-barra .bol-titulo { margin-top: 20px; }
 
   /* ===== Contas e Cartões ===== */
-  .com-barra .contas { columns: 2; column-gap: var(--vao); }
-  .com-barra .contas > :is(.extrato__topo, .sal-comece) { column-span: all; }
-  .com-barra .contas__banco { break-inside: avoid; margin: 0 0 var(--vao); padding: 20px; }
-  .com-barra .cartoes:has(.lq) { display: grid; grid-template-columns: 440px minmax(0, 1fr); column-gap: 32px; align-items: start; }
-  .com-barra .cartoes > .extrato__topo { grid-column: 1 / -1; }
-  .com-barra .cartoes > .col:first-of-type { position: sticky; top: 90px; }
-  .com-barra .cc-item { border-color: transparent; background: var(--cartao); }
+  /* banco com várias contas abre em uma faixa; os de uma conta só dividem as linhas por igual */
+  .com-barra .contas { display: flex; flex-wrap: wrap; gap: var(--vao); }
+  .com-barra .contas > :is(.extrato__topo, .sal-comece) { flex: 1 1 100%; margin: 8px 0 4px; }
+  .com-barra .contas__banco { flex: 1 1 30%; min-width: 0; margin: 0; padding: 20px 24px; border-radius: 24px; }
+  .com-barra .contas__banco:has(.ini-lista) { order: -1; flex-basis: 100%; }
+  .com-barra .contas > .extrato__topo { order: -2; }
+  .com-barra .contas__topo b { font-size: 20px; }
+  .com-barra .contas__banco .ini-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 6px; }
+  .com-barra .contas__banco .ini-lista > li { border: 0; }
+  .com-barra .contas__banco .ini-lista .ini-conta { width: 100%; height: 100%; margin: 0; padding: 14px 16px; border-radius: 16px; background: var(--sutil); }
+  .com-barra .ini-conta__marca .so-pc { display: grid !important; }
+  .com-barra .ini-conta__marca::before { display: none; }
+  .com-barra .ini-conta__marca { color: var(--texto-2); }
+  .com-barra .cartoes > .col { display: block; }
+  .com-barra .cartoes > .col:not(.col--b) { grid-column: span 5; align-self: start; position: sticky; top: 90px; padding: 28px 32px 14px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .cartoes > .col--b { grid-column: span 7; }
+  .com-barra .cc-item { min-height: 76px; padding-inline: 20px; border-color: transparent; border-radius: 24px; background: var(--cartao); }
   .com-barra .cc-aberto { padding: 20px 24px; border-radius: 24px; background: var(--cartao); }
 
   /* ===== Metas, Conquistas, Categorias ===== */
-  .com-barra .metas:has(.ini-lista) { display: grid; grid-template-columns: 380px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: var(--vao); align-items: start; }
-  .com-barra .metas > .extrato__topo { grid-column: 1 / -1; }
-  .com-barra .metas > .ini-lista { grid-column: 2; grid-row: 2 / span 2; display: grid; gap: var(--vao); }
-  .com-barra .metas .ini-lista > li { padding: 8px 24px; border: 0; border-radius: 24px; background: var(--cartao); }
-  .com-barra .metas > .ini-secao { margin: 0; padding: 20px 24px 10px; border-radius: 24px; background: var(--cartao); }
-  .com-barra .metas:not(:has(.ini-lista)) > .ini-secao { max-width: 480px; }
-  .com-barra .cq .col { display: grid; gap: var(--vao-secao); }
-  .com-barra .cq > .extrato__topo { margin-bottom: 20px; }
-  .com-barra .cat-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .com-barra .metas > :is(.ext-saldo, .ini-secao) { grid-column: span 6; }
+  .com-barra .metas > .ini-secao { grid-column: 7 / -1; grid-row: 2; padding: 18px 24px 8px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .metas > .sal-comece { grid-column: span 7; margin: 0; }
+  .com-barra .metas > .sal-comece ~ .ini-secao { grid-column: span 5; align-self: start; }
+  .com-barra .metas > .ini-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: var(--vao); }
+  .com-barra .metas .ini-lista > li { padding: 10px 24px; border: 0; border-radius: 24px; background: var(--cartao); }
+  .com-barra .cq { row-gap: var(--vao); }
+  .com-barra .cq-nivel { padding: 24px 32px; gap: 28px; }
+  .com-barra .cq-bloco { padding: 20px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .cq-bloco :is(.cq-desafios, .cq-medalhas) { padding: 0; border-radius: 0; background: none; }
+  .com-barra .cq-desafios { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--vao); }
+  .com-barra .cq-desafios li { align-content: space-between; padding: 16px; border: 0; border-radius: 18px; background: var(--sutil); }
+  .com-barra .cq-medalhas { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 28px 12px; padding-block: 8px 6px; }
+  .com-barra .cq .col > .cq-dobra { grid-column: span 6; padding: 0 24px; order: 1; }
+  .com-barra .cq .cq-dobra:has(.dobra:not([open])) { align-self: start; }
+  .com-barra .cq-degraus { grid-template-rows: repeat(5, auto); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: 32px; }
+  .com-barra .cq-degraus li { min-height: 58px; }
+  .com-barra .cq-degraus b { white-space: nowrap; }
+  .com-barra .cat-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .com-barra .cat-item { height: 100%; }
   .com-barra .cat-lista > li { min-width: 0; }
 
   /* ===== Perfil, Ajustes e telas de leitura ===== */
+  .com-barra :is(.perfil, .bkp) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
+  .com-barra :is(.perfil, .bkp) > .extrato__topo { grid-column: 1 / -1; margin: 8px 0 4px; }
   .com-barra .perfil > :is(.per-pessoa, .per-guia) { grid-column: 1 / -1; }
-  .com-barra .perfil > .per-pessoa { width: 100%; margin: 0 0 var(--vao); padding: 20px 24px; border-radius: 24px; background: var(--cartao); }
-  .com-barra .perfil > .per-guia { margin: 0 0 var(--vao); padding: 16px 24px; border-radius: 24px; }
+  .com-barra .perfil > .per-pessoa { width: 100%; margin: 0; padding: 20px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .perfil > .per-guia { margin: 0; padding: 16px 24px; border-radius: 24px; }
+  .com-barra .perfil .col { display: flex; flex-direction: column; gap: var(--vao); }
+  .com-barra .perfil .col:not(.col--b) > .per-bloco:last-child { flex: 1; display: flex; flex-direction: column; }
+  .com-barra .perfil .col:not(.col--b) > .per-bloco:last-child .per-lista { flex: 1; display: grid; }
+  .com-barra .perfil .col:not(.col--b) .per-linha { height: 100%; }
+  .com-barra .per-ajustes { margin: 0; padding: 8px 24px; border-radius: 24px; background: var(--cartao); }
   .com-barra .per-sair { margin: 0; }
-  .com-barra .conf .col { display: grid; gap: var(--vao); }
-  .com-barra .conf .col--b > .conf__titulo:first-child { margin-top: 0; }
-  .com-barra .conf > .extrato__topo { margin-bottom: 20px; }
-  .com-barra .conf:not(:has(> .col)) { max-width: calc(648px + 72px); margin-left: max(0px, calc(50% - var(--largura-conteudo) / 2)); }
-  .com-barra .bkp .col { display: grid; gap: var(--vao); }
-  .com-barra :is(.bkp, .categorias) > .extrato__topo { margin-bottom: 20px; }
+  .com-barra .conf .grp { padding: 20px 24px; border-radius: 24px; background: var(--cartao); display: grid; gap: 14px; align-content: start; grid-column: span 6; }
+  .com-barra .conf .grp .conf__titulo { margin: 0; font-size: 16px; font-weight: 600; color: var(--texto); }
+  .com-barra .conf .grp .conf__titulo ~ .conf__titulo { margin-top: 8px; }
+  .com-barra .conf .grp .conf__temas { gap: 4px; padding: 4px; border-radius: 16px; background: var(--sutil-forte); }
+  .com-barra .conf .grp .conf__temas button { height: 40px; border-radius: 12px; }
+  .com-barra .conf .grp .conf__temas button:not([aria-checked="true"]) { background: none; }
+  .com-barra .conf .grp .conf__dica { margin: -4px 0 0; }
+  .com-barra .conf .grp :is(.conf__ia, .conf__grupo) { padding: 0; border-radius: 0; background: none; }
+  .com-barra .conf .grp .conf__seguranca { gap: 10px; }
+  .com-barra .conf .grp .conf__grupo { border-top: 1px solid var(--borda); }
+  .com-barra .conf .col--b > .grp { grid-column: 7 / -1; grid-row: 3 / span 2; }
+  .com-barra .conf .col:not(.col--b) > .grp:last-child { grid-column: 1 / span 6; grid-row: 4; }
+  .com-barra .conf .col > .conf__grupo { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; padding: 6px 24px; }
+  .com-barra .conf .col > .conf__grupo > .conf__linha:nth-child(2) { border-top: 0; }
+  .com-barra .conf .conf__versao { justify-content: center; }
+  .com-barra .bkp .col { display: grid; gap: 14px; align-content: start; padding: 22px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .bkp .cat-sub { margin: 0; }
+  .com-barra .cheg-tela { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--vao); align-items: start; }
+  .com-barra .cheg-tela > .extrato__topo { grid-column: 1 / -1; margin: 8px 0 4px; }
+  .com-barra .cheg-tela > :not(.extrato__topo) { grid-column: 2; }
+  .com-barra .cheg-tela > .extrato__topo + * { grid-column: 1; grid-row: 2 / span 4; }
   .com-barra .categorias { gap: 0; }
-  .com-barra .extrato > .sobre { column-gap: 56px; }
-  .com-barra .extrato > .sobre .col { display: grid; gap: 12px; }
+  .com-barra .categorias > .extrato__topo { margin-bottom: 20px; }
+  .com-barra .extrato > .sobre:not(.legal) .col { display: grid; gap: 14px; align-content: start; padding: 26px 28px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .extrato > .sobre:not(.legal) { display: grid; gap: var(--vao); }
+  .com-barra .sobre__faz { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; margin-top: 4px; }
+  .com-barra .sobre__faz li { flex-direction: column; }
+  .com-barra .sobre__varder { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
+  .com-barra .sobre__marca { justify-items: start; }
   /* texto longo se lê numa coluna só */
   .com-barra .extrato > .legal { max-width: 720px; }
   /* o convite da pesquisa: uma faixa na largura do conteúdo, com os botões à direita */
   .com-barra .pesq-convite { width: calc(100% - 72px); max-width: calc(var(--largura-conteudo) - 72px); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
   .com-barra .pesq-convite > div { flex: none; }
-  .com-barra .sobre__marca { justify-items: start; }
 
-  /* ===== Janelas: abrem do lado direito, com o cabeçalho rente às bordas delas ===== */
+  /* ===== O mouse por cima =====
+     A linha de um cartão acende por dentro dele, com os cantos do cartão: nunca vaza. */
+  .com-barra :is(.ini-saldos, .ini-faturas, .ini-adiante, .cal-secao__cartao, .cal-ano, .ext-lista, .bol-lista) { overflow: hidden; }
+  .com-barra :is(.ini-saldo, .ini-fatura, .ini-gastar, .ini-linha, .cal-linha, .cal-lancar):hover { background: var(--sutil); }
+
+  /* ===== Janelas: no meio da tela, do tamanho do que mostram ===== */
+  .folha-fundo { align-items: center; justify-content: center; padding: 24px; }
+  .folha { width: min(100%, 540px); height: auto; max-height: min(100%, 860px); border: 1px solid var(--borda-forte); border-radius: 28px; box-shadow: 0 30px 80px var(--sombra); animation: abrir-janela .24s var(--suave); }
+  .folha-fundo.saindo .folha { transform: scale(.98); }
   .form-lanc[data-form] > .folha__topo { margin-inline: -28px; padding-inline: 28px; }
+
+  /* ===== Assistente: a conversa no meio da tela, com o menu à mão ===== */
+  .folha-fundo:has(.folha--conversa) { left: var(--lado); padding: 0; background: var(--noite); }
+  .folha.folha--conversa { width: 100%; height: 100%; max-height: none; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; animation: surgir-conversa .28s var(--suave); }
+  .folha-fundo.saindo .folha--conversa { transform: none; }
+  .as { gap: 20px; }
+  .as > .folha__topo { margin: 0; padding: 20px 28px 12px; background: var(--noite); }
+  .as > :not(.folha__topo) { width: min(100% - 56px, 760px); margin-inline: auto; }
+  .as-falas { gap: 20px; }
+  .as-fala--ele { padding-right: 40px; }
+  .as-fala--ele p { max-width: 100%; padding: 0; border: 0; border-radius: 0; background: none; font-size: 16.5px; line-height: 1.6; }
+  .as-fala--voce p { max-width: 75%; padding: 12px 18px; font-size: 16px; }
+  .as-conf { max-width: 480px; background: var(--cartao); }
+  .as-pe { bottom: 0; margin-block: 0; padding: 12px 0 28px; background: linear-gradient(transparent, var(--noite) 20px); gap: 14px; }
+  .as-sugestoes { flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .as:not(:has(.as-falas > :only-child)) .as-sugestoes button:nth-child(n+4) { display: none; }
+  .as-sugestoes button { padding: 10px 16px; font-size: 14.5px; background: var(--cartao); border-color: var(--borda); transition: background-color .15s, color .15s; }
+  .as-sugestoes button:hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
+  .as-campo textarea { min-height: 60px; padding: 17px 58px 17px 24px; border-radius: 30px; background: var(--cartao); box-shadow: 0 8px 30px color-mix(in srgb, var(--sombra) 40%, transparent); }
+  .as-mic { right: 8px; bottom: 8px; }
+  .as-enviar { width: 60px; height: 60px; }
+  .as-sobre-ia { text-align: center; }
+  /* antes da primeira pergunta, a saudação e o campo ficam no centro */
+  .as:has(.as-falas > :only-child) { justify-content: center; padding-bottom: 12vh; }
+  .as:has(.as-falas > :only-child) > .folha__topo { position: absolute; inset: 0 0 auto; }
+  .as:has(.as-falas > :only-child) > .as-falas { flex: none; }
+  .as:has(.as-falas > :only-child) .as-fala { justify-items: center; padding: 0; }
+  .as:has(.as-falas > :only-child) .as-fala p { max-width: 620px; font-size: 26px; line-height: 1.35; font-weight: 500; letter-spacing: -.02em; text-align: center; text-wrap: balance; }
+  .as:has(.as-falas > :only-child) > .as-pe { position: static; }
+  .as:has(.as-falas > :only-child) > .as-sobre-ia { order: 3; }
+  .com-barra.com-folha:has(.folha--conversa) .barra-telas__item[aria-current="page"] { font-weight: 400; color: var(--texto-2); background: none; }
+  .com-barra.com-folha:has(.folha--conversa) .barra-telas__item[data-assistente] { font-weight: 600; color: var(--texto); background: var(--cartao); }
 
   /* a janela cobre também a faixa da barra de rolagem, sem a tela de trás andar para o lado (--rolagem: ui/folha.js) */
   html.com-folha, html:has(body:not(.com-barra)) { scrollbar-gutter: auto; }
@@ -226,19 +387,33 @@
 }
 @media (min-width: 1024px) and (max-width: 1240px) {
   :root { --lado: 216px; }
-  .com-barra :is(.extrato--mes, .salario) { --a: 340px; }
   .com-barra :is(.cabecalho, .extrato, .inicio, .voltar-tela, .cheg-aviso) { padding-inline: 24px; }
   .com-barra .pesq-convite { width: calc(100% - 48px); }
-  .com-barra .inicio { --a: minmax(0, 1.4fr); }
-  .com-barra :is(.ini-tiles, .ini-faturas) > :nth-child(n) { grid-column: span 3; }
-  .com-barra :is(.ini-tiles, .ini-faturas) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .com-barra .ini-resumo { grid-template-columns: minmax(0, 1fr); }
-  .com-barra .analise { --a: minmax(0, 1.3fr); }
-  .com-barra .col > .ana-bloco--graf:has(.ana-rosca) { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .com-barra .ana-rosca { margin: 0 auto; }
-  .com-barra .cartoes:has(.lq), .com-barra .inv-renda { grid-template-columns: 380px minmax(0, 1fr); }
-  .com-barra .metas:has(.ini-lista) { grid-template-columns: 320px minmax(0, 1fr); }
+  .com-barra .ini-heroi { grid-column: 1 / -1; }
+  .com-barra .sobre__faz { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .com-barra .inicio .col > .ini-secao:has(#ini-saldos-titulo, > .per-guia) { grid-column: 1 / span 7; grid-row: 3; }
+  .com-barra .inicio .col > .ini-secao:has(.ini-adiante) { grid-column: 8 / -1; grid-row: 3; }
+  .com-barra .ini-tiles:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .com-barra .ini-tiles > :nth-child(5):last-child { grid-column: span 2; }
+  .com-barra .ini-tiles > :nth-child(9):last-child { grid-column: auto; }
+  .com-barra .ini-resumo > * { grid-column: span 6; }
+  .com-barra .inicio .col > .ini-secao:has(.ini-faturas), .com-barra .inicio .ini-resumo > :only-child { grid-column: 1 / -1; }
+  .com-barra .analise .ana-total, .com-barra .analise .ana-duplas, .com-barra .analise .ana-bloco:has(.ana-habitos), .com-barra .analise .ana-bloco--graf.ana-bloco--graf { grid-column: 1 / -1; grid-row: auto; }
+  .com-barra .analise .ana-bloco:is(:has(.ana-maiores), :has(> .ana-bloco__topo)) { grid-column: span 6; }
+  .com-barra .analise:has(.ana-duplas) .ana-bloco:is(:has(.ana-habitos), :has(> .ana-bloco__topo)) { grid-column: 1 / -1; }
+  .com-barra .contas__banco { flex-basis: 45%; }
+  .com-barra .cartoes > .col:not(.col--b), .com-barra .cartoes > .col--b { grid-column: span 6; }
+  .com-barra .inv-renda { grid-template-columns: 340px minmax(0, 1fr); }
+  .com-barra .metas > .ini-lista { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+  .com-barra .cat-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .com-barra .ritmo .ini-linha-mes { grid-template-columns: 250px minmax(0, 1fr); }
+  .com-barra .cq-degraus { grid-template-rows: none; grid-auto-flow: row; }
+  .com-barra .cq-degraus li { min-height: 44px; }
+  .com-barra .cq-desafios { grid-auto-flow: row; gap: 10px; }
 }
+
+@keyframes abrir-janela { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes surgir-conversa { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* ===== Entrar e criar conta ===== */
 /* a marca de um lado e o formulário do outro: assim tudo cabe na tela, sem rolar */

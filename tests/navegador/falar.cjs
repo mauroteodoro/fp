@@ -52,7 +52,8 @@ const ROTAS = async (ctx) => {
     }
     await pg.waitForSelector('.as-caixa');
     await pg.waitForTimeout(400);
-    t.conferir(await pg.evaluate(() => innerHeight - document.querySelector('.as-caixa').getBoundingClientRect().bottom < 40), 'a caixa não está presa embaixo');
+    // no computador a conversa vazia começa com o campo no meio da tela (computador.cjs confere)
+    if (largura < 1024) t.conferir(await pg.evaluate(() => innerHeight - document.querySelector('.as-caixa').getBoundingClientRect().bottom < 40), 'a caixa não está presa embaixo');
     await t.print(pg, `conversa-${tema}-${largura}`);
 
     await falar(2300);

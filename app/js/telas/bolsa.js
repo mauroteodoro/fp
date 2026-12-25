@@ -7,7 +7,7 @@ import { icone } from '../ui/icones.js';
 import { segmento, topoFolha } from '../ui/campos.js';
 import { abrirFolha } from '../ui/folha.js';
 import { formatarMoeda } from '../motor/dinheiro.js';
-import { TIPOS, procurar, maisNegociados, acompanhados, alternar, quando } from '../motor/bolsa.js';
+import { TIPOS, procurar, maisNegociados, acompanhados, alternar, quando, bolsaFechada } from '../motor/bolsa.js';
 import { DESTAQUES, acaoEUA, daEUA, procurarEUA } from '../motor/bolsa-eua.js';
 import { desenharGrafico, evolucao, painel } from '../ui/grafico.js';
 import { cotacoesGuardadas, buscarCotacoes, estaVelha, papeisEUA, carregarEUA } from '../dados/bolsa.js';
@@ -109,9 +109,11 @@ function montarB3(alvo, dados) {
     const estado = buscando ? 'Buscando as cotações…'
       : falhou ? (cot ? `${semInternet() ? 'Sem internet' : 'Sem resposta agora'}. Cotações de ${quando(cot.em)}` : semInternet() ? 'Sem internet. As cotações aparecem quando ela voltar.' : 'Sem resposta da bolsa agora')
         : cot ? `Atualizado ${quando(cot.em)}` : '';
+    const fechada = bolsaFechada();
     return html`<div class="inv-cartao">
       <div class="bol-topo"><span class="suave" role="status">${estado}</span>
         <button type="button" class="bol-atualizar" data-atualizar ${buscando ? 'disabled' : ''}>${icone('repetir', 16)}<span class="rot">Atualizar</span></button></div>
+      ${fechada ? html`<p class="bol-fechada">${icone('calendario', 16)}<span class="rot">Bolsa fechada hoje: ${fechada}</span></p>` : ''}
       ${semGrafico ? fundoDoIndice() : ''}</div>`;
   };
 

@@ -13,6 +13,8 @@
       if (p !== 'escuro' && p !== 'sistema') p = 'claro';
       var t = p === 'sistema' ? noModo : p;
       document.documentElement.dataset.tema = t;
+      /* Computador: o menu do lado abre como a pessoa deixou (js/main.js). */
+      try { if (localStorage.getItem('norte:lado') === 'fino') document.documentElement.classList.add('lado-fino'); } catch (e) {}
       /* As cores do sistema já nascem as do tema: trocar uma clara pela escura no caminho aparece como uma piscada.
          Instalado no iPhone não há theme-color: ele pintaria em volta da janela um tom diferente do da página. */
       var meta = function (nome, valor) { var m = document.createElement('meta'); m.name = nome; m.content = valor; document.head.appendChild(m); };
