@@ -21,6 +21,13 @@ test('serviço, loja ou plataforma escrita na descrição ganha o logo', () => {
   assert.equal(quem('Casas Bahia'), 'casas-bahia');
 });
 
+test('a operadora aparece na conta de celular, e a palavra comum não', () => {
+  for (const t of ['Claro', 'Conta da Claro', 'Claro celular', 'Claro Móvel', 'claro pós', 'Internet Claro']) assert.equal(quem(t), 'claro', t);
+  assert.equal(quem('Vivo Fibra'), 'vivo');
+  for (const t of ['tecido azul claro', 'claro que sim', 'peixe vivo']) assert.equal(quem(t), null, t);
+  assert.ok(COM_LOGO.has('claro') && CHEIAS_DE_COR.has('claro'));
+});
+
 test('fabricante nunca vira logo; a loja da observação, sim', () => {
   assert.equal(quem('Geladeira Electrolux'), null);
   assert.equal(quem('Air Fryer Philco'), null);

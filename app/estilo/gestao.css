@@ -137,3 +137,8 @@
 .pesq-total p { margin-top: 8px; }
 .pesq-convite .botao { padding-inline: 16px; }
 .legal__pedido { margin-top: 8px; }
+.legal section { scroll-margin-top: 76px; }
+.legal__historico summary { font-weight: 500; cursor: pointer; }
+.legal__mudancas { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
+.legal__mudancas li { padding: 16px 20px; border-radius: 24px; background: var(--sutil-forte); display: grid; gap: 6px; justify-items: start; }
+.legal__mudancas .legal__link { text-align: left; }

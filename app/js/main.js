@@ -28,7 +28,7 @@ import { montarBackup } from './telas/backup.js';
 import { montarConquistas } from './telas/conquistas.js';
 import { montarSobre } from './telas/sobre.js';
 import { montarLegal, pedirAceite } from './telas/legais.js';
-import { aceitou, guardarAceite } from './dados/aceite.js';
+import { aceitou, guardarAceite, reenviarAceite } from './dados/aceite.js';
 import { abrirPesquisa, convitePesquisa } from './telas/pesquisa.js';
 import { recusarPesquisa } from './dados/pesquisa.js';
 import { pausarNumero } from './dados/numero.js';
@@ -379,7 +379,7 @@ function mostrarDados(dados) {
   if (instalado()) navigator.storage?.persist?.().catch(() => {});
 }
 
-const perguntarAceite = (dados) => { if (dadosAtuais === dados && !aceitou(dados) && !folhaAberta()) pedirAceite(dados); };
+const perguntarAceite = (dados) => { reenviarAceite(dados); if (dadosAtuais === dados && !aceitou(dados) && !folhaAberta()) pedirAceite(dados); };
 
 /** O que pode redesenhar a tela espera a abertura terminar. */
 async function depoisDeAbrir(dados) {

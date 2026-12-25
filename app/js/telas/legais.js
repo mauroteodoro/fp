@@ -4,16 +4,25 @@
 import { html, montar } from '../ui/dom.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
-import { TERMOS, PRIVACIDADE, VERSAO } from '../textos/legais.js';
-import { guardarAceite } from '../dados/aceite.js';
+import { TERMOS, PRIVACIDADE, VERSAO, MUDANCAS, mudancasAAceitar } from '../textos/legais.js';
+import { guardarAceite, versaoAceita } from '../dados/aceite.js';
 import { nomeMes } from '../motor/datas.js';
 
 const TEXTOS = { termos: TERMOS, privacidade: PRIVACIDADE };
-const [ano, mes, dia] = VERSAO.split('-').map(Number);
+/** "25 de dezembro de 2026" */
+const dataDa = (versao) => { const [ano, mes, dia] = versao.split('-').map(Number); return `${dia} de ${nomeMes(mes - 1).toLowerCase()} de ${ano}`; };
+const numeroDa = (m) => TEXTOS[m.texto].secoes.findIndex(([titulo]) => titulo === m.secao) + 1;
+
+/** O histórico daquele texto, fechado até a pessoa tocar. */
+const oQueMudou = (t) => {
+  const dele = MUDANCAS.filter((m) => TEXTOS[m.texto] === t);
+  return dele.length ? html`<details class="legal__historico"><summary>O que mudou</summary><ul>${dele.map((m) => html`<li>${dataDa(m.versao)}, parte ${numeroDa(m)}: ${m.oQue} ${m.porque}</li>`)}</ul></details>` : '';
+};
 
 const conteudo = (t) => html`
   <div class="sobre legal">
-    <p class="suave pequeno">Versão de ${dia} de ${nomeMes(mes - 1).toLowerCase()} de ${ano}.</p>
+    <p class="suave pequeno">Versão de ${dataDa(VERSAO)}.</p>
+    ${oQueMudou(t)}
     <div class="legal__resumo"><h2>Em resumo</h2><ul>${t.resumo.map((x) => html`<li>${x}</li>`)}</ul></div>
     ${t.secoes.map(([titulo, partes], i) => html`<section><h2>${i + 1}. ${titulo}</h2>
       ${partes.map((p) => (Array.isArray(p) ? html`<ul>${p.map((x) => html`<li>${x}</li>`)}</ul>` : html`<p>${p}</p>`))}</section>`)}
@@ -23,10 +32,15 @@ const link = (id, nome) => html`<button type="button" class="legal__link" data-l
 /** A linha pequena junto dos botões de criar conta e entrar. */
 export const linhaDoAceite = () => html`<p class="login__legal">Ao continuar, você confirma que tem 18 anos ou mais, concorda com os ${link('termos', 'Termos de Uso')} e leu a ${link('privacidade', 'Política de Privacidade')}.</p>`;
 
-/** Abre o texto do botão tocado (`data-legal`), se for um. */
+/** Abre o texto do botão tocado (`data-legal`), se for um; com `data-secao`, já naquela parte. */
 export function abrirLegal(alvo, opcoes) {
-  const t = TEXTOS[alvo.closest('[data-legal]')?.dataset.legal];
-  if (t) abrirFolha(html`${topoFolha(t.titulo)}${conteudo(t)}`, { rotulo: t.titulo, ...opcoes });
+  const { legal, secao } = alvo.closest('[data-legal]')?.dataset || {};
+  const t = TEXTOS[legal];
+  if (t) {
+    const folha = abrirFolha(html`${topoFolha(t.titulo)}${conteudo(t)}`, { rotulo: t.titulo, ...opcoes });
+    const i = t.secoes.findIndex(([titulo]) => titulo === secao);
+    if (i >= 0) folha.corpo.querySelectorAll('.legal section')[i].scrollIntoView({ block: 'start' });
+  }
   return !!t;
 }
 
@@ -39,14 +53,26 @@ export function montarLegal(alvo, qual) {
   </section>`);
 }
 
-/** Para quem já tinha conta. Fechar sem concordar não trava o app: volta a perguntar na próxima vez. */
+/** Uma mudança: o que é, por que, e o botão que abre o texto naquela parte. */
+const mudanca = (m) => html`<li><p><b>${m.oQue}</b></p><p class="suave">${m.porque}</p>
+  <button type="button" class="legal__link" data-legal="${m.texto}" data-secao="${m.secao}">${TEXTOS[m.texto].titulo}, parte ${numeroDa(m)}</button></li>`;
+
+/**
+ * Para quem já tinha conta: a primeira vez, ou só o que mudou desde o último aceite.
+ * Fechar sem concordar não trava o app: volta a perguntar na próxima vez.
+ */
 export function pedirAceite(dados) {
+  const antes = versaoAceita(dados);
+  const mudancas = antes ? mudancasAAceitar(antes) : [];
   const folha = abrirFolha(html`${topoFolha('Termos do Varde')}
-    <p class="folha__titulo">O Varde agora tem Termos de Uso e Política de Privacidade</p>
-    <p class="suave legal__pedido">Eles explicam o que o app faz, onde ficam os seus dados e como apagar tudo quando quiser. Ao tocar em Concordo, você confirma que tem 18 anos ou mais, concorda com os Termos e leu a Política.</p>
+    ${antes ? html`<p class="folha__titulo">${mudancas.length === 1 ? 'Uma parte dos termos mudou' : 'Algumas partes dos termos mudaram'}</p>
+    <p class="suave legal__pedido">Você concordou com a versão de ${dataDa(antes)}. O que mudou e precisa do seu aceite:</p>
+    <ul class="legal__mudancas">${mudancas.map(mudanca)}</ul>`
+    : html`<p class="folha__titulo">O Varde agora tem Termos de Uso e Política de Privacidade</p>
+    <p class="suave legal__pedido">Eles explicam o que o app faz, onde ficam os seus dados e como apagar tudo quando quiser. Ao tocar em Concordo, você confirma que tem 18 anos ou mais, concorda com os Termos e leu a Política.</p>`}
     <div class="folha__acoes">
-      <button type="button" class="botao botao--vidro" data-legal="termos">Ler os Termos de Uso</button>
-      <button type="button" class="botao botao--vidro" data-legal="privacidade">Ler a Política de Privacidade</button>
+      ${antes ? '' : html`<button type="button" class="botao botao--vidro" data-legal="termos">Ler os Termos de Uso</button>
+      <button type="button" class="botao botao--vidro" data-legal="privacidade">Ler a Política de Privacidade</button>`}
       <button type="button" class="botao botao--branco" data-concordo>Concordo</button>
     </div>`, {
     rotulo: 'Termos do Varde',
