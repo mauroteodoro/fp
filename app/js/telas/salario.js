@@ -6,8 +6,9 @@
 // explicacoes.js.
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
+import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
+import { dobra } from '../ui/dobra.js';
 import { estado, simulador, mudarMes, voltarParaHoje } from '../ui/estado.js';
 import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, topoFolha, passosDaConta, formatarDigitacao, nHoras } from '../ui/campos.js';
 import { calcularFolha, entradaDoMes, salvarProjecao, zerarProjecao, salvarDecimo, recalcularSalvos, feriasNoAno, QTD_DESCONTOS } from '../motor/holerite.js';
@@ -47,11 +48,6 @@ const editado = () => html`<em class="etq-editado">Editado</em>`;
 
 // ---------- Peças ----------
 
-const olho = () => {
-  const oculto = valoresOcultos();
-  return html`<button type="button" class="ext-olho" data-olho aria-pressed="${oculto}" aria-label="${oculto ? 'Mostrar valores' : 'Esconder valores'}">${icone(oculto ? 'olhoFechado' : 'olho', 20)}</button>`;
-};
-
 const linhaRecibo = (l) => html`
   <li><button type="button" class="sal-linha" data-linha="${l.id}" ${l.id.startsWith('dif-') ? 'disabled' : ''}>
     <span>${l.rotulo}${l.editado && !l.id.startsWith('dif-') ? editado() : ''}</span>
@@ -60,17 +56,14 @@ const linhaRecibo = (l) => html`
 
 const soma = (xs) => xs.reduce((s, l) => s + (l.tipo === 'provento' ? l.valor : -l.valor), 0);
 
-function bloco(id, titulo, lista, { editar, rotulo = 'Editar' } = {}) {
+/** Um grupo do recibo: à vista só o total; as linhas abrem ao tocar. */
+function bloco(id, titulo, lista, { editar, rotulo = 'Editar', nota = '' } = {}) {
   if (!lista.length) return '';
   const t = soma(lista);
-  return html`
-  <section class="sal-bloco" data-bloco="${id}">
-    <header class="sal-bloco__topo"><h2>${titulo}</h2>
-      ${editar ? html`<button type="button" class="ini-mais sal-editar" data-editar="${editar}" aria-label="${rotulo}: ${titulo}">${icone(rotulo === 'Editar' ? 'editar' : 'seta', 14)}<span class="rot">${rotulo}</span></button>` : ''}
-    </header>
-    <ul class="sal-linhas">${lista.map(linhaRecibo)}
-      ${lista.length > 1 ? html`<li class="sal-linhas__total"><span>Total</span><b class="${t < 0 ? 'sai' : 'entra'}">${valor(t)}</b></li>` : ''}</ul>
-  </section>`;
+  return html`<section class="sal-bloco" data-bloco="${id}">${dobra(`sal-${id}`, titulo, html`<b class="${t < 0 ? 'sai' : 'entra'}">${valor(t)}</b>`, html`
+    <ul class="sal-linhas">${lista.map(linhaRecibo)}</ul>
+    ${nota ? html`<p class="ini-nota">${nota}</p>` : ''}
+    ${editar ? html`<button type="button" class="ini-mais sal-editar" data-editar="${editar}" aria-label="${rotulo}: ${titulo}">${icone(rotulo === 'Editar' ? 'editar' : 'seta', 14)}<span class="rot">${rotulo}</span></button>` : ''}`)}</section>`;
 }
 
 // ---------- Aba Mês ----------
@@ -79,7 +72,7 @@ function resumoMes(calc) {
   const total = calc.recebimentos.reduce((s, r) => s + r.valor, 0);
   return html`
   <div class="ext-saldo sal-saldo">
-    <div class="ext-saldo__topo"><span>${calc.clt ? `Você recebe em ${nomeMes(estado.mes)}` : `Sobra de ${nomeMes(estado.mes)}`}</span>${olho()}</div>
+    <div class="ext-saldo__topo"><span>${calc.clt ? `Você recebe em ${nomeMes(estado.mes)}` : `Sobra de ${nomeMes(estado.mes)}`}</span></div>
     <div class="ext-saldo__valor ${total < 0 ? 'negativo' : ''}">${valorGrande(total)}</div>
   </div>
   <ul class="ext-lista sal-recebe">${calc.recebimentos.map((r) => html`
@@ -134,12 +127,11 @@ function abaMes(dados) {
   ${blocoProjecao(dados, estado.ano, estado.mes)}
   ${acrescentar(calc, e, dados)}
   ${avisoDaMedia(calc, dados)}</div>
-  <div class="col col--b">${bloco('salario', pj ? 'Faturamento' : 'Ganhos', [...de('salario', 'extras', 'bonus')], { editar: 'salario' })}
-  ${bloco('descontos', pj ? 'Custos' : 'Descontos', de('faltas', 'impostos', 'vale', 'beneficios', 'outros'), { editar: 'descontos' })}
+  <div class="col col--b">${bloco('salario', pj ? 'Faturamento' : 'Ganhos', [...de('salario', 'extras', 'bonus')], { editar: 'salario', nota: pj ? '' : html`Pelo trabalho de ${nomeMes(ap.mes)}, com ${nHoras(e.horas)} h no mês. A empresa ainda deposita ${valor(calc.fgts)} no seu FGTS.` })}
+  ${bloco('descontos', pj ? 'Custos' : 'Descontos', de('faltas', 'impostos', 'vale', 'beneficios', 'outros'), { editar: 'descontos', nota: !pj && calc.det.provisoria ? `INSS e IRRF de ${estado.ano} ainda não saíram: o cálculo usa os de 2026.` : '' })}
   ${bloco('ferias', 'Férias', de('ferias'), { editar: 'ferias' })}
   ${bloco('decimo', '13º salário', de('decimo'), { editar: 'decimo', rotulo: 'Ver o 13º' })}
-  <p class="ini-nota">${pj ? '' : html`Paga o trabalho de ${nomeMes(ap.mes)}, com a hora calculada por ${nHoras(e.horas)} h. A empresa ainda deposita ${valor(calc.fgts)} no seu FGTS. `}Toque em qualquer linha para ver a conta ou trocar o valor.${!pj && calc.det.provisoria ? ` INSS e IRRF de ${estado.ano} ainda não saíram: o cálculo usa os de 2026.` : ''}</p>
-  ${pj ? '' : congelado(dados) ? html`<p class="ini-nota">É uma estimativa: a empresa pode ter arredondado ou calculado diferente.</p>` : html`<p class="ini-nota">É uma estimativa: sua empresa pode arredondar ou calcular diferente. <button type="button" class="sal-link" data-regras>Ajustar às regras da empresa</button></p>`}
+  ${pj ? '' : congelado(dados) ? html`<p class="ini-nota">É uma estimativa.</p>` : html`<p class="ini-nota">É uma estimativa. <button type="button" class="sal-link" data-regras>Ajustar às regras da empresa</button></p>`}
   <div class="sal-acoes">
     <button type="button" class="botao botao--vidro" data-recibo>${icone('documento', 18)}<span class="rot">Recibo em PDF</span></button>
     ${calc.salvo ? html`<button type="button" class="botao botao--fantasma" data-zerar>${icone('repetir', 16)}<span class="rot">Voltar ${nomeMes(estado.mes)} ao padrão do Perfil</span></button>` : ''}
@@ -161,7 +153,7 @@ function abaDecimo(dados) {
   const sugerir = auto.comHoras > 0 && !m.horas && !m.direto;
   return html`
   <div class="col"><div class="ext-saldo">
-    <div class="ext-saldo__topo"><span>13º líquido de ${ano}</span>${olho()}</div>
+    <div class="ext-saldo__topo"><span>13º líquido de ${ano}</span></div>
     <div class="ext-saldo__valor">${valorGrande(d.liquido)}</div>
     <dl class="ext-saldo__partes sal-partes--2">
       <div class="entra"><dt>${icone('entrada', 14)}<span class="rot">Bruto</span></dt><dd>${valor(d.total)}</dd></div>
@@ -202,7 +194,7 @@ function abaAno(dados, hoje) {
   const meses = mesesDoAno(dados, ano, hoje);
   return html`
   <div class="col"><div class="ext-saldo">
-    <div class="ext-saldo__topo"><span>Seu ano de ${ano}</span>${olho()}</div>
+    <div class="ext-saldo__topo"><span>Seu ano de ${ano}</span></div>
     <div class="ext-saldo__valor">${valorGrande(meses.reduce((s, m) => s + m.valor, 0))}</div>
   </div></div>
   <div class="col col--b"><ul class="ini-meses">${meses.map((m) => html`
@@ -618,7 +610,6 @@ function montarHolerite(alvo, todos, { trocou }) {
     else if (d.cai) abrirRecebimento(d.cai);
     else if (d.projecao) abrirProjecao(daFase(), { ano: estado.ano, mes: estado.mes, tipo: d.projecao });
     else if (b.hasAttribute('data-regras')) abrirRegrasNoPerfil();
-    else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }
     else if (b.hasAttribute('data-recibo')) imprimirRecibo(daFase());
     else if (b.hasAttribute('data-zerar')) abrir(confirmarZerar(), 'Voltar ao padrão');
   });

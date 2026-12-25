@@ -6,7 +6,7 @@
 .so-pc { display: none !important; }
 
 @media (min-width: 1024px) {
-  :root { --lado: 248px; --vao: 16px; --vao-secao: 28px; }
+  :root { --lado: 248px; --vao: 16px; --vao-secao: 32px; }
   .com-barra .so-pc { display: revert !important; }
   .com-barra #app { padding-left: var(--lado); }
   .com-barra .cabecalho, .com-barra .extrato, .com-barra .inicio, .com-barra .voltar-tela, .com-barra .cheg-aviso { max-width: var(--largura-conteudo); padding-inline: 36px; }
@@ -57,7 +57,7 @@
   /* links e cartões que se clicam respondem ao mouse */
   .com-barra :is(.ini-vidro, .ini-linha, .cat-item, .conf__pessoa, .cc-item, .bkp-ponto, .ini-pergunta) { transition: background-color .15s, transform .2s var(--suave); }
   .com-barra :is(a, button):is(.ini-vidro, .ini-linha, .cat-item, .conf__pessoa, .bkp-ponto):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
-  .com-barra :is(.ini-tile, .ini-saldo, .ini-gastar):hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
+  .com-barra .ini-tile:hover { background: color-mix(in srgb, var(--texto) 5%, var(--cartao)); }
   .cal-linha:hover, .cal-ano button:hover, .cal-lancar:hover { background: var(--sutil); }
   .cal-dia:not([aria-pressed="true"]):hover { background: var(--sutil); }
   .cal-seta:hover, .voltar-tela button:hover { background: color-mix(in srgb, var(--texto) 7%, var(--cartao)); }
@@ -87,22 +87,12 @@
   .com-barra .ini-tiles > li:only-child { grid-column: 1 / -1; }
   .com-barra .ini-tiles > li:nth-child(3n+1):nth-last-child(4), .com-barra .ini-tiles > li:nth-child(3n+1):nth-last-child(4) ~ * { grid-column: span 3; }
   .com-barra .inicio .ini-perguntar { display: none; } /* o Assistente está no menu */
+  .ini-visoes { display: none; } /* aqui cabem os dois cartões de gastos */
   .com-barra .ini-resumo { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .com-barra .ini-resumo > :is(.ini-gastos, .ini-linha-mes):only-of-type { grid-column: 1 / -1; }
+  .com-barra .ini-resumo > :only-child { grid-column: 1 / -1; }
   .com-barra .ini-resumo .ini-linha-mes { grid-template-rows: auto auto auto 1fr auto; }
   .com-barra .ini-resumo .ini-grafico { height: 100%; min-height: 96px; }
-  .com-barra .ini-faturas { grid-column: 1 / -1; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .com-barra .ini-faturas > * { grid-column: span 2; }
-  .com-barra .ini-faturas > :nth-child(3n+1):nth-last-child(2), .com-barra .ini-faturas > :nth-child(3n+2):last-child { grid-column: span 3; }
-  .com-barra .ini-faturas > :only-child { grid-column: 1 / -1; }
-  .com-barra .ini-faturas > :nth-child(3n+1):nth-last-child(4), .com-barra .ini-faturas > :nth-child(3n+1):nth-last-child(4) ~ * { grid-column: span 3; }
-  .com-barra .ini-fatura--parcelas:last-child:nth-child(odd):not(:only-child) { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; row-gap: 6px; }
-  .com-barra .ini-fatura--parcelas:last-child:nth-child(odd):not(:only-child) > .ini-fatura__topo { grid-row: auto; margin-bottom: 26px; }
-  .com-barra .ini-fatura--parcelas:last-child:nth-child(odd):not(:only-child) > :not(.ini-fatura__topo, .ini-vidro__seta) { grid-column: auto; }
-  .com-barra .inicio:not(.contas, .conf) > .col--b { display: flex; flex-direction: column; }
-  .com-barra .inicio > .col--b > .ini-gastar { order: -1; margin: 0 0 20px; padding: 20px; border-radius: 24px; }
-  .com-barra .inicio > .col--b .ini-gastar__valor { font-size: 26px; }
-  .com-barra .inicio > .col--b > .ini-secao { margin-top: 0; }
+  .com-barra :is(.ini-saldo, .ini-fatura, .ini-gastar, .ini-linha):hover { background: var(--sutil); }
 
   /* ===== Extrato e Simulador ===== */
   .com-barra .ext-resumo-celular { display: none; }
@@ -118,6 +108,7 @@
   .com-barra .salario > .sal-abas { grid-column: 2; grid-row: 2; }
   .com-barra .salario > :is(.sal-fase, .sal-comece) { grid-column: 1 / -1; }
   .com-barra .sal-recebe { margin-bottom: var(--vao); padding: 6px 24px; border-radius: 24px; background: var(--cartao); }
+  .com-barra .sal-bloco { padding-block: 8px; }
   .com-barra .sal-por { margin: 0 0 var(--vao); }
   .com-barra .salario .ini-meses { padding: 8px 24px; border-radius: 24px; background: var(--cartao); }
   .com-barra .sal-acoes { grid-auto-flow: column; justify-content: start; align-items: center; margin-top: 16px; }

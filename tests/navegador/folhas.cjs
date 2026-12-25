@@ -23,6 +23,8 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 const SO = process.env.SO;
 // TEMA e LARGURA rodam só uma combinação (dá para rodar várias ao mesmo tempo)
 const { TEMA, LARGURA } = process.env;
+/** As linhas do recibo ficam fechadas (ui/dobra.js). */
+const abrirDobras = async (pg) => { await pg.$$eval('.dobra', (els) => els.forEach((e) => { e.open = true; })); await pg.waitForTimeout(300); };
 const FOLHAS = [
   ['metas', 'meta', async (pg) => pg.click('[data-meta]')],
   ['metas', 'editar-meta', async (pg) => { await pg.click('[data-meta]'); await pg.waitForSelector('[data-editar-meta]'); await pg.click('[data-editar-meta]'); }],
@@ -43,9 +45,9 @@ const FOLHAS = [
   ['inicio', 'guardado', async (pg) => { await pg.click('[data-saldo="decimo"]'); await pg.click('.folha [data-guardar]'); }],
   ['extrato', 'detalhe', async (pg) => pg.locator('.ext-linha').first().click()],
   ['extrato', 'novo', async (pg) => pg.click('[data-novo]')],
-  ...['horas', 'bonus', 'ferias', 'descontos', 'salario'].map((id) => ['salario', `salario-${id}`, async (pg) => pg.click(`[data-editar="${id}"]`)]),
-  ['salario', 'conta-inss', async (pg) => pg.click('[data-linha="inss"]')],
-  ['salario', 'conta-irrf', async (pg) => pg.click('[data-linha="irrf"]')],
+  ...['horas', 'bonus', 'ferias', 'descontos', 'salario'].map((id) => ['salario', `salario-${id}`, async (pg) => { await abrirDobras(pg); await pg.click(`[data-editar="${id}"]`); }]),
+  ['salario', 'conta-inss', async (pg) => { await abrirDobras(pg); await pg.click('[data-linha="inss"]'); }],
+  ['salario', 'conta-irrf', async (pg) => { await abrirDobras(pg); await pg.click('[data-linha="irrf"]'); }],
   ['salario', 'conta-cai', async (pg) => pg.click('[data-cai="salario"]')],
   ...['regime', 'salario', 'contrato', 'pagamento', 'vale', 'adicionais', 'dependentes'].map((id) => ['perfil', `perfil-${id}`, async (pg) => pg.click(`[data-folha="${id}"]`)]),
   ['perfil', 'perfil-noturno', async (pg) => { await pg.click('[data-folha="adicionais"]'); await pg.click('.folha .interruptor:has([name=noturno])'); }],

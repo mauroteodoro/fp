@@ -1,4 +1,4 @@
-// Os dois cartões de gastos da Carteira (cada um abre a sua tela) e a seta de
+// Os dois jeitos de ver os gastos na Carteira (cada um abre a sua tela) e a seta de
 // voltar: nas telas abertas de dentro de outra e nas janelas com mais de um passo.
 // Firebase falso; data fixa: 21/12/2026.
 // Uso: node tests/navegador/voltar.cjs <pasta-de-saida>
@@ -25,6 +25,7 @@ const { preparar } = require('./comum.cjs');
     const cor = (sel) => pg.$$eval(sel, (els) => els.slice(0, 3).map((e) => getComputedStyle(e).backgroundColor));
     const nomes = (sel) => pg.$$eval(sel, (els) => els.slice(0, 3).map((e) => e.textContent.trim()));
     const barra = await cor('.ini-fatias i'), legenda = await nomes('.ini-legenda > span > span:not(.valor)');
+    conferir(await pg.isVisible('.ini-gastos') && !(await pg.isVisible('.ini-linha-mes')), `${n}: um cartão de gastos por vez`);
     const linha = await texto(pg, '.ini-linha-mes');
     conferir(/a (mais|menos) que em novembro/.test(linha) && /novembro até o dia 21/.test(linha), `${n}: comparação (${linha})`);
     conferir(await pg.locator('.ini-grafico__antes').count() === 1, `${n}: linha tracejada`);
@@ -33,6 +34,9 @@ const { preparar } = require('./comum.cjs');
     await print(pg, `${n}-1-cartoes`);
     conferir(await seta(pg) === 0, `${n}: a Carteira não tem seta`);
 
+    await pg.click('[data-visao=ritmo]'); await espera(pg);
+    conferir(!(await pg.isVisible('.ini-gastos')) && await pg.isVisible('.ini-linha-mes'), `${n}: trocou para o ritmo`);
+    await print(pg, `${n}-1-ritmo`);
     await pg.click('.ini-linha-mes'); await pg.waitForSelector('.ritmo'); await espera(pg);
     conferir(await titulo(pg) === 'Dia a dia' && await seta(pg) === 1, `${n}: dia a dia com seta`);
     conferir(/fecha em/.test(await texto(pg, '.ritmo__nota')), `${n}: total com o que vai vencer`);
@@ -47,8 +51,8 @@ const { preparar } = require('./comum.cjs');
     await pg.click('.folha [data-apagar]'); await voltarFolha(pg);
     conferir(await pg.locator('.folha [data-editar]').count() === 1, `${n}: de apagar volta ao detalhe`);
     await fecharFolha(pg);
-    await pg.click('[data-voltar-tela]'); await pg.waitForSelector('.ini-gastos'); await espera(pg);
-
+    await pg.click('[data-voltar-tela]'); await pg.waitForSelector('.ini-linha-mes'); await espera(pg); // volta como estava
+    await pg.click('[data-visao=onde]'); await espera(pg);
     await pg.click('.ini-gastos'); await pg.waitForSelector('.analise'); await espera(pg);
     conferir(await titulo(pg) === 'Análise' && await seta(pg) === 1, `${n}: categorias com seta`);
     conferir(barra.length === 3 && String(barra) === String(await cor('.ana-cat__barra i')), `${n}: a barra da Carteira tem as cores da Análise (${barra})`);

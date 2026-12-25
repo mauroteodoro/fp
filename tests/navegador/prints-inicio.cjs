@@ -64,7 +64,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       // Dezembro: salário, vale e 13º, nessa ordem.
       conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale,13º', 'saldos do mês: ' + await textos(pg, '.ini-saldo__topo b'));
       await pg.click('[data-saldos="1"]');
-      conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale' && /Janeiro 2027/.test(await texto(pg, '#ini-saldos-titulo')), 'janeiro deveria ter só salário e vale');
+      conferir((await textos(pg, '.ini-saldo__topo b')).join() === 'Salário,Vale' && /janeiro 2027/.test(await texto(pg, '#ini-saldos-titulo')), 'janeiro deveria ter só salário e vale');
       await pg.click('[data-saldos="-1"]');
       await pg.click('[data-meses]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(350);
       conferir((await textos(pg, '.ini-mes')).length === 3, 'deveria mostrar os 3 próximos meses');
@@ -189,7 +189,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
         const r = el.getBoundingClientRect();
         if (r.width && (r.right > larg + 0.5 || r.left < -0.5)) fora.push(el.className || el.tagName);
       });
-      document.querySelectorAll('.ini-tile b, .ini-saldo__valor b, .ini-gastar__valor').forEach((el) => { if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') fora.push('valor cortado: ' + el.textContent); });
+      document.querySelectorAll('.ini-tile b, .ini-saldo__valor, .ini-fatura__valor, .ini-gastar__valor').forEach((el) => { if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline') fora.push('valor cortado: ' + el.textContent); });
       return fora.slice(0, 5);
     });
     conferir(!vaza.length, `vazou em ${largura}px: ${vaza.join(', ')}`);

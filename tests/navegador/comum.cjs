@@ -75,6 +75,8 @@ async function preparar(pasta) {
     conferir(!fora.length, `vazou em ${onde}: ${fora.join(', ')}`);
   }
   const fecharFolha = async (pg) => { await pg.keyboard.press('Escape'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(150); };
+  /** Abre as partes fechadas da tela (ui/dobra.js); elas continuam abertas nos redesenhos. */
+  const abrirDobras = async (pg) => { await pg.$$eval('.dobra:not([open])', (els) => els.forEach((e) => { e.open = true; })); await pg.waitForTimeout(350); };
   const print = (pg, nome, inteiro) => pg.screenshot({ path: `${saida}/${nome}.png`, fullPage: !!inteiro });
 
   async function terminar() {
@@ -83,6 +85,6 @@ async function preparar(pasta) {
     if (erros.length) { console.error('PROBLEMAS:\n- ' + erros.join('\n- ')); process.exit(1); }
     console.log('ok');
   }
-  return { abrir, conferir, texto, textos, semVazar, fecharFolha, print, terminar, falso };
+  return { abrir, conferir, texto, textos, semVazar, fecharFolha, abrirDobras, print, terminar, falso };
 }
 module.exports = { preparar };
