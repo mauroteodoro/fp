@@ -140,14 +140,12 @@
 .app-extrato em svg { width: calc(var(--p) * 12); height: calc(var(--p) * 12); }
 /* sobra por dinheiro */
 .app h3 { margin-bottom: calc(var(--p) * 8); font-size: calc(var(--p) * 18); font-weight: 600; }
-.app-sobras { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--p) * 10); }
-.app-sobras li { display: grid; padding: calc(var(--p) * 12) calc(var(--p) * 14) calc(var(--p) * 14); border-radius: calc(var(--p) * 22); background: var(--cartao); transition: box-shadow .3s; }
-.app-sobras li:last-child { grid-column: 1 / -1; }
-.app-sobras .agora { box-shadow: 0 0 0 calc(var(--p) * 2.500) var(--ganho); }
-.app-sobras b { font-size: calc(var(--p) * 16); font-weight: 500; }
-.app-sobras small { font-size: calc(var(--p) * 13); color: var(--texto-2); }
-.app-sobras small + small { margin-top: calc(var(--p) * 5); }
-.app-sobras strong { font-size: calc(var(--p) * 21); font-weight: 500; letter-spacing: -.02em; color: var(--ganho); }
+.app-sobras { list-style: none; border-radius: calc(var(--p) * 22); background: var(--cartao); overflow: hidden; }
+.app-sobras li { display: grid; grid-template-columns: 1fr auto; padding: calc(var(--p) * 13) calc(var(--p) * 18) calc(var(--p) * 15); transition: background-color .3s; }
+.app-sobras li + li { border-top: 1px solid var(--borda); }
+.app-sobras .agora { background: var(--sutil); }
+.app-sobras b { font-size: calc(var(--p) * 17); font-weight: 500; font-variant-numeric: tabular-nums; }
+.app-sobras u { grid-column: 1 / -1; }
 .app u { display: block; height: calc(var(--p) * 7); margin-top: calc(var(--p) * 6); border-radius: 9px; background: var(--sutil-forte); text-decoration: none; overflow: hidden; }
 .app u i { display: block; height: 100%; border-radius: 9px; background: var(--ganho); }
 /* análise */
