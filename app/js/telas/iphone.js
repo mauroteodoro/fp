@@ -54,6 +54,16 @@ export const biblioteca = () => tela(html`
   ${quadro(48, 1194, 'azulq', 'onda', 'Atalho do Shazam')}${quadro(600, 1194, 'violeta', 'camadas', seguro('O que é<br>um atalho?'))}
   ${vidro(485, 2228, 202, 'mais', 64, 64)}${anel(485, 2228, 202, 202)}${estado}`, 'ip-lisa');
 
+const itemDoMenu = (y, traco, nome) => html`${em(318, y - 32, tr(traco))}${tx(nome, 420, y)}`;
+/** O plano B: apagar o atalho que deu errado. `momento` é 'segurar' ou 'apagar'. */
+export const apagarAtalho = (momento) => tela(html`
+  ${voltar(48)}${cx(779, 141, 343, 132, 999, 'vidro', 'ip-vidro')}${tx('Selecionar', 951, 208, { meio: true, p: 500 })}
+  ${tx('Todos os Atalhos', 48, 376, { t: 102, p: 700 })}
+  ${cx(48, 463, 1074, 127, 999, 'campo')}${em(86, 496, tr('busca'))}${tx('Buscar', 168, 527, { cor: 'fraco' })}${em(1020, 492, tr('mic'))}
+  ${quadro(48, 700, 'laranja', 'sinoia', 'Vard')}${momento === 'segurar' ? html`${quadro(600, 700, 'verdeq', 'msg', seguro('Mensagem com<br>Última Imagem'))}${quadro(48, 1069, 'azulq', 'onda', 'Atalho do Shazam')}${anel(48, 700, 522, 336, 74)}` : ''}
+  ${momento === 'apagar' ? html`${cx(230, 1076, 750, 620, 110, 'menu', 'ip-vidro ip-menu')}${itemDoMenu(1160, 'renomear', 'Renomear')}${itemDoMenu(1286, 'duplicar', 'Duplicar')}${itemDoMenu(1412, 'enviar', 'Compartilhar')}
+    ${cx(302, 1492, 606, 3, 0, 'fio')}${em(318, 1556, seguro('<svg class="ip-svg" width="64" height="64" viewBox="0 0 24 24" style="color:var(--ip-vermelho)"><path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 14h10l1-14M10 10v7M14 10v7"/></svg>'))}${tx('Apagar', 420, 1590, { cor: 'vermelho' })}${anel(290, 1534, 630, 112, 40)}` : ''}${estado}`, 'ip-lisa');
+
 // ---------- Descrever para a IA ----------
 
 const letras = (minusculas) => {
@@ -115,6 +125,8 @@ const editor = (y, blocos, { cab = cabNovo, rodape = barra() } = {}) => tela(htm
 
 const ficha = (conteudo, classe = '') => html`<span class="ip-ficha ${classe}">${conteudo}</span>`;
 const fecharBloco = html`<span class="ip-x">${tr('xis', 'branco')}</span>`;
+/** O X que apaga a ação inteira: quem ia só trocar o endereço tocou nele (25/12/2026). */
+const naoToque = html`<span class="ip-x ip-x--nao">${tr('xis', 'branco')}</span>`;
 
 const NOME_NO_IPHONE = { caixa: 'CAIXA', xp: 'Investimentos' };
 /** Como o app do banco se chama no iPhone. */
@@ -170,7 +182,7 @@ export const rodarAMao = () => editor(380, envio(ficha(URL_CURTA), html`${opcao(
 
 const receber = html`<i class="ip-fio ip-fio--topo"></i><div class="ip-bloco ip-receber"><p class="ip-frase"><i class="ip-marca">${tr('entrada', 'azul')}</i>Receber ${ficha('Apps e mais 18')} de<br>${ficha('Lugar Nenhum', 'ip-ficha--vazia')}</p><p class="ip-senao">Se não houver entrada:</p><p class="ip-frase">${ficha('Continuar')}</p></div>`;
 /** O endereço quebrado em linhas, como o iPhone faz: a primeira fica ao lado da frase. */
-const enderecoEm = (linhas, { estilo = '', cursor = false, alvo = false } = {}) => html`<div class="ip-bloco ip-url ${estilo}"><p class="ip-frase">${fecharBloco}<i class="ip-marca">${ic('app_url', 69)}</i>Obter conteúdo de ${linhas.length ? html`<span class="ip-url__um">${linhas[0]}</span>` : ''}</p>
+const enderecoEm = (linhas, { estilo = '', cursor = false, alvo = false, evite = false } = {}) => html`<div class="ip-bloco ip-url ${estilo}"><p class="ip-frase">${evite ? naoToque : fecharBloco}<i class="ip-marca">${ic('app_url', 69)}</i>Obter conteúdo de ${linhas.length ? html`<span class="ip-url__um">${linhas[0]}</span>` : ''}</p>
   ${linhas.slice(1).map((l, i) => html`<p class="ip-url__linha ${i === linhas.length - 2 ? 'ip-url__fim' : ''}"><span class="${alvo ? 'ip-toque' : ''}">${l}${cursor && i === linhas.length - 2 ? html`<i class="ip-cursor"></i>` : ''}</span>${i === linhas.length - 2 ? tr('setacirculo', 'azul') : ''}</p>`)}
   ${linhas.length ? '' : html`<p class="ip-url__linha ip-url__fim ip-url__vazio"><span class="${alvo ? 'ip-toque' : ''}"><i class="ip-cursor"></i>URL</span>${tr('setacirculo', 'azul')}</p>`}</div>`;
 const DE_EXEMPLO = ['https://', 'example.com'];
@@ -183,8 +195,8 @@ export const verBancos = (ids) => atalho(ids, enderecoEm(DE_EXEMPLO), 'mais');
 /** O fim do editor, com o teclado aberto. */
 const comTeclado = (url, alvo, menu = '', y = 330) => tela(html`<div class="ip-rolo" style="top:${y}px">${automacao([], { so: true })}${textoDaIA()}${fio}${url}</div>${menu}${cabVard}${tecladoUrl(alvo)}`);
 export const acharEndereco = (ids) => atalho(ids, enderecoEm(DE_EXEMPLO, { alvo: true }));
-export const apagarEndereco = (texto) => comTeclado(texto ? enderecoEm(texto.length > 8 ? ['https://', texto.slice(8)] : ['', texto], { estilo: 'ip-url--escrevendo', cursor: true }) : enderecoEm([], { estilo: 'ip-url--escrevendo' }), 'apagar', '', 235);
-export const colarEndereco = (menu) => comTeclado(enderecoEm([], { estilo: 'ip-url--escrevendo', alvo: !menu }), '', menu ? menuColar(1092) : '');
+export const apagarEndereco = (texto) => comTeclado(texto ? enderecoEm(texto.length > 8 ? ['https://', texto.slice(8)] : ['', texto], { estilo: 'ip-url--escrevendo', cursor: true, evite: true }) : enderecoEm([], { estilo: 'ip-url--escrevendo', evite: true }), 'apagar', '', 415);
+export const colarEndereco = (menu) => comTeclado(enderecoEm([], { estilo: 'ip-url--escrevendo', alvo: !menu }), '', menu ? menuColar(1092) : '', 205);
 export const enderecoColado = () => comTeclado(enderecoEm(DO_VARD, { estilo: 'ip-url--escrevendo' }), 'certo');
 const pronto = (estilo, rodape, fim = '', y = 330) => tela(html`<div class="ip-rolo" style="top:${y}px">${automacao([], { so: true })}${textoDaIA()}${fio}${enderecoEm(DO_VARD, { estilo })}${fim}</div>${cabVard}${rodape}`);
 export const enderecoTrocado = () => pronto('', barra());

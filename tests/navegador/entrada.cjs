@@ -25,12 +25,13 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     const pg = await abrir({ tema, largura, altura, agente: celular ? IPHONE(27) : undefined });
     await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1300);
     const total = await pg.$$eval('.ent__fala', (l) => l.length);
-    t.conferir(total === (celular ? 6 : 5), `${onde}: ${total} passos`);
+    t.conferir(total === (celular ? 7 : 6), `${onde}: ${total} passos`);
     for (let i = 0; i < total; i++) {
       if (i) await seguir(pg);
       const p = await passo(pg);
       if (p === 'voz') { await pg.click('[data-falar-demo]'); await pg.waitForSelector('.ent--anotou'); await pg.waitForTimeout(900); }
       if (p === 'banco') { await pg.click('[data-lancar-demo]'); await pg.waitForTimeout(900); t.conferir(await t.texto(pg, '[data-lancar-demo]') === 'Lançado', `${onde}: não lançou`); }
+      if (p === 'salario') { await pg.click('[data-salario="6000"]'); t.conferir(/R\$ 4\.\d{3},\d\d/.test(await t.texto(pg, '[data-cai]')), `${onde}: ${await t.texto(pg, '[data-cai]')}`); }
       if (p === 'meses') { await pg.click('[data-mes="2"]'); t.conferir(/Março: faltam R\$ 100/.test(await t.texto(pg, '[data-mes-diz]')), `${onde}: mês`); }
       await assentar(pg);
       await t.print(pg, `entrada-${onde}-${i}-${p}`);
@@ -45,6 +46,13 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
           if (innerWidth < 900 && r.top < fala.bottom - 1) n.push(`${nome} cobre a fala`);
           if (innerWidth < 900 && r.bottom > botao.top + 1) n.push(`${nome} cobre o botão`);
         }
+        const oculta = [...document.querySelectorAll('.ent__fala[data-lugar=agora] :is(p, h1 span)')].some((e) => { const r = e.getBoundingClientRect(); return r.left < 0 || r.right > innerWidth; });
+        if (oculta) n.push('texto da fala sai da tela');
+        if (!document.querySelector('.ent__fala[data-lugar=agora] .ent__como') && !['oi', 'instalar'].includes(passo)) n.push('não diz onde tocar');
+        if ([...document.querySelectorAll('.entrada img')].some((i) => !i.naturalWidth)) n.push('logo não carregou');
+        if (!['oi', 'instalar'].includes(passo) && cx('.ent__fone').top > innerHeight * 0.6) n.push('o celular não apareceu');
+        if (cx('.ent__chao').right < innerWidth) n.push('o chão acabou');
+        if (passo !== 'oi' && cx('.ent__seguir').top < fala.bottom + 8) n.push('a fala encosta no botão');
         if (fala.left < 0 || fala.right > innerWidth) n.push('fala sai da tela');
         return n;
       });
