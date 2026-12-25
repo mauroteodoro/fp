@@ -103,8 +103,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   const conteudo = () => html`
     <div class="as">
       <header class="folha__topo"><h2 class="sal-folha-titulo">Assistente<small class="as-resta" role="status"></small></h2>
-        <button type="button" class="botao-ic botao-ic--p" data-historico aria-label="Conversas anteriores">${icone('historico', 18)}</button>
-        <button type="button" class="botao-ic botao-ic--p" data-nova-conversa aria-label="Nova conversa">${icone('editar', 18)}</button>
+        <button type="button" class="botao-ic botao-ic--p as-topo-bt" data-historico aria-label="Conversas anteriores">${icone('historico', 18)}<span class="so-pc">Conversas</span></button>
+        <button type="button" class="botao-ic botao-ic--p as-topo-bt" data-nova-conversa aria-label="Nova conversa" hidden>${icone('novaConversa', 18)}<span class="so-pc">Nova conversa</span></button>
         ${botaoFechar()}</header>
       <ul class="as-falas" aria-live="polite"></ul>
       ${avisarIA ? html`<p class="as-sobre-ia">Quando o app não sabe, a IA responde. Vão a pergunta e um resumo das suas contas, sem seu nome nem e-mail. Dá para desligar em Ajustes.</p>` : ''}
@@ -119,6 +119,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     </div>`;
 
   let folha = null;
+  /** Numa conversa ainda vazia, "Nova conversa" não teria o que fazer: o botão nem aparece. */
+  const comecou = () => conversa.falas.some((f) => f.de === 'voce');
   /** Mais uma resposta na conversa, com o resumo do que ela mostra. */
   const dizer = (f) => {
     // já está assim, ou não dá: a explicação no lugar do cartão
@@ -130,7 +132,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   const desenhar = () => {
     if (!folha.corpo.querySelector('.as-falas')) return; // está no histórico
     montar(folha.corpo.querySelector('.as-falas'), html`${conversa.falas.map((f, i) => balao(dados, f, i))}${ocupado ? html`<li class="as-fala as-fala--ele"><p class="as-pensando">${carregando()}</p></li>` : ''}`);
-    if (conversa.falas.some((f) => f.de === 'voce')) folha.corpo.querySelector('.as-sobre-ia')?.remove();
+    folha.corpo.querySelector('[data-nova-conversa]').hidden = !comecou();
+    if (comecou()) folha.corpo.querySelector('.as-sobre-ia')?.remove();
     const rolagem = folha.el.querySelector('.folha');
     rolagem.scrollTop = rolagem.scrollHeight;
   };
@@ -209,11 +212,11 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   const historico = () => {
     const lista = conversas(dados.uid);
     return html`<div class="as-historico">${topoFolha('Conversas')}
-      <button type="button" class="botao botao--branco" data-nova-conversa><span class="rot">Nova conversa</span></button>
-      ${lista.length ? html`<ul>${lista.map((c) => html`<li><button type="button" class="as-conversa" data-abrir-conversa="${c.id}"><span>${ocultar(c.titulo)}</span><small>${quando(c.em)}</small></button>
+      ${lista.length ? html`${comecou() ? html`<button type="button" class="botao botao--branco as-nova" data-nova-conversa>${icone('novaConversa', 18)}<span class="rot">Nova conversa</span></button>` : ''}
+      <ul>${lista.map((c) => html`<li><button type="button" class="as-conversa" data-abrir-conversa="${c.id}"><span>${ocultar(c.titulo)}</span><small>${quando(c.em)}</small></button>
         <button type="button" class="botao-ic botao-ic--p" data-apagar-conversa="${c.id}" aria-label="Apagar esta conversa">${icone('lixeira', 18)}</button></li>`)}</ul>
-      <button type="button" class="botao botao--fantasma" data-apagar-conversas><span class="rot">Apagar todas</span></button>` : html`<p class="suave">Nenhuma conversa guardada.</p>`}
-      <p class="as-sobre-ia">As últimas 20 ficam só neste aparelho.</p></div>`;
+      <button type="button" class="botao botao--fantasma" data-apagar-conversas><span class="rot">Apagar todas</span></button>
+      <p class="as-sobre-ia">As últimas 20 ficam só neste aparelho.</p>` : html`<div class="as-vazio">${icone('conversa', 28)}<b>Nenhuma conversa guardada</b><p>O que você conversar com o assistente aparece aqui, para rever e continuar. As últimas 20 ficam só neste aparelho.</p></div>`}</div>`;
   };
   function verHistorico() {
     if (ocupado) return;

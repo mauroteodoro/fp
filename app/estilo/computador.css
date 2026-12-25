@@ -407,7 +407,24 @@
   .folha.folha--conversa { width: 100%; height: 100%; max-height: none; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; animation: surgir-conversa .28s var(--suave); }
   .folha-fundo.saindo .folha--conversa { transform: none; }
   .as { gap: 20px; }
-  .as > .folha__topo { margin: 0; padding: 20px 28px 12px; background: var(--noite); }
+  .as > .folha__topo, .as-historico > .folha__topo { margin: 0; padding: 20px 28px 12px 40px; background: var(--noite); }
+  /* no alto, os botões dizem o que fazem; os que são só desenho mostram o nome com o mouse em cima */
+  .as-topo-bt { width: auto; padding: 0 16px; gap: 8px; display: inline-flex; align-items: center; font-size: 14px; font-weight: 500; }
+  .as-topo-bt { border-radius: 18px; }
+  .as-enviar { position: relative; }
+  .folha--conversa :is(.botao-ic, .as-mic, .as-enviar):not(.as-topo-bt)::after {
+    content: attr(aria-label); position: absolute; inset: calc(100% + 8px) 0 auto auto; z-index: 5; padding: 6px 11px; border-radius: 10px; font-size: 13px; font-weight: 500; line-height: 18px; white-space: nowrap;
+    color: var(--sobre-tinta); background: var(--tinta); opacity: 0; visibility: hidden; pointer-events: none;
+  }
+  .folha--conversa .folha__topo [data-folha-voltar]::after { inset: calc(100% + 8px) auto auto 0; }
+  .folha--conversa .as-caixa :is(.as-mic, .as-enviar)::after { inset: auto 0 calc(100% + 8px) auto; }
+  .folha--conversa :is(.botao-ic, .as-mic, .as-enviar):not(.as-topo-bt):is(:hover, :focus-visible)::after { opacity: 1; visibility: visible; transition: opacity .14s .2s, visibility 0s .2s; }
+  .as-historico li [data-apagar-conversa]:is(:hover, :focus-visible) { z-index: 2; }
+  .as-historico { align-content: start; gap: 18px; padding-bottom: 40px; }
+  .as-historico > :not(.folha__topo) { width: min(100% - 80px, 640px); margin-inline: auto; }
+  .as-historico > .as-nova { width: auto; justify-self: center; padding-inline: 24px; }
+  .as-conversa { padding-inline: 12px; border-radius: 12px; transition: background-color .15s; }
+  .as-conversa:hover { background: color-mix(in srgb, var(--texto) 5%, transparent); }
   .as > :not(.folha__topo) { width: min(100% - 56px, 760px); margin-inline: auto; }
   .as-falas { gap: 20px; }
   .as-fala--ele { padding-right: 40px; }

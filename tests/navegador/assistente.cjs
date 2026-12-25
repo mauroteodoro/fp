@@ -74,6 +74,7 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     t.conferir(/Apagado do extrato/.test(await falas()), 'não apagou');
     // nova conversa, e a de antes volta com o mesmo assunto
     await p2.click('[data-nova-conversa]');
+    t.conferir(await p2.locator('[data-nova-conversa]').isHidden(), 'conversa vazia oferece nova conversa');
     t.conferir(!/Taxa de obra/.test(await falas()), 'nova conversa veio com a antiga');
     await p2.click('[data-historico]'); await p2.waitForSelector('.as-historico');
     t.conferir(await p2.locator('[data-abrir-conversa]').count() === 1, 'conversa não ficou guardada');
@@ -85,6 +86,39 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     await p2.click('[data-historico]'); await p2.click('[data-folha-voltar]'); await p2.waitForSelector('.as-caixa');
     await p2.click('[data-historico]'); await p2.click('[data-apagar-conversa]');
     t.conferir(/Nenhuma conversa guardada/.test(await t.texto(p2, '.as-historico')), 'não apagou a conversa');
+    await ctx.close();
+  }
+  // no computador: nada encosta no menu nem na borda, e todo botão diz o que faz
+  for (const [largura, tema, fino] of [[1440, 'claro', true], [1024, 'escuro', false]]) {
+    const { pg: pc, ctx } = await t.abrir({ largura, altura: 900, tema });
+    if (fino) { await pc.click('.lado__recolher'); await pc.waitForTimeout(500); }
+    const onde = `${largura} ${fino ? 'recolhido' : 'aberto'}`;
+    const caixa = (s) => pc.locator(s).first().boundingBox();
+    const nome = (s) => pc.locator(s).first().evaluate((x) => { const e = getComputedStyle(x, '::after'); return e.visibility === 'visible' ? e.content : ''; });
+    const dica = async (s, texto) => { await pc.hover(s); await pc.waitForTimeout(500); t.conferir((await nome(s)).includes(texto), `${onde}: ${texto} sem nome ao passar o mouse`); };
+    const margens = async (vazio) => {
+      const menu = await caixa('.lado__recolher'), volta = await caixa('[data-folha-voltar]'), x = await caixa('.as-historico [data-fechar]');
+      t.conferir(volta.x >= menu.x + menu.width + 8, `${onde}: a seta de voltar bate na do menu`);
+      t.conferir(largura - x.x - x.width >= 20, `${onde}: o X encosta na borda`);
+      const meio = await caixa(vazio ? '.as-vazio' : '.as-historico ul');
+      t.conferir(meio.x >= menu.x + menu.width + 20 && meio.width <= 640, `${onde}: a lista não está na coluna`);
+    };
+    await pc.locator('[data-assistente]:visible').first().click(); await pc.waitForSelector('.as-caixa');
+    t.conferir(await pc.locator('[data-nova-conversa]').isHidden(), `${onde}: conversa vazia oferece nova conversa`);
+    t.conferir(await pc.locator('[data-historico]').innerText() === 'Conversas', `${onde}: o histórico não diz o nome`);
+    await dica('.as [data-fechar]', 'Fechar'); await dica('.as-mic', 'Falar'); await dica('.as-enviar', 'Enviar');
+    await pc.click('[data-historico]'); await pc.waitForSelector('.as-vazio'); await pc.waitForTimeout(500);
+    await margens(true); await dica('[data-folha-voltar]', 'Voltar'); await t.print(pc, `pc-vazio-${largura}`);
+    await pc.click('[data-folha-voltar]');
+    await pc.fill('.as-caixa textarea', 'quanto gastei este mês?'); await pc.press('.as-caixa textarea', 'Enter');
+    await pc.waitForSelector('[data-nova-conversa]:visible'); await t.print(pc, `pc-conversa-${largura}`);
+    await pc.click('[data-historico]'); await pc.waitForSelector('.as-conversa'); await pc.waitForTimeout(500);
+    await margens(false); await dica('[data-apagar-conversa]', 'Apagar esta conversa');
+    t.conferir((await caixa('.as-nova')).width < 260, `${onde}: Nova conversa grande demais`);
+    await t.print(pc, `pc-lista-${largura}`);
+    await pc.click('.as-nova'); await pc.waitForSelector('.as-caixa');
+    await pc.click('[data-historico]'); await pc.waitForSelector('.as-conversa');
+    t.conferir(await pc.locator('.as-nova').count() === 0, `${onde}: conversa vazia oferece outra no histórico`);
     await ctx.close();
   }
   const { pg } = await t.abrir({ rotas: IA_FALSA, ignorar: /status of 429/ });
