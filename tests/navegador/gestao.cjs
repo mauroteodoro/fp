@@ -34,5 +34,19 @@ const { preparar } = require('./comum.cjs');
     await t.fecharFolha(pg);
     await ctx.close();
   }
+
+  // quem já tinha categorias: as novas aparecem, nada se perde, e o que ela tirar não volta
+  const antigas = t.falso.replace("'userData/teste/categorias': [],", `'userData/teste/categorias': [
+    { id: 'c1', nome: 'Moradia', icon: 'home', subcategorias: ['Aluguel', 'Móveis e reforma'] }, { id: 'c2', nome: 'Saúde', icon: 'heart', subcategorias: ['Minha clínica'] }, { id: 'c_9', nome: 'Barco', icon: 'tag', subcategorias: [] }],`);
+  const { pg } = await t.abrir({ tela: 'categorias', dados: antigas });
+  const guardadas = () => pg.evaluate(() => window.__dados['userData/teste/categorias']);
+  t.conferir(/Móveis e reforma.*Seguro residencial/.test(await t.texto(pg, '[data-categoria=c1]')) && await pg.locator('[data-categoria=c21]').count() === 1, 'não completou as categorias');
+  t.conferir(!await pg.evaluate(() => window.__gravacoes.length), 'gravou só de abrir');
+  await pg.click('[data-categoria=c21]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
+  await pg.click('.folha [data-sub="Decoração"] [data-tirar]');
+  await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(600);
+  const lista = await guardadas(), casa = lista.find((c) => c.nome === 'Casa');
+  t.conferir(casa && !casa.subcategorias.includes('Decoração') && casa.subcategorias.includes('Móveis') && lista.length === 4 && lista.find((c) => c.id === 'c2').subcategorias[0] === 'Minha clínica', `guardadas: ${JSON.stringify(lista)}`);
+  t.conferir(!/Decoração/.test(await t.texto(pg, '[data-categoria=c21]')), 'o que ela tirou voltou');
   await t.terminar();
 })();

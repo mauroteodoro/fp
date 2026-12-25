@@ -3,13 +3,16 @@
 // que está em window.__fala.
 const { preparar } = require('./comum.cjs');
 
+// IA desligada: quem ouve é o reconhecimento do navegador ou o teclado
+const SEM_IA = (ctx) => ctx.addInitScript(() => localStorage.setItem('norte:ia', '0'));
+
 const FRASE = 'Combustível R$25 festa Artefacto no Pix com o Banco Inter nas observações coloque que o pagamento será feito para minha mãe';
-const MICROFONE = (ctx) => ctx.addInitScript(() => {
+const MICROFONE = (ctx) => SEM_IA(ctx).then(() => ctx.addInitScript(() => {
   window.SpeechRecognition = window.webkitSpeechRecognition = class {
     start() { setTimeout(() => { this.onaudiostart?.(); this.onresult?.({ results: [[{ transcript: window.__falas?.shift() || window.__fala }]] }); this.onend?.(); }, 50); }
     stop() {} abort() {}
   };
-});
+}));
 
 (async () => {
   const t = await preparar(process.argv[2]);
@@ -63,7 +66,7 @@ const MICROFONE = (ctx) => ctx.addInitScript(() => {
   }
 
   // iPhone com o app instalado: sem microfone próprio, o campo do ditado pergunta e continua aberto
-  const { pg } = await t.abrir({ tela: 'extrato', rotas: (ctx) => ctx.addInitScript(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; }) });
+  const { pg } = await t.abrir({ tela: 'extrato', rotas: (ctx) => SEM_IA(ctx).then(() => ctx.addInitScript(() => { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; })) });
   await pg.click('[data-falar]'); await pg.waitForSelector('[data-voz-texto]');
   t.conferir(await pg.evaluate(() => document.activeElement?.matches('[data-voz-texto]')), 'campo do ditado sem foco');
   await pg.fill('[data-voz-texto]', 'festa da artefacto'); await pg.press('[data-voz-texto]', 'Enter');

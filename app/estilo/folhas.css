@@ -55,6 +55,7 @@ html { scrollbar-gutter: stable; }
 .voz__bola { width: 56px; height: 56px; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); }
 .voz--ouvindo .voz__bola { box-shadow: 0 0 0 0 rgba(var(--perda-rgb), .5); animation: voz-onda 1.4s infinite; }
 @keyframes voz-onda { to { box-shadow: 0 0 0 14px rgba(var(--perda-rgb), 0); } }
+.voz--gravar .as-voz { width: 100%; }
 .voz__linha { width: 100%; display: flex; gap: 8px; }
 .voz__linha input { flex: 1; min-width: 0; height: 40px; padding: 0 14px; font: inherit; font-size: 16px; color: inherit; border-radius: var(--pilula); background: var(--campo); border: 1px solid var(--borda-forte); }
 .voz__escrever { font-size: 13px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }

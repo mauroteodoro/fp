@@ -10,9 +10,11 @@ import { contasPorBanco, ehCofrinho } from './contas.js';
 import { faturaDoMes, faturaAtual, faturaDaCompra, ultimaForma, FORMAS } from './cartoes.js';
 import { lerDataBR, dataBR, nomeMes, diasNoMes } from './datas.js';
 import { formatarMoeda, paraNumero } from './dinheiro.js';
-import { sugerirCategoria } from './categorizar.js';
+import { sugerirCategoria, falaDeDivida } from './categorizar.js';
 import { separarObservacao } from './observacao.js';
 import { corrigirNomes } from './vocabulario.js';
+import { escreverMarcas, marcasEm } from './marcas.js';
+import { capitalizar, limparFala, semRecomeco } from './escrita.js';
 import { BANCOS } from '../dados/bancos.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { falar, conversar } from './frases.js';
@@ -344,24 +346,47 @@ const AJUDA = 'Eu respondo sobre o seu dinheiro de hoje e dos próximos meses, e
 
 // ---------- Novo lançamento ----------
 
-const RE_VALOR = /(?:r\$ ?)?\b(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)( ?mil\b)?(?: ?(?:reais|real|conto[s]?|pila[s]?))?/g;
+const RE_VALOR = /(?<![\w.,])(r\$ ?)?(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?![\d]|[.,]\d)( ?mil\b)?( ?(?:reais|real|contos?|pilas?)\b)?(?![a-z])/g;
 const VERBO_SAIDA = /\b(gastei|paguei|comprei|torrei|gasto de|despesa de)\b/;
 const VERBO_ENTRADA = /\b(recebi|ganhei|entrou|entrada de|caiu)\b/;
 const VERBO_LANCA = /^\s*(?:por favor )?(lanca|lancar|anota|anotar|registra|registrar|adiciona|adicionar|coloca|colocar|bota|botar|cria|criar|novo)\b/;
 
-/** Tira do texto o que é data, parcela ou número que não é o valor. */
-const semDatas = (t) => t.replace(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' ').replace(/\bdia \d{1,2}\b/g, ' ')
-  .replace(new RegExp(`\\b\\d{1,2} de ${RE_MES}`, 'g'), ' ').replace(/\b\d+ ?(x\b|vezes|parcelas)/g, ' ').replace(/\b99\b(?= |$)(?=.*\d)/g, ' ');
-
-export function lerValor(t) {
-  const limpo = semDatas(t);
-  for (const x of limpo.matchAll(RE_VALOR)) {
-    let n = x[1];
-    n = n.includes(',') ? Number(n.replace(/\./g, '').replace(',', '.')) : /\.\d{3}$/.test(n) ? Number(n.replace(/\./g, '')) : Number(n);
-    if (x[2]) n *= 1000;
-    if (n > 0) return { valor: centavos(n), trecho: x[0] };
+const VEZES = '(?:x\\b|vezes\\b|parcelas?\\b|prestac(?:ao|oes)\\b)';
+/** Cobre com espaços o que é data, parcela, cartão ou modelo ("99", "iPhone 15"): as posições não mudam. */
+const semDatas = (t) => {
+  const cobrir = (x, re) => x.replace(re, (tudo) => ' '.repeat(tudo.length));
+  let x = [`\\b\\d{1,2}\\/\\d{1,2}(\\/\\d{2,4})?\\b`, `\\b\\d{1,2}[ºo°]? de ${RE_MES}(?: (?:de|do ano de) \\d{4})?\\b`, `\\b${RE_MES} (?:de|do ano de) \\d{4}\\b`, '\\bdia \\d{1,2}\\b', `\\b\\d+ ?${VEZES}`, '\\bfinal \\d{4}\\b', '\\b99\\b(?= |$)(?=.*\\d)(?! ?(?:reais|real|conto|pila))']
+    .reduce((y, re) => cobrir(y, new RegExp(re, 'g')), t);
+  // o número faz parte do nome do modelo quando vem colado nele: "IdeaPad 3", "iPhone 15", "PS5"
+  for (const m of marcasEm(t)) {
+    const numero = m.marca.tipo === 'linha' ? t.slice(m.ate).match(/^ \d{1,3}(?![\d.,]|\.\d| ?(?:reais|real|mil|conto|pila))\b/)?.[0].length || 0 : 0;
+    if (/\d/.test(t.slice(m.de, m.ate)) || numero) x = x.slice(0, m.de) + ' '.repeat(m.ate + numero - m.de) + x.slice(m.ate + numero);
   }
-  return null;
+  return x;
+};
+// "50 polegadas", "2 portas", "500 ml": é medida ou quantidade, não preço
+const MEDIDA = /^ ?(?:polegadas?|litros?|ml|kg|kilos?|quilos?|gramas?|gb|tb|giga(?:s|bytes?)?|tera(?:s|bytes?)?|mega(?:s|pixels?)?|watts?|w|volts?|v|btus?|cm|mm|metros?|m2|km|portas?|bocas?|lugares|gavetas?|pessoas|pacotes?|caixas?|unidades?|pares|pecas?|itens|kits?|meses|dias|anos|horas|minutos|quartos|canais|velocidades|marchas|%|por cento)(?![a-z])/;
+
+/**
+ * O valor dito: { valor, trecho, de, parcela }. Vale primeiro o que tem cara de dinheiro
+ * (R$, reais, centavos, milhar com ponto); número solto só na falta dele, e nunca o do
+ * modelo. `parcela`: "10 vezes de 430", o valor é de cada uma.
+ */
+export function lerValor(t) {
+  const limpo = semDatas(t), achados = [];
+  for (const x of limpo.matchAll(RE_VALOR)) {
+    const [trecho, cifrao, cru, mil, moeda] = x, de = x.index, fim = de + trecho.length;
+    let n = cru.includes(',') ? Number(cru.replace(/\./g, '').replace(',', '.')) : /\.\d{3}$/.test(cru) ? Number(cru.replace(/\./g, '')) : Number(cru);
+    if (mil) n *= 1000;
+    if (!(n > 0)) continue;
+    const dinheiro = !!(cifrao || moeda || mil || /[.,]/.test(cru));
+    if (!cifrao && !moeda && MEDIDA.test(t.slice(fim))) continue;
+    const parcela = new RegExp(`\\b${VEZES}(?: (?:mensais|iguais|fixas))*(?: (?:sem|com) juros)? (?:de|por) $`).test(t.slice(0, de)) || /^,? ?(?:cada\b|(?:por|a|cada) (?:parcela|prestacao)\b)/.test(t.slice(fim));
+    achados.push({ valor: centavos(n), trecho: trecho.trim(), de: de + trecho.length - trecho.trimStart().length, parcela, dinheiro });
+  }
+  const inteiros = achados.filter((a) => !a.parcela);
+  const melhor = inteiros.find((a) => a.dinheiro) || achados.find((a) => a.parcela) || inteiros.sort((a, b) => b.valor - a.valor)[0];
+  return melhor ? { valor: melhor.valor, trecho: melhor.trecho, de: melhor.de, parcela: melhor.parcela } : null;
 }
 
 /**
@@ -370,12 +395,22 @@ export function lerValor(t) {
  * Mercado Pago no débito" → "Combustível". O que veio antes e depois do valor
  * se junta: "combustível 25 reais festa Artefacto" → "Combustível - Festa Artefacto".
  */
-function descricaoDe(original, trechoValor, contas = [], categorias = []) {
+function descricaoDe(original, contas = [], categorias = []) {
   let t = ` ${original} `.replace(/[?!;]/g, ' ').replace(/[,.](?!\d)/g, ' ');
   const L = '(?<![\\p{L}\\p{N}])', R = '(?![\\p{L}\\p{N}])';
   const p = (s) => new RegExp(`${L}(?:${s})${R}`, 'giu');
   const tira = (re, por = ' ') => { t = t.replace(re, por); };
-  if (trechoValor) { const i = semAcento(t).indexOf(trechoValor); if (i >= 0) t = `${t.slice(0, i)} | ${t.slice(i + trechoValor.length)}`; }
+  const v = lerValor(semAcento(t));
+  if (v) t = `${t.slice(0, v.de)} | ${t.slice(v.de + v.trecho.length)}`;
+  // "iPhone 15 Pro": este "pro" é do modelo, não "para o"
+  for (const m of marcasEm(t).filter((x) => x.marca.tipo === 'linha').reverse()) t = t.slice(0, m.ate) + t.slice(m.ate).replace(/^( \d{1,3})? pro(?= )/i, '$1ººPro');
+  tira(p('(?:(?:em|por|de) )?(?:at[ée] )?\\d+ ?(?:x|vezes|parcelas?|presta[çc](?:[ãa]o|[õo]es))(?: (?:mensais|iguais|fixas))*(?: (?:sem|com) juros)?(?: (?:de|por)(?: (?:r\\$ ?)?\\d[\\d.,]*)?(?: reais)?)?'), ' | ');
+  tira(p('(?:(?:de |por )?cada(?: (?:parcela|uma|presta[çc][ãa]o))?|(?:por|a|na) (?:parcela|presta[çc][ãa]o))(?= *(?:\\||$))'), ' | ');
+  // como se conta uma compra ("a compra foi feita no…", "data da compra…"): diz a data, não o item
+  tira(p('(?:(?:a|na|com|e) )*data (?:da |de |do )?(?:compra|lan[çc]amento|pagamento)(?: (?:foi|[ée]|era|ser[áa]))?'), ' | ');
+  tira(p('(?:(?:a|e|essa|esta|que) )*(?:compra )?(?:foi |foram |ser[áa] )(?:feit|realizad|efetuad|comprad|adquirid)[oa]s?'), ' | ');
+  tira(p('(?:(?:a|e|essa|esta) )*compra (?:foi|[ée])|(?:que )?(?:eu )?(?:comprad|adquirid)[oa]s?|compra (?:feit|realizad|efetuad)a'), ' | ');
+  tira(p('(?:que )?(?:custou|custa|saiu por|no total(?: de)?|ao todo|total de|(?:o )?pre[çc]o(?: (?:foi|[ée]))?(?: de)?)|(?:[àa] vista)|(?:sem|com) juros|dividid[oa]|(?:com )?(?:o )?(?:cart[ãa]o )?final \\d{4}'), ' | ');
 
   // conta e forma viram "|", para depois levar junto as palavrinhas em volta
   const PREP = '(?:com|no|na|num|numa|pelo|pela|do|da|de|em|usando|via)';
@@ -393,17 +428,19 @@ function descricaoDe(original, trechoValor, contas = [], categorias = []) {
   tira(p(`(?:${PREP}) ${DA}(?:dinheiro|cart[ãa]o)`), ' | ');
   tira(p('(?:a |na )?forma de pagamento(?: foi| era| [ée])?(?: (?:em )?dinheiro)?'), ' | ');
   tira(p(`(?:na |a )?categoria(?: de)? [\\p{L}]+`), ' | ');
-  tira(p('(?:no )?valor(?: de)?'), ' | ');
+  tira(p('(?:(?:no|o|com|um) )*valor(?: total)?(?: (?:foi|[ée]))?(?: de)?'), ' | ');
 
   tira(p('por favor|(?:na |a |com a )?descri[çc][ãa]o'), ' | ');
   tira(p('(?:ainda )?n[ãa]o (?:paguei|recebi|(?:foi|est[áa]|t[áa]) pag[oa])|j[áa] (?:paguei|recebi|(?:foi |est[áa] |t[áa] )?pag[oa])|vou pagar|vou receber|(?:conta )?a (?:pagar|receber)|pendente|em aberto'), ' | ');
   tira(p('(?:eu )?(?:gastei|paguei|comprei|torrei|recebi|ganhei|entrou|caiu)'), ' | ');
-  tira(new RegExp(`${L}(?:(?:que|com|o|a|e) )*venc(?:e|endo|imento)(?: (?:[ée]|no|para|pro|em|todo))*(?= (?:dia \\d|\\d|hoje|amanh[ãa]))`, 'giu'), ' | ');
-  tira(p(`(?:no |em )?(?:dia )?\\d{1,2} de (?:${MESES.join('|').replace('marco', 'mar[çc]o')})(?: de \\d{4})?`), ' | ');
+  tira(new RegExp(`${L}(?:(?:que|com|o|a|e) )*venc(?:e|endo|imento)(?: (?:[ée]|no|para|pro|em|todo))*(?= (?:dia \\d|\\d|hoje|amanh[ãa]))|${L}(?:(?:com|e|sendo|a|na) )*(?:(?:1[ªa]?|primeira) parcela|primeiro (?:vencimento|pagamento))(?: (?:[ée]|no|para|pro|em|vence|ser[áa]|cai|vai|ser))*(?= (?:dia \\d|\\d|hoje|amanh[ãa]))`, 'giu'), ' | ');
+  tira(p(`(?:(?:no|em|na|para|pra) )?(?:dia )?\\d{1,2}[ºo°]? de (?:${MESES.join('|').replace('marco', 'mar[çc]o')})(?: (?:de|do ano de) \\d{4})?`), ' | ');
   tira(p('hoje|ontem|anteontem|amanh[ãa]|reais|real|contos?|pilas?|r\\$'), ' | ');
   tira(/\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b/g, ' | ');
   tira(p('(?:no )?dia \\d{1,2}|(?:parcelad[oa] )?(?:em )?\\d+ ?(?:x|vezes|parcelas)|parcelad[oa]|(?:todo|por|ao) m[êe]s|mensal|fix[oa]'), ' | ');
   tira(p('(?:eu )?(?:vou|vai|terei|quero|preciso|tenho que|queria|pode)(?: ter| pagar| receber| lan[çc]ar| anotar| adicionar| colocar| registrar| incluir)*(?: com)?(?: (?:um|uma))?(?: mais)?(?: (?:um|uma))?(?: nov[oa])?(?: (?:gasto|despesa|conta|entrada|receita))?(?: nov[oa])?'), ' | ');
+
+  tira(p(`(?:(?:neste|nesse|este|esse|no|em) )?(?:m[êe]s de )?(?:${MESES.join('|').replace('marco', 'mar[çc]o')}) de \\d{4}`), ' | ');
 
   // "com a conta |", "| que foi", "por |": sobras coladas no que saiu
   const SOBRA = '(?:com|no|na|em|de|do|da|por|para|pro|pra|pelo|pela|a|o|e|que|foi|era|[ée]|sendo|usando|via|minha|meu|conta|cart[ãa]o|banco|pagamento|pago)';
@@ -416,7 +453,7 @@ function descricaoDe(original, trechoValor, contas = [], categorias = []) {
   const LIGA = /^(?:de|da|do|das|dos|no|na|nos|nas|em|com|para|pro|pra|por|e)\s+/iu;
   const partes = [];
   for (const bruta of t.split('|')) {
-    let x = bruta.trim().replace(abre, '').replace(/^(?:[oa]s?|que)\s+/iu, '');
+    let x = bruta.replace(/^[\s–—-]+|[\s–—-]+$/g, '').replace(abre, '').replace(/^(?:[oa]s?|que)\s+/iu, '');
     if (!partes.length) for (let i = 0; i < 3; i++) x = x.replace(LIGA, '').replace(/^[oa]s?\s+/iu, '').replace(abre, '');
     for (let i = 0; i < 3; i++) x = x.replace(/(?:^|\s+)(?:de|da|do|no|na|em|com|para|pro|pra|por|o|a|e)$/iu, '');
     x = x.trim();
@@ -428,7 +465,7 @@ function descricaoDe(original, trechoValor, contas = [], categorias = []) {
   // dito de uma vez ("combustível festa Artefacto"): o evento também se separa
   const ev = partes[0]?.match(/^(\p{L}+) ((?:festa|casamento|anivers[áa]rio|formatura|viagem|evento|show)(?![\p{L}\p{N}]).*)$/iu);
   if (ev && !/^(?:festa|viagem|evento|show)$/i.test(ev[1]) && sugerirCategoria(ev[1], { categorias })) partes.splice(0, 1, ev[1], ev[2]);
-  return partes.map(maiuscula).join(' - ');
+  return capitalizar(partes.map(maiuscula).join(' - ').replace(/ººPro/g, ' Pro'));
 }
 
 /** "categoria lazer": a categoria (ou subcategoria) dita com todas as letras. */
@@ -445,17 +482,20 @@ function categoriaDita(t, dados) {
   return melhor && { categoria: melhor.categoria, subcategoria: melhor.subcategoria, de: x.index, ate: x.index + x[0].length + melhor.n };
 }
 
+/** Banco, cartão e parcela dizem como se pagou, nunca o que se comprou. */
+const semPagamento = (t) => t.replace(/\b(?:(?:n?o|com o|pelo|do) )?cart(?:ao|oes)(?: de (?:credito|debito))?\b(?! final)|\b(?:no |em )?(?:credito|debito|pix)\b|\bparcel\w+|\bfinal \d{4}\b/g, ' ');
+
 function categoriaDe(dados, descricao, texto, receita) {
   const categorias = listaDeCategorias(dados);
   const opcoes = { categorias, lancamentos: dados.lancamentos, receita };
-  const s = sugerirCategoria(descricao, opcoes) || sugerirCategoria(texto, opcoes);
+  const s = sugerirCategoria(descricao, opcoes) || sugerirCategoria(semPagamento(texto), opcoes);
   if (s) return s;
   const acha = (nome) => categorias.find((c) => c.nome === nome);
   return { categoria: (acha(receita ? 'Renda Extra' : 'Outros') || acha('Outros') || categorias[0])?.nome || 'Outros', subcategoria: '' };
 }
 
 /** Monta o rascunho de um lançamento (os mesmos campos do formulário). */
-export function rascunho(dados, { natureza = 'Despesa', descricao, valor, categoria, subcategoria, contaId, data, vencimento, pago = null, observacao = '', forma, cartaoId, parcelas, fixa }, texto = '', hoje = new Date()) {
+export function rascunho(dados, { natureza = 'Despesa', descricao, valor, categoria, subcategoria, contaId, data, vencimento, pago = null, observacao = '', forma, cartaoId, parcelas, fixa, tipoValor = 'total', primeira = false }, texto = '', hoje = new Date()) {
   const receita = natureza === 'Receita';
   // o "mercado" de Mercado Pago é banco, não compra
   const cat = categoria ? { categoria, subcategoria: subcategoria || '' } : categoriaDe(dados, descricao, semAcento(`${texto} ${descricao}`).replace(/mercado pago/g, ' '), receita);
@@ -467,7 +507,8 @@ export function rascunho(dados, { natureza = 'Despesa', descricao, valor, catego
   let cartao = null;
   if (f === 'credito' || f === 'debito') {
     const meus = (dados.cartoes || []).filter((c) => c.tipo === f);
-    cartao = meus.find((c) => c.id === cartaoId) || (conta ? meus.find((c) => c.contaId === conta) : meus[0]) || null;
+    const final = semAcento(texto).match(/\bfinal (\d{4})\b/)?.[1];
+    cartao = meus.find((c) => c.id === cartaoId) || (final && meus.find((c) => c.final === final)) || (conta ? meus.find((c) => c.contaId === conta) : meus[0]) || null;
     if (cartao) conta = cartao.contaId;
   }
   if (!conta) {
@@ -476,13 +517,15 @@ export function rascunho(dados, { natureza = 'Despesa', descricao, valor, catego
   }
   if (!receita && !forma) { const u = ultimaForma(dados.lancamentos, conta); if (u.forma === 'pix' || u.forma === 'debito') { f = u.forma; cartao = (dados.cartoes || []).find((c) => c.id === u.cartaoId) || null; } }
   const credito = f === 'credito' && !!cartao;
-  const venc = credito ? dataBR(faturaDaCompra(cartao, lerDataBR(quando)).vencimento) : vencimento || quando;
   const n = parseInt(parcelas, 10) || 1;
+  // a pessoa disse quando cai a 1ª parcela, ou a compra ainda vai acontecer: vale essa data, e não a fatura de hoje
+  const marcada = n > 1 && !!(vencimento || quando) && (primeira || lerDataBR(quando) > dia(hoje));
+  const venc = credito && !marcada ? dataBR(faturaDaCompra(cartao, lerDataBR(quando)).vencimento) : vencimento || quando;
   return {
     natureza, descricao: descricao || cat.subcategoria || cat.categoria, valor: centavos(Number(valor) || 0),
     ...cat, contaId: conta, dataLancamento: quando, vencimento: venc, forma: f, cartaoId: cartao?.id || '',
-    tipo: fixa ? 'Recorrente' : n > 1 ? 'A Prazo' : 'À Vista', parcelas: n, tipoValor: 'total', periodicidade: 'Mensal',
-    pago: !credito && n <= 1 && (pago ?? lerDataBR(venc) <= dia(hoje)), compoeResumo: receita, observacao,
+    tipo: fixa ? 'Recorrente' : n > 1 ? 'A Prazo' : 'À Vista', parcelas: n, tipoValor: n > 1 ? tipoValor : 'total', periodicidade: 'Mensal', primeira: marcada,
+    pago: !credito && n <= 1 && lerDataBR(quando) <= dia(hoje) && (pago ?? lerDataBR(venc) <= dia(hoje)), compoeResumo: receita, observacao,
   };
 }
 
@@ -491,12 +534,12 @@ export function descreverRascunho(dados, f) {
   const conta = dados.contas.find((c) => c.id === f.contaId);
   return [
     ['Descrição', f.descricao],
-    ['Valor', `${dinheiro(f.valor)}${f.parcelas > 1 ? ` em ${f.parcelas}x` : ''}${f.tipo === 'Recorrente' ? ' todo mês' : ''}`],
+    ['Valor', `${dinheiro(f.valor)}${f.parcelas > 1 ? (f.tipoValor === 'parcela' ? ` por parcela, em ${f.parcelas}x` : ` em ${f.parcelas}x`) : ''}${f.tipo === 'Recorrente' ? ' todo mês' : ''}`],
     ['Categoria', f.subcategoria ? `${f.categoria} · ${f.subcategoria}` : f.categoria],
     [f.natureza === 'Receita' ? 'Entra em' : 'Sai de', conta?.nome || 'Carteira'],
     ...(f.forma ? [['Forma', FORMAS[f.forma]]] : []),
     ['Data', f.dataLancamento],
-    ...(f.vencimento !== f.dataLancamento ? [['Vence', f.vencimento]] : []),
+    ...(f.vencimento !== f.dataLancamento ? [[f.parcelas > 1 ? '1ª parcela' : 'Vence', f.vencimento]] : []),
     ...(f.tipo === 'Recorrente' ? [] : [['Situação', f.pago ? (f.natureza === 'Receita' ? 'Recebido' : 'Pago') : 'A pagar']]),
     ...(f.observacao ? [['Observação', f.observacao]] : []),
   ];
@@ -529,13 +572,15 @@ const UNIDADES = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5
 
 /** "quinze reais e noventa" → "15,90 reais": o ditado nem sempre escreve em algarismos. */
 export function numerosFalados(texto) {
-  const partes = String(texto).split(/(\s+)/).filter((x) => x.trim());
+  const partes = String(texto).replace(/(?<![\d.,])(\d{1,3}) mil(?: (?:e )?(\d{1,3})(?![\d.,]| ?(?:x\b|vezes|parcelas)))?(?![\p{L}])/giu, (_, m, c) => String(m * 1000 + Number(c || 0))).split(/(\s+)/).filter((x) => x.trim());
   const saida = [];
   const limpo = (p) => semAcento(p || '').replace(/[.,!?]+$/, '');
   for (let i = 0; i < partes.length; i++) {
     const p = limpo(partes[i]);
     const artigo = (p === 'um' || p === 'uma') && !/^(mil|real|reais|vez|vezes)$/.test(limpo(partes[i + 1]));
     if (artigo || !(p in UNIDADES || p === 'mil')) { saida.push(partes[i]); continue; }
+    // "duas portas", "três quartos": quantidade pequena de uma coisa fica por extenso
+    if (UNIDADES[p] > 1 && UNIDADES[p] <= 10 && /s$/.test(limpo(partes[i + 1])) && !/^(reais|vezes|parcelas|prestacoes|centavos|contos|pilas|meses|dias|nas|nos|das|dos|tres|seis|\d.*)$/.test(limpo(partes[i + 1])) && !/[.,]$/.test(partes[i])) { saida.push(partes[i]); continue; }
     let total = 0, grupo = 0, ordem = Infinity, j = i;
     for (; j < partes.length; j++) {
       let w = limpo(partes[j]), pulo = 0;
@@ -553,6 +598,8 @@ export function numerosFalados(texto) {
     i = j - 1;
   }
   return saida.join(' ')
+    .replace(/\b(?:primeiro|1[ºo°]) de (?=\p{L})/giu, '1 de ').replace(/\bdia primeiro\b/gi, 'dia 1').replace(/\bdia (\d{1,2}) do (\d{1,2})(?: de (\d{4}))?\b/gi, (_, d, m, a) => `${d}/${m}${a ? `/${a}` : ''}`)
+    .replace(/\b(\d{1,3}(?:\.\d{3})+) (\d{2})(?![\d.,]| ?(?:x\b|vezes|parcelas|de\b|polegadas|litros|portas))/g, '$1,$2')
     .replace(/(\d+) (?:reais|real) e (\d{1,2})(?: centavos)?\b/gi, (_, r, c) => `${r},${c.padStart(2, '0')} reais`)
     .replace(/(\d+) e (\d{2})(?: reais| centavos)?(?![\d,]| ?(?:x\b|vezes|parcelas))/gi, (_, r, c) => `${r},${c} reais`)
     .replace(/(\d+) e meio\b/gi, '$1,50');
@@ -560,8 +607,8 @@ export function numerosFalados(texto) {
 
 /** O pedido sem a observação, e a observação já resumida. */
 const separar = (fala, dados) => separarObservacao(fala, {
-  achaValor: (x) => { const v = lerValor(semAcento(numerosFalados(x))); if (!v) return -1; const i = semAcento(x).indexOf(v.trecho); return i < 0 ? 0 : i; },
-  soDados: (x) => !descricaoDe(numerosFalados(x), lerValor(semAcento(numerosFalados(x)))?.trecho, dados.contas),
+  achaValor: (x) => { const v = lerValor(semAcento(numerosFalados(x))); if (!v) return -1; const i = lerValor(semAcento(x))?.de ?? semAcento(x).indexOf(v.trecho); return i < 0 ? 0 : i; },
+  soDados: (x) => !descricaoDe(numerosFalados(x), dados.contas),
 });
 
 /**
@@ -571,8 +618,8 @@ const separar = (fala, dados) => separarObservacao(fala, {
  * vale quando a fala não diz se é gasto ou entrada.
  */
 export function entenderFala(fala, dados, hoje = new Date(), { parcial = false, natureza = 'Despesa' } = {}) {
-  const { resto, observacao } = separar(corrigirNomes(fala, dados), dados);
-  const original = numerosFalados(resto);
+  const { resto, observacao } = separar(escreverMarcas(corrigirNomes(limparFala(fala), dados)), dados);
+  const original = semRecomeco(numerosFalados(resto));
   const t = semAcento(original);
   const v = lerValor(t);
   if (!v && !parcial) return null;
@@ -583,14 +630,38 @@ export function entenderFala(fala, dados, hoje = new Date(), { parcial = false, 
   return falta.length > 1 ? null : { ...f, falta: falta[0] || '' };
 }
 
-/** "vence dia 10": a próxima vez que esse dia chega. Devolve { data, resto } ou null. */
+const DATA_DITA = `(hoje|amanha|(?:dia )?\\d{1,2} de ${RE_MES}(?: (?:de|do ano de) \\d{4})?|dia \\d{1,2}|\\d{1,2}/\\d{1,2}(?:/\\d{2,4})?)`;
+const RE_VENCE = new RegExp(`\\b(?:venc(?:e|endo|imento)|((?:1[ªa]?|primeira) parcela|primeiro (?:vencimento|pagamento)))(?: (?:e|no|para|pro|em|todo|vence|sera|cai|vai|ser))* ${DATA_DITA}`);
+/** "vence dia 10", "primeira parcela em 5 de janeiro": a próxima vez que esse dia chega. Devolve { data, resto, primeira } ou null. */
 function lerVencimento(t, hoje) {
-  const x = t.match(new RegExp(`\\bvenc(?:e|endo|imento)(?: (?:e|no|para|pro|em|todo))* (hoje|amanha|(?:dia )?\\d{1,2} de ${RE_MES}(?: de \\d{4})?|dia \\d{1,2}|\\d{1,2}/\\d{1,2}(?:/\\d{4})?)`));
-  const p = x && lerPeriodo(`vai ${x[1]}`, hoje);
+  const x = t.match(RE_VENCE);
+  const p = x && lerPeriodo(`vai ${x[2]}`, hoje);
   if (!p) return null;
   let d = p.de;
-  if (d < dia(hoje)) d = /^dia \d+$/.test(x[1]) ? new Date(d.getFullYear(), d.getMonth() + 1, d.getDate()) : /\d{4}/.test(x[1]) ? d : new Date(d.getFullYear() + 1, d.getMonth(), d.getDate());
-  return { data: dataBR(d), resto: t.replace(x[0], ' ') };
+  if (d < dia(hoje)) d = /^dia \d+$/.test(x[2]) ? new Date(d.getFullYear(), d.getMonth() + 1, d.getDate()) : /\d{4}|\/\d+\//.test(x[2]) ? d : new Date(d.getFullYear() + 1, d.getMonth(), d.getDate());
+  return { data: dataBR(d), resto: t.replace(x[0], ' '), primeira: !!x[1] };
+}
+
+const JA_FOI = /\b(comprei|comprad[oa]s?|paguei|gastei|foi|foram|recebi|ganhei|caiu|entrou|torrei|data da compra)\b/;
+const VAI_SER = /\b(vou|vai|vao|agendad[oa]|programad[oa]|a (?:pagar|receber))\b/;
+/**
+ * O dia citado, ou null. Sem o ano, é a última vez que esse dia passou; só é a próxima se
+ * a frase fala do que vem, ou se ele chega em até 45 dias e nada diz que a compra já foi
+ * ("dia 5 de janeiro", dito em dezembro).
+ */
+function lerDia(t, hoje) {
+  const x = t.match(new RegExp(`\\b(\\d{1,2})[ºo°]? de ${RE_MES}(?: (?:de|do ano de) (\\d{4}))?`)) || t.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/);
+  if (x) {
+    const h = dia(hoje), d = Number(x[1]), m = /\d/.test(x[2]) ? x[2] - 1 : MESES.indexOf(x[2]);
+    if (m < 0 || m > 11 || d < 1 || d > 31) return null;
+    const em = (ano) => new Date(ano, m, Math.min(d, diasNoMes(ano, m)));
+    if (x[3]) return em(x[3].length === 2 ? 2000 + Number(x[3]) : Number(x[3]));
+    const passou = em(h.getFullYear()) <= h ? em(h.getFullYear()) : em(h.getFullYear() - 1);
+    const vem = em(h.getFullYear()) > h ? em(h.getFullYear()) : em(h.getFullYear() + 1);
+    return VAI_SER.test(t) || (!JA_FOI.test(t) && passou < h && (vem - h) / 864e5 <= 45) ? vem : passou;
+  }
+  const p = lerPeriodo(t, hoje);
+  return p && p.tipo === 'dias' && p.de.getTime() === p.ate.getTime() ? p.de : null;
 }
 
 function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
@@ -604,23 +675,30 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
     const primeira = new Date(m.ano, m.mes, d);
     if (primeira <= dia(hoje)) return f;
     const data = dataBR(primeira);
-    return { ...f, dataLancamento: data, vencimento: data, pago: false, ...(f.parcelas > 1 ? {} : { tipo: 'Recorrente' }) };
+    return { ...f, dataLancamento: data, vencimento: data, pago: false, ...(f.parcelas > 1 ? { primeira: true } : { tipo: 'Recorrente' }) };
   }
   const venc = lerVencimento(t, hoje);
-  const p = lerPeriodo(venc ? venc.resto : t, hoje);
-  const parc = t.match(/\b(\d{1,3}) ?(x\b|vezes|parcelas)/);
-  const forma = /\bpix\b/.test(t) ? 'pix' : /\bdebito\b/.test(t) ? 'debito' : /\bcredito\b/.test(t) ? 'credito' : /\bem dinheiro\b|\bno dinheiro\b/.test(t) ? 'dinheiro' : /\bcartao\b|parcelad/.test(t) ? 'credito' : '';
+  const quando = lerDia(venc ? venc.resto : t, hoje);
+  const parc = t.match(/\b(\d{1,3}) ?(x\b|vezes|parcelas|prestacoes)/);
+  const divida = !receita && falaDeDivida(t);
+  let forma = /\bpix\b/.test(t) ? 'pix' : /\bdebito\b/.test(t) ? 'debito' : /\bcredito\b/.test(t) ? 'credito' : /\bem dinheiro\b|\bno dinheiro\b/.test(t) ? 'dinheiro' : /\bcartao\b|parcelad/.test(t) ? 'credito' : '';
   const cat = categoriaDita(t, dados);
   const semCat = cat ? `${original.slice(0, cat.de)} | ${original.slice(cat.ate)}` : original;
-  const descricao = descricaoDe(semCat, v?.trecho, dados.contas, listaDeCategorias(dados));
+  // pagar a fatura não é comprar no crédito: o dinheiro sai da conta
+  if (divida && forma === 'credito') forma = '';
+  // "em 12 vezes no Nubank": parcelou no banco em que tem cartão
+  if (!forma && !receita && !divida && parc?.[1] > 1 && (dados.cartoes || []).some((c) => c.tipo === 'credito' && lerBanco(t, dados)?.ids.includes(c.contaId))) forma = 'credito';
+  let descricao = descricaoDe(semCat, dados.contas, listaDeCategorias(dados));
+  // "paguei o cartão do Itaú": aí, sim, o cartão é o assunto
+  if (divida && (!descricao || /^fatura$/i.test(descricao))) descricao = 'Fatura do cartão';
   const naoPago = /\bnao (paguei|recebi|(foi|esta|ta) pag[oa])\b|\ba (pagar|receber)\b|\bvou (pagar|receber)\b|\bpendente\b|\bem aberto\b/.test(t);
   // o começo da descrição é o gasto; o resto é companhia, lugar ou motivo ("almoço com a família")
   const comeco = descricao.split(/ - | (?:com|no|na|nos|nas|em|para|pra|pro) /i)[0];
   const principal = comeco !== descricao && sugerirCategoria(comeco, { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita });
   const f = rascunho(dados, {
-    natureza: receita ? 'Receita' : 'Despesa', descricao, valor: v?.valor, forma, observacao,
+    natureza: receita ? 'Receita' : 'Despesa', descricao, valor: v?.valor, forma, observacao: capitalizar(observacao),
     ...(cat ? { categoria: cat.categoria, subcategoria: cat.subcategoria } : principal || {}),
-    data: p && p.tipo === 'dias' && p.de.getTime() === p.ate.getTime() ? dataBR(p.de) : '',
+    data: quando ? dataBR(quando) : '', primeira: !!venc?.primeira, tipoValor: v?.parcela ? 'parcela' : 'total',
     vencimento: venc?.data, pago: naoPago ? false : /\bja (paguei|recebi|(foi |esta |ta )?pag[oa])\b/.test(t) ? true : null,
     parcelas: parc?.[1], fixa: /todo mes|por mes|mensal|\bfix[oa]\b/.test(t),
   }, original, hoje);

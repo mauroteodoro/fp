@@ -152,7 +152,7 @@ const mascara = (input) => {
 export function ligarAjustes(tela, dados, renderizar, signal) {
   let folha = null;
   let gravando = false;
-  const cats = () => (dados.brutos.categorias.length ? dados.brutos.categorias : listaDeCategorias(dados));
+  const cats = () => listaDeCategorias(dados);
 
   async function gravar(acao, mensagem) {
     if (gravando) return false;

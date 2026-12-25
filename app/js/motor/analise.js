@@ -24,7 +24,10 @@ export const HABITOS = [
 /** A que hábito o gasto pertence (um só), ou undefined. */
 export function habitoDe(l) {
   const sub = semAcento(l.subcategoria), cat = semAcento(l.categoria);
-  if (sub) return HABITOS.find((h) => h.marca.test(sub));
+  const pelaSub = sub && HABITOS.find((h) => h.marca.test(sub));
+  if (pelaSub) return pelaSub;
+  // "Assinaturas / Streaming": a subcategoria não diz o hábito, a categoria diz
+  if (sub) return HABITOS.find((h) => h.marca.test(cat));
   const marcado = HABITOS.find((h) => h.marca.test(cat));
   if (marcado) return marcado;
   const semCategoria = !cat || cat === 'outros';
