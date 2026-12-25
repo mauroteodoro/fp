@@ -24,7 +24,7 @@ const FALAS = 8;        // o que volta da conversa
 const FALA = 600;       // e quanto de cada resposta
 const CHAVE = 'norte:ia';
 
-/** A IA entra sozinha no que o app não sabe; quem não quiser, desliga em Configurações. */
+/** A IA entra sozinha no que o app não sabe; quem não quiser, desliga em Ajustes. */
 export const iaLigada = () => { try { return localStorage.getItem(CHAVE) !== '0'; } catch { return true; } };
 export const ligarIA = (sim) => { try { localStorage.setItem(CHAVE, sim ? '1' : '0'); } catch { /* sem armazenamento */ } escolheu('ia'); };
 

@@ -1,4 +1,4 @@
-// O tom do assistente: escolhido uma vez, em Configurações (ou no tutorial).
+// O tom do assistente: escolhido uma vez, em Ajustes (ou no tutorial).
 import { TONS } from '../motor/assistente.js';
 import { escolheu } from './escolha.js';
 

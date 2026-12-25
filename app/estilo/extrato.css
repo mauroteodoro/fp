@@ -105,19 +105,6 @@
 .ext-linha__status--ok { height: 22px; padding: 0 8px 0 6px; border-radius: var(--pilula); color: var(--ganho); background: rgba(var(--ganho-rgb), .12); font-weight: 500; }
 .ext-linha__status--ok .ic { stroke-width: 2.6; }
 
-/* Lançar: "Falar" (principal) e o + do formulário, fixos no canto, acima de tudo */
-.lancar { position: fixed; z-index: 30; right: max(20px, calc((100vw - 720px) / 2 + 20px)); bottom: calc(22px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 10px; }
-.botao-novo {
-  height: 56px; padding: 0 24px 0 20px; border-radius: var(--pilula); display: inline-flex; align-items: center; gap: 8px;
-  background: var(--tinta); color: var(--sobre-tinta); font-size: 16px; font-weight: 500;
-  box-shadow: 0 14px 30px -12px var(--sombra), 0 2px 6px rgba(0,0,0,.12);
-  transition: transform .2s var(--mola), box-shadow .2s;
-}
-.botao-novo--mais { width: 56px; padding: 0; justify-content: center; background: var(--folha); color: var(--texto); border: 1px solid var(--borda-forte); }
-.botao-novo .ic { stroke-width: 2.2; }
-.botao-novo:hover { transform: translateY(-2px); }
-.botao-novo:active { transform: scale(.95); }
-body.com-folha .lancar { visibility: hidden; }
 #avisos { bottom: calc(96px + env(safe-area-inset-bottom)); }
 
 @media (min-width: 900px) {

@@ -66,7 +66,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
   versao = 3;
   await pg.evaluate(() => { location.hash = '#/extrato'; }); await pg.waitForSelector('.extrato');
-  await pg.click('[data-novo]'); await pg.waitForSelector('.folha');
+  await pg.click('.barra-telas__novo'); await pg.waitForSelector('.folha');
   await pg.fill('.folha [name=descricao]', 'Feira');
   await voltarAoApp(); await pg.waitForTimeout(1500);
   conferir(await noAr() === 2 && await pg.inputValue('.folha [name=descricao]') === 'Feira', 'com lançamento sendo digitado, não recarrega');

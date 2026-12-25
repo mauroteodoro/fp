@@ -1,11 +1,10 @@
-// Configurações (abre pelo círculo da pessoa, no alto): o que é do app e da
-// conta. O que é do dinheiro (contas, cartões, metas) fica em "Mais".
+// Ajustes (abre por "Mais"; no computador, pelo menu do lado): o que é do app e da
+// conta. O que é da pessoa (nome, foto, trabalho) fica no Perfil, no alto da tela.
 import { html, montar, avisar } from '../ui/dom.js';
 import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
 import { faltaInstalar } from '../ui/aparelho.js';
-import { avatar, nomeDaPessoa } from '../ui/avatar.js';
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { nomeMesCurto } from '../motor/datas.js';
 import { TONS } from '../motor/assistente.js';
@@ -45,18 +44,13 @@ const seguranca = (biometria) => {
     <div class="conf__grupo"><button type="button" class="conf__linha" data-trocar-pin>${icone('cadeado', 20)}<span>${pin.temPin() ? 'Trocar o PIN' : 'Criar um PIN'}</span>${icone('seta', 16)}</button></div>`;
 };
 
-export function montarConfiguracoes(caixa, dados, { email, sair }) {
+export function montarConfiguracoes(caixa, dados, { sair }) {
   const raiz = document.createElement('div');
   caixa.replaceChildren(raiz);
   montar(raiz, html`
   <section class="inicio conf">
-    <header class="extrato__topo"><h1 class="extrato__titulo">Configurações</h1></header>
-    <div class="col"><a class="conf__pessoa" href="#/perfil">
-      ${avatar(dados, 'avatar--g')}
-      <span><b>${nomeDaPessoa(dados) || 'Meu perfil'}</b><small>${email || 'Ver e editar o perfil'}</small></span>
-      ${icone('seta', 16)}
-    </a>
-    <div class="conf__grupo">
+    <header class="extrato__topo"><h1 class="extrato__titulo">Ajustes</h1></header>
+    <div class="col"><div class="conf__grupo">
       ${linha('#/categorias', icone('etiqueta', 20), 'Categorias')}
       ${linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
       ${linha('#/backup', icone('documento', 20), 'Backup')}

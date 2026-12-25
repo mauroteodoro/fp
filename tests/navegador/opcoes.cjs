@@ -16,7 +16,7 @@ const { preparar } = require('./comum.cjs');
     const v = (nome) => pg.$eval(`.folha [name=${nome}]`, (c) => c.value);
     const tocar = async (sel) => { await pg.locator(sel).first().scrollIntoViewIfNeeded(); await pg.locator(sel).first().tap(); };
 
-    await pg.tap('[data-novo]'); await pg.waitForSelector('.folha form'); await espera(pg);
+    await pg.tap('.barra-telas__novo'); await pg.waitForSelector('.folha form'); await espera(pg);
     // todas as listas e datas do formulário, dez vezes cada, logo depois de digitar
     await pg.tap('.folha [name=descricao]'); await pg.fill('.folha [name=descricao]', 'Teste');
     const campos = await pg.$$eval('.folha select, .folha input[type=date]', (els) => els.filter((e) => e.offsetParent).map((e) => e.name));

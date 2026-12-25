@@ -15,7 +15,7 @@ const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoe
     const { pg } = await abrir({ tema, largura, altura });
     const menu = await pg.$eval('.barra-telas', (e) => ({ l: e.getBoundingClientRect().width, sobra: e.scrollHeight - e.clientHeight }));
     conferir(menu.l < 260 && menu.sobra <= 0, `${n}: o menu cabe inteiro do lado (${JSON.stringify(menu)})`);
-    conferir(!(await pg.isVisible('.barra-telas [data-mais]')) && !(await pg.isVisible('.lancar')), `${n}: "Mais" e o botão que flutua são só do celular`);
+    conferir(!(await pg.isVisible('.barra-telas [data-mais]')) && !(await pg.isVisible('.barra-telas__novo')), `${n}: "Mais" e a bolinha do + são só do celular`);
 
     for (const tela of [...MENU, ...OUTRAS]) {
       if (MENU.includes(tela)) await pg.click(`.barra-telas a.barra-telas__item[href="#/${tela}"]`);
@@ -41,7 +41,7 @@ const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoe
     await pg.click('.barra-telas a.barra-telas__item[href="#/inicio"]'); await pg.waitForTimeout(400);
     const lugar = () => pg.$eval('.ini-heroi', (e) => { const r = e.getBoundingClientRect(); return `${r.left} ${r.width}`; });
     const antes = await lugar();
-    await pg.click('.lado__novo [data-novo-global]:not([data-falar])'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(500);
+    await pg.click('.lado__novo [data-novo-global]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(500);
     conferir(await lugar() === antes, `${n}: a janela não mexe a tela de trás (${antes} / ${await lugar()})`);
     const fim = await pg.$eval('.folha', (e) => innerWidth - e.getBoundingClientRect().right);
     conferir(Math.abs(fim) < 1, `${n}: a janela vai até a borda (${fim})`);

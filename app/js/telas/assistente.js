@@ -1,6 +1,6 @@
 // A conversa com o assistente, numa folha. Entende no aparelho
 // (motor/assistente.js); o que ele não souber vai para a IA (dados/ia.js), a não ser
-// que a pessoa a desligue em Configurações. Nada é gravado sem o toque em Confirmar.
+// que a pessoa a desligue em Ajustes. Nada é gravado sem o toque em Confirmar.
 import { html, montar, avisar } from '../ui/dom.js';
 import { semInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
@@ -58,7 +58,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     <div class="as">
       ${topoFolha('Assistente')}
       <ul class="as-falas" aria-live="polite"></ul>
-      ${avisarIA ? html`<p class="as-sobre-ia">Quando o app não sabe, a IA responde. Vão a pergunta e um resumo das suas contas, sem seu nome nem e-mail. Dá para desligar em Configurações.</p>` : ''}
+      ${avisarIA ? html`<p class="as-sobre-ia">Quando o app não sabe, a IA responde. Vão a pergunta e um resumo das suas contas, sem seu nome nem e-mail. Dá para desligar em Ajustes.</p>` : ''}
       <div class="as-pe">
         <div class="as-sugestoes">${SUGESTOES.map((s, i) => (i === 0 && perfilEm(dados.perfil, new Date().getFullYear(), new Date().getMonth())?.regime === 'PJ' ? 'Quanto eu recebo este mês?' : s)).map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
         <form class="as-caixa">
@@ -159,7 +159,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     semCota: voltaDaIA,
   });
   function falarAqui() {
-    if (!iaLigada()) { avisar('Falar por aqui usa a IA, que está desligada em Configurações. Use o microfone do teclado.'); campo.focus(); return; }
+    if (!iaLigada()) { avisar('Falar por aqui usa a IA, que está desligada em Ajustes. Use o microfone do teclado.'); campo.focus(); return; }
     if (semInternet()) { avisar('Sem internet não dá para falar por aqui. Use o microfone do teclado.'); campo.focus(); return; }
     voz.comecar();
   }

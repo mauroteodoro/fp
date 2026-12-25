@@ -22,7 +22,7 @@ body:has(> .abertura, > .abertura-inicial) > .bloqueio { z-index: 48; }
 @media (max-height: 700px) { .bloqueio { gap: 12px; } .bloqueio__alto { gap: 10px; } .bloqueio__alto .logotipo { color: var(--tinta); } /* a mesma cor da palavra que chega da abertura */
 .bloqueio__alto h2 { margin-top: 6px; } .bloqueio__teclas { grid-template-columns: repeat(3, 64px); gap: 10px 24px; } .bloqueio__teclas > * { width: 64px; height: 64px; } }
 
-/* Em Configurações */
+/* Em Ajustes */
 .conf__seguranca { display: grid; gap: var(--vao); }
 
 /* Só com o rosto (sem PIN): um botão no lugar das teclas */

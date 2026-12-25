@@ -5,7 +5,7 @@ const { preparar } = require('./comum.cjs');
   const t = await preparar(process.argv[2]);
   for (const [tema, largura, altura] of [['claro', 390, 844], ['escuro', 320, 568]]) {
     const { pg, ctx } = await t.abrir({ tema, largura, altura, tela: 'extrato' });
-    await pg.click('[data-novo]'); await pg.waitForSelector('.folha [data-moeda]'); await pg.waitForTimeout(500);
+    await pg.click('.barra-telas__novo'); await pg.waitForSelector('.folha [data-moeda]'); await pg.waitForTimeout(500);
     await pg.click('.folha [data-moeda]'); await pg.waitForSelector('.calc');
     for (const k of ['1', '6', '×', '5', '0']) await pg.click(`.calc [data-calc="${k}"]`);
     t.conferir((await t.texto(pg, '.calc__valor')).trim() === '800', 'conta errada');

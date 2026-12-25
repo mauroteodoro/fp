@@ -20,7 +20,6 @@ import { detalheMes } from './painel.js';
 import { abrirFolha } from '../ui/folha.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 import { criarDetalhe } from './detalhe.js';
-import { abrirLancamento, botoesLancar } from './lancamento.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { logoDoLancamento } from '../ui/logo-marca.js';
 
@@ -30,6 +29,8 @@ const ABAS = {
   entradas: { nome: 'Entradas', pendentes: 'A receber', feitos: 'Já recebido', marca: 'Recebido', vazioP: 'Nada a receber neste mês.', vazioF: 'Nada recebido ainda neste mês.' },
 };
 let aba = 'saidas';
+/** Quem está vendo Entradas quer lançar uma entrada (o + do menu, em main.js). */
+export const vendoEntradas = () => aba === 'entradas';
 
 /** O mês com o que está lançado e as entradas que o simulador calcula. */
 const doMes = (dados, hoje) => extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
@@ -218,8 +219,7 @@ export function telaExtrato(dados, hoje = new Date()) {
     <div class="ext-resumo-celular" data-linha-resumo>${linhaResumo(dados, hoje)}</div></div>
     <div class="col col--b"><div data-abas>${abas(dados, hoje)}</div>
     <div data-lista class="ext-listas">${listas(dados, hoje)}</div></div>
-  </section>
-  ${botoesLancar(html`data-novo`)}`;
+  </section>`;
 }
 
 /** Monta o extrato em `raiz` e liga os eventos. Redesenha a si mesmo depois de gravar. */
@@ -263,7 +263,7 @@ export function montarExtrato(alvo, dados) {
 
   raiz.addEventListener('click', (e) => {
     if (tocarResumo(e)) return;
-    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-ver-resumo],[data-novo]');
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-ver-resumo]');
     if (!alvo) return;
     const d = alvo.dataset;
     if (d.mes) {
@@ -276,9 +276,6 @@ export function montarExtrato(alvo, dados) {
     } else if (d.abrir) det.abrir(d.abrir);
     else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: atualizar });
     else if (alvo.hasAttribute('data-ver-resumo')) abrirResumo();
-    else if (alvo.hasAttribute('data-novo')) {
-      abrirLancamento(dados, { modo: aba === 'entradas' ? 'entrada' : 'saida', falando: alvo.hasAttribute('data-falar'), aoSalvar: atualizar });
-    }
   });
   if (focoExtrato.aba) aba = focoExtrato.aba;
   renderizar();

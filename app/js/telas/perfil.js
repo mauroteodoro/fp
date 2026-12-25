@@ -11,7 +11,6 @@ import { aoTocar } from '../ui/toque.js';
 import { escolherArquivos } from '../ui/arquivos.js';
 import { avatar, nomeDaPessoa, reduzirFoto } from '../ui/avatar.js';
 import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, topoFolha, formatarDigitacao, nHoras } from '../ui/campos.js';
-import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { TONS } from '../motor/assistente.js';
 import { tomAtual, escolherTom } from '../ui/tom.js';
 import { recebeVariado, mediaDoPJ, salarioVigente, percentualDoVale, salvarTrabalho, aplicarEmDiante, descontosDoPerfil, comDesconto, valorDoDesconto, horasNoMes, horasNoturnasPorDia, faixasExtra, ganhaComissao, comissaoPadrao, ehHorista, chaveISO, JORNADAS, TIPOS_DESCONTO, FRETADO_MAXIMO, PCT_VALE_PADRAO } from '../motor/trabalho.js';
@@ -137,7 +136,6 @@ function blocoHistorico(dados, hoje) {
 export function telaPerfil(todos, hoje = new Date()) {
   const dados = dadosAtuais(todos), quando = momentoDaAtual(todos.perfil, hoje);
   const c = dados.conta || { conectadas: [] };
-  const tema = preferenciaTema();
   return html`
   <section class="extrato perfil">
     <header class="extrato__topo"><h1 class="extrato__titulo">Perfil</h1></header>
@@ -158,10 +156,7 @@ export function telaPerfil(todos, hoje = new Date()) {
       <header class="ini-secao__topo"><h2>Você entrou com</h2></header>
       <ul class="per-lista">${acessos(c)}</ul>
     </section>
-    <section class="per-bloco">
-      <header class="ini-secao__topo"><h2>Aparência</h2></header>
-      <div class="segmento per-tema" role="radiogroup" aria-label="Tema">${[['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Do aparelho']].map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="tema" value="${v}" ${v === tema ? 'checked' : ''}><span>${t}</span></label>`)}</div>
-    </section>
+    <ul class="per-lista per-ajustes"><li><a class="per-linha" href="#/ajustes">${icone('ajustes', 20)}<span>Ajustes do app<small>Tema, segurança, assistente e notificações</small></span>${icone('seta', 16)}</a></li></ul>
     <button type="button" class="botao botao--fantasma per-sair" data-sair-conta>${icone('sair', 18)}<span class="rot">Sair da conta</span></button></div>
   </section>`;
 }
@@ -274,7 +269,7 @@ const FOLHAS = {
     ${campoLista('dependentes', 'No seu Imposto de Renda', Array.from({ length: 11 }, (_, i) => [i, i ? String(i) : 'Nenhum']), parseInt(d.perfil.dependentes, 10) || 0, 'Filhos, cônjuge e outros que a empresa já tem no cadastro. A pensão alimentícia fica nos descontos.')}`, op),
   tom: (_d, _h, op) => folhaForm('tom', 'Seu assistente', html`
     ${campoSegmento('Como ele deve falar com você', 'tom', Object.entries(TONS), tomAtual())}
-    <p class="suave pequeno">O Sincerão zoa e fala palavrão. Dá para trocar depois em Configurações.</p>`, op),
+    <p class="suave pequeno">O Sincerão zoa e fala palavrão. Dá para trocar depois em Ajustes.</p>`, op),
 };
 const DICA_INSALUBRIDADE = 'Calculada sobre o salário mínimo.';
 // O regime vem primeiro: é ele que decide o resto.
@@ -603,11 +598,6 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     }
   }
 
-  raiz.addEventListener('change', (e) => {
-    if (e.target.name !== 'tema') return;
-    const r = e.target.closest('label').getBoundingClientRect();
-    escolherTema(e.target.value, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-  });
   raiz.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;

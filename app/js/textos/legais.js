@@ -26,7 +26,7 @@ export const TERMOS = {
     ]],
     ['Quando estes termos valem', [
       'Ao criar uma conta ou entrar com o Google, você concorda com estes Termos de Uso e confirma que leu a Política de Privacidade. Guardamos na sua conta a data e a versão que você aceitou.',
-      'Se você não concorda, não crie a conta. Se já criou, pode apagá-la em Configurações.',
+      'Se você não concorda, não crie a conta. Se já criou, pode apagá-la em Ajustes.',
     ]],
     ['O que o Varde faz', [
       'O Varde é uma ferramenta de organização financeira pessoal. Nele você registra contas, cartões, gastos, recebimentos, metas e comprovantes, simula o salário e vê projeções dos próximos meses.',
@@ -45,7 +45,7 @@ export const TERMOS = {
     ]],
     ['O assistente', [
       'O assistente pode usar inteligência artificial e pode errar. Confira as respostas antes de tomar uma decisão. Nenhum lançamento preparado por ele é salvo sem a sua confirmação.',
-      'A inteligência artificial pode ser desligada em Configurações.',
+      'A inteligência artificial pode ser desligada em Ajustes.',
     ]],
     ['Sua conta', [
       'Para usar o Varde você precisa ter 18 anos ou mais e informar dados verdadeiros. A conta é pessoal.',
@@ -72,14 +72,14 @@ export const TERMOS = {
     ]],
     ['Funcionamento e cópias', [
       'Trabalhamos para o app funcionar bem, mas ele depende da internet e de serviços de outras empresas, e pode ter falhas, pausas ou mudanças. Se uma função importante for encerrada, avisaremos com antecedência sempre que possível.',
-      'Recomendamos baixar uma cópia dos seus dados de tempos em tempos, em Configurações, Backup.',
+      'Recomendamos baixar uma cópia dos seus dados de tempos em tempos, em Ajustes, Backup.',
     ]],
     ['Responsabilidade', [
       'Você é responsável pelas informações que registra e pelas decisões que toma com base nelas. Nos limites da lei, não respondemos por prejuízo causado por dado informado errado, por uso contrário a estes termos, por acesso feito com a sua senha ou com o seu aparelho sem falha nossa, nem por decisão tomada só com base em estimativas.',
       'Nada nestes termos retira direitos que a lei garante a você, como os do Código de Defesa do Consumidor, nem a nossa responsabilidade por falhas do serviço.',
     ]],
     ['Encerrar a conta', [
-      'Você pode apagar a conta a qualquer momento, em Configurações, Apagar a conta. Isso apaga os seus registros e não pode ser desfeito.',
+      'Você pode apagar a conta a qualquer momento, em Ajustes, Apagar a conta. Isso apaga os seus registros e não pode ser desfeito.',
       'Podemos suspender ou encerrar uma conta que descumpra estes termos ou coloque outras pessoas em risco. Sempre que possível, avisaremos antes, para você explicar o que houve e baixar os seus dados.',
     ]],
     ['Mudanças nestes termos', [
@@ -145,18 +145,18 @@ export const PRIVACIDADE = {
     ['O assistente e a sua voz', [
       'Quando o app não sabe responder sozinho, a sua pergunta segue para a inteligência artificial da Cloudflare com o resumo financeiro necessário: saldos, gastos por categoria, contas a pagar, faturas, metas e a profissão, se você informou. Seu nome de cadastro e seu e-mail não vão junto. Nomes que você escreveu em perguntas, contas ou lançamentos podem ir.',
       'Se você falar com o assistente ou lançar falando, o áudio vai para a Cloudflare só para virar texto. O Varde não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
-      'Para desligar a inteligência artificial: Configurações, IA no assistente.',
+      'Para desligar a inteligência artificial: Ajustes, IA no assistente.',
       'No lançamento falado ou ditado, o texto pode voltar à inteligência artificial da Cloudflare quando a descrição ou a observação precisa de correção. Vai só o que você disse, sem saldos nem outros lançamentos.',
       'Sem internet, com a inteligência artificial desligada ou no ditado do teclado, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',
     ]],
     ['Notificações do banco', [
       'Se você ligar essa função, o app Atalhos do iPhone, ou o MacroDroid no Android, manda ao Varde o texto das notificações que você escolher. O MacroDroid é um app de outra empresa, que você instala e autoriza a ler as notificações do celular, pelas regras dele. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
-      'Dá para desligar em Configurações, Notificações do banco.',
+      'Dá para desligar em Ajustes, Notificações do banco.',
     ]],
     ['Pesquisa de público', [
       'É um convite separado, que você pode aceitar ou não, sem perder nada do app. Pergunta situação de trabalho, empresa e cargo, ramo, faixa de idade, cidade e como você usa o Varde. Todas as perguntas podem ficar em branco. Nenhuma pede valor.',
       'As respostas ficam fora da sua conta, sem nome nem e-mail e separadas umas das outras, cada uma com um código que só permite ao servidor encontrá-la quando você quiser mudar ou retirar. O responsável pelo Varde vê totais, e uma resposta só aparece neles quando pelo menos 5 pessoas deram a mesma.',
-      'Usamos os totais para conhecer o público e melhorar o app. Você pode mudar ou retirar as respostas quando quiser, em Configurações, Pesquisa de público.',
+      'Usamos os totais para conhecer o público e melhorar o app. Você pode mudar ou retirar as respostas quando quiser, em Ajustes, Pesquisa de público.',
     ]],
     ['Dados fora do Brasil', [
       'Google e Cloudflare, e a TradingView se você abrir a Bolsa, podem guardar ou processar dados em outros países. Nesses casos, a transferência segue as regras da LGPD e as garantias dos contratos dessas empresas.',
@@ -170,9 +170,9 @@ export const PRIVACIDADE = {
       'A LGPD garante a você confirmar se tratamos os seus dados, acessar, corrigir, levar para outro serviço, pedir que sejam bloqueados ou apagados, saber com quem foram compartilhados, se opor a um uso e retirar um consentimento.',
       [
         'Corrigir: direto nas telas do app.',
-        'Baixar: Configurações, Backup.',
-        'Apagar tudo: Configurações, Apagar a conta.',
-        'Retirar a pesquisa: Configurações, Pesquisa de público.',
+        'Baixar: Ajustes, Backup.',
+        'Apagar tudo: Ajustes, Apagar a conta.',
+        'Retirar a pesquisa: Ajustes, Pesquisa de público.',
       ],
       `Para o resto, escreva para ${email}. Podemos pedir uma confirmação de que é você e respondemos nos prazos da lei. Você também pode reclamar à Agência Nacional de Proteção de Dados (ANPD), em gov.br/anpd.`,
     ]],

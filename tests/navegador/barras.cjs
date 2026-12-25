@@ -63,7 +63,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
       const barra = () => pg.evaluate(() => {
         const b = document.querySelector('.barra-telas').getBoundingClientRect();
-        const c = document.querySelectorAll('.barra-telas__item')[2].getBoundingClientRect();
+        const c = document.querySelector('.barra-telas__novo').getBoundingClientRect();
         return { folga: Math.round(innerHeight - b.bottom), lados: Math.round(b.left), inteira: b.bottom <= innerHeight && b.top > 0, meio: Math.round(c.left + c.width / 2 - (b.left + b.right) / 2), rolou: document.body.classList.contains('rolou'),
           vidro: getComputedStyle(document.querySelector('.cabecalho'), '::before').opacity, filtro: getComputedStyle(document.querySelector('.barra-telas')).backdropFilter };
       });
@@ -112,7 +112,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       conferir(await pg.evaluate(() => scrollY) === antes, `${tag}: posição da tela mudou depois de fechar`);
 
       // Campos do formulário com 16px ou mais (o iPhone não aproxima ao digitar).
-      await pg.tap('[data-novo]'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
+      await pg.tap('.barra-telas__novo'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
       const pequenos = await pg.$$eval('.form-lanc input:not([type=radio]):not([type=checkbox]), .form-lanc select, .form-lanc textarea', (els) => els.filter((e) => parseFloat(getComputedStyle(e).fontSize) < 16).map((e) => e.name || e.type));
       conferir(!pequenos.length, `${tag}: campos com letra menor que 16px: ${pequenos}`);
       await ctx.close();

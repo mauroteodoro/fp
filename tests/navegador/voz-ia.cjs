@@ -34,7 +34,7 @@ const ROTAS = async (ctx) => {
     const preenchido = async () => { await pg.waitForSelector('.voz__pronto'); await pg.waitForTimeout(150); };
 
     falas = [NOTEBOOK];
-    await pg.click('[data-falar]'); await pg.waitForSelector('[data-voz-pronto]'); await pg.waitForTimeout(500);
+    await pg.click('.barra-telas__novo'); await pg.click('[data-voz]'); await pg.waitForSelector('[data-voz-pronto]'); await pg.waitForTimeout(500);
     t.conferir(/Electrolux/.test(await t.texto(pg, '[data-voz-aviso]')), 'exemplo antigo');
     await t.semVazar(pg, '.form-lanc', `gravando ${largura}`); await t.print(pg, `ia-gravando-${tema}`);
     await pg.click('[data-voz-pronto]'); await preenchido();
@@ -56,7 +56,7 @@ const ROTAS = async (ctx) => {
     t.conferir(docs.length === 10 && docs.every((d) => !d.pago) && docs[0].vencimento === '01/01/2027' && docs[9].vencimento === '01/10/2027', `parcelas: ${docs.length} ${docs.map((d) => d.vencimento)}`);
 
     // com cartão cadastrado: compra de hoje vai para a fatura; com a 1ª parcela dita, vale a data dita
-    await pg.click('[data-novo]'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
+    await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
     await falar('sofá 900 reais em 3 vezes no cartão do Itaú'); await preenchido();
     t.conferir(await campo('vencimento') === '2027-01-10' && /Entra na fatura/.test(await t.texto(pg, '[data-fatura]')), `fatura: ${await campo('vencimento')}`);
     await falar(FUTURA); await preenchido();
@@ -67,7 +67,7 @@ const ROTAS = async (ctx) => {
 
     // enrolada: preenche na hora e a IA arruma depois, sem mexer no que a pessoa mudou
     lapidar = () => ({ json: { descricao: 'Geladeira Brastemp duas portas', observacao: '', categoria: '', subcategoria: '' } });
-    await pg.click('[data-novo]'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
+    await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
     await falar(ENROLADA); await preenchido();
     await pg.waitForFunction(() => /Confira/.test(document.querySelector('.voz__pronto')?.textContent));
     t.conferir(await campo('descricao') === 'Geladeira Brastemp duas portas' && await campo('valor') === '4.000,00', `enrolada: ${await campo('descricao')}`);
@@ -79,7 +79,7 @@ const ROTAS = async (ctx) => {
     t.conferir(/Confira/.test(await t.texto(pg, '.voz__pronto')), 'IA fora do ar deixou a pessoa esperando');
 
     // faltou o valor: pergunta e já ouve a resposta
-    await t.fecharFolha(pg); await pg.click('[data-novo]'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
+    await t.fecharFolha(pg); await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
     falas = ['festa da artefacto', '32 reais no Pix'];
     await pg.click('[data-voz]'); await pronto(); await pg.waitForSelector('.voz__pergunta'); await t.print(pg, `ia-pergunta-${tema}`); await pronto(); await preenchido();
     t.conferir(await campo('valor') === '32,00', `duas falas: ${await campo('valor')}`);
@@ -95,7 +95,7 @@ const ROTAS = async (ctx) => {
     await pg.evaluate(() => { window.__mic.nega = false; delete window.SpeechRecognition; delete window.webkitSpeechRecognition; });
     const antes = ouvidos.length;
     await ctx.setOffline(true);
-    await t.fecharFolha(pg); await pg.click('[data-falar]'); await pg.waitForSelector('[data-voz-texto]');
+    await t.fecharFolha(pg); await pg.click('.barra-telas__novo'); await pg.click('[data-voz]'); await pg.waitForSelector('[data-voz-texto]');
     t.conferir(ouvidos.length === antes, 'tentou gravar sem internet');
     await pg.fill('[data-voz-texto]', 'padaria 12 reais no Pix'); await pg.click('[data-voz-ok]'); await preenchido();
     t.conferir(await campo('descricao') === 'Padaria', 'sem internet não preencheu');

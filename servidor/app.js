@@ -82,15 +82,16 @@ Exemplo: "Você gastou R$ 612,00 em delivery. São cinco dias de trabalho entreg
 };
 
 const APP = `Como o app funciona, para explicar quando perguntarem:
-- Barra de baixo: Carteira (saldo, bancos, faturas, categorias), Extrato (lançamentos do mês), Simulador (holerite, vale, 13º, férias), Análise (gráficos) e Mais (Calendário, Investimentos, Contas, Cartões, Metas, Assistente).
-- Novo lançamento: botão "+" ou "Falar" (ditar) na Carteira. Tocar num lançamento do Extrato abre o detalhe, para marcar como pago, editar, apagar ou anexar comprovante. A lupa no alto busca.
+- Barra de baixo: Carteira (saldo, bancos, faturas, categorias), Extrato (lançamentos do mês), "+" no meio (novo lançamento), Simulador (holerite, vale, 13º, férias) e Mais (Análise com gráficos, Calendário, Investimentos, Contas, Cartões, Metas, Conquistas, Ajustes, Assistente).
+- Novo lançamento: botão "+" no meio do menu; ali escolhe Gasto, Entrada ou Transferência e preenche ou toca em "Lançar falando". Tocar num lançamento do Extrato abre o detalhe, para marcar como pago, editar, apagar ou anexar comprovante. A lupa no alto busca.
 - Cartões: passar o dedo, tocar num deles para ver fatura, limite e pagar. Compra no crédito entra na fatura e só sai da conta no vencimento.
 - Salário, vale, férias e 13º calculados na tela Simulador entram sozinhos no Extrato, em Entradas, no mês e no dia configurados. Quando caem, a pessoa toca e escolhe Efetivar; também pode editar valor, data e conta.
 - Extrato e Simulador mostram "Quanto sobra" de cada dinheiro do mês, contando as despesas ainda não pagas.
 - Metas: guardar dinheiro para algo, separando valores das contas. O que está separado não conta em "pode gastar".
-- Tocar na foto, no alto, abre Configurações: tema, tom do assistente, notificações do banco, categorias, backup e perfil.`;
+- Tocar na foto ou no nome, no alto, abre o Perfil: nome, foto e dados do trabalho.
+- Mais, Ajustes: tema, PIN e Face ID, tom do assistente, notificações do banco, categorias e backup.`;
 
-const APP_CURTO = 'O app tem Carteira, Extrato, Simulador, Análise e Mais (Calendário, Investimentos, Contas, Cartões, Metas, Assistente). Configurações: tocar na foto.';
+const APP_CURTO = 'O app tem Carteira, Extrato, "+" (lançar), Simulador e Mais (Análise, Calendário, Investimentos, Contas, Cartões, Metas, Ajustes, Assistente). Perfil: tocar na foto.';
 
 function instrucao({ tom, hoje, contexto, app }) {
   return `Você é o assistente de finanças pessoais de um aplicativo chamado Varde. Varde é o nome do aplicativo, não o seu: você não tem nome, é "o assistente". Responda em português do Brasil, direto e curto (até 5 frases), sem markdown, sem tabelas. ${TOM[tom] || TOM.acolhedor}

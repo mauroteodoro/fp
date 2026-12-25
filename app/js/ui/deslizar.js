@@ -2,7 +2,7 @@
 // a esquerda, só refaz o que foi voltado (nunca abre tela nova). Enquanto o dedo
 // anda, a tela de destino aparece junto, como no "voltar" do iPhone.
 
-const NAO_PUXA = 'input, select, textarea, .folha, .folha-fundo, .barra-telas, .lancar, .cc-fila, .cc-carrossel, .lq, .as-sugestoes';
+const NAO_PUXA = 'input, select, textarea, .folha, .folha-fundo, .barra-telas, .cc-fila, .cc-carrossel, .lq, .as-sugestoes';
 const CURVA = 'transform .26s cubic-bezier(.22,.9,.28,1)';
 
 /** Rola para os lados por conta própria? Então o gesto é dele. */
@@ -22,7 +22,7 @@ function rolaDeLado(el, ate) {
 export function ligarDeslizar(raiz, { previa, ir }) {
   let gesto = null, fundo = null, espera = 0;
   // o que anda: a tela atual, sem o botão Novo (ele é fixo e fica parado)
-  const partes = () => [...raiz.querySelectorAll(':scope > div:not(.barra-telas):not(.previa) > *:not(.lancar)')];
+  const partes = () => [...raiz.querySelectorAll(':scope > div:not(.barra-telas):not(.previa) > *')];
 
   function limpar() {
     clearTimeout(espera);

@@ -13,7 +13,7 @@
 }
 .rolou .cabecalho::before { opacity: 1; }
 
-/* Barra de telas: cinco abas. A atual fica na cor do texto, com o ícone cheio;
+/* Barra de telas: quatro abas e, no meio, a bolinha do + (lançar). A aba atual fica na cor do texto, com o ícone cheio;
    as outras, apagadas. Mais opções entram em "Mais". */
 /* Medidas do app da XP: ícone a 17px do alto, rótulo 14px abaixo dele. */
 .com-barra { --barra-telas-folga: max(10px, calc(env(safe-area-inset-bottom) + 6px)); --barra-telas-h: calc(69px + var(--barra-telas-folga)); }
@@ -30,6 +30,10 @@
   -webkit-tap-highlight-color: transparent;
 }
 .barra-telas__item:active { transform: scale(.94); }
+/* só a bolinha, um pouco maior que as abas, no meio da altura delas */
+.barra-telas__novo { justify-self: center; align-self: start; width: 54px; height: 54px; margin: -1px 0; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); transition: transform .15s var(--suave); -webkit-tap-highlight-color: transparent; }
+.barra-telas__novo:active { transform: scale(.92); }
+.barra-telas__novo .ic { stroke-width: 2.2; }
 .barra-telas__ic { width: 24px; height: 24px; display: grid; place-items: center; }
 .barra-telas__ic > * { display: block; }
 .barra-telas .avatar--barra { width: 22px; height: 22px; }
@@ -40,9 +44,8 @@
 .barra-telas__item[aria-current="page"] .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
 body.com-folha .barra-telas { visibility: hidden; }
 
-.com-barra .lancar { bottom: calc(var(--barra-telas-h) + 20px); }
-.com-barra #avisos { bottom: calc(var(--barra-telas-h) + 80px); }
-.com-barra .inicio, .com-barra .extrato, .com-barra .analise, .com-barra .cartoes { padding-bottom: calc(190px + env(safe-area-inset-bottom)); }
+.com-barra #avisos { bottom: calc(var(--barra-telas-h) + 16px); }
+.com-barra .inicio, .com-barra .extrato, .com-barra .analise, .com-barra .cartoes { padding-bottom: calc(var(--barra-telas-h) + 32px); }
 
 /* "Mais": quadros grandes, com lugar para crescer */
 .mais { margin-top: 18px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -59,20 +62,25 @@ body.com-folha .barra-telas { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .mais__ia::after { display: none; } }
 /* uma cor discreta por opção, só no ícone, para achar sem ler (os tons são da paleta quente do app) */
 .mais__ic { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; color: rgb(var(--c)); background: rgba(var(--c), .14); }
+.mais__item[data-ir=analise] { --c: 134,164,214; }
 .mais__item[data-ir=calendario] { --c: 226,138,108; }
 .mais__item[data-ir=investimentos] { --c: 116,190,140; }
 .mais__item[data-ir=contas] { --c: 219,176,98; }
 .mais__item[data-ir=cartoes] { --c: 190,150,206; }
 .mais__item[data-ir=metas] { --c: 230,130,146; }
 .mais__item[data-ir=conquistas] { --c: 184,178,96; }
+.mais__item[data-ir=ajustes] { --c: 170,166,158; }
 .mais__item[data-assistente-mais] { --c: 110,188,190; }
+[data-tema="claro"] .mais__item[data-ir=analise] { --c: 62,96,158; }
 [data-tema="claro"] .mais__item[data-ir=calendario] { --c: 184,88,58; }
 [data-tema="claro"] .mais__item[data-ir=investimentos] { --c: 46,128,80; }
 [data-tema="claro"] .mais__item[data-ir=contas] { --c: 152,108,24; }
 [data-tema="claro"] .mais__item[data-ir=cartoes] { --c: 128,82,148; }
 [data-tema="claro"] .mais__item[data-ir=metas] { --c: 184,66,88; }
 [data-tema="claro"] .mais__item[data-ir=conquistas] { --c: 112,106,24; }
-@media (max-height: 760px) { .mais { grid-template-columns: repeat(3, minmax(0, 1fr)); } .mais__item { min-height: 88px; padding: 12px; font-size: 13px; } .mais .mais__ia { min-height: 60px; padding: 10px 12px; font-size: 15px; } }
+[data-tema="claro"] .mais__item[data-ir=ajustes] { --c: 98,92,84; }
+/* tela baixa: dois trios e um par */
+@media (max-height: 760px) { .mais { grid-template-columns: repeat(6, minmax(0, 1fr)); } .mais__item { grid-column: span 2; } .mais__item:is([data-ir=conquistas], [data-ir=ajustes]) { grid-column: span 3; } .mais__item { min-height: 88px; padding: 12px; font-size: 13px; } .mais .mais__ia { min-height: 60px; padding: 10px 12px; font-size: 15px; } }
 @media (max-height: 760px) and (max-width: 350px) { .mais { gap: 8px; } .mais__item { padding: 12px 7px; font-size: 12px; letter-spacing: -.02em; } }
 .mais__item:active { transform: scale(.97); background: var(--sutil-forte); }
 .mais__item .avatar--g { width: 30px; height: 30px; font-size: 12px; }

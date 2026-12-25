@@ -1,8 +1,8 @@
-// As escolhas que a pessoa faz em Configurações (tom do assistente, IA, tema, valores
+// As escolhas que a pessoa faz em Ajustes (tom do assistente, IA, tema, valores
 // escondidos e o que tranca a tela) ficam no aparelho, para valerem na hora, e também na
 // conta (campo `preferencias` do documento principal). Só no aparelho elas se perdiam:
 // no iPhone cada ícone novo na tela inicial tem um armazenamento próprio, vazio, e
-// sair da conta desliga o Face ID. Escolha nova em Configurações entra aqui.
+// sair da conta desliga o Face ID. Escolha nova em Ajustes entra aqui.
 //   preferencias = { tom, ia, tema, ocultar, bloqueio: { [aparelho]: { casa, biometria, pin } } }
 // Do bloqueio vai só o que estava ligado e o número da chave do rosto, que não abre nada
 // sem o próprio aparelho. O PIN nunca sai daqui: num ícone novo ele é criado de novo.
