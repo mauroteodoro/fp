@@ -156,8 +156,9 @@ const pai = (caminho) => caminho.split('/').slice(0, -1).join('/');
 const idDe = (caminho) => caminho.split('/').pop();
 export async function setDoc(ref, dados, opcoes) {
   if (sessionStorage.getItem('falso:falhar')) throw new Error('falha simulada');
-  // o registro do que mudou (dados/registro.js) vai junto de cada gravação; não conta como mais uma
-  if (!opcoes?.mergeFields?.every((k) => k.startsWith('mudancas'))) window.__gravacoes.push(['setDoc', ref.caminho, structuredClone(dados), opcoes ? structuredClone(opcoes) : undefined]);
+  // o registro do que mudou (dados/registro.js) vai junto de cada gravação; não conta como mais uma,
+  // nem as preferências (dados/preferencias.js), que sobem sozinhas
+  if (!opcoes?.mergeFields?.every((k) => k.startsWith('mudancas') || k === 'preferencias')) window.__gravacoes.push(['setDoc', ref.caminho, structuredClone(dados), opcoes ? structuredClone(opcoes) : undefined]);
   if (opcoes?.mergeFields) {
     // Documento raiz (userData/{uid}): troca só os campos pedidos, inteiros.
     const atual = (DADOS[ref.caminho] ||= {});

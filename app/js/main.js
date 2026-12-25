@@ -18,6 +18,7 @@ import { montarInvestimentos } from './telas/investimentos.js';
 import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas, reenviarPendentes } from './dados/gravacao.js';
 import { temPendentes, entregue, insistir, quantasPedidas } from './dados/fila.js';
+import { aplicarPreferencias, lembrar } from './dados/preferencias.js';
 import { limparCopias } from './dados/copia.js';
 import { ligarTaxas } from './dados/taxas.js';
 import { ligarReflexo } from './ui/reflexo.js';
@@ -48,7 +49,7 @@ import { aplicarOcultos } from './ui/valores.js';
 import { html, montar, avisar, seguro } from './ui/dom.js';
 import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
-import { ligarBloqueio, esquecerBloqueio } from './ui/bloqueio.js';
+import { ligarBloqueio, esquecerBloqueio, recriarPin } from './ui/bloqueio.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { ligarVoltarDoAndroid } from './ui/voltar-android.js';
 import { abrirEntrada, primeiraVez, faltaApresentar, marcarEntradaVista } from './telas/entrada.js';
@@ -57,6 +58,7 @@ import { paginaPronta, fimDaAbertura, surgir } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
 import { ligarAtualizacao, telaPronta, emUso } from './ui/atualizacao.js';
+import { instalado } from './ui/aparelho.js';
 import { ligarRede } from './ui/rede.js';
 
 aplicarTema();
@@ -336,6 +338,7 @@ async function debitar(dados) {
   }
 }
 
+addEventListener('vard:preferencia', (e) => { if (dadosAtuais) lembrar(dadosAtuais, e.detail); });
 ligarReflexo();
 app.addEventListener('click', (e) => {
   if (!e.target.closest('[data-buscar]') || !dadosAtuais) return;
@@ -355,6 +358,7 @@ const atualizarRede = ligarRede(app, () => dadosAtuais);
 function mostrarDados(dados) {
   dadosAtuais = dados;
   reenviarPendentes(dados);
+  aplicarPreferencias(dados, { entrou: veioDoLogin });
   // sem nome cadastrado, não usa o começo do e-mail como nome
   definirNome(app, dados.perfil?.nome || dados.conta?.nome);
   definirAvatar(app, dados);
@@ -371,6 +375,8 @@ function mostrarDados(dados) {
   if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
   paginaPronta();
   telaPronta();
+  // o iPhone e o Android podem limpar a memória de quem fica tempo sem abrir: pede para não
+  if (instalado()) navigator.storage?.persist?.().catch(() => {});
 }
 
 const perguntarAceite = (dados) => { if (dadosAtuais === dados && !aceitou(dados) && !folhaAberta()) pedirAceite(dados); };
@@ -380,6 +386,7 @@ async function depoisDeAbrir(dados) {
   const daCopia = dados.doAparelho;
   await fimDaAbertura();
   if (!daCopia) perguntarAceite(dados);
+  if (dadosAtuais === dados && !folhaAberta()) recriarPin(); // com outra janela aberta, fica para a próxima vez
   ligarTaxas();
   // com a tela já pronta e o aparelho à toa, as artes dos cartões ficam na memória
   setTimeout(preCarregarCartoes, 2500);
@@ -426,6 +433,7 @@ const sincronizar = (usuario) => (sincronizando ||= (async () => {
     const mudou = retrato(novos) !== retrato(dados);
     // no mesmo objeto: o que já está aberto segue valendo
     Object.assign(dados, novos);
+    aplicarPreferencias(dados);
     lembrarAcesso(usuario, dados);
     if (mudou) { atualizarBarra(); refazerTela(); }
     break;

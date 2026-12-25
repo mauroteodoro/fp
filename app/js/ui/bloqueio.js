@@ -6,6 +6,7 @@ import { icone } from './icones.js';
 import { logotipo } from './marca.js';
 import { surgir } from './abertura.js';
 import * as pin from '../dados/pin.js';
+import { desistirDoBloqueio } from '../dados/preferencias.js';
 
 const TECLAS = ['1', '2', '3', '4', '5', '6', '7', '8', '9'];
 const tempo = (ms) => { const s = Math.ceil(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s` : `${s} s`; };
@@ -116,6 +117,7 @@ function trancar({ comPin = pin.pinAbre() } = {}) {
       // sai da conta: para voltar, a pessoa prova quem é pelo login, e o bloqueio antigo some
       if (!navigator.onLine) { dizer('Sem internet não daria para entrar de novo. Tente quando ela voltar.'); return; }
       if (!avisou) { avisou = true; dizer(`Toque de novo para sair da conta. Seus dados ficam salvos: é só entrar${soRosto ? ' de novo' : ' e criar outro PIN'}.`); return; }
+      desistirDoBloqueio();
       await sairDaConta();
     }],
     aoRosto: () => aberto?.fechar(),
@@ -171,6 +173,12 @@ export function pedirPinNovo({ texto = `${pin.TAMANHO} números que só você sa
       aoFechar: () => ok(criou),
     });
   });
+}
+
+/** O PIN abria o app, mas a memória deste ícone é nova: cria de novo ou fica sem. */
+export async function recriarPin() {
+  if (!pin.faltaRecriarPin()) return;
+  pin.pedirPinParaAbrir(await pedirPinNovo({ texto: 'Você abria o Varde com PIN. Ele não sai do aparelho, então precisa ser criado de novo aqui.' }));
 }
 
 /** Pede o PIN atual. Resolve verdadeiro se acertou. */

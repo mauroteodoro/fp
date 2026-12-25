@@ -3,6 +3,7 @@
 // aparelho; o que faltar, a IA pede por ferramentas, que também rodam aqui.
 // Nunca saem o nome, o e-mail nem o banco de dados inteiro, e gravar continua
 // exigindo a confirmação da pessoa na tela.
+import { escolheu } from '../ui/escolha.js';
 import { usuarioAtual } from '../firebase.js';
 import { responder, totais, rascunho, descreverRascunho, dinheiro, semAcento } from '../motor/assistente.js';
 import { porCategoria, resumoDoMes } from '../motor/analise.js';
@@ -25,7 +26,7 @@ const CHAVE = 'norte:ia';
 
 /** A IA entra sozinha no que o app não sabe; quem não quiser, desliga em Ajustes. */
 export const iaLigada = () => { try { return localStorage.getItem(CHAVE) !== '0'; } catch { return true; } };
-export const ligarIA = (sim) => { try { localStorage.setItem(CHAVE, sim ? '1' : '0'); } catch { /* sem armazenamento */ } };
+export const ligarIA = (sim) => { try { localStorage.setItem(CHAVE, sim ? '1' : '0'); } catch { /* sem armazenamento */ } escolheu('ia'); };
 
 // a cota grátis da Cloudflare volta à meia-noite UTC; até lá não adianta insistir
 let semCotaAte = 0;

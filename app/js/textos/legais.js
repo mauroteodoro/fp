@@ -4,7 +4,7 @@
 // Cada seção: [título, [parágrafos]]; um parágrafo em lista vira tópicos.
 
 /** O dia em que estes textos passam a valer (AAAA-MM-DD); outra mudança no mesmo dia leva um número no fim. */
-export const VERSAO = '2026-12-25-3';
+export const VERSAO = '2026-12-25-4';
 
 /** Quem responde pelo Varde. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
 export const RESPONSAVEL = { nome: 'Mauro Teodoro dos Santos Júnior', documento: '', email: 'mauroteojunior@gmail.com' };
@@ -109,6 +109,7 @@ export const PRIVACIDADE = {
         'Conta: nome, e-mail, foto (se você usar o Google ou escolher uma) e a data em que aceitou os termos. A senha é cuidada pelo Google Firebase e nós não a vemos.',
         'Perfil de trabalho: tipo de contrato (o atual e os anteriores), salário ou ganhos, profissão (se você informar), jornada, cidade, vale, adicionais, dependentes, descontos e regras da empresa.',
         'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas, conquistas e as ações que você acompanha na Bolsa.',
+        'Preferências: o tema, o jeito do assistente falar, se a IA está ligada, se os valores ficam escondidos e se você abre o app com PIN ou biometria, para não se perderem quando você troca de ícone ou de aparelho. O PIN em si não vai.',
         'Comprovantes: as fotos e os PDFs que você anexa.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
       ],
@@ -116,7 +117,7 @@ export const PRIVACIDADE = {
       'Alguns registros podem revelar assuntos delicados, como gastos com saúde, doações religiosas ou pensão. Registrar ou não é escolha sua, e usamos isso só para mostrar as suas finanças a você.',
     ]],
     ['O que fica no seu aparelho', [
-      'O PIN (guardado embaralhado), a escolha de tema, o jeito do assistente falar e o que ele aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Varde nunca os recebe.',
+      'O PIN (guardado embaralhado) e o que o assistente aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Varde nunca os recebe.',
       'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus dados (nome, e-mail, foto, perfil, salário, metas, cartões, lançamentos, contas e categorias), para o app abrir mais rápido e funcionar sem internet. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
       'O app usa o armazenamento do navegador para funcionar. Não usa cookies de propaganda nem ferramentas que medem o seu comportamento.',
     ]],

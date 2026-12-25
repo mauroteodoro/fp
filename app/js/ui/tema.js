@@ -1,7 +1,11 @@
 // Tema do Norte: 'claro' (padrão), 'escuro' ou 'sistema' (segue o aparelho).
 // O index.html aplica o tema salvo antes da primeira pintura; aqui ficam a troca
 // (Ajustes e o botão de sol/lua do cabeçalho) e o acompanhamento do sistema.
+import { escolheu } from './escolha.js';
+
 const CHAVE = 'norte:tema';
+/** Marca de que o tema guardado foi posto pelo ícone novo (index.html), não pela pessoa. */
+export const TEMA_AUTO = 'norte:tema-auto';
 const OPCOES = ['claro', 'escuro', 'sistema'];
 const midia = matchMedia('(prefers-color-scheme: dark)');
 
@@ -36,7 +40,8 @@ let emCurso = null;
  */
 export function escolherTema(p, origem) {
   if (!OPCOES.includes(p)) return;
-  try { localStorage.setItem(CHAVE, p); } catch { /* sem armazenamento: vale só nesta sessão */ }
+  try { localStorage.setItem(CHAVE, p); localStorage.removeItem(TEMA_AUTO); } catch { /* sem armazenamento: vale só nesta sessão */ }
+  escolheu('tema');
   const raiz = document.documentElement;
   if (temaEfetivo(p) === raiz.dataset.tema) return;
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
