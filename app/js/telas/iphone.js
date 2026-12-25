@@ -23,6 +23,8 @@ const ic = (nome, t, estilo = '') => {
   const [x, y, w] = ICONES[nome];
   return html`<i class="ip-ic" style="width:${w}px;height:${w}px;background-position:-${x}px -${y}px;zoom:${t / w};${estilo}"></i>`;
 };
+/** O ícone do app Atalhos, para a pessoa reconhecer no botão. */
+export const iconeDoAtalhos = (t) => ic('app_atalho', t);
 const em = (x, y, conteudo) => html`<span class="ip-em" style="${lugar(x, y)}">${conteudo}</span>`;
 /** Texto de uma linha: `y` é o meio da letra maiúscula, como medido no print. */
 const tx = (texto, x, y, { t = 51, p = 400, cor = 'texto', meio = false, fim = false } = {}) => html`<span class="ip-tx" style="${fim ? `right:${LARGURA - x}px` : `left:${x}px`};top:${y - 50}px;font-size:${t}px;font-weight:${p};color:var(--ip-${cor})${meio ? ';transform:translateX(-50%)' : ''}">${texto}</span>`;
@@ -221,12 +223,25 @@ export const respondeu = () => pronto('', barra(), html`${fio}<div class="ip-blo
 
 // ---------- A notificação do banco e o Varde ----------
 
-/** A Carteira do Varde com um movimento para conferir. Sem nome, só a saudação. */
-export const chegouNoVard = (nome, foto) => tela(html`${cx(48, 168, 120, 120, 999, 'vlinha')}${foto ? html`<img class="ip-foto" src="${foto}" alt="" referrerpolicy="no-referrer">` : tx(nome.charAt(0), 108, 229, { p: 500, meio: true })}${tx(nome ? `Olá, ${nome}!` : 'Olá!', 217, 229, { t: 52, p: 500 })}
-  ${cx(48, 378, 1074, 210, 74, 'texto')}${cx(90, 423, 120, 120, 999, 'pagina')}${em(121, 452, seguro('<svg class="ip-svg" width="60" height="60" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'))}<b class="ip-conta">1</b>
-  ${tx('1 movimento do banco', 254, 455, { t: 48, p: 500, cor: 'pagina' })}${tx('Toque para conferir e lançar', 252, 520, { t: 40, cor: 'vsub' })}${em(1034, 462, seguro('<svg class="ip-svg ip-svg--claro" width="42" height="42" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>'))}
-  ${tx('Carteira', 48, 690, { t: 104, p: 600 })}${cx(48, 798, 1074, 410, 74, 'vlinha')}${tx('Você tem hoje', 108, 882, { t: 42, cor: 'fraco' })}${cx(108, 950, 560, 84, 24, 'vfio')}${cx(108, 1090, 380, 40, 14, 'vfio')}
-  ${[[48, 1244], [603, 1244], [48, 1646], [603, 1646]].map(([x, y]) => html`${cx(x, y, 519, 366, 74, 'vlinha')}${cx(x + 48, y + 50, 98, 98, 999, 'vfio')}${cx(x + 48, y + 180, 170, 34, 12, 'vfio')}${cx(x + 48, y + 254, 290, 46, 14, 'vfio')}`)}${anel(48, 378, 1074, 210, 74)}${estado}`, 'ip-vard-app');
+const reais = (texto, x, y, t, estilo = {}) => tx(texto, x, y, { t, p: 500, ...estilo });
+/** A Carteira do Varde quando o banco avisa. `momento`: 'aviso' (o movimento para conferir),
+ *  'conferir' (a janela aberta) ou 'lancado' (o Pix já no saldo). Sem nome, só a saudação. */
+export const chegouNoVard = (nome, foto, banco, momento = 'aviso') => {
+  const aviso = momento !== 'lancado', y = aviso ? 0 : -270; // lançado: o aviso some e a Carteira sobe
+  return tela(html`${cx(48, 168, 120, 120, 999, 'vlinha')}${foto ? html`<img class="ip-foto" src="${foto}" alt="" referrerpolicy="no-referrer">` : tx(nome.charAt(0), 108, 229, { p: 500, meio: true })}${tx(nome ? `Olá, ${nome}!` : 'Olá!', 217, 229, { t: 52, p: 500 })}
+  ${aviso ? html`${cx(48, 378, 1074, 210, 74, 'texto', 'ip-chegou')}${cx(90, 423, 120, 120, 999, 'pagina')}${em(121, 452, seguro('<svg class="ip-svg" width="60" height="60" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'))}<b class="ip-conta">1</b>
+  ${tx('1 movimento do banco', 254, 455, { t: 48, p: 500, cor: 'pagina' })}${tx('Toque para conferir e lançar', 252, 520, { t: 40, cor: 'vsub' })}${em(1034, 462, seguro('<svg class="ip-svg ip-svg--claro" width="42" height="42" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>'))}` : ''}
+  ${tx('Carteira', 48, 690 + y, { t: 104, p: 600 })}${cx(48, 798 + y, 1074, 410, 74, 'vlinha')}${tx('Você tem hoje', 108, 882 + y, { t: 42, cor: 'fraco' })}
+  ${reais(aviso ? 'R$ 1.250,00' : 'R$ 1.539,00', 108, 990 + y, 120, { p: 600 })}${aviso ? tx('Livre para gastar', 108, 1130 + y, { t: 42, cor: 'fraco' }) : html`${cx(108, 1088 + y, 372, 78, 999, 'vverde', 'ip-entrou')}${reais('+ R$ 289,00', 294, 1130 + y, 42, { cor: 'vganho', meio: true })}`}
+  ${cx(48, 1244 + y, 519, 366, 74, 'vlinha')}${em(96, 1294 + y, html`<span class="ip-vbanco">${marcaDoApp(banco)}</span>`)}${tx(nomeDoApp(banco), 96, 1450 + y, { t: 42, cor: 'fraco' })}${reais(aviso ? 'R$ 850,00' : 'R$ 1.139,00', 96, 1530 + y, 54)}
+  ${[[603, 1244], [48, 1646], [603, 1646]].map(([a, b]) => html`${cx(a, b + y, 519, 366, 74, 'vlinha')}${cx(a + 48, b + y + 50, 98, 98, 999, 'vfio')}${cx(a + 48, b + y + 180, 170, 34, 12, 'vfio')}${cx(a + 48, b + y + 254, 290, 46, 14, 'vfio')}`)}
+  ${momento === 'aviso' ? anel(48, 378, 1074, 210, 74) : ''}${estado}
+  ${momento === 'conferir' ? html`<div class="ip-veu"></div><div class="ip-folha">${cx(0, 640, 1170, 2000, 90, 'vlinha')}${tx('Chegou do banco', 72, 770, { t: 66, p: 500 })}${cx(1000, 710, 114, 114, 999, 'pagina')}${em(1036, 746, tr('xis', 'texto', 'zoom:1.27'))}
+    ${em(72, 912, html`<span class="ip-vbanco">${marcaDoApp(banco)}</span>`)}${tx('Isabella', 210, 936, { t: 48, p: 500 })}${tx(`Renda extra · ${nomeDoApp(banco)} · hoje, 04:29`, 210, 1000, { t: 39, cor: 'fraco' })}${reais('+R$ 289,00', 1098, 964, 48, { cor: 'vganho', fim: true })}
+    ${tx('“Você recebeu R$ 289,00 de Isabella.”', 72, 1100, { t: 42, cor: 'fraco' })}
+    ${cx(72, 1180, 330, 129, 999, 'texto')}${tx('Lançar', 237, 1246, { t: 45, p: 500, cor: 'pagina', meio: true })}${cx(426, 1180, 330, 129, 999, 'vfio')}${tx('Editar', 591, 1246, { t: 45, p: 500, meio: true })}${tx('Ignorar', 932, 1246, { t: 45, cor: 'fraco', meio: true })}${anel(72, 1180, 330, 129)}</div>` : ''}
+  ${momento === 'lancado' ? html`<div class="ip-lancado">${cx(330, 1470, 510, 132, 999, 'texto')}${em(396, 1508, seguro('<svg class="ip-svg ip-svg--claro" width="56" height="56" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>'))}${tx('Pix lançado', 480, 1537, { t: 48, p: 500, cor: 'pagina' })}</div>` : ''}`, 'ip-vard-app');
+};
 
 const botaoRedondo = (x, desenho) => html`<div class="ip-cx ip-redondo" style="${lugar(x, 2208, 174, 174)}">${seguro(`<svg width="100" height="100" viewBox="0 0 100 100" fill-rule="evenodd">${desenho}</svg>`)}</div>`;
 /** A tela bloqueada com o aviso de um banco. Como no iPhone, sem a hora pequena no alto. */

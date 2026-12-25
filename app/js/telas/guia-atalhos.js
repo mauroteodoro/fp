@@ -68,35 +68,38 @@ export function passosDoAtalho(dados) {
   const pedido = pedidoPara(noPedido);
   const endereco = [['Seu endereço', enderecoDoAtalho(dados), `${ip.URL_CURTA}/••••••`]]; // o de verdade só vai para a cópia
   const bancos = ids.slice(0, 8);
+  const vard = (momento) => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados), bancos[0], momento);
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
   return {
     ia: [
       { mostra: true, titulo: 'O banco avisa, o Varde anota', texto: 'É isso que você vai ligar agora. Antes, confira se o app do banco está com as notificações ligadas, também para Pix enviado e pagamentos.', cenas: [
-        { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'O banco avisa no iPhone', longe: true, tempo: 3200, sobe: true },
-        { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Varde mostra para você confirmar', tempo: 2400 }] },
-      { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho. Se ele perguntar qual app usar (às vezes há dois com o nome Inter), escolha o seu.', levar: ['pedido', pedido], reserva: pedidoCurto(noPedido), outro: 'mao', cenas: [
-        { cena: ip.biblioteca, diz: 'Toque no +', longe: true, tempo: 2000 },
-        { cena: () => ip.descrever(), diz: 'Toque no campo de baixo', tempo: 1700, sobe: true },
-        { cena: () => ip.descrever('colar'), diz: 'Toque em Colar', tempo: 1500 },
-        { cena: () => ip.descrever('escrito', pedido), diz: 'Toque na seta para enviar', tempo: 2000 },
-        { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500,
+        { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'Chegou um Pix no seu banco', cabe: [0, 1740], tempo: 3200, sobe: true },
+        { cena: () => vard('aviso'), diz: 'O Varde já sabe. Toque no aviso', cabe: [0, 1740], tempo: 2600, sobe: true },
+        { cena: () => vard('conferir'), diz: 'Confira e toque em Lançar', cabe: [0, 1740], tempo: 2800, sobe: true, seco: true },
+        { cena: () => vard('lancado'), diz: 'Pronto, já está na sua Carteira', cabe: [0, 1740], tempo: 3000, sobe: true }] },
+      { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho. Se aparecerem dois apps com nome parecido, escolha o do banco que você usa.', levar: ['pedido', pedido], reserva: pedidoCurto(noPedido), outro: 'mao', cenas: [
+        { cena: ip.biblioteca, diz: 'Toque no +', cabe: [0, 2532], tempo: 2000 },
+        { cena: () => ip.descrever(), diz: 'Toque no campo de baixo', cabe: [0, 1580], tempo: 1700, sobe: true },
+        { cena: () => ip.descrever('colar'), diz: 'Toque em Colar', cabe: [0, 1580], tempo: 1500 },
+        { cena: () => ip.descrever('escrito', pedido), diz: 'Toque na seta para enviar', cabe: [0, 1580], tempo: 2000 },
+        { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', cabe: [0, 1240], tempo: 1500,
           frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'], horaNoFim: '04:30' },
         // quem tem dois apps do mesmo banco vê uma pergunta aqui (Inter, 25/12/2026)
-        { cena: () => ip.esperar('Ainda finalizando…'), diz: 'Perguntou qual app? Escolha o banco que você usa', hora: '04:30', longe: true, seco: true, tempo: 3000 },
-        { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', longe: true, tempo: 2800 }] },
+        { cena: () => ip.esperar('Ainda finalizando…'), diz: 'Dois apps com nome parecido? Escolha o seu', hora: '04:30', seco: true, cabe: [0, 1240], tempo: 3000 },
+        { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', cabe: [0, 1480], tempo: 2800 }] },
       { titulo: 'Troque o endereço', texto: 'Apague só pelo teclado: o X do cartão tira a ação inteira. O endereço só recebe avisos, mas não mostre a ninguém.', levar: ['endereço', endereco[0][1]], errou: 'Tocou no X sem querer?', cenas: [
-        { cena: () => ip.montado(), diz: 'Toque em Editar', longe: true, tempo: 1800 },
-        { cena: () => ip.verBancos(bancos), diz: 'Todos os seus bancos estão aqui? Se faltar, toque no +', tempo: 4200, espia: true },
-        { cena: () => ip.acharEndereco(bancos), diz: 'Desça e toque em example.com', rola: true, seco: true, tempo: 1500 },
-        { cena: () => ip.apagarEndereco('https://example.com'), diz: 'Apague pelo teclado, não pelo X', sobe: true, fica: true, olha: 0.6, tempo: 2600 },
-        ...APAGANDO.map((t, i) => ({ cena: () => ip.apagarEndereco(t), seco: true, segura: true, olha: 0.6, tempo: 190, solta: i === APAGANDO.length - 1 })),
-        { cena: () => ip.colarEndereco(false), diz: 'Toque no campo vazio', seco: true, olha: 0.6, tempo: 1500 },
-        { cena: () => ip.colarEndereco(true), diz: 'Toque em Colar', olha: 0.6, tempo: 1500 },
-        { cena: ip.enderecoColado, diz: 'Toque no ✓', olha: 0.6, tempo: 2000 },
-        { cena: ip.enderecoTrocado, diz: 'Endereço trocado', tempo: 2200, olha: 0.4 }] },
+        { cena: () => ip.montado(), diz: 'Toque em Editar', cabe: [0, 1480], tempo: 1800 },
+        { cena: () => ip.acharEndereco(bancos), diz: 'Desça e toque em example.com', rola: true, cabe: [0, 1480], tempo: 1200 },
+        { cena: () => ip.apagarEndereco('https://example.com'), diz: 'Apague pelo teclado, não pelo X', sobe: true, fica: true, cabe: [1060, 2200], tempo: 2600 },
+        ...APAGANDO.map((t, i) => ({ cena: () => ip.apagarEndereco(t), seco: true, segura: true, cabe: [1060, 2200], tempo: 190, solta: i === APAGANDO.length - 1 })),
+        { cena: () => ip.colarEndereco(false), diz: 'Toque no campo vazio', seco: true, cabe: [880, 1800], tempo: 1500 },
+        { cena: () => ip.colarEndereco(true), diz: 'Toque em Colar', cabe: [880, 1800], tempo: 1500 },
+        { cena: ip.enderecoColado, diz: 'Toque no ✓', cabe: [1080, 2350], tempo: 2000 },
+        { cena: ip.enderecoTrocado, diz: 'Endereço trocado', tempo: 2000, olha: 0.4 },
+        { cena: () => ip.verBancos(bancos), diz: 'Confira se todos os seus bancos estão aqui. Se faltar, toque no +', tempo: 3600, espia: true }] },
       { titulo: 'Faça o teste', texto: 'Rode o atalho uma vez. Depois volte aqui e toque em Conferir.', abrir: true, errou: 'Deu erro?', cenas: [
-        { cena: ip.rodar, diz: 'Toque em ▶', longe: true, tempo: 2000 },
-        { cena: ip.permitir, diz: 'Toque em Permitir', tempo: 2000, sobe: true },
+        { cena: ip.rodar, diz: 'Toque em ▶', cabe: [0, 2532], tempo: 2000 },
+        { cena: ip.permitir, diz: 'Toque em Permitir', cabe: [0, 1010], tempo: 2000, sobe: true },
         { cena: ip.respondeu, diz: 'Apareceu este texto? Volte e toque em Conferir', tempo: 3600, olha: 0.45 }] },
     ],
     mao: [
@@ -123,11 +126,12 @@ const copiavel = ([rotulo, texto, aVista = texto]) => html`<div class="guia__cop
 /** O plano B: quem tocou no X e repôs a ação à mão continuou com erro; só apagar o atalho
  *  e pedir de novo resolveu (iPhone de verdade, 25/12/2026). Não conta como passo. */
 const REFAZER = { selo: 'Plano B', titulo: 'Apague e comece de novo', texto: 'É mais rápido que consertar. No Atalhos, segure o dedo no Varde e toque em Apagar. Depois volte aqui e cole o pedido outra vez.', abrir: true, cenas: [
-  { cena: () => ip.apagarAtalho('segurar'), diz: 'Segure o dedo no atalho Varde', longe: true, tempo: 2400, fica: true },
-  { cena: () => ip.apagarAtalho('apagar'), diz: 'Toque em Apagar e confirme', longe: true, tempo: 2400 },
-  { cena: ip.biblioteca, diz: 'Pronto. Agora é só pedir de novo', longe: true, espia: true, tempo: 2400 }] };
+  { cena: () => ip.apagarAtalho('segurar'), diz: 'Segure o dedo no atalho Varde', cabe: [0, 1440], tempo: 2400, fica: true },
+  { cena: () => ip.apagarAtalho('apagar'), diz: 'Toque em Apagar e confirme', cabe: [0, 1720], tempo: 2400 },
+  { cena: ip.biblioteca, diz: 'Pronto. Agora é só pedir de novo', espia: true, cabe: [0, 2532], tempo: 2400 }] };
 
-const TROCAR = { mao: 'Montar à mão, sem a IA', ia: 'Fazer pela IA do iPhone' };
+const TROCAR = { mao: 'Montar à mão', ia: 'Fazer pela IA do iPhone' };
+const abrirAtalhos = (rotulo = 'Abrir o Atalhos', marca = '') => html`<a class="botao botao--vidro botao--p" href="${ABRIR_ATALHOS}" ${seguro(marca)}>${ip.iconeDoAtalhos(22)}<span class="rot">${rotulo}</span></a>`;
 /** O selo de cada fala. A demonstração do começo não conta: o passo 1 é o primeiro que se faz. */
 const seloDe = (p, passos) => {
   if (p.selo || p.mostra) return html`<b>${p.selo || 'Como funciona'}</b>`;
@@ -136,11 +140,10 @@ const seloDe = (p, passos) => {
 };
 const fala = (p, passos, ativa) => html`<div class="guia__fala ${ativa ? '' : 'guia__fala--some'}" ${ativa ? '' : seguro('aria-hidden="true" inert')}>
   <small>${seloDe(p, passos)}</small><h2 ${ativa ? seguro('tabindex="-1"') : ''}>${p.titulo}</h2><p>${p.texto}</p>
-  ${p.levar ? html`<div class="guia__levar"><button type="button" class="botao botao--vidro botao--p" data-levar="${p.levar[1]}"><span class="rot">Copiar o ${p.levar[0]}</span></button>
-    <a class="botao botao--branco botao--p" href="${ABRIR_ATALHOS}" hidden><span class="rot">Copiado. Abrir o Atalhos</span></a></div>` : ''}
+  ${p.levar ? html`<div class="guia__levar"><button type="button" class="botao botao--branco botao--p" data-levar="${p.levar[1]}"><i>1</i><span class="rot">Copiar ${p.levar[0]}</span></button>
+    ${abrirAtalhos('Abrir Atalhos', 'data-levou')}</div>` : ''}
   ${(p.copiar || []).map(copiavel)}
-  ${p.reserva ? html`<button type="button" class="guia__outro" data-reserva="${p.reserva}">Apareceu “Tente outra descrição”?</button>` : ''}
-  ${p.abrir || p.outro || p.errou ? html`<div class="guia__extras">${p.abrir ? html`<a class="botao botao--vidro botao--p" href="${ABRIR_ATALHOS}"><span class="rot">Abrir o Atalhos</span></a>` : ''}
+  ${p.abrir || p.outro || p.errou || p.reserva ? html`<div class="guia__extras">${p.reserva ? html`<button type="button" class="guia__outro" data-reserva="${p.reserva}">“Tente outra descrição”?</button>` : ''}${p.abrir ? html`${abrirAtalhos()}` : ''}
     ${p.outro ? html`<button type="button" class="guia__outro" data-guia-modo="${p.outro}">${TROCAR[p.outro]}</button>` : ''}
     ${p.errou ? html`<button type="button" class="guia__outro" data-guia-refazer>${p.errou}</button>` : ''}</div>` : ''}</div>`;
 
@@ -233,11 +236,15 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
       <div class="guia__passar"><button type="button" class="botao botao--vidro" data-guia="${refaz ? n : n - 1}" ${n ? '' : seguro('disabled')}>Voltar</button>
         ${refaz ? html`<button type="button" class="botao botao--branco" data-guia="${primeiro}">Pedir de novo</button>` : n === passos.length - 1 ? html`<button type="button" class="botao botao--branco" data-guia-conferir>Conferir</button>` : html`<button type="button" class="botao botao--branco" data-guia="${n + 1}">${p.mostra ? 'Começar' : 'Próximo'}</button>`}</div>`);
     filme?.parar();
-    filme = tocarFilme(el.querySelector('.filme'), p.cenas?.map((c) => ({ hora: horaDe(modo, n), ...c })) || [{ cena: p.tela, hora: horaDe(modo, n), diz: p.aproximado ? 'Desenho aproximado: o nome pode mudar.' : ' ', tempo: 1800 }], legenda);
+    filme = tocarFilme(el.querySelector('.filme'), p.cenas?.map((c) => ({ hora: horaDe(modo, n), ...c })) || [{ cena: p.tela, hora: horaDe(modo, n), diz: p.aproximado ? 'Desenho aproximado: o nome pode mudar.' : ' ', tempo: 1800 }], legenda, { toque: !!p.mostra });
     el.filme = filme;
+    el.classList.toggle('guia--mostra', !!p.mostra);
+    const levou = modo === 'ia' && ler(LUGAR, {}).levou === n;
+    el.classList.toggle('guia--levar', !!p.levar && !levou);
+    if (p.levar && levou) aCopia(el.querySelector('.guia__fala:not(.guia__fala--some) [data-levar]'));
     el.querySelector('h2[tabindex]').focus({ preventScroll: true });
   };
-  const irPara = (n) => { guardar(LUGAR, { ...ler(LUGAR, {}), [modo]: n, refazer: false }); desenhar(); };
+  const irPara = (n) => { guardar(LUGAR, { ...ler(LUGAR, {}), [modo]: n, refazer: false, levou: null }); desenhar(); };
   /** Deu certo: a festa, com o que muda dali em diante. */
   const comemorar = () => {
     filme.parar();
@@ -268,7 +275,16 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     const fim = e.shiftKey ? nele[0] : nele.at(-1);
     if (document.activeElement === fim || !el.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? nele.at(-1) : nele[0]).focus(); }
   };
+  /** Copiou: o destaque passa do primeiro botão para o segundo. */
+  const aCopia = (b) => {
+    b.closest('.guia__levar').classList.add('guia__levar--copiado');
+    montar(b.querySelector('i'), icone('pagar', 14)); b.querySelector('.rot').textContent = 'Copiado';
+  };
   el.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-levou]')) { // na volta, o próximo passo é o que falta
+      guardar(LUGAR, { ...ler(LUGAR, {}), levou: lugar() });
+      el.classList.remove('guia--levar');
+    }
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-guia-fechar')) fechar();
@@ -293,7 +309,8 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     } else if (b.dataset.levar) {
       try {
         await navigator.clipboard.writeText(b.dataset.levar);
-        b.hidden = true; b.nextElementSibling.hidden = false;
+        aCopia(b);
+        avisar('Copiado. Agora toque em Abrir Atalhos.', 'sucesso');
       } catch { avisar('Não deu para copiar. Tente de novo.', 'erro'); }
     }
   });
