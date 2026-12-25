@@ -38,7 +38,7 @@ test('quem já tem categorias ganha as que faltam, sem perder nem ver voltar nad
   const copia = structuredClone(minhas);
   const lista = listaDeCategorias({ categorias: minhas });
   assert.deepEqual(minhas, copia); // nada muda no que está guardado
-  assert.deepEqual(lista[0].subcategorias, ['Aluguel', 'Móveis e reforma', 'Seguro residencial']);
+  assert.deepEqual(lista[0].subcategorias, ['Aluguel', 'Móveis e reforma', 'Seguro residencial', 'Compra do imóvel']);
   assert.deepEqual(lista[1].subcategorias, ['Dentista', 'Minha', 'Terapia', 'Ótica', 'Suplementos']);
   assert.ok(lista.find((c) => c.nome === 'Casa').subcategorias.includes('Eletrodomésticos'));
   // depois da primeira mudança dela, vale só o que ela deixou
@@ -55,6 +55,7 @@ test('subcategoria que diz a mesma coisa não aparece duas vezes', () => {
   // a da pessoa fica; as que o app pôs ao lado saem, já gravadas ou não
   assert.deepEqual(moveis(casaDe(['Móveis/Decoração'])), ['Móveis/Decoração']);
   assert.deepEqual(casaDe(['Móveis/Decoração', 'Eletrodomésticos', 'Móveis', 'Decoração'], 1), ['Móveis/Decoração', 'Eletrodomésticos']);
+  assert.deepEqual(listaDeCategorias({ categorias: [{ id: 'm', nome: 'Moradia', subcategorias: ['Aluguel'], padroes: 2 }] })[0].subcategorias, ['Aluguel', 'Compra do imóvel']); // tirou as outras: só entra a nova
   assert.deepEqual(moveis(casaDe(['Móveis e decoração', 'Móveis', 'Decoração'])), ['Móveis e decoração']);
   assert.deepEqual(casaDe(['Eletrodomésticos', 'Móveis', 'Decoração'], 1), ['Eletrodomésticos', 'Móveis/Decoração']);
   assert.deepEqual(casaDe(['Móveis', 'Limpeza'], 1), ['Móveis', 'Limpeza']); // tirou Decoração: não volta

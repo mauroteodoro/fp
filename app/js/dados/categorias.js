@@ -1,7 +1,7 @@
 // Categorias: as do usuário (subcoleção categorias) ou, se não houver, as
 // padrão do app atual (js/core/categorias.js). Nada é gravado aqui.
 export const CATEGORIAS_PADRAO = [
-  { id: 'c1', nome: 'Moradia', icon: 'home', icone: 'l-house', subcategorias: ['Aluguel', 'Condomínio', 'Energia', 'Água', 'Gás', 'Internet', 'Celular', 'Seguro residencial'] },
+  { id: 'c1', nome: 'Moradia', icon: 'home', icone: 'l-house', subcategorias: ['Aluguel', 'Condomínio', 'Energia', 'Água', 'Gás', 'Internet', 'Celular', 'Seguro residencial', 'Compra do imóvel'] },
   { id: 'c21', nome: 'Casa', icon: 'home', icone: 'l-lamp', subcategorias: ['Eletrodomésticos', 'Móveis/Decoração', 'Utensílios', 'Cama, mesa e banho', 'Limpeza', 'Reforma e consertos'] },
   { id: 'c2', nome: 'Alimentação', icon: 'shopping-bag', icone: 'l-utensils', subcategorias: ['Supermercado', 'Delivery', 'Restaurantes', 'Padaria', 'Feira', 'Açougue', 'Lanches', 'Bebidas'] },
   { id: 'c3', nome: 'Transporte', icon: 'car', icone: 'l-car', subcategorias: ['Combustível', 'Aplicativo', 'Transporte Público', 'Manutenção', 'Estacionamento e pedágio', 'Seguro', 'Lavagem', 'Peças e pneus'] },
@@ -169,10 +169,12 @@ export const iconeDaSubcategoria = (c, sub) => c?.iconesSub?.[sub] || peloNome(s
 /**
  * Muda quando as subcategorias do app mudam. 1: quem já tem as suas recebe as que faltam.
  * 2: as que o app tinha acrescentado ao lado de outra igual saem ("Móveis" ao lado de "Móveis/Decoração").
+ * 3: entra "Compra do imóvel", em Moradia.
  */
-const VERSAO = 2;
+const VERSAO = 3;
+const NA_VERSAO_3 = { moradia: ['Compra do imóvel'] };
 const NOVAS = {
-  'Moradia': ['Seguro residencial'],
+  'Moradia': ['Seguro residencial', 'Compra do imóvel'],
   'Alimentação': ['Feira', 'Açougue', 'Lanches', 'Bebidas'],
   'Transporte': ['Lavagem', 'Peças e pneus'],
   'Saúde': ['Dentista', 'Terapia', 'Ótica', 'Suplementos'],
@@ -246,8 +248,8 @@ export function completarCategorias(lista) {
   const feita = completas.get(lista);
   if (feita?.de === lista.length) return feita.lista;
   const versao = Math.max(0, ...lista.map((c) => c?.padroes || 0));
-  const saida = lista.map((c) => semRepetir(c, versao)).map((c) => {
-    const faltam = versao ? [] : (ACRESCENTADAS[doTexto(c?.nome)] || []).filter((s) => !subcategoriaParecida(c, s));
+  const saida = lista.map((c) => (versao < 2 ? semRepetir(c, versao) : c)).map((c) => {
+    const faltam = ((versao ? NA_VERSAO_3 : ACRESCENTADAS)[doTexto(c?.nome)] || []).filter((s) => !subcategoriaParecida(c, s));
     return faltam.length ? { ...c, subcategorias: [...(c.subcategorias || []), ...faltam] } : c;
   });
   if (!versao && !saida.some((c) => doTexto(c?.nome) === 'casa')) saida.push(structuredClone(CASA));

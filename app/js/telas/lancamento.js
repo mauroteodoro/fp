@@ -10,7 +10,7 @@ import { topoFolha } from '../ui/campos.js';
 import { estado } from '../ui/estado.js';
 import { lerDataBR, dataBR, dataISO, diasNoMes, nomeMes } from '../motor/datas.js';
 import { formatarNumero, formatarMoeda, paraNumero } from '../motor/dinheiro.js';
-import { criarLancamento, editarLancamento, criarTransferencia, TIPOS, PERIODICIDADES, TERCEIRO } from '../motor/lancamentos.js';
+import { criarLancamento, editarLancamento, criarTransferencia, TIPOS, PERIODICIDADES, TERCEIRO, ultimoMes } from '../motor/lancamentos.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { faturaDaCompra, ultimaForma, FORMAS } from '../motor/cartoes.js';
 import { origensDoMes, SALDOS } from '../motor/recebimentos.js';
@@ -192,6 +192,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
       ${campo('Data da compra', html`<input name="dataLancamento" type="date" value="${brParaISO(item?.dataLancamento || dataBR(dia))}" required>`)}
       ${campo(tipo === TIPOS.fixa ? 'Vence todo dia' : 'Vencimento', html`<input name="vencimento" type="date" value="${brParaISO(venc)}" ${editando ? html`min="${doMes}-01" max="${doMes}-${ultimoDia}"` : ''}>`)}
     </div>
+    ${!editando || item.isRecorrente ? html`<div data-ate ${tipo === TIPOS.fixa ? '' : 'hidden'}>${campo('Repete até (opcional)', html`<input name="ate" type="date" value="${brParaISO(item ? ultimoMes(item) : '')}">`)}</div>` : ''}
     ${editando && item.totalParcelas > 1 && item.parcelaAtual < item.totalParcelas
       ? campo('Aplicar em', segmento('escopo', [['unica', 'Só esta parcela'], ['seguintes', 'Esta e as próximas']], 'unica')) : ''}
     ${editando ? '' : interruptor('pago', receita ? 'Já recebi' : 'Já paguei', false, tipo === TIPOS.parcelado ? 'Vale para a 1ª parcela' : '')}
@@ -257,6 +258,7 @@ function lerForm(form) {
     vencimento: isoParaBR(v.vencimento),
     data: isoParaBR(v.data),
     dataEfetivacao: v.dataEfetivacao !== undefined ? isoParaBR(v.dataEfetivacao) : undefined,
+    ate: v.ate !== undefined ? isoParaBR(v.ate) : undefined,
     pago: cb('pago'),
     compoeResumo: cb('compoeResumo'),
   };
@@ -288,6 +290,8 @@ function atualizarVisiveis(form, dados) {
   const tipo = form.querySelector('[name="tipo"]:checked')?.value;
   const parcelas = form.querySelector('[data-parcelas]');
   if (parcelas && tipo) parcelas.hidden = tipo !== TIPOS.parcelado;
+  const ate = form.querySelector('[data-ate]');
+  if (ate && tipo) ate.hidden = tipo !== TIPOS.fixa;
   const rotuloVenc = form.querySelector('[name="vencimento"]')?.closest('.campo')?.querySelector('span');
   if (rotuloVenc && tipo) rotuloVenc.textContent = tipo === TIPOS.fixa ? 'Vence todo dia' : tipo === TIPOS.parcelado ? '1º vencimento' : 'Vencimento';
   const dica = form.querySelector('[data-dica-parcela]');
@@ -401,6 +405,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       ['Conta', el.cartaoId?.value ? escolhido('cartaoId') : escolhido('contaId')],
       ...(n > 1 ? [['Parcelas', `${n} de ${formatarMoeda(paraNumero(docs[0].valor))}`]] : []),
       [n > 1 ? '1ª parcela' : docs[0].isRecorrente ? 'Todo mês, desde' : 'Vencimento', docs[0].vencimento || docs[0].vencimentoOriginal],
+      ...(docs[0].encerradoEm ? [['Até', ultimoMes(docs[0])]] : []),
     ];
     if (el.observacao.value.trim()) linhas.push(['Observação', el.observacao.value.trim()]);
     folha.avancar(html`${topoFolha('Confirmar?')}
@@ -502,6 +507,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     form.dataset.primeira = f.primeira ? '1' : '';
     marcar('tipo', f.tipo === 'Recorrente' ? TIPOS.fixa : f.tipo === 'A Prazo' ? TIPOS.parcelado : TIPOS.avista);
     if (f.tipo === 'A Prazo') { el().parcelas.value = f.parcelas; el().tipoValor.value = f.tipoValor || 'total'; }
+    el().ate.value = brParaISO(f.ate || '');
     el().dataLancamento.value = brParaISO(f.dataLancamento);
     el().vencimento.value = brParaISO(f.vencimento);
     avisar_('vencimento');

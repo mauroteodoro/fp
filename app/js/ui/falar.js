@@ -4,6 +4,7 @@
 // O som é colhido em amostras (AudioWorklet) e vira WAV aqui mesmo.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
+import { carregando } from './marca.js';
 import { segurarTela } from './tela-acesa.js';
 import { TAXA, volume, reamostrar, soAVoz, paraWav, paraBase64 } from '../motor/fala.js';
 
@@ -109,7 +110,7 @@ export function ligarFala(caixa, { transcrever, aoTexto, aoMudar, aoFalhar, semC
   async function mandar(audio) {
     const minha = ++vez;
     mudar('escrevendo');
-    quadro(html`<span class="giro"></span><span>Passando para texto…</span>`, '');
+    quadro(html`${carregando('')}<span>Passando para texto…</span>`, '');
     try {
       const texto = (await transcrever(audio)).trim();
       if (minha !== vez) return;

@@ -20,6 +20,7 @@ import { gravarMudancas, reenviarPendentes } from './dados/gravacao.js';
 import { temPendentes, entregue, insistir, quantasPedidas } from './dados/fila.js';
 import { aplicarPreferencias, eraDeOutraConta, lembrar } from './dados/preferencias.js';
 import { limparCopias } from './dados/copia.js';
+import { esquecerConversas } from './dados/conversas.js';
 import { ligarTaxas } from './dados/taxas.js';
 import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
@@ -467,7 +468,7 @@ setTimeout(abrirDoAparelho, navigator.onLine ? DEMOROU : 0);
 aoMudarSessao(async (usuario) => {
   if (enderecoAntigo()) { telaMudou(norte); paginaPronta(); return; }
   saiu = !usuario;
-  if (!usuario) { veioDoLogin = true; dadosAtuais = null; limparCopias(); esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); atualizarRede(); document.body.classList.remove('com-barra'); porta(); paginaPronta(); return; }
+  if (!usuario) { veioDoLogin = true; dadosAtuais = null; limparCopias(); esquecerConversas(); esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); atualizarRede(); document.body.classList.remove('com-barra'); porta(); paginaPronta(); return; }
   if (dadosAtuais && dadosAtuais.uid !== usuario.uid) dadosAtuais = null;
   if (dadosAtuais?.doAparelho) { sincronizar(usuario); return; }
   carregando();

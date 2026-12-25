@@ -177,6 +177,15 @@ p.dica a { text-decoration: underline; text-underline-offset: 3px; }
 .comp--enviando { display: grid; place-items: center; }
 .giro { display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2.5px solid rgba(var(--acento-rgb),.25); border-top-color: var(--gelo); animation: girar .8s linear infinite; }
 @keyframes girar { to { transform: rotate(360deg); } }
+/* o V do Varde se empilhando: base, meio e o V; some e recomeça */
+.empilha { display: block; flex: none; width: 27px; height: auto; overflow: visible; }
+.empilha path { opacity: 0; animation: empilha-1 1.9s linear infinite; }
+.empilha path:nth-child(2) { animation-name: empilha-2; }
+.empilha path:nth-child(3) { animation-name: empilha-3; }
+@keyframes empilha-1 { 0% { opacity: 0; transform: translateY(-190px); animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 12%, 80% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+@keyframes empilha-2 { 0%, 16% { opacity: 0; transform: translateY(-190px); animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 28%, 80% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+@keyframes empilha-3 { 0%, 32% { opacity: 0; transform: translateY(-190px); animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 45%, 80% { opacity: 1; transform: none; } 92%, 100% { opacity: 0; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .empilha path, .empilha path:nth-child(n) { animation: empilha-calma 1.8s ease-in-out infinite alternate !important; } @keyframes empilha-calma { from { opacity: .35; } to { opacity: 1; } } }
 .folha__anexos { display: grid; gap: 10px; margin-top: 18px; }
 .visor { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.88); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 64px 16px 90px; animation: aparecer-fundo .2s ease; }
 .visor img { max-width: 100%; max-height: calc(100dvh - 154px); object-fit: contain; border-radius: 12px; box-shadow: 0 30px 80px rgba(0,0,0,.5); animation: subir .3s var(--suave); }

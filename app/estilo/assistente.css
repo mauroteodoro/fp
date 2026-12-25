@@ -3,10 +3,14 @@
 .folha--conversa .folha__corpo { min-height: 100%; display: flex; flex-direction: column; }
 .as { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .folha--conversa { padding-top: 0; }
-.as > .folha__topo { position: sticky; top: 0; z-index: 3; margin: 0 -22px; padding: 14px 22px 8px; background: var(--folha); }
+.as > .folha__topo, .as-historico > .folha__topo { position: sticky; top: 0; z-index: 3; margin: 0 -22px; padding: 14px 22px 8px; background: var(--folha); }
 .as-sobre-ia { font-size: 12.5px; line-height: 1.4; color: var(--texto-2); padding: 0 4px; }
 .as-nao { min-height: 32px; margin: -4px 0 0 6px; padding: 0 8px; font-size: 13px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }
-.as-fala .giro { display: block; width: 20px; height: 20px; margin: 2px; }
+.as-fala .as-pensando { padding: 12px 16px; }
+.as-voz__meio .empilha { width: 20px; }
+/* o alto: conversas anteriores, nova e fechar, juntos à direita */
+.as > .folha__topo { display: flex; gap: 8px; }
+.as > .folha__topo h2 { flex: 1; min-width: 0; }
 .as-falas { list-style: none; flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
 .as-fala { display: grid; justify-items: start; gap: 8px; }
 .as-fala p { max-width: 88%; padding: 11px 14px; border-radius: 20px 20px 20px 6px; background: var(--campo); border: 1px solid var(--borda); white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.45; }
@@ -19,6 +23,22 @@
 .as-conf dd { text-align: right; min-width: 0; overflow-wrap: anywhere; }
 .as-conf label { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 14.5px; }
 .as-conf select { min-width: 0; max-width: 64%; font: inherit; font-size: 16px; color: inherit; background: var(--campo); border: 1px solid var(--borda); border-radius: 12px; padding: 8px 10px; }
+.as-conf dd.topicos, .as-conf .topicos { text-align: left; }
+.as-conf .as-conf__titulo { max-width: none; padding: 0; border: 0; border-radius: 0; background: none; font-weight: 600; }
+.as-conf .as-muda { display: grid; justify-items: end; gap: 1px; }
+.as-conf .as-muda s { color: var(--texto-2); font-size: 13px; }
+.as-conf .as-muda b { font-weight: 600; }
+.as-conf .as-conf__nota { max-width: none; padding: 0; border: 0; border-radius: 0; background: none; font-size: 13px; color: var(--texto-2); }
+.as-escolher { width: 100%; display: grid; gap: 6px; }
+.as-escolher button { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 14px; border-radius: 16px; border: 1px solid var(--borda-forte); text-align: left; font-size: 14.5px; }
+.as-escolher span { min-width: 0; overflow-wrap: anywhere; }
+.as-escolher small { flex: none; color: var(--texto-2); }
+.as-historico { display: grid; gap: 14px; }
+.as-historico ul { list-style: none; display: grid; }
+.as-historico li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--borda); }
+.as-conversa { flex: 1; min-width: 0; display: grid; gap: 2px; min-height: 60px; align-content: center; text-align: left; font-size: 15px; }
+.as-conversa span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.as-conversa small { color: var(--texto-2); font-size: 13px; }
 .as-conf__acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .as-estado { font-size: 13px; color: var(--texto-2); }
 .as-pe { position: sticky; bottom: calc(-24px - env(safe-area-inset-bottom)); margin: 0 -22px calc(-24px - env(safe-area-inset-bottom)); padding: 8px 22px calc(14px + env(safe-area-inset-bottom)); background: var(--folha); display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }

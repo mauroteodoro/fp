@@ -11,6 +11,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2026-12-25-5', texto: 'privacidade', secao: 'O que fica no seu aparelho',
+    oQue: 'Suas últimas 20 conversas com o assistente ficam guardadas no aparelho.',
+    porque: 'Para você rever e continuar de onde parou.' },
   { versao: '2026-12-25-4', texto: 'privacidade', secao: 'Que dados o Varde guarda',
     oQue: 'Suas escolhas nos Ajustes (tema, jeito do assistente, Face ID ligado) ficam guardadas na sua conta.',
     porque: 'Para não se perderem quando você troca de ícone ou de aparelho.' },
@@ -146,6 +149,7 @@ export const PRIVACIDADE = {
     ]],
     ['O que fica no seu aparelho', [
       'O PIN (guardado embaralhado) e o que o assistente aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Varde nunca os recebe.',
+      'As últimas 20 conversas com o assistente também ficam só no aparelho, sem criptografia própria. Você apaga quando quiser, no próprio assistente, e elas somem quando você sai ou apaga a conta.',
       'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus dados (nome, e-mail, foto, perfil, salário, metas, cartões, lançamentos, contas e categorias), para o app abrir mais rápido e funcionar sem internet. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
       'O app usa o armazenamento do navegador para funcionar. Não usa cookies de propaganda nem ferramentas que medem o seu comportamento.',
     ]],

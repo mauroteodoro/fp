@@ -22,6 +22,7 @@ import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
 import { criarDetalhe } from './detalhe.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { logoDoLancamento } from '../ui/logo-marca.js';
+import { rotuloFixa } from '../motor/lancamentos.js';
 
 const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const ABAS = {
@@ -46,7 +47,7 @@ function linha(l, dados, ab, categorias, semData) {
   const extras = l._calculado ? (l._editado ? 'Valor editado por você' : 'Do seu simulador') : [
     l.categoria,
     conta,
-    l.isRecorrente ? 'Fixa' : null,
+    l.isRecorrente ? rotuloFixa(l) : null,
     l.totalParcelas ? `${l.parcelaAtual}/${l.totalParcelas}` : null,
     l._transferencia ? 'Transferência' : null,
     l.isAjuste ? 'Ajuste de saldo' : null,
