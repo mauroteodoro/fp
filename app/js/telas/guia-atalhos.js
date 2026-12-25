@@ -17,19 +17,22 @@ const VALE = 60 * 60 * 1000;
 const ABRIR_ATALHOS = 'shortcuts://';
 const EXEMPLO = 'https://example.com';
 
-// no iPhone o app da XP aparece só como "Investimentos" (visto em 24/12/2026)
-const APPS = Object.keys(BANCOS).filter((id) => !BANCOS[id].icone).map((id) => (id === 'bb' ? 'Banco do Brasil (ou BB)' : ip.nomeDoApp(id)));
 const primeiroNome = (dados) => {
   const p = String(nomeDaPessoa(dados) || '').trim().split(/\s+/)[0];
   return p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1);
 };
 
-/** O pedido que a pessoa cola na IA do Atalhos: os bancos do Vard, e entram só os que
- *  ela tem. A IA costuma deixar "Entrada do Atalho" no lugar de App; não precisa trocar:
- *  numa notificação de verdade (Itaú, 24/12/2026) ela trouxe o nome do banco. */
-export const PEDIDO = `Crie um atalho chamado Vard, com uma automação do tipo Notificação.
+// sem banco cadastrado, os mais comuns: os outros a pessoa põe no + do passo 3
+const COMUNS = ['nubank', 'inter', 'itau', 'bradesco', 'santander', 'caixa', 'mp', 'picpay'];
+const noAtalhos = (id) => (id === 'bb' ? 'Banco do Brasil (ou BB)' : ip.nomeDoApp(id));
 
-Gatilho: quando eu receber uma notificação de qualquer um destes apps: ${APPS.join(', ')}. Procure cada um pelo nome exato e adicione todos os que estão instalados neste iPhone. Pule os que não estão instalados, sem me perguntar. Filtro: Mensagem contém "R$".
+/** O pedido que a pessoa cola na IA do Atalhos, só com os bancos dela: com a lista inteira
+ *  do Vard (20 nomes), a IA respondeu "Tente outra descrição." (25/12/2026). Ela costuma deixar
+ *  "Entrada do Atalho" no lugar de App; não precisa trocar: numa notificação de verdade
+ *  (Itaú, 24/12/2026) ela trouxe o nome do banco. */
+export const pedidoPara = (ids) => `Crie um atalho chamado Vard, com uma automação do tipo Notificação.
+
+Gatilho: quando eu receber uma notificação ${ids.length > 1 ? `de qualquer um destes apps: ${ids.map(noAtalhos).join(', ')}. Procure cada um pelo nome exato e adicione todos os que estão instalados neste iPhone. Pule os que não estão instalados, sem me perguntar.` : `do app ${noAtalhos(ids[0])}.`} Filtro: Mensagem contém "R$".
 
 O atalho tem só duas ações:
 
@@ -43,16 +46,21 @@ Nenhuma delas pode ficar com o Tipo Texto.
 
 Execute imediatamente, sem pedir confirmação e sem mostrar nada na tela.`;
 
+/** Para quando a IA recusa o primeiro: a mesma coisa numa frase, com um banco só. Os outros entram no + do passo 3. */
+export const pedidoCurto = (ids) => `Quando eu receber uma notificação do app ${noAtalhos(ids[0])} com "R$" na mensagem, crie um texto com o app, o título e o corpo da notificação, separados por " | ", e envie por POST para ${EXEMPLO} com o corpo JSON {"fields": {"texto": {"stringValue": Texto}}}. Execute imediatamente.`;
+
 const juntar = (nomes) => (nomes.length > 1 ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}` : nomes[0]);
 
 const APAGANDO = ['https://example.', 'https://exam', 'https://e', 'https', 'h', ''];
 
-/** Os dois caminhos: { ia, mao }, cada um [{ titulo, texto, cenas ou tela, levar?, copiar?, abrir?, outro?, aproximado? }].
+/** Os dois caminhos: { ia, mao }, cada um [{ titulo, texto, cenas ou tela, levar?, copiar?, abrir?, reserva?, outro?, aproximado? }].
  *  `levar` é o texto que a pessoa copia para colar no Atalhos: [nome, texto]. */
 export function passosDoAtalho(dados) {
   const meus = [...new Set(dados.contas.filter((c) => !ehCofrinho(c) && BANCOS[c.banco] && !BANCOS[c.banco].icone).map((c) => c.banco))];
   const ids = meus.length ? meus : ['itau', 'inter'];
   const nomes = ids.map(ip.nomeDoApp);
+  const noPedido = meus.length ? meus : COMUNS;
+  const pedido = pedidoPara(noPedido);
   const endereco = [['Seu endereço', enderecoDoAtalho(dados), `${ip.URL_CURTA}/••••••`]]; // o de verdade só vai para a cópia
   const bancos = ids.slice(0, 8);
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
@@ -61,11 +69,11 @@ export function passosDoAtalho(dados) {
       { titulo: 'Deixe os bancos avisarem', texto: 'O Vard só lê o que o banco avisa. Confira se as notificações estão ligadas no iPhone e, no app do banco, se ele avisa também Pix enviado e pagamentos.', cenas: [
         { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'O banco avisa no iPhone', longe: true, tempo: 3200, sobe: true },
         { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Vard mostra para você confirmar', tempo: 2400 }] },
-      { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho.', levar: ['pedido', PEDIDO], outro: 'mao', cenas: [
+      { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho.', levar: ['pedido', pedido], reserva: pedidoCurto(noPedido), outro: 'mao', cenas: [
         { cena: ip.biblioteca, diz: 'Toque no +', longe: true, tempo: 2000 },
         { cena: () => ip.descrever(), diz: 'Toque no campo de baixo', tempo: 1700, sobe: true },
         { cena: () => ip.descrever('colar'), diz: 'Toque em Colar', tempo: 1500 },
-        { cena: () => ip.descrever('escrito', PEDIDO), diz: 'Toque na seta para enviar', tempo: 2000 },
+        { cena: () => ip.descrever('escrito', pedido), diz: 'Toque na seta para enviar', tempo: 2000 },
         { cena: () => ip.esperar('Pesquisando…'), diz: 'Espere: leva pouco mais de um minuto', longe: true, tempo: 1500,
           frases: ['Buscando automações…', `Buscando ${ip.nomeDoApp(bancos[0])}…`, 'Ainda finalizando…'], horaNoFim: '04:30' },
         { cena: () => ip.montado(false), diz: 'Pronto. A cor do seu pode ser outra', hora: '04:30', longe: true, tempo: 2800 }] },
@@ -106,12 +114,13 @@ export function passosDoAtalho(dados) {
 const copiavel = ([rotulo, texto, aVista = texto]) => html`<div class="guia__copia"><span><small>${rotulo}</small><code>${aVista}</code></span>
   <button type="button" class="botao botao--vidro botao--p" data-copiar="${texto}" aria-label="Copiar ${rotulo.toLowerCase()}"><span class="rot">Copiar</span></button></div>`;
 
-const TROCAR = { mao: 'Meu iPhone não tem esse campo', ia: 'Fazer pela IA do iPhone' };
+const TROCAR = { mao: 'Montar à mão, sem a IA', ia: 'Fazer pela IA do iPhone' };
 const fala = (p, n, total, ativa) => html`<div class="guia__fala ${ativa ? '' : 'guia__fala--some'}" ${ativa ? '' : seguro('aria-hidden="true" inert')}>
   <small><b>Passo ${n + 1}</b> de ${total}</small><h2 ${ativa ? seguro('tabindex="-1"') : ''}>${p.titulo}</h2><p>${p.texto}</p>
   ${p.levar ? html`<div class="guia__levar"><button type="button" class="botao botao--vidro botao--p" data-levar="${p.levar[1]}"><span class="rot">Copiar o ${p.levar[0]}</span></button>
     <a class="botao botao--branco botao--p" href="${ABRIR_ATALHOS}" hidden><span class="rot">Copiado. Abrir o Atalhos</span></a></div>` : ''}
   ${(p.copiar || []).map(copiavel)}
+  ${p.reserva ? html`<button type="button" class="guia__outro" data-reserva="${p.reserva}">Apareceu “Tente outra descrição”?</button>` : ''}
   ${p.abrir || p.outro ? html`<div class="guia__extras">${p.abrir ? html`<a class="botao botao--vidro botao--p" href="${ABRIR_ATALHOS}"><span class="rot">Abrir o Atalhos</span></a>` : ''}
     ${p.outro ? html`<button type="button" class="guia__outro" data-guia-modo="${p.outro}">${TROCAR[p.outro]}</button>` : ''}</div>` : ''}</div>`;
 
@@ -253,6 +262,11 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
       if (!el.isConnected || !nota.isConnected) return;
       b.disabled = false;
       if (r.ok) comemorar(); else { nota.textContent = r.texto; nota.classList.add('guia__legenda--ok'); }
+    } else if (b.dataset.reserva) {
+      try {
+        await navigator.clipboard.writeText(b.dataset.reserva);
+        b.textContent = 'Pedido curto copiado. No Atalhos, apague o outro, cole este e envie.';
+      } catch { avisar('Não deu para copiar. Tente de novo.', 'erro'); }
     } else if (b.dataset.levar) {
       try {
         await navigator.clipboard.writeText(b.dataset.levar);
