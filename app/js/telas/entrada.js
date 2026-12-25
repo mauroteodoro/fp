@@ -8,6 +8,7 @@
 import { html, seguro, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { selo } from '../ui/selo.js';
+import { logoEUA } from '../dados/logos.js';
 import { logoDaEmpresa } from '../ui/logo-marca.js';
 import { calcularFolha, entradaDoMes } from '../motor/holerite.js';
 import { CORES } from '../ui/cores-categorias.js';
@@ -65,9 +66,11 @@ const DETALHE = { hora: 'Com 10 horas extras', ferias: '20 dias, com 1/3', decim
 // barra-telas em main.js), com pessoa e valores inventados: mudou lá, muda aqui.
 const ROSTO = seguro('<svg class="app-rosto" viewBox="0 0 40 40"><rect width="40" height="40" fill="#CFE0D6"/><path d="M11 20c-1-10 3-14 9-14s10 4 9 14l1 8H10z" fill="#4A3228"/><path d="M5 42c0-9 6-12 15-12s15 3 15 12z" fill="#2F7D5B"/><path d="M16.500 25h7v7a3.500 3.500 0 0 1-7 0z" fill="#D9A07C"/><ellipse cx="20" cy="19" rx="6.600" ry="8" fill="#E8B793"/><path d="M13 19c0-6 3-8 6-8 2 3 6 4 8 4v4c1-8-2-11-7-11s-8 3-7 11z" fill="#4A3228"/><path d="M17.300 22.300q2.700 2.300 5.400 0" fill="none" stroke="#9A5B45" stroke-width=".9" stroke-linecap="round"/></svg>');
 const ABAS = [['carteira', 'banco', 'Carteira'], ['extrato', 'movimentos', 'Extrato'], ['novo'], ['simulador', 'dinheiro', 'Simulador'], ['mais', 'grade', 'Mais']];
+/** O que se abre por Mais tem a seta de voltar ao lado do título. */
+const tituloNoApp = (titulo, aba) => html`<h2>${aba === 'mais' ? html`<i>${icone('voltar', 18)}</i>` : ''}${titulo}</h2>`;
 const comoNoApp = (titulo, aba, corpo) => html`<div class="app">
-  <div class="app__topo">${ROSTO}<b>Olá, Ana!</b><i>${icone('busca', 18)}</i><i>${icone('olho', 18)}</i><span><em>${icone('sol', 16)}</em><em>${icone('lua', 16)}</em></span></div>
-  <h2>${titulo}</h2>${corpo}
+  <div class="app__topo">${ROSTO}<b>Olá, Isa!</b><i>${icone('busca', 18)}</i><i>${icone('olho', 18)}</i><span><em>${icone('sol', 16)}</em><em>${icone('lua', 16)}</em></span></div>
+  ${titulo ? tituloNoApp(titulo, aba) : ''}${corpo}
   <div class="app__abas">${ABAS.map(([id, ic, nome]) => (id === 'novo' ? html`<em>${icone('mais', 26)}</em>` : html`<span class="${id === aba ? 'agora' : ''}">${icone(id === aba && ['banco', 'movimentos', 'dinheiro'].includes(ic) ? `${ic}Cheio` : ic, 22)}${nome}</span>`))}</div></div>`;
 /** A janela que sobe por cima da Carteira, com o X, como no app. */
 const janelaNoApp = (titulo, corpo) => html`${comoNoApp('Carteira', 'carteira', '')}<div class="app-janela"><header><b>${titulo}</b><i>${icone('fechar', 18)}</i></header>${corpo}</div>`;
@@ -84,6 +87,10 @@ const inteiro = (v) => v.toLocaleString('pt-BR');
 const rosca = () => { let ja = 0; return seguro(`<svg class="app-rosca" viewBox="0 0 100 100">${FATIAS.map(([, v], i) => { const p = (v / TOTAL) * 100, traco = `<circle data-fatia-rosca="${i}" cx="50" cy="50" r="40" pathLength="100" stroke="${CORES[i]}" stroke-dasharray="${p - 1.2} ${101.2 - p}" stroke-dashoffset="${-ja}"/>`; ja += p; return traco; }).join('')}</svg>`); };
 /** Quanto vira guardar R$ 100 por mês a 10% ao ano. */
 const rende = (anos) => { const m = 1.1 ** (1 / 12); return Array.from({ length: anos * 12 }).reduce((t) => (t + 100) * m, 0); };
+const partesNoApp = (qual) => html`<div class="app-partes">${['Renda fixa', 'Bolsa'].map((x) => html`<span class="${x === qual ? 'agora' : ''}">${x}</span>`)}</div>`;
+const acao = (c) => () => html`<span class="app-papel"><img src="${logoEUA({ c })}" alt="" decoding="async"></span>`;
+/** Um papel de cada tipo que dá para acompanhar. */
+const PAPEIS = [[acao('VALE'), 'Vale', 'Ação do Brasil', '+1,20%'], [() => html`<span class="app-papel">${icone('l-building-2', 20)}</span>`, 'MXRF11', 'Fundo imobiliário', '+0,35%'], [acao('AAPL'), 'Apple', 'Ação dos Estados Unidos', '−0,80%']];
 const FRASE = 'Geladeira 4 mil em 10 vezes no crédito';
 const MESES = [['Jan', 200], ['Fev', 100], ['Mar', -100], ['Abr', 250]].map(([nome, sobra], i, l) => ({ nome, sobra, soma: l.slice(0, i + 1).reduce((s, [, v]) => s + v, 0), antes: l.slice(0, i).reduce((s, [, v]) => s + v, 0) }));
 const NOMES = { Jan: 'janeiro', Fev: 'fevereiro', Mar: 'março', Abr: 'abril' };
@@ -126,11 +133,14 @@ const PASSOS = [
   { id: 'analise', titulo: ['Para onde foi', 'o dinheiro?'], texto: 'A Análise separa os gastos por categoria e compara com o mês passado.', como: ['pizza', 'Fica em Mais, Análise'],
     tela: () => comoNoApp('Análise', 'mais', html`<div class="app-analise"><small>Gastos do mês</small><strong>R$ ${inteiro(TOTAL)}<small>,00</small></strong><div>${rosca()}<span data-fatia-diz></span></div></div>`),
     solto: () => html`<div class="ent-cartao ent-fatias">${FATIAS.map(([nome, v], i) => html`<button type="button" data-fatia="${i}" aria-pressed="false" style="--cor:${CORES[i]}"><i></i><span>${nome}</span><b>R$ ${inteiro(v)}</b></button>`)}</div>` },
-  { id: 'mais', titulo: ['E ainda', 'tem mais'], texto: 'Simule quanto o seu dinheiro pode render e ganhe pontos por cuidar dele.', como: ['grade', 'Os dois ficam em Mais'],
-    tela: () => html`<div data-painel="investir">${comoNoApp('Investimentos', 'mais', html`<div class="app-bloco"><small>Guardando R$ 100 por mês</small><ul class="app-rende">${[1, 5, 10].map((a) => html`<li><i style="--v:${Math.max(.06, rende(a) / rende(10)).toFixed(2)}"></i><b>R$ ${inteiro(Math.round(rende(a)))}</b><small>${a} ${a === 1 ? 'ano' : 'anos'}</small></li>`)}</ul><small>Exemplo com 10% ao ano, antes do imposto</small></div>`)}</div>
-      <div data-painel="conquistas">${comoNoApp('Conquistas', 'mais', html`<div class="app-nivel"><i><small>Nível</small><b>2</b></i><div><b>No caminho</b><small>280 pontos</small><u><i style="width:60%"></i></u><small>Faltam 120 para o nível 3</small></div></div>
-        <ul class="app-medalhas">${[['mais', 'Primeiro passo'], ['calendario', 'Semana firme'], ['alvo', 'Com meta']].map(([ic, nome]) => html`<li><i>${icone(ic, 24)}</i>${nome}</li>`)}</ul>`)}</div>`,
-    solto: () => html`<div class="ent-cartao ent-dois">${[['investir', 'Investimentos'], ['conquistas', 'Conquistas']].map(([id, nome]) => html`<button type="button" data-ver="${id}" aria-pressed="false">${nome}</button>`)}</div>` },
+  { id: 'mais', titulo: ['E ainda', 'tem mais'], texto: 'Simule renda fixa, acompanhe a Bolsa do Brasil e dos Estados Unidos e ganhe pontos.', como: ['grade', 'Tudo isso fica em Mais'],
+    // um app só, em que troca o miolo: o cabeçalho e o menu ficam parados
+    tela: () => comoNoApp('', 'mais', html`<div class="app-paineis">
+      <div data-painel="renda">${tituloNoApp('Investimentos', 'mais')}${partesNoApp('Renda fixa')}<div class="app-bloco"><small>Guardando R$ 100 por mês</small><ul class="app-rende">${[1, 5, 10].map((a) => html`<li><i style="--v:${Math.max(.06, rende(a) / rende(10)).toFixed(2)}"></i><b>R$ ${inteiro(Math.round(rende(a)))}</b><small>${a} ${a === 1 ? 'ano' : 'anos'}</small></li>`)}</ul><small>Exemplo com 10% ao ano, antes do imposto</small></div></div>
+      <div data-painel="bolsa">${tituloNoApp('Investimentos', 'mais')}${partesNoApp('Bolsa')}<div class="app-bloco"><ul class="app-papeis">${PAPEIS.map(([marca, nome, tipo, v]) => html`<li>${marca()}<span><b>${nome}</b><small>${tipo}</small></span><b class="${v.startsWith('−') ? 'sai' : 'entra'}">${v}</b></li>`)}</ul><small>Variações de exemplo</small></div></div>
+      <div data-painel="conquistas">${tituloNoApp('Conquistas', 'mais')}<div class="app-nivel"><i><small>Nível</small><b>2</b></i><div><b>No caminho</b><small>280 pontos</small><u><i style="width:60%"></i></u><small>Faltam 120 para o nível 3</small></div></div>
+        <ul class="app-medalhas">${[['mais', 'Primeiro passo'], ['calendario', 'Semana firme'], ['alvo', 'Com meta']].map(([ic, nome]) => html`<li><i>${icone(ic, 24)}</i>${nome}</li>`)}</ul></div></div>`),
+    solto: () => html`<div class="ent-cartao ent-dois">${[['renda', 'Renda fixa'], ['bolsa', 'Bolsa'], ['conquistas', 'Conquistas']].map(([id, nome]) => html`<button type="button" data-ver="${id}" aria-pressed="false">${nome}</button>`)}</div>` },
 ];
 const INSTALAR = { id: 'instalar', titulo: ['Deixe o Varde', 'à mão'], texto: 'Na tela inicial ele abre com um toque, em tela cheia, como os outros apps.' };
 
@@ -222,7 +232,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   const AO_CHEGAR = {
     sobra: () => { verSobra(0); depois(1900, () => verSobra(1)); depois(3800, () => verSobra(2)); },
     analise: () => { verFatia(0); depois(1700, () => verFatia(1)); depois(3400, () => verFatia(2)); },
-    mais: () => { verPainel('investir'); depois(3200, () => verPainel('conquistas')); },
+    mais: () => { verPainel('renda'); depois(2800, () => verPainel('bolsa')); depois(5600, () => verPainel('conquistas')); },
     saldo: () => contar(q('[data-conta]')),
     voz: () => { montar(q('[data-frase]'), html`<span class="ent-voz__dica">Toque e fale o que você comprou</span>`); depois(2200, falar); },
     salario: () => { verSalario(SALARIOS[0], 'nada'); depois(1500, () => verSalario(SALARIOS[1])); depois(3000, () => verSalario(SALARIOS[1], 'hora')); depois(4700, () => verSalario(SALARIOS[1], 'ferias')); },
