@@ -11,6 +11,8 @@ import { TIPOS, procurar, maisNegociados, acompanhados, alternar, quando } from 
 import { DESTAQUES, acaoEUA, daEUA, procurarEUA } from '../motor/bolsa-eua.js';
 import { desenharGrafico, evolucao, painel } from '../ui/grafico.js';
 import { cotacoesGuardadas, buscarCotacoes, estaVelha, papeisEUA, carregarEUA } from '../dados/bolsa.js';
+import { logoDoPapel } from '../ui/logo-marca.js';
+import { logoB3, logoEUA } from '../dados/logos.js';
 import { gravarRaiz } from '../dados/gravacao.js';
 
 const variacao = (v) => {
@@ -19,11 +21,11 @@ const variacao = (v) => {
   if (n === '0,00') return html`<small class="bol-var">0,00%</small>`;
   return html`<small class="bol-var ${v > 0 ? 'bol-sobe' : 'bol-cai'}">${v > 0 ? '+' : '−'}${n}%</small>`;
 };
-const linhas = (lista) => html`<ul class="bol-lista">${lista.map((x) => html`<li><button type="button" data-papel="${x.c}">
+const linhas = (lista) => html`<ul class="bol-lista">${lista.map((x) => html`<li><button type="button" data-papel="${x.c}">${logoDoPapel(logoB3(x), x.c)}
   <span class="bol-nome"><b>${x.c}</b><small>${x.n && x.n !== x.c ? x.n : TIPOS[x.t]}</small></span>
   <span class="bol-fim"><b>${x.p ? formatarMoeda(x.p) : '–'}</b>${variacao(x.v)}</span></button></li>`)}</ul>`;
 
-const linhasEUA = (lista) => html`<ul class="bol-lista">${lista.map((x) => html`<li><button type="button" data-papel="${x.s}">
+const linhasEUA = (lista) => html`<ul class="bol-lista">${lista.map((x) => html`<li><button type="button" data-papel="${x.s}">${logoDoPapel(logoEUA(x), x.c)}
   <span class="bol-nome"><b>${x.c}</b><small>${x.n}</small></span>${icone('seta', 16)}</button></li>`)}</ul>`;
 
 let mercado = 'b3'; // o mercado aberto por último vale enquanto o app está aberto

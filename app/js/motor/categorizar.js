@@ -2,6 +2,8 @@
 // antes; depois, o nome de uma categoria ou subcategoria dela; por último,
 // palavras conhecidas. Sem DOM; devolve { categoria, subcategoria } ou null.
 
+import { acharMarca } from './marcas.js';
+
 export const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
 const ACESSORIO = /(?:capinha|capa|pelicula|carregador|cabo|suporte|case)\b.*\b(?:celular|iphone|galaxy|notebook|tablet|ipad)/; // "capinha do celular" não é a conta do celular
@@ -15,12 +17,12 @@ const PISTAS = [
   [/lencol|lencois|edredom|cobertor|travesseiro|toalhas?\b|jogo de cama|\bmanta\b|fronha/, ['Casa', 'Moradia'], 'Cama, mesa e banho'],
   [/produtos? de limpeza|limpeza da casa|faxina|diarista|detergente|sabao em po|desinfetante|amaciante|vassoura|\brodo\b/, ['Casa', 'Moradia'], 'Limpeza'],
   [/reforma|material de construcao|\btintas?\b|cimento|\bpisos?\b|azulejo|pedreiro|pintor|eletricista|encanador|marceneiro|chaveiro|torneira|chuveiro|conserto d[ao] (?:casa|telhado|pia|porta|portao)|leroy merlin|telhanorte/, ['Casa', 'Moradia'], 'Reforma e consertos'],
-  [/ifood|i-food|rappi|delivery|lanche|pizza|hamburg|burger|mc ?donald|sushi|acai|sorvete|marmita/, ['Alimentação'], 'Delivery'],
+  [/ifood|i-food|99 ?food|uber ?eats|rappi|delivery|lanche|pizza|hamburg|burger|mc ?donald|sushi|acai|sorvete|marmita/, ['Alimentação'], 'Delivery'],
   [/restaurante|almoco|jantar|churrasc|lanchonete|\bbar\b|cerveja|boteco/, ['Alimentação'], 'Restaurantes'],
   [/padaria|\bpao\b|\bcafe\b|confeitaria/, ['Alimentação'], 'Padaria'],
   [/mercado(?! pago| livre)|supermercado|atacad|feira|acougue|hortifruti|sacolao|assai|atacadao|carrefour/, ['Alimentação'], 'Supermercado'],
   [/gasolina|etanol|combustivel|alcool|diesel|\bposto\b|abastec|shell|ipiranga/, ['Transporte', 'Carro'], 'Combustível'],
-  [/uber(?! ?eats)|\b99\b|taxi|corrida|indrive/, ['Transporte'], 'Aplicativo'],
+  [/uber(?! ?eats)|\b99(?:pop| pop|moto)?\b|taxi|corrida|indrive/, ['Transporte'], 'Aplicativo'],
   [/onibus|metro\b|passagem|\btrem\b|bilhete/, ['Transporte'], 'Transporte Público'],
   [/pneu|amortecedor|bateria do carro/, ['Transporte', 'Carro'], 'Peças e pneus'],
   [/lavagem|lava ?rapido|lava ?jato/, ['Transporte', 'Carro'], 'Lavagem'],
@@ -122,7 +124,8 @@ export function sugerirCategoria(descricao, { categorias = [], lancamentos = [],
   const ehReceita = (l) => l.tipo === 'Receita' || l.natureza === 'Receita';
   const antes = lancamentos.filter((l) => ehReceita(l) === receita && !l.isTransferencia && !l.isAjuste && acha(l.categoria) && semAcento(l.categoria) !== 'outros' && serve(l.categoria)).reverse();
   const palavra = primeira(texto);
-  const igual = antes.find((l) => semAcento(l.descricao) === texto) || (palavra && antes.find((l) => primeira(l.descricao) === palavra));
+  const empresa = (t) => acharMarca(t, { tipo: 'empresa' })?.id; // "Mercado Livre" não é o "Mercado do mês"
+  const igual = antes.find((l) => semAcento(l.descricao) === texto) || (palavra && antes.find((l) => primeira(l.descricao) === palavra && empresa(l.descricao) === empresa(descricao)));
   if (igual) {
     // foi para Moradia quando ainda não havia Casa, com Eletrodomésticos e Móveis
     const p = /^(?:moveis e reforma)?$/.test(semAcento(igual.subcategoria)) ? porPista() : null;

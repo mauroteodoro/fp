@@ -69,8 +69,8 @@
 .ext-lista { list-style: none; }
 .ext-lista li { border-bottom: 1px solid var(--borda); }
 
-/* Linha: data | descrição e detalhes | valor e situação */
-.ext-linha { width: calc(100% + 20px); margin: 0 -10px; display: flex; align-items: center; gap: 14px; padding: 14px 10px; text-align: left; border-radius: 10px; transition: background .2s; }
+/* Linha: logo e data | descrição e detalhes | valor e situação */
+.ext-linha { width: calc(100% + 20px); margin: 0 -10px; display: flex; align-items: center; gap: 14px; padding: 11px 10px; text-align: left; border-radius: 10px; transition: background .2s; }
 /* o destaque só com mouse: no toque ele ficava preso na linha depois de fechar o detalhe */
 @media (hover: hover) { .ext-linha:hover { background: var(--sutil); } }
 .ext-linha:active { background: var(--sutil-forte); }
@@ -78,8 +78,14 @@
 .ext-linha__data b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
 .ext-linha__data small { font-size: 11.5px; color: var(--texto-2); text-transform: uppercase; letter-spacing: .04em; }
 .ext-linha__data.atrasado b, .ext-linha__data.atrasado small { color: var(--perda); }
-/* no Dia a dia, o ícone da categoria no lugar do dia */
-.ext-linha__ic { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--sutil-forte); }
+/* o logo de quem recebeu (ou o ícone da categoria) e, embaixo dele, o dia: a mesma coluna de antes, sem empurrar o texto */
+.ext-linha__marca { flex: none; width: 40px; display: grid; justify-items: center; gap: 3px; }
+.ext-linha .logo-item { width: 34px; height: 34px; }
+.ext-linha .logo-par { height: 34px; }
+.ext-linha .logo-par__um + .logo-par__um { top: 10px; }
+.ext-linha__dia { font-size: 11.5px; line-height: 1; color: var(--texto-2); white-space: nowrap; }
+.ext-linha__dia b { font-weight: 600; color: var(--texto); }
+.ext-linha__dia.atrasado, .ext-linha__dia.atrasado b { color: var(--perda); }
 .ext-linha__texto { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .ext-linha__texto b { font-size: 15.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ext-linha__texto small { font-size: 13px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

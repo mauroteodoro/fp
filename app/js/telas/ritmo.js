@@ -7,8 +7,7 @@ import { voltarParaHoje } from '../ui/estado.js';
 import { ritmoDoMes } from '../motor/analise.js';
 import { nomeMes } from '../motor/datas.js';
 import { seloRitmo, graficoRitmo } from './painel-resumo.js';
-import { linhaExtrato } from './extrato.js';
-import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
+import { linhasExtrato } from './extrato.js';
 import { criarDetalhe } from './detalhe.js';
 
 const SEMANA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -20,16 +19,12 @@ function nomeDoDia(dia, hoje) {
   return `${SEMANA[new Date(hoje.getFullYear(), hoje.getMonth(), dia).getDay()]}, ${dia}`;
 }
 
-const grupo = (titulo, total, itens, dados, nota = '') => {
-  const categorias = listaDeCategorias(dados);
-  const desenho = (l) => iconeDaCategoria(categorias.find((c) => c.nome === l.categoria) || l.categoria);
-  return html`
+const grupo = (titulo, total, itens, dados, nota = '') => html`
   <section class="ext-grupo">
     <header class="ext-grupo__topo"><h2><span class="rot">${titulo}</span></h2><span class="num">${valor(total)}</span></header>
     ${nota}
-    <ul class="ext-lista">${itens.map((l) => linhaExtrato(l, dados.contas, desenho(l)))}</ul>
+    <ul class="ext-lista">${linhasExtrato(itens, dados, { semData: true })}</ul>
   </section>`;
-};
 
 export function telaRitmo(dados, hoje = new Date()) {
   const r = ritmoDoMes(dados, hoje);

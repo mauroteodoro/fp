@@ -94,3 +94,20 @@ test('a lista inteira dos Estados Unidos entra atrás das conhecidas, sem repeti
   assert.equal(procurarEUA('hilton worldwide', tudo)[0].s, 'NASDAQ:HLT');
   assert.equal(completar('').length, EUA.length);
 });
+
+test('o logo de cada papel: marcado na lista e servido só às telas do app', async () => {
+  const papel = (stock, logo) => ({ stock, name: 'Empresa', close: 10, change: 0, volume: 1, type: 'stock', subType: 'common', logo });
+  const [com, sem] = resumir([papel('PETR4', 'https://icons.brapi.dev/icons/PETR4.svg'), papel('ABCD3', 'https://icons.brapi.dev/icons/BRAPI.svg')]);
+  assert.equal(com.l, 1); assert.ok(!('l' in sem));
+  const original = globalThis.fetch, pedidos = [];
+  globalThis.fetch = async (url) => { pedidos.push(String(url)); return /PETR4/.test(url) ? new Response('<svg/>', { headers: { 'content-type': 'image/svg+xml' } }) : new Response('', { status: 404 }); };
+  const pedir = (c, origem = 'same-origin') => servidor.fetch(new Request(`https://app.exemplo/logo/${c}`, { headers: { 'sec-fetch-site': origem } }), { ASSETS: { fetch: async () => new Response('arquivo') } });
+  try {
+    const r = await pedir('PETR4');
+    assert.equal(r.status, 200); assert.equal(r.headers.get('content-type'), 'image/svg+xml'); assert.match(r.headers.get('content-security-policy'), /sandbox/);
+    assert.equal((await pedir('ABCD3')).status, 404);
+    assert.equal((await pedir('PETR4', 'cross-site')).status, 405);
+    assert.deepEqual(pedidos, ['https://icons.brapi.dev/icons/PETR4.svg', 'https://icons.brapi.dev/icons/ABCD3.svg']);
+    assert.equal(await (await pedir('../../x')).text(), 'arquivo');
+  } finally { globalThis.fetch = original; }
+});

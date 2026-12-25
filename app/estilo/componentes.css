@@ -38,6 +38,36 @@
 :root[data-tema="escuro"] :is(img[src$="/logos/btg.png"], img[src$="/logos/pan.png"]) { filter: brightness(0) invert(1); }
 .selo--icone { background: var(--sutil); border: 1px solid var(--borda); color: var(--texto-2); }
 
+/* Logo de loja, serviço ou empresa (ui/logo-marca.js): sempre num círculo claro, porque
+   muitos são pretos e sumiriam no tema escuro. Sem logo, o ícone ou as letras na cor do tema. */
+.logo-item { position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; overflow: hidden; background: #fff; box-shadow: inset 0 0 0 1px var(--borda); }
+.logo-item img { width: 23px; height: 23px; object-fit: contain; }
+.logo-item--cheio img { width: 100%; height: 100%; object-fit: cover; }
+.logo-item__reserva { display: none; font-size: 12px; letter-spacing: .01em; color: var(--texto-2); }
+.logo-item--sem { background: var(--sutil-forte); box-shadow: none; }
+.logo-item--sem img { display: none; }
+.logo-item--sem .logo-item__reserva { display: grid; place-items: center; color: var(--texto); }
+.logo-item__reserva b { font-size: 12px; font-weight: 600; }
+:root[data-tema="escuro"] .logo-item:not(.logo-item--sem) { background: #F4F2ED; }
+/* no lançamento: o logo dentro do campo Descrição, e os atalhos da categoria numa fila que rola */
+.desc-marca { position: relative; display: block; }
+.desc-marca__logo { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.campo .desc-marca--com input { padding-left: 54px; }
+.desc-marca__logo .logo-item { width: 32px; height: 32px; }
+.marcas-sug { margin: 0 -10px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+.marcas-sug[hidden] { display: none; }
+.marcas-sug::-webkit-scrollbar { display: none; }
+.marcas-sug button { flex: none; width: 74px; display: grid; justify-items: center; gap: 6px; padding: 4px 2px; font-size: 11.5px; line-height: 1.2; color: var(--texto-2); }
+.marcas-sug button span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.marcas-sug .logo-item { width: 44px; height: 44px; }
+.marcas-sug .logo-item:not(.logo-item--cheio) img { width: 28px; height: 28px; }
+
+/* transferência: a conta de onde sai e, na frente, a de destino */
+.logo-par { position: relative; flex: none; width: 40px; height: 36px; }
+.logo-par__um { position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px var(--borda); color: #2A2622; }
+.logo-par__um + .logo-par__um { left: 16px; top: 12px; }
+.logo-par__um img { width: 16px; height: 16px; object-fit: contain; filter: none !important; }
+
 /* Títulos e seções */
 .titulo { font-size: 32px; font-weight: 500; letter-spacing: -.035em; }
 .secao { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 2px 12px; }
