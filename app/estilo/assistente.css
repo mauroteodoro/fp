@@ -36,6 +36,11 @@
 .as-escolher span { min-width: 0; overflow-wrap: anywhere; }
 .as-escolher small { flex: none; color: var(--texto-2); }
 .as-historico { display: grid; gap: 14px; }
+.as-topo-bt[hidden] { display: none !important; }
+.as-vazio { display: grid; justify-items: center; gap: 8px; max-width: 340px; margin: 12vh auto 0; text-align: center; }
+.as-vazio .ic { color: var(--texto-2); margin-bottom: 4px; }
+.as-vazio b { font-size: 17px; font-weight: 600; }
+.as-vazio p { font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
 .as-historico ul { list-style: none; display: grid; }
 .as-historico li { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--borda); }
 .as-conversa { flex: 1; min-width: 0; display: grid; gap: 2px; min-height: 60px; align-content: center; text-align: left; font-size: 15px; }

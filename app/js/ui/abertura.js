@@ -4,8 +4,8 @@
 //   2. pronto o V, as outras letras completam "Vard";
 //   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
 //   4. o V dá lugar à foto da pessoa (ou às iniciais).
-// No computador a palavra não se recolhe: pousa no "Vard" do menu do lado (ou no do login). Na
-// primeira vez, em qualquer tela, no "Vard" da apresentação (telas/entrada.js).
+// No computador a palavra não se recolhe: pousa no "Vard" do menu do lado (ou no do login; com a
+// apresentação aberta por cima, no dela).
 // Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
 // mesmo, do primeiro quadro ao último, e nunca fica meio transparente: ver `surgir`.
 // Com o app bloqueado (ui/bloqueio.js), a palavra não se recolhe: sobe e para no
@@ -124,16 +124,16 @@ export function tocarAbertura(alvo, revelar = []) {
   const g = tela.getContext('2d');
 
   // a palavra no meio da tela: as mesmas medidas do primeiro quadro (app/index.html)
-  const largura = Math.min(vw * 0.62, 300);
+  const largura = Math.min(vw * 0.76, 370);
   const k = largura / LOGOTIPO.largura;
   const x0 = (vw - largura) / 2;
-  const y0 = vh * 0.45 - largura * 0.16133;
+  const y0 = vh * 0.45 - largura * 0.12616;
   const pedras = Object.values(PEDRAS).map((d) => new Path2D(d));
   const letras = Object.values(LETRAS).map((d) => new Path2D(d));
 
   // tempos (ms), contados do V pronto
-  const LETRA = 90;                      // de uma letra para a outra
-  const PRONTA = 2 * LETRA + 380;        // a palavra completa
+  const LETRA = 75;                      // de uma letra para a outra
+  const PRONTA = 3 * LETRA + 380;        // a palavra completa
   const SOBE = PRONTA + 320;             // um instante parada, e sobe
   const NO_ALTO = SOBE + 640;
   const RECOLHE = NO_ALTO + 90;          // as letras voltam para o V
