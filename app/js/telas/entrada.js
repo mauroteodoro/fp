@@ -159,7 +159,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   const comTela = passos.filter((p) => p.tela);
   montar(el, html`
     <div class="ent__cena" aria-hidden="true"><i class="ent__sol"></i>${SERRAS.map(serra)}</div>
-    <div class="ent__palco"><div class="ent__fone" aria-hidden="true"><div class="ent__vidro">${comTela.map((p) => html`<div class="ent__tela" data-tela="${p.id}">${p.tela()}</div>`)}</div></div></div>
+    <div class="ent__palco"><div class="ent__corpo" aria-hidden="true">${[8, 7, 6, 5, 4, 3, 2, 1].map((z) => html`<i class="ent__lado" style="--z:${z}"></i>`)}</div><div class="ent__fone" aria-hidden="true"><div class="ent__vidro">${comTela.map((p) => html`<div class="ent__tela" data-tela="${p.id}">${p.tela()}</div>`)}</div></div></div>
     <div class="ent__chao" aria-hidden="true">${FRENTE}${marco()}</div>
     <div class="ent__soltos">${comTela.map((p) => html`<div class="ent__solto" data-solto="${p.id}" inert>${p.solto()}</div>`)}</div>
     <div class="ent__topo"><button type="button" class="ent__voltar" data-ent-voltar aria-label="Voltar" hidden>${icone('voltar', 22)}</button>
