@@ -16,7 +16,7 @@ import { faturaDaCompra, ultimaForma, FORMAS } from '../motor/cartoes.js';
 import { origensDoMes, SALDOS } from '../motor/recebimentos.js';
 import { recebeVariado } from '../motor/trabalho.js';
 import { perfilEm } from '../motor/fases.js';
-import { listaDeCategorias } from '../dados/categorias.js';
+import { listaDeCategorias, subcategoriaDeHoje } from '../dados/categorias.js';
 import { sugerirCategoria } from '../motor/categorizar.js';
 import { marcaDoLancamento } from '../motor/marcas-lancamento.js';
 import { marcasSugeridas } from '../motor/marcas-sugeridas.js';
@@ -73,6 +73,7 @@ function opcoesCategoria(dados, atual) {
 }
 
 function opcoesSub(dados, categoria, atual) {
+  atual = subcategoriaDeHoje(dados, categoria, atual);
   const subs = listaDeCategorias(dados).find((c) => c.nome === categoria)?.subcategorias || [];
   const lista = atual && !subs.includes(atual) ? [atual, ...subs] : subs;
   return html`<option value="">Nenhuma</option>${lista.map((s) => html`<option ${s === atual ? 'selected' : ''}>${s}</option>`)}`;

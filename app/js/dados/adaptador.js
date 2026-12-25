@@ -3,6 +3,7 @@
 // pelo caminho inverso, no mesmo formato de hoje, para o app atual continuar
 // lendo tudo normalmente.
 
+import { subcategoriaDeHoje } from './categorias.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { lerDataBR } from '../motor/datas.js';
 import { normalizarRecorrenteLegado, ehReceita, CONTA_PADRAO } from '../motor/saldos.js';
@@ -11,10 +12,11 @@ import { anexosDoDoc } from '../motor/anexos.js';
 export const PERFIL_PADRAO = { nome: '', email: '', salario: '', horas: '220', dependentes: '0', regime: 'CLT', temVale: 'Sim', cidade: 'Iperó - SP' };
 
 /** Lançamento como as telas veem. Campos com "_" são calculados, nunca gravados. */
-export function adaptarLancamento(bruto) {
+export function adaptarLancamento(bruto, dados = {}) {
   const l = normalizarRecorrenteLegado(bruto);
   return {
     ...l,
+    ...(l.subcategoria ? { subcategoria: subcategoriaDeHoje(dados, l.categoria, l.subcategoria) } : {}),
     contaId: l.contaId || CONTA_PADRAO,
     _valor: paraNumero(l.valor),
     _receita: ehReceita(l),

@@ -2,6 +2,7 @@
 // antes; depois, o nome de uma categoria ou subcategoria dela; por último,
 // palavras conhecidas. Sem DOM; devolve { categoria, subcategoria } ou null.
 
+import { subcategoriaParecida } from '../dados/categorias.js';
 import { acharMarca } from './marcas.js';
 
 export const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
@@ -108,7 +109,7 @@ export function sugerirCategoria(descricao, { categorias = [], lancamentos = [],
   // compra nunca vai para dívida, e gasto não vai para uma categoria de entrada
   const serve = (nome) => { const n = semAcento(nome); return (divida || !DE_DIVIDA.test(n)) && (receita || !DE_ENTRADA.test(n)); };
   const acha = (nome) => categorias.find((c) => semAcento(c.nome) === semAcento(nome));
-  const subDe = (c, nome) => (c.subcategorias || []).find((s) => semAcento(s) === semAcento(nome)) || '';
+  const subDe = subcategoriaParecida;
   const porPista = () => {
     if (divida) {
       const c = categorias.find((x) => DE_DIVIDA.test(semAcento(x.nome)));

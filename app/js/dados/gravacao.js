@@ -179,7 +179,7 @@ export async function gravarLancamentos(dados, docs) {
 export function aplicarNaMemoria(dados, docs) {
   for (const d of docs) {
     dados.brutos.despesas.set(String(d.id), d);
-    const novo = adaptarLancamento(d);
+    const novo = adaptarLancamento(d, dados);
     const i = dados.lancamentos.findIndex((l) => String(l.id) === String(d.id));
     if (i >= 0) dados.lancamentos[i] = novo; else dados.lancamentos.push(novo);
   }
