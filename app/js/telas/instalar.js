@@ -4,7 +4,10 @@
 import { html, seguro, montar, avisar } from '../ui/dom.js';
 import { logo } from '../ui/marca.js';
 import { abrirFolha } from '../ui/folha.js';
+import { icone } from '../ui/icones.js';
 import { topoFolha } from '../ui/campos.js';
+import * as safari from './iphone-safari.js';
+import { tocarFilme } from './filme.js';
 import { faltaInstalar, instalaComToque, aoPoderInstalar, instalar, navegador, ehIOS } from '../ui/aparelho.js';
 
 const desenho = (d) => seguro(`<svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
@@ -20,8 +23,17 @@ const NO_IPHONE = [
   [SOMAR, 'Toque em Adicionar à Tela de Início', 'Não apareceu? Toque em Ver mais ou role a lista.'],
   [PRONTO, 'Toque em Adicionar', 'Se aparecer “Abrir como app web”, deixe ligado.'],
 ];
+/** O Safari do iOS 27, tela por tela, como nos prints do iPhone (25/12/2026). */
+const FILME = [
+  { cena: safari.barraDoSafari, diz: 'Toque nas linhas ao lado do endereço', cabe: [1000, 2532], tempo: 2600 },
+  { cena: safari.menuDoSafari, diz: 'Toque em Compartilhar', cabe: [780, 2532], tempo: 2200, sobe: true },
+  { cena: safari.compartilhar, diz: 'Toque em Ver Mais', cabe: [780, 2532], tempo: 2400 },
+  { cena: safari.verMais, diz: 'Toque em Adicionar à Tela de Início', cabe: [1080, 2532], tempo: 2400 },
+  { cena: safari.adicionar, diz: 'Toque em Adicionar', cabe: [0, 1120], tempo: 2600 },
+  { cena: safari.naTelaInicial, diz: 'Pronto. Abra o Varde pelo ícone', cabe: [0, 1500], tempo: 3000, sobe: true },
+];
+const emFilme = () => navegador() === 'safari-27';
 const PASSOS = {
-  'safari-27': [[LINHAS, 'Toque no menu ao lado do endereço', 'São três linhas, à esquerda. Depois, em Compartilhar.'], ...NO_IPHONE],
   'safari-26': [[DEITADOS, 'Toque nos três pontos do endereço', 'Ficam à direita. Depois, em Compartilhar.'], ...NO_IPHONE],
   safari: [[COMPARTILHAR, 'Toque em Compartilhar', 'É o quadrado com a seta, na barra do Safari.'], ...NO_IPHONE],
   'chrome-ios': [[COMPARTILHAR, 'Toque em Compartilhar', 'É o quadrado com a seta, ao lado do endereço.'], ...NO_IPHONE],
@@ -35,9 +47,20 @@ const DENTRO = () => [
   [FORA, `Escolha abrir no ${ehIOS() ? 'Safari' : 'Chrome'}`, 'O nome pode ser “Abrir no navegador”.'],
 ];
 
-export const passosDeInstalar = () => { const n = navegador(); return n === 'dentro' ? DENTRO() : PASSOS[n]; };
-/** A lista numerada, com o desenho do botão que a pessoa vai procurar. */
-export const listaDeInstalar = () => html`<ol class="inst__passos">${passosDeInstalar().map(([ic, t, d]) => html`<li><span class="inst__ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></li>`)}</ol>`;
+const passosDeInstalar = () => { const n = navegador(); return n === 'dentro' ? DENTRO() : PASSOS[n]; };
+/** Como fazer neste navegador: o filme, no Safari do iOS 27, ou a lista com o desenho de cada botão. */
+export const comoInstalar = () => (emFilme() ? html`<div class="inst__filme"><div class="filme"></div><ol>${FILME.map((c, i) => html`<li><button type="button" data-cena="${i}"><i>${i < FILME.length - 1 ? i + 1 : icone('pagar', 13)}</i><span>${c.diz}</span></button></li>`)}</ol></div>`
+  : html`<ol class="inst__passos">${passosDeInstalar().map(([ic, t, d]) => html`<li><span class="inst__ic">${ic}</span><span><b>${t}</b><small>${d}</small></span></li>`)}</ol>`);
+/** Põe o filme para tocar dentro de `area`, se houver um. Tocar num passo vai até ele. Devolve como parar. */
+export function tocarInstalar(area) {
+  const caixa = area?.querySelector('.inst__filme .filme');
+  if (!caixa) return () => {};
+  const botoes = [...area.querySelectorAll('[data-cena]')];
+  const filme = tocarFilme(caixa, FILME.map((c, i) => ({ hora: i < 3 ? '04:29' : '04:30', ...c })), () => {}, { toque: true, aoPassar: (n) => botoes.forEach((b, i) => (i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'))) });
+  area.querySelector('.inst__filme').filme = filme;
+  botoes.forEach((b, i) => b.addEventListener('click', () => filme.tocarDe(i)));
+  return () => filme.parar();
+}
 
 /** A pergunta do Android, com o que dizer em cada caso. Devolve true se instalou. */
 export async function instalarComAviso() {
@@ -49,17 +72,20 @@ export async function instalarComAviso() {
 
 export function abrirInstalar({ aoInstalar } = {}) {
   const conteudo = () => html`${topoFolha('Varde na tela inicial')}
-    <div class="inst"><span class="inst__app" aria-hidden="true">${logo(30)}</span><p class="suave">Abre com um toque, em tela cheia, como os outros apps. Não passa por loja e não ocupa quase nada.</p></div>
-    ${instalaComToque() ? html`<div class="folha__acoes"><button type="button" class="botao botao--branco" data-instalar-ja><span class="rot">Instalar o Varde</span></button></div>` : listaDeInstalar()}`;
+    ${emFilme() ? '' : html`<div class="inst"><span class="inst__app" aria-hidden="true">${logo(30)}</span><p class="suave">Abre com um toque, em tela cheia, como os outros apps. Não passa por loja e não ocupa quase nada.</p></div>`}
+    ${instalaComToque() ? html`<div class="folha__acoes"><button type="button" class="botao botao--branco" data-instalar-ja><span class="rot">Instalar o Varde</span></button></div>` : comoInstalar()}`;
+  let pararFilme = () => {};
+  const refazer = () => { pararFilme(); folha.refazer(); pararFilme = tocarInstalar(folha.el); };
   const folha = abrirFolha(conteudo, {
     rotulo: 'Varde na tela inicial',
-    aoFechar: () => parar(),
+    aoFechar: () => { parar(); pararFilme(); },
     aoClicar: async (e) => {
       if (!e.target.closest('[data-instalar-ja]')) return;
-      if (await instalarComAviso()) { aoInstalar?.(); folha.fechar(); } else folha.refazer();
+      if (await instalarComAviso()) { aoInstalar?.(); folha.fechar(); } else refazer();
     },
   });
-  const parar = aoPoderInstalar(() => folha.refazer());
+  const parar = aoPoderInstalar(refazer);
+  pararFilme = tocarInstalar(folha.el);
 }
 
 // ---------- O lembrete da Carteira ----------

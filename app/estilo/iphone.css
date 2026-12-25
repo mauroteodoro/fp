@@ -182,3 +182,21 @@
 /* acabou: some por um instante antes de recomeçar */
 .filme--fim { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .filme__aparelho, .filme__dedo { transition: none; } .filme *, .filme *::before { animation: none; } }
+
+/* ---------- O Safari (telas/iphone-safari.js) ---------- */
+.ip-tela { --ip-folhaios: #1F1F21; --ip-bolha: #363639; --ip-grupo: #1C1C1E; --ip-folhaalta: #1F1F21; }
+[data-tema="claro"] .ip-safari { --ip-texto: #0B0B0B; }
+[data-tema="claro"] .ip-tela { --ip-folhaios: #FBFAF7; --ip-bolha: #EBEAE8; --ip-grupo: #F1F1F6; --ip-folhaalta: #fff; }
+.ip-safari { font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; }
+.ip-janela { background: var(--ip-folhaios); overflow: hidden; }
+.ip-janela > div { position: absolute; }
+.ip-janela, .ip-sombra { box-shadow: inset 0 0 0 2px var(--ip-anel-vidro), 0 20px 90px rgba(0,0,0,.22); }
+.ip-veu--leve { background: rgba(0,0,0,.24); }
+.ip-cabeca { border-radius: 130px 130px 0 0 !important; border-bottom: 2px solid var(--ip-fio); }
+.ip-cartaz { box-shadow: 0 8px 30px rgba(0,0,0,.12); }
+.ip-marcav { display: grid; place-items: center; color: #F1F3F0; background: #0A0A0A; border-radius: 6px; }
+.ip-marcav--app { border-radius: 23%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.16); }
+.ip-appicone { display: block; }
+.ip-outroapp { border-radius: 46px; background: rgba(255,255,255,.17); }
+.filme__camada--sobe .ip-janela--menu { animation: ip-brota .28s ease-out; transform-origin: 90px 100%; }
+.filme__camada--sobe .ip-chegouapp { animation: ip-pula .5s .25s cubic-bezier(.3,1.5,.5,1) backwards, ip-chama 1.4s .8s ease-out 2; }

@@ -14,7 +14,7 @@ export const LARGURA = 1170, ALTURA = 2532;
 const lugar = (x, y, w, h) => `left:${x}px;top:${y}px${w ? `;width:${w}px` : ''}${h ? `;height:${h}px` : ''}`;
 
 /** Um traço preto do iOS, pintado com `cor` (variável de iphone.css). */
-const tr = (nome, cor = 'texto', estilo = '') => {
+export const tr = (nome, cor = 'texto', estilo = '') => {
   const [x, y, w, h] = TRACOS[nome];
   return html`<i class="ip-tr" style="width:${w}px;height:${h}px;--p:-${x}px -${y}px;background-color:var(--ip-${cor});${estilo}"></i>`;
 };
@@ -25,19 +25,19 @@ const ic = (nome, t, estilo = '') => {
 };
 /** O ícone do app Atalhos, para a pessoa reconhecer no botão. */
 export const iconeDoAtalhos = (t) => ic('app_atalho', t);
-const em = (x, y, conteudo) => html`<span class="ip-em" style="${lugar(x, y)}">${conteudo}</span>`;
+export const em = (x, y, conteudo) => html`<span class="ip-em" style="${lugar(x, y)}">${conteudo}</span>`;
 /** Texto de uma linha: `y` é o meio da letra maiúscula, como medido no print. */
-const tx = (texto, x, y, { t = 51, p = 400, cor = 'texto', meio = false, fim = false } = {}) => html`<span class="ip-tx" style="${fim ? `right:${LARGURA - x}px` : `left:${x}px`};top:${y - 50}px;font-size:${t}px;font-weight:${p};color:var(--ip-${cor})${meio ? ';transform:translateX(-50%)' : ''}">${texto}</span>`;
-const cx = (x, y, w, h, r, fundo, classe = '', dentro = '') => html`<div class="ip-cx ${classe}" style="${lugar(x, y, w, h)};border-radius:${r}px;background:var(--ip-${fundo})">${dentro}</div>`;
+export const tx = (texto, x, y, { t = 51, p = 400, cor = 'texto', meio = false, fim = false } = {}) => html`<span class="ip-tx" style="${fim ? `right:${LARGURA - x}px` : `left:${x}px`};top:${y - 50}px;font-size:${t}px;font-weight:${p};color:var(--ip-${cor})${meio ? ';transform:translateX(-50%)' : ''}">${texto}</span>`;
+export const cx = (x, y, w, h, r, fundo, classe = '', dentro = '') => html`<div class="ip-cx ${classe}" style="${lugar(x, y, w, h)};border-radius:${r}px;background:var(--ip-${fundo})">${dentro}</div>`;
 /** O "i" de informações, no meio do círculo. */
 const info = (x, y) => cx(x, y, 66, 66, 99, 'info', 'ip-info', tr('letrai'));
 /** O anel laranja: onde a pessoa toca. */
-const anel = (x, y, w, h, r = 999) => html`<div class="ip-anel" style="${lugar(x - 14, y - 14, w + 28, h + 28)};border-radius:${r + 14}px"></div>`;
+export const anel = (x, y, w, h, r = 999) => html`<div class="ip-anel" style="${lugar(x - 14, y - 14, w + 28, h + 28)};border-radius:${r + 14}px"></div>`;
 const toque = (conteudo, classe = '') => html`<span class="ip-toque ${classe}">${conteudo}</span>`;
 
-const tela = (conteudo, classe = '') => html`<div class="ip-tela ${classe}">${conteudo}</div>`;
+export const tela = (conteudo, classe = '') => html`<div class="ip-tela ${classe}">${conteudo}</div>`;
 const icones = html`${em(855, 56, tr('sinal'))}${em(931, 56, tr('wifi'))}<span class="ip-bateria">29</span>`;
-const estado = html`<b class="ip-hora">04:29</b>${icones}`;
+export const estado = html`<b class="ip-hora">04:29</b>${icones}`;
 const vidro = (x, y, t, nome, dx, dy) => html`${cx(x, y, t, t, 999, 'vidro', 'ip-vidro')}${em(x + dx, y + dy, tr(nome))}`;
 const voltar = (x = 60) => vidro(x, 141, 132, 'voltar', 35, 29);
 
@@ -68,7 +68,7 @@ export const apagarAtalho = (momento) => tela(html`
 
 // ---------- Descrever para a IA ----------
 
-const letras = (minusculas) => {
+export const letras = (minusculas) => {
   const linha = (l, x, y) => [...(minusculas ? l.toLowerCase() : l)].map((c, i) => html`${cx(x + i * 115, y, 94, 129, 26, 'tecla')}${tx(c, x + i * 115 + 47, y + (minusculas ? 60 : 64), { t: minusculas ? 72 : 66, meio: true })}`);
   return html`${linha('QWERTYUIOP', 21, 1704)}${linha('ASDFGHJKL', 78, 1866)}${linha('ZXCVBNM', 193, 2028)}
     ${cx(21, 2028, 129, 129, 26, 'tecla')}${minusculas ? em(46, 2056, seguro('<svg class="ip-svg" width="78" height="72" viewBox="0 0 26 24"><path d="M13 3 4 12.4h4.6V20h8.8v-7.6H22Z"/></svg>')) : em(52, 2064, tr('shift'))}${cx(1021, 2028, 128, 129, 26, 'tecla')}${em(1053, 2066, tr('apagar'))}

@@ -40,6 +40,8 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
         const cx = (s) => { const e = document.querySelector(s); return e && e.getBoundingClientRect(); }, n = [];
         const fala = cx('.ent__fala[data-lugar=agora]'), botao = cx('[data-ent-seguir]');
         const passo = document.querySelector('.entrada').dataset.passo;
+        const passoDoFilme = passo === 'instalar' && cx('.ent__instalar [aria-current]');
+        if (passoDoFilme && (passoDoFilme.left < 0 || passoDoFilme.right > innerWidth)) n.push('o passo do filme sai da tela');
         for (const [nome, r] of [['solto', cx('.ent__solto[data-lugar=agora]')], ['passos', passo === 'instalar' && cx('.ent__instalar')]]) {
           if (!r) continue;
           if (r.left < 0 || r.right > innerWidth) n.push(`${nome} sai da tela`);
@@ -91,7 +93,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
 
   // cada navegador, o seu caminho
   for (const [agente, espera] of [
-    [IPHONE(27), /menu ao lado do endereço/], [IPHONE(26), /três pontos do endereço/], [IPHONE(18), /Toque em Compartilhar/],
+    [IPHONE(27), /linhas ao lado do endereço/], [IPHONE(26), /três pontos do endereço/], [IPHONE(18), /Toque em Compartilhar/],
     [`${IPHONE(27)} Instagram 400.0`, /abrir no Safari/], [ANDROID, /Instalar e criar atalho/],
     [ANDROID.replace('Chrome/', 'SamsungBrowser/29.0 Chrome/'), /Adicionar página a/], ['Mozilla/5.0 (Android 15; Mobile; rv:146.0) Gecko/146.0 Firefox/146.0', /Toque em Instalar/],
   ]) {
@@ -99,6 +101,29 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await pg.waitForSelector('.ent--viva');
     t.conferir(espera.test(await t.texto(pg, '[data-instalar-como]')), `passos de ${agente.slice(-40)}: ${await t.texto(pg, '[data-instalar-como]')}`);
     await pg.context().close();
+  }
+
+  // o filme do Safari na janela "Varde na tela inicial": os seis momentos, o toque dentro do quadro e tudo cabendo
+  for (const [tema, largura, altura] of [['claro', 390, 700], ['escuro', 375, 560]]) {
+    const { pg, ctx } = await t.abrir({ tema, largura, altura, tela: 'ajustes', agente: IPHONE(27) });
+    await pg.evaluate(async () => (await import(new URL('js/telas/instalar.js', location.href))).abrirInstalar());
+    await pg.waitForSelector('.folha .inst__filme'); await pg.waitForTimeout(700);
+    const passos = await pg.$$eval('.folha [data-cena]', (b) => b.map((x) => x.textContent.replace(/^\d/, '')));
+    t.conferir(/linhas.*Compartilhar.*Ver Mais.*Tela de Início.*Adicionar.*Pronto/s.test(passos.join(' ')), `ordem dos passos: ${passos}`);
+    for (let c = 0; c < passos.length; c++) {
+      const v = await pg.evaluate((n) => {
+        const f = document.querySelector('.inst__filme'), dedo = f.querySelector('.filme__dedo'); dedo.style.transition = 'none'; f.filme.ir(n);
+        const q = f.querySelector('.filme').getBoundingClientRect(), d = dedo.getBoundingClientRect(), falhas = [];
+        if (dedo.classList.contains('filme__dedo--vem') ? d.top < q.top || d.bottom > q.bottom || d.left < q.left || d.right > q.right : n < 5) falhas.push('toque fora do quadro');
+        if (f.querySelectorAll('[aria-current]').length !== 1 || !f.querySelector(`[data-cena="${n}"][aria-current]`)) falhas.push('o passo da vez não está marcado');
+        if (f.querySelector('ol').getBoundingClientRect().bottom > innerHeight) falhas.push('a lista passa da tela');
+        return falhas.join();
+      }, c);
+      t.conferir(!v, `filme ${c} ${largura}: ${v}`);
+      await t.print(pg, `instalar-${tema}-${largura}-${c}`);
+    }
+    await pg.click('[data-cena="2"]'); t.conferir(await pg.$('[data-cena="2"][aria-current]'), 'tocar no passo não foi até ele');
+    await ctx.close();
   }
 
   // quem já usou o Varde neste aparelho não vê; e quem já entrou fica marcado
