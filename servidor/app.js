@@ -191,11 +191,20 @@ export function mesmaFala(antes, depois) {
   return d.filter((p) => !conhecidas.has(p)).length <= Math.max(1, d.length * 0.1);
 }
 
+const PAUSA = 0.55; // segundos em silêncio entre duas palavras: a pessoa mudou de assunto
+/** O texto com ¶ onde houve pausa, para o app separar os assuntos; '' se o modelo não disse os tempos ou não houve nenhuma. */
+export function comPausas(r) {
+  const ditas = (r?.segments || []).flatMap((s) => (s.words?.length ? s.words : [{ word: s.text, start: s.start, end: s.end }]));
+  const texto = ditas.map((w, i) => `${w.word || ''}${ditas[i + 1]?.start - w.end >= PAUSA ? ' ¶ ' : ' '}`).join('').replace(/\s+/g, ' ').trim();
+  return texto.includes('¶') && palavras(texto).join(' ') === palavras(String(r.text || '')).join(' ') ? texto : '';
+}
+
 /** Do áudio (WAV em base64) ao texto pronto para conferir. A revisão é um extra: se falhar ou demorar, vai o texto como foi ouvido. */
-export async function ouvir(ai, audio, { espera = ESPERA_ARRUMAR, lancamento = false } = {}) {
+export async function ouvir(ai, audio, { espera = ESPERA_ARRUMAR, lancamento = false, aoPausar = () => {} } = {}) {
   const r = await ai.run(OUVIDO, { audio, language: 'pt', task: 'transcribe', vad_filter: true, condition_on_previous_text: false, initial_prompt: lancamento ? EXEMPLO_LANCAMENTO : EXEMPLO });
   const dito = String(r?.text || '').replace(/\s+/g, ' ').trim();
   // no lançamento quem limpa é o próprio app; a revisão (/lancar) só vem quando ele não dá conta
+  if (lancamento) aoPausar(comPausas(r));
   if (lancamento || palavras(dito).length < 8) return dito;
   let relogio;
   try {
@@ -246,7 +255,8 @@ async function fala(pedido, env) {
   if (nao) return nao;
   if (!/^UklGR[A-Za-z0-9+/]+=*$/.test(cru)) return responder({ erro: 'formato' }, 400); // "RIFF": o começo de todo WAV
   const lancamento = new URL(pedido.url).searchParams.get('para') === 'lancamento';
-  try { return responder({ texto: await ouvir(env.AI, cru, { lancamento }) }); } catch (e) { return falhou('ouvir', e); }
+  let pausas = '';
+  try { const texto = await ouvir(env.AI, cru, { lancamento, aoPausar: (p) => { pausas = p; } }); return responder(pausas ? { texto, pausas } : { texto }); } catch (e) { return falhou('ouvir', e); }
 }
 
 async function lancamento(pedido, env) {

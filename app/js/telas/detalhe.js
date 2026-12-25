@@ -51,7 +51,7 @@ function detalhe(l, dados) {
   </header>
   <div class="folha__quem">${logoDoLancamento(l, dados, listaDeCategorias(dados))}<h2 class="folha__titulo">${l.descricao || 'Sem descrição'}</h2></div>
   <div class="folha__valor ${l.isAjuste || (l.isTransferencia && !l.isTerceiro) ? '' : l._receita ? 'entra' : 'sai'}">${valorGrande(l._receita ? l._valor : -l._valor)}</div>
-  <dl class="folha__campos">${campos.map(([k, v]) => html`<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
+  <dl class="folha__campos">${campos.map(([k, v]) => html`<div><dt>${k}</dt><dd class="${String(v).includes('\n') ? 'topicos' : ''}">${v}</dd></div>`)}</dl>
   ${doTrabalho ? html`<p class="sal-previa">Conta como ${doTrabalho.nome.toLowerCase()} de ${nomeMes(estado.mes)}${Math.abs(doTrabalho.previsto - doTrabalho.valor) > 0.01 ? html`; o simulador calcula ${valor(doTrabalho.previsto)}` : ''}.${temDoc && !l.isRecorrente ? html` <button type="button" class="sal-link" data-nao-e="${l.id}">Não é o meu ${doTrabalho.nome.toLowerCase()}</button>` : ''}</p>` : ''}
   ${l._anexos?.length || temDoc ? html`
   <div class="folha__anexos">

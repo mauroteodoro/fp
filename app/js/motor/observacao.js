@@ -1,7 +1,9 @@
 // Separa, num pedido falado, o que é observação do que é o lançamento.
 // "Combustível 25 reais nas observações coloque que o pagamento será feito para
 // minha mãe" → { resto: 'Combustível 25 reais', observacao: 'Pagar a minha mãe' }.
-// Sem DOM e sem gravar nada.
+// Mais de um assunto vira uma linha para cada. Sem DOM e sem gravar nada.
+import { capitalizar } from './escrita.js';
+
 const COMANDO = '(?:p[õo]e|p[ôo]r|ponha|colo(?:ca|car|que)|bot(?:a|ar|e)|escrev(?:a|e|er)|anot(?:a|ar|e)|adicion(?:a|ar|e)|acrescent(?:a|ar|e)|inclu(?:a|i|ir)|registr(?:a|ar|e)|deix(?:a|ar|e)|preench(?:a|e|er)|fal(?:a|ar|e)|diz|diga|quero|escrit[oa]|dizendo|falando|informando)';
 const FIM = '(?![\\p{L}\\p{N}])';
 const INI = '(?<![\\p{L}\\p{N}])';
@@ -43,29 +45,57 @@ export function resumirObservacao(texto) {
   return o ? o.charAt(0).toUpperCase() + o.slice(1) : '';
 }
 
+// uma pausa na fala chega como ¶ (servidor/app.js); quem dita também diz "ponto final" ou "próximo tópico"
+const PAUSA = '¶';
+const PONTO_DITO = new RegExp(`[\\s,;.]*${INI}(?:ponto final|ponto par[áa]grafo|(?:pr[óo]xim[oa]|nov[oa]|outr[oa]) (?:t[óo]pico|linha|observa[çc][ãa]o))${FIM}[\\s,;:.]*`, 'giu');
+export const semPausas = (texto) => String(texto || '').replace(/\s*¶\s*/g, ' ').trim();
+
+const CONTINUA = /^(?:e|mas|que|porque|pois|se|para|pra|pro|com|de|do|da|dos|das|no|na|em|ou|quando|onde|at[ée]|por|sem|como)(?![\p{L}\p{N}])/iu;
+const quantas = (t) => (t.match(/[\p{L}\p{N}]+/gu) || []).length;
+
+/** Um assunto por linha: o que separa é a pausa ou o ponto; a vírgula, só entre frases, e não numa lista de coisas. */
+function emLinhas(partes) {
+  const lista = partes.map((p) => ({ sep: p.sep, t: p.t.trim() })).filter((p) => p.t);
+  const frases = lista.length > 2 && lista.every((p) => quantas(p.t) > 1);
+  const linhas = [];
+  lista.forEach(({ sep, t }, i) => {
+    if (!i) { linhas.push(t); return; }
+    const a = quantas(lista[i - 1].t), b = quantas(t), pausa = sep.includes(PAUSA), segue = CONTINUA.test(t);
+    const outra = /[.;]/.test(sep) || (!segue && (pausa ? a + b > 2 : frases || (a > 2 && b > 2)));
+    if (outra) linhas.push(t); else linhas[linhas.length - 1] += `${segue && !sep.includes(',') ? '' : ','} ${t}`;
+  });
+  return linhas.map(resumirObservacao).filter(Boolean).join('\n');
+}
+
+/** Como a observação fica escrita: um assunto só, corrida; mais de um, em tópicos. */
+export function escreverObservacao(observacao) {
+  const linhas = String(observacao || '').split('\n').map(capitalizar).filter(Boolean);
+  return linhas.length > 1 ? linhas.map((l) => `• ${l}`).join('\n') : linhas[0] || '';
+}
+
 /**
  * Devolve { resto, observacao }. `achaValor(texto)` diz onde está o valor (-1 se não há) e
  * `soDados(texto)` diz se um trecho só tem conta, forma, data ou valor: o que
  * vier depois da observação e for isso volta para o lançamento.
  */
 export function separarObservacao(fala, { achaValor, soDados }) {
-  const texto = String(fala || '').normalize('NFC').replace(/\s+/g, ' ').trim();
+  const marcado = String(fala || '').normalize('NFC').replace(PONTO_DITO, ` ${PAUSA} `).replace(/\s+/g, ' ').replace(/^[\s¶]+|[\s¶]+$/g, '');
+  const texto = marcado.replace(/¶/g, ' '); // do mesmo tamanho: as posições valem nos dois
+  const arrumar = (t) => t.replace(/\s+/g, ' ').trim();
   const solta = texto.match(MARCA_SOLTA);
   const x = texto.match(MARCA) || (solta && achaValor(texto.slice(0, solta.index)) >= 0 ? solta : null);
-  if (!x) return { resto: texto, observacao: '' };
-  let antes = texto.slice(0, x.index).trim();
-  let obs = texto.slice(x.index + x[0].length);
-  // vírgula ou ponto seguido só de dados do lançamento: volta para ele
-  const partes = obs.split(/([,;.](?=\s))/);
-  const ficam = [partes[0]], voltam = [];
-  for (let i = 1; i < partes.length; i += 2) (soDados(partes[i + 1]) ? voltam : ficam).push(partes[i + 1]);
+  if (!x) return { resto: arrumar(texto), observacao: '' };
+  let antes = arrumar(texto.slice(0, x.index));
+  // vírgula, ponto ou pausa seguido só de dados do lançamento: volta para ele
+  const cortes = marcado.slice(x.index + x[0].length).split(/((?<!(?<![\p{L}])(?:sr|sra|dr|dra|av|n))[,;.]?\s*¶\s*|(?<!(?<![\p{L}])(?:sr|sra|dr|dra|av|n))[,;.](?=\s))/iu);
+  const ficam = [{ sep: '', t: cortes[0] }], voltam = [];
+  for (let i = 1; i < cortes.length; i += 2) if (soDados(cortes[i + 1])) voltam.push(cortes[i + 1]); else ficam.push({ sep: cortes[i], t: cortes[i + 1] });
   // a observação veio antes do valor: ela vai até a vírgula, ou até o valor
   if (achaValor(`${antes} ${voltam.join(' ')}`) < 0) {
-    const i = ficam.findIndex((p) => achaValor(p) >= 0);
-    if (i > 0) voltam.unshift(...ficam.splice(i));
-    else if (i === 0) { const em = achaValor(ficam[0]); voltam.unshift(ficam[0].slice(em)); ficam[0] = ficam[0].slice(0, em); }
+    const i = ficam.findIndex((p) => achaValor(p.t) >= 0);
+    if (i > 0) voltam.unshift(...ficam.splice(i).map((p) => p.t));
+    else if (i === 0) { const em = achaValor(ficam[0].t); voltam.unshift(ficam[0].t.slice(em)); ficam[0].t = ficam[0].t.slice(0, em); }
   }
-  obs = ficam.map((p) => p.trim()).filter(Boolean).join(', ');
   antes = [antes, ...voltam.map((p) => p.trim())].filter(Boolean).join(', ');
-  return { resto: antes, observacao: resumirObservacao(obs) };
+  return { resto: antes, observacao: emLinhas(ficam) };
 }
