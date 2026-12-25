@@ -299,6 +299,15 @@ test('desconto: reajusta e encerra sem mexer no que passou', () => {
   assert.equal(fixosDoPerfil({ norte: { descontos: d } }, {}, 2026, 11).descontos.length, 0);
 });
 
+test('desconto: começa num mês que já passou, e encerrar antes dele o tira de vez', () => {
+  let d = comDesconto([], { id: 'convMed', tipo: 'convMed' }, 200, '2026-12');
+  d = comDesconto(d, d[0], 150, '2026-09');
+  const em = (mes) => fixosDoPerfil({ norte: { descontos: d } }, {}, 2026, mes).convMed;
+  assert.deepEqual([em(7), em(8), em(10), em(11)], [0, 150, 150, 200]);
+  d = comDesconto(d, d[0], 0, '2026-10');
+  assert.deepEqual([em(8), em(9), em(11)], [150, 0, 0]);
+});
+
 test('férias do ano somam os dias vendidos', () => {
   const cfg = { '01/2027': { temFerias: true, diasFerias: 15, feriasVendidos: 5 }, '07/2027': { temFerias: true, diasFerias: 10 }, '01/2028': { temFerias: true, diasFerias: 30 } };
   assert.equal(feriasNoAno(cfg, 2027), 30);

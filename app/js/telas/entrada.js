@@ -3,8 +3,8 @@
 // com os passos e o mesmo celular mostra cada parte do app. Dá para passar com o
 // dedo, com os botões ou pelas setas, e quatro passos respondem ao toque. Cada passo
 // diz para que serve aquela parte e, na linha `como`, onde tocar para usar.
-// Quem cria a conta vê até o fim, sem Pular, antes da configuração inicial. Antes
-// do login ela só abre se a pessoa pedir ("Conheça o Vard"), e aí dá para sair. Os
+// Quem cria a conta vê antes da configuração inicial, e o Pular leva direto a ela (pode
+// já ter visto pelo "Conheça o Vard"). Antes do login só abre se a pessoa pedir. Os
 // números são inventados (os do Simulador saem da conta de verdade) e nada daqui toca nos dados de ninguém.
 import { html, seguro, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -20,7 +20,7 @@ import { botaoTema, ligarBotaoTema } from '../ui/botao-tema.js';
 import { fimDaAbertura } from '../ui/abertura.js';
 import { comoInstalar, tocarInstalar, instalarComAviso, dispensarInstalar } from './instalar.js';
 
-/** A conta recém-criada que ainda não viu até o fim: fechar o app no meio não livra. */
+/** A conta recém-criada que ainda não viu nem pulou: fechar o app no meio traz de volta. */
 const FALTA = 'norte:entrada-falta';
 export const marcarApresentar = (uid) => { try { localStorage.setItem(FALTA, uid); } catch { /* sem armazenamento */ } };
 export const faltaApresentar = (uid) => { try { return localStorage.getItem(FALTA) === uid; } catch { return false; } };
@@ -68,7 +68,8 @@ const comoNoApp = (titulo, aba, corpo) => html`<div class="app">
 const janelaNoApp = (titulo, corpo) => html`${comoNoApp('Carteira', 'carteira', '')}<div class="app-janela"><header><b>${titulo}</b><i>${icone('fechar', 18)}</i></header>${corpo}</div>`;
 const bancoNoApp = (id, nome, v) => html`<li>${selo(id)}<small>${nome}</small><b>R$ ${v}</b></li>`;
 
-const noExtrato = ([id, nome, onde, v, classe = '', dia = '13', semana = 'sex']) => html`<li class="${classe}"><i>${logoDaEmpresa(id)}<small><b>${dia}</b> ${semana}</small></i><span><b>${nome}</b><small>${onde}</small></span><span><b>−R$ ${v}</b><em>${icone('pagar', 12)}Pago</em></span></li>`;
+// sem `id` é uma loja sem logo: fica o ícone da categoria, como no app. 'falta' é a conta ainda por pagar
+const noExtrato = ([id, nome, onde, v, classe = '', dia = '13', semana = 'sex']) => html`<li class="${classe}"><i>${id ? logoDaEmpresa(id) : icone('l-utensils', 18)}<small><b>${dia}</b> ${semana}</small></i><span><b>${nome}</b><small>${onde}</small></span><span><b>−R$ ${v}</b>${classe === 'falta' ? html`<em>A pagar</em>` : html`<em>${icone('pagar', 12)}Pago</em>`}</span></li>`;
 const LOGOS = ['itau', 'nubank', 'bradesco', 'caixa', 'santander', 'inter', 'mp', 'picpay', 'bb', 'c6', 'pagbank', 'neon'];
 /** De onde sai cada gasto: a sobra de cada dinheiro do mês, como nos cartões da Carteira. */
 const SOBRAS = [['Salário', 3191, 1900], ['Vale', 1400, 650], ['Férias', 2849, 900]].map(([nome, entrou, gasto]) => ({ nome, entrou, gasto, sobra: entrou - gasto }));
@@ -83,7 +84,10 @@ const partesNoApp = (qual) => html`<div class="app-partes">${['Renda fixa', 'Bol
 const acao = (c) => () => html`<span class="app-papel"><img src="${logoEUA({ c })}" alt="" decoding="async"></span>`;
 /** Um papel de cada tipo que dá para acompanhar. */
 const PAPEIS = [[acao('VALE'), 'Vale', 'Ação do Brasil', '+1,20%'], [() => html`<span class="app-papel">${icone('l-building-2', 20)}</span>`, 'MXRF11', 'Fundo imobiliário', '+0,35%'], [acao('AAPL'), 'Apple', 'Ação dos Estados Unidos', '−0,80%']];
-const FRASE = 'Geladeira 4 mil em 10 vezes no crédito';
+// uma frase falada do jeito de cada um: o motor de verdade tira dela o que o recibo mostra (tests/motor/voz.test.mjs)
+const FRASE = 'Geladeira Brastemp 4 mil em 10 vezes no crédito do Itaú, observação: é pra casa nova';
+/** Um aviso discreto de que ali se toca; some quando a cena começa. */
+const TOQUE = html`<span class="ent-toque" aria-hidden="true">Toque aqui</span>`;
 const MESES = [['Jan', 200], ['Fev', 100], ['Mar', -100], ['Abr', 250]].map(([nome, sobra], i, l) => ({ nome, sobra, soma: l.slice(0, i + 1).reduce((s, [, v]) => s + v, 0), antes: l.slice(0, i).reduce((s, [, v]) => s + v, 0) }));
 const NOMES = { Jan: 'janeiro', Fev: 'fevereiro', Mar: 'março', Abr: 'abril' };
 /** O mês numa conta que se lê de cima a baixo: o que já vinha, o que o mês põe ou usa e com quanto a pessoa fica. */
@@ -98,19 +102,19 @@ const PASSOS = [
       <ul class="app-bancos">${bancoNoApp('itau', 'Itaú', '2.830,30')}${bancoNoApp('nubank', 'Nubank', '1.180,00')}${bancoNoApp('mp', 'Mercado Pago', '2.700,00')}${bancoNoApp('inter', 'Inter', '0,00')}</ul>`),
     solto: () => html`<div class="ent-cartao ent-gastar"><i>${icone('pagar', 20)}</i><span><small>Pode gastar</small><b>R$ 640,00</b></span></div>` },
   { id: 'logos', titulo: ['Seus bancos', 'e suas lojas'], texto: 'O Vard reconhece e mostra o logo de cada banco e de cada loja.', como: ['movimentos', 'Veja no Extrato'],
-    tela: () => comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['mercado-livre', 'Mercado Livre', 'Compras · Itaú', '129,90'], ['netflix', 'Netflix', 'Lazer · Nubank', '44,90', '', '12', 'qui'], ['shopee', 'Shopee', 'Compras · Mercado Pago', '58,70', '', '11', 'qua'], ['spotify', 'Spotify', 'Lazer · Nubank', '23,90', '', '10', 'ter'], ['amazon', 'Amazon', 'Compras · Itaú', '89,00', '', '9', 'seg']].map(noExtrato)}</ul>`),
+    tela: () => comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['mercado-livre', 'Mercado Livre', 'Compras · Itaú', '129,90'], ['netflix', 'Netflix', 'Assinaturas · Nubank', '44,90', '', '12', 'qui'], ['shopee', 'Shopee', 'Compras · Mercado Pago', '58,70', '', '11', 'qua'], [null, 'Cantina da Praça', 'Alimentação · Itaú', '62,50', 'falta', '11', 'qua'], ['spotify', 'Spotify', 'Assinaturas · Nubank', '23,90', '', '10', 'ter'], ['amazon', 'Amazon', 'Compras · Itaú', '89,00', '', '9', 'seg']].map(noExtrato)}</ul>`),
     solto: () => html`<div class="ent-cartao ent-logos" aria-hidden="true"><div>${[...LOGOS, ...LOGOS].map((id) => selo(id))}</div></div>` },
   { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Comprou, pagou ou recebeu? Diga em voz alta e o Vard preenche para você.', como: ['microfone', 'Toque no + e em Lançar falando'],
     tela: () => janelaNoApp('Novo gasto', html`<div class="ent-voz"><p data-frase><span class="ent-voz__dica">Toque e fale o que você comprou</span></p>
       <div class="ent-voz__onda" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => html`<i style="--i:${i};--h:${(0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}"></i>`)}</div></div>`),
-    solto: () => html`<button type="button" class="ent-mic" data-falar-demo aria-label="Ouvir um exemplo">${icone('microfone', 30)}</button>
-      <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Categoria', 'Casa'], ['Subcategoria', 'Eletrodomésticos']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
+    solto: () => html`<div class="ent-falar"><button type="button" class="ent-mic" data-falar-demo aria-label="Ouvir um exemplo">${icone('microfone', 30)}</button>${TOQUE}</div>
+      <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira Brastemp'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Cartão', 'Crédito Itaú'], ['Categoria, sozinha', 'Eletrodomésticos'], ['Observação', 'É pra casa nova']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
   { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'No iPhone, a compra chega preenchida. O Vard não pede a senha do banco.', como: ['sino', 'Só no iPhone: Mais, Ajustes'],
     tela: () => html`<div class="ent-trava"><small>sexta-feira, 13 de março</small><strong>9:41</strong></div>
       <div class="ent-extrato">${comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['ifood', 'iFood', 'Alimentação · Nubank', '32,90', 'ent-nova'], ['uber', 'Uber', 'Transporte · Nubank', '18,40']].map(noExtrato)}
         <li class="entrou"><i>${icone('entrada', 18)}<small><b>13</b> sex</small></i><span><b>Salário</b><small>Itaú</small></span><span><b>+R$ 2.663,32</b><em>${icone('pagar', 12)}Recebido</em></span></li></ul>`)}</div>`,
     solto: () => html`<div class="ent-cartao ent-aviso">${selo('nubank')}<span><b>Compra de R$ 32,90</b><small>iFood, no débito</small></span>
-      <button type="button" class="botao botao--p" data-lancar-demo><span class="rot">Lançar</span></button></div>` },
+      <button type="button" class="botao botao--p" data-lancar-demo><span class="rot">Lançar</span></button>${TOQUE}</div>` },
   { id: 'salario', titulo: ['Quanto cai', 'na conta?'], texto: 'Hora extra, férias, 13º e descontos: ele calcula tudo e já põe no seu Extrato.', como: ['dinheiro', 'Abra a aba Simulador'],
     tela: () => comoNoApp('Simulador', 'simulador', html`<div class="app-recebe"><small data-cai-mes></small><strong data-cai></strong><p data-cai-conta></p></div><ul class="app-datas" data-cai-dias></ul>`),
     solto: () => html`<div class="ent-cartao ent-salario"><p>Toque e veja a conta mudar</p><div>${SALARIOS.map((v) => html`<button type="button" data-salario="${v}" aria-pressed="false">${v.toLocaleString('pt-BR')}</button>`)}</div>
@@ -125,12 +129,12 @@ const PASSOS = [
   { id: 'analise', titulo: ['Para onde foi', 'o dinheiro?'], texto: 'A Análise separa os gastos por categoria e compara com o mês passado.', como: ['pizza', 'Fica em Mais, Análise'],
     tela: () => comoNoApp('Análise', 'mais', html`<div class="app-analise"><small>Gastos do mês</small><strong>R$ ${inteiro(TOTAL)}<small>,00</small></strong><div>${rosca()}<span data-fatia-diz></span></div></div>`),
     solto: () => html`<div class="ent-cartao ent-fatias">${FATIAS.map(([nome, v], i) => html`<button type="button" data-fatia="${i}" aria-pressed="false" style="--cor:${CORES[i]}"><i></i><span>${nome}</span><b>R$ ${inteiro(v)}</b></button>`)}</div>` },
-  { id: 'mais', titulo: ['E ainda', 'tem mais'], texto: 'Simule renda fixa, acompanhe a Bolsa do Brasil e dos Estados Unidos e ganhe pontos.', como: ['grade', 'Tudo isso fica em Mais'],
+  { id: 'mais', titulo: ['E ainda', 'tem mais'], texto: 'Simule renda fixa e acompanhe a Bolsa do Brasil e dos Estados Unidos.', como: ['grade', 'Tudo isso fica em Mais'],
     // um app só, em que troca o miolo: o cabeçalho e o menu ficam parados
     tela: () => comoNoApp('', 'mais', html`<div class="app-paineis">
       <div data-painel="renda">${tituloNoApp('Investimentos', 'mais')}${partesNoApp('Renda fixa')}<div class="app-bloco"><small>Guardando R$ 100 por mês</small><ul class="app-rende">${[1, 5, 10].map((a) => html`<li><i style="--v:${Math.max(.06, rende(a) / rende(10)).toFixed(2)}"></i><b>R$ ${inteiro(Math.round(rende(a)))}</b><small>${a} ${a === 1 ? 'ano' : 'anos'}</small></li>`)}</ul><small>Exemplo com 10% ao ano, antes do imposto</small></div></div>
       <div data-painel="bolsa">${tituloNoApp('Investimentos', 'mais')}${partesNoApp('Bolsa')}<div class="app-bloco"><ul class="app-papeis">${PAPEIS.map(([marca, nome, tipo, v]) => html`<li>${marca()}<span><b>${nome}</b><small>${tipo}</small></span><b class="${v.startsWith('−') ? 'sai' : 'entra'}">${v}</b></li>`)}</ul><small>Variações de exemplo</small></div></div>
-      <div data-painel="conquistas">${tituloNoApp('Conquistas', 'mais')}<div class="app-nivel"><i><small>Nível</small><b>2</b></i><div><b>No caminho</b><small>280 pontos</small><u><i style="width:60%"></i></u><small>Faltam 120 para o nível 3</small></div></div>
+      <div data-painel="conquistas">${tituloNoApp('Conquistas', 'mais')}<p class="app-jogo">Um joguinho do app, sem prêmio</p><div class="app-nivel"><i><small>Nível</small><b>2</b></i><div><b>No caminho</b><small>280 pontos</small><u><i style="width:60%"></i></u><small>Faltam 120 para o nível 3</small></div></div>
         <ul class="app-medalhas">${[['mais', 'Primeiro passo'], ['calendario', 'Semana firme'], ['alvo', 'Com meta']].map(([ic, nome]) => html`<li><i>${icone(ic, 24)}</i>${nome}</li>`)}</ul></div></div>`),
     solto: () => html`<div class="ent-cartao ent-dois">${[['renda', 'Renda fixa'], ['bolsa', 'Bolsa'], ['conquistas', 'Conquistas']].map(([id, nome]) => html`<button type="button" data-ver="${id}" aria-pressed="false">${nome}</button>`)}</div>` },
 ];
@@ -145,8 +149,8 @@ const AVISOS = { id: 'avisos', titulo: ['Depois,', 'ligue os avisos'], texto: 'A
 
 let aberta = null;
 /** `aoCriar` e `aoEntrar`: para onde os botões do fim levam. `rever`: quem já tem conta só fecha.
- *  `obrigatoria`: a de quem acabou de criar a conta, sem Pular nem Esc. */
-export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = false } = {}) {
+ *  `contaNova`: a de quem acabou de criar a conta; terminar ou pular leva à configuração (`aoCriar`). */
+export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = false } = {}) {
   if (aberta) return;
   // no computador o passo de instalar fala do celular, com o caminho do iPhone e o do Android
   const passos = [...PASSOS, ...(!ehCelular() || faltaInstalar() ? [INSTALAR] : []), AVISOS];
@@ -165,7 +169,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     <div class="ent__topo"><button type="button" class="ent__voltar" data-ent-voltar aria-label="Voltar" hidden>${icone('voltar', 22)}</button>
       <div class="ent__trilho" role="img">${passos.map(() => html`<i></i>`)}</div>
       ${botaoTema()}
-      ${obrigatoria ? '' : html`<button type="button" class="ent__pular" data-ent-pular>${rever ? 'Fechar' : 'Pular'}</button>`}</div>
+      <button type="button" class="ent__pular" data-ent-pular>${rever && !contaNova ? 'Fechar' : 'Pular'}</button></div>
     <div class="ent__marca">${logotipo(38)}</div>
     <div class="ent__falas">${passos.map((p, i) => html`<section class="ent__fala" data-fala="${i}" inert aria-hidden="true"><h1 tabindex="-1"><span>${p.titulo[0]}</span> <span class="ent__pedra">${p.titulo[1]}</span></h1><p>${p.texto}</p>${p.como ? html`<p class="ent__como">${icone(p.como[0], 18)}<span>${p.como[1]}</span></p>` : ''}</section>`)}</div>
     ${passos.includes(INSTALAR) ? html`<div class="ent__instalar" inert><span class="inst__app" aria-hidden="true">${logo(34)}</span><div data-instalar-como></div></div>` : ''}
@@ -197,8 +201,8 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     el.classList.remove('ent--anotou');
     el.classList.add('ent--fala');
     montar(frase, html`${palavras.map((p) => html`<span>${p} </span>`)}`);
-    [...frase.children].forEach((s, i) => depois(250 + i * 190, () => s.classList.add('dita')));
-    depois(250 + palavras.length * 190 + 250, () => { el.classList.remove('ent--fala'); el.classList.add('ent--anotou'); });
+    [...frase.children].forEach((s, i) => depois(250 + i * 130, () => s.classList.add('dita')));
+    depois(250 + palavras.length * 130 + 250, () => { el.classList.remove('ent--fala'); el.classList.add('ent--anotou'); });
   };
   const verMes = (i) => {
     montar(q('[data-mes-diz]'), doMes(MESES[i]));
@@ -235,7 +239,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     analise: () => { verFatia(0); depois(1700, () => verFatia(1)); depois(3400, () => verFatia(2)); },
     mais: () => { verPainel('renda'); depois(2800, () => verPainel('bolsa')); depois(5600, () => verPainel('conquistas')); },
     saldo: () => contar(q('[data-conta]')),
-    voz: () => { montar(q('[data-frase]'), html`<span class="ent-voz__dica">Toque e fale o que você comprou</span>`); depois(2200, falar); },
+    voz: () => { montar(q('[data-frase]'), html`<span class="ent-voz__dica">Toque e fale o que você comprou</span>`); },
     salario: () => { verSalario(SALARIOS[0], 'nada'); depois(1500, () => verSalario(SALARIOS[1])); depois(3000, () => verSalario(SALARIOS[1], 'hora')); depois(4700, () => verSalario(SALARIOS[1], 'ferias')); },
     meses: () => { verMes(0); depois(1500, () => verMes(1)); depois(3200, () => verMes(2)); depois(6400, () => verMes(3)); },
     instalar: () => mostrarInstalar(),
@@ -259,7 +263,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     const comToque = passos[n] === INSTALAR && instalaComToque();
     q('[data-ent-seguir] .rot').textContent = n === 0 ? 'Conhecer o Vard' : comToque ? 'Instalar o Vard' : !ultimo() ? 'Continuar' : rever ? 'Concluir' : 'Criar minha conta';
     const outro = q('[data-ent-outro]');
-    outro.textContent = comToque ? 'Continuar sem instalar' : !rever && (ultimo() || (n === 0 && !obrigatoria)) ? 'Já tenho conta' : '';
+    outro.textContent = comToque ? 'Continuar sem instalar' : !rever && (ultimo() || (n === 0 && !contaNova)) ? 'Já tenho conta' : '';
     outro.hidden = !outro.textContent;
   }
   function ir(para, { foco = true } = {}) {
@@ -294,7 +298,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     if (andando) return;
     andando = true;
     vez += 1;
-    if (obrigatoria) { try { localStorage.removeItem(FALTA); } catch { /* sem armazenamento */ } }
+    if (contaNova) { try { localStorage.removeItem(FALTA); } catch { /* sem armazenamento */ } }
     pararInstalar(); pararFilme();
     document.removeEventListener('keydown', tecla, true);
     document.documentElement.classList.remove('com-guia');
@@ -304,8 +308,9 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     setTimeout(() => el.remove(), calmo() ? 0 : 420);
   }
 
+  const pular = () => fechar(rever && !contaNova ? null : aoCriar);
   const tecla = (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!obrigatoria) fechar(rever ? null : aoCriar); }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pular(); }
     else if (e.key === 'ArrowRight') ir(n + 1);
     else if (e.key === 'ArrowLeft') ir(n - 1);
     else if (e.key === 'Tab') {
@@ -320,7 +325,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     if (b.hasAttribute('data-ent-seguir')) {
       if (passos[n] === INSTALAR && instalaComToque()) { if (await instalarComAviso()) { dispensarInstalar(true); ir(n + 1); } else mostrarInstalar(); } else if (ultimo()) fechar(aoCriar); else ir(n + 1);
     } else if (b.hasAttribute('data-ent-voltar')) ir(n - 1);
-    else if (b.hasAttribute('data-ent-pular')) fechar(rever ? null : aoCriar);
+    else if (b.hasAttribute('data-ent-pular')) pular();
     else if (b.hasAttribute('data-ent-outro')) { if (passos[n] === INSTALAR && instalaComToque()) ir(n + 1); else fechar(aoEntrar); }
     else if (b.dataset.qual) { qual = b.dataset.qual; mostrarInstalar(); }
     else if (b.hasAttribute('data-falar-demo')) falar();

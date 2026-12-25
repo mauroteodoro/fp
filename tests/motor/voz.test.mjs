@@ -185,3 +185,12 @@ test('datas ditas com nome não viram descrição, e a observação sai em tópi
   // uma lista de coisas continua sendo uma lista
   assert.equal(doc('mercado 40 reais, observações: arroz, feijão e carne').observacao, 'Arroz, feijão e carne');
 });
+
+// a frase que a apresentação mostra tem de sair do motor como o recibo dela diz (telas/entrada.js)
+test('a frase de exemplo da apresentação é entendida', () => {
+  const [, frase] = readFileSync(new URL('../../app/js/telas/entrada.js', import.meta.url), 'utf8').match(/const FRASE = '([^']+)';/);
+  const contas = [{ id: 'i', nome: 'Itaú', banco: 'itau' }];
+  const r = entenderFala(frase, { ...dados, contas, cartoes: [{ id: 'x', tipo: 'credito', contaId: 'i', final: '1234', fechamento: 5, vencimento: 12 }] }, new Date(2026, 2, 13));
+  assert.deepEqual([r.descricao, r.valor, r.parcelas, r.forma, r.cartaoId, r.subcategoria], ['Geladeira Brastemp', 4000, 10, 'credito', 'x', 'Eletrodomésticos']);
+  assert.match(r.observacao, /casa nova/i);
+});

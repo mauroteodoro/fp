@@ -29,10 +29,10 @@ import { NOME_PROVEDOR, SIMBOLO, mensagemDeLogin } from './login.js';
 
 const mesPorExtenso = (iso) => { const [a, m] = iso.split('-').map(Number); return `${nomeMes(m - 1)} de ${a}`; };
 const mesSeguinteISO = (n = 0, base = new Date()) => { const d = new Date(base.getFullYear(), base.getMonth() + n, 1); return chaveISO(d.getFullYear(), d.getMonth()); };
-/** Meses para escolher a partir de quando algo vale. */
-const opcoesDeMes = (inicio) => Array.from({ length: 14 }, (_, i) => mesSeguinteISO(i - 1)).filter((m) => !inicio || m >= inicio).map((m) => [m, mesPorExtenso(m)]);
+/** Meses para escolher a partir de quando algo vale: de `antes` meses atrás até um ano à frente. */
+const opcoesDeMes = (inicio, antes) => Array.from({ length: antes + 13 }, (_, i) => mesSeguinteISO(i - antes)).filter((m) => !inicio || m >= inicio).map((m) => [m, mesPorExtenso(m)]);
 /** `inicio`: primeiro mês da fase atual, para quem já trocou de regime. */
-const aPartirDe = (inicio, rotulo = 'Vale a partir de') => campoLista('desde', rotulo, opcoesDeMes(inicio), mesSeguinteISO());
+const aPartirDe = (inicio, rotulo = 'Vale a partir de', antes = 1) => campoLista('desde', rotulo, opcoesDeMes(inicio, antes), mesSeguinteISO());
 const DIAS = Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`]);
 const HORAS = Array.from({ length: 48 }, (_, i) => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`).map((h) => [h, h]);
 
@@ -303,7 +303,7 @@ function folhaDesconto(d, lista, hoje, inicio) {
     <div data-se-outro ${tipo === 'outro' ? '' : 'hidden'}>${campoTexto('nome', 'Nome', d?.tipo === 'outro' ? d.nome : '', 'Farmácia')}</div>
     <div data-se-valor ${tipo === 'fretadoPct' ? 'hidden' : ''}>${campoMoeda('valor', 'Valor por mês', tipo === 'fretadoPct' ? 0 : agora)}</div>
     <div data-se-pct ${tipo === 'fretadoPct' ? '' : 'hidden'}>${campoNumero('pct', 'Percentual do salário', tipo === 'fretadoPct' ? agora : 0, '%', { dica: `A lei permite até ${FRETADO_MAXIMO}%.` })}</div>
-    ${aPartirDe(inicio)}
+    ${aPartirDe(inicio, 'Vale a partir de', 24)}
     ${historia.length ? html`<ul class="per-historia">${historia.map((v) => html`<li><span>${mesPorExtenso(v.desde)}</span><b>${v.valor > 0 ? valorTexto(d, v.valor) : 'Encerrado'}</b></li>`)}</ul>` : ''}`,
   { rodape: novo ? '' : html`<button type="button" class="botao botao--fantasma botao--perigo" data-encerrar="${d.id}"><span class="rot">Encerrar a partir do mês escolhido</span></button>`,
     intro: novo ? '' : 'O valor novo vale do mês escolhido em diante. O que já passou não muda.' });

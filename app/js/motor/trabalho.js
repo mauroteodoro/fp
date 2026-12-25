@@ -163,10 +163,10 @@ export function descontosDoPerfil(perfil, configHolerite, ano, mes) {
   return FIXOS.filter((t) => f[t] > 0).map((t) => ({ id: t, tipo: t, nome: TIPOS_DESCONTO[t], valores: [{ desde: '0000-01', valor: f[t] }] }));
 }
 
-/** Nova lista com o desconto valendo `valor` a partir de `desde` (0 encerra). */
+/** Nova lista com o desconto valendo `valor` a partir de `desde` (0 encerra, e o que viria depois sai). */
 export function comDesconto(lista, { id, tipo, nome }, valor, desde) {
   const atual = lista.find((d) => d.id === id);
-  const novo = { id, tipo, nome, valores: [...(atual?.valores || []).filter((v) => v.desde !== desde), { desde, valor }].sort((a, b) => a.desde.localeCompare(b.desde)) };
+  const novo = { id, tipo, nome, valores: [...(atual?.valores || []).filter((v) => (valor > 0 ? v.desde !== desde : v.desde < desde)), { desde, valor }].sort((a, b) => a.desde.localeCompare(b.desde)) };
   return atual ? lista.map((d) => (d.id === id ? novo : d)) : [...lista, novo];
 }
 

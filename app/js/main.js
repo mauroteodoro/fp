@@ -385,7 +385,7 @@ function mostrarDados(dados) {
   definirNome(app, dados.perfil?.nome || dados.conta?.nome);
   definirAvatar(app, dados);
   atualizarRede();
-  // conta nova: primeiro a apresentação, inteira; depois o passo a passo
+  // conta nova: primeiro a apresentação (dá para pular); depois o passo a passo
   const nova = veioDoLogin && semDados(dados);
   if (nova) marcarApresentar(dados.uid);
   const apresentar = faltaApresentar(dados.uid);
@@ -394,7 +394,7 @@ function mostrarDados(dados) {
   // a conta nova nasceu na tela que mostra os termos; quem já tinha conta é perguntado depois
   if (nova && !aceitou(dados)) guardarAceite(dados);
   mostrarTela();
-  if (apresentar) abrirEntrada({ rever: true, obrigatoria: true, aoCriar: () => { if (!dadosAtuais) return; history.replaceState(history.state, '', '#/perfil/guia'); mostrarTela(); } });
+  if (apresentar) abrirEntrada({ rever: true, contaNova: true, aoCriar: () => { if (!dadosAtuais) return; history.replaceState(history.state, '', '#/perfil/guia'); mostrarTela(); } });
   if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
   paginaPronta();
   telaPronta();
