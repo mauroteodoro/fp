@@ -61,7 +61,7 @@ export async function criarConta(nome, email, senha) {
   try { r = await createUserWithEmailAndPassword(auth, email, senha); } catch (e) { nomeNovo = ''; throw e; }
   const [guardou, enviou] = await Promise.allSettled([updateProfile(r.user, { displayName: nome }), sendEmailVerification(r.user)]);
   if (guardou.status === 'fulfilled') nomeNovo = '';
-  for (const x of [guardou, enviou]) if (x.status === 'rejected') console.warn('Varde: conta criada, faltou um passo', x.reason?.code);
+  for (const x of [guardou, enviou]) if (x.status === 'rejected') console.warn('Vard: conta criada, faltou um passo', x.reason?.code);
   return enviou.status === 'fulfilled';
 }
 export const reenviarConfirmacao = () => sendEmailVerification(auth.currentUser);
@@ -94,7 +94,7 @@ export async function conectar(provedor) {
     const credencial = CLASSE[provedor].credentialFromError(e);
     if (!credencial || !await tirarAcessoVazio(credencial)) throw e;
     try { await linkWithCredential(auth.currentUser, credencial); } catch (erro) {
-      console.warn('Varde: ligar depois de tirar o acesso vazio', erro?.code);
+      console.warn('Vard: ligar depois de tirar o acesso vazio', erro?.code);
       throw Object.assign(new Error('tente de novo'), { code: 'vard/tocar-de-novo' });
     }
   }

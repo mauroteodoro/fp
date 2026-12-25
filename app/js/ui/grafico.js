@@ -1,6 +1,6 @@
 // Gráficos da TradingView (gratuitos, com a marca dela sempre à vista, como ela exige).
 // Cada aparelho carrega direto de lá: não passa pelo nosso servidor nem gasta os limites
-// do Varde. Só entram na página quando a pessoa abre a Bolsa.
+// do Vard. Só entram na página quando a pessoa abre a Bolsa.
 import { html, montar } from './dom.js';
 import { segmento } from './campos.js';
 import { temaAtual } from './tema.js';

@@ -28,7 +28,7 @@ const servidor = http.createServer((q, r) => {
       await pg.waitForTimeout(ATRASO * 0.6);
       // no meio da tela, à esquerda, o V já montado
       const desenho = await pg.evaluate(() => [...document.querySelectorAll('.abertura-inicial svg')].map((x) => getComputedStyle(x).opacity + x.getBoundingClientRect().width).join());
-      if (desenho !== ['1296.390625', '1296.390625', '1296.390625'].join()) erros.push(`${nome}: o V não está na tela (${desenho})`);
+      if (desenho !== ['1241.796875', '1241.796875', '1241.796875'].join()) erros.push(`${nome}: o V não está na tela (${desenho})`);
       const v = await pg.evaluate(() => ({
         pintou: performance.getEntriesByName('first-paint')[0]?.startTime,
         metas: Object.fromEntries([...document.querySelectorAll('meta[name=theme-color], meta[name=color-scheme]')].map((m) => [m.name, m.content])),

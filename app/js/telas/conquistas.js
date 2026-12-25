@@ -80,5 +80,5 @@ export function montarConquistas(alvo, dados) {
     if (JSON.stringify(agora) === JSON.stringify(guardada)) return;
     lembrar(dados.uid, agora);
     if (raiz.isConnected) desenhar(agora);
-  }, (e) => { console.warn('Varde: checkpoints', e); if (!guardada && raiz.isConnected) desenhar([]); });
+  }, (e) => { console.warn('Vard: checkpoints', e); if (!guardada && raiz.isConnected) desenhar([]); });
 }

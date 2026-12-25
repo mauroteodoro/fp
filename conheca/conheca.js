@@ -29,7 +29,7 @@ pilha.append(...telas);
 passos.forEach((p, i) => {
   const fone = $('.passeio__preso .fone').cloneNode(true);
   const img = telas[i].cloneNode();
-  img.alt = `Tela do Varde: ${$('h2', p).textContent}`;
+  img.alt = `Tela do Vard: ${$('h2', p).textContent}`;
   $('[data-pilha]', fone).replaceWith(img);
   fone.classList.toggle('fone--janela', 'janela' in p.dataset);
   p.append(fone);
@@ -93,7 +93,7 @@ const quando = (br) => {
 };
 async function lerFrase() {
   let r;
-  try { r = (await buscarMotores()).entender(frase.value.trim()); } catch (e) { console.warn('Varde: motores', e); return; }
+  try { r = (await buscarMotores()).entender(frase.value.trim()); } catch (e) { console.warn('Vard: motores', e); return; }
   recibo.classList.toggle('entra', !!r?.entra);
   campo('tipo', r?.entra ? 'Entrada' : 'Gasto');
   campo('valor', r?.valor ? reais(r.valor) : 'Qual o valor?');
@@ -139,7 +139,7 @@ const emNumero = (t) => Math.min(999999.99, Number(t.replace(/\D/g, '')) / 100);
 const semSimbolo = (n) => n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 async function calcular(valor) {
   let m;
-  try { m = await buscarMotores(); } catch (e) { console.warn('Varde: motores', e); return; }
+  try { m = await buscarMotores(); } catch (e) { console.warn('Vard: motores', e); return; }
   if (valor !== emNumero(bruto.value)) return; // já mudou de novo
   const r = m.salario(valor, Number(folha.elements.dep.value));
   $('[data-s=liquido]').textContent = reais(r.liquido);

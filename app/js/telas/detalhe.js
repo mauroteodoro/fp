@@ -153,7 +153,7 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
       abrirLancamento(dados, { sobre: true, modo: 'editar', item: { ...bruto(d.editar), vencimento: l.vencimento }, aoSalvar: renderizar });
     } else if (d.apagar) fl.avancar(confirmarApagar(itemPorId(d.apagar)));
     else if (d.confirmarApagar) {
-      if (!bruto(d.confirmarApagar)) { avisar('Não achei este lançamento. Feche o Varde, abra de novo e tente outra vez.', 'erro'); return; }
+      if (!bruto(d.confirmarApagar)) { avisar('Não achei este lançamento. Feche o Vard, abra de novo e tente outra vez.', 'erro'); return; }
       const escopo = fl.corpo.querySelector('[name="escopoApagar"]:checked')?.value || 'todas';
       const r = apagarLancamento(bruto(d.confirmarApagar), todos(), { escopo, ano: estado.ano, mes: estado.mes });
       b.disabled = true;

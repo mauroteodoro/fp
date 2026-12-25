@@ -20,7 +20,7 @@ function enviar(dados, termos) {
   dados.brutos.raiz.termos = termos;
   return insistir(() => escrever.campos(['userData', dados.uid], { termos }))
     .then(() => lembrar(dados.uid, null))
-    .catch((e) => console.warn('Varde: aceite', e?.code || e)); // segue no aparelho e vai na próxima abertura
+    .catch((e) => console.warn('Vard: aceite', e?.code || e)); // segue no aparelho e vai na próxima abertura
 }
 export function guardarAceite(dados) {
   const termos = { versao: VERSAO, em: new Date().toISOString() };

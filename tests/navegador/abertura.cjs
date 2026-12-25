@@ -1,4 +1,4 @@
-// Abertura do Varde: grava vídeo e quadros (celular e computador, claro e escuro) e confere
+// Abertura do Vard: grava vídeo e quadros (celular e computador, claro e escuro) e confere
 // que a camada some e o símbolo e os botões do cabeçalho ficam visíveis no fim.
 // Uso: node tests/navegador/abertura.cjs <pasta-de-saida>
 const { chromium } = require('playwright');

@@ -38,7 +38,7 @@ async function usar(modo, fn) {
   });
 }
 const comLimite = (promessa, ms = ESPERA_MAX) => Promise.race([promessa, new Promise((_, erro) => { setTimeout(() => erro(new Error('o aparelho demorou')), ms); })]);
-const semCopia = (e) => { console.warn('Varde: cópia no aparelho', e?.name || e); return null; };
+const semCopia = (e) => { console.warn('Vard: cópia no aparelho', e?.name || e); return null; };
 
 /** A cópia desta pessoa, ou null. */
 export async function lerCopia(uid) {

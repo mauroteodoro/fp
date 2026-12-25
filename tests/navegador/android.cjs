@@ -1,4 +1,4 @@
-// O Varde num Android: o botão voltar fecha a janela da frente, a instalação de um
+// O Vard num Android: o botão voltar fecha a janela da frente, a instalação de um
 // toque, o lembrete na Carteira, o passo a passo do MacroDroid e o aviso no celular.
 const { preparar } = require('./comum.cjs');
 

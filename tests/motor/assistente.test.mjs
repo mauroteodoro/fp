@@ -82,7 +82,7 @@ test('o app responde o que sabe; opinião e assunto novo ficam para a IA', () =>
   for (const q of ['por que meu dinheiro some?', 'o que você acha dos meus gastos?', 'me ajuda a planejar o ano', 'quanto rende no CDI?']) assert.ok(!diz(q).certo, q);
 });
 
-test('o assistente não se chama Varde, e sofrimento vem antes do tom', () => {
+test('o assistente não se chama Vard, e sofrimento vem antes do tom', () => {
   assert.match(diz('qual o seu nome?').texto, /sem nome próprio/);
   assert.match(diz('perdi meu emprego', {}, 'sincerao').texto, /comida, moradia/);
   assert.match(diz('não quero mais viver', {}, 'sincerao').texto, /188/);

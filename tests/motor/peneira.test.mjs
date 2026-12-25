@@ -93,6 +93,6 @@ test('recusada, agendada e aviso de fatura são barradas; código e texto sem va
     'Itaú | Compra não aprovada | Compra de R$ 45,90 em POSTO SHELL não foi aprovada', 'Itaú | Compra recusada | Compra de R$ 45,90 em POSTO',
     'Inter | Pix agendado | Pix de R$ 50,00 agendado para 26/12', 'Itaú | Sua fatura fechou | Valor R$ 1.200,00 vence dia 12',
   ], 'barrada'), []);
-  assert.deepEqual(errados(['', ' |  | ', 'Vard | Teste | Teste do Varde', 'Inter | Oi | Novidades', 'Itaú | Código | Seu código de segurança é 123456. Compra de R$ 50,00', 'Inter | Novo acesso | Sua conta foi acessada',
+  assert.deepEqual(errados(['', ' |  | ', 'Vard | Teste | Teste do Vard', 'Inter | Oi | Novidades', 'Itaú | Código | Seu código de segurança é 123456. Compra de R$ 50,00', 'Inter | Novo acesso | Sua conta foi acessada',
     'Inter | Mensagem | Você recebeu uma mensagem do gerente', 'Itaú | Pix agendado | Seu Pix foi agendado', 'Inter | Pix | Seu Pix não foi realizado', 'PicPay | Cashback | Pix enviado hoje rende cashback'], 'nada'), []);
 });

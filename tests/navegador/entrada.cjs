@@ -9,7 +9,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
 
 (async () => {
   const t = await preparar(process.argv[2]);
-  /** `conta`: acabou de criar a conta (a apresentação obrigatória). Sem ela: no login, pelo "Conheça o Varde". */
+  /** `conta`: acabou de criar a conta (a apresentação obrigatória). Sem ela: no login, pelo "Conheça o Vard". */
   const abrir = async ({ conta, ...o }) => {
     const { pg } = await t.abrir({ entrar: false, popup: conta ? 'nova' : undefined, ...o });
     await pg.click(conta ? '[data-prov=google]' : '[data-sobre]');
@@ -182,7 +182,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await pg.context().close();
   }
 
-  // o filme do Safari na janela "Varde na tela inicial": os seis momentos, o toque dentro do quadro e tudo cabendo
+  // o filme do Safari na janela "Vard na tela inicial": os seis momentos, o toque dentro do quadro e tudo cabendo
   for (const [tema, largura, altura] of [['claro', 390, 700], ['escuro', 375, 560]]) {
     const { pg, ctx } = await t.abrir({ tema, largura, altura, tela: 'ajustes', agente: IPHONE(27) });
     await pg.evaluate(async () => (await import(new URL('js/telas/instalar.js', location.href))).abrirInstalar());

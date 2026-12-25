@@ -11,7 +11,7 @@ import { abrirLegal } from './legais.js';
 
 /** O convite no alto da Carteira: só para quem já configurou o app e nunca respondeu. */
 export const convitePesquisa = (dados) => (dados.perfil.norte?.guia && semResposta(dados) ? html`<div class="pesq-convite">
-  <p><b>Ajude a melhorar o Varde</b><small>Uma pesquisa curta e opcional, sem nome, e-mail ou valores.</small></p>
+  <p><b>Ajude a melhorar o Vard</b><small>Uma pesquisa curta e opcional, sem nome, e-mail ou valores.</small></p>
   <div><button type="button" class="botao botao--branco botao--p" data-pesquisa><span class="rot">Ver perguntas</span></button>
     <button type="button" class="botao botao--fantasma botao--p" data-pesquisa-nao><span class="rot">Agora não</span></button></div></div>` : '');
 
@@ -20,7 +20,7 @@ const escrever = (campo, r, exemplo) => html`<label class="campo"><span>${PERGUN
 
 const formulario = (r, participando) => html`<form class="form-lanc" data-form-pesquisa novalidate>
   ${topoFolha('Pesquisa de público')}
-  <p class="suave pequeno">Ajuda a entender quem usa o Varde. Responda só o que quiser: nada aqui muda o app para você.</p>
+  <p class="suave pequeno">Ajuda a entender quem usa o Vard. Responda só o que quiser: nada aqui muda o app para você.</p>
   ${lista('trabalho', r)}
   <div class="pesq-clt" data-clt ${r.trabalho === 'clt' ? '' : 'hidden'}>${escrever('empresa', r, 'Nome da empresa')}${escrever('cargo', r, 'O que você faz lá')}</div>
   ${lista('ramo', r)}
@@ -29,7 +29,7 @@ const formulario = (r, participando) => html`<form class="form-lanc" data-form-p
   ${lista('conheceu', r)}
   ${lista('objetivo', r)}
   ${lista('antes', r)}
-  ${interruptor('aceito', 'Concordo em participar', participando, 'Autorizo o Varde a usar estas respostas para conhecer o público e melhorar o app.')}
+  ${interruptor('aceito', 'Concordo em participar', participando, 'Autorizo o Vard a usar estas respostas para conhecer o público e melhorar o app.')}
   <p class="suave pequeno">As respostas são guardadas sem nome nem e-mail. Uma resposta só aparece nos totais quando pelo menos ${MINIMO} pessoas deram a mesma. Você pode mudar ou retirar quando quiser. <button type="button" class="legal__link" data-legal="privacidade">Política de Privacidade</button></p>
   <p class="login__erro" role="alert" hidden></p>
   <div class="folha__acoes"><button type="submit" class="botao botao--branco">${participando ? 'Salvar mudanças' : 'Enviar respostas'}</button>
@@ -37,7 +37,7 @@ const formulario = (r, participando) => html`<form class="form-lanc" data-form-p
 </form>`;
 
 const linhaTotal = ({ texto, n }, total) => html`<li><span>${texto}</span><b>${n}</b><i style="--parte:${Math.round((n / total) * 100)}%"></i></li>`;
-const telaTotais = (t) => html`${topoFolha('Público do Varde')}
+const telaTotais = (t) => html`${topoFolha('Público do Vard')}
   <p class="folha__titulo">${t.participantes === 1 ? '1 pessoa participa' : `${t.participantes} pessoas participam`}</p>
   ${t.perguntas.length ? '' : html`<p class="suave">Os totais aparecem a partir de ${t.minimo} pessoas, para ninguém ser identificado.</p>`}
   ${t.perguntas.map((p) => html`<section class="pesq-total"><h3>${p.nome}</h3>
@@ -60,7 +60,7 @@ export async function abrirPesquisa(dados, { aoMudar } = {}) {
       }
     },
   });
-  const falhou = (erro) => { console.warn('Varde: pesquisa', erro?.message); avisar('Não deu certo agora. Confira a conexão e tente de novo.', 'erro'); };
+  const falhou = (erro) => { console.warn('Vard: pesquisa', erro?.message); avisar('Não deu certo agora. Confira a conexão e tente de novo.', 'erro'); };
   let r;
   try { r = await lerPesquisa(); } catch (erro) { falhou(erro); folha.fechar(); return; }
   if (!folha.el.isConnected) return;

@@ -1,5 +1,5 @@
 // O botão (ou gesto) de voltar do Android fecha a janela da frente, como nos outros
-// apps, em vez de trocar a tela de trás ou sair do Varde. Usa o CloseWatcher do
+// apps, em vez de trocar a tela de trás ou sair do Vard. Usa o CloseWatcher do
 // navegador, que não mexe no histórico; onde ele não existe, tudo segue como era.
 // Um vigia só: existe enquanto houver janela aberta e renasce se ainda sobrar alguma.
 import { ehAndroid, instalado } from './aparelho.js';

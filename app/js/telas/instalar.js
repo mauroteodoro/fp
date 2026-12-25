@@ -1,4 +1,4 @@
-// Pôr o Varde na tela inicial do celular. O mesmo passo a passo aparece na
+// Pôr o Vard na tela inicial do celular. O mesmo passo a passo aparece na
 // apresentação (telas/entrada.js), no lembrete da Carteira e nos Ajustes.
 // No Android que deixa, é um toque; nos outros, os passos do navegador em uso.
 import { html, seguro, montar, avisar } from '../ui/dom.js';
@@ -30,7 +30,7 @@ const FILME = [
   { cena: safari.compartilhar, diz: 'Toque em Ver Mais', cabe: [780, 2532], tempo: 2400 },
   { cena: safari.verMais, diz: 'Toque em Adicionar à Tela de Início', cabe: [1080, 2532], tempo: 2400 },
   { cena: safari.adicionar, diz: 'Toque em Adicionar', cabe: [0, 1120], tempo: 2600 },
-  { cena: safari.naTelaInicial, diz: 'Pronto. Abra o Varde pelo ícone', cabe: [0, 1500], tempo: 3000, sobe: true },
+  { cena: safari.naTelaInicial, diz: 'Pronto. Abra o Vard pelo ícone', cabe: [0, 1500], tempo: 3000, sobe: true },
 ];
 const emFilme = (n = navegador()) => n === 'safari-27';
 const PASSOS = {
@@ -38,9 +38,9 @@ const PASSOS = {
   safari: [[COMPARTILHAR, 'Toque em Compartilhar', 'É o quadrado com a seta, na barra do Safari.'], ...NO_IPHONE],
   'chrome-ios': [[COMPARTILHAR, 'Toque em Compartilhar', 'É o quadrado com a seta, ao lado do endereço.'], ...NO_IPHONE],
   'firefox-ios': [[LINHAS, 'Abra o menu e toque em Compartilhar', 'O menu fica na barra do Firefox.'], ...NO_IPHONE],
-  chrome: [[EM_PE, 'Toque nos três pontos', 'Ficam no alto, à direita.'], [SOMAR, 'Toque em Instalar e criar atalho', 'Em alguns celulares: Adicionar à tela inicial.'], [PRONTO, 'Toque em Instalar', 'O Varde aparece junto dos seus apps.']],
-  samsung: [[LINHAS, 'Toque no menu', 'São três linhas, embaixo, à direita.'], [SOMAR, 'Toque em Adicionar página a', 'Depois, em Tela inicial.'], [PRONTO, 'Confirme em Adicionar', 'O Varde aparece junto dos seus apps.']],
-  firefox: [[EM_PE, 'Toque nos três pontos', 'Ficam ao lado do endereço.'], [SOMAR, 'Toque em Instalar', 'Em alguns celulares: Adicionar à tela inicial.'], [PRONTO, 'Confirme', 'O Varde aparece junto dos seus apps.']],
+  chrome: [[EM_PE, 'Toque nos três pontos', 'Ficam no alto, à direita.'], [SOMAR, 'Toque em Instalar e criar atalho', 'Em alguns celulares: Adicionar à tela inicial.'], [PRONTO, 'Toque em Instalar', 'O Vard aparece junto dos seus apps.']],
+  samsung: [[LINHAS, 'Toque no menu', 'São três linhas, embaixo, à direita.'], [SOMAR, 'Toque em Adicionar página a', 'Depois, em Tela inicial.'], [PRONTO, 'Confirme em Adicionar', 'O Vard aparece junto dos seus apps.']],
+  firefox: [[EM_PE, 'Toque nos três pontos', 'Ficam ao lado do endereço.'], [SOMAR, 'Toque em Instalar', 'Em alguns celulares: Adicionar à tela inicial.'], [PRONTO, 'Confirme', 'O Vard aparece junto dos seus apps.']],
 };
 const DENTRO = () => [
   [ehIOS() ? DEITADOS : EM_PE, 'Toque nos três pontos', 'Este link abriu dentro de outro app, que não instala.'],
@@ -65,19 +65,19 @@ export function tocarInstalar(area) {
 /** A pergunta do Android, com o que dizer em cada caso. Devolve true se instalou. */
 export async function instalarComAviso() {
   try {
-    if (await instalar()) { avisar('Pronto. Abra o Varde pelo ícone na tela inicial.', 'sucesso'); return true; }
-  } catch (e) { console.warn('Varde: instalar', e?.name); avisar('Não deu para instalar agora. Use o menu do navegador.', 'erro'); }
+    if (await instalar()) { avisar('Pronto. Abra o Vard pelo ícone na tela inicial.', 'sucesso'); return true; }
+  } catch (e) { console.warn('Vard: instalar', e?.name); avisar('Não deu para instalar agora. Use o menu do navegador.', 'erro'); }
   return false;
 }
 
 export function abrirInstalar({ aoInstalar } = {}) {
-  const conteudo = () => html`${topoFolha('Varde na tela inicial')}
+  const conteudo = () => html`${topoFolha('Vard na tela inicial')}
     ${emFilme() ? '' : html`<div class="inst"><span class="inst__app" aria-hidden="true">${logo(30)}</span><p class="suave">Abre com um toque, em tela cheia, como os outros apps. Não passa por loja e não ocupa quase nada.</p></div>`}
-    ${instalaComToque() ? html`<div class="folha__acoes"><button type="button" class="botao botao--branco" data-instalar-ja><span class="rot">Instalar o Varde</span></button></div>` : comoInstalar()}`;
+    ${instalaComToque() ? html`<div class="folha__acoes"><button type="button" class="botao botao--branco" data-instalar-ja><span class="rot">Instalar o Vard</span></button></div>` : comoInstalar()}`;
   let pararFilme = () => {};
   const refazer = () => { pararFilme(); folha.refazer(); pararFilme = tocarInstalar(folha.el); };
   const folha = abrirFolha(conteudo, {
-    rotulo: 'Varde na tela inicial',
+    rotulo: 'Vard na tela inicial',
     aoFechar: () => { parar(); pararFilme(); },
     aoClicar: async (e) => {
       if (!e.target.closest('[data-instalar-ja]')) return;
@@ -99,7 +99,7 @@ export const dispensarInstalar = (sempre = false) => { try { localStorage.setIte
 export function conviteInstalar(dados) {
   const { vezes, em } = lido();
   if (!faltaInstalar() || !dados.perfil.norte?.guia || vezes >= 3 || Date.now() - em < SEMANA) return '';
-  return html`<div class="pesq-convite inst-convite"><p><b>Deixe o Varde na tela inicial</b><small>Abre com um toque, em tela cheia, como os outros apps.</small></p>
+  return html`<div class="pesq-convite inst-convite"><p><b>Deixe o Vard na tela inicial</b><small>Abre com um toque, em tela cheia, como os outros apps.</small></p>
     <div><button type="button" class="botao botao--branco botao--p" data-instalar><span class="rot">Ver como</span></button>
       <button type="button" class="botao botao--fantasma botao--p" data-instalar-nao><span class="rot">Agora não</span></button></div></div>`;
 }

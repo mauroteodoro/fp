@@ -63,7 +63,7 @@ export function montarCasca(raiz, dados, usuario) {
   montar(raiz, html`
   <div class="casca">
     <header class="cabeca">
-      <a class="cabeca__marca" href="#/inicio" aria-label="Varde, início">${logo(38)}<span><b>Varde</b><small>Finanças pessoais</small></span></a>
+      <a class="cabeca__marca" href="#/inicio" aria-label="Vard, início">${logo(38)}<span><b>Vard</b><small>Finanças pessoais</small></span></a>
       <nav class="menu" aria-label="Navegação"><i class="indicador" aria-hidden="true"></i>${ROTAS.map((r) => navItem(r, 'menu__item', 18))}</nav>
       <div class="topo__acoes">
         <button type="button" class="botao-ic" data-olho aria-label="Ocultar valores" title="Ocultar valores">${icone(valoresOcultos() ? 'olhoFechado' : 'olho', 18)}</button>
@@ -143,7 +143,7 @@ export function montarCasca(raiz, dados, usuario) {
       render({ rolar: false });
       return;
     }
-    if (alvo.dataset.emBreve) avisar(`${alvo.dataset.emBreve} ainda não chegaram ao Varde. Os vencimentos aparecem no Início, em Próximos 7 dias.`);
+    if (alvo.dataset.emBreve) avisar(`${alvo.dataset.emBreve} ainda não chegaram ao Vard. Os vencimentos aparecem no Início, em Próximos 7 dias.`);
     if (alvo.hasAttribute('data-olho')) {
       const oculto = alternarOcultos();
       montar(alvo, icone(oculto ? 'olhoFechado' : 'olho', 18));

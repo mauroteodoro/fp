@@ -1,4 +1,4 @@
-// As telas do Safari do iPhone (iOS 27) para pôr o Varde na tela inicial, nas
+// As telas do Safari do iPhone (iOS 27) para pôr o Vard na tela inicial, nas
 // medidas dos prints reais, 1170 × 2532 px. As peças vêm de iphone.js. As pessoas
 // da janela de compartilhar são inventadas: aqui não entra contato de ninguém.
 import { html, seguro } from '../ui/dom.js';
@@ -33,7 +33,7 @@ const D = {
   xis: '<path d="m5.500 5.500 13 13M18.500 5.500l-13 13"/>',
 };
 
-/** A Carteira do Varde aberta no Safari, com lugar para a barra embaixo. */
+/** A Carteira do Vard aberta no Safari, com lugar para a barra embaixo. */
 const pagina = () => html`${cx(0, 0, 1170, 141, 0, 'folhaios')}${cx(48, 189, 120, 120, 999, 'vlinha')}${sv(108, 249, 60, D.pessoa)}${tx('Olá!', 217, 250, { t: 52, p: 500 })}
   ${tx('Carteira', 48, 430, { t: 104, p: 600 })}${cx(48, 540, 1074, 410, 74, 'vlinha')}${tx('Você tem hoje', 108, 624, { t: 42, cor: 'fraco' })}${tx('R$ 1.250,00', 108, 732, { t: 120, p: 600 })}${tx('Livre para gastar', 108, 872, { t: 42, cor: 'fraco' })}
   ${[[48, 986], [603, 986], [48, 1388], [603, 1388], [48, 1790], [603, 1790]].map(([a, b]) => html`${cx(a, b, 519, 366, 74, 'vlinha')}${cx(a + 48, b + 50, 98, 98, 999, 'vfio')}${cx(a + 48, b + 180, 170, 34, 12, 'vfio')}${cx(a + 48, b + 254, 290, 46, 14, 'vfio')}`)}
@@ -70,7 +70,7 @@ const colunas = (x, y, aberto) => html`${PESSOAS.map(([n, cor], i) => html`<div 
   ${risco(y + 769, x[0] - 99, x[3] - x[0] + 198)}
   ${[['copiar', ['Copiar']], ['favorito', ['Adicionar', 'a Favoritos']], ['oculos', ['Adicionar à', 'Lista de', 'Leitura']], [aberto ? 'acima' : 'abaixo', [aberto ? 'Ver Menos' : 'Ver Mais']]].map(([d, n], i) => html`${cx(x[i] - 99, y + 819, 198, 198, 999, 'bolha')}${sv(x[i], y + 918, i === 2 ? 132 : 104, D[d], 1.5)}${linhas(n, x[i], y + 1057)}`)}`;
 const cabeca = (x, y) => html`${cx(x, y, 192, 192, 46, 'branco', 'ip-cartaz')}<div class="ip-cx ip-marcav" style="left:${x + 48}px;top:${y + 48}px;width:96px;height:96px">${logo(58)}</div>
-  ${tx('Varde', x + 239, y + 28, { t: 46, p: 600 })}${tx(SITE, x + 239, y + 88, { t: 45, cor: 'fraco' })}${cx(x + 238, y + 148, 272, 106, 999, 'folhaios', 'ip-vidro')}${tx('Opções', x + 274, y + 204, { t: 47 })}${sv(x + 470, y + 202, 44, '<path d="m8 4 8 8-8 8"/>', 2.4)}`;
+  ${tx('Vard', x + 239, y + 28, { t: 46, p: 600 })}${tx(SITE, x + 239, y + 88, { t: 45, cor: 'fraco' })}${cx(x + 238, y + 148, 272, 106, 999, 'folhaios', 'ip-vidro')}${tx('Opções', x + 274, y + 204, { t: 47 })}${sv(x + 470, y + 202, 44, '<path d="m8 4 8 8-8 8"/>', 2.4)}`;
 
 export const compartilhar = () => safari(html`<div class="ip-veu ip-veu--leve"></div>${cx(27, 856, 1116, 1650, 130, 'folhaios', 'ip-vidro ip-sombra')}${cabeca(103, 932)}${risco(1236, 103, 964)}
   ${colunas([201, 457, 714, 970], 1283, false)}${anel(871, 2102, 198, 198)}`);
@@ -82,14 +82,14 @@ export const verMais = () => safari(html`<div class="ip-veu ip-veu--leve"></div>
 /** O nome já vem escrito: é só tocar no botão azul. */
 export const adicionar = () => safari(html`<div class="ip-veu"></div>${cx(0, 141, 1170, 2600, 130, 'grupo')}
   ${cx(47, 189, 134, 134, 999, 'folhaios', 'ip-vidro')}${sv(114, 256, 66, D.xis, 1.8)}${tx('Adicionar à Tela de I…', 218, 257, { p: 600, t: 50 })}${cx(798, 188, 326, 135, 999, 'azul')}${tx('Adicionar', 961, 257, { p: 600, meio: true, cor: 'branco' })}
-  ${cx(0, 405, 1170, 288, 0, 'linha')}<div class="ip-cx ip-marcav ip-marcav--app" style="left:46px;top:460px;width:179px;height:179px">${logo(100)}</div>${tx('Varde', 272, 473)}${cx(404, 438, 6, 68, 3, 'azul', 'ip-cursor')}
+  ${cx(0, 405, 1170, 288, 0, 'linha')}<div class="ip-cx ip-marcav ip-marcav--app" style="left:46px;top:460px;width:179px;height:179px">${logo(100)}</div>${tx('Vard', 272, 473)}${cx(404, 438, 6, 68, 3, 'azul', 'ip-cursor')}
   ${cx(1075, 448, 50, 50, 999, 'x', 'ip-info', tr('xis', 'branco', 'zoom:.7'))}${risco(537, 271, 899)}${tx(`https://${SITE}/a…`, 272, 619, { cor: 'morto' })}
   ${cx(0, 801, 1170, 154, 0, 'linha')}${tx('Abrir como app web', 49, 880)}${cx(933, 836, 189, 84, 999, 'verdeq2')}${cx(1005, 842, 111, 72, 999, 'branco')}
   ${tx('Um ícone será adicionado à Tela de Início para acessar', 49, 1002, { t: 39, cor: 'fraco' })}${tx('este site rapidamente.', 49, 1050, { t: 39, cor: 'fraco' })}
-  ${cx(0, 1548, 1170, 1100, 78, 'teclado')}${tx('“Varde”', 195, 1623, { meio: true, cor: 'fraco' })}${cx(388, 1590, 3, 66, 0, 'fio')}${cx(778, 1590, 3, 66, 0, 'fio')}${letras(true)}${cx(308, 2190, 553, 129, 26, 'tecla')}${cx(882, 2190, 267, 129, 26, 'azul')}${em(988, 2228, tr('certo', 'branco'))}${em(1012, 2364, tr('mictec', 'texto'))}
+  ${cx(0, 1548, 1170, 1100, 78, 'teclado')}${tx('“Vard”', 195, 1623, { meio: true, cor: 'fraco' })}${cx(388, 1590, 3, 66, 0, 'fio')}${cx(778, 1590, 3, 66, 0, 'fio')}${letras(true)}${cx(308, 2190, 553, 129, 26, 'tecla')}${cx(882, 2190, 267, 129, 26, 'azul')}${em(988, 2228, tr('certo', 'branco'))}${em(1012, 2364, tr('mictec', 'texto'))}
   ${anel(798, 188, 326, 135)}`);
 
-/** A tela inicial, com o Varde junto dos outros apps. */
+/** A tela inicial, com o Vard junto dos outros apps. */
 export const naTelaInicial = () => tela(html`${Array.from({ length: 20 }, (_, i) => [84 + (i % 4) * 269, 260 + Math.floor(i / 4) * 330, i]).map(([x, y, i]) => (i === 6
-  ? html`<div class="ip-cx ip-marcav ip-marcav--app ip-chegouapp" style="left:${x}px;top:${y}px;width:195px;height:195px">${logo(108)}</div>${tx('Varde', x + 97, y + 236, { t: 37, p: 500, cor: 'branco', meio: true })}`
+  ? html`<div class="ip-cx ip-marcav ip-marcav--app ip-chegouapp" style="left:${x}px;top:${y}px;width:195px;height:195px">${logo(108)}</div>${tx('Vard', x + 97, y + 236, { t: 37, p: 500, cor: 'branco', meio: true })}`
   : html`<div class="ip-cx ip-outroapp" style="left:${x}px;top:${y}px;width:195px;height:195px"></div><div class="ip-cx ip-outroapp" style="left:${x + 32}px;top:${y + 224}px;width:131px;height:24px;border-radius:12px"></div>`))}${estado}`, 'ip-bloqueio');

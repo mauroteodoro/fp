@@ -36,7 +36,7 @@ test('assinatura válida, para o servidor certo', async () => {
 test('conta o mesmo que o app', () => {
   const dados = { contas: [], cartoes: [], lancamentos: [], perfil: {}, brutos: { raiz: {} } };
   for (const t of ['Itaú | Compra aprovada | Compra no débito de R$ 45,90 em POSTO SHELL', 'Itaú | Pix recebido | Você recebeu um Pix de R$ 0,01 de ANA',
-    'Inter | Oferta | Ganhe até R$ 50,00 de cashback', 'Itaú | Compra não autorizada | R$ 30,00 em LOJA', ' |  | ', 'Vard | Teste | Teste do Varde', 'Nubank | Fatura | Sua fatura de R$ 300,00 fechou']) {
+    'Inter | Oferta | Ganhe até R$ 50,00 de cashback', 'Itaú | Compra não autorizada | R$ 30,00 em LOJA', ' |  | ', 'Vard | Teste | Teste do Vard', 'Nubank | Fatura | Sua fatura de R$ 300,00 fechou']) {
     assert.equal(ehMovimento(t), ['movimento', 'duvida'].includes(lerNotificacao(t, dados)?.tipo), t);
   }
 });
@@ -49,9 +49,9 @@ test('o corpo é acertado antes de ir para a caixa', () => {
   // montado à mão, com aspas e quebra de linha soltas
   assert.equal(texto('{"fields":{"texto":{"stringValue":"BTG | Pix "recebido" | Você recebeu\nR$ 1,00 de Ana"}}}'), 'BTG | Pix "recebido" | Você recebeu R$ 1,00 de Ana');
   assert.equal(texto(com(`${pix} ${'x'.repeat(900)}`)).length, 600);
-  // o código de segurança não é guardado; o teste do Varde e o que não dá para entender seguem como vieram
+  // o código de segurança não é guardado; o teste do Vard e o que não dá para entender seguem como vieram
   assert.equal(texto(com('Itaú | Código | Seu código de segurança é 123456')), ' |  | ');
-  assert.equal(texto(com('Vard | Teste | Teste do Varde')), 'Vard | Teste | Teste do Varde');
+  assert.equal(texto(com('Vard | Teste | Teste do Vard')), 'Vard | Teste | Teste do Vard');
   assert.equal(corpoDaCaixa('{"outra":1}'), '{"outra":1}');
 });
 
