@@ -396,6 +396,8 @@
   /* ===== Janelas: no meio da tela, do tamanho do que mostram ===== */
   .folha-fundo { align-items: center; justify-content: center; padding: 24px; }
   .folha { width: min(100%, 540px); height: auto; max-height: min(100%, 860px); border: 1px solid var(--borda-forte); border-radius: 28px; box-shadow: 0 30px 80px var(--sombra); animation: abrir-janela .24s var(--suave); }
+  /* no passo a passo, o lugar da barra de rolagem (12px) já faz parte da margem: com ela ou sem ela, os campos têm a mesma largura */
+  .folha-fundo--passos .folha { scrollbar-gutter: stable both-edges; padding-inline: 16px; }
   .folha-fundo.saindo .folha { transform: none; transition: none; } /* só some: nada na tela anda ao fechar */
   .folha :is(.cc, .cc-entrando) { animation: none; } /* o cartão já chega no lugar com a janela */
   .form-lanc[data-form] > .folha__topo { margin-inline: -28px; padding-inline: 28px; }
