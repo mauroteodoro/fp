@@ -24,13 +24,13 @@ const ERROS = {
   'auth/network-request-failed': 'Sem conexão. Confira a internet e tente de novo.',
   'auth/popup-blocked': 'O navegador bloqueou a janela de login. Libere janelas para este site e tente de novo.',
   'auth/unauthorized-domain': 'Este endereço ainda não foi autorizado no Firebase.',
-  'auth/credential-already-in-use': 'Essa conta já está ligada a outro acesso do Vard.',
+  'auth/credential-already-in-use': 'Essa conta já está ligada a outro acesso do Varde.',
   'auth/weak-password': 'Essa senha é fraca. Use uma mais longa.',
   'auth/password-does-not-meet-requirements': 'Essa senha é fraca. Misture letras, números e símbolos.',
   'auth/email-already-in-use': 'Este e-mail já tem conta. Digite a senha para entrar ou, se você criou com o Google, entre com ele.',
   'vard/tocar-de-novo': 'Quase lá. Toque em Conectar mais uma vez.',
   'auth/provider-already-linked': 'Essa conta já está conectada.',
-  'auth/user-mismatch': 'Essa é outra conta. Escolha a mesma que está aberta no Vard.',
+  'auth/user-mismatch': 'Essa é outra conta. Escolha a mesma que está aberta no Varde.',
   'auth/requires-recent-login': 'Por segurança, saia e entre de novo antes de fazer isso.',
 };
 /** Mensagem para a pessoa; '' quando ela só fechou a janela. */
@@ -65,7 +65,7 @@ const campos = (modo) => html`
 /** `esperando`: a conta Google que vai ser ligada assim que a pessoa entrar com a senha. */
 const conteudo = (modo, esperando) => html`
   <h1 class="titulo">${MODOS[modo].titulo}</h1>
-  <p class="suave" data-recado>${esperando ? `Este e-mail já entra no Vard com senha. Digite a senha uma vez e a conta ${NOME_PROVEDOR[esperando]} fica conectada.` : MODOS[modo].recado}</p>
+  <p class="suave" data-recado>${esperando ? `Este e-mail já entra no Varde com senha. Digite a senha uma vez e a conta ${NOME_PROVEDOR[esperando]} fica conectada.` : MODOS[modo].recado}</p>
   ${esperando ? '' : html`<div class="login__provs">
     ${Object.entries(NOME_PROVEDOR).map(([id, nome]) => html`<button type="button" class="botao login__prov login__prov--${id}" data-prov="${id}">${SIMBOLO[id]}<span class="rot">Entrar com o ${nome}</span></button>`)}
   </div>
@@ -85,7 +85,7 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
     <div class="login__caixa vidro">
       <div class="login__marca">${logotipo(46)}</div>
       <div class="login__modo" data-modo></div>
-      <button type="button" class="login__sobre" data-sobre>Conheça o Vard</button>
+      <button type="button" class="login__sobre" data-sobre>Conheça o Varde</button>
     </div>
   </main>`);
   const area = $('[data-modo]', raiz);
@@ -130,7 +130,7 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
     const b = e.target.closest('button');
     if (!b || abrirLegal(b)) return;
     if (b.hasAttribute('data-sobre') && aoApresentar) aoApresentar();
-    else if (b.hasAttribute('data-sobre')) abrirFolha(html`${topoFolha('Sobre o Vard')}${conteudoSobre()}`, { rotulo: 'Sobre o Vard' });
+    else if (b.hasAttribute('data-sobre')) abrirFolha(html`${topoFolha('Sobre o Varde')}${conteudoSobre()}`, { rotulo: 'Sobre o Varde' });
     else if (b.dataset.prov) comProvedor(b);
     else if (b.hasAttribute('data-criar')) mudar('criar');
     else if (b.hasAttribute('data-email')) mudar('entrar');
@@ -169,7 +169,7 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
       if (conectou) avisar(`Conta ${NOME_PROVEDOR[conectou]} conectada. Da próxima vez, é só tocar nela.`, 'sucesso');
       else if (conectou === false) avisar('Você entrou, mas a conta não foi conectada. Tente pelo Perfil.', 'erro');
     } catch (err) {
-      console.info('Vard: login', err?.code);
+      console.info('Varde: login', err?.code);
       outros.forEach((x) => { x.disabled = false; });
       botao.textContent = MODOS[este].botao;
       if (err?.code === 'auth/email-already-in-use') mudar('entrar');

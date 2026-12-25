@@ -15,7 +15,7 @@ async function cracha(mais = {}) {
 }
 const chave = async (kid) => (kid === 'k' ? publica : null);
 
-test('só entra quem tem o crachá do Vard, válido e assinado', async () => {
+test('só entra quem tem o crachá do Varde, válido e assinado', async () => {
   const bom = await cracha();
   assert.equal(await quemE(bom, { agora, chave }), 'pessoa');
   assert.equal(await quemE(await cracha({ exp: seg - 1 }), { agora, chave }), null);

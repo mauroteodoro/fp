@@ -88,7 +88,7 @@ const lista = (itens, vazio = 'nada') => itens.join('; ') || vazio;
 const RE_LANCAR = /\d|\b(lanc|anot|registr|adicion|inclu|coloc)|\b(gastei|paguei|comprei|recebi|ganhei|vou (ter|pagar|receber)|nov[oa])\b/;
 const RE_DINHEIROS = /salario|\bvale\b|ferias|13|decimo|bonus|receb|ganh|holerite/;
 /** Fala de como usar o app? Só aí as instruções de uso vão junto. */
-export const falaDoApp = (t) => /\b(app|aplicativo|vard|tela|botao|menu|aba|onde|configur\w*|cadastr\w*|como (eu )?(faco|mudo|vejo|troco|uso|coloco|apago|edito|\w+(ar|er|ir))|tem como|da (pra|para)|consigo)\b/.test(semAcento(t));
+export const falaDoApp = (t) => /\b(app|aplicativo|varde?|tela|botao|menu|aba|onde|configur\w*|cadastr\w*|como (eu )?(faco|mudo|vejo|troco|uso|coloco|apago|edito|\w+(ar|er|ir))|tem como|da (pra|para)|consigo)\b/.test(semAcento(t));
 
 const rotuloMes = (m, hoje) => `${nomeMes(m.mes)}${m.ano !== hoje.getFullYear() ? ` de ${m.ano}` : ''}`;
 /** Um mês aberto: por que o resultado do mês e o acumulado são diferentes, e o que há nele. */

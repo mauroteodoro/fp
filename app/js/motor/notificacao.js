@@ -60,13 +60,13 @@ function acharBanco(app, texto) {
   return '';
 }
 
-/** O que o MacroDroid (Android) manda: ele troca cada nome pelo que veio na notificação, na ordem que o Vard lê. */
+/** O que o MacroDroid (Android) manda: ele troca cada nome pelo que veio na notificação, na ordem que o Varde lê. */
 export const CORPO_MACRO = '{not_app_name} | {not_title} | {notification}';
 
 /**
  * Devolve { f, banco, texto, avisos, tipo, motivo, semConta } ou null quando não há o
  * que lançar. `f` é o rascunho; `avisos` diz o que conferir; `tipo` e `motivo` vêm da
- * peneira (motor/peneira.js); `semConta`: o banco não tem conta no Vard, a pessoa escolhe.
+ * peneira (motor/peneira.js); `semConta`: o banco não tem conta no Varde, a pessoa escolhe.
  */
 export function lerNotificacao(bruto, dados, quando = new Date()) {
   const { app, texto } = separarApp(bruto);
@@ -91,7 +91,7 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
     if (tipos.size !== 1) avisos.push('Confira se foi débito ou crédito');
   }
   const contaId = cartao?.contaId || contas[0]?.id;
-  if (!contaId) avisos.push(banco ? `Você não tem conta ${BANCOS[banco].nome} no Vard` : 'Escolha a conta');
+  if (!contaId) avisos.push(banco ? `Você não tem conta ${BANCOS[banco].nome} no Varde` : 'Escolha a conta');
   const doBanco = (dados.cartoes || []).filter((c) => c.tipo === forma && contas.some((x) => x.id === c.contaId));
   const usado = cartao || (doBanco.length === 1 ? doBanco[0] : null);
   if (contaId && forma === 'credito' && !usado) avisos.push(doBanco.length ? 'Escolha o cartão' : 'Cadastre este cartão para cair na fatura');

@@ -1,4 +1,4 @@
-// O bloqueio do Vard: o PIN e a biometria do aparelho (Face ID ou digital), cada um
+// O bloqueio do Varde: o PIN e a biometria do aparelho (Face ID ou digital), cada um
 // sozinho ou os dois. O PIN também confirma ações importantes (apagar a conta), mesmo
 // quando não é pedido para abrir. Fica só neste aparelho: do PIN guarda um resumo com
 // sal, nunca os números. É uma porta para quem pegar o celular desbloqueado; não
@@ -74,7 +74,7 @@ const sorteio = () => crypto.getRandomValues(new Uint8Array(32));
 /** O aparelho pede o rosto (ou a digital) e cria a chave deste app. Precisa vir de um toque. */
 export async function ligarBiometria() {
   const c = await navigator.credentials.create({ publicKey: {
-    challenge: sorteio(), rp: { name: 'Vard' }, user: { id: sorteio(), name: 'Vard', displayName: 'Vard' },
+    challenge: sorteio(), rp: { name: 'Varde' }, user: { id: sorteio(), name: 'Varde', displayName: 'Varde' },
     pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
     authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged' }, timeout: 60000,
   } });

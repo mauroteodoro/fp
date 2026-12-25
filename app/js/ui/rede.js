@@ -1,4 +1,4 @@
-// Sem internet: o Vard abre, mostra e lança normalmente com o que está neste aparelho
+// Sem internet: o Varde abre, mostra e lança normalmente com o que está neste aparelho
 // (dados/copia.js e dados/fila.js). Aqui ficam o aviso discreto embaixo do nome, a
 // explicação que ele abre e a checagem do que só existe com internet.
 import { html, avisar } from './dom.js';
@@ -28,7 +28,7 @@ function explicar(dados) {
   const n = quantosPendentes();
   abrirFolha(html`${topoFolha(semInternet() ? 'Sem internet' : 'Conectando')}<div class="rede">
     <p>Pode consultar e lançar normalmente. ${dados?.doAparelho ? `Você está vendo o que este aparelho recebeu ${quando(dados.doAparelho)}, com o que você mudou aqui.` : 'Fica tudo guardado neste aparelho.'}</p>
-    <p class="rede__fila">${icone(n ? 'repetir' : 'pagar', 18)}<span>${n ? `${mudancas(n)} para enviar. O envio é automático quando a internet voltar e o Vard estiver aberto.` : 'Nada esperando para ser enviado.'}</span></p>
+    <p class="rede__fila">${icone(n ? 'repetir' : 'pagar', 18)}<span>${n ? `${mudancas(n)} para enviar. O envio é automático quando a internet voltar e o Varde estiver aberto.` : 'Nada esperando para ser enviado.'}</span></p>
     <h3>O que espera a internet</h3>
     <ul>${PRECISA.map((x) => html`<li>${x}</li>`)}</ul>
   </div>`, { rotulo: 'Sem internet' });

@@ -59,7 +59,7 @@ export function telaPronta() {
   if (!r || r.avisou || Date.now() - r.em > 30 * 1000) return;
   sessionStorage.setItem(RECARREGOU, JSON.stringify({ ...r, avisou: true }));
   scrollTo(0, r.y || 0);
-  avisar('Vard atualizado.', 'sucesso');
+  avisar('Varde atualizado.', 'sucesso');
 }
 
 /** `estaOcupado` diz se há algo que não pode ser interrompido (gravação, login). */
@@ -76,7 +76,7 @@ export async function ligarAtualizacao(estaOcupado) {
     await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
     registro = await navigator.serviceWorker.ready;
   } catch (e) {
-    console.warn('Vard: sem atualização automática', e);
+    console.warn('Varde: sem atualização automática', e);
     return;
   }
   // depois da conferência, o service worker guarda os arquivos que faltam para abrir sem internet

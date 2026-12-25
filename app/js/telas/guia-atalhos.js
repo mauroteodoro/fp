@@ -27,10 +27,10 @@ const COMUNS = ['nubank', 'inter', 'itau', 'bradesco', 'santander', 'caixa', 'mp
 const noAtalhos = (id) => (id === 'bb' ? 'Banco do Brasil (ou BB)' : ip.nomeDoApp(id));
 
 /** O pedido que a pessoa cola na IA do Atalhos, só com os bancos dela: com a lista inteira
- *  do Vard (20 nomes), a IA respondeu "Tente outra descrição." (25/12/2026). Ela costuma deixar
+ *  do Varde (20 nomes), a IA respondeu "Tente outra descrição." (25/12/2026). Ela costuma deixar
  *  "Entrada do Atalho" no lugar de App; não precisa trocar: numa notificação de verdade
  *  (Itaú, 24/12/2026) ela trouxe o nome do banco. */
-export const pedidoPara = (ids) => `Crie um atalho chamado Vard, com uma automação do tipo Notificação.
+export const pedidoPara = (ids) => `Crie um atalho chamado Varde, com uma automação do tipo Notificação.
 
 Gatilho: quando eu receber uma notificação ${ids.length > 1 ? `de qualquer um destes apps: ${ids.map(noAtalhos).join(', ')}. Procure cada um pelo nome exato e adicione todos os que estão instalados neste iPhone. Pule os que não estão instalados, sem me perguntar.` : `do app ${noAtalhos(ids[0])}.`} Filtro: Mensagem contém "R$".
 
@@ -66,9 +66,9 @@ export function passosDoAtalho(dados) {
   const criar = { titulo: 'Crie um atalho', texto: 'Abra o app Atalhos e toque no + de baixo.', abrir: true, tela: ip.biblioteca };
   return {
     ia: [
-      { titulo: 'Deixe os bancos avisarem', texto: 'O Vard só lê o que o banco avisa. Confira se as notificações estão ligadas no iPhone e, no app do banco, se ele avisa também Pix enviado e pagamentos.', cenas: [
+      { titulo: 'Deixe os bancos avisarem', texto: 'O Varde só lê o que o banco avisa. Confira se as notificações estão ligadas no iPhone e, no app do banco, se ele avisa também Pix enviado e pagamentos.', cenas: [
         { cena: () => ip.avisoDoBanco(bancos[0]), diz: 'O banco avisa no iPhone', longe: true, tempo: 3200, sobe: true },
-        { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Vard mostra para você confirmar', tempo: 2400 }] },
+        { cena: () => ip.chegouNoVard(primeiroNome(dados), fotoDaPessoa(dados)), diz: 'O Varde mostra para você confirmar', tempo: 2400 }] },
       { titulo: 'Cole o pedido', texto: 'É com ele que o iPhone monta o atalho.', levar: ['pedido', pedido], reserva: pedidoCurto(noPedido), outro: 'mao', cenas: [
         { cena: ip.biblioteca, diz: 'Toque no +', longe: true, tempo: 2000 },
         { cena: () => ip.descrever(), diz: 'Toque no campo de baixo', tempo: 1700, sobe: true },
@@ -105,7 +105,7 @@ export function passosDoAtalho(dados) {
       { titulo: 'Cole o seu endereço', texto: 'O iPhone põe um Texto no lugar. Toque nele, em Limpar Variável, e cole o endereço no campo vazio.', copiar: endereco, tela: ip.limparEndereco },
       { titulo: 'Troque GET por POST', texto: 'Toque na seta depois do endereço. Em Método, toque em GET e escolha POST.', tela: ip.escolherPost },
       { titulo: 'Troque JSON por Arquivo', texto: 'Em Pedir Corpo, escolha Arquivo. Na linha de baixo, escolha a variável Texto.', aproximado: true, tela: ip.escolherArquivo },
-      { titulo: 'Dê o nome Vard', texto: 'Toque no nome lá em cima e em Renomear.', copiar: [['Nome', 'Vard']], tela: ip.renomear },
+      { titulo: 'Dê o nome Varde', texto: 'Toque no nome lá em cima e em Renomear.', copiar: [['Nome', 'Varde']], tela: ip.renomear },
       { titulo: 'Faça o teste', texto: 'Toque em ▶ e em Permitir. Depois volte aqui e toque em Conferir.', abrir: true, aproximado: true, tela: ip.rodarAMao },
     ],
   };
@@ -222,7 +222,7 @@ export function abrirGuia(dados, { conferir, ligarNumero, aoFechar } = {}) {
     montar(el, html`<div class="guia__festa"><div class="guia__selo" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => html`<i style="--a:${Math.round(i * 360 / 14)}deg;--d:${i % 2 ? 92 : 116}px"></i>`)}
         <svg viewBox="0 0 48 48"><path d="M14 25.5 21 32.5 35 17"/></svg></div>
       <h2 tabindex="-1">${nome ? `Parabéns, ${nome}!` : 'Parabéns!'}</h2>
-      <p class="guia__festa-diz">O Vard está ligado aos seus bancos.</p>
+      <p class="guia__festa-diz">O Varde está ligado aos seus bancos.</p>
       <p>Na próxima compra ou Pix que o banco avisar, o movimento aparece na Carteira. É só confirmar. O que o banco não avisar, lance à mão.</p></div>
       ${ligarNumero ? html`<div class="guia__fim"><button type="button" class="botao botao--branco" data-guia-numero>Mostrar o número no ícone</button><button type="button" class="botao botao--vidro" data-guia-fechar>Agora não</button></div>`
       : html`<button type="button" class="botao botao--branco guia__concluir" data-guia-fechar>Concluir</button>`}`);

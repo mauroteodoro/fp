@@ -1,4 +1,4 @@
-// Deixa o Vard sempre na última versão publicada, sem esperar o navegador
+// Deixa o Varde sempre na última versão publicada, sem esperar o navegador
 // desistir do que guardou, e abre com o que está no aparelho se a rede falhar.
 //
 // Cada publicação tem o próprio cache, reconhecida pela marca do index.html, que

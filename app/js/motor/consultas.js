@@ -412,8 +412,8 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
   const ok = (assunto, texto, certo = true) => (texto ? { assunto, texto: texto.trim(), certo } : null);
   const triste = cuidado(t);
   if (triste) return ok('cuidado', triste);
-  if (/quem (e|eh) (voce|vc|tu)|(seu|teu) nome|como (voce |vc )?se chama|voce e (o vard|uma ia|um robo|humano)/.test(t)) return ok('quem', 'Sou o assistente do app, sem nome próprio. Vard é o nome do aplicativo. Eu leio os seus números e respondo sobre eles.');
-  if (/o que (e|eh|significa) (o )?vard|por que vard/.test(t)) return ok('vard', 'Vard é o app. O nome vem de “varða”, o marco de pedras que os nórdicos empilhavam para indicar o caminho: ele mostra onde o seu dinheiro está e para onde seguir.');
+  if (/quem (e|eh) (voce|vc|tu)|(seu|teu) nome|como (voce |vc )?se chama|voce e (o varde?|uma ia|um robo|humano)/.test(t)) return ok('quem', 'Sou o assistente do app, sem nome próprio. Varde é o nome do aplicativo. Eu leio os seus números e respondo sobre eles.');
+  if (/o que (e|eh|significa) (o )?varde?\b|por que varde?\b/.test(t)) return ok('vard', 'Varde é o app. É a palavra norueguesa para o marco de pedras que os nórdicos empilhavam para indicar o caminho: ele mostra onde o seu dinheiro está e para onde seguir.');
   if (/(meus dados|privacidade|e seguro|voce (guarda|manda|envia))/.test(t) && !/gast/.test(t)) return ok('privacidade', 'O que o app sabe, ele calcula no seu aparelho. Quando não sabe, a pergunta e um resumo das suas contas vão para a IA da Cloudflare, sem o seu nome nem e-mail; ela não guarda nem treina com isso. Dá para desligar em Configurações.');
 
   const explica = conceito(t);

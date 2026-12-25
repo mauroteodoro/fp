@@ -71,7 +71,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   await pg.waitForFunction(() => globalThis.__publicacao === 3).catch(() => {});
   await pg.waitForSelector('.aviso').catch(() => {});
   conferir(await noAr() === 3 && await pg.evaluate(() => location.hash) === '#/extrato', 'com o app parado, atualiza na mesma tela');
-  conferir((await pg.textContent('#avisos').catch(() => '')).includes('Vard atualizado'), 'avisa que atualizou');
+  conferir((await pg.textContent('#avisos').catch(() => '')).includes('Varde atualizado'), 'avisa que atualizou');
 
   versao = 4;
   await voltarAoApp(); await pg.waitForTimeout(1200);

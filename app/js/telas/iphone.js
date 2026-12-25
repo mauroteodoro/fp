@@ -92,7 +92,7 @@ export const esperar = (frase) => tela(html`${topoIA('Novo Atalho', false)}${luz
 
 /** O que a IA montou: o cartão com o resumo. */
 export const montado = (tocar = true) => tela(html`
-  ${voltar()}${tx('Vard', 492, 210, { p: 600 })}${cx(624, 182, 52, 52, 99, 'seta')}${em(633, 196, tr('baixo', 'fraco'))}
+  ${voltar()}${tx('Varde', 477, 210, { p: 600 })}${cx(639, 182, 52, 52, 99, 'seta')}${em(648, 196, tr('baixo', 'fraco'))}
   ${cx(737, 141, 373, 132, 999, 'vidro', 'ip-vidro')}${em(774, 171, tr('desfazer'))}${tx('Editar', 941, 210, { p: 500 })}
   <div class="ip-brilho"></div>${cx(96, 400, 978, 936, 220, 'cartaoia', 'ip-cartaoia')}
   ${em(224, 536, tr('sinoia', 'branco'))}${cx(792, 519, 162, 162, 999, 'tocaia', '', TOCAR)}
@@ -106,7 +106,7 @@ export const montado = (tocar = true) => tela(html`
 const cabecalho = (nome, icone) => html`<div class="ip-topo"></div>${voltar()}
   <span class="ip-nome">${icone ? ic(icone, 72) : html`<i class="ip-vard">${tr('sinoia', 'branco')}</i>`}<b>${nome}</b><i>${tr('baixo', 'fraco')}</i></span>${vidro(978, 141, 132, 'flor', 25, 25)}${estado}`;
 const cabNovo = cabecalho('Novo Atalho', 'app_atalho');
-const cabVard = cabecalho('Vard');
+const cabVard = cabecalho('Varde');
 const barra = (rodar = false, parar = false) => html`${cx(60, 2097, 1050, 375, 150, 'barra', 'ip-vidro')}${cx(495, 2116, 180, 12, 9, 'alca')}
   ${cx(120, 2151, 930, 132, 999, 'busca')}${em(158, 2186, tr('busca'))}${tx('Buscar', 240, 2220, { cor: 'fraco' })}${em(953, 2185, tr('mic'))}
   ${em(156, 2326, tr('desfazer'))}${em(352, 2326, tr('refazer', 'morto'))}${em(550, 2330, tr('info'))}${em(750, 2322, tr('compartilhar'))}${parar ? cx(952, 2338, 56, 56, 8, 'texto') : em(950, 2330, tr('rodar'))}${rodar ? anel(926, 2310, 114, 114) : ''}`;
@@ -194,8 +194,8 @@ export const rodar = () => pronto('', barra(true));
 /** O iPhone pergunta, na primeira vez, se o atalho pode falar com o endereço. */
 export const permitir = () => tela(html`<div class="ip-rolo" style="top:1102px">${enderecoEm(DO_VARD, { estilo: 'ip-url--rodando' })}</div>${barra(false, true)}
   <div class="ip-aviso">${cx(24, 135, 1122, 864, 150, 'aviso', 'ip-vidro')}${em(90, 189, ic('app_priv', 60))}${tx('Privacidade', 176, 220, { t: 45, p: 600, cor: 'fraco' })}
-  ${['Permitir que “Vard” se conecte a', `“${CASA}”?`].map((t, i) => tx(t, 585, 330 + i * 75, { t: 60, p: 600, meio: true }))}
-  ${['Isso pode permitir que “Vard”', 'compartilhe conteúdo com', `“${CASA}” e`, 'potencialmente outros sites.'].map((t, i) => tx(t, 585, 487 + i * 75, { t: 57, meio: true }))}
+  ${['Permitir que “Varde” se conecte a', `“${CASA}”?`].map((t, i) => tx(t, 585, 330 + i * 75, { t: 60, p: 600, meio: true }))}
+  ${['Isso pode permitir que “Varde”', 'compartilhe conteúdo com', `“${CASA}” e`, 'potencialmente outros sites.'].map((t, i) => tx(t, 585, 487 + i * 75, { t: 57, meio: true }))}
   ${cx(69, 792, 498, 162, 999, 'nao')}${tx('Não Permitir', 318, 874, { p: 500, meio: true })}${cx(603, 792, 498, 162, 999, 'azul')}${tx('Permitir', 852, 874, { p: 600, meio: true, cor: 'branco' })}
   ${anel(603, 792, 498, 162)}</div>${estado}`);
 /** Depois de rodar, a resposta aparece embaixo do endereço. */
@@ -209,9 +209,9 @@ export const respondeu = () => pronto('', barra(), html`${fio}<div class="ip-blo
 "2026-03-13T07:31:08.804868Z",
   "name" : "projects\\/</div>`, -158);
 
-// ---------- A notificação do banco e o Vard ----------
+// ---------- A notificação do banco e o Varde ----------
 
-/** A Carteira do Vard com um movimento para conferir. Sem nome, só a saudação. */
+/** A Carteira do Varde com um movimento para conferir. Sem nome, só a saudação. */
 export const chegouNoVard = (nome, foto) => tela(html`${cx(48, 168, 120, 120, 999, 'vlinha')}${foto ? html`<img class="ip-foto" src="${foto}" alt="" referrerpolicy="no-referrer">` : tx(nome.charAt(0), 108, 229, { p: 500, meio: true })}${tx(nome ? `Olá, ${nome}!` : 'Olá!', 217, 229, { t: 52, p: 500 })}
   ${cx(48, 378, 1074, 210, 74, 'texto')}${cx(90, 423, 120, 120, 999, 'pagina')}${em(121, 452, seguro('<svg class="ip-svg" width="60" height="60" viewBox="0 0 24 24"><path d="M6 9.5a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4s2-1.5 2-6.5M10 19.5a2.2 2.2 0 0 0 4 0"/></svg>'))}<b class="ip-conta">1</b>
   ${tx('1 movimento do banco', 254, 455, { t: 48, p: 500, cor: 'pagina' })}${tx('Toque para conferir e lançar', 252, 520, { t: 40, cor: 'vsub' })}${em(1034, 462, seguro('<svg class="ip-svg ip-svg--claro" width="42" height="42" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>'))}

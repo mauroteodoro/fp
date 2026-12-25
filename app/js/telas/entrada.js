@@ -1,8 +1,8 @@
 // A apresentação de quem chega (dez/2026, pedida pelo Mauro; a referência dele é o
-// Calen, com a cara do Vard): um caminho só, em que a paisagem do marco anda junto
+// Calen, com a cara do Varde): um caminho só, em que a paisagem do marco anda junto
 // com os passos e o mesmo celular mostra cada parte do app. Dá para passar com o
 // dedo, com os botões ou pelas setas, e três passos respondem ao toque.
-// Aparece antes da conta, uma vez por aparelho; quem já usou o Vard não vê. Os
+// Aparece antes da conta, uma vez por aparelho; quem já usou o Varde não vê. Os
 // números são inventados e nada daqui toca nos dados de ninguém.
 import { html, seguro, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -17,7 +17,7 @@ const NAO_CONTA = ['norte:tema', 'norte:sw', 'norte:instalar', VISTA];
 
 export const marcarEntradaVista = () => { try { localStorage.setItem(VISTA, '1'); } catch { /* sem armazenamento */ } };
 const viu = () => { try { return !!localStorage.getItem(VISTA); } catch { return true; } };
-/** Aparelho em que o Vard nunca abriu uma conta. No ícone recém-criado do iPhone a memória é outra, mas a pessoa acabou de ver a apresentação no Safari. */
+/** Aparelho em que o Varde nunca abriu uma conta. No ícone recém-criado do iPhone a memória é outra, mas a pessoa acabou de ver a apresentação no Safari. */
 const novo = (() => { // visto ao carregar: sem conta aberta, o app logo apaga o nome guardado
   if (viu() || (ehIOS() && instalado())) return false;
   try { return !Object.keys(localStorage).some((k) => k.startsWith('norte:') && !NAO_CONTA.includes(k)); } catch { return false; }
@@ -55,17 +55,17 @@ function doMes({ nome, sobra, soma, antes }) {
 
 const PASSOS = [
   { id: 'oi', titulo: ['Seu dinheiro', 'com rumo'], texto: 'Veja quanto você tem, quanto pode gastar e como ficam os próximos meses.' },
-  { id: 'saldo', titulo: ['Quanto dá', 'para gastar?'], texto: 'O Vard olha os próximos meses e diz quanto cabe hoje sem apertar depois.',
+  { id: 'saldo', titulo: ['Quanto dá', 'para gastar?'], texto: 'O Varde olha os próximos meses e diz quanto cabe hoje sem apertar depois.',
     tela: () => html`<div class="ent-saldo"><small>Você tem hoje</small><strong>R$ <span data-conta="6710.30">6.710,30</span></strong>
       <div class="ent-saldo__barra"><i></i></div><p><span>Livre<b>R$ 4.010,30</b></span><span>Guardado<b>R$ 2.700,00</b></span></p></div>
       <ul class="ent-lista">${linha('banco', 'Conta corrente', '3.830,30')}${linha('dinheiro', 'Carteira', '180,00')}${linha('alvo', 'Cofrinho da viagem', '2.700,00')}</ul>`,
     solto: () => html`<div class="ent-cartao ent-gastar"><i>${icone('pagar', 20)}</i><span><small>Dá para gastar hoje</small><b>R$ 640,00</b></span></div>` },
-  { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Diga do seu jeito. O Vard separa tudo e você só confirma.',
+  { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Diga do seu jeito. O Varde separa tudo e você só confirma.',
     tela: () => html`<div class="ent-voz"><p data-frase><span class="ent-voz__dica">Toque e fale o que você comprou</span></p>
       <div class="ent-voz__onda" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => html`<i style="--i:${i};--h:${(0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}"></i>`)}</div></div>`,
     solto: () => html`<button type="button" class="ent-mic" data-falar-demo aria-label="Ouvir um exemplo">${icone('microfone', 30)}</button>
       <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Categoria', 'Casa']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
-  { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'O Vard não pede a senha do seu banco, e nada entra sem o seu toque.',
+  { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'O Varde não pede a senha do seu banco, e nada entra sem o seu toque.',
     tela: () => html`<div class="ent-trava"><small>sexta-feira, 13 de março</small><strong>9:41</strong></div>
       <ul class="ent-lista ent-lista--extrato">${linha('garfo', 'Padaria da Praça', '− 32,90', 'ent-nova')}${linha('carro', 'Combustível', '− 80,00')}${linha('entrada', 'Salário', '+ 2.663,32')}</ul>`,
     solto: () => html`<div class="ent-cartao ent-aviso"><i>${icone('sino', 20)}</i><span><b>Compra de R$ 32,90</b><small>Padaria da Praça, no débito</small></span>
@@ -75,7 +75,7 @@ const PASSOS = [
     solto: () => html`<div class="ent-cartao ent-meses"><p data-mes-diz aria-live="polite"></p>
       <div>${MESES.map((m, i) => html`<button type="button" data-mes="${i}" aria-pressed="false" aria-label="${NOMES[m.nome]}"><i class="${m.sobra < 0 ? 'falta' : ''}" style="--v:${Math.abs(m.sobra) / 250}"></i><span>${m.nome}</span></button>`)}</div></div>` },
 ];
-const INSTALAR = { id: 'instalar', titulo: ['Deixe o Vard', 'à mão'], texto: 'Na tela inicial ele abre com um toque, em tela cheia, como os outros apps.' };
+const INSTALAR = { id: 'instalar', titulo: ['Deixe o Varde', 'à mão'], texto: 'Na tela inicial ele abre com um toque, em tela cheia, como os outros apps.' };
 
 // ---------- A tela ----------
 
@@ -88,7 +88,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   el.className = 'entrada';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', 'Conheça o Vard');
+  el.setAttribute('aria-label', 'Conheça o Varde');
   const comTela = passos.filter((p) => p.tela);
   montar(el, html`
     <div class="ent__cena" aria-hidden="true"><i class="ent__sol"></i>${SERRAS.map(serra)}</div>
@@ -147,12 +147,12 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   function mostrarInstalar() {
     const area = q('[data-instalar-como]');
     if (!area) return;
-    montar(area, instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Vard pelo ícone.</p>` : listaDeInstalar());
+    montar(area, instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Varde pelo ícone.</p>` : listaDeInstalar());
     if (passos[n] === INSTALAR) rotular();
   }
   function rotular() {
     const comToque = passos[n] === INSTALAR && instalaComToque();
-    q('[data-ent-seguir] .rot').textContent = n === 0 ? 'Conhecer o Vard' : comToque ? 'Instalar o Vard' : !ultimo() ? 'Continuar' : rever ? 'Concluir' : 'Criar minha conta';
+    q('[data-ent-seguir] .rot').textContent = n === 0 ? 'Conhecer o Varde' : comToque ? 'Instalar o Varde' : !ultimo() ? 'Continuar' : rever ? 'Concluir' : 'Criar minha conta';
     const outro = q('[data-ent-outro]');
     outro.textContent = rever ? '' : comToque ? 'Continuar sem instalar' : n === 0 || ultimo() ? 'Já tenho conta' : '';
     outro.hidden = !outro.textContent;
@@ -262,6 +262,6 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false } = {}) {
   mostrarInstalar();
   document.body.append(el);
   aberta = el;
-  // com a cena da abertura, a palavra "Vard" pousa no alto; só então o marco se ergue
+  // com a cena da abertura, a palavra "Varde" pousa no alto; só então o marco se ergue
   fimDaAbertura().then(() => requestAnimationFrame(() => el.classList.add('ent--viva')));
 }

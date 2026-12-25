@@ -1,4 +1,4 @@
-// Em que aparelho o Vard está aberto e se já mora na tela inicial. O Chrome do
+// Em que aparelho o Varde está aberto e se já mora na tela inicial. O Chrome do
 // Android oferece a instalação por um evento, que chega cedo e só pode ser usado
 // uma vez: ele fica guardado aqui até a pessoa tocar em Instalar.
 const ua = navigator.userAgent;

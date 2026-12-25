@@ -1,5 +1,5 @@
-// Com o app bloqueado, a palavra "Vard" da abertura sobe, diminui e para no lugar do
-// "Vard" da porta (PIN ou só o rosto): não some, não pula e não vira só o V.
+// Com o app bloqueado, a palavra "Varde" da abertura sobe, diminui e para no lugar do
+// "Varde" da porta (PIN ou só o rosto): não some, não pula e não vira só o V.
 // Uso: node tests/navegador/abertura-porta.cjs <saida>
 const { preparar } = require('./comum.cjs');
 

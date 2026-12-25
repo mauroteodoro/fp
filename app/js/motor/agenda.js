@@ -1,4 +1,4 @@
-// O calendário do Vard: o que entrou e saiu (e o que ainda vai) em cada dia do
+// O calendário do Varde: o que entrou e saiu (e o que ainda vai) em cada dia do
 // mês, e o resumo dos doze meses do ano. Usa a mesma separação do Extrato,
 // então os totais das duas telas sempre batem. Sem DOM e sem alterar os dados.
 

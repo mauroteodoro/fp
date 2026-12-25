@@ -146,7 +146,7 @@ export function telaPerfil(todos, hoje = new Date()) {
       <span><b>${nomeDaPessoa(dados)}</b><small>${c.email}</small><small class="per-editar">Editar nome e foto</small></span>${icone('seta', 18)}
     </button>
     ${dados.perfil.norte?.guia ? '' : html`
-    <div class="per-guia"><p>${salarioVigente(dados.perfil, quando.getFullYear(), quando.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Vard calcula o que cai em cada mês.'}</p>
+    <div class="per-guia"><p>${salarioVigente(dados.perfil, quando.getFullYear(), quando.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Varde calcula o que cai em cada mês.'}</p>
       <button type="button" class="botao botao--branco botao--p" data-guia><span class="rot">Começar</span></button></div>`}
     <div class="col"><section class="per-bloco">
       <header class="ini-secao__topo"><h2>Trabalho</h2></header>
@@ -191,7 +191,7 @@ function notaDaTroca(era, desde, lancamentos) {
   const depois = lancamentos.filter((l) => l.recebimento && l.recebimento !== 'outro' && !l.pago && lerDataBR(l.vencimento) >= new Date(Number(desde.slice(0, 4)), Number(desde.slice(5)) - 1, 1));
   const aviso = depois.length ? ` No extrato já há ${depois.length === 1 ? 'uma entrada lançada' : `${depois.length} entradas lançadas`} depois disso (${[...new Set(depois.map((l) => l.descricao))].join(', ')}): apague se não for cair.` : '';
   return (era === 'PJ'
-    ? `Até ${antes} fica tudo como está, com o que você recebeu como PJ. De ${mesPorExtenso(desde)} em diante o Vard calcula salário, vale, férias e 13º.`
+    ? `Até ${antes} fica tudo como está, com o que você recebeu como PJ. De ${mesPorExtenso(desde)} em diante o Varde calcula salário, vale, férias e 13º.`
     : `Até ${antes} fica tudo como está: salário, vale, férias, 13º e o que você ajustou no Simulador. De ${mesPorExtenso(desde)} em diante vale o jeito do PJ. O acerto da saída da empresa você lança como entrada quando cair.`) + aviso;
 }
 
@@ -531,7 +531,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     if (ultimo) f.guia = true;
     const { norte: _n, ...perfilBruto } = dados.perfil;
     const campos = salvarTrabalho({ ...f, nome: nomeDaPessoa(dados) }, { ...atual(), perfilBruto }, desde);
-    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? (recebeVariado(dados.perfil) ? 'Pronto. Agora é só lançar o que você recebe.' : 'Pronto. O Vard já calculou os seus meses.') : '');
+    return gravar(comMesesRefeitos(campos, desde), passo === null ? 'Perfil atualizado.' : ultimo ? (recebeVariado(dados.perfil) ? 'Pronto. Agora é só lançar o que você recebe.' : 'Pronto. O Varde já calculou os seus meses.') : '');
   }
 
   async function salvarDesconto(form, encerrar) {
@@ -624,7 +624,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     else if (b.hasAttribute('data-confirmar-email')) {
       b.disabled = true;
       try { await reenviarConfirmacao(); avisar(`Mandamos de novo para ${dados.conta.email}.`, 'sucesso'); } catch (erro) {
-        console.warn('Vard: confirmar e-mail', erro?.code);
+        console.warn('Varde: confirmar e-mail', erro?.code);
         avisar(mensagemDeLogin(erro), 'erro');
         b.disabled = false;
       }
