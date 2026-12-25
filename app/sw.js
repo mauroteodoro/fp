@@ -239,3 +239,27 @@ self.addEventListener('message', (e) => {
   if (e.data === 'conferir') e.waitUntil(conferir().then(responder, () => responder({ falhou: true })));
   if (e.data === 'pronto') e.waitUntil(limpando ||= limpar().finally(() => { limpando = null; }));
 });
+
+// O aviso de movimento novo no Android e no computador. O iPhone mostra o dele sozinho
+// (aviso declarativo, servidor/aviso.js) e não passa por aqui.
+self.addEventListener('push', (e) => {
+  let n;
+  try { n = e.data.json().notification; } catch { /* sem texto: o navegador exige mostrar algo */ }
+  const falta = Number(n?.app_badge);
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(n?.title || 'Movimento para confirmar', {
+      body: n?.body, lang: n?.lang || 'pt-BR', silent: !!n?.silent, tag: 'vard-movimentos', // um aviso só, com a contagem certa
+      icon: new URL('marca/icones/icone-192.png', INICIO).href, badge: new URL('marca/icones/aviso.png', INICIO).href, data: { abrir: n?.navigate || INICIO },
+    }),
+    falta && self.navigator.setAppBadge?.(falta).catch(() => {}),
+  ]));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const abertos = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const vard = abertos.find((c) => c.url.startsWith(INICIO));
+    if (vard) return vard.focus(); // ao voltar, o app já busca o que chegou
+    return self.clients.openWindow(e.notification.data.abrir);
+  })());
+});

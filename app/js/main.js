@@ -50,6 +50,9 @@ import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
 import { ligarBloqueio, esquecerBloqueio } from './ui/bloqueio.js';
 import { travarZoom } from './ui/app-nativo.js';
+import { ligarVoltarDoAndroid } from './ui/voltar-android.js';
+import { abrirEntrada, primeiraVez, faltaApresentar, marcarEntradaVista } from './telas/entrada.js';
+import { conviteInstalar, dispensarInstalar, abrirInstalar } from './telas/instalar.js';
 import { paginaPronta, fimDaAbertura, surgir } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
@@ -60,6 +63,7 @@ aplicarTema();
 preCarregarLogos();
 aplicarOcultos();
 travarZoom();
+ligarVoltarDoAndroid();
 if (!enderecoAntigo()) ligarBloqueio({ sair });
 ligarBarras();
 ligarCalculadora();
@@ -197,8 +201,8 @@ function mostrarTela() {
   } else {
     montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
     porAviso(caixa);
-    // um aviso por vez: o convite da pesquisa espera as notificações do banco
-    const convite = !caixa.querySelector(':scope > .cheg-aviso') && convitePesquisa(dadosAtuais);
+    // um aviso por vez: as notificações do banco, depois pôr na tela inicial, depois a pesquisa
+    const convite = !caixa.querySelector(':scope > .cheg-aviso') && (conviteInstalar(dadosAtuais) || convitePesquisa(dadosAtuais));
     if (convite) caixa.insertAdjacentHTML('afterbegin', convite.__html);
   }
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
@@ -287,6 +291,9 @@ function atualizarBarra() {
 norte.addEventListener('click', (e) => {
   if (e.target.closest('[data-assistente]')) { conversar(); return; }
   if (e.target.closest('[data-chegadas]')) { abrirChegadas(dadosAtuais, { aoMudar: refazerTela }); return; }
+  if (e.target.closest('[data-apresentar]')) { abrirEntrada({ rever: true }); return; }
+  if (e.target.closest('[data-instalar-nao]')) { dispensarInstalar(); refazerTela(); return; }
+  if (e.target.closest('[data-instalar]')) { abrirInstalar({ aoInstalar: () => { dispensarInstalar(true); refazerTela(); } }); return; }
   if (e.target.closest('[data-pesquisa-nao]')) { recusarPesquisa(dadosAtuais); refazerTela(); return; }
   if (e.target.closest('[data-pesquisa]')) { abrirPesquisa(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('.barra-telas [data-mais]')) abrirMais();
@@ -357,6 +364,8 @@ function mostrarDados(dados) {
   // a conta nova nasceu na tela que mostra os termos; quem já tinha conta é perguntado depois
   if (nova && !aceitou(dados)) guardarAceite(dados);
   mostrarTela();
+  // conta criada num aparelho que nunca mostrou a apresentação: ela vem por cima do passo a passo do Perfil
+  if (nova && faltaApresentar()) abrirEntrada({ rever: true }); else marcarEntradaVista();
   if (!document.querySelector('.abertura, .abertura-inicial')) surgir(200); // demorou e o "Carregando" estava à vista
   paginaPronta();
   telaPronta();
@@ -378,6 +387,13 @@ async function depoisDeAbrir(dados) {
 }
 
 const lembrarAcesso = (usuario, { conta }) => { acessoUsado(usuario).then((usado) => { conta.usado = usado; }); };
+
+/** A tela de entrar. Quem nunca abriu o Vard neste aparelho passa antes pela apresentação. */
+function porta() {
+  const mudar = telaLogin(norte, { aoApresentar: () => apresentar() });
+  const apresentar = () => abrirEntrada({ aoCriar: () => {}, aoEntrar: () => mudar('entrar', false) });
+  if (primeiraVez()) apresentar();
+}
 
 let saiu = false;
 let abrindo = null;
@@ -422,7 +438,7 @@ setTimeout(abrirDoAparelho, navigator.onLine ? DEMOROU : 0);
 aoMudarSessao(async (usuario) => {
   if (enderecoAntigo()) { telaMudou(norte); paginaPronta(); return; }
   saiu = !usuario;
-  if (!usuario) { veioDoLogin = true; dadosAtuais = null; limparCopias(); esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); atualizarRede(); document.body.classList.remove('com-barra'); telaLogin(norte); paginaPronta(); return; }
+  if (!usuario) { veioDoLogin = true; dadosAtuais = null; limparCopias(); esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); atualizarRede(); document.body.classList.remove('com-barra'); porta(); paginaPronta(); return; }
   if (dadosAtuais && dadosAtuais.uid !== usuario.uid) dadosAtuais = null;
   if (dadosAtuais?.doAparelho) { sincronizar(usuario); return; }
   carregando();

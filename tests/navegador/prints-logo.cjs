@@ -25,7 +25,7 @@ const servidor = http.createServer((req, res) => {
   for (const tema of ['claro', 'escuro']) {
     for (const [nome, vp] of [['celular', { width: 390, height: 844 }], ['computador', { width: 1440, height: 900 }]]) {
       const ctx = await navegador.newContext({ viewport: vp, deviceScaleFactor: 2 });
-      await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
+      await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); localStorage.setItem('norte:entrada', '1'); }, tema);
       await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
       await require('./taxas-falsas.cjs').taxasFalsas(ctx);
       const pg = await ctx.newPage();

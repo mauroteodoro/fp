@@ -4,6 +4,7 @@
 // ditado do próprio teclado, que funciona sempre e não pede permissão de novo.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
+import { ehAndroid } from './aparelho.js';
 
 const iOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -76,7 +77,8 @@ export function ouvir(caixa, aoFalar, pergunta = '') {
     rec.onspeechstart = sinal;
     rec.onresult = (e) => {
       sinal();
-      dito = [...e.results].map((r) => r[0].transcript).join(' ');
+      // o Chrome do Android repete em cada trecho o que já tinha dito: o maior substitui o anterior
+      dito = [...e.results].map((r) => r[0].transcript.trim()).reduce((tudo, t) => (ehAndroid() && t.toLowerCase().startsWith(tudo.toLowerCase()) ? t : `${tudo} ${t}`), '').trim();
       aviso.textContent = `“${dito}”`;
     };
     rec.onerror = (e) => {

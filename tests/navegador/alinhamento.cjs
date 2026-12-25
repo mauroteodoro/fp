@@ -117,7 +117,7 @@ function medir(tela) {
   const todas = [];
   async function pagina(opcoes, tema) {
     const ctx = await navegador.newContext({ ...opcoes, reducedMotion: 'reduce' });
-    await ctx.addInitScript((t) => localStorage.setItem('norte:tema', t), tema);
+    await ctx.addInitScript((t) => { localStorage.setItem('norte:tema', t); localStorage.setItem('norte:entrada', '1'); }, tema);
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: falso }));
     await require('./taxas-falsas.cjs').taxasFalsas(ctx);
     const p = await ctx.newPage();

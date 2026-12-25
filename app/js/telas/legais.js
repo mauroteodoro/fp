@@ -9,7 +9,7 @@ import { guardarAceite } from '../dados/aceite.js';
 import { nomeMes } from '../motor/datas.js';
 
 const TEXTOS = { termos: TERMOS, privacidade: PRIVACIDADE };
-const [ano, mes, dia] = VERSAO.split('-').map(Number);
+const [ano, mes, dia] = VERSAO.split('-').map((x) => parseInt(x, 10));
 
 const conteudo = (t) => html`
   <div class="sobre legal">

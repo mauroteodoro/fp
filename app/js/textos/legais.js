@@ -3,8 +3,8 @@
 // já tem conta é chamado a aceitar de novo, ver telas/legais.js).
 // Cada seção: [título, [parágrafos]]; um parágrafo em lista vira tópicos.
 
-/** O dia em que estes textos passam a valer (AAAA-MM-DD). */
-export const VERSAO = '2026-12-25';
+/** O dia em que estes textos passam a valer (AAAA-MM-DD); segunda mudança no mesmo dia leva uma letra. */
+export const VERSAO = '2026-12-25b';
 
 /** Quem responde pelo Vard. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
 export const RESPONSAVEL = { nome: 'Mauro Teodoro dos Santos Júnior', documento: '', email: 'mauroteojunior@gmail.com' };
@@ -148,7 +148,7 @@ export const PRIVACIDADE = {
       'No lançamento por voz, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',
     ]],
     ['Notificações do banco', [
-      'Se você ligar essa função, o app Atalhos do iPhone manda ao Vard o texto das notificações que você escolher. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
+      'Se você ligar essa função, o app Atalhos do iPhone, ou o MacroDroid no Android, manda ao Vard o texto das notificações que você escolher. O MacroDroid é um app de outra empresa, que você instala e autoriza a ler as notificações do celular, pelas regras dele. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
       'Dá para desligar em Configurações, Notificações do banco.',
     ]],
     ['Pesquisa de público', [

@@ -17,6 +17,8 @@ import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixar
 import { temNumero, podeNumero, numeroLigado, numeroNegado, atalhoAtualizado, marcarAtualizado, ligarNumero, desligarNumero, acertarNumero } from '../dados/numero.js';
 import { abrirLancamento } from './lancamento.js';
 import { abrirGuia, guiaEmUso } from './guia-atalhos.js';
+import { abrirGuiaAndroid } from './guia-android.js';
+import { ehAndroid, ehIOS } from '../ui/aparelho.js';
 
 let itens = [];      // o que está na caixa
 let dono = null;
@@ -194,18 +196,20 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
 function linhaNumero(dados) {
   if (!temNumero()) return '';
   const ligado = numeroLigado(dados);
+  const android = ehAndroid();
   const falta = !podeNumero() ? 'Abra o Vard pelo ícone na tela de início para ligar'
-    : numeroNegado() ? 'Para ligar, libere em Ajustes, Notificações, Vard' : 'Quantos movimentos faltam confirmar';
-  return html`<label class="interruptor"><span><b>Número no ícone do app</b><small>${falta}</small></span><input type="checkbox" data-numero ${ligado ? 'checked' : ''} ${podeNumero() && !numeroNegado() ? '' : 'disabled'}><i></i></label>
-    ${ligado && !atalhoAtualizado(dados) ? html`<div class="cheg-trocar"><p>Falta um passo: no app Atalhos, abra o atalho Vard, toque no endereço, apague e cole o novo.</p>
+    : numeroNegado() ? (android ? 'Para ligar, libere as notificações do Vard nas configurações do celular' : 'Para ligar, libere em Ajustes, Notificações, Vard')
+      : android ? 'Quando houver movimento para confirmar' : 'Quantos movimentos faltam confirmar';
+  return html`<label class="interruptor"><span><b>${android ? 'Avisar neste celular' : 'Número no ícone do app'}</b><small>${falta}</small></span><input type="checkbox" data-numero ${ligado ? 'checked' : ''} ${podeNumero() && !numeroNegado() ? '' : 'disabled'}><i></i></label>
+    ${ligado && !android && !atalhoAtualizado(dados) ? html`<div class="cheg-trocar"><p>Falta um passo: no app Atalhos, abra o atalho Vard, toque no endereço, apague e cole o novo.</p>
       <button type="button" class="botao botao--vidro" data-copiar-endereco>Copiar o endereço novo</button></div>` : ''}`;
 }
 
 /** Liga o número a partir de um toque e diz o que aconteceu. */
 async function ligarComAviso(dados) {
   try {
-    if (await ligarNumero(dados)) { avisar('Número no ícone ligado.', 'sucesso'); return true; }
-    avisar('O iPhone não deu a permissão.', 'erro');
+    if (await ligarNumero(dados)) { avisar(ehAndroid() ? 'Avisos ligados.' : 'Número no ícone ligado.', 'sucesso'); return true; }
+    avisar('O celular não deu a permissão.', 'erro');
   } catch (e) {
     console.warn('Norte: número no ícone', e?.status || e);
     avisar('Não deu para ligar agora. Confira a conexão.', 'erro');
@@ -213,19 +217,19 @@ async function ligarComAviso(dados) {
   return false;
 }
 
-const SEGURANCA = [
-  ['O atalho só lê a notificação', 'Ele não entra no app do banco e não sabe a sua senha. Manda só as notificações dos apps que você escolheu.'],
+const SEGURANCA = () => [
+  [`O ${ehAndroid() ? 'MacroDroid' : 'atalho'} só lê a notificação`, 'Ele não entra no app do banco e não sabe a sua senha. Manda só as notificações dos apps que você escolheu.'],
   ['O endereço só recebe', 'É único e sorteado para você. Por ele não dá para ver os seus dados nem movimentar dinheiro.'],
   ['Nada é lançado sozinho', 'Você confere cada movimento. Depois de lançado ou ignorado, o texto do banco é apagado. Propaganda é barrada e some em 7 dias.'],
   ['Você para quando quiser', 'Em Desligar, o endereço deixa de funcionar na hora.'],
 ];
 const seguranca = () => html`<details class="cheg-seguro"><summary><span>É seguro?</span>${icone('baixo', 16)}</summary>
-    <ul>${SEGURANCA.map(([t, d]) => html`<li><b>${t}</b><small>${d}</small></li>`)}</ul></details>`;
+    <ul>${SEGURANCA().map(([t, d]) => html`<li><b>${t}</b><small>${d}</small></li>`)}</ul></details>`;
 
 /** Trocar e desligar param o atalho na hora: só depois de a pessoa ler isso. */
 const PERGUNTAS = {
-  trocar: ['Trocar o endereço?', 'O atalho para de funcionar na hora e só volta quando você colar nele o endereço novo. Troque só se alguém viu o seu.', 'Trocar'],
-  desligar: ['Desligar as notificações?', 'O atalho para de funcionar na hora. Para ligar de novo, será preciso colar nele um endereço novo.', 'Desligar'],
+  trocar: ['Trocar o endereço?', 'O envio para na hora e só volta quando você colar o endereço novo no lugar do antigo. Troque só se alguém viu o seu.', 'Trocar'],
+  desligar: ['Desligar as notificações?', 'O envio para na hora. Para ligar de novo, será preciso colar um endereço novo no lugar do antigo.', 'Desligar'],
 };
 function perguntar(dados, qual, fazer) {
   const [titulo, texto, botao] = PERGUNTAS[qual];
@@ -240,10 +244,11 @@ function perguntar(dados, qual, fazer) {
 export function montarNotificacoes(caixa, dados) {
   const raiz = document.createElement('div');
   caixa.replaceChildren(raiz);
+  const android = ehAndroid();
   const ESTADOS = {
     desligado: ['sino', 'Desligado', () => 'O Vard não recebe nada do banco.'],
-    falta: ['alerta', 'Atalho não conectado', () => 'Nada chegou do iPhone até agora. Crie o atalho no passo a passo; aqui muda para Conectado no primeiro envio.'],
-    conectado: ['pagar', 'Atalho conectado', () => `Último envio do iPhone: ${quandoFoi(new Date(ultimoContato(dados)))}.`],
+    falta: ['alerta', android ? 'MacroDroid não conectado' : 'Atalho não conectado', () => (android ? 'Nada chegou do celular até agora. Siga o passo a passo; aqui muda para Conectado no primeiro envio.' : 'Nada chegou do iPhone até agora. Crie o atalho no passo a passo; aqui muda para Conectado no primeiro envio.')],
+    conectado: ['pagar', android ? 'MacroDroid conectado' : 'Atalho conectado', () => `Último envio${ehIOS() ? ' do iPhone' : ''}: ${quandoFoi(new Date(ultimoContato(dados)))}.`],
   };
   const cartao = () => {
     const qual = estadoDoAtalho(dados), [ic, titulo, texto] = ESTADOS[qual];
@@ -251,11 +256,12 @@ export function montarNotificacoes(caixa, dados) {
   };
   const desenhar = () => montar(raiz, html`<section class="inicio conf cheg-tela">
     <header class="extrato__topo"><h1 class="extrato__titulo">Notificações</h1></header>
-    <p class="suave">O app Atalhos do iPhone (iOS 27 ou mais novo) manda para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar.</p>
+    <p class="suave">${android ? 'O app MacroDroid, grátis, manda' : 'O app Atalhos do iPhone (iOS 27 ou mais novo) manda'} para o Vard as notificações de compra e Pix. Elas aparecem na Carteira para você confirmar.</p>
     ${cartao()}
     <div class="cheg-lembrete"><b>O Vard só lê o que o banco avisa</b><p>Veja no app do seu banco se os avisos de Pix enviado e pagamento estão ligados, não só os de recebimento. O que não chegar, é só lançar à mão.</p></div>
     ${seguranca()}
     ${chaveDaCaixa(dados) ? html`<button type="button" class="botao ${estadoDoAtalho(dados) === 'conectado' ? 'botao--vidro' : 'botao--branco'}" data-guia-abrir>Ver o passo a passo</button>
+      ${!android && !ehIOS() ? html`<button type="button" class="botao botao--vidro" data-guia-android>Meu celular é Android</button>` : ''}
       ${linhaNumero(dados)}
       ${linkBarradas(barradas(dados).length)}
       <div class="cheg-tela__fim"><button type="button" data-testar>Testar</button><button type="button" data-trocar>Trocar o endereço</button><button type="button" data-desligar>Desligar</button></div>`
@@ -271,14 +277,14 @@ export function montarNotificacoes(caixa, dados) {
       await consultarAtalho(dados);
       const contato = ultimoContato(dados);
       if (!recebidos.some((i) => i.id === id)) return { ok: false, texto: 'O teste foi enviado, mas não chegou. Tente de novo.' };
-      return contato ? { ok: true, texto: `Tudo certo: o atalho falou com o Vard em ${hora(new Date(contato))}.` }
-        : { ok: false, texto: 'O Vard está pronto. O que falta é o atalho no iPhone: ele ainda não mandou nada.' };
+      return contato ? { ok: true, texto: `Tudo certo: ${android ? 'o MacroDroid' : 'o atalho'} falou com o Vard em ${hora(new Date(contato))}.` }
+        : { ok: false, texto: `O Vard está pronto. O que falta é ${android ? 'o MacroDroid' : 'o atalho no iPhone'}: ele ainda não mandou nada.` };
     } catch (erro) {
       console.warn('Norte: teste da caixa', erro?.status || erro);
       return { ok: false, texto: erro?.status === 403 ? 'O Vard ainda não tem permissão para receber: falta publicar a regra no Firebase.' : 'Não deu para testar agora. Confira a conexão.' };
     }
   };
-  const guiar = () => abrirGuia(dados, { conferir, ligarNumero: temNumero() && podeNumero() && !numeroNegado() && !numeroLigado(dados) ? () => ligarComAviso(dados) : null, aoFechar: () => { if (raiz.isConnected) desenhar(); } });
+  const guiar = (qual = android ? abrirGuiaAndroid : abrirGuia) => qual(dados, { conferir, ligarNumero: temNumero() && podeNumero() && !numeroNegado() && !numeroLigado(dados) ? () => ligarComAviso(dados) : null, aoFechar: () => { if (raiz.isConnected) desenhar(); } });
   /** Vale também ao voltar do app Atalhos ou depois de um Pix, com a tela aberta. */
   const consultar = async () => {
     const antes = estadoDoAtalho(dados) + ultimoContato(dados);
@@ -308,13 +314,14 @@ export function montarNotificacoes(caixa, dados) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-guia-abrir')) guiar();
+    else if (b.hasAttribute('data-guia-android')) guiar(abrirGuiaAndroid);
     else if (b.hasAttribute('data-barradas')) abrirBarradas(dados, { aoSair: () => { if (raiz.isConnected) desenhar(); } });
     else if (b.hasAttribute('data-ligar')) { await mudar(b, ligarCaixa); if (chaveDaCaixa(dados)) guiar(); }
     else if (b.hasAttribute('data-copiar-endereco')) {
       try { await navigator.clipboard.writeText(enderecoDoAtalho(dados)); avisar('Copiado. Não mostre a ninguém.', 'sucesso'); } catch { avisar('Não deu para copiar. Tente de novo.', 'erro'); }
     } else if (b.hasAttribute('data-trocar')) perguntar(dados, 'trocar', async () => {
       const ligado = numeroLigado(dados);
-      await mudar(b, ligarCaixa, 'Endereço trocado. Atualize o atalho.');
+      await mudar(b, ligarCaixa, android ? 'Endereço trocado. Atualize o MacroDroid.' : 'Endereço trocado. Atualize o atalho.');
       if (ligado && !numeroLigado(dados)) { await ligarComAviso(dados); if (raiz.isConnected) desenhar(); }
     });
     else if (b.hasAttribute('data-desligar')) perguntar(dados, 'desligar', async () => { await desligarNumero(); mudar(b, desligarCaixa, 'Desligado.'); });

@@ -77,14 +77,15 @@ const conteudo = (modo, esperando) => html`
     ? html`Ainda não tem conta? <button type="button" data-criar>Criar conta</button>`
     : html`Já tem conta? <button type="button" data-email>Entrar</button>`}</p>`;
 
-export function telaLogin(raiz) {
+/** Devolve a função que troca o jeito da tela ('criar', 'entrar'). `aoApresentar` abre a apresentação de quem chega. */
+export function telaLogin(raiz, { aoApresentar } = {}) {
   montar(raiz, html`
   <main class="login">
     <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
     <div class="login__caixa vidro">
       <div class="login__marca">${logotipo(46)}</div>
       <div class="login__modo" data-modo></div>
-      <button type="button" class="login__sobre" data-sobre>O que é o Vard?</button>
+      <button type="button" class="login__sobre" data-sobre>Conheça o Vard</button>
     </div>
   </main>`);
   const area = $('[data-modo]', raiz);
@@ -128,7 +129,8 @@ export function telaLogin(raiz) {
   raiz.querySelector('.login').addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b || abrirLegal(b)) return;
-    if (b.hasAttribute('data-sobre')) abrirFolha(html`${topoFolha('Sobre o Vard')}${conteudoSobre()}`, { rotulo: 'Sobre o Vard' });
+    if (b.hasAttribute('data-sobre') && aoApresentar) aoApresentar();
+    else if (b.hasAttribute('data-sobre')) abrirFolha(html`${topoFolha('Sobre o Vard')}${conteudoSobre()}`, { rotulo: 'Sobre o Vard' });
     else if (b.dataset.prov) comProvedor(b);
     else if (b.hasAttribute('data-criar')) mudar('criar');
     else if (b.hasAttribute('data-email')) mudar('entrar');
@@ -175,4 +177,5 @@ export function telaLogin(raiz) {
         ? 'Criar conta com e-mail ainda não está disponível. Use o Google.' : mensagemDeLogin(err));
     }
   });
+  return mudar;
 }
