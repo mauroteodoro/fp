@@ -3,8 +3,8 @@
 // com os passos e o mesmo celular mostra cada parte do app. Dá para passar com o
 // dedo, com os botões ou pelas setas, e quatro passos respondem ao toque. Cada passo
 // diz para que serve aquela parte e, na linha `como`, onde tocar para usar.
-// Aparece antes da conta, uma vez por aparelho, e na primeira vez vai até o fim,
-// sem Pular; quem já usou o Varde não vê. Os
+// Quem cria a conta vê até o fim, sem Pular, antes da configuração inicial. Antes
+// do login ela só abre se a pessoa pedir ("Conheça o Varde"), e aí dá para sair. Os
 // números são inventados (os do Simulador saem da conta de verdade) e nada daqui toca nos dados de ninguém.
 import { html, seguro, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -15,27 +15,15 @@ import { calcularFolha, entradaDoMes } from '../motor/holerite.js';
 import { CORES } from '../ui/cores-categorias.js';
 import { nomeMes } from '../motor/datas.js';
 import { logo, logotipo, PEDRAS } from '../ui/marca.js';
-import { instalado, ehIOS, ehCelular, faltaInstalar, instalaComToque, aoPoderInstalar, navegador } from '../ui/aparelho.js';
+import { instalado, ehCelular, faltaInstalar, instalaComToque, aoPoderInstalar, navegador } from '../ui/aparelho.js';
 import { botaoTema, ligarBotaoTema } from '../ui/botao-tema.js';
 import { fimDaAbertura } from '../ui/abertura.js';
 import { comoInstalar, tocarInstalar, instalarComAviso, dispensarInstalar } from './instalar.js';
 
-const VISTA = 'norte:entrada';
-/** Começou a primeira vez e não chegou ao fim: fechar o app no meio não livra de ver. */
+/** A conta recém-criada que ainda não viu até o fim: fechar o app no meio não livra. */
 const FALTA = 'norte:entrada-falta';
-// o que não prova que alguém já usou o app: nasce sozinho ou é de quem desenvolve
-const NAO_CONTA = ['norte:tema', 'norte:tema-auto', 'norte:sw', 'norte:instalar', VISTA, FALTA];
-
-export const marcarEntradaVista = () => { try { localStorage.setItem(VISTA, '1'); } catch { /* sem armazenamento */ } };
-const viu = () => { try { return !!localStorage.getItem(VISTA); } catch { return true; } };
-/** Aparelho em que o Varde nunca abriu uma conta. No ícone recém-criado do iPhone a memória é outra, mas a pessoa acabou de ver a apresentação no Safari. */
-const novo = (() => { // visto ao carregar: sem conta aberta, o app logo apaga o nome guardado
-  if (viu() || (ehIOS() && instalado())) return false;
-  try { return !!localStorage.getItem(FALTA) || !Object.keys(localStorage).some((k) => k.startsWith('norte:') && !NAO_CONTA.includes(k)); } catch { return false; }
-})();
-export const primeiraVez = () => novo && !viu();
-/** Conta criada num aparelho que nunca mostrou a apresentação (já era de alguém). */
-export const faltaApresentar = () => !viu() && !(ehIOS() && instalado());
+export const marcarApresentar = (uid) => { try { localStorage.setItem(FALTA, uid); } catch { /* sem armazenamento */ } };
+export const faltaApresentar = (uid) => { try { return localStorage.getItem(FALTA) === uid; } catch { return false; } };
 
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Os centavos menores, como no app. Só recebe número. */
@@ -157,10 +145,9 @@ const AVISOS = { id: 'avisos', titulo: ['Depois,', 'ligue os avisos'], texto: 'A
 
 let aberta = null;
 /** `aoCriar` e `aoEntrar`: para onde os botões do fim levam. `rever`: quem já tem conta só fecha.
- *  `obrigatoria`: a primeira vez, sem Pular nem Esc. */
+ *  `obrigatoria`: a de quem acabou de criar a conta, sem Pular nem Esc. */
 export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = false } = {}) {
   if (aberta) return;
-  if (obrigatoria) { try { localStorage.setItem(FALTA, '1'); } catch { /* sem armazenamento */ } }
   // no computador o passo de instalar fala do celular, com o caminho do iPhone e o do Android
   const passos = [...PASSOS, ...(!ehCelular() || faltaInstalar() ? [INSTALAR] : []), AVISOS];
   let qual = 'iphone';
@@ -307,8 +294,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     if (andando) return;
     andando = true;
     vez += 1;
-    marcarEntradaVista();
-    try { localStorage.removeItem(FALTA); } catch { /* sem armazenamento */ }
+    if (obrigatoria) { try { localStorage.removeItem(FALTA); } catch { /* sem armazenamento */ } }
     pararInstalar(); pararFilme();
     document.removeEventListener('keydown', tecla, true);
     document.documentElement.classList.remove('com-guia');

@@ -1,6 +1,7 @@
-// A apresentação de quem chega (telas/entrada.js): aparece uma vez, antes da conta;
-// passa com botão, dedo e seta; as cenas respondem ao toque; o último passo ensina a
-// instalar conforme o navegador; quem já usou o Varde não vê.
+// A apresentação (telas/entrada.js): quem cria a conta vê até o fim, sem Pular, antes da
+// configuração inicial; antes do login só abre se a pessoa pedir, e aí dá para sair.
+// Passa com botão, dedo e seta; as cenas respondem ao toque; um passo ensina a instalar
+// conforme o navegador; o tema troca ali mesmo.
 const { preparar } = require('./comum.cjs');
 
 const IPHONE = (v) => `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${v}.0 Mobile/15E148 Safari/604.1`;
@@ -8,13 +9,11 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
 
 (async () => {
   const t = await preparar(process.argv[2]);
-  const abrir = async (o) => {
-    // o init do comum marca como vista a cada carga; aqui a chave verdadeira é respeitada
-    const r = await t.abrir({ entrar: false, ...o, rotas: async (ctx) => { await ctx.addInitScript(() => {
-      const por = Storage.prototype.setItem; let primeira = true;
-      Storage.prototype.setItem = function (k, v) { if (k === 'norte:entrada' && primeira) { primeira = false; return; } por.call(this, k, v); };
-    }); await o.rotas?.(ctx); } });
-    return r.pg;
+  /** `conta`: acabou de criar a conta (a apresentação obrigatória). Sem ela: no login, pelo "Conheça o Varde". */
+  const abrir = async ({ conta, ...o }) => {
+    const { pg } = await t.abrir({ entrar: false, popup: conta ? 'nova' : undefined, ...o });
+    await pg.click(conta ? '[data-prov=google]' : '[data-sobre]');
+    return pg;
   };
   const passo = (pg) => pg.$eval('.entrada', (e) => e.dataset.passo);
   const assentar = (pg) => pg.waitForFunction(() => !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState !== 'finished'));
@@ -22,7 +21,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
 
   await Promise.all([['claro', 390, 844], ['escuro', 390, 844], ['claro', 320, 568], ['escuro', 360, 640], ['claro', 430, 932], ['claro', 768, 1024], ['claro', 1366, 768]].map(async ([tema, largura, altura]) => {
     const onde = `${tema}-${largura}`, celular = largura < 800;
-    const pg = await abrir({ tema, largura, altura, agente: celular ? IPHONE(27) : undefined });
+    const pg = await abrir({ conta: true, tema, largura, altura, agente: celular ? IPHONE(27) : undefined });
     await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1300);
     // primeira cena: nenhuma serra vaza por cima do chão e a base do marco encosta nele, dos dois lados
     if (celular) t.conferir(await pg.evaluate(() => {
@@ -68,6 +67,11 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
       }
       if (p === 'meses') { await pg.click('[data-mes="2"]'); t.conferir(/Em março.*Já tinhaR\$ 300Usa− R\$ 100Fica com= R\$ 200/.test(await t.texto(pg, '[data-mes-diz]')), `${onde}: mês`); }
       await assentar(pg);
+      // os quadrados da tela inicial: dentro do celular, sem um cobrir o outro (medidos sem o giro 3D)
+      if (p === 'avisos') t.conferir(await pg.evaluate(() => {
+        const grade = document.querySelector('.app-inicio'), l = [...grade.querySelectorAll('i')].map((e) => ({ x: e.offsetLeft - grade.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }));
+        return l.every((a, n) => a.x >= 0 && a.x + a.w <= grade.offsetWidth && l.slice(n + 1).every((b) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y));
+      }), `${onde}: quadrados uns sobre os outros`);
       await t.print(pg, `entrada-${onde}-${i}-${p}`);
       // nada da vez cobre a fala nem os botões, nem sai da tela
       const ruim = await pg.evaluate(() => {
@@ -96,18 +100,35 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     }
     await pg.click('[data-ent-seguir]');
     await pg.waitForSelector('.entrada', { state: 'detached' });
-    t.conferir(await pg.isVisible('.login'), `${onde}: não chegou à conta`);
-    t.conferir(await pg.evaluate(() => localStorage.getItem('norte:entrada') === '1'), `${onde}: não lembrou`);
-    // pelo login dá para rever; Já tenho conta leva a entrar
-    await pg.click('[data-sobre]'); await pg.waitForSelector('.ent--viva');
-    t.conferir(await t.texto(pg, '[data-ent-pular]') === 'Pular', `${onde}: quem pede para ver não consegue pular`);
-    await pg.click('[data-ent-outro]'); await pg.waitForSelector('.entrada', { state: 'detached' });
+    await pg.waitForSelector('[data-form-folha=regime]').catch(() => t.conferir(false, `${onde}: não abriu a configuração inicial`));
+    t.conferir(await pg.evaluate(() => !localStorage.getItem('norte:entrada-falta')), `${onde}: continuou devendo`);
     await pg.context().close();
   }));
 
+  // antes do login nada abre sozinho; quem pede para ver pode pular
+  {
+    const { pg, ctx } = await t.abrir({ entrar: false, agente: IPHONE(27) });
+    await pg.waitForTimeout(800);
+    t.conferir(!(await pg.$('.entrada')), 'abriu sozinha antes do login');
+    await pg.click('[data-sobre]'); await pg.waitForSelector('.ent--viva');
+    t.conferir(await t.texto(pg, '[data-ent-pular]') === 'Pular', 'quem pede para ver não consegue pular');
+    await pg.click('[data-ent-pular]'); await pg.waitForSelector('.entrada', { state: 'detached' });
+    await pg.click('[data-sobre]'); await pg.waitForSelector('.ent--viva');
+    await pg.click('[data-ent-outro]'); await pg.waitForSelector('.entrada', { state: 'detached' });
+    await ctx.close();
+  }
+
+  // conta criada que fechou o app no meio: na volta a apresentação está lá, ainda sem Pular
+  {
+    const { pg, ctx } = await t.abrir({ agente: IPHONE(27), rotas: (c) => c.addInitScript(() => localStorage.setItem('norte:entrada-falta', 'teste')) });
+    await pg.waitForSelector('.ent--viva').catch(() => t.conferir(false, 'não voltou para quem parou no meio'));
+    t.conferir(!(await pg.$('[data-ent-pular]')), 'na volta deixou pular');
+    await ctx.close();
+  }
+
   // dedo, setas, voltar e Pular
   {
-    const pg = await abrir({ agente: IPHONE(26) });
+    const pg = await abrir({ conta: true, agente: IPHONE(26) });
     await pg.waitForSelector('.ent--viva');
     const cdp = await pg.context().newCDPSession(pg);
     const arrastar = async (de, ate) => {
@@ -122,16 +143,12 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await arrastar(200, 170); t.conferir(await passo(pg) === 'oi' && await pg.$eval('.entrada', (e) => e.style.getPropertyValue('--n')) === '0', 'arrasto curto não voltou ao lugar');
     await pg.keyboard.press('ArrowRight'); t.conferir(await passo(pg) === 'saldo', 'seta');
     await pg.click('[data-ent-voltar]'); t.conferir(await passo(pg) === 'oi', 'voltar');
-    // fechar no meio não livra: na volta, a apresentação está lá, ainda sem Pular
-    await pg.evaluate(() => localStorage.setItem('norte:qualquer', '1'));
-    await pg.reload(); await pg.waitForSelector('.ent--viva');
-    t.conferir(!(await pg.$('[data-ent-pular]')), 'recarregar no meio deixou pular');
     await pg.context().close();
   }
 
   // trocar o tema nela: o sol se põe e a lua nasce; no computador, o passo de instalar fala do celular
   {
-    const pg = await abrir({ tema: 'claro', largura: 1366, altura: 768 });
+    const pg = await abrir({ conta: true, tema: 'claro', largura: 1366, altura: 768 });
     await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1500);
     const astros = () => pg.evaluate(() => ['.ent__sol', '.ent__lua'].map((s) => document.querySelector(s).getBoundingClientRect().top < innerHeight));
     t.conferir(String(await astros()) === 'true,false', `no claro: ${await astros()}`);
@@ -188,12 +205,5 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await ctx.close();
   }
 
-  // quem já usou o Varde neste aparelho não vê; e quem já entrou fica marcado
-  {
-    const pg = await abrir({ agente: IPHONE(27), rotas: (ctx) => ctx.addInitScript(() => localStorage.setItem('norte:nome', 'Mauro')) });
-    await pg.waitForTimeout(600);
-    t.conferir(!await pg.$('.entrada'), 'apareceu para quem já usava');
-    await pg.context().close();
-  }
   await t.terminar();
 })();

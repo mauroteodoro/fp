@@ -26,6 +26,7 @@ const { preparar } = require('./comum.cjs');
       }
       conferir(await pg.inputValue('[name=senha]') === 'segredo-longo', `${nome}: ler os termos apagou o que foi digitado`);
       await pg.click('.login [type=submit]'); await pg.waitForFunction(() => window.__dados['userData/novo']?.termos);
+      await t.passarApresentacao(pg);
       const { termos } = await raiz(pg, 'novo');
       conferir(/^\d{4}-\d\d-\d\d(-\d)?$/.test(termos.versao) && !Number.isNaN(Date.parse(termos.em)), `${nome}: aceite ${JSON.stringify(termos)}`);
       await pg.waitForTimeout(600);

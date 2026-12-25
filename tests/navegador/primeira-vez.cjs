@@ -22,7 +22,7 @@ const { preparar } = require('./comum.cjs');
   for (const [tema, largura, altura] of [['claro', 1536, 893], ['escuro', 1366, 650], ['claro', 390, 844], ['escuro', 320, 568]]) {
     const n = `${tema}-${largura}`, pc = largura > 1000;
     const { ctx, pg } = await t.abrir({ tema, largura, altura, entrar: false, popup: 'nova' });
-    await pg.click('[data-prov=google]');
+    await pg.click('[data-prov=google]'); await t.passarApresentacao(pg);
     const conferirLugar = async (id) => {
       await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(450);
       const r = await pg.$eval('.folha', (e) => { const x = e.getBoundingClientRect(); return { x: x.left + x.width / 2 - document.documentElement.clientWidth / 2, y: x.top + x.height / 2 - innerHeight / 2, base: innerHeight - x.bottom, topo: x.top }; });
