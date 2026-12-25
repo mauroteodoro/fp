@@ -62,7 +62,7 @@ export const apagarAtalho = (momento) => tela(html`
   ${voltar(48)}${cx(779, 141, 343, 132, 999, 'vidro', 'ip-vidro')}${tx('Selecionar', 951, 208, { meio: true, p: 500 })}
   ${tx('Todos os Atalhos', 48, 376, { t: 102, p: 700 })}
   ${cx(48, 463, 1074, 127, 999, 'campo')}${em(86, 496, tr('busca'))}${tx('Buscar', 168, 527, { cor: 'fraco' })}${em(1020, 492, tr('mic'))}
-  ${quadro(48, 700, 'laranja', 'sinoia', 'Varde')}${momento === 'segurar' ? html`${quadro(600, 700, 'verdeq', 'msg', seguro('Mensagem com<br>Última Imagem'))}${quadro(48, 1069, 'azulq', 'onda', 'Atalho do Shazam')}${anel(48, 700, 522, 336, 74)}` : ''}
+  ${quadro(48, 700, 'laranja', 'sinoia', 'Vard')}${momento === 'segurar' ? html`${quadro(600, 700, 'verdeq', 'msg', seguro('Mensagem com<br>Última Imagem'))}${quadro(48, 1069, 'azulq', 'onda', 'Atalho do Shazam')}${anel(48, 700, 522, 336, 74)}` : ''}
   ${momento === 'apagar' ? html`${cx(230, 1076, 750, 620, 110, 'menu', 'ip-vidro ip-menu')}${itemDoMenu(1160, 'renomear', 'Renomear')}${itemDoMenu(1286, 'duplicar', 'Duplicar')}${itemDoMenu(1412, 'enviar', 'Compartilhar')}
     ${cx(302, 1492, 606, 3, 0, 'fio')}${em(318, 1556, seguro('<svg class="ip-svg" width="64" height="64" viewBox="0 0 24 24" style="color:var(--ip-vermelho)"><path d="M4 6.500h16M9 6.500V4h6v2.500M6 6.500l1 14h10l1-14M10 10v7M14 10v7"/></svg>'))}${tx('Apagar', 420, 1590, { cor: 'vermelho' })}${anel(290, 1534, 630, 112, 40)}` : ''}${estado}`, 'ip-lisa');
 
@@ -104,7 +104,7 @@ export const esperar = (frase) => tela(html`${topoIA('Novo Atalho', false)}${luz
 
 /** O que a IA montou: o cartão com o resumo. */
 export const montado = (tocar = true) => tela(html`
-  ${voltar()}${tx('Varde', 477, 210, { p: 600 })}${cx(639, 182, 52, 52, 99, 'seta')}${em(648, 196, tr('baixo', 'fraco'))}
+  ${voltar()}${tx('Vard', 492, 210, { p: 600 })}${cx(624, 182, 52, 52, 99, 'seta')}${em(633, 196, tr('baixo', 'fraco'))}
   ${cx(737, 141, 373, 132, 999, 'vidro', 'ip-vidro')}${em(774, 171, tr('desfazer'))}${tx('Editar', 941, 210, { p: 500 })}
   <div class="ip-brilho"></div>${cx(96, 400, 978, 936, 220, 'cartaoia', 'ip-cartaoia')}
   ${em(224, 536, tr('sinoia', 'branco'))}${cx(792, 519, 162, 162, 999, 'tocaia', '', TOCAR)}
@@ -118,7 +118,7 @@ export const montado = (tocar = true) => tela(html`
 const cabecalho = (nome, icone) => html`<div class="ip-topo"></div>${voltar()}
   <span class="ip-nome">${icone ? ic(icone, 72) : html`<i class="ip-vard">${tr('sinoia', 'branco')}</i>`}<b>${nome}</b><i>${tr('baixo', 'fraco')}</i></span>${vidro(978, 141, 132, 'flor', 25, 25)}${estado}`;
 const cabNovo = cabecalho('Novo Atalho', 'app_atalho');
-const cabVard = cabecalho('Varde');
+const cabVard = cabecalho('Vard');
 const barra = (rodar = false, parar = false) => html`${cx(60, 2097, 1050, 375, 150, 'barra', 'ip-vidro')}${cx(495, 2116, 180, 12, 9, 'alca')}
   ${cx(120, 2151, 930, 132, 999, 'busca')}${em(158, 2186, tr('busca'))}${tx('Buscar', 240, 2220, { cor: 'fraco' })}${em(953, 2185, tr('mic'))}
   ${em(156, 2326, tr('desfazer'))}${em(352, 2326, tr('refazer', 'morto'))}${em(550, 2330, tr('info'))}${em(750, 2322, tr('compartilhar'))}${parar ? cx(952, 2338, 56, 56, 8, 'texto') : em(950, 2330, tr('rodar'))}${rodar ? anel(926, 2310, 114, 114) : ''}`;
@@ -206,8 +206,8 @@ export const rodar = () => pronto('', barra(true));
 /** O iPhone pergunta, na primeira vez, se o atalho pode falar com o endereço. */
 export const permitir = () => tela(html`<div class="ip-rolo" style="top:1102px">${enderecoEm(DO_VARD, { estilo: 'ip-url--rodando' })}</div>${barra(false, true)}
   <div class="ip-aviso">${cx(24, 135, 1122, 864, 150, 'aviso', 'ip-vidro')}${em(90, 189, ic('app_priv', 60))}${tx('Privacidade', 176, 220, { t: 45, p: 600, cor: 'fraco' })}
-  ${['Permitir que “Varde” se conecte a', `“${CASA}”?`].map((t, i) => tx(t, 585, 330 + i * 75, { t: 60, p: 600, meio: true }))}
-  ${['Isso pode permitir que “Varde”', 'compartilhe conteúdo com', `“${CASA}” e`, 'potencialmente outros sites.'].map((t, i) => tx(t, 585, 487 + i * 75, { t: 57, meio: true }))}
+  ${['Permitir que “Vard” se conecte a', `“${CASA}”?`].map((t, i) => tx(t, 585, 330 + i * 75, { t: 60, p: 600, meio: true }))}
+  ${['Isso pode permitir que “Vard”', 'compartilhe conteúdo com', `“${CASA}” e`, 'potencialmente outros sites.'].map((t, i) => tx(t, 585, 487 + i * 75, { t: 57, meio: true }))}
   ${cx(69, 792, 498, 162, 999, 'nao')}${tx('Não Permitir', 318, 874, { p: 500, meio: true })}${cx(603, 792, 498, 162, 999, 'azul')}${tx('Permitir', 852, 874, { p: 600, meio: true, cor: 'branco' })}
   ${anel(603, 792, 498, 162)}</div>${estado}`);
 /** Depois de rodar, a resposta aparece embaixo do endereço. */
@@ -221,10 +221,10 @@ export const respondeu = () => pronto('', barra(), html`${fio}<div class="ip-blo
 "2026-03-13T07:31:08.804868Z",
   "name" : "projects\\/</div>`, -158);
 
-// ---------- A notificação do banco e o Varde ----------
+// ---------- A notificação do banco e o Vard ----------
 
 const reais = (texto, x, y, t, estilo = {}) => tx(texto, x, y, { t, p: 500, ...estilo });
-/** A Carteira do Varde quando o banco avisa. `momento`: 'aviso' (o movimento para conferir),
+/** A Carteira do Vard quando o banco avisa. `momento`: 'aviso' (o movimento para conferir),
  *  'conferir' (a janela aberta) ou 'lancado' (o Pix já no saldo). Sem nome, só a saudação. */
 export const chegouNoVard = (nome, foto, banco, momento = 'aviso') => {
   const aviso = momento !== 'lancado', y = aviso ? 0 : -270; // lançado: o aviso some e a Carteira sobe

@@ -1,5 +1,5 @@
-// Com o app bloqueado, a palavra "Varde" da abertura sobe, diminui e para no lugar do
-// "Varde" da porta (PIN ou só o rosto): não some, não pula e não vira só o V.
+// Com o app bloqueado, a palavra "Vard" da abertura sobe, diminui e para no lugar do
+// "Vard" da porta (PIN ou só o rosto): não some, não pula e não vira só o V.
 // Uso: node tests/navegador/abertura-porta.cjs <saida>
 const { preparar } = require('./comum.cjs');
 
@@ -42,10 +42,10 @@ const { preparar } = require('./comum.cjs');
     const fim = caixas.at(-1), perto = (a, b, d = 2) => a && b && ['x', 'y', 'w', 'h'].every((k) => Math.abs(a[k] - b[k]) <= d);
     t.conferir(perto(fim, lugar, 3), `${nome}: a palavra parou em ${JSON.stringify(fim)}, e o lugar é ${JSON.stringify(lugar)}`);
     // de quando ela entra na faixa em diante: sempre inteira, só subindo, e sem pulo no fim
-    const inteira = caixas.findIndex((c, i) => i > 0 && c && c.w > 60 && c.h > 10 && Math.abs(c.w / c.h - 3.96) < 0.35);
+    const inteira = caixas.findIndex((c, i) => i > 0 && c && c.w > 60 && c.h > 10 && Math.abs(c.w / c.h - 3.1) < 0.35);
     const daqui = caixas.slice(inteira);
     t.conferir(inteira > 0 && daqui.length > 6, `${nome}: não vi a palavra subir (${caixas.length} quadros)`);
-    const some = daqui.findIndex((c) => !c || Math.abs(c.w / c.h - 3.96) > 0.4);
+    const some = daqui.findIndex((c) => !c || Math.abs(c.w / c.h - 3.1) > 0.4);
     t.conferir(some < 0, `${nome}: a palavra sumiu ou se desfez no quadro ${inteira + some}: ${JSON.stringify(daqui[some])}`);
     const pulo = daqui.findIndex((c, i) => i && c && daqui[i - 1] && c.y > daqui[i - 1].y + 2);
     t.conferir(pulo < 0, `${nome}: a palavra voltou para baixo no quadro ${inteira + pulo}`);

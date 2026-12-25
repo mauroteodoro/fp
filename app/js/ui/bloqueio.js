@@ -76,7 +76,7 @@ function teclado({ titulo, texto = '', aoCompletar, confere = false, biometria, 
     if (confere && pin.espera()) contar();
   }
   const rosto = async () => {
-    try { if (await pin.conferirBiometria()) { pin.marcarAberto(); aoRosto?.(); if (el.isConnected) fechar(); } } catch (e) { console.info('Varde: biometria', e?.name); }
+    try { if (await pin.conferirBiometria()) { pin.marcarAberto(); aoRosto?.(); if (el.isConnected) fechar(); } } catch (e) { console.info('Vard: biometria', e?.name); }
   };
   const tecla = (e) => {
     if (e.key === 'Tab') return;
@@ -110,7 +110,7 @@ function trancar({ comPin = pin.pinAbre() } = {}) {
   let avisou = false;
   const soRosto = !comPin;
   aberto = teclado({
-    titulo: soRosto ? 'Varde bloqueado' : 'Digite seu PIN', confere: !soRosto, soRosto,
+    titulo: soRosto ? 'Vard bloqueado' : 'Digite seu PIN', confere: !soRosto, soRosto,
     aoCompletar: async (n) => { if (!await pin.conferirPin(n)) return errado(); pin.marcarAberto(); return ''; },
     biometria: pin.usaBiometria(),
     lado: soRosto && pin.temPin() ? ['Usar o PIN', () => { aberto.fechar(); trancar({ comPin: true }); }] : [soRosto ? `Não consigo usar ${pin.artigoDaBiometria()}` : 'Esqueci o PIN', async ({ dizer }) => {
@@ -178,7 +178,7 @@ export function pedirPinNovo({ texto = `${pin.TAMANHO} números que só você sa
 /** O PIN abria o app, mas a memória deste ícone é nova: cria de novo ou fica sem. */
 export async function recriarPin() {
   if (!pin.faltaRecriarPin()) return;
-  pin.pedirPinParaAbrir(await pedirPinNovo({ texto: 'Você abria o Varde com PIN. Ele não sai do aparelho, então precisa ser criado de novo aqui.' }));
+  pin.pedirPinParaAbrir(await pedirPinNovo({ texto: 'Você abria o Vard com PIN. Ele não sai do aparelho, então precisa ser criado de novo aqui.' }));
 }
 
 /** Pede o PIN atual. Resolve verdadeiro se acertou. */
@@ -196,7 +196,7 @@ export function confirmarPin({ titulo = 'Digite o PIN atual', texto = '' } = {})
 
 /** Pede o rosto (ou a digital) na hora do toque. Resolve verdadeiro se conferiu. */
 export async function confirmarRosto() {
-  try { return await pin.conferirBiometria(); } catch (e) { console.info('Varde: biometria', e?.name); return false; }
+  try { return await pin.conferirBiometria(); } catch (e) { console.info('Vard: biometria', e?.name); return false; }
 }
 
 /** Antes de uma ação importante, o PIN de quem tem um. Ninguém é levado a criar ali: parecia um PIN que já existia. `para`: "Para apagar a conta". */

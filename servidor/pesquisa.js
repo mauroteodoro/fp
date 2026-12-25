@@ -1,4 +1,4 @@
-// A pesquisa de público (opcional), guardada longe das contas do Varde. Cada resposta
+// A pesquisa de público (opcional), guardada longe das contas do Vard. Cada resposta
 // é uma linha solta: o código dela sai de uma conta com um segredo deste servidor, o id
 // da pessoa e a pergunta. Assim não há nome, e-mail, id nem hora, e as respostas da
 // mesma pessoa não aparecem ligadas umas às outras; mas ela consegue rever, mudar e

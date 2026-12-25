@@ -1,6 +1,6 @@
 // A apresentação de quem chega (telas/entrada.js): aparece uma vez, antes da conta;
 // passa com botão, dedo e seta; as cenas respondem ao toque; o último passo ensina a
-// instalar conforme o navegador; quem já usou o Varde não vê.
+// instalar conforme o navegador; quem já usou o Vard não vê.
 const { preparar } = require('./comum.cjs');
 
 const IPHONE = (v) => `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/${v}.0 Mobile/15E148 Safari/604.1`;
@@ -165,7 +165,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await pg.context().close();
   }
 
-  // o filme do Safari na janela "Varde na tela inicial": os seis momentos, o toque dentro do quadro e tudo cabendo
+  // o filme do Safari na janela "Vard na tela inicial": os seis momentos, o toque dentro do quadro e tudo cabendo
   for (const [tema, largura, altura] of [['claro', 390, 700], ['escuro', 375, 560]]) {
     const { pg, ctx } = await t.abrir({ tema, largura, altura, tela: 'ajustes', agente: IPHONE(27) });
     await pg.evaluate(async () => (await import(new URL('js/telas/instalar.js', location.href))).abrirInstalar());
@@ -188,7 +188,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await ctx.close();
   }
 
-  // quem já usou o Varde neste aparelho não vê; e quem já entrou fica marcado
+  // quem já usou o Vard neste aparelho não vê; e quem já entrou fica marcado
   {
     const pg = await abrir({ agente: IPHONE(27), rotas: (ctx) => ctx.addInitScript(() => localStorage.setItem('norte:nome', 'Mauro')) });
     await pg.waitForTimeout(600);

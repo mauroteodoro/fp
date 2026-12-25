@@ -76,7 +76,7 @@ const TEXTOS = [
       if (!/13 de mar/.test(g.innerText) || !/289,00 de Isabella/.test(g.innerText)) n.push('faltou a data ou o Pix');
       return n.join(); });
     t.conferir(!demo, `demonstração ${largura}: ${demo}`);
-    for (const diz of ['O Varde já sabe', 'toque em Lançar', 'já está na sua Carteira']) {
+    for (const diz of ['O Vard já sabe', 'toque em Lançar', 'já está na sua Carteira']) {
       await pg.click('.filme'); await pg.waitForFunction((d) => document.querySelector('.guia__legenda').textContent.includes(d), diz, { timeout: 1500 });
       await pg.waitForTimeout(900); await t.print(pg, `demo-${tema}-${largura}-${diz.split(' ').at(-1)}`);
     }

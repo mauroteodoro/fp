@@ -75,7 +75,7 @@ export function abrirApagarConta(dados, { aoFechar } = {}) {
     dizer('');
     botao.disabled = true;
     try { await confirmarAcesso(jeito, senha); } catch (err) {
-      console.warn('Varde: confirmar para apagar', err?.code);
+      console.warn('Vard: confirmar para apagar', err?.code);
       dizer(jeito === 'senha' && ['auth/invalid-credential', 'auth/wrong-password'].includes(err?.code) ? 'Senha incorreta.' : mensagemDeLogin(err, jeito));
       botao.disabled = false;
       return;
@@ -101,10 +101,10 @@ async function apagar(dados) {
     montar(el, html`<span class="giro"></span><h2>Apagando sua conta</h2><p role="status" data-quanto>Não feche o app.</p>`);
     try {
       await apagarConta(dados, (n, total) => { if (total) el.querySelector('[data-quanto]').textContent = `Não feche o app. ${Math.round((n / total) * 100)}%`; });
-      montar(el, html`<h2>Conta apagada</h2><p>Não sobrou nenhum lançamento seu no Varde. Se quiser voltar, é só entrar: começa do zero.</p><button type="button" class="botao botao--branco" data-fim>Ir para o início</button>`);
+      montar(el, html`<h2>Conta apagada</h2><p>Não sobrou nenhum lançamento seu no Vard. Se quiser voltar, é só entrar: começa do zero.</p><button type="button" class="botao botao--branco" data-fim>Ir para o início</button>`);
       el.querySelector('[data-fim]').onclick = () => location.replace(location.pathname);
     } catch (erro) {
-      console.error('Varde: apagar a conta', erro);
+      console.error('Vard: apagar a conta', erro);
       montar(el, html`<h2>Não terminou de apagar</h2><p>Parte dos dados pode ter saído, mas a conta ainda existe. Confira a conexão e tente de novo.</p><button type="button" class="botao botao--branco" data-de-novo>Tentar de novo</button><button type="button" class="botao botao--fantasma" data-parar>Agora não</button>`);
       el.querySelector('[data-de-novo]').onclick = tentar;
       // recarrega: o que está na memória já não é o que está guardado

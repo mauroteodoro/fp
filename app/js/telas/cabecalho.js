@@ -17,7 +17,7 @@ const primeiroNome = (completo) => {
   return p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1);
 };
 
-const saudacao = (nome) => (nome ? `Olá, ${nome}!` : 'Varde');
+const saudacao = (nome) => (nome ? `Olá, ${nome}!` : 'Vard');
 
 /** "Olá, [primeiro nome]!" ao lado do círculo; sem nome (saiu da conta), o nome do app. */
 export function definirNome(raiz, completo) {

@@ -49,7 +49,7 @@ export function lembrar(dados, qual) {
     else if (qual && guardado) { novas.bloqueio = { ...antes.bloqueio }; delete novas.bloqueio[id]; }
   }
   if (JSON.stringify(novas) === JSON.stringify(antes)) return;
-  gravarRaiz(dados, { preferencias: novas }).catch((e) => console.warn('Varde: preferências', e?.code || e));
+  gravarRaiz(dados, { preferencias: novas }).catch((e) => console.warn('Vard: preferências', e?.code || e));
 }
 
 /** As escolhas (e o bloqueio) deste aparelho são de outra conta? Apagar a conta e criar de novo também dá outra. */

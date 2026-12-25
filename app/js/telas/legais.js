@@ -64,18 +64,18 @@ const mudanca = (m) => html`<li><p><b>${m.oQue}</b></p><p class="suave">${m.porq
 export function pedirAceite(dados) {
   const antes = versaoAceita(dados);
   const mudancas = antes ? mudancasAAceitar(antes) : [];
-  const folha = abrirFolha(html`${topoFolha('Termos do Varde')}
+  const folha = abrirFolha(html`${topoFolha('Termos do Vard')}
     ${antes ? html`<p class="folha__titulo">${mudancas.length === 1 ? 'Uma parte dos termos mudou' : 'Algumas partes dos termos mudaram'}</p>
     <p class="suave legal__pedido">Você concordou com a versão de ${dataDa(antes)}. O que mudou e precisa do seu aceite:</p>
     <ul class="legal__mudancas">${mudancas.map(mudanca)}</ul>`
-    : html`<p class="folha__titulo">O Varde agora tem Termos de Uso e Política de Privacidade</p>
+    : html`<p class="folha__titulo">O Vard agora tem Termos de Uso e Política de Privacidade</p>
     <p class="suave legal__pedido">Eles explicam o que o app faz, onde ficam os seus dados e como apagar tudo quando quiser. Ao tocar em Concordo, você confirma que tem 18 anos ou mais, concorda com os Termos e leu a Política.</p>`}
     <div class="folha__acoes">
       ${antes ? '' : html`<button type="button" class="botao botao--vidro" data-legal="termos">Ler os Termos de Uso</button>
       <button type="button" class="botao botao--vidro" data-legal="privacidade">Ler a Política de Privacidade</button>`}
       <button type="button" class="botao botao--branco" data-concordo>Concordo</button>
     </div>`, {
-    rotulo: 'Termos do Varde',
+    rotulo: 'Termos do Vard',
     aoClicar: (e) => {
       if (abrirLegal(e.target, { sobre: true })) return;
       if (!e.target.closest('[data-concordo]')) return;

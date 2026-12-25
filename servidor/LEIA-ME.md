@@ -1,4 +1,4 @@
-# Servidor de avisos do Varde
+# Servidor de avisos do Vard
 
 Põe no ícone do app quantos movimentos do banco faltam confirmar. Roda no plano
 grátis da Cloudflare (Workers + Durable Objects com SQLite); passou do limite do

@@ -1,10 +1,10 @@
 // A apresentação de quem chega (dez/2026, pedida pelo Mauro; a referência dele é o
-// Calen, com a cara do Varde): um caminho só, em que a paisagem do marco anda junto
+// Calen, com a cara do Vard): um caminho só, em que a paisagem do marco anda junto
 // com os passos e o mesmo celular mostra cada parte do app. Dá para passar com o
 // dedo, com os botões ou pelas setas, e quatro passos respondem ao toque. Cada passo
 // diz para que serve aquela parte e, na linha `como`, onde tocar para usar.
 // Aparece antes da conta, uma vez por aparelho, e na primeira vez vai até o fim,
-// sem Pular; quem já usou o Varde não vê. Os
+// sem Pular; quem já usou o Vard não vê. Os
 // números são inventados (os do Simulador saem da conta de verdade) e nada daqui toca nos dados de ninguém.
 import { html, seguro, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -28,7 +28,7 @@ const NAO_CONTA = ['norte:tema', 'norte:tema-auto', 'norte:sw', 'norte:instalar'
 
 export const marcarEntradaVista = () => { try { localStorage.setItem(VISTA, '1'); } catch { /* sem armazenamento */ } };
 const viu = () => { try { return !!localStorage.getItem(VISTA); } catch { return true; } };
-/** Aparelho em que o Varde nunca abriu uma conta. No ícone recém-criado do iPhone a memória é outra, mas a pessoa acabou de ver a apresentação no Safari. */
+/** Aparelho em que o Vard nunca abriu uma conta. No ícone recém-criado do iPhone a memória é outra, mas a pessoa acabou de ver a apresentação no Safari. */
 const novo = (() => { // visto ao carregar: sem conta aberta, o app logo apaga o nome guardado
   if (viu() || (ehIOS() && instalado())) return false;
   try { return !!localStorage.getItem(FALTA) || !Object.keys(localStorage).some((k) => k.startsWith('norte:') && !NAO_CONTA.includes(k)); } catch { return false; }
@@ -109,15 +109,15 @@ const PASSOS = [
       <div><span><small>Livre</small><b>R$ 4.010,30</b></span><span><small>Guardado</small><b>R$ 2.700,00</b></span>${icone('seta', 16)}</div></div>
       <ul class="app-bancos">${bancoNoApp('itau', 'Itaú', '2.830,30')}${bancoNoApp('nubank', 'Nubank', '1.180,00')}${bancoNoApp('mp', 'Mercado Pago', '2.700,00')}${bancoNoApp('inter', 'Inter', '0,00')}</ul>`),
     solto: () => html`<div class="ent-cartao ent-gastar"><i>${icone('pagar', 20)}</i><span><small>Pode gastar</small><b>R$ 640,00</b></span></div>` },
-  { id: 'logos', titulo: ['Seus bancos', 'e suas lojas'], texto: 'O Varde reconhece e mostra o logo de cada banco e de cada loja.', como: ['movimentos', 'Veja no Extrato'],
+  { id: 'logos', titulo: ['Seus bancos', 'e suas lojas'], texto: 'O Vard reconhece e mostra o logo de cada banco e de cada loja.', como: ['movimentos', 'Veja no Extrato'],
     tela: () => comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['mercado-livre', 'Mercado Livre', 'Compras · Itaú', '129,90'], ['netflix', 'Netflix', 'Lazer · Nubank', '44,90', '', '12', 'qui'], ['shopee', 'Shopee', 'Compras · Mercado Pago', '58,70', '', '11', 'qua'], ['spotify', 'Spotify', 'Lazer · Nubank', '23,90', '', '10', 'ter'], ['amazon', 'Amazon', 'Compras · Itaú', '89,00', '', '9', 'seg']].map(noExtrato)}</ul>`),
     solto: () => html`<div class="ent-cartao ent-logos" aria-hidden="true"><div>${[...LOGOS, ...LOGOS].map((id) => selo(id))}</div></div>` },
-  { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Comprou, pagou ou recebeu? Diga em voz alta e o Varde preenche para você.', como: ['microfone', 'Toque no + e em Lançar falando'],
+  { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Comprou, pagou ou recebeu? Diga em voz alta e o Vard preenche para você.', como: ['microfone', 'Toque no + e em Lançar falando'],
     tela: () => janelaNoApp('Novo gasto', html`<div class="ent-voz"><p data-frase><span class="ent-voz__dica">Toque e fale o que você comprou</span></p>
       <div class="ent-voz__onda" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => html`<i style="--i:${i};--h:${(0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}"></i>`)}</div></div>`),
     solto: () => html`<button type="button" class="ent-mic" data-falar-demo aria-label="Ouvir um exemplo">${icone('microfone', 30)}</button>
       <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Categoria', 'Casa'], ['Subcategoria', 'Eletrodomésticos']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
-  { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'No iPhone, a compra chega preenchida. O Varde não pede a senha do banco.', como: ['sino', 'Só no iPhone: Mais, Ajustes'],
+  { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'No iPhone, a compra chega preenchida. O Vard não pede a senha do banco.', como: ['sino', 'Só no iPhone: Mais, Ajustes'],
     tela: () => html`<div class="ent-trava"><small>sexta-feira, 13 de março</small><strong>9:41</strong></div>
       <div class="ent-extrato">${comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['ifood', 'iFood', 'Alimentação · Nubank', '32,90', 'ent-nova'], ['uber', 'Uber', 'Transporte · Nubank', '18,40']].map(noExtrato)}
         <li class="entrou"><i>${icone('entrada', 18)}<small><b>13</b> sex</small></i><span><b>Salário</b><small>Itaú</small></span><span><b>+R$ 2.663,32</b><em>${icone('pagar', 12)}Recebido</em></span></li></ul>`)}</div>`,
@@ -130,7 +130,7 @@ const PASSOS = [
   { id: 'sobra', titulo: ['Salário, vale', 'ou férias'], texto: 'Você diz de onde sai cada gasto e vê quanto ainda sobra de cada dinheiro.', como: ['banco', 'Na Carteira, em Sobra'],
     tela: () => comoNoApp('Carteira', 'carteira', html`<h3>Sobra em março</h3><ul class="app-sobras">${SOBRAS.map((x, i) => html`<li data-sobra-cartao="${i}"><b>${x.nome}</b><b>R$ ${inteiro(x.sobra)},00</b><u><i style="width:${Math.round((x.sobra / x.entrou) * 100)}%"></i></u></li>`)}</ul>`),
     solto: () => html`<div class="ent-cartao ent-meses"><p data-sobra-diz aria-live="polite"></p><div class="ent-tres">${SOBRAS.map((x, i) => html`<button type="button" data-sobra="${i}" aria-pressed="false">${x.nome}</button>`)}</div></div>` },
-  { id: 'meses', titulo: ['Veja os próximos', 'meses hoje'], texto: 'O Varde mostra quanto deve sobrar em cada mês e avisa cedo se algum for apertar, para você se organizar antes.', como: ['calendario', 'Na Carteira: Próximos meses'],
+  { id: 'meses', titulo: ['Veja os próximos', 'meses hoje'], texto: 'O Vard mostra quanto deve sobrar em cada mês e avisa cedo se algum for apertar, para você se organizar antes.', como: ['calendario', 'Na Carteira: Próximos meses'],
     tela: () => janelaNoApp('Próximos meses', html`<ul class="app-meses">${MESES.map((m, i) => { const nome = NOMES[m.nome]; return html`<li data-linha-mes="${i}"><b>${nome.charAt(0).toUpperCase() + nome.slice(1)}</b><b>R$ ${real(m.soma)}</b><small>${m.sobra < 0 ? `Gasta R$ ${-m.sobra} a mais do que entra` : `Sobra R$ ${m.sobra} no mês`}</small></li>`; })}</ul>`),
     solto: () => html`<div class="ent-cartao ent-meses"><p data-mes-diz aria-live="polite"></p>
       <div>${MESES.map((m, i) => html`<button type="button" data-mes="${i}" aria-pressed="false" aria-label="${NOMES[m.nome]}"><i class="${m.sobra < 0 ? 'falta' : ''}" style="--v:${Math.abs(m.sobra) / 250}"></i><span>${m.nome}</span></button>`)}</div></div>` },
@@ -146,10 +146,10 @@ const PASSOS = [
         <ul class="app-medalhas">${[['mais', 'Primeiro passo'], ['calendario', 'Semana firme'], ['alvo', 'Com meta']].map(([ic, nome]) => html`<li><i>${icone(ic, 24)}</i>${nome}</li>`)}</ul></div></div>`),
     solto: () => html`<div class="ent-cartao ent-dois">${[['renda', 'Renda fixa'], ['bolsa', 'Bolsa'], ['conquistas', 'Conquistas']].map(([id, nome]) => html`<button type="button" data-ver="${id}" aria-pressed="false">${nome}</button>`)}</div>` },
 ];
-const INSTALAR = { id: 'instalar', titulo: ['Deixe o Varde', 'à mão'], texto: 'É o melhor jeito de usar: abre com um toque, em tela cheia.' };
-/** Os quadrados dos outros apps, com o do Varde no meio deles e o número do que falta confirmar. */
-const telaInicial = () => html`<div class="app-inicio">${Array.from({ length: 12 }, (_, i) => (i === 1 ? html`<span class="varde"><i>${logo(34)}<b>2</b></i>Varde</span>` : html`<span><i></i></span>`))}</div>`;
-const AVISOS = { id: 'avisos', titulo: ['Depois,', 'ligue os avisos'], texto: 'Abra o Varde pelo ícone e ligue as notificações do banco e o número no ícone.', como: ['sino', 'Mais, Ajustes, Notificações do banco'],
+const INSTALAR = { id: 'instalar', titulo: ['Deixe o Vard', 'à mão'], texto: 'É o melhor jeito de usar: abre com um toque, em tela cheia.' };
+/** Os quadrados dos outros apps, com o do Vard no meio deles e o número do que falta confirmar. */
+const telaInicial = () => html`<div class="app-inicio">${Array.from({ length: 12 }, (_, i) => (i === 1 ? html`<span class="varde"><i>${logo(34)}<b>2</b></i>Vard</span>` : html`<span><i></i></span>`))}</div>`;
+const AVISOS = { id: 'avisos', titulo: ['Depois,', 'ligue os avisos'], texto: 'Abra o Vard pelo ícone e ligue as notificações do banco e o número no ícone.', como: ['sino', 'Mais, Ajustes, Notificações do banco'],
   tela: telaInicial,
   solto: () => html`<dl class="ent-cartao ent-onde">${[['No iPhone', 'Número no ícone do app'], ['No Android', 'Um aviso no celular, com o MacroDroid']].map(([t, v]) => html`<div><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` };
 
@@ -168,7 +168,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
   el.className = 'entrada';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', 'Conheça o Varde');
+  el.setAttribute('aria-label', 'Conheça o Vard');
   const comTela = passos.filter((p) => p.tela);
   montar(el, html`
     <div class="ent__cena" aria-hidden="true"><i class="ent__sol"></i><i class="ent__lua"></i>${SERRAS.map(serra)}</div>
@@ -263,14 +263,14 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
     if (!area) return;
     montar(area, !ehCelular() ? html`<div class="ent__qual" role="group" aria-label="Seu celular">${[['iphone', 'iPhone'], ['android', 'Android']].map(([id, nome]) => html`<button type="button" data-qual="${id}" aria-pressed="${String(id === qual)}">${nome}</button>`)}</div>
         <p class="ent__onde">No celular, abra <b>${location.host}${location.pathname.replace(/index\.html$/, '')}</b> no ${qual === 'iphone' ? 'Safari' : 'Chrome'}.</p>${comoInstalar(qual === 'iphone' ? 'safari-27' : 'chrome')}`
-      : instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Varde pelo ícone.</p>` : comoInstalar(navegador()));
+      : instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Vard pelo ícone.</p>` : comoInstalar(navegador()));
     area.parentElement.classList.toggle('ent__instalar--filme', !!area.querySelector('.inst__filme'));
     if (passos[n] === INSTALAR) pararFilme = tocarInstalar(area);
     if (passos[n] === INSTALAR) rotular();
   }
   function rotular() {
     const comToque = passos[n] === INSTALAR && instalaComToque();
-    q('[data-ent-seguir] .rot').textContent = n === 0 ? 'Conhecer o Varde' : comToque ? 'Instalar o Varde' : !ultimo() ? 'Continuar' : rever ? 'Concluir' : 'Criar minha conta';
+    q('[data-ent-seguir] .rot').textContent = n === 0 ? 'Conhecer o Vard' : comToque ? 'Instalar o Vard' : !ultimo() ? 'Continuar' : rever ? 'Concluir' : 'Criar minha conta';
     const outro = q('[data-ent-outro]');
     outro.textContent = comToque ? 'Continuar sem instalar' : !rever && (ultimo() || (n === 0 && !obrigatoria)) ? 'Já tenho conta' : '';
     outro.hidden = !outro.textContent;
@@ -389,6 +389,6 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, obrigatoria = f
   ligarBotaoTema(el);
   document.body.append(el);
   aberta = el;
-  // com a cena da abertura, a palavra "Varde" pousa no alto; só então o marco se ergue
+  // com a cena da abertura, a palavra "Vard" pousa no alto; só então o marco se ergue
   fimDaAbertura().then(() => requestAnimationFrame(() => el.classList.add('ent--viva')));
 }

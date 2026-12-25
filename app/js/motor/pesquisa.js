@@ -18,7 +18,7 @@ export const LISTAS = {
 };
 /** Perguntas de escrever, e quem responde a cada uma. */
 const DE_ESCREVER = { empresa: (r) => r.trabalho === 'clt', cargo: (r) => r.trabalho === 'clt', cidade: () => true };
-export const PERGUNTAS = { trabalho: 'Situação de trabalho', empresa: 'Empresa', cargo: 'Cargo', ramo: 'Ramo', idade: 'Faixa de idade', cidade: 'Cidade', conheceu: 'Como conheceu o Varde', objetivo: 'Principal motivo', antes: 'Como controlava antes' };
+export const PERGUNTAS = { trabalho: 'Situação de trabalho', empresa: 'Empresa', cargo: 'Cargo', ramo: 'Ramo', idade: 'Faixa de idade', cidade: 'Cidade', conheceu: 'Como conheceu o Vard', objetivo: 'Principal motivo', antes: 'Como controlava antes' };
 export const TAMANHO = 60;
 
 const arrumar = (t) => String(t ?? '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, TAMANHO);

@@ -7,7 +7,7 @@
 // O que chega: a conversa, a fala e os números que o app montou no aparelho. Nada é
 // guardado nem registrado aqui, e a Cloudflare não treina modelos com isso
 // (developers.cloudflare.com/workers-ai/privacy). Só quem está na própria conta
-// do Varde consegue usar. As instruções e as ferramentas moram aqui, para este
+// do Vard consegue usar. As instruções e as ferramentas moram aqui, para este
 // endereço não virar uma IA aberta para outros usos.
 import { cotacoes, logo } from './bolsa.js';
 import { atenderPesquisa } from './pesquisa.js';
@@ -42,7 +42,7 @@ async function chaveDoGoogle(kid) {
   return chaves[kid] || null;
 }
 
-/** O que o crachá diz ({ sub, email… }), ou null se ele não for do Varde, não valer mais ou for falso. */
+/** O que o crachá diz ({ sub, email… }), ou null se ele não for do Vard, não valer mais ou for falso. */
 export async function lerCracha(token, { agora = Date.now(), chave = chaveDoGoogle } = {}) {
   try {
     const [a, b, c] = String(token || '').split('.');
@@ -96,7 +96,7 @@ const APP = `Como o app funciona, para explicar quando perguntarem:
 const APP_CURTO = 'O app tem Carteira, Extrato, "+" (lançar), Simulador e Mais (Análise, Calendário, Investimentos, Contas, Cartões, Metas, Ajustes, Assistente). Perfil: tocar na foto.';
 
 function instrucao({ tom, hoje, contexto, app }) {
-  return `Você é o assistente de finanças pessoais de um aplicativo chamado Varde. Varde é o nome do aplicativo, não o seu: você não tem nome, é "o assistente". Responda em português do Brasil, direto e curto (até 5 frases), sem markdown, sem tabelas. ${TOM[tom] || TOM.acolhedor}
+  return `Você é o assistente de finanças pessoais de um aplicativo chamado Vard. Vard é o nome do aplicativo, não o seu: você não tem nome, é "o assistente". Responda em português do Brasil, direto e curto (até 5 frases), sem markdown, sem tabelas. ${TOM[tom] || TOM.acolhedor}
 Hoje é ${hoje}.
 Regras:
 - Use só números da situação abaixo ou das ferramentas. Nunca invente nem chute. Responda exatamente o que foi perguntado, com o número na primeira frase.

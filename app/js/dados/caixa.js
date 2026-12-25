@@ -1,6 +1,6 @@
 // A caixa das notificações do banco: o app Atalhos do iPhone (ou o MacroDroid, no Android) deixa o texto em
 //   caixa/{uid}/{chave}/{item} = { texto }
-// e o Varde lê, mostra para confirmar e apaga. A chave é sorteada, fica no
+// e o Vard lê, mostra para confirmar e apaga. A chave é sorteada, fica no
 // documento da pessoa e só serve para deixar textos, nunca para ler dados. As
 // regras que o Firestore precisa ter estão em firestore-caixa.rules.
 import { usuarioAtual, enderecoDocumentos, escrever } from '../firebase.js';

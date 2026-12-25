@@ -11,18 +11,18 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
-  { versao: '2026-12-25-6', texto: 'privacidade', secao: 'Que dados o Varde guarda',
+  { versao: '2026-12-25-6', texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'O servidor conta quanto da IA cada conta usou no dia, sem nome nem e-mail.',
     porque: 'Para dividir a cota por igual e mostrar quanto resta a você.' },
   { versao: '2026-12-25-5', texto: 'privacidade', secao: 'O que fica no seu aparelho',
     oQue: 'Suas últimas 20 conversas com o assistente ficam guardadas no aparelho.',
     porque: 'Para você rever e continuar de onde parou.' },
-  { versao: '2026-12-25-4', texto: 'privacidade', secao: 'Que dados o Varde guarda',
+  { versao: '2026-12-25-4', texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'Suas escolhas nos Ajustes (tema, jeito do assistente, Face ID ligado) ficam guardadas na sua conta.',
     porque: 'Para não se perderem quando você troca de ícone ou de aparelho.' },
   { versao: '2026-12-25-3', aceite: true, texto: 'privacidade', secao: 'Notificações do banco',
-    oQue: 'No Android, quem manda as notificações do banco ao Varde é o MacroDroid, um app de outra empresa.',
-    porque: 'Porque o Varde passou a ler as notificações também no Android. Só vale se você ligar essa função.' },
+    oQue: 'No Android, quem manda as notificações do banco ao Vard é o MacroDroid, um app de outra empresa.',
+    porque: 'Porque o Vard passou a ler as notificações também no Android. Só vale se você ligar essa função.' },
   { versao: '2026-12-25-2', aceite: true, texto: 'privacidade', secao: 'O assistente e a sua voz',
     oQue: 'Ao lançar falando, o áudio vai para a Cloudflare só para virar texto.',
     porque: 'Para o app entender melhor o que você fala. O áudio não fica guardado.' },
@@ -40,7 +40,7 @@ export const maior = (a, b) => (!b || (a && maisNova(a, b)) ? a : b) || '';
 /** O que mudou depois da versão que a pessoa aceitou e precisa do aceite dela. */
 export const mudancasAAceitar = (aceita, mudancas = MUDANCAS) => mudancas.filter((m) => m.aceite && maisNova(m.versao, aceita));
 
-/** Quem responde pelo Varde. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
+/** Quem responde pelo Vard. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
 export const RESPONSAVEL = { nome: 'Mauro Teodoro dos Santos Júnior', documento: '', email: 'mauroteojunior@gmail.com' };
 
 const quem = [RESPONSAVEL.nome || '[a preencher: nome do responsável]', RESPONSAVEL.documento].filter(Boolean).join(', ');
@@ -49,23 +49,23 @@ const email = RESPONSAVEL.email || '[a preencher: e-mail de contato]';
 export const TERMOS = {
   titulo: 'Termos de Uso',
   resumo: [
-    'O Varde ajuda você a organizar o seu dinheiro. Ele não é banco e não movimenta nada.',
+    'O Vard ajuda você a organizar o seu dinheiro. Ele não é banco e não movimenta nada.',
     'Salário, projeções e respostas do assistente são estimativas. Confira antes de decidir.',
     'O que você registra é seu. Dá para baixar uma cópia ou apagar a conta quando quiser.',
-    'O Varde é para maiores de 18 anos.',
+    'O Vard é para maiores de 18 anos.',
   ],
   secoes: [
-    ['Quem oferece o Varde', [
-      `O Varde é oferecido por ${quem}, que nestes termos aparece como "nós". Para falar com a gente, escreva para ${email}.`,
+    ['Quem oferece o Vard', [
+      `O Vard é oferecido por ${quem}, que nestes termos aparece como "nós". Para falar com a gente, escreva para ${email}.`,
     ]],
     ['Quando estes termos valem', [
       'Ao criar uma conta ou entrar com o Google, você concorda com estes Termos de Uso e confirma que leu a Política de Privacidade. Guardamos na sua conta a data e a versão que você aceitou.',
       'Se você não concorda, não crie a conta. Se já criou, pode apagá-la em Ajustes.',
     ]],
-    ['O que o Varde faz', [
-      'O Varde é uma ferramenta de organização financeira pessoal. Nele você registra contas, cartões, gastos, recebimentos, metas e comprovantes, simula o salário e vê projeções dos próximos meses.',
+    ['O que o Vard faz', [
+      'O Vard é uma ferramenta de organização financeira pessoal. Nele você registra contas, cartões, gastos, recebimentos, metas e comprovantes, simula o salário e vê projeções dos próximos meses.',
     ]],
-    ['O que o Varde não é', [
+    ['O que o Vard não é', [
       [
         'Não é banco, corretora nem instituição de pagamento. Não guarda dinheiro, não faz pagamentos nem transferências.',
         'Não se conecta às suas contas e nunca pede senha de banco. Os saldos são os que você informa e podem ser diferentes dos reais.',
@@ -82,27 +82,27 @@ export const TERMOS = {
       'A inteligência artificial pode ser desligada em Ajustes.',
     ]],
     ['Sua conta', [
-      'Para usar o Varde você precisa ter 18 anos ou mais e informar dados verdadeiros. A conta é pessoal.',
-      'Cuide da sua senha e do acesso ao seu aparelho. O PIN e a biometria do Varde bloqueiam a tela do app naquele aparelho; não substituem o bloqueio do próprio celular. Se desconfiar que alguém entrou na sua conta, troque a senha e avise a gente.',
+      'Para usar o Vard você precisa ter 18 anos ou mais e informar dados verdadeiros. A conta é pessoal.',
+      'Cuide da sua senha e do acesso ao seu aparelho. O PIN e a biometria do Vard bloqueiam a tela do app naquele aparelho; não substituem o bloqueio do próprio celular. Se desconfiar que alguém entrou na sua conta, troque a senha e avise a gente.',
     ]],
     ['O que você registra', [
-      'Os dados e os comprovantes que você coloca no Varde continuam sendo seus. Você nos autoriza a guardá-los e processá-los só para o app funcionar para você, como explica a Política de Privacidade.',
+      'Os dados e os comprovantes que você coloca no Vard continuam sendo seus. Você nos autoriza a guardá-los e processá-los só para o app funcionar para você, como explica a Política de Privacidade.',
       'Ao registrar algo sobre outra pessoa, coloque só o necessário.',
     ]],
     ['Uso correto', [
-      'Ao usar o Varde, você concorda em não:',
+      'Ao usar o Vard, você concorda em não:',
       [
         'usar o app para atividade ilegal ou para enganar alguém;',
         'tentar entrar na conta ou nos dados de outra pessoa;',
         'atacar, sobrecarregar ou burlar as proteções do app;',
-        'copiar, revender ou criar um produto a partir do código ou do visual do Varde sem autorização por escrito.',
+        'copiar, revender ou criar um produto a partir do código ou do visual do Vard sem autorização por escrito.',
       ],
     ]],
     ['Marca e código', [
-      'O nome, o visual, os textos e o código do Varde são protegidos por lei. Você recebe o direito de usar o app, pessoal e que não pode ser transferido, enquanto tiver a conta.',
+      'O nome, o visual, os textos e o código do Vard são protegidos por lei. Você recebe o direito de usar o app, pessoal e que não pode ser transferido, enquanto tiver a conta.',
     ]],
     ['Preço', [
-      'Hoje o Varde é gratuito. Se um dia houver plano ou função paga, você será avisado antes e nada será cobrado sem você contratar.',
+      'Hoje o Vard é gratuito. Se um dia houver plano ou função paga, você será avisado antes e nada será cobrado sem você contratar.',
     ]],
     ['Funcionamento e cópias', [
       'Trabalhamos para o app funcionar bem, mas ele depende da internet e de serviços de outras empresas, e pode ter falhas, pausas ou mudanças. Se uma função importante for encerrada, avisaremos com antecedência sempre que possível.',
@@ -129,7 +129,7 @@ export const PRIVACIDADE = {
   titulo: 'Política de Privacidade',
   resumo: [
     'Usamos os seus dados para o app funcionar. Não vendemos, não mostramos anúncios e não rastreamos você.',
-    'Os registros ficam no Firebase, do Google. O responsável pelo Varde administra esse banco de dados e tem meios técnicos de acessá-los.',
+    'Os registros ficam no Firebase, do Google. O responsável pelo Vard administra esse banco de dados e tem meios técnicos de acessá-los.',
     'O assistente usa inteligência artificial da Cloudflare. Dá para desligar.',
     'A pesquisa de público é opcional, começa desligada e não envia nome, e-mail nem valores.',
     'Você pode corrigir, baixar ou apagar os seus dados no próprio app.',
@@ -138,7 +138,7 @@ export const PRIVACIDADE = {
     ['Quem cuida dos seus dados', [
       `O controlador dos seus dados, segundo a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018), é ${quem}. O canal para qualquer assunto de privacidade é ${email}.`,
     ]],
-    ['Que dados o Varde guarda', [
+    ['Que dados o Vard guarda', [
       [
         'Conta: nome, e-mail, foto (se você usar o Google ou escolher uma) e a data em que aceitou os termos. A senha é cuidada pelo Google Firebase e nós não a vemos.',
         'Perfil de trabalho: tipo de contrato (o atual e os anteriores), salário ou ganhos, profissão (se você informar), jornada, cidade, vale, adicionais, dependentes, descontos e regras da empresa.',
@@ -152,7 +152,7 @@ export const PRIVACIDADE = {
       'Alguns registros podem revelar assuntos delicados, como gastos com saúde, doações religiosas ou pensão. Registrar ou não é escolha sua, e usamos isso só para mostrar as suas finanças a você.',
     ]],
     ['O que fica no seu aparelho', [
-      'O PIN (guardado embaralhado) e o que o assistente aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Varde nunca os recebe.',
+      'O PIN (guardado embaralhado) e o que o assistente aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Vard nunca os recebe.',
       'As últimas 20 conversas com o assistente também ficam só no aparelho, sem criptografia própria. Você apaga quando quiser, no próprio assistente, e elas somem quando você sai ou apaga a conta.',
       'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus dados (nome, e-mail, foto, perfil, salário, metas, cartões, lançamentos, contas e categorias), para o app abrir mais rápido e funcionar sem internet. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
       'O app usa o armazenamento do navegador para funcionar. Não usa cookies de propaganda nem ferramentas que medem o seu comportamento.',
@@ -167,7 +167,7 @@ export const PRIVACIDADE = {
       'Não usamos os seus dados para publicidade e não tomamos decisões automáticas que afetem os seus direitos.',
     ]],
     ['Quem pode acessar', [
-      'Seus registros são protegidos por login e não aparecem para outros usuários. O responsável pelo Varde administra o banco de dados e, por isso, tem meios técnicos de acessar o que está guardado nele. Esse acesso só deve acontecer para manter o app, corrigir um problema, atender a um pedido seu ou cumprir a lei.',
+      'Seus registros são protegidos por login e não aparecem para outros usuários. O responsável pelo Vard administra o banco de dados e, por isso, tem meios técnicos de acessar o que está guardado nele. Esse acesso só deve acontecer para manter o app, corrigir um problema, atender a um pedido seu ou cumprir a lei.',
       'Não vendemos nem alugamos dados. Eles passam pelas empresas abaixo, que prestam serviço para o app funcionar:',
       [
         'Google (Firebase): login, banco de dados e comprovantes.',
@@ -175,23 +175,23 @@ export const PRIVACIDADE = {
         'Apple, Google, Mozilla ou Microsoft: entrega do número no ícone do app, se você ligar essa função.',
       ],
       'O app também consulta taxas no Banco Central, sem enviar nenhum dado seu.',
-      'Se você abrir a Bolsa, em Investimentos, os gráficos são carregados pelo seu aparelho direto da TradingView, uma empresa de fora do Brasil. Ela recebe o endereço IP, o endereço da página e o papel que está no gráfico, e segue a política de privacidade dela. O Varde não envia a ela seu nome, seu e-mail nem seus registros. Os preços da B3 vêm da brapi.dev pelo nosso servidor, e ela não recebe nada seu.',
+      'Se você abrir a Bolsa, em Investimentos, os gráficos são carregados pelo seu aparelho direto da TradingView, uma empresa de fora do Brasil. Ela recebe o endereço IP, o endereço da página e o papel que está no gráfico, e segue a política de privacidade dela. O Vard não envia a ela seu nome, seu e-mail nem seus registros. Os preços da B3 vêm da brapi.dev pelo nosso servidor, e ela não recebe nada seu.',
       'Esses serviços também registram dados técnicos de acesso, como endereço IP e horário, para segurança e funcionamento.',
     ]],
     ['O assistente e a sua voz', [
       'Quando o app não sabe responder sozinho, a sua pergunta segue para a inteligência artificial da Cloudflare com o resumo financeiro necessário: saldos, gastos por categoria, contas a pagar, faturas, metas e a profissão, se você informou. Seu nome de cadastro e seu e-mail não vão junto. Nomes que você escreveu em perguntas, contas ou lançamentos podem ir.',
-      'Se você falar com o assistente ou lançar falando, o áudio vai para a Cloudflare só para virar texto. O Varde não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
+      'Se você falar com o assistente ou lançar falando, o áudio vai para a Cloudflare só para virar texto. O Vard não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
       'Para desligar a inteligência artificial: Ajustes, IA no assistente.',
       'No lançamento falado ou ditado, o texto pode voltar à inteligência artificial da Cloudflare quando a descrição ou a observação precisa de correção. Vai só o que você disse, sem saldos nem outros lançamentos.',
       'Sem internet, com a inteligência artificial desligada ou no ditado do teclado, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',
     ]],
     ['Notificações do banco', [
-      'Se você ligar essa função, o app Atalhos do iPhone, ou o MacroDroid no Android, manda ao Varde o texto das notificações que você escolher. O MacroDroid é um app de outra empresa, que você instala e autoriza a ler as notificações do celular, pelas regras dele. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
+      'Se você ligar essa função, o app Atalhos do iPhone, ou o MacroDroid no Android, manda ao Vard o texto das notificações que você escolher. O MacroDroid é um app de outra empresa, que você instala e autoriza a ler as notificações do celular, pelas regras dele. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
       'Dá para desligar em Ajustes, Notificações do banco.',
     ]],
     ['Pesquisa de público', [
-      'É um convite separado, que você pode aceitar ou não, sem perder nada do app. Pergunta situação de trabalho, empresa e cargo, ramo, faixa de idade, cidade e como você usa o Varde. Todas as perguntas podem ficar em branco. Nenhuma pede valor.',
-      'As respostas ficam fora da sua conta, sem nome nem e-mail e separadas umas das outras, cada uma com um código que só permite ao servidor encontrá-la quando você quiser mudar ou retirar. O responsável pelo Varde vê totais, e uma resposta só aparece neles quando pelo menos 5 pessoas deram a mesma.',
+      'É um convite separado, que você pode aceitar ou não, sem perder nada do app. Pergunta situação de trabalho, empresa e cargo, ramo, faixa de idade, cidade e como você usa o Vard. Todas as perguntas podem ficar em branco. Nenhuma pede valor.',
+      'As respostas ficam fora da sua conta, sem nome nem e-mail e separadas umas das outras, cada uma com um código que só permite ao servidor encontrá-la quando você quiser mudar ou retirar. O responsável pelo Vard vê totais, e uma resposta só aparece neles quando pelo menos 5 pessoas deram a mesma.',
       'Usamos os totais para conhecer o público e melhorar o app. Você pode mudar ou retirar as respostas quando quiser, em Ajustes, Pesquisa de público.',
     ]],
     ['Dados fora do Brasil', [
@@ -199,7 +199,7 @@ export const PRIVACIDADE = {
     ]],
     ['Por quanto tempo', [
       'Guardamos os seus dados enquanto a conta existir. Ao apagar um lançamento, ele sai da tela, mas pode continuar nas cópias de segurança da sua conta até elas serem trocadas por outras. Um comprovante tirado de um lançamento também continua guardado na conta.',
-      'Quando você apaga a conta, registros, cópias, comprovantes, respostas da pesquisa e o acesso são apagados do Varde. Se você usava os avisos do banco, podem restar um código técnico, a contagem e a hora do último envio, sem o texto das notificações. Cópias técnicas do Google e da Cloudflare podem levar mais algum tempo para sair, pelas regras deles.',
+      'Quando você apaga a conta, registros, cópias, comprovantes, respostas da pesquisa e o acesso são apagados do Vard. Se você usava os avisos do banco, podem restar um código técnico, a contagem e a hora do último envio, sem o texto das notificações. Cópias técnicas do Google e da Cloudflare podem levar mais algum tempo para sair, pelas regras deles.',
       'Só guardaremos algo além disso se a lei obrigar.',
     ]],
     ['Seus direitos', [
@@ -216,7 +216,7 @@ export const PRIVACIDADE = {
       'Os dados trafegam por conexão protegida, cada conta exige login e você pode bloquear o app com PIN ou biometria. Nenhum sistema é totalmente seguro. Se acontecer um incidente que possa trazer risco ou dano relevante a você, avisaremos você e a ANPD, como manda a lei.',
     ]],
     ['Menores de idade', [
-      'O Varde não é feito para menores de 18 anos. Se soubermos que uma conta é de um menor, ela poderá ser encerrada e os dados, apagados.',
+      'O Vard não é feito para menores de 18 anos. Se soubermos que uma conta é de um menor, ela poderá ser encerrada e os dados, apagados.',
     ]],
     ['Mudanças nesta política', [
       'Quando houver mudança importante, o app avisa antes de você continuar usando. Um uso novo que dependa do seu consentimento só começa se você aceitar.',

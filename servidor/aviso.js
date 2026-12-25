@@ -1,7 +1,7 @@
 // O aviso que chega ao iPhone: o que ele diz, a cifra (RFC 8291) e a assinatura
 // (VAPID, RFC 8292). Só usa WebCrypto, para rodar igual no servidor e nos testes.
 export const APP = 'https://app.vard-app.workers.dev/app/';
-/** De onde o Varde pode falar com este servidor, e o que o aviso abre em cada caso. */
+/** De onde o Vard pode falar com este servidor, e o que o aviso abre em cada caso. */
 export const ENDERECOS = { 'https://app.vard-app.workers.dev': APP, 'https://mauroteodoro.github.io': 'https://mauroteodoro.github.io/fp/app/' };
 
 /** A mesma peneira do app: propaganda e compra recusada não contam. */
@@ -23,7 +23,7 @@ export function corpoDaCaixa(corpo) {
   return JSON.stringify({ fields: { texto: { stringValue: texto } } });
 }
 
-/** O que o próprio Varde manda quando a pessoa toca em Testar ou Conferir. */
+/** O que o próprio Vard manda quando a pessoa toca em Testar ou Conferir. */
 export const ehTeste = (texto) => texto.startsWith('Vard | Teste | ');
 
 /** Aviso declarativo: o próprio iPhone mostra e põe o número, sem precisar abrir o app. */

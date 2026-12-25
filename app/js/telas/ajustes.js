@@ -52,13 +52,13 @@ export function telaAjustes(dados, usuario) {
           <div class="segmento segmento--tema" role="radiogroup" aria-label="Tema">
             ${[['claro', 'Claro', 'sol'], ['escuro', 'Escuro', 'lua'], ['sistema', 'Sistema', 'aparelho']].map(([v, t, ic]) => html`<label class="segmento__op"><input type="radio" name="tema" value="${v}" data-tema-op ${v === preferenciaTema() ? 'checked' : ''}><span>${icone(ic, 16)}<span class="rot">${t}</span></span></label>`)}
           </div>
-          <p class="suave pequeno">Em Sistema, o Varde acompanha o modo claro ou escuro do celular ou do computador.</p>
+          <p class="suave pequeno">Em Sistema, o Vard acompanha o modo claro ou escuro do celular ou do computador.</p>
         </article>
 
         <article class="vidro cartao">
           <header class="cartao__topo"><span class="cartao__titulo">${icone('documento', 18)}<span class="rot">Checkpoints</span></span>
             <button type="button" class="pilula pilula--branca" data-criar-backup>${icone('mais', 16)}<span class="rot">Criar agora</span></button></header>
-          <p class="suave pequeno">Cópias de tudo (lançamentos, contas, categorias, perfil e holerite). O Varde faz uma automática por dia e uma antes de qualquer restauração.</p>
+          <p class="suave pequeno">Cópias de tudo (lançamentos, contas, categorias, perfil e holerite). O Vard faz uma automática por dia e uma antes de qualquer restauração.</p>
           <div data-backups>${listaBackupsHtml()}</div>
           <button type="button" class="botao botao--fantasma" data-baixar>${icone('externo', 16)}<span class="rot">Baixar uma cópia (arquivo .json)</span></button>
         </article>
@@ -270,7 +270,7 @@ export function ligarAjustes(tela, dados, renderizar, signal) {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       const h = new Date();
-      a.download = `varde-copia-${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}.json`;
+      a.download = `vard-copia-${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     }
