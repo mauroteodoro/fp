@@ -162,7 +162,11 @@
 
 /* o filme (telas/filme.js) */
 .filme { transition: opacity .4s; position: relative; min-height: 0; overflow: hidden; margin: 0 -8px; -webkit-mask: linear-gradient(transparent, #000 12px calc(100% - 22px), transparent); mask: linear-gradient(transparent, #000 12px calc(100% - 22px), transparent); }
-.filme__aparelho { position: absolute; top: 0; left: 0; padding: 7px; background: #0B0B0C; box-shadow: 0 0 0 1px #48484C; transform-origin: 0 0; transition: transform .75s cubic-bezier(.35,.05,.2,1); will-change: transform; }
+.filme__aparelho { position: absolute; top: 0; left: 0; padding: 7px; background: #0B0B0C; box-shadow: inset 0 0 0 .5px #7F7F7A, inset 0 0 0 2.5px #C6C6C1; transform-origin: 0 0; transition: transform .75s cubic-bezier(.35,.05,.2,1); will-change: transform; }
+/* os botões do iPhone 16, na altura certa: ação e volume de um lado, o lateral do outro */
+.filme__aparelho::before, .filme__aparelho::after { content: ''; position: absolute; top: 20.75%; width: 2px; height: 25.3%; }
+.filme__aparelho::before { left: -2px; background: linear-gradient(#8B8B86 18.5%, transparent 0 32.1%, #8B8B86 0 62.1%, transparent 0 70.1%, #8B8B86 0); }
+.filme__aparelho::after { right: -2px; top: 31.5%; height: 12%; background: #8B8B86; }
 .filme__seco { transition: none; }
 .filme__tela { position: relative; isolation: isolate; } /* o recorte é por clip-path (filme.js): com overflow o Safari deixa sombra nos cantos */
 .filme__camada { position: absolute; inset: 0; animation: aparecer-fundo .32s ease; }
