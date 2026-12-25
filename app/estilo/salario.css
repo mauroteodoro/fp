@@ -64,8 +64,9 @@
 .sal-previa { padding: 12px 14px; border-radius: var(--raio-p); background: var(--sutil); font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
 .sal-previa b { color: var(--texto); font-weight: 500; white-space: nowrap; }
 .form-lanc .botao--p { height: auto; min-height: 42px; padding: 8px 14px; }
-.campo__caixa { display: flex; align-items: center; gap: 8px; height: 52px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; transition: border-color .2s; }
-.campo__caixa:focus-within { border-color: var(--tinta); }
+.campo__caixa { display: flex; align-items: center; gap: 8px; height: 52px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; transition: border-color .2s, box-shadow .2s; }
+.campo .campo__caixa:focus-within { border-color: var(--tinta); box-shadow: 0 0 0 4px rgba(var(--acento-rgb),.08); }
+.campo .campo__caixa input:focus { box-shadow: none; } /* o contorno é da caixa inteira, não só do número */
 /* com `height: auto`, o Chrome encolhe o cursor do campo vazio para uns 10px */
 .campo__caixa input { height: 100%; flex: 1; min-width: 0; padding: 0; border: 0; background: none; box-shadow: none; font-variant-numeric: tabular-nums; }
 .campo__caixa small { flex: none; font-size: 13.5px; }
