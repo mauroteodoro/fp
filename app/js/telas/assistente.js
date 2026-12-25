@@ -14,10 +14,11 @@ import { perfilEm } from '../motor/fases.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias, subcategoriaDeHoje } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { perguntarIA, transcrever, iaLigada, voltaDaIA, motivoDaCota, quantoResta, aoMudarCota, verCota } from '../dados/ia.js';
+import { perguntarIA, transcrever, lapidar, iaLigada, voltaDaIA, motivoDaCota, quantoResta, aoMudarCota, verCota } from '../dados/ia.js';
 import { conversas, guardarConversa, apagarConversa, apagarConversas } from '../dados/conversas.js';
 import { assuntoDaMesa, mensagensDe } from '../motor/conversas.js';
 import { lerPedidoDeMudanca, resolverProposta, escoposDeApagar } from '../motor/mexer.js';
+import { pareceFala, juntarLapidado } from '../motor/lapidar.js';
 import { carregando } from '../ui/marca.js';
 import { dataBR } from '../motor/datas.js';
 import { memoria, recusar } from '../dados/memoria.js';
@@ -30,6 +31,8 @@ const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem a
 
 const MAXIMO = 1500; // letras de uma mensagem: cabe a fala mais longa
 const VOLTA = 6 * 36e5; // reabrir o app logo depois continua a conversa; mais tarde, começa outra
+/** A revisão do texto é um extra: se demorar, vai como o app entendeu. */
+const noTempo = (promessa, ms = 6000) => Promise.race([promessa, new Promise((_, falhar) => { setTimeout(() => falhar(new Error('demorou')), ms); })]);
 const nova = (dono) => ({ id: `c${Date.now()}`, dono, falas: [], ctx: {} });
 let conversa = nova(null);
 const ocultar = (t) => (valoresOcultos() ? t.replace(/R\$\s?-?[\d.]+(,\d{2})?/g, 'R$ •••') : t);
@@ -170,6 +173,11 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       // "sim", "quero" e "não" depois da IA respondem ao que ela perguntou
       || conversa.porIA && !conversa.ctx?.espera && (doApp.papo === 'sim' || /^\s*n[ãa]o\W*$/i.test(texto));
     let r = null;
+    // o app não separou bem o nome do lançamento do resto da conversa: a IA arruma só o texto
+    if (!mexer && !segueIA && doApp.rascunho && pareceFala(doApp.rascunho.descricao) && iaLigada() && !voltaDaIA() && !semInternet()) {
+      const f = doApp.rascunho, dito = texto.slice(0, 600);
+      try { Object.assign(f, juntarLapidado(f, await noTempo(lapidar(dito)), dito, listaDeCategorias(dados))); } catch (e) { console.warn('Norte: revisão da fala', e?.code || e?.message); }
+    }
     if (iaLigada() && !voltaDaIA() && (querIA || mexer?.duvida || !doApp.certo || segueIA)) {
       if (semInternet()) avisar('Sem internet, a IA não responde. Respondi pelo próprio app.');
       else try { r = await perguntarIA(texto, { dados, tom, antes: mensagensDe(querIA ? conversa.falas.slice(0, -2) : conversa.falas.slice(0, -1)) }); } catch (e) {
@@ -181,8 +189,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     conversa.porIA = !!r;
     if (!r) { r = doApp; r.doApp = true; }
     conversa.ctx = r.ctx || {};
-    // a IA refez o que estava esperando a confirmação
-    if (mesa && ((r.rascunho && mesa.rascunho && !r.doApp) || (r.proposta && r.proposta.id === mesa.pendente?.id))) trocar();
+    // a IA refez o que estava esperando a confirmação, ou a pessoa disse o mesmo lançamento de novo, com outras palavras
+    if (mesa && ((r.rascunho && mesa.rascunho && (!r.doApp || r.rascunho.valor === mesa.rascunho.valor)) || (r.proposta && r.proposta.id === mesa.pendente?.id))) trocar();
     dizer({ texto: r.texto, rascunho: r.rascunho, proposta: r.proposta, pergunta: r.doApp && !r.conversa ? texto : '' });
     terminar();
   }

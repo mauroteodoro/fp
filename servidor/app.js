@@ -230,7 +230,7 @@ export async function ouvir(ai, audio, { espera = ESPERA_ARRUMAR, lancamento = f
 // ---------- O lançamento falado ----------
 
 const LANCAR = `Você recebe um lançamento de finanças ditado em português do Brasil, com pausas, repetições e recomeços. Devolva só um JSON: {"descricao":"","observacao":"","categoria":"","subcategoria":""}.
-- descricao: só o nome do item ou do pagamento, com marca e modelo. Nunca valor, parcelas, cartão, banco, forma de pagamento, data nem expressões como "a compra foi feita". Primeira letra maiúscula, marcas e nomes de pessoas com maiúscula, o resto minúsculo.
+- descricao: só o nome do item ou do pagamento, com marca e modelo. Nunca valor, parcelas, cartão, banco, forma de pagamento, data nem expressões como "a compra foi feita". Ignore o pedido e a cortesia ("coloca para mim", "fazendo o favor", "um gasto de") e os nomes dos campos ("descrição", "valor", "período"): fica só o conteúdo. Se a pessoa disse "a descrição é X" ou "o nome é X", é X. Primeira letra maiúscula, marcas e nomes de pessoas com maiúscula, o resto minúsculo.
 - observacao: só se a pessoa pediu para pôr algo na observação; senão, vazio. Corrija pontuação, acento e concordância sem mudar o sentido, sem resumir e sem inventar.
 - Use as palavras da pessoa. Se ela se corrigiu, vale o que disse por último.
 - categoria e subcategoria: a que combina com o item, desta lista. O cartão é só a forma de pagar: "Pagto. Dívida" é apenas para fatura, empréstimo ou acordo.

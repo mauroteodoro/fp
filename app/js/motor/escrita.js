@@ -87,7 +87,7 @@ const DATA = '(?:dia )?\\d{1,2}(?: de \\p{L}+(?: de \\d{4})?|/\\d{1,2}(?:/\\d{2,
 const TROCAS = [`((?:em )?\\d+ ?(?:x|vezes|parcelas))ERREI((?:em )?\\d+ ?(?:x|vezes|parcelas))`, `(dia \\d{1,2}|${DATA})ERREI(dia \\d{1,2}|${DATA})`, `(${DINHEIRO})ERREI(${DINHEIRO})`, '(\\p{L}+)ERREI(\\p{L}+)']
   .map((r) => new RegExp(`${I}${r.replace('ERREI', ERREI)}${F}`, 'giu'));
 const PEDACO = new RegExp(`${I}(\\p{L}{2,})(?:-|…|\\.{3})\\s*(?=\\1\\p{L})`, 'giu');       // "gela… geladeira"
-const MULETAS = new RegExp(`(?:^|(?<=[,.]\\s))(?:ent[ãa]o|tipo assim|tipo|assim|bom|olha|deixa eu ver|vamos l[áa]|como [ée] que [ée]|sei l[áa]|[ée](?=\\.{3}|…|,))(?![\\p{L}\\p{N}])[\\s,.…]+`, 'giu');
+const MULETAS = new RegExp(`(?:^|(?<=[,.]\\s))(?:ent[ãa]o|tipo assim|tipo|assim|bom(?! dia)|olha|deixa eu ver|vamos l[áa]|como [ée] que [ée]|sei l[áa]|[ée](?=\\.{3}|…|,))(?![\\p{L}\\p{N}])[\\s,.…]+`, 'giu');
 
 /** Vale o que foi dito por último: "500, quer dizer, 600 reais" → "600 reais". */
 export const semRecomeco = (texto) => TROCAS.reduce((t, re) => t.replace(re, '$2'), texto);
