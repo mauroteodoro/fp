@@ -468,6 +468,9 @@ const RE = new RegExp(`(?<![a-z0-9])(?:${ordenados.map((n) => escapa(n).replace(
 const semAcentoFixo = (t) => [...t].map((c) => { const s = chave(c); return s.length === c.length ? s : c; }).join('');
 // "conta da Claro", "plano Vivo", "loja Marisa": aí a palavra comum é a marca
 const CONTEXTO = /(?:conta|plano|fatura|recarga|chip|celular|loja|lojas|posto|passagem|voo|internet|assinatura|compra|curso|mercado|supermercado|aluguel)(?: (?:da|do|de|na|no|pela|pelo))? $/;
+// "Claro celular", "Vivo Fibra": o serviço depois do nome também diz que é a operadora
+const OPERADORAS = new Set(['claro', 'vivo', 'tim', 'oi']);
+const SERVICO = /^ (?:celular|movel|internet|fibra|controle|pos|pre|residencial|tv|recarga)(?![a-z0-9])/;
 
 // "fogão Consul", "tênis Puma": o item antes diz que é a marca
 const ITEM = /\b(?:fogao|geladeira|refrigerador|freezer|lavadora|maquina|micro-?ondas|ventilador|liquidificador|batedeira|cafeteira|fritadeira|air ?fryer|aspirador|ferro|grill|forno|notebook|computador|tenis|camisetas?|camisa|bone|moletom|mochila|tintas?|colchao|cano|tubo)\b/;
@@ -484,7 +487,7 @@ export function marcasEm(texto) {
     const de = x.index, ate = de + x[0].length;
     if (!achou) continue;
     const sozinha = original.trim().length === x[0].length;
-    if (achou.ambigua && !sozinha && !(x[0] === '99' ? corrida99(t.slice(0, de), t.slice(ate)) : CONTEXTO.test(t.slice(0, de)) || (achou.marca.tipo === 'fabricante' && ITEM.test(t.slice(0, de)) && !/\bcor $/.test(t.slice(0, de))))) continue;
+    if (achou.ambigua && !sozinha && !(x[0] === '99' ? corrida99(t.slice(0, de), t.slice(ate)) : CONTEXTO.test(t.slice(0, de)) || (OPERADORAS.has(achou.marca.id) && SERVICO.test(t.slice(ate))) || (achou.marca.tipo === 'fabricante' && ITEM.test(t.slice(0, de)) && !/\bcor $/.test(t.slice(0, de))))) continue;
     achadas.push({ marca: achou.marca, escrita: achou.escrita, de, ate });
   }
   return achadas;
