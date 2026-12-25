@@ -92,17 +92,31 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     await pg.click('.botao-tema'); await pg.waitForTimeout(80); await pg.click('.botao-tema'); await pg.waitForTimeout(600);
     conferir(await pg.evaluate((t) => document.documentElement.dataset.tema === t, tema), 'o segundo toque no tema não respondeu');
 
-    // Por que o mês e as contas são diferentes
-    await pg.click('[data-contas-hoje]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
+    // A lista vem primeiro: a primeira conta já aparece inteira na tela, e o resumo é uma linha só
+    for (const largura of [320, 390]) {
+      await pg.setViewportSize({ width: largura, height: 664 });
+      conferir(!(await pg.isVisible('.ext-saldo')), 'o resumo inteiro voltou para antes da lista');
+      const fim = await pg.$eval('.ext-linha', (e) => e.getBoundingClientRect().bottom + scrollY);
+      conferir(fim < 480, `a primeira conta só termina em ${fim}px (${largura}px)`);
+      conferir(await pg.$eval('.ext-resumo', (e) => e.offsetHeight <= 46 && e.scrollWidth <= e.clientWidth), `a linha do resumo quebrou ou cortou (${largura}px)`);
+      await pg.screenshot({ path: `${saida}/celular-${tema}-topo-${largura}.png` });
+    }
+    await pg.setViewportSize({ width: 390, height: 844 });
+
+    // O resumo inteiro na folha; por que o mês e as contas são diferentes, e a seta volta ao resumo
+    await pg.click('[data-ver-resumo]'); await pg.waitForSelector('.folha .ext-saldo'); await pg.waitForTimeout(400);
+    await pg.screenshot({ path: `${saida}/celular-${tema}-resumo.png` });
+    await pg.click('.folha [data-contas-hoje]'); await pg.waitForSelector('.folha .ini-conta-mes'); await pg.waitForTimeout(400);
     conferir(/de dezembro.*Fora da conta de dezembro.*Nas suas contas hoje/.test((await textos(pg, '.folha'))[0].replace(/\s+/g, ' ')), 'conta entre o mês e as contas');
     await pg.screenshot({ path: `${saida}/celular-${tema}-contas-hoje.png` });
+    await pg.click('.folha [data-folha-voltar]'); await pg.waitForSelector('.folha .ext-saldo');
     await pg.click('.folha [data-fechar]'); await pg.waitForTimeout(400);
 
     // Olho esconde os valores
-    await pg.click('[data-olho]'); await pg.waitForTimeout(300);
+    await pg.click('[data-olho-topo]'); await pg.waitForTimeout(300);
     conferir(await pg.evaluate(() => document.documentElement.classList.contains('ocultar-valores')), 'o olho não escondeu');
     await pg.screenshot({ path: `${saida}/celular-${tema}-oculto.png` });
-    await pg.click('[data-olho]'); await pg.waitForTimeout(300);
+    await pg.click('[data-olho-topo]'); await pg.waitForTimeout(300);
 
     // Entradas
     await pg.click('[data-aba="entradas"]'); await pg.waitForTimeout(200);
@@ -154,6 +168,9 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     const c = await abrir(tema, { width: 1536, height: 864 });
     await entrar(c.pg);
     await c.pg.screenshot({ path: `${saida}/computador-${tema}-extrato.png` });
+    conferir(await c.pg.isVisible('[data-resumo] .ext-saldo') && !(await c.pg.isVisible('.ext-resumo')), 'no computador o resumo fica inteiro ao lado da lista');
+    await c.pg.click('[data-contas-hoje]'); await c.pg.waitForSelector('.folha .ini-conta-mes');
+    conferir(!(await c.pg.$('[data-folha-voltar]')), 'sobrou seta de voltar no computador');
     await c.ctx.close();
   }
   await navegador.close(); servidor.close();
