@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import servidor from '../../servidor/app.js';
 import { resumir, nomeCurto, validade, cotacoes, esquecer } from '../../servidor/bolsa.js';
-import { procurar, maisNegociados, alternar, acompanhados, quando } from '../../app/js/motor/bolsa.js';
+import { procurar, maisNegociados, alternar, acompanhados, quando, bolsaFechada } from '../../app/js/motor/bolsa.js';
 import fs from 'node:fs';
 import { EUA, DESTAQUES, completar, procurarEUA, acaoEUA, daEUA } from '../../app/js/motor/bolsa-eua.js';
 
@@ -110,4 +110,17 @@ test('o logo de cada papel: marcado na lista e servido só às telas do app', as
     assert.deepEqual(pedidos, ['https://icons.brapi.dev/icons/PETR4.svg', 'https://icons.brapi.dev/icons/ABCD3.svg']);
     assert.equal(await (await pedir('../../x')).text(), 'arquivo');
   } finally { globalThis.fetch = original; }
+});
+
+test('diz por que a bolsa não abre: feriado, Carnaval, fim de semana', () => {
+  const em = (a, m, d) => bolsaFechada(new Date(a, m - 1, d));
+  assert.equal(em(2026, 12, 25), 'Natal');
+  assert.equal(em(2026, 12, 24), 'véspera de Natal');
+  assert.equal(em(2026, 2, 16), 'Carnaval');
+  assert.equal(em(2026, 2, 17), 'Carnaval');
+  assert.equal(em(2026, 2, 18), '');
+  assert.equal(em(2026, 4, 3), 'Paixão de Cristo');
+  assert.equal(em(2026, 12, 26), 'fim de semana');
+  assert.equal(em(2026, 7, 9), '', 'feriado só de São Paulo: a bolsa abre');
+  assert.equal(em(2026, 12, 22), '');
 });

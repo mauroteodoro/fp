@@ -1,7 +1,8 @@
 // A parte de bolsa em Investimentos: procurar, separar e dizer de quando é a cotação. Sem DOM.
 // papel = { c: código, n: nome, t: 'acao'|'fii'|'etf'|'bdr'|'fundo', p: preço, v: variação do dia em % (ou null) }
 import { semAcento } from './busca.js';
-import { dataBR } from './datas.js';
+import { dataBR, dataISO } from './datas.js';
+import { feriados, pascoa } from './calendario.js';
 
 export const TIPOS = { acao: 'Ação', fii: 'Fundo imobiliário', etf: 'ETF', bdr: 'BDR', fundo: 'Fundo' };
 export const MAX_ACOMPANHA = 50;
@@ -41,4 +42,15 @@ export function quando(em, agora = Date.now()) {
   const ontem = new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1);
   const dia = dataBR(d) === dataBR(h) ? 'hoje' : dataBR(d) === dataBR(ontem) ? 'ontem' : dataBR(d);
   return `${dia} às ${hora}`;
+}
+
+/** Por que a B3 não abre neste dia, ou '' quando ela abre. */
+export function bolsaFechada(dia = new Date()) {
+  if (dia.getDay() % 6 === 0) return 'fim de semana';
+  const ano = dia.getFullYear(), hoje = dataISO(dia), p = pascoa(ano);
+  // os feriados só de São Paulo não fecham a bolsa; o Carnaval e os dias 24 e 31 de dezembro fecham
+  const nacional = feriados(ano, 'Outro estado').find((f) => f.data === hoje);
+  if (nacional) return nacional.nome;
+  if ([47, 48].some((n) => dataISO(new Date(ano, p.getMonth(), p.getDate() - n)) === hoje)) return 'Carnaval';
+  return { '12-24': 'véspera de Natal', '12-31': 'véspera de Ano-Novo' }[hoje.slice(5)] || '';
 }

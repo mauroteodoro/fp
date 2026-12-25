@@ -147,7 +147,7 @@ export function tocarAbertura(alvo, revelar = []) {
   // no computador, a palavra inteira pousa na do menu do lado (medido na hora de subir: antes o menu ainda não existe)
   let menu = null;
   const pousarNoMenu = () => {
-    const palavra = document.querySelector('.ent__marca .logotipo') || document.querySelector('.lado__marca .logotipo')
+    const palavra = document.querySelector('.ent__marca .logotipo') || document.querySelector('html:not(.lado-fino) .lado__marca .logotipo')
       || (matchMedia('(min-width: 1024px)').matches && document.querySelector('.login__marca .logotipo'));
     if (porta || !palavra?.getBoundingClientRect().width) return;
     menu = palavra;

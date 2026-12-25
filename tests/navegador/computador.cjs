@@ -6,6 +6,29 @@ const { preparar } = require('./comum.cjs');
 const MENU = ['inicio', 'extrato', 'salario', 'analise', 'calendario', 'investimentos', 'contas', 'cartoes', 'metas', 'conquistas', 'ajustes'];
 const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoes', 'termos', 'privacidade'];
 
+/** Linhas de borda reta encostadas no canto redondo de um cartão que não as recorta: o fundo do mouse apareceria por fora. */
+async function cantosVazando(pg) {
+  const suspeitos = await pg.evaluate(() => [...document.querySelectorAll('#norte :is(button, a)')].filter((e) => {
+    if (!e.offsetParent || e.closest('.barra-telas')) return false;
+    const b = e.getBoundingClientRect(), raio = parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0;
+    for (let p = e.parentElement; p && p.id !== 'norte'; p = p.parentElement) {
+      const c = getComputedStyle(p), r = parseFloat(c.borderTopLeftRadius) || 0, q = p.getBoundingClientRect();
+      if (c.overflowX !== 'visible' && r) return false;
+      if (r > raio + 4 && c.backgroundColor !== 'rgba(0, 0, 0, 0)') return b.left - q.left < 3 && (b.top - q.top < 3 || q.bottom - b.bottom < 3);
+    }
+    return false;
+  }).map((e, i) => { e.dataset.canto = i; return i; }));
+  const ruins = [];
+  for (const i of suspeitos) {
+    const alvo = pg.locator(`[data-canto="${i}"]`), cor = () => alvo.evaluate((e) => getComputedStyle(e).backgroundColor);
+    const antes = await cor();
+    await alvo.hover(); await pg.waitForTimeout(250);
+    if (await cor() !== antes) ruins.push(await alvo.getAttribute('class'));
+  }
+  await pg.mouse.move(700, 2);
+  return ruins;
+}
+
 (async () => {
   const t = await preparar(process.argv[2]);
   const { abrir, conferir, semVazar, fecharFolha, print, terminar } = t;
@@ -35,6 +58,8 @@ const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoe
         return ruim.slice(0, 3);
       });
       conferir(!juntos.length, `${n} ${tela}: sobrepostos: ${juntos.join('; ')}`);
+      const vazados = await cantosVazando(pg);
+      conferir(!vazados.length, `${n} ${tela}: o destaque do mouse vaza os cantos do cartão: ${vazados.join('; ')}`);
       await print(pg, `${n}-${tela}`);
     }
 
@@ -43,12 +68,34 @@ const OUTRAS = ['ritmo', 'perfil', 'categorias', 'backup', 'sobre', 'notificacoe
     const antes = await lugar();
     await pg.click('.lado__novo [data-novo-global]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(500);
     conferir(await lugar() === antes, `${n}: a janela não mexe a tela de trás (${antes} / ${await lugar()})`);
-    const fim = await pg.$eval('.folha', (e) => innerWidth - e.getBoundingClientRect().right);
-    conferir(Math.abs(fim) < 1, `${n}: a janela vai até a borda (${fim})`);
+    const meio = await pg.$eval('.folha', (e) => { const b = e.getBoundingClientRect(); return { x: b.left - (innerWidth - b.right), y: b.top - (innerHeight - b.bottom), cabe: b.top >= 0 && b.bottom <= innerHeight }; });
+    conferir(Math.abs(meio.x) < 2 && Math.abs(meio.y) < 2 && meio.cabe, `${n}: a janela abre no meio da tela (${JSON.stringify(meio)})`);
     await print(pg, `${n}-lancar`);
     await fecharFolha(pg);
-    await pg.click('.barra-telas [data-assistente]'); await pg.waitForSelector('.as-caixa'); await pg.waitForTimeout(300);
-    await fecharFolha(pg);
+    await pg.click('.barra-telas [data-assistente]'); await pg.waitForSelector('.as-caixa'); await pg.waitForTimeout(400);
+    // a conversa: no meio do espaço ao lado do menu, que continua funcionando
+    const conversa = () => pg.evaluate(() => { const c = document.querySelector('.as-caixa').getBoundingClientRect(), lado = document.querySelector('.barra-telas').getBoundingClientRect().right; return { torto: Math.round(c.left - lado - (innerWidth - c.right)), base: innerHeight - c.bottom }; });
+    const vazia = await conversa();
+    conferir(Math.abs(vazia.torto) <= 2 && vazia.base > altura * 0.2, `${n}: a conversa começa no meio (${JSON.stringify(vazia)})`);
+    await print(pg, `${n}-assistente`);
+    await pg.click('[data-sugestao]'); await pg.waitForFunction(() => document.querySelectorAll('.as-fala').length > 2);
+    const cheia = await conversa();
+    conferir(Math.abs(cheia.torto) <= 2 && cheia.base >= 0 && cheia.base < 80, `${n}: com a conversa, o campo fica embaixo (${JSON.stringify(cheia)})`);
+    await pg.click('.barra-telas a[href="#/contas"]'); await pg.waitForSelector('.contas__banco');
+    conferir(await pg.locator('.folha').count() === 0, `${n}: o menu sai da conversa`);
+
+    // o menu se recolhe, a tela aproveita o espaço e a escolha fica guardada
+    const largo = () => pg.$eval('.barra-telas', (e) => e.getBoundingClientRect().width);
+    const inteiro = await largo();
+    await pg.click('[data-recolher]'); await pg.waitForTimeout(450);
+    conferir(await largo() < 90 && await pg.getAttribute('[data-recolher]', 'aria-expanded') === 'false', `${n}: o menu recolhe (${await largo()})`);
+    await semVazar(pg, '#norte', `${n} menu recolhido`);
+    await pg.hover('.barra-telas a[href="#/metas"]'); await pg.waitForTimeout(600);
+    conferir(await pg.$eval('.barra-telas a[href="#/metas"] .rot', (e) => getComputedStyle(e).opacity === '1' && e.getBoundingClientRect().left > 60), `${n}: recolhido, o nome aparece com o mouse`);
+    await print(pg, `${n}-recolhido`);
+    conferir(await pg.evaluate(() => localStorage.getItem('norte:lado')) === 'fino', `${n}: a escolha fica guardada`);
+    await pg.click('[data-recolher]'); await pg.waitForTimeout(450);
+    conferir(await largo() === inteiro, `${n}: o menu volta inteiro`);
   }));
   // entrar e criar conta: tudo cabe sem rolar, e o alto não mostra a pessoa que ainda não existe
   for (const [largura, altura] of [[1536, 825], [1366, 650], [1024, 768]]) {

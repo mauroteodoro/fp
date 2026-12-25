@@ -61,19 +61,19 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
       ${linha('#/termos', icone('documento', 20), 'Termos de Uso')}
       ${linha('#/privacidade', icone('escudo', 20), 'Política de Privacidade')}
     </div>
-    <h2 class="conf__titulo">Aparência</h2>
+    <section class="grp"><h2 class="conf__titulo">Aparência</h2>
     <div class="conf__temas" role="radiogroup" aria-label="Aparência">
       ${TEMAS.map(([v, nome]) => html`<button type="button" role="radio" data-tema-pref="${v}" aria-checked="${preferenciaTema() === v}">${nome}</button>`)}
-    </div>
-    </div><div class="col col--b"><h2 class="conf__titulo">Segurança</h2>
-    <div class="conf__seguranca" data-seguranca>${seguranca(true)}</div>
-    <h2 class="conf__titulo">Jeito do assistente falar</h2>
+    </div></section>
+    <section class="grp"><h2 class="conf__titulo">Segurança</h2>
+    <div class="conf__seguranca" data-seguranca>${seguranca(true)}</div></section>
+    </div><div class="col col--b"><section class="grp"><h2 class="conf__titulo">Jeito do assistente falar</h2>
     <div class="conf__temas conf__temas--2" role="radiogroup" aria-label="Jeito do assistente falar">
       ${Object.entries(TONS).map(([v, nome]) => html`<button type="button" role="radio" data-tom="${v}" aria-checked="${tomAtual() === v}">${nome}</button>`)}
     </div>
     <p class="suave pequeno conf__dica">O Sincerão é sério e direto: mostra a realidade sem suavizar.</p>
     <label class="interruptor conf__ia"><span><b>IA no assistente</b><small>Entra sozinha quando o app não sabe responder. Vão a pergunta (e o áudio, se você falar) e um resumo das suas contas para a Cloudflare, sem seu nome nem e-mail. Ela não guarda nem treina com isso.</small></span><input type="checkbox" data-ia ${iaLigada() ? 'checked' : ''}><i></i></label>
-    <div data-aprendidas>${aprendidas()}</div>
+    <div data-aprendidas>${aprendidas()}</div></section>
     <div class="conf__grupo">
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
       <button type="button" class="conf__linha conf__sair" data-apagar-conta>${icone('lixeira', 20)}<span>Apagar a conta</span></button>
