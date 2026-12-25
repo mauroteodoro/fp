@@ -117,7 +117,7 @@ const ROTAS = async (ctx) => {
     await ctx.setOffline(false);
     ouvir = () => ({ status: 429, json: { erro: 'cota' } });
     await pg.click('[data-voz]'); await pronto(); await pg.waitForSelector('[data-voz-texto]');
-    t.conferir(/cota de voz/.test(await t.texto(pg, '[data-voz-aviso]')), 'sem cota sem explicação');
+    t.conferir(/A IA de hoje acabou para todos e volta às/.test(await t.texto(pg, '[data-voz-aviso]')), 'sem cota sem explicação');
     ouvir = null;
     t.conferir(await pg.evaluate(() => window.__mic.abertos === window.__mic.parados), 'o microfone ficou ligado');
     lapidados.length = 0;

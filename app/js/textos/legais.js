@@ -11,6 +11,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2026-12-25-6', texto: 'privacidade', secao: 'Que dados o Varde guarda',
+    oQue: 'O servidor conta quanto da IA cada conta usou no dia, sem nome nem e-mail.',
+    porque: 'Para dividir a cota por igual e mostrar quanto resta a você.' },
   { versao: '2026-12-25-5', texto: 'privacidade', secao: 'O que fica no seu aparelho',
     oQue: 'Suas últimas 20 conversas com o assistente ficam guardadas no aparelho.',
     porque: 'Para você rever e continuar de onde parou.' },
@@ -142,6 +145,7 @@ export const PRIVACIDADE = {
         'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas, conquistas e as ações que você acompanha na Bolsa.',
         'Preferências: o tema, o jeito do assistente falar, se a IA está ligada, se os valores ficam escondidos e se você abre o app com PIN ou biometria, para não se perderem quando você troca de ícone ou de aparelho. O PIN em si não vai.',
         'Comprovantes: as fotos e os PDFs que você anexa.',
+        'Uso da IA: um código embaralhado da sua conta, o último dia em que você abriu o app e quanto da IA usou nesse dia. Fica na Cloudflare, sem nome, e-mail nem conversa, e é apagado depois de 30 dias sem uso ou quando você apaga a conta.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
       ],
       'Nunca pedimos senha de banco, número completo de cartão ou código de segurança. Não coloque esses dados em descrições nem em comprovantes.',

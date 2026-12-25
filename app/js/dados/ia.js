@@ -28,9 +28,40 @@ export const iaLigada = () => { try { return localStorage.getItem(CHAVE) !== '0'
 export const ligarIA = (sim) => { try { localStorage.setItem(CHAVE, sim ? '1' : '0'); } catch { /* sem armazenamento */ } escolheu('ia'); };
 
 // a cota grátis da Cloudflare volta à meia-noite UTC; até lá não adianta insistir
-let semCotaAte = 0;
+let semCotaAte = 0, porque = '';
+const viraODia = () => (Math.floor(Date.now() / 864e5) + 1) * 864e5;
 /** A hora em que a IA volta ("21h"), ou '' se ela não parou. */
 export const voltaDaIA = () => (Date.now() < semCotaAte ? `${new Date(semCotaAte).getHours()}h` : '');
+/** Por que a IA parou, em uma frase: a parte da pessoa acabou, ou a de todo mundo. */
+export const motivoDaCota = () => `${porque === 'parte' ? 'Sua parte da IA de hoje acabou' : 'A IA de hoje acabou para todos'} e volta às ${voltaDaIA()}.`;
+
+// ---------- Quanto resta hoje (servidor/cota.js) ----------
+
+let resto = null; // { resta, geral, dia }, em porcento
+const hojeUTC = () => Math.floor(Date.now() / 864e5);
+/** { resta, geral } de hoje, em porcento (é uma estimativa), ou null se ainda não se sabe. */
+export const quantoResta = () => (resto?.dia === hojeUTC() ? resto : null);
+/** A hora em que a parte de cada um volta ao cheio ("21h"). */
+export const horaDaVirada = () => `${new Date(viraODia()).getHours()}h`;
+const MUDOU = 'varde:cota';
+/** Avisa quando o número muda, enquanto `el` estiver na tela. */
+export function aoMudarCota(el, fn) {
+  const ouvir = () => { if (el.isConnected) fn(); else document.removeEventListener(MUDOU, ouvir); };
+  document.addEventListener(MUDOU, ouvir);
+}
+function anotar(cota) {
+  if (typeof cota?.resta !== 'number') return;
+  resto = { resta: cota.resta, geral: cota.geral, dia: hojeUTC() };
+  if (cota.resta <= 0) { semCotaAte = viraODia(); porque = cota.geral > 0 ? 'parte' : 'geral'; } else semCotaAte = 0;
+  document.dispatchEvent(new Event(MUDOU));
+}
+/** Pergunta ao servidor quanto resta. Também conta esta pessoa na divisão da cota do dia. */
+export async function verCota(metodo = 'GET') {
+  const token = await usuarioAtual().getIdToken();
+  const r = await fetch('/cota', { method: metodo, cache: 'no-store', signal: AbortSignal.timeout(ESPERA), headers: { Authorization: `Bearer ${token}` } });
+  if (!r.ok) throw new Error(`cota ${r.status}`);
+  anotar(await r.json());
+}
 
 const lista = (itens, vazio = 'nada') => itens.join('; ') || vazio;
 
@@ -100,8 +131,10 @@ export async function chamar(endereco, corpo, tipo) {
     headers: { 'Content-Type': tipo, Authorization: `Bearer ${token}` }, body: corpo,
   });
   const resposta = await r.json().catch(() => ({}));
-  if (resposta.erro === 'cota') semCotaAte = Math.ceil(Date.now() / 864e5) * 864e5;
-  if (!r.ok) throw Object.assign(new Error('IA'), { code: resposta.erro || r.status });
+  anotar(resposta.cota);
+  const parou = ['cota', 'parte'].includes(resposta.erro);
+  if (parou) { semCotaAte = viraODia(); porque = resposta.erro === 'parte' ? 'parte' : 'geral'; }
+  if (!r.ok) throw Object.assign(new Error('IA'), { code: parou ? 'cota' : resposta.erro || r.status });
   return resposta;
 }
 

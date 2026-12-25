@@ -147,7 +147,8 @@ async function fixo(pedido, onde = FIXOS) {
 
 self.addEventListener('fetch', (e) => {
   const { request: p } = e;
-  if (p.method !== 'GET' || p.headers.has('range')) return;
+  // com o crachá da pessoa é resposta do servidor (/cota, /pesquisa), não arquivo: nunca se guarda
+  if (p.method !== 'GET' || p.headers.has('range') || p.headers.has('authorization')) return;
   const url = new URL(p.url);
   if (url.origin === location.origin) {
     if (p.mode === 'navigate') {

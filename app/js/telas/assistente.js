@@ -14,7 +14,7 @@ import { perfilEm } from '../motor/fases.js';
 import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias, subcategoriaDeHoje } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
-import { perguntarIA, transcrever, iaLigada, voltaDaIA } from '../dados/ia.js';
+import { perguntarIA, transcrever, iaLigada, voltaDaIA, motivoDaCota, quantoResta, aoMudarCota, verCota } from '../dados/ia.js';
 import { conversas, guardarConversa, apagarConversa, apagarConversas } from '../dados/conversas.js';
 import { assuntoDaMesa, mensagensDe } from '../motor/conversas.js';
 import { lerPedidoDeMudanca, resolverProposta, escoposDeApagar } from '../motor/mexer.js';
@@ -102,7 +102,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
 
   const conteudo = () => html`
     <div class="as">
-      <header class="folha__topo"><h2 class="sal-folha-titulo">Assistente</h2>
+      <header class="folha__topo"><h2 class="sal-folha-titulo">Assistente<small class="as-resta" role="status"></small></h2>
         <button type="button" class="botao-ic botao-ic--p" data-historico aria-label="Conversas anteriores">${icone('historico', 18)}</button>
         <button type="button" class="botao-ic botao-ic--p" data-nova-conversa aria-label="Nova conversa">${icone('editar', 18)}</button>
         ${botaoFechar()}</header>
@@ -171,7 +171,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       if (semInternet()) avisar('Sem internet, a IA não responde. Respondi pelo próprio app.');
       else try { r = await perguntarIA(texto, { dados, tom, antes: mensagensDe(querIA ? conversa.falas.slice(0, -2) : conversa.falas.slice(0, -1)) }); } catch (e) {
         console.warn('Norte: IA', e?.code || e?.message);
-        avisar(e?.code === 'cota' ? `A IA de hoje acabou e volta às ${voltaDaIA()}. Até lá, respondo pelo próprio app.` : 'A IA não respondeu. Respondi pelo próprio app.');
+        avisar(e?.code === 'cota' ? `${motivoDaCota()} Até lá, respondo pelo próprio app.` : 'A IA não respondeu. Respondi pelo próprio app.');
       }
     }
     if (!r && mexer?.duvida) r = { texto: 'Me diga o que está errado e como deve ficar, por exemplo: “o valor é 600”, “a categoria é Lazer” ou “vai só até outubro”.', ctx: conversa.ctx };
@@ -276,9 +276,15 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   folha.el.querySelector('.folha').classList.add('folha--conversa');
   let campo = null;
   const ajustar = () => { campo.style.height = 'auto'; campo.style.height = `${campo.scrollHeight + 2}px`; };
+  /** No alto, quanto da IA ainda resta hoje. */
+  function mostrarResto() {
+    const el = folha.corpo.querySelector('.as-resta'), c = iaLigada() && quantoResta();
+    if (el) el.textContent = c ? (c.resta ? `IA de hoje: restam ${c.resta}%${c.geral <= 10 ? '. A geral está no fim' : ''}` : `IA volta às ${voltaDaIA()}`) : '';
+  }
   /** O campo e o microfone: de novo a cada vez que a conversa volta para a tela. */
   function ligar() {
     const pe = folha.corpo.querySelector('.as-pe');
+    mostrarResto();
     campo = pe.querySelector('textarea');
     // a fala vira texto no campo, para conferir; quem envia é a pessoa
     voz = ligarFala(pe.querySelector('.as-voz'), {
@@ -291,7 +297,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
         campo.scrollTop = campo.scrollHeight;
       },
       aoFalhar: (motivo) => { avisar(motivo); campo.focus(); },
-      semCota: voltaDaIA,
+      semCota: () => (voltaDaIA() ? motivoDaCota() : ''),
     });
     campo.addEventListener('input', ajustar);
     campo.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); campo.form.requestSubmit(); } });
@@ -323,4 +329,6 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   });
   ligar();
   desenhar();
+  aoMudarCota(folha.el, mostrarResto);
+  if (iaLigada() && !semInternet()) verCota().catch(() => { /* fica sem o número */ });
 }

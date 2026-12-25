@@ -19,6 +19,7 @@ import { debitosAutomaticos } from './motor/cartoes.js';
 import { gravarMudancas, reenviarPendentes } from './dados/gravacao.js';
 import { temPendentes, entregue, insistir, quantasPedidas } from './dados/fila.js';
 import { aplicarPreferencias, eraDeOutraConta, lembrar } from './dados/preferencias.js';
+import { iaLigada, verCota } from './dados/ia.js';
 import { limparCopias } from './dados/copia.js';
 import { esquecerConversas } from './dados/conversas.js';
 import { ligarTaxas } from './dados/taxas.js';
@@ -470,6 +471,7 @@ aoMudarSessao(async (usuario) => {
   saiu = !usuario;
   if (!usuario) { veioDoLogin = true; dadosAtuais = null; limparCopias(); esquecerConversas(); esquecerBloqueio(); pausarNumero(); definirNome(app, ''); definirAvatar(app, null); atualizarRede(); document.body.classList.remove('com-barra'); porta(); paginaPronta(); return; }
   if (dadosAtuais && dadosAtuais.uid !== usuario.uid) dadosAtuais = null;
+  if (iaLigada()) verCota().catch(() => { /* sem o medidor, a IA segue */ }); // entra na divisão da cota de hoje
   if (dadosAtuais?.doAparelho) { sincronizar(usuario); return; }
   carregando();
   try {

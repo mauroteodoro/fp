@@ -7,6 +7,7 @@ import { entregue } from './fila.js';
 import { chaveDaCaixa } from './caixa.js';
 import { desligarNumero } from './numero.js';
 import { apagarRespostas } from './pesquisa.js';
+import { verCota } from './ia.js';
 import { limparCopias } from './copia.js';
 import { listarDocumentos } from './listar.js';
 
@@ -29,6 +30,7 @@ export async function apagarConta(dados, aoAndar = () => {}) {
   await comLimite(entregue());
   // as da pesquisa ficam em outro lugar, e só este acesso chega a elas
   await apagarRespostas();
+  await verCota('DELETE').catch(() => { /* some sozinho em 30 dias */ });
   const colecoes = SUBCOLECOES.map((c) => ['userData', uid, c]);
   const caixa = chaveDaCaixa(dados);
   if (caixa) colecoes.unshift(['caixa', uid, caixa]);

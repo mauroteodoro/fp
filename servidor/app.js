@@ -2,7 +2,7 @@
 // dos "assets"; só /ia (a IA do assistente), /ouvir (a fala vira texto) e /lancar (limpa um lançamento falado), na Cloudflare
 // (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra), /bolsa (as
 // cotações, servidor/bolsa.js), /logo (os logos dos papéis da B3), /pesquisa (a pesquisa de público,
-// servidor/pesquisa.js) e /avisos (a notificação do banco que vem do Android) passam por aqui.
+// servidor/pesquisa.js), /cota (quanto da IA resta a cada um, servidor/cota.js) e /avisos (a notificação do banco que vem do Android) passam por aqui.
 //
 // O que chega: a conversa, a fala e os números que o app montou no aparelho. Nada é
 // guardado nem registrado aqui, e a Cloudflare não treina modelos com isso
@@ -11,9 +11,11 @@
 // endereço não virar uma IA aberta para outros usos.
 import { cotacoes, logo } from './bolsa.js';
 import { atenderPesquisa } from './pesquisa.js';
+import { cota, comMedidor } from './cota.js';
 import { CATEGORIAS_PADRAO } from '../app/js/dados/categorias.js';
 
 export { Pesquisa } from './pesquisa.js';
+export { Cota } from './cota.js';
 
 const PROJETO = 'financas-pessoais-mauro';
 const CHAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -242,7 +244,7 @@ export async function lancar(ai, dito) {
   return Object.fromEntries(['descricao', 'observacao', 'categoria', 'subcategoria'].map((k) => [k, typeof j[k] === 'string' ? j[k].trim().slice(0, 400) : '']));
 }
 
-/** O que vale para as duas portas: quem é, o ritmo e o tamanho. Devolve { cru } ou { nao } (a resposta). */
+/** O que vale para as duas portas: quem é, o ritmo e o tamanho. Devolve { cru, uid } ou { nao } (a resposta). */
 async function receber(pedido, maximo) {
   if (pedido.method !== 'POST') return { nao: responder({ erro: 'metodo' }, 405) };
   const uid = await quemE(crachaDe(pedido));
@@ -250,39 +252,68 @@ async function receber(pedido, maximo) {
   if (rapidoDemais(uid)) return { nao: responder({ erro: 'devagar' }, 429) };
   if (Number(pedido.headers.get('content-length')) > maximo) return { nao: responder({ erro: 'grande' }, 413) };
   const cru = await pedido.text();
-  return cru.length > maximo ? { nao: responder({ erro: 'grande' }, 413) } : { cru };
+  return cru.length > maximo ? { nao: responder({ erro: 'grande' }, 413) } : { cru, uid };
+}
+
+/** Roda `fazer(ai)` dentro da parte de quem pede e devolve junto quanto ainda resta a ela hoje. */
+async function comCota(env, uid, onde, fazer) {
+  const antes = await cota(env, uid, 'ver');
+  if (antes && antes.resta <= 0) return responder({ erro: antes.geral > 0 ? 'parte' : 'cota', cota: antes }, 429);
+  const ai = comMedidor(env.AI);
+  try {
+    const r = await fazer(ai);
+    const agora = await cota(env, uid, 'gastar', ai.gasto());
+    return responder(agora ? { ...r, cota: agora } : r);
+  } catch (e) {
+    const geral = acabouACota(e);
+    const agora = geral || ai.gasto() ? await cota(env, uid, geral ? 'acabou' : 'gastar', ai.gasto()) : null;
+    return falhou(onde, e, agora);
+  }
 }
 /** Só o tipo do erro: nada da conversa vai para os registros. */
-function falhou(onde, e) {
+function falhou(onde, e, agora) {
   console.warn(onde, String(e?.name || 'erro'));
-  return acabouACota(e) ? responder({ erro: 'cota' }, 429) : responder({ erro: 'ia' }, 502);
+  const resto = agora ? { cota: agora } : {};
+  return acabouACota(e) ? responder({ erro: 'cota', ...resto }, 429) : responder({ erro: 'ia', ...resto }, 502);
 }
 
 async function fala(pedido, env) {
-  const { nao, cru } = await receber(pedido, MAX_FALA);
+  const { nao, cru, uid } = await receber(pedido, MAX_FALA);
   if (nao) return nao;
   if (!/^UklGR[A-Za-z0-9+/]+=*$/.test(cru)) return responder({ erro: 'formato' }, 400); // "RIFF": o começo de todo WAV
   const lancamento = new URL(pedido.url).searchParams.get('para') === 'lancamento';
-  let pausas = '';
-  try { const texto = await ouvir(env.AI, cru, { lancamento, aoPausar: (p) => { pausas = p; } }); return responder(pausas ? { texto, pausas } : { texto }); } catch (e) { return falhou('ouvir', e); }
+  return comCota(env, uid, 'ouvir', async (ai) => {
+    let pausas = '';
+    const texto = await ouvir(ai, cru, { lancamento, aoPausar: (p) => { pausas = p; } });
+    return pausas ? { texto, pausas } : { texto };
+  });
 }
 
 async function lancamento(pedido, env) {
-  const { nao, cru } = await receber(pedido, 4000);
+  const { nao, cru, uid } = await receber(pedido, 4000);
   if (nao) return nao;
   let dito;
   try { dito = String(JSON.parse(cru).texto || '').slice(0, 600).trim(); } catch { dito = ''; }
   if (!dito) return responder({ erro: 'formato' }, 400);
-  try { return responder(await lancar(env.AI, dito)); } catch (e) { return falhou('lancar', e); }
+  return comCota(env, uid, 'lancar', (ai) => lancar(ai, dito));
 }
 
 async function ia(pedido, env) {
-  const { nao, cru } = await receber(pedido, MAX_CORPO);
+  const { nao, cru, uid } = await receber(pedido, MAX_CORPO);
   if (nao) return nao;
   let corpo;
   try { corpo = JSON.parse(cru); } catch { return responder({ erro: 'formato' }, 400); }
   corpo = { tom: corpo.tom, hoje: String(corpo.hoje || '').slice(0, 40), app: corpo.app, contexto: String(corpo.contexto || '').slice(0, 12000), conversa: corpo.conversa };
-  try { return responder(await conversar(env.AI, corpo)); } catch (e) { return falhou('ia', e); }
+  return comCota(env, uid, 'ia', (ai) => conversar(ai, corpo));
+}
+
+async function minhaCota(pedido, env) {
+  if (!['GET', 'DELETE'].includes(pedido.method)) return responder({ erro: 'metodo' }, 405);
+  const uid = await quemE(crachaDe(pedido));
+  if (!uid) return responder({ erro: 'entrar' }, 401);
+  if (rapidoDemais(uid)) return responder({ erro: 'devagar' }, 429);
+  const r = await cota(env, uid, pedido.method === 'GET' ? 'ver' : 'esquecer');
+  return r ? responder(r) : responder({ erro: 'cota-fora' }, 503);
 }
 
 async function pesquisa(pedido, env) {
@@ -327,7 +358,7 @@ export default {
     if (papel) return logoDoPapel(pedido, papel);
     const [, caminho] = new URL(pedido.url).pathname.match(DO_ANDROID) || [];
     if (caminho) return avisoDoAndroid(pedido, env, caminho);
-    const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa }[new URL(pedido.url).pathname];
+    const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa, '/cota': minhaCota }[new URL(pedido.url).pathname];
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },
 };

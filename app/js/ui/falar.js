@@ -40,8 +40,8 @@ async function abrirMicrofone(aoSom, aoCair) {
 
 /**
  * Liga a fala dentro de `caixa`. `transcrever(audio)` devolve o texto; `aoTexto`
- * o recebe; `aoFalhar(motivo)` devolve a pessoa ao teclado; `semCota()` diz a hora
- * em que a IA volta, se ela acabou. Devolve { comecar, cancelar }.
+ * o recebe; `aoFalhar(motivo)` devolve a pessoa ao teclado; `semCota()` diz por
+ * que a IA parou e quando volta, ou '' se ela não parou. Devolve { comecar, cancelar }.
  */
 export function ligarFala(caixa, { transcrever, aoTexto, aoMudar, aoFalhar, semCota }) {
   let vez = 0;          // muda a cada começo e fim: o que chegar atrasado é ignorado
@@ -51,7 +51,7 @@ export function ligarFala(caixa, { transcrever, aoTexto, aoMudar, aoFalhar, semC
   const mudar = (e) => { estado = e; caixa.hidden = e === 'parado'; aoMudar(e !== 'parado'); };
   function cancelar() { vez += 1; calar(); blocos = []; if (estado !== 'parado') { mudar('parado'); caixa.replaceChildren(); } }
   const desistir = (motivo) => { cancelar(); aoFalhar(motivo); };
-  const acabou = () => `A cota de voz de hoje acabou e volta às ${semCota()}. ${TECLADO}`;
+  const acabou = () => `${semCota()} ${TECLADO}`;
 
   const quadro = (meio, botao, nota = NOTA) => montar(caixa, html`<p class="as-voz__nota" aria-live="polite">${nota}</p>
     <div class="as-voz__linha">

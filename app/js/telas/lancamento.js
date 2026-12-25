@@ -29,7 +29,7 @@ import { precisaLapidar, juntarLapidado } from '../motor/lapidar.js';
 import { ouvir, EXEMPLO } from '../ui/voz.js';
 import { ligarFala } from '../ui/falar.js';
 import { semInternet } from '../ui/rede.js';
-import { transcrever, lapidar, iaLigada, voltaDaIA } from '../dados/ia.js';
+import { transcrever, lapidar, iaLigada, voltaDaIA, motivoDaCota } from '../dados/ia.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
 
@@ -610,7 +610,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
         else if (r !== true) escutar(fl, r);
       },
       aoFalhar: (motivo) => ditar(fl, pergunta, motivo.replace(/ Use o microfone do teclado\.$/, '')),
-      semCota: voltaDaIA,
+      semCota: () => (voltaDaIA() ? motivoDaCota() : ''),
     });
     quadro.querySelector('[data-voz-teclado]').addEventListener('click', () => ditar(fl, pergunta, ' '));
     calar = () => { calar = () => {}; fala.cancelar(); quadro.remove(); };
