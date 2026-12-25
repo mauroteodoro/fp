@@ -118,6 +118,9 @@
 .ip-ponta { position: absolute; right: 0; height: 81px; border-radius: 24px 0 0 24px; background: linear-gradient(90deg, var(--ip-ficha) 60%, transparent); }
 .ip-url__um { display: inline-block; width: 262px; height: 81px; margin: 8px 0 0 8px; padding-left: 19px; line-height: 81px; vertical-align: middle; border-radius: 24px 0 0 24px; color: var(--ip-azul); background: linear-gradient(90deg, var(--ip-ficha) 70%, transparent); }
 .ip-url .ip-x { margin-left: 0; }
+/* o X em que não é para tocar: riscado de vermelho */
+.ip-x--nao { position: relative; box-shadow: 0 0 0 9px var(--ip-vermelho); }
+.ip-x--nao::after { content: ''; position: absolute; left: -9px; right: -9px; top: 50%; height: 9px; margin-top: -4.5px; background: var(--ip-vermelho); transform: rotate(-45deg); }
 .ip-url__linha { height: 81px; margin-bottom: 16px; padding-left: 48px; font-size: 60px; font-weight: 500; line-height: 81px; white-space: nowrap; color: var(--ip-azul); background: var(--ip-ficha); }
 .ip-url__fim { display: flex; align-items: center; gap: 34px; margin-bottom: 0; background: none; }
 .ip-url__fim > span { margin-left: -48px; padding: 0 19px 0 48px; border-radius: 0 24px 24px 0; background: var(--ip-ficha); }
