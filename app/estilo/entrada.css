@@ -4,7 +4,7 @@
 .entrada {
   --ceu: #F2EFE8; --sol: #F7DDA9; --s-a: #EBD3B2; --s-b: #D3AE86; --s-c: #94694A; --frente: #2A2622; --creme: #F4F1EA;
   --lado-ent: max(22px, calc((100vw - 440px) / 2)); --chao: calc(env(safe-area-inset-bottom) + 172px);
-  --l: min(74vw, 300px, 38svh); --p: calc(var(--l) * .95 / 360); /* um pixel do app dentro do celular, que ali tem 360 de largura */ --cx: 50vw; --anda: .85s cubic-bezier(.3, .7, .2, 1);
+  --l: min(77.4vw, 314px, 39.7svh); --p: calc(var(--l) * .9086 / 360); /* um pixel do app dentro do celular, que ali tem 360 de largura */ --cx: 50vw; --anda: .85s cubic-bezier(.3, .7, .2, 1);
   position: fixed; inset: 0; z-index: 47; overflow: hidden; isolation: isolate; background: var(--ceu); color: var(--texto);
   touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
@@ -32,7 +32,7 @@
 .ent__marco svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: var(--frente); opacity: 0; }
 .ent--viva .ent__marco svg { animation: ent-pedra .62s calc(var(--i) * .2s + .1s) both; }
 @keyframes ent-pedra { 0% { transform: translateY(-90px); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 35% { opacity: 1; } 62% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 78% { transform: translateY(-5px); animation-timing-function: cubic-bezier(.5, 0, .8, .4); } 100% { transform: none; opacity: 1; } }
-.ent--dedo :is(.ent__serra, .ent__sol, .ent__chao, .ent__fone, .ent__fala, .ent__solto) { transition: none !important; }
+.ent--dedo :is(.ent__serra, .ent__sol, .ent__chao, .ent__corpo, .ent__fone, .ent__fala, .ent__solto) { transition: none !important; }
 
 /* o alto */
 .ent__topo { position: absolute; z-index: 2; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 6px); display: flex; align-items: center; gap: 12px; padding: 0 12px 0 14px; max-width: 560px; margin: 0 auto; }
@@ -66,18 +66,34 @@
 .ent--viva [data-lugar=agora] .ent__pedra { animation: ent-assenta .55s .12s both; }
 @keyframes ent-assenta { 0% { transform: translateY(-26px); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 60% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 78% { transform: translateY(-3px); } 100% { transform: none; opacity: 1; } }
 
-/* o celular */
+/* o celular: o corpo de um iPhone 16 branco, nas medidas do desenho técnico da Apple
+   (71,63 x 147,64 x 7,81 mm; a tela começa a 3,27 mm da borda). --mm é um milímetro dele */
 .ent__palco { perspective: 1200px; }
-.ent__fone { position: absolute; left: var(--cx); top: calc(env(safe-area-inset-top) + 268px); width: var(--l); margin-left: calc(var(--l) / -2); font-size: calc(var(--l) / 30); padding: .75em; border-radius: 4.6em; background: #171513; box-shadow: inset 0 0 0 1px #57504A, 0 3em 5em -2em rgba(42, 30, 18, .5); transition: transform .9s cubic-bezier(.3, .7, .2, 1); transform: translateY(78svh) rotate(6deg); }
-[data-passo=saldo] .ent__fone, [data-passo=analise] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(-13deg) rotateX(5deg) rotate(1.5deg); }
-[data-passo=voz] .ent__fone, [data-passo=sobra] .ent__fone, [data-passo=mais] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(11deg) rotateX(4deg) rotate(-1.5deg); }
-[data-passo=logos] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(8deg) rotateX(5deg) rotate(-1deg); }
-[data-passo=banco] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(-9deg) rotateX(6deg); }
-[data-passo=salario] .ent__fone { transform: translateX(var(--dx, 0px)) rotateY(-11deg) rotateX(5deg) rotate(1deg); }
-[data-passo=meses] .ent__fone { transform: translate(var(--dx, 0px), 23px) /* a fala tem três linhas */ rotateY(10deg) rotateX(5deg) rotate(1deg); }
-.ent__vidro { position: relative; overflow: hidden; clip-path: inset(0 round 3.9em); /* o Safari não corta pelo canto o que se mexe */ height: 62em; border-radius: 3.9em; background: var(--noite); }
+.ent__corpo, .ent__fone { --mm: calc(var(--l) / 71.63); box-sizing: border-box; position: absolute; left: var(--cx); top: calc(env(safe-area-inset-top) + 262px); width: var(--l); height: calc(var(--mm) * 147.64); margin-left: calc(var(--l) / -2); font-size: calc(var(--l) / 31.36); border-radius: calc(var(--mm) * 12.2); transition: transform .9s cubic-bezier(.3, .7, .2, 1); transform: translateY(78svh) rotate(6deg); }
+.ent__fone { padding: calc(var(--mm) * 2.27); border: calc(var(--mm) * 1) solid transparent; background: linear-gradient(#0B0A0A, #0B0A0A) padding-box, linear-gradient(115deg, #F4F4F1, #A3A39E 12%, #D9D9D5 30%, #B4B4AF 55%, #E9E9E6 72%, #8F8F8A) border-box; }
+/* à parte da frente, para o texto da tela não perder nitidez no 3D */
+.ent__corpo { transform-style: preserve-3d; }
+/* o alto-falante, no encontro do vidro com o metal */
+.ent__fone::before { content: ''; position: absolute; left: 50%; top: calc(var(--mm) * -.45); width: calc(var(--mm) * 14); height: calc(var(--mm) * .72); margin-left: calc(var(--mm) * -7); border-radius: 9px; background: #2B2A29; }
+/* a espessura: oito fatias de metal atrás da frente; as do meio levam os botões */
+.ent__lado { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, #D2D2CE, #A7A7A2 14%, #BDBDB8 60%, #9C9C97); transform: translateZ(calc(var(--mm) * var(--z) * -.976)); }
+.ent__lado:first-child { box-shadow: 0 3em 5em -2em rgba(42, 30, 18, .5); }
+.ent__lado::before, .ent__lado::after { position: absolute; top: 0; width: calc(var(--mm) * 1.2); height: calc(var(--mm) * 80); }
+.ent__lado:nth-child(n+4):nth-child(-n+6)::before, .ent__lado:nth-child(n+4):nth-child(-n+6)::after { content: ''; }
+.ent__lado:last-child { background: #7F7F7A; }
+/* ação, volume mais e volume menos */
+.ent__lado::before { --b: linear-gradient(90deg, #5E5E59, #8B8B86); left: calc(var(--mm) * -.45); background: var(--b) 0 calc(var(--mm) * 30.63) / 100% calc(var(--mm) * 6.9) no-repeat, var(--b) 0 calc(var(--mm) * 42.63) / 100% calc(var(--mm) * 11.2) no-repeat, var(--b) 0 calc(var(--mm) * 56.83) / 100% calc(var(--mm) * 11.2) no-repeat; }
+/* o botão lateral, que salta; o da câmera é rente ao metal */
+.ent__lado::after { right: calc(var(--mm) * -.45); background: linear-gradient(270deg, #5E5E59, #8B8B86) 0 calc(var(--mm) * 46.48) / 100% calc(var(--mm) * 17.7) no-repeat; }
+[data-passo=saldo] :is(.ent__corpo, .ent__fone), [data-passo=analise] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(-13deg) rotateX(5deg) rotate(1.5deg); }
+[data-passo=voz] :is(.ent__corpo, .ent__fone), [data-passo=sobra] :is(.ent__corpo, .ent__fone), [data-passo=mais] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(11deg) rotateX(4deg) rotate(-1.5deg); }
+[data-passo=logos] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(8deg) rotateX(5deg) rotate(-1deg); }
+[data-passo=banco] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(-9deg) rotateX(6deg); }
+[data-passo=salario] :is(.ent__corpo, .ent__fone) { transform: translateX(var(--dx, 0px)) rotateY(-11deg) rotateX(5deg) rotate(1deg); }
+[data-passo=meses] :is(.ent__corpo, .ent__fone) { transform: translate(var(--dx, 0px), 23px) /* a fala tem três linhas */ rotateY(10deg) rotateX(5deg) rotate(1deg); }
+.ent__vidro { position: relative; overflow: hidden; clip-path: inset(0 round calc(var(--mm) * 8.93)); /* o Safari não corta pelo canto o que se mexe */ height: calc(var(--mm) * 141.09); border-radius: calc(var(--mm) * 8.93); background: var(--noite); }
 :root[data-tema="escuro"] .ent__vidro { background: #0D0C0C; }
-.ent__vidro::after { content: ''; position: absolute; left: 50%; top: 1em; width: 8.4em; height: 2.3em; margin-left: -4.2em; border-radius: 9em; background: #000; }
+.ent__vidro::after { content: ''; position: absolute; left: 50%; top: calc(var(--mm) * 1.88); width: calc(var(--mm) * 20.69); height: calc(var(--mm) * 6.07); margin-left: calc(var(--mm) * -10.345); border-radius: 9em; background: #000; }
 .ent__tela { position: absolute; inset: 0; padding: 4.4em 1.5em 0; transition: opacity .4s, transform .7s cubic-bezier(.3, .7, .2, 1); }
 .ent__tela[data-lugar=foi] { opacity: 0; transform: translateX(-30%); }
 .ent__tela[data-lugar=vem] { opacity: 0; transform: translateX(30%); }
@@ -363,7 +379,7 @@
   .ent__sol { width: 25svh; margin-left: -12.5svh; top: 45svh; }
   .ent__marco { width: 17svh; }
   .ent__fala .ent__como { padding: 6px 11px 6px 9px; font-size: 13.5px; }
-  .ent__fone { top: calc(env(safe-area-inset-top) + 206px); }
+  .ent__corpo, .ent__fone { top: calc(env(safe-area-inset-top) + 202px); }
   .ent-salario { gap: 7px; padding-block: 10px; }
   .ent__instalar { top: calc(env(safe-area-inset-top) + 178px); gap: 10px; }
   .ent__instalar--filme { top: calc(env(safe-area-inset-top) + 184px); }
@@ -387,7 +403,7 @@
 }
 /* tela larga: a fala de um lado, o celular do outro */
 @media (min-width: 900px) {
-  .entrada { --l: min(330px, 40svh); --cx: 70vw; --lado-ent: 9vw; --chao: 16svh; }
+  .entrada { --l: min(345px, 41.8svh); --cx: 70vw; --lado-ent: 9vw; --chao: 16svh; }
   .ent__topo { max-width: none; padding: 14px 9vw 0; }
   .ent__trilho { max-width: 340px; margin-right: auto; }
   .ent__marca { left: 9vw; right: auto; top: 15svh; }
@@ -397,7 +413,7 @@
   .ent__acoes { right: auto; width: 300px; height: auto; bottom: auto; top: calc(26svh + clamp(42px, 4.6vw, 70px) * 2.5 + 176px); }
   .ent__seguir { background: var(--tinta); color: var(--sobre-tinta); }
   .ent__outro { color: var(--texto); }
-  .ent__fone { top: 13svh; }
+  .ent__corpo, .ent__fone { top: 13svh; }
   .ent__marco, .ent__sol { left: 70vw; }
   .ent__marco { width: 24svh; bottom: 88%; }
   .ent__serra { width: 170vw; }
