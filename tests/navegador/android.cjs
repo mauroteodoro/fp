@@ -1,5 +1,5 @@
 // O Vard num Android: o botão voltar fecha a janela da frente, a instalação de um
-// toque, o lembrete na Carteira, o passo a passo do MacroDroid e o aviso no celular.
+// toque, o lembrete na Carteira, e a leitura de notificações do banco, que é só do iPhone.
 const { preparar } = require('./comum.cjs');
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36';
@@ -56,23 +56,11 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     t.conferir(await t.texto(pg, '[data-ent-pular]') === 'Fechar', 'rever não fecha');
     await pg.click('[data-ent-pular]'); await pg.waitForSelector('.entrada', { state: 'detached' });
 
-    // notificações do banco
-    await pg.click('a[href="#/notificacoes"]'); await pg.click('[data-ligar]');
-    await pg.waitForSelector('.and-passos');
-    const folha = await t.texto(pg, '.folha');
-    t.conferir(/MacroDroid/.test(folha) && !/iPhone|Atalhos/.test(folha), 'o guia do Android fala de iPhone');
-    const copias = await pg.$$eval('[data-copiar]', (l) => l.map((b) => b.dataset.copiar));
-    t.conferir(copias[0] === 'R$' && /^https:\/\/app\.vard-app\.workers\.dev\/avisos\/teste\/[a-z0-9]{32}$/.test(copias[1]) && copias[2] === '{not_app_name} | {not_title} | {notification}', `cópias: ${copias}`);
-    t.conferir(!folha.includes(copias[1]), 'o endereço secreto aparece na tela');
-    await t.semVazar(pg, '.folha', `guia android ${largura}`); await pg.waitForTimeout(400); await t.print(pg, `guia-${tema}-${largura}`);
-    await pg.click('.folha [data-conferir]'); await pg.waitForFunction(() => /ainda não mandou/.test(document.querySelector('[data-resposta]').textContent));
-    servidor.ultimo = Date.UTC(2026, 11, 21, 12, 30);
-    await pg.click('.folha [data-conferir]'); await pg.waitForSelector('.and-pronto'); await pg.waitForTimeout(300); await t.print(pg, `pronto-${tema}-${largura}`);
-    await pg.click('[data-avisar]'); await pg.waitForSelector('.folha', { state: 'detached' });
-    t.conferir(servidor.aparelhos === 1, 'o celular não foi cadastrado para receber avisos');
-    const tela = await t.texto(pg, '.cheg-tela');
-    t.conferir(/MacroDroid conectado/.test(tela) && /Avisar neste celular/.test(tela) && !/iPhone|Atalho/.test(tela), `tela: ${tela}`);
-    await t.semVazar(pg, '.cheg-tela', `notificações ${largura}`); await t.print(pg, `notificacoes-${tema}-${largura}`, true);
+    // ler o aviso do banco é só do iPhone: no Android a opção não aparece, nem pelo endereço
+    t.conferir(!(await pg.$('a[href="#/notificacoes"]')), 'os Ajustes do Android oferecem as notificações do banco');
+    await pg.evaluate(() => { location.hash = '#/notificacoes'; }); await pg.waitForTimeout(400);
+    t.conferir(!(await pg.$('.cheg-tela')), 'o endereço abriu as notificações no Android');
+    await pg.evaluate(() => { location.hash = '#/ajustes'; });
     await ctx.close();
   }
 

@@ -19,9 +19,10 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
   const assentar = (pg) => pg.waitForFunction(() => !document.getAnimations().some((a) => a instanceof CSSTransition && a.playState !== 'finished'));
   const seguir = async (pg) => { await pg.click('[data-ent-seguir]'); await pg.waitForTimeout(60); await assentar(pg); };
 
-  await Promise.all([['claro', 390, 844], ['escuro', 390, 844], ['claro', 320, 568], ['escuro', 360, 640], ['claro', 430, 932], ['claro', 768, 1024], ['claro', 1366, 768]].map(async ([tema, largura, altura]) => {
-    const onde = `${tema}-${largura}`, celular = largura < 800;
-    const pg = await abrir({ conta: true, tema, largura, altura, agente: celular ? IPHONE(27) : undefined });
+  await Promise.all([['claro', 390, 844], ['escuro', 390, 844], ['claro', 320, 568], ['escuro', 360, 640], ['claro', 430, 932], ['claro', 768, 1024], ['claro', 1366, 768], ['claro', 360, 610], ['escuro', 360, 640]].map(async ([tema, largura, altura]) => {
+    const android = altura === 610; // o Android de tela pequena do Mauro
+    const onde = `${tema}-${largura}${android ? '-android' : ''}`, celular = largura < 800;
+    const pg = await abrir({ conta: true, tema, largura, altura, agente: android ? ANDROID : celular ? IPHONE(27) : undefined });
     await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1300);
     // primeira cena: nenhuma serra vaza por cima do chão e a base do marco encosta nele, dos dois lados
     if (celular) t.conferir(await pg.evaluate(() => {
@@ -36,12 +37,14 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
       return [base.left, base.right].every((x) => alto(chao, x) < base.bottom - base.height * .15);
     }), `${onde}: sobra de paisagem ao lado do marco`);
     const total = await pg.$$eval('.ent__fala', (l) => l.length);
-    t.conferir(total === 12, `${onde}: ${total} passos`);
+    t.conferir(total === (android ? 11 : 13), `${onde}: ${total} passos`);
+    if (android) t.conferir(!(await pg.$('[data-tela=banco], [data-tela=avisos]')), `${onde}: mostrou a leitura de notificações no Android`);
     t.conferir(await pg.$eval('[data-ent-outro]', (b) => b.hidden), `${onde}: conta nova não tem "Já tenho conta"`);
     t.conferir(await pg.$$eval('.entrada svg.ic', (l) => l.every((x) => x.childElementCount)), `${onde}: há ícone que não existe`);
     for (let i = 0; i < total; i++) {
       if (i) await seguir(pg);
       const p = await passo(pg);
+      if (p === 'logos') { await pg.waitForTimeout(3600); t.conferir(await pg.$eval('[data-rolo]', (l) => getComputedStyle(l).transform !== 'none'), `${onde}: o extrato não rolou`); await t.print(pg, `entrada-${onde}-rolado`); }
       if (p === 'voz') { await pg.waitForTimeout(2600); t.conferir(!(await pg.$('.ent--fala, .ent--anotou')), `${onde}: falou sem ninguém tocar`);
         await pg.click('[data-falar-demo]'); await pg.waitForSelector('.ent--anotou', { timeout: 15000 }); await pg.waitForTimeout(900); }
       if (p === 'banco') { await pg.click('[data-lancar-demo]'); await pg.waitForTimeout(900); t.conferir(await t.texto(pg, '[data-lancar-demo]') === 'Lançado', `${onde}: não lançou`); }
@@ -170,7 +173,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await t.print(pg, 'entrada-por-do-sol'); await pg.waitForTimeout(1100);
     t.conferir(String(await astros()) === 'false,true', `no escuro: ${await astros()}`);
     await t.print(pg, 'entrada-lua');
-    for (let i = 0; i < 10; i++) await seguir(pg);
+    for (let i = 0; i < 11; i++) await seguir(pg);
     t.conferir(await passo(pg) === 'instalar', `computador: ${await passo(pg)}`);
     for (const [id, espera] of [['android', /Instalar e criar atalho/], ['iphone', /linhas ao lado do endereço/]]) {
       await pg.click(`[data-qual="${id}"]`); await pg.waitForTimeout(700);

@@ -11,6 +11,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2026-12-25-8', texto: 'privacidade', secao: 'Notificações do banco',
+    oQue: 'A leitura das notificações do banco passou a ser só no iPhone. O Vard não usa mais o MacroDroid.',
+    porque: 'Para nenhum outro app precisar ler as suas notificações.' },
   { versao: '2026-12-25-7', texto: 'privacidade', secao: 'Quem pode acessar',
     oQue: 'O app mostra a todos quantas pessoas usam o Vard, só o número. O responsável vê a lista de cadastros (nome, e-mail, data e último uso), sem os registros de ninguém.',
     porque: 'Para saber quem usa o app e poder congelar ou apagar um acesso.' },
@@ -23,9 +26,6 @@ export const MUDANCAS = [
   { versao: '2026-12-25-4', texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'Suas escolhas nos Ajustes (tema, jeito do assistente, Face ID ligado) ficam guardadas na sua conta.',
     porque: 'Para não se perderem quando você troca de ícone ou de aparelho.' },
-  { versao: '2026-12-25-3', aceite: true, texto: 'privacidade', secao: 'Notificações do banco',
-    oQue: 'No Android, quem manda as notificações do banco ao Vard é o MacroDroid, um app de outra empresa.',
-    porque: 'Porque o Vard passou a ler as notificações também no Android. Só vale se você ligar essa função.' },
   { versao: '2026-12-25-2', aceite: true, texto: 'privacidade', secao: 'O assistente e a sua voz',
     oQue: 'Ao lançar falando, o áudio vai para a Cloudflare só para virar texto.',
     porque: 'Para o app entender melhor o que você fala. O áudio não fica guardado.' },
@@ -191,7 +191,7 @@ export const PRIVACIDADE = {
       'Sem internet, com a inteligência artificial desligada ou no ditado do teclado, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',
     ]],
     ['Notificações do banco', [
-      'Se você ligar essa função, o app Atalhos do iPhone, ou o MacroDroid no Android, manda ao Vard o texto das notificações que você escolher. O MacroDroid é um app de outra empresa, que você instala e autoriza a ler as notificações do celular, pelas regras dele. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
+      'Só no iPhone: se você ligar essa função, o app Atalhos manda ao Vard o texto das notificações que você escolher. O texto passa pela Cloudflare, fica no Firebase à espera da sua confirmação e é apagado quando você lança ou ignora. Mensagens que parecem propaganda ficam separadas e são apagadas depois de 7 dias, na próxima vez que você abrir o app. Na Cloudflare ficam só o endereço de aviso do aparelho, a contagem e a hora do último envio.',
       'Dá para desligar em Ajustes, Notificações do banco.',
     ]],
     ['Pesquisa de público', [

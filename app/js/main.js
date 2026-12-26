@@ -61,7 +61,7 @@ import { paginaPronta, fimDaAbertura, surgir } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
 import { ligarAtualizacao, telaPronta, emUso } from './ui/atualizacao.js';
-import { instalado } from './ui/aparelho.js';
+import { instalado, ehAndroid } from './ui/aparelho.js';
 import { ligarRede } from './ui/rede.js';
 
 aplicarTema();
@@ -213,7 +213,8 @@ function mostrarTela() {
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
   else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);
-  else if (atual === 'notificacoes') montarNotificacoes(caixa, dadosAtuais);
+  else if (atual === 'notificacoes' && !ehAndroid()) montarNotificacoes(caixa, dadosAtuais);
+  else if (atual === 'notificacoes') montarConfiguracoes(caixa, dadosAtuais, { sair }); // ler o aviso do banco é só do iPhone
   else if (atual === 'comunidade') montarComunidade(caixa);
   else if (atual === 'sobre') montarSobre(caixa);
   else if (atual === 'termos' || atual === 'privacidade') montarLegal(caixa, atual);

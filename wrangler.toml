@@ -18,11 +18,6 @@ run_worker_first = ["/ia", "/ouvir", "/lancar", "/bolsa", "/logo/*", "/pesquisa"
 [ai]
 binding = "AI"
 
-# o servidor de avisos (servidor/worker.js): recebe o que chega do Android em /avisos
-[[services]]
-binding = "AVISOS"
-service = "avisos"
-
 # o Ibovespa (servidor/bolsa.js) pede o segredo BRAPI_TOKEN, a chave grátis de
 # brapi.dev. Ele fica só no painel da Cloudflare, nunca aqui.
 
