@@ -80,8 +80,8 @@ const MOVIMENTOS = [[null, 'Salário', 'Itaú', '2.663,32', 'entrada'], ['mercad
 const QUANTOS_BANCOS = Object.values(BANCOS).filter((b) => !b.icone).length;
 const QUANTOS_CARTOES = Object.values(ESTILOS).reduce((t, l) => t + l.length, 0);
 /** Os cartões do exemplo: desenhos de verdade do app, com final inventado. */
-const CARTOES = [['itau', 'black', 'Itaú'], ['nubank', '', 'Nubank'], ['c6', '', 'C6'], ['inter', '', 'Inter']];
-const plastico = ([banco, estilo], i) => cartaoVisual({ estilo, tipo: 'credito', final: String(1234 + i * 1111) }, { banco }, { classe: 'cc--parado', dono: 'ISA LIMA' });
+const CARTOES = [['itau', '', 'Itaú'], ['nubank', '', 'Nubank'], ['bradesco', '', 'Bradesco'], ['inter', '', 'Inter']];
+const plastico = ([banco, estilo], i) => cartaoVisual({ estilo, tipo: 'credito', final: String(1234 + i * 1111) }, { banco }, { classe: 'cc--parado', dono: 'ISA MODESTO' });
 const LOGOS = ['itau', 'nubank', 'bradesco', 'caixa', 'santander', 'inter', 'mp', 'picpay', 'bb', 'c6', 'pagbank', 'neon'];
 /** De onde sai cada gasto: a sobra de cada dinheiro do mês, como nos cartões da Carteira. */
 const SOBRAS = [['Salário', 3191, 1900], ['Vale', 1400, 650], ['Férias', 2849, 900]].map(([nome, entrou, gasto]) => ({ nome, entrou, gasto, sobra: entrou - gasto }));
@@ -307,6 +307,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     const outro = q('[data-ent-outro]');
     outro.textContent = comToque ? 'Continuar sem instalar' : !rever && (ultimo() || (n === 0 && !contaNova)) ? 'Já tenho conta' : '';
     outro.hidden = !outro.textContent;
+    el.classList.toggle('ent--comoutro', !outro.hidden);
   }
   function ir(para, { foco = true } = {}) {
     if (para < 0 || para >= passos.length) return;

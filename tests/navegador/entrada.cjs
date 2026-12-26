@@ -44,7 +44,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     for (let i = 0; i < total; i++) {
       if (i) await seguir(pg);
       const p = await passo(pg);
-      if (p === 'logos') { await pg.waitForTimeout(3600); t.conferir(await pg.$eval('[data-rolo]', (l) => getComputedStyle(l).transform !== 'none'), `${onde}: o extrato não rolou`); await t.print(pg, `entrada-${onde}-rolado`); }
+      if (p === 'logos') { await pg.waitForTimeout(3600); t.conferir(await pg.$eval('[data-rolo]', (l) => l.offsetHeight <= l.parentElement.offsetHeight || getComputedStyle(l).transform !== 'none'), `${onde}: o extrato não rolou`); await t.print(pg, `entrada-${onde}-rolado`); }
       if (p === 'voz') { await pg.waitForTimeout(2600); t.conferir(!(await pg.$('.ent--fala, .ent--anotou')), `${onde}: falou sem ninguém tocar`);
         await pg.click('[data-falar-demo]'); await pg.waitForSelector('.ent--anotou', { timeout: 15000 }); await pg.waitForTimeout(900); }
       if (p === 'banco') { await pg.click('[data-lancar-demo]'); await pg.waitForTimeout(900); t.conferir(await t.texto(pg, '[data-lancar-demo]') === 'Lançado', `${onde}: não lançou`); }

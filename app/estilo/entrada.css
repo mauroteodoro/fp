@@ -347,8 +347,10 @@
 .app-cartoes { display: grid; gap: calc(var(--p) * 12); padding: 0 calc(var(--p) * 16); }
 .ent-plasticos { display: grid; gap: 10px; padding: 12px; }
 .ent-plasticos__vez { display: grid; justify-items: center; }
-.ent-plasticos__vez > span { grid-area: 1 / 1; width: min(230px, 26svh); opacity: 0; transform: translateY(10px) scale(.96); transition: opacity .35s, transform .5s var(--mola); }
-.ent-plasticos__vez > .agora { opacity: 1; transform: none; }
+.ent-plasticos__vez > span { grid-area: 1 / 1; width: min(230px, 26svh); opacity: 0; transform: translate3d(34px, 0, 0) scale(.97); transition: opacity .45s ease, transform .6s cubic-bezier(.22, .7, .2, 1); will-change: opacity, transform; }
+.ent-plasticos__vez > .agora { opacity: 1; transform: translate3d(0, 0, 0); }
+/* os quatro já vêm desenhados: nada entra de novo na hora de trocar */
+.ent-plasticos .cc { animation: none; }
 .ent-plasticos__bancos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .ent-plasticos button { height: 40px; border-radius: 12px; background: var(--sutil-forte); font-size: 14px; font-weight: 600; transition: background-color .2s, color .2s; }
 .ent-plasticos [aria-pressed=true] { background: var(--tinta); color: var(--sobre-tinta); }
@@ -471,6 +473,24 @@
   .ent-gastar { padding: 8px 18px 8px 10px; }
   .ent-gastar b { font-size: 22px; }
   .ent-recibo div { font-size: 12px; line-height: 1.2; }
+}
+/* no celular, o espaço é da cena: botão menor e baixo, título numa linha só quando cabe e o
+   que salta da tela encostado no botão */
+@media (max-width: 899px) {
+  .entrada { --chao: calc(env(safe-area-inset-bottom) + 68px); --base: calc(env(safe-area-inset-bottom) + 62px); }
+  .entrada .ent__acoes { height: auto; bottom: calc(env(safe-area-inset-bottom) + 10px); justify-items: center; gap: 0; }
+  .entrada .ent__seguir { width: min(100%, 250px); height: 44px; font-size: 16px; }
+  .entrada .ent__outro { min-height: 36px; }
+  .entrada.ent--comoutro { --chao: calc(env(safe-area-inset-bottom) + 104px); --base: calc(env(safe-area-inset-bottom) + 98px); }
+  .entrada .ent__solto[data-solto] { bottom: var(--base); }
+  .entrada .ent__fala:not([data-fala="0"]) { top: calc(env(safe-area-inset-top) + 50px); gap: 6px; }
+  .entrada .ent__fala:not([data-fala="0"]) h1 { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; column-gap: .25em; font-size: clamp(23px, 6.8vw, 30px); }
+  .entrada .ent__fala:not([data-fala="0"]) p { max-width: 26em; font-size: 14px; line-height: 1.3; }
+  .entrada .ent__fala .ent__como { padding: 4px 11px 4px 9px; font-size: 12.5px; }
+  /* com o botão baixo, o celular que desce não pode sobrar atrás dele */
+  .entrada[data-passo=instalar] :is(.ent__corpo, .ent__fone) { visibility: hidden; transition: visibility 0s .4s; }
+  .entrada .ent__instalar { top: var(--topo-fone, calc(env(safe-area-inset-top) + 190px)); }
+  .entrada .ent__instalar .inst__filme .filme { height: calc(100svh - var(--topo-fone, calc(env(safe-area-inset-top) + 190px)) - var(--chao) - 62px); }
 }
 /* tela larga: a fala de um lado, o celular do outro */
 @media (min-width: 900px) {
