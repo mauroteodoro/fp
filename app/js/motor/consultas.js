@@ -363,6 +363,7 @@ function respostaMotivo(dados, hoje, tom) {
 // ---------- Onde fica no app ----------
 
 const APP = [
+  [/import\w*|\bofx\b|\bcsv\b|(extrato|fatura) (do|da|de|no|em) (banco|cartao|itau|nubank|inter|bradesco|santander|caixa|pdf|excel)|(sub(ir|o)|mand(ar|o)|traz(er)?|carreg(ar|o)|puxar) .*(extrato|fatura|arquivo)/, 'Em Mais, Importar, você escolhe o extrato ou a fatura que baixou do banco (OFX, CSV, Excel ou PDF). Eu separo tudo nas categorias, você confere e lança.'],
   [/(apag|exclu|delet|remov)\w* .*(cartao)/, 'Em Mais, Cartões, toque no cartão: a opção Apagar aparece embaixo.'],
   [/cadastr\w* .*cartao|(adicion|coloc|cri|inclu)\w* .*cartao|cartao novo|novo cartao/, 'Em Mais, Cartões, toque em adicionar, escolha o banco e o modelo e diga o fechamento e o vencimento da fatura.'],
   [/(apag|exclu|delet|remov)\w*/, 'Abra o Extrato, toque no lançamento e escolha Apagar. Se ele se repete ou é parcelado, você escolhe entre só aquele ou todos. Também dá para pedir aqui: “apaga o Uber de ontem”.'],

@@ -14,7 +14,7 @@ function abrirSeletor(fn, { tipos, varios = false, camera = false }) {
   seletor?.remove();
   const campo = document.createElement('input');
   campo.type = 'file';
-  campo.accept = tipos;
+  if (tipos) campo.accept = tipos;
   campo.multiple = varios;
   if (camera) campo.setAttribute('capture', 'environment');
   campo.tabIndex = -1;
@@ -38,3 +38,6 @@ export function escolherArquivos(fn, { titulo, pdf = false, varios = false, menu
     abrirSeletor(fn, op === 'camera' ? { tipos: 'image/*', camera: true } : op === 'pdf' ? { tipos: 'application/pdf', varios } : { tipos: 'image/*', varios });
   });
 }
+
+/** Qualquer arquivo, direto no seletor do aparelho. Sem dizer os tipos: o iPhone apaga da lista os que não conhece, como .ofx. */
+export const escolherQualquer = (fn) => abrirSeletor(fn, { tipos: '', varios: true });

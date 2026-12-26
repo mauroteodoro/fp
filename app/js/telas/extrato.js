@@ -213,7 +213,7 @@ export function telaExtrato(dados, hoje = new Date()) {
   <section class="extrato extrato--mes">
     <header class="extrato__topo">
       <h1 class="extrato__titulo">Extrato</h1>
-      <span class="extrato__acoes">${botaoHoje(hoje)}<a class="ext-cal" href="#/calendario" aria-label="Ver no calendário">${icone('calendario', 20)}</a></span>
+      <span class="extrato__acoes">${botaoHoje(hoje)}<a class="ext-cal" href="#/importar" aria-label="Importar extrato do banco">${icone('importar', 20)}</a><a class="ext-cal" href="#/calendario" aria-label="Ver no calendário">${icone('calendario', 20)}</a></span>
     </header>
     <div class="col">${barraMes()}
     <div class="so-pc" data-resumo>${resumo(dados, hoje)}</div>

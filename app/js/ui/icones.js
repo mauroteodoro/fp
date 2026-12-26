@@ -74,6 +74,8 @@ const P = {
   editar: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
   ajuste: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
   lixeira: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
+  // uma folha com a seta que entra: trazer o extrato do banco
+  importar: '<path d="M12 3v11M7.500 10 12 14.500 16.500 10"/><path d="M4 14v4.500A2.500 2.500 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500V14"/>',
   documento: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   recolher: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17M15.5 9.5 13 12l2.5 2.5"/>',
   cima: '<path d="m18 15-6-6-6 6"/>',
