@@ -7,6 +7,7 @@ import { arrumarDescricao, limparFala } from './escrita.js';
 import { nomeDito, pedeLancamento } from './pedido.js';
 import { buscarLancamentos } from './busca.js';
 import { criarLancamento, editarLancamento, apagarLancamento, criarTransferencia, encerrarFixa, mesDoFim, grupo, TERCEIRO, TIPOS } from './lancamentos.js';
+import { CONTA_FORA } from './importar/pares.js';
 import { alternarPago, carimboAgora } from './acoes.js';
 import { entenderTransferencia, pareceTransferencia } from './transferir.js';
 import { listaDeCategorias } from '../dados/categorias.js';
@@ -145,7 +146,7 @@ function mudarTransferencia(dados, item, mud) {
   const lados = todosDe(dados).filter((d) => d.transferenciaId === item.transferenciaId);
   const sai = lados.find((d) => d.direcao === 'saida'), entra = lados.find((d) => d.direcao === 'entrada');
   const f = {
-    origemId: sai?.contaId || TERCEIRO, destinoId: entra?.contaId || TERCEIRO, terceiroNome: item.terceiroNome || '', valor: valorDe(item),
+    origemId: sai?.contaId || TERCEIRO, destinoId: entra?.contaId || TERCEIRO, terceiroNome: item.terceiroNome || (item.contaFora ? CONTA_FORA : ''), valor: valorDe(item),
     data: quandoE(item), pago: !!item.pago, observacao: item.observacao || '', dataEfetivacao: item.dataEfetivacao || undefined,
     ...Object.fromEntries(['origemId', 'destinoId', 'terceiroNome', 'valor', 'pago', 'observacao'].filter((k) => mud[k] !== undefined).map((k) => [k, mud[k]])),
   };
@@ -153,6 +154,8 @@ function mudarTransferencia(dados, item, mud) {
   const id = Number((sai || item).id);
   const r = criarTransferencia(f, { contas: dados.contas, perfil: dados.perfil, transId: item.transferenciaId, ...(id ? { idBase: id } : {}) });
   if (r.erro) return r;
+  // o que veio do banco continua sabendo de onde veio, e a conta própria fora do Vard não vira gasto
+  r.docs = r.docs.map((d) => { const l = lados.find((x) => String(x.id) === String(d.id)); return { ...d, ...(l?.importado ? { importado: l.importado } : {}), ...(item.contaFora && d.isTerceiro ? { isTerceiro: false, contaFora: true } : {}) }; });
   const ficam = new Set(r.docs.map((d) => String(d.id)));
   const ver = (d) => ({ De: d.origemId === TERCEIRO ? d.terceiroNome : nomeDaConta(dados, d.origemId), Para: d.destinoId === TERCEIRO ? d.terceiroNome : nomeDaConta(dados, d.destinoId), Valor: dinheiro(d.valor), Data: d.data, Situação: d.pago ? 'Feita' : 'A fazer', Observação: d.observacao });
   const antes = { origemId: sai?.contaId || TERCEIRO, destinoId: entra?.contaId || TERCEIRO, terceiroNome: item.terceiroNome, valor: valorDe(item), data: quandoE(item), pago: item.pago, observacao: item.observacao };

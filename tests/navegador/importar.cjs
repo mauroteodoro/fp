@@ -1,7 +1,7 @@
 // Importar extrato: escolher o arquivo, conferir, lançar, ver no Extrato, não repetir e
 // desfazer; fatura do cartão; PDF com senha; arquivo que não serve. Firebase falso;
 // data fixa: 21/12/2026. Uso: node tests/navegador/importar.cjs <pasta-de-saida> [0 a 3, uma
-// tela só, ou "arquivos"]; sem o segundo, faz tudo.
+// tela só, "arquivos" ou "arrumar"]; sem o segundo, faz tudo.
 const fs = require('fs');
 const path = require('path');
 const { preparar } = require('./comum.cjs');
@@ -46,10 +46,8 @@ const FATURA = Buffer.from('date,title,amount\n2026-11-05,Magalu - Parcela 2/6,1
     await mandar(pg, ofx);
     await pg.waitForSelector('.imp-conferir'); await pg.waitForTimeout(300);
     conferir(await pg.$eval('[name=conta]', (e) => e.value) === 'conta_2', `${n}: não escolheu o Nubank`);
-    conferir(await pg.$eval('[data-lancar]', (e) => e.disabled), `${n}: deixou lançar sem dizer a conta`);
+    conferir(await pg.$eval('[data-propria]', (e) => e.value) === 'conta_1', `${n}: não entendeu que foi para o Itaú`);
     await semVazar(pg, '.importar', `${n} conferir`); await print(pg, `3-conferir-${n}`, true);
-    await escolher(pg, '[data-propria]', 'conta_1');
-    conferir(!(await pg.$eval('[data-lancar]', (e) => e.disabled)), `${n}: continuou travado`);
     // quem é Maria? uma resposta vale para as duas
     await pg.click('.imp-secao .imp-item:has-text("Maria")'); await pg.waitForSelector('.folha [name=categoria]'); await pg.waitForTimeout(350);
     await semVazar(pg, '.folha', `${n} item`); await print(pg, `4-item-${n}`);
@@ -124,6 +122,52 @@ const FATURA = Buffer.from('date,title,amount\n2026-11-05,Magalu - Parcela 2/6,1
     await pg.click('[data-outro]'); await pg.waitForSelector('[data-escolher]');
     await mandar(pg, { name: 'nota.txt', mimeType: 'text/plain', buffer: Buffer.from('lista de compras: pão, leite') });
     await pg.waitForSelector('.imp-abre .imp-aviso'); await print(pg, 'erro');
+    await ctx.close();
+  }
+
+  // dois bancos com a mesma transferência; o que já tinha entrado errado; e o ano na Análise
+  if (!so || so === 'arrumar') for (const [tema, largura] of [['claro', 390], ['escuro', 320], ['claro', 1440]]) {
+    const n = `arrumar ${tema}-${largura}`;
+    const alt = largura === 320 ? 568 : largura > 1000 ? 900 : 844;
+    { // como ficou em quem já tinha importado: em dobro e quase tudo em Outros
+      const im = (id, contaId, v, texto) => ({ id, transacaoId: id, natureza: v < 0 ? 'Despesa' : 'Receita', tipo: v < 0 ? 'À Vista' : 'Receita', descricao: texto, categoria: 'Outros', subcategoria: '', valor: Math.abs(v).toFixed(2), contaId, dataLancamento: '05/12/2026', vencimento: '05/12/2026', vencimentoOriginal: '05/12/2026', dataEfetivacao: '05/12/2026', pago: true, importado: { lote: `imp_${contaId.slice(-1)}`, formato: 'ofx', texto, nome: texto, valor: v * 100, data: '05/12/2026', duvida: true } });
+      const velhos = [im(901, 'conta_1', -5000, 'Pix enviado Mauro Teodoro'), im(902, 'conta_2', 5000, 'Pix recebido Mauro Teodoro'), im(903, 'conta_2', -80, 'Pix enviado LAVANDERIA AZUL'), im(904, 'conta_2', -300, 'Pix enviado ANA PEREIRA'), im(905, 'conta_1', -700, 'TED Mauro Teodoro')];
+      const { ctx, pg } = await abrir({ tema, largura, altura: alt, tela: 'analise', dados: t.falso.replace("'userData/teste/despesas': [", `'userData/teste/despesas': [${velhos.map((d) => JSON.stringify(d)).join(',')},`) });
+      await pg.waitForSelector('.analise'); await pg.click('[data-modo=ano]'); await pg.waitForTimeout(1200);
+      const gasto = async () => Number((await textos(pg, '.ana-balanco li b'))[1].replace(/[^\d]/g, '')) / 100;
+      const antes = await gasto();
+      await print(pg, `13-ano-antes-${tema}-${largura}`, true);
+      await pg.click('[data-arrumar]'); await pg.waitForSelector('[data-aplicar]'); await pg.waitForTimeout(300);
+      conferir((await pg.$$('[data-revisar]')).length === 2 && await texto(pg, '[data-aplicar]') === 'Arrumar 3 lançamentos', `${n}: ${await texto(pg, '.importar')}`);
+      await semVazar(pg, '.importar', `${n} antigos`); await print(pg, `14-antigos-${tema}-${largura}`, true);
+      await pg.click('[data-aplicar]'); await pg.waitForSelector('[data-aplicar]', { state: 'detached' }); await pg.waitForTimeout(300);
+      conferir((await textos(pg, '[data-grupo]')).length === 1, `${n}: sobrou ${await texto(pg, '.importar')}`);
+      await pg.evaluate(() => { location.hash = '#/analise'; }); await pg.waitForSelector('.ana-balanco'); await pg.waitForTimeout(600);
+      conferir(Math.abs(antes - (await gasto()) - 5700) < 0.01, `${n}: gasto era ${antes}, ficou ${await gasto()}`);
+      await ctx.close();
+    }
+    const { ctx, pg } = await abrir({ tema, largura, altura: alt, tela: 'importar' });
+    const csv = (nome, linhas) => ({ name: nome, mimeType: 'text/csv', buffer: Buffer.from(`Data;Histórico;Valor\n${linhas.join('\n')}\n`) });
+    const nu = { ...ofx, buffer: Buffer.from(`<OFX><BANKMSGSRSV1><STMTTRNRS><STMTRS><BANKACCTFROM><BANKID>0260<ACCTID>123-4</BANKACCTFROM><BANKTRANLIST>${[['20261205', '-5000.00', 'Pix enviado', 1], ['20261207', '-450.00', 'Pix enviado JOAO PEREIRA', 2], ['20261209', '-120.00', 'Pix enviado JOAO PEREIRA', 3], ['20261210', '-77.00', 'Pix enviado LAVANDERIA AZUL', 4]].map((x) => linha(...x)).join('\n')}</BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`) };
+    await pg.waitForSelector('[data-escolher]'); await mandar(pg, nu); await pg.waitForSelector('.imp-conferir'); await pg.click('[data-lancar]'); await pg.waitForSelector('[data-outro]'); await pg.click('[data-outro]');
+    await mandar(pg, csv('itau.csv', ['05/12/2026;PIX RECEBIDO;5000,00', '08/12/2026;PIX QRS PADARIA08/12;-10,00'])); await pg.waitForSelector('.imp-conferir');
+    if (!(await pg.$eval('[name=conta]', (e) => e.value))) await escolher(pg, '[name=conta]', 'conta_1');
+    await pg.waitForSelector('[data-par]');
+    conferir(await pg.$eval('[data-par]', (e) => e.checked), `${n}: não ligou a transferência`);
+    await semVazar(pg, '.importar', `${n} par`); await print(pg, `9-par-${tema}-${largura}`, true);
+    // desligar e ligar de novo
+    await pg.click('.imp-pares .interruptor'); await pg.waitForFunction(() => !document.querySelector('[data-par]').checked); conferir((await textos(pg, '.imp-secao h2')).includes('Que gasto é este?'), `${n}: desligado, devia perguntar`);
+    await pg.click('.imp-pares .interruptor');
+    await pg.click('[data-lancar]'); await pg.waitForSelector('[data-arrumar]'); await pg.click('[data-arrumar]'); await pg.waitForSelector('[data-grupo]'); await pg.waitForTimeout(300);
+    conferir(!(await pg.$('[data-revisar]')), `${n}: ainda acha par`);
+    await semVazar(pg, '.importar', `${n} arrumar`); await print(pg, `10-arrumar-${tema}-${largura}`, true);
+    await pg.click('[data-grupo]'); await pg.waitForSelector('.folha [name=categoria]'); await pg.waitForTimeout(350);
+    await escolher(pg, '.folha [name=categoria]', 'Família'); await semVazar(pg, '.folha', `${n} grupo`); await print(pg, `11-grupo-${tema}-${largura}`);
+    await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
+    conferir((await texto(pg, '.importar')).includes('Tudo arrumado'), `${n}: ainda falta: ${await texto(pg, '.importar')}`);
+    await pg.click('[data-analise]'); await pg.waitForSelector('.analise'); await pg.click('[data-modo=ano]'); await pg.waitForTimeout(1300);
+    const b = await texto(pg, '.ana-balanco'); conferir(/Entrou/.test(b) && /Você gastou/.test(b) && !/Faltou/.test(b), `${n}: balanço ${b}`);
+    await semVazar(pg, '.analise', `${n} ano`); await print(pg, `12-ano-${tema}-${largura}`, true);
     await ctx.close();
   }
   await t.terminar();

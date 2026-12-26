@@ -17,6 +17,7 @@ import { alternarPago, podeAlternarPago } from '../motor/acoes.js';
 import { gravarLancamentos, gravarMudancas } from '../dados/gravacao.js';
 import { entradasDoTrabalho } from '../motor/recebimentos.js';
 import { FORMAS } from '../motor/cartoes.js';
+import { separar } from '../motor/importar/pares.js';
 import { apagarLancamento, encerrarFixa, reativarFixa } from '../motor/lancamentos.js';
 
 /** encerradoEm é o 1º mês sem a fixa (AAAAMM); mostra o último mês com ela. */
@@ -66,6 +67,7 @@ function detalhe(l, dados) {
     </div>
     ${l.isRecorrente && !l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-encerrar="${l.id}">Encerrar esta fixa depois de ${nomeMes(estado.mes)}</button>` : ''}
     ${l.isRecorrente && l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-reativar="${l.id}">Reativar esta fixa</button>` : ''}
+    ${l.juntou ? html`<button type="button" class="botao botao--fantasma" data-separar="${l.id}">Não é entre contas minhas</button>` : ''}
     ${l.isTransferencia ? html`<p class="dica suave pequeno">Para mudar uma transferência, apague e faça de novo.</p>` : ''}
   </div>`;
 }
@@ -151,6 +153,8 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
     } else if (d.editar) {
       const l = itemPorId(d.editar);
       abrirLancamento(dados, { sobre: true, modo: 'editar', item: { ...bruto(d.editar), vencimento: l.vencimento }, aoSalvar: renderizar });
+    } else if (d.separar) {
+      if (await mudar(separar(bruto(d.separar), dados), 'Certo: voltou a contar como gasto ou entrada.')) { fl.fechar(); renderizar(); }
     } else if (d.apagar) fl.avancar(confirmarApagar(itemPorId(d.apagar)));
     else if (d.confirmarApagar) {
       if (!bruto(d.confirmarApagar)) { avisar('Não achei este lançamento. Feche o Vard, abra de novo e tente outra vez.', 'erro'); return; }

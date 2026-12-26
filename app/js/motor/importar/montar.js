@@ -2,17 +2,16 @@
 // Todo documento leva `importado` (de que arquivo veio e o texto do banco): é o que evita
 // lançar duas vezes e o que permite desfazer uma importação inteira. Sem DOM.
 import { centavos, reais, semNumeros } from './valores.js';
-import { criarLancamento, criarTransferencia, TIPOS } from '../lancamentos.js';
+import { criarLancamento, criarTransferencia, TERCEIRO, TIPOS } from '../lancamentos.js';
 import { pagarFatura } from '../cartoes.js';
 import { ajusteDeConta } from '../contas.js';
 import { saldoDaConta, ehReceita, CONTA_PADRAO } from '../saldos.js';
 import { lerDataBR, dataBR, chaveMesCompacta } from '../datas.js';
 import { paraNumero } from '../dinheiro.js';
+import { juntar, deContaFora, comoEra } from './pares.js';
 import { carimboAgora } from '../acoes.js';
 
 const PERGUNTAM = new Set(['propria', 'guardado', 'saque']);
-/** O que falta a pessoa responder antes de salvar: os itens em que a outra conta não foi dita. */
-export const semResposta = (p) => p.itens.filter((x) => x.situacao === 'novo' && x.oque === 'propria' && !x.destinoId);
 export const vaiEntrar = (x) => (x.situacao === 'novo' && x.destinoId !== 'fora') || x.situacao === 'baixa';
 
 /**
@@ -52,8 +51,18 @@ export function montar(p, dados, { saldoHoje = null, hoje = new Date(), agora = 
     return r.docs;
   };
   const transferir = (x) => {
+    const lancar = () => ({ ...criar(x, { forma: '' })[0], importado: ficha({ ...x, certo: true }) });
+    const outroLado = x.par && x.destinoId === x.par.contaId && doc(x.par.id);
+    if (outroLado) {
+      // já estava no Vard, vindo do outro banco: os dois viram uma transferência
+      const meu = x.par.antes.oque === 'propria' ? deContaFora(lancar()) : lancar(), idPar = outroLado.isTransferencia && outroLado.transferenciaParId, par = idPar ? doc(idPar) : null;
+      const r = juntar(x.valor < 0 ? { sai: meu, entra: outroLado, parEntra: par, nome: x.par.nome } : { sai: outroLado, entra: meu, parSai: par, nome: x.par.nome }, dados);
+      apagar.push(...r.apagar);
+      return r.docs;
+    }
+    if (x.destinoId === TERCEIRO) return [deContaFora(lancar())];
     const sai = x.valor < 0, outra = x.destinoId;
-    const r = criarTransferencia({ origemId: sai ? contaId : outra, destinoId: sai ? outra : contaId, terceiroNome: 'Minha outra conta', valor: Math.abs(x.valor), data: x.data, pago: lerDataBR(x.data) <= dia, observacao: x.observacao || '' }, { contas: dados.contas, perfil, idBase: base(3), transId: `trf_${lote}_${x.i}`, carimbo });
+    const r = criarTransferencia({ origemId: sai ? contaId : outra, destinoId: sai ? outra : contaId, valor: Math.abs(x.valor), data: x.data, pago: lerDataBR(x.data) <= dia, observacao: x.observacao || '' }, { contas: dados.contas, perfil, idBase: base(3), transId: `trf_${lote}_${x.i}`, carimbo });
     if (r.erro) throw new Error(`${x.original}: ${r.erro}`);
     novos++;
     // só o lado deste extrato guarda a linha do banco; o outro espera o arquivo da outra conta
@@ -121,7 +130,14 @@ export function montar(p, dados, { saldoHoje = null, hoje = new Date(), agora = 
       continue;
     }
     if (PERGUNTAM.has(x.oque) && x.destinoId && x.destinoId !== 'gasto') { transferir(x).forEach(guardar); continue; }
-    criar(x).forEach((d) => guardar({ ...d, importado: ficha(x, x.oque === 'fatura' ? { tipo: 'fatura' } : {}) }));
+    // a pessoa viu o par e disse que não é: o Vard não pergunta de novo
+    criar(x).forEach((d) => guardar({ ...d, importado: ficha(x, { ...(x.oque === 'fatura' ? { tipo: 'fatura' } : {}), ...(x.par ? { separado: true } : {}) }) }));
+  }
+
+  // a transferência que o Vard já esperava ver neste extrato: agora o banco confirmou
+  if (!ehCartao) for (const x of p.itens.filter((k) => k.situacao === 'ja' && k.com)) {
+    const d = doc(x.com.id);
+    if (d?.importado?.par) guardar({ ...structuredClone(d), importado: { ...ficha({ ...x, certo: true }), lote: d.importado.lote } });
   }
 
   // o que já estava no Vard em aberto e veio numa fatura paga
@@ -174,7 +190,12 @@ export function desfazer(lote, dados) {
       delete v.baixaImportada;
       if (v.importado?.lote === lote) delete v.importado;
       docs.push(v);
-    } else if (d.importado?.lote === lote) apagar.push(d.id);
+    } else if (d.importado?.lote === lote) {
+      apagar.push(d.id);
+      // o outro lado veio de outro arquivo: volta a ser o que era antes de juntar
+      const outro = d.juntou && d.transferenciaParId ? dados.brutos.despesas.get(String(d.transferenciaParId)) : null;
+      if (outro?.juntou && outro.importado?.lote !== lote) docs.push(...comoEra(outro));
+    }
   }
   return { docs, apagar };
 }
