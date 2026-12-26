@@ -17,7 +17,7 @@ import { calcularFolha, entradaDoMes } from '../motor/holerite.js';
 import { CORES } from '../ui/cores-categorias.js';
 import { nomeMes } from '../motor/datas.js';
 import { logo, logotipo, PEDRAS } from '../ui/marca.js';
-import { instalado, ehCelular, ehAndroid, faltaInstalar, instalaComToque, aoPoderInstalar, navegador } from '../ui/aparelho.js';
+import { instalado, ehCelular, ehAndroid, instalaComToque, aoPoderInstalar, navegador } from '../ui/aparelho.js';
 import { botaoTema, ligarBotaoTema } from '../ui/botao-tema.js';
 import { fimDaAbertura } from '../ui/abertura.js';
 import { comoInstalar, tocarInstalar, instalarComAviso, dispensarInstalar } from './instalar.js';
@@ -172,7 +172,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
   // no computador o passo de instalar fala do celular, com o caminho do iPhone e o do Android
   // ler o aviso do banco é só do iPhone: no Android esses dois passos não aparecem
   const android = ehAndroid();
-  const passos = [...PASSOS.filter((p) => !android || p.id !== 'banco'), ...(!ehCelular() || faltaInstalar() ? [INSTALAR] : []), ...(android ? [] : [AVISOS])];
+  const passos = [...PASSOS.filter((p) => !android || p.id !== 'banco'), INSTALAR, ...(android ? [] : [AVISOS])];
   preCarregarCartoes();
   let qual = 'iphone';
   const el = document.createElement('div');
@@ -192,7 +192,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
       <button type="button" class="ent__pular" data-ent-pular>${rever && !contaNova ? 'Fechar' : 'Pular'}</button></div>
     <div class="ent__marca">${logotipo(38)}</div>
     <div class="ent__falas">${passos.map((p, i) => html`<section class="ent__fala" data-fala="${i}" inert aria-hidden="true"><h1 tabindex="-1"><span>${p.titulo[0]}</span> <span class="ent__pedra">${p.titulo[1]}</span></h1><p>${p.texto}</p>${p.como ? html`<p class="ent__como">${icone(p.como[0], 18)}<span>${p.como[1]}</span></p>` : ''}</section>`)}</div>
-    ${passos.includes(INSTALAR) ? html`<div class="ent__instalar" inert><span class="inst__app" aria-hidden="true">${logo(34)}</span><div data-instalar-como></div></div>` : ''}
+    <div class="ent__instalar" inert><span class="inst__app" aria-hidden="true">${logo(34)}</span><div data-instalar-como></div></div>
     <div class="ent__acoes"><button type="button" class="botao ent__seguir" data-ent-seguir><span class="rot"></span></button>
       <button type="button" class="ent__outro" data-ent-outro></button></div>`);
 
@@ -290,13 +290,15 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
   // ---------- Passos ----------
   const ultimo = () => n === passos.length - 1;
   let pararFilme = () => {};
+  // quem já abre pelo ícone também vê o passo; ali o iPhone não diz qual Safari é: vale o filme
+  const noIcone = instalado() && !android;
   function mostrarInstalar() {
     pararFilme();
     const area = q('[data-instalar-como]');
     if (!area) return;
     montar(area, !ehCelular() ? html`<div class="ent__qual" role="group" aria-label="Seu celular">${[['iphone', 'iPhone'], ['android', 'Android']].map(([id, nome]) => html`<button type="button" data-qual="${id}" aria-pressed="${String(id === qual)}">${nome}</button>`)}</div>
         <p class="ent__onde">No celular, abra <b>${location.host}${location.pathname.replace(/index\.html$/, '')}</b> no ${qual === 'iphone' ? 'Safari' : 'Chrome'}.</p>${comoInstalar(qual === 'iphone' ? 'safari-27' : 'chrome')}`
-      : instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Vard pelo ícone.</p>` : comoInstalar(navegador()));
+      : instalaComToque() ? html`<p class="ent__umtoque">Aqui é só um toque. Depois, abra o Vard pelo ícone.</p>` : comoInstalar(noIcone ? 'safari-27' : navegador()));
     area.parentElement.classList.toggle('ent__instalar--filme', !!area.querySelector('.inst__filme'));
     if (passos[n] === INSTALAR) pararFilme = tocarInstalar(area);
     if (passos[n] === INSTALAR) rotular();
@@ -326,8 +328,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
       q(`[data-tela=${x.id}]`).dataset.lugar = lugar;
       const s = q(`[data-solto=${x.id}]`); s.dataset.lugar = lugar; s.inert = x !== p;
     });
-    const inst = q('.ent__instalar');
-    if (inst) inst.inert = p !== INSTALAR;
+    q('.ent__instalar').inert = p !== INSTALAR;
     el.querySelectorAll('.ent__trilho i').forEach((i, k) => i.classList.toggle('feito', k <= n));
     q('.ent__trilho').setAttribute('aria-label', `Passo ${n + 1} de ${passos.length}`);
     q('[data-ent-voltar]').hidden = n === 0;
@@ -424,7 +425,8 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
   document.documentElement.classList.add('com-guia');
   ir(0, { foco: false });
   mostrarInstalar();
-  ligarBotaoTema(el);
+  // sem a foto da tela que o resto do app usa na troca: com ela o celular em 3D tremia
+  ligarBotaoTema(el, { direto: true });
   document.body.append(el);
   addEventListener('resize', medir);
   document.fonts?.ready.then(() => el.isConnected && medir());
