@@ -166,6 +166,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1500);
     const astros = () => pg.evaluate(() => ['.ent__sol', '.ent__lua'].map((s) => document.querySelector(s).getBoundingClientRect().top < innerHeight));
     t.conferir(String(await astros()) === 'true,false', `no claro: ${await astros()}`);
+    await pg.evaluate(() => { const f = document.startViewTransition?.bind(document); document.fotos = 0; if (f) document.startViewTransition = (fn) => { document.fotos += 1; return f(fn); }; });
     await pg.click('.entrada .botao-tema'); await pg.waitForTimeout(650);
     // no meio do caminho: o sol já desceu um pouco, sem ter saído de uma vez
     const meio = await pg.$eval('.ent__sol', (e) => getComputedStyle(e).translate);
@@ -173,6 +174,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await t.print(pg, 'entrada-por-do-sol'); await pg.waitForTimeout(1100);
     t.conferir(String(await astros()) === 'false,true', `no escuro: ${await astros()}`);
     await t.print(pg, 'entrada-lua');
+    t.conferir(await pg.evaluate(() => document.fotos === 0), 'a troca de tema fotografou a tela (o celular treme)');
     for (let i = 0; i < 11; i++) await seguir(pg);
     t.conferir(await passo(pg) === 'instalar', `computador: ${await passo(pg)}`);
     for (const [id, espera] of [['android', /Instalar e criar atalho/], ['iphone', /linhas ao lado do endereço/]]) {
@@ -181,6 +183,15 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
       t.conferir(await pg.evaluate(() => { const c = document.querySelector('.ent__instalar').getBoundingClientRect(), f = document.querySelector('.ent__fala[data-lugar=agora]').getBoundingClientRect(); return c.left >= f.right && c.right <= innerWidth && c.bottom <= innerHeight; }), `computador, ${id}: não cabe`);
       await t.print(pg, `entrada-computador-${id}`);
     }
+    await pg.context().close();
+  }
+
+  // quem já abre o Vard pelo ícone também vê como pôr na tela inicial, com o filme
+  {
+    const pg = await abrir({ conta: true, agente: IPHONE(27).replace(/ Version\/[\d.]+/, ''), rotas: (c) => c.addInitScript(() => Object.defineProperty(navigator, 'standalone', { get: () => true })) });
+    await pg.waitForSelector('.ent--viva');
+    t.conferir(await pg.$$eval('.ent__fala', (l) => l.length) === 13, 'pelo ícone sumiu um passo');
+    t.conferir(/linhas ao lado do endereço/.test(await t.texto(pg, '[data-instalar-como]')), `pelo ícone: ${await t.texto(pg, '[data-instalar-como]')}`);
     await pg.context().close();
   }
 
