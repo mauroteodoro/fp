@@ -13,7 +13,9 @@ export const PERFIL_PADRAO = { nome: '', email: '', salario: '', horas: '220', d
 
 /** Lançamento como as telas veem. Campos com "_" são calculados, nunca gravados. */
 export function adaptarLancamento(bruto, dados = {}) {
-  const l = normalizarRecorrenteLegado(bruto);
+  let l = normalizarRecorrenteLegado(bruto);
+  // conta da própria pessoa que não está no Vard: a importação gravava como se fosse outra pessoa, e virava gasto
+  if (l.isTerceiro && l.importado && l.terceiroNome === 'Minha outra conta') l = { ...l, isTerceiro: false, contaFora: true };
   return {
     ...l,
     ...(l.subcategoria ? { subcategoria: subcategoriaDeHoje(dados, l.categoria, l.subcategoria) } : {}),

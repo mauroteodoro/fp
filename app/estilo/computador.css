@@ -232,24 +232,23 @@
   .com-barra .analise > .ana-modo { grid-column: -4 / -1; grid-row: 2; }
   .com-barra .ana-modo button { height: 44px; }
   .com-barra .analise .ana-total { grid-column: 1 / span 4; grid-row: 3; align-content: center; justify-items: start; text-align: left; padding: 24px 28px; border-radius: 24px; background: var(--cartao); }
-  .com-barra .analise:not(:has(.ana-habitos, .ana-duplas)) .ana-total { grid-column: 1 / -1; }
+  .com-barra .analise:not(:has(.ana-habitos, .ana-balanco)) .ana-total { grid-column: 1 / -1; }
   .com-barra .ana-total .ext-saldo__valor { margin: 0; }
   .com-barra .ana-bloco { padding: 22px 24px; border-radius: 24px; }
   .com-barra .analise .ana-bloco:has(.ana-habitos) { grid-column: 5 / -1; grid-row: 3; }
   .com-barra .ana-habitos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .com-barra .ana-habitos li:last-child:nth-child(odd) { grid-column: auto; }
   .com-barra .analise .ana-bloco--graf { grid-column: 1 / span 7; grid-row: 4 / span 2; }
-  .com-barra .analise:has(.ana-duplas) .ana-bloco--graf { grid-row: 5 / span 2; }
+  .com-barra .analise:has(.ana-balanco) .ana-bloco--graf { grid-row: 5 / span 2; }
   .com-barra .analise .ana-bloco:is(:has(.ana-maiores), :has(> .ana-bloco__topo)) { grid-column: 8 / -1; }
   .com-barra .analise:not(:has(.ana-bloco--graf)) .ana-bloco:has(> .ana-bloco__topo) { grid-column: 1 / -1; }
   .com-barra .ana-bloco--graf:has(.ana-rosca) { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; gap: 32px; }
   .com-barra .ana-rosca { margin: 0; }
   .com-barra .ana-colunas { height: 240px; }
   .com-barra .ana-col__barras i { width: 12px; }
-  .com-barra .analise .ana-duplas { grid-column: 5 / -1; grid-row: 3; }
-  .com-barra .ana-duplas li { align-content: center; padding: 20px 24px; border-radius: 24px; }
-  .com-barra .ana-duplas b { font-size: 26px; }
-  .com-barra .analise:has(.ana-duplas) .ana-bloco:has(.ana-habitos) { grid-column: 8 / -1; grid-row: auto; }
+  .com-barra .analise .ana-balanco { grid-column: 1 / -1; grid-row: 3; }
+  .com-barra .ana-balanco li > b { font-size: 26px; }
+  .com-barra .analise:has(.ana-balanco) .ana-bloco:has(.ana-habitos) { grid-column: 8 / -1; grid-row: auto; }
   .com-barra .analise .ana-vazio { border-radius: 24px; background: var(--cartao); }
   /* Dia a dia: o gráfico em cima, na largura toda, e os dias dois a dois */
   .com-barra .ritmo .ini-linha-mes { grid-template-columns: 320px minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 40px; padding: 26px 28px; }
@@ -493,9 +492,9 @@
   .com-barra .sobre__faz { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .com-barra .ini-resumo > * { grid-column: span 6; }
   .com-barra .inicio .col > .ini-secao:has(.ini-faturas), .com-barra .inicio .ini-resumo > :only-child { grid-column: 1 / -1; }
-  .com-barra .analise .ana-total, .com-barra .analise .ana-duplas, .com-barra .analise .ana-bloco:has(.ana-habitos), .com-barra .analise .ana-bloco--graf.ana-bloco--graf { grid-column: 1 / -1; grid-row: auto; }
+  .com-barra .analise .ana-total, .com-barra .analise .ana-balanco, .com-barra .analise .ana-bloco:has(.ana-habitos), .com-barra .analise .ana-bloco--graf.ana-bloco--graf { grid-column: 1 / -1; grid-row: auto; }
   .com-barra .analise .ana-bloco:is(:has(.ana-maiores), :has(> .ana-bloco__topo)) { grid-column: span 6; }
-  .com-barra .analise:has(.ana-duplas) .ana-bloco:is(:has(.ana-habitos), :has(> .ana-bloco__topo)) { grid-column: 1 / -1; }
+  .com-barra .analise:has(.ana-balanco) .ana-bloco:is(:has(.ana-habitos), :has(> .ana-bloco__topo)) { grid-column: 1 / -1; }
   .com-barra .contas__banco { flex-basis: 45%; }
   .com-barra .cartoes > .col:not(.col--b), .com-barra .cartoes > .col--b { grid-column: span 6; }
   .com-barra .inv-renda { grid-template-columns: 340px minmax(0, 1fr); }

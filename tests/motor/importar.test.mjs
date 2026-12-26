@@ -6,8 +6,11 @@ import { lerPdf } from '../../app/js/motor/importar/pdf.js';
 import { lerValor, lerData } from '../../app/js/motor/importar/valores.js';
 import { classificar } from '../../app/js/motor/importar/classificar.js';
 import { propor, acharDestino, saldoDeHoje, vencimentoProvavel } from '../../app/js/motor/importar/casar.js';
-import { montar, desfazer, importacoes, semResposta } from '../../app/js/motor/importar/montar.js';
+import { montar, desfazer, importacoes } from '../../app/js/motor/importar/montar.js';
 import { adaptarLancamento } from '../../app/js/dados/adaptador.js';
+import { rever, juntar, separar, deContaFora, comCategoria } from '../../app/js/motor/importar/pares.js';
+import { contaComoDespesa } from '../../app/js/motor/mes.js';
+import { TERCEIRO } from '../../app/js/motor/lancamentos.js';
 import { saldoDaConta } from '../../app/js/motor/saldos.js';
 import { faturaDoMes } from '../../app/js/motor/cartoes.js';
 
@@ -154,8 +157,7 @@ test('importar: extrato inteiro, saldo certo, sem repetir e com volta', async ()
   const d0 = conta();
   assert.equal(acharDestino(e, d0), 'nu');
   const p = propor(e, d0, { contaId: 'nu', hoje: HOJE });
-  assert.equal(semResposta(p).length, 1);
-  p.itens.find((x) => x.oque === 'propria').destinoId = 'itau';
+  assert.equal(p.itens.find((x) => x.oque === 'propria').destinoId, 'itau'); // o banco diz qual é
   assert.equal(p.itens.find((x) => x.oque === 'guardado').destinoId, 'caixinha');
   const hoje = saldoDeHoje(p, d0, HOJE);
   assert.deepEqual(hoje, { valor: 2500, doBanco: true, data: '20/12/2026' });
@@ -243,4 +245,82 @@ test('importar: o que foi lançado à mão não entra de novo', async () => {
   const [e] = await ler('NU_1.ofx', EXTRATO);
   const p = propor(e, d0, { contaId: 'nu', hoje: HOJE });
   assert.equal(p.itens.filter((x) => x.situacao === 'ja').length, 1); // são duas compras iguais, e só uma estava lançada
+});
+
+// ---------- Transferências entre contas da pessoa ----------
+
+const importar = async (d, nome, texto, contaId, mexer) => {
+  const [e] = await ler(nome, texto), p = propor(e, d, { contaId, hoje: HOJE });
+  mexer?.(p);
+  const r = montar(p, d, { hoje: HOJE, agora: Date.now() + (d.lancamentos.length + 1) * 1000 });
+  return { d: gravar(d, r), p, r };
+};
+const gastos = (d) => d.lancamentos.filter((l) => contaComoDespesa(l)).reduce((s, l) => s + l._valor, 0);
+const ganhos = (d) => d.lancamentos.filter((l) => l._receita && !l.isAjuste && (!l.isTransferencia || l.isTerceiro)).reduce((s, l) => s + l._valor, 0);
+const semOrdem = (d) => [...d.brutos.despesas.values()].map((x) => JSON.stringify(x)).sort();
+
+test('importar: a saída de um banco e a entrada no outro viram uma transferência', async () => {
+  // nenhum dos dois diz que é a pessoa: o nome aparece cortado ou nem aparece
+  for (const [sai, entra] of [['PIX ENVIADO', 'PIX RECEBIDO'], ['PIX TRANSF MAURO T05/12', 'Transferência recebida pelo Pix - Mauro Teodoro Exemplo'], ['Pix enviado MT SERVICOS DIGITAIS', 'Pix recebido MT SERVICOS DIGITAIS LTDA']]) {
+    const a = await importar(conta(), 'itau.txt', `05/12/2026;${sai};-5000,00\n06/12/2026;PIX QRS PADARIA06/12;-20,00`, 'itau');
+    const b = await importar(a.d, 'NU_1.ofx', ofx([['20261205', '5000.00', entra, 'n1'], ['20261206', '-30.00', 'Compra no débito - PADARIA SOL', 'n2']]), 'nu');
+    const certo = !/SERVICOS/.test(sai);
+    assert.equal(b.p.itens[0].par.certo, certo, sai);
+    if (!certo) { assert.equal(gastos(b.d), 5050); continue; } // outro nome: a pessoa é quem diz
+    assert.equal(gastos(b.d), 50, sai); assert.equal(ganhos(b.d), 0, sai);
+    assert.equal(saldo(b.d, 'itau'), -5020); assert.equal(saldo(b.d, 'nu'), 4970);
+    // os mesmos arquivos de novo: nada entra, e nada sobra para juntar
+    const [e] = await ler('NU_1.ofx', ofx([['20261205', '5000.00', entra, 'n1'], ['20261206', '-30.00', 'Compra no débito - PADARIA SOL', 'n2']]));
+    assert.deepEqual(propor(e, b.d, { contaId: 'nu', hoje: HOJE }).itens.map((x) => x.situacao), ['ja', 'ja']);
+    assert.equal(rever(b.d).pares.length, 0);
+    // desfazer qualquer um dos dois arquivos devolve o outro como era
+    assert.deepEqual(semOrdem(gravar(b.d, desfazer(b.r.lote, b.d))), semOrdem(a.d));
+    const soB = gravar(b.d, desfazer(a.r.lote, b.d));
+    assert.equal(ganhos(soB), certo && /MAURO/.test(sai) ? 0 : 5000); assert.equal(saldo(soB, 'nu'), 4970);
+  }
+});
+
+test('importar: valor igual não basta para juntar', async () => {
+  const casos = [['Pix enviado - Maria Souza', 'Pix recebido - Jose Lima', 0], ['COMPRA CARTAO DEB PADARIA', 'PIX RECEBIDO', 0], ['PIX ENVIADO', 'PIX RECEBIDO', 9]];
+  for (const [sai, entra, dias] of casos) {
+    const a = await importar(conta(), 'itau.txt', `05/12/2026;${sai};-200,00`, 'itau');
+    const b = await importar(a.d, 'NU_1.ofx', ofx([[`202612${String(5 + dias).padStart(2, '0')}`, '200.00', entra, 'n1']]), 'nu');
+    assert.equal(b.p.itens[0].par, undefined, sai); assert.equal(gastos(b.d), 200); assert.equal(rever(b.d).pares.length, 0);
+  }
+});
+
+test('importar: conta fora do Vard não vira gasto, e se junta quando o arquivo dela chega', async () => {
+  const semItau = conta(); semItau.contas = semItau.contas.filter((c) => c.id !== 'itau');
+  const a = await importar(semItau, 'NU_1.ofx', ofx([['20261205', '-5000.00', 'Transferência enviada pelo Pix - Mauro Teodoro Exemplo - •••.1 - ITAÚ (0341)', 'a1']]), 'nu');
+  assert.equal(a.p.itens[0].destinoId, TERCEIRO); assert.equal(gastos(a.d), 0); assert.equal(saldo(a.d, 'nu'), -5000);
+  a.d.contas.push(conta().contas.find((c) => c.id === 'itau'));
+  const b = await importar(a.d, 'itau.txt', '07/12/2026;PIX RECEBIDO;5000,00', 'itau');
+  assert.equal(b.d.lancamentos.filter((l) => l.isTransferencia).length, 2);
+  assert.equal(gastos(b.d) + ganhos(b.d), 0); assert.equal(saldo(b.d, 'itau'), 5000);
+});
+
+test('importar: o que entrou antes, contando em dobro, tem conserto e volta', () => {
+  const im = (id, contaId, valor, texto, mais = {}) => ({ id, transacaoId: id, natureza: valor < 0 ? 'Despesa' : 'Receita', tipo: valor < 0 ? 'À Vista' : 'Receita', descricao: texto, categoria: 'Outros', subcategoria: '', valor: Math.abs(valor).toFixed(2), contaId, dataLancamento: '05/12/2026', vencimento: '05/12/2026', vencimentoOriginal: '05/12/2026', dataEfetivacao: '05/12/2026', pago: true, compoeResumo: true, forma: 'pix', importado: { lote: `imp_${contaId}`, formato: 'ofx', texto, nome: texto, valor: valor * 100, data: '05/12/2026', duvida: true }, ...mais });
+  const d = conta([
+    im(1, 'itau', -5000, 'PIX ENVIADO'), im(2, 'nu', 5000, 'Pix recebido de Mauro Teodoro Exemplo'),
+    // a pessoa disse "conta fora do Vard", e o outro arquivo já a tinha como transferência daqui
+    im(3, 'itau', -700, 'PIX TRANSF MAURO T05/12', { isTransferencia: true, isTerceiro: true, terceiroNome: 'Minha outra conta', categoria: 'Transferência', direcao: 'saida', transferenciaId: 't3' }),
+    { ...im(4, 'nu', 700, 'Pix recebido Mauro Teodoro'), isTransferencia: true, isTerceiro: false, direcao: 'entrada', transferenciaId: 't4', transferenciaParId: 5 },
+    { ...im(5, 'itau', -700, ''), isTransferencia: true, isTerceiro: false, direcao: 'saida', transferenciaId: 't4', transferenciaParId: 4, importado: { lote: 'imp_nu', formato: '', texto: '', valor: null, par: true } },
+    im(6, 'itau', -40, 'PIX QRS DROGARIA SAO PAULO'), im(7, 'itau', -60, 'PIX TRANSF MARIA S05/12'), im(8, 'itau', -60, 'PIX TRANSF MARIA S06/12'), im(9, 'itau', -80, 'TED MAURO TEODORO EXEMPLO'),
+  ]);
+  assert.equal(gastos(d), 5240); assert.equal(saldo(d, 'itau'), -6640);
+  const r = rever(d);
+  assert.deepEqual(r.pares.map((p) => [p.sai.id, p.entra.id, p.certo, p.parEntra?.id]), [[1, 2, true, undefined], [3, 4, true, 5]]);
+  assert.deepEqual(r.soltas.map((x) => x.id), [9]);
+  assert.deepEqual(r.sabidos.map((x) => [x.doc.id, x.categoria, x.subcategoria]), [[6, 'Saúde', 'Farmácia']]);
+  assert.deepEqual(r.duvidas.map((g) => g.map((x) => x.id)), [[7, 8]]);
+  let n = d;
+  for (const p of r.pares) n = gravar(n, juntar(p, n));
+  n = gravar(n, { docs: [...r.soltas.map(deContaFora), ...comCategoria(r.duvidas[0], { categoria: 'Casa', subcategoria: 'Limpeza' })] });
+  assert.equal(gastos(n), 160); assert.equal(ganhos(n), 0); assert.equal(saldo(n, 'itau'), -5940); assert.equal(saldo(n, 'nu'), 5700);
+  assert.equal(rever(n).pares.length + rever(n).soltas.length + rever(n).duvidas.length, 0);
+  // não era transferência: volta a contar, e o Vard não insiste
+  const v = gravar(n, separar(n.brutos.despesas.get('1'), n));
+  assert.equal(gastos(v), 5160); assert.equal(ganhos(v), 5000); assert.equal(rever(v).pares.length, 0);
 });
