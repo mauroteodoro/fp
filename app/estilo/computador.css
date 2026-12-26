@@ -470,12 +470,15 @@
 }
 
 /* Tela baixa de notebook: o menu inteiro continua cabendo sem rolar */
-@media (min-width: 1024px) and (max-height: 720px) {
+@media (min-width: 1024px) and (max-height: 765px) {
   .com-barra .barra-telas { padding-top: 18px; }
   .com-barra .lado__marca { margin-bottom: 14px; }
   .com-barra .lado__novo { margin-bottom: 10px; }
   .com-barra .barra-telas__item { height: 37px; border-radius: 12px; }
   .com-barra .lado__fio { margin-block: 6px; }
+}
+@media (min-width: 1024px) and (max-height: 675px) {
+  .com-barra .barra-telas__item { height: 35px; }
 }
 @media (min-width: 1024px) and (max-width: 1240px) {
   :root { --lado: 216px; }

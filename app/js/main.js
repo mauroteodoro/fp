@@ -28,6 +28,7 @@ import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarBackup } from './telas/backup.js';
 import { montarConquistas } from './telas/conquistas.js';
+import { montarImportar } from './telas/importar.js';
 import { montarSobre } from './telas/sobre.js';
 import { montarComunidade } from './telas/comunidade.js';
 import { montarLegal, pedirAceite } from './telas/legais.js';
@@ -92,7 +93,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -102,10 +103,10 @@ let dadosAtuais = null;
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais", direto ou pelos Ajustes. */
-const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'conquistas', 'ajustes', 'categorias', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
+const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
 
 /** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
-const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['conquistas', 'medalha']];
+const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['importar', 'importar'], ['conquistas', 'medalha']];
 /** Telas com lugar no menu do computador: abertas por ele, dispensam a seta de voltar. */
 const TEM_NO_LADO = [...NO_LADO.map(([id]) => id), 'ajustes'];
 
@@ -153,6 +154,7 @@ function abrirMais() {
     ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
     ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
+    ${tile('data-ir="importar"', icone('importar', 22), 'Importar')}
     ${tile('data-ir="conquistas"', icone('medalha', 22), 'Conquistas')}
     ${tile('data-ir="ajustes"', icone('ajustes', 22), 'Ajustes')}
     <button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 24)}</span><span>Assistente</span></button>
@@ -212,6 +214,7 @@ function mostrarTela() {
   else if (atual === 'contas') montarContas(caixa, dadosAtuais);
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
+  else if (atual === 'importar') montarImportar(caixa, dadosAtuais);
   else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);
   else if (atual === 'notificacoes' && !ehAndroid()) montarNotificacoes(caixa, dadosAtuais);
   else if (atual === 'notificacoes') montarConfiguracoes(caixa, dadosAtuais, { sair }); // ler o aviso do banco é só do iPhone

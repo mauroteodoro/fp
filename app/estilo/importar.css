@@ -1,0 +1,52 @@
+/* Importar extrato: escolher o arquivo, conferir e pronto */
+.importar { display: grid; gap: var(--vao-secao); align-content: start; }
+.importar > .extrato__topo { margin-bottom: calc(var(--vao) - var(--vao-secao)); }
+.importar .suave { color: var(--texto-2); }
+.imp-abre { display: grid; justify-items: center; gap: 14px; padding: 34px 22px 28px; border-radius: 28px; background: var(--cartao); text-align: center; }
+.imp-abre h2 { font-size: 22px; font-weight: 500; letter-spacing: -.02em; line-height: 1.2; }
+.imp-abre p { max-width: 34ch; line-height: 1.5; font-size: 15px; }
+.imp-abre .botao { width: 100%; max-width: 320px; }
+.imp-abre__ic { width: 68px; height: 68px; display: grid; place-items: center; border-radius: 50%; background: var(--sutil-forte); }
+.imp-abre__ic--ok { color: var(--ganho); }
+.imp-abre small { font-size: 13px; }
+.imp-senha { width: 100%; max-width: 320px; height: 50px; padding: 0 16px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda-forte); font: inherit; font-size: 17px; text-align: center; color: var(--texto); }
+.imp-aviso { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px; border-radius: 18px; background: rgba(var(--atencao-rgb), .14); text-align: left; font-size: 14px; line-height: 1.45; }
+.imp-abre .imp-aviso { max-width: 42ch; font-size: 14px; }
+.imp-aviso svg { flex: none; margin-top: 1px; }
+.imp-texto { font-size: 15px; line-height: 1.5; }
+.imp-passos { display: grid; gap: 10px; margin: 14px 0; padding-left: 22px; line-height: 1.45; font-size: 15px; }
+.imp-passos li::marker { color: var(--texto-2); }
+.imp-conferir { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--vao); }
+.imp-doc { display: flex; align-items: center; gap: 12px; }
+.imp-doc__selo { flex: none; }
+.imp-doc .botao { padding: 0 4px; }
+.imp-caixa { display: grid; gap: 14px; padding: 18px; border-radius: 24px; background: var(--cartao); }
+.imp-secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--vao); margin-top: calc(var(--vao-secao) - var(--vao)); }
+.imp-secao > h2 { font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
+.imp-secao > .suave { margin-top: -4px; font-size: 14.5px; line-height: 1.45; }
+.imp-lista { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); }
+.imp-secao > .imp-lista { padding: 4px 16px; border-radius: 24px; background: var(--cartao); }
+.imp-lista li + li { border-top: 1px solid var(--borda); }
+.imp-item, .imp-feita { width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 0; text-align: left; min-height: 62px; }
+.imp-item > b { flex: none; font-weight: 500; font-variant-numeric: tabular-nums; font-size: 15px; }
+.imp-item > svg:last-child { flex: none; color: var(--texto-2); }
+.imp-item .imp-entra { color: var(--ganho); }
+.imp-item__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.imp-item__texto b { font-weight: 500; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-item__texto small { font-size: 13px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imp-conta { display: flex; flex-wrap: wrap; gap: 4px 18px; padding-bottom: 6px; font-size: 14px; color: var(--texto-2); }
+.imp-saldo { margin-top: calc(var(--vao-secao) - var(--vao)); }
+.imp-saldo .suave { line-height: 1.45; }
+.imp-pe { position: sticky; bottom: calc(var(--barra-telas-h) + 10px); z-index: 2; display: grid; margin-top: 10px; }
+.imp-pe .botao { height: 54px; font-size: 16.5px; box-shadow: 0 0 0 8px var(--noite); }
+.imp-pe .botao:disabled { opacity: 1; background: var(--sutil-forte); background: color-mix(in srgb, var(--tinta) 14%, var(--noite)); color: var(--texto-2); }
+.imp-banco { display: grid; gap: 4px; font-size: 16px; }
+.imp-banco small { font-size: 13px; line-height: 1.4; color: var(--texto-2); overflow-wrap: anywhere; }
+[data-so-normal] { display: grid; gap: 14px; }
+[data-so-normal][hidden] { display: none; }
+@media (min-width: 1024px) {
+  .importar { max-width: 860px; }
+  .com-barra .extrato.importar { max-width: 860px; margin-inline: 0; }
+  .imp-pe { bottom: 24px; }
+  .imp-item:hover .imp-item__texto b { text-decoration: underline; text-underline-offset: 3px; }
+}

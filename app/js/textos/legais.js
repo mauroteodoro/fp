@@ -11,6 +11,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2026-12-26', texto: 'privacidade', secao: 'Que dados o Vard guarda',
+    oQue: 'Dá para importar o extrato ou a fatura do banco. O arquivo é lido no seu aparelho, sem ser enviado nem guardado.',
+    porque: 'Para você lançar os gastos do mês de uma vez.' },
   { versao: '2026-12-25-8', texto: 'privacidade', secao: 'Notificações do banco',
     oQue: 'A leitura das notificações do banco passou a ser só no iPhone. O Vard não usa mais o MacroDroid.',
     porque: 'Para nenhum outro app precisar ler as suas notificações.' },
@@ -149,6 +152,7 @@ export const PRIVACIDADE = {
         'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas, conquistas e as ações que você acompanha na Bolsa.',
         'Preferências: o tema, o jeito do assistente falar, se a IA está ligada, se os valores ficam escondidos e se você abre o app com PIN ou biometria, para não se perderem quando você troca de ícone ou de aparelho. O PIN em si não vai.',
         'Comprovantes: as fotos e os PDFs que você anexa.',
+        'Extratos importados, só se você usar essa função: o arquivo é lido no seu aparelho e não é enviado nem guardado. De cada lançamento que você confirma ficam o valor, a data, o nome do arquivo e o texto que o banco escreveu, sem CPF nem número de conta, para não lançar duas vezes e poder desfazer.',
         'Uso da IA: um código embaralhado da sua conta, o último dia em que você abriu o app e quanto da IA usou nesse dia. Fica na Cloudflare, sem nome, e-mail nem conversa, e é apagado depois de 30 dias sem uso ou quando você apaga a conta.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
       ],
