@@ -22,7 +22,7 @@ const COMECO = new RegExp(`^(?:${[
   '(?:envio|cred(?:ito)?|deb(?:ito)?|receb(?:imento)?|devolu[çc][ãa]o|dev|pagamento|pagto|pgto|compra)\\.?(?: de| do| com| via)? pix', 'pix[ -]*(?:enviad[oa]|recebid[oa]|transf|qr ?code|qrs|qr|est[áa]tico|din[âa]mico|realizado|efetuado|agendado|pagamento)?(?: (?:interno|outra if|mesma if|para|de))?',
   'compra (?:n[oa] |com |de |por )?(?:cart[ãa]o|d[ée]bito|cr[ée]dito|visa|mastercard|master|elo)(?: (?:de )?(?:d[ée]bito|cr[ée]dito))?(?: (?:nacional|internacional|visa|mastercard|master|elo|virtual))?', 'compra', 'cart[ãa]o de d[ée]bito', 'cart[ãa]o', 'd[ée]bito visa electron', 'visa electron', 'maestro', 'rshop', 'deb mc', 'deb(?:ito)? (?:aut(?:om[áa]tico|om|\\.)?)', 'da (?=\\S)', 'int\\b', 'sispag', 'mastercard',
   'pag(?:amento|to|\\.)? (?:de |do )?(?:boletos?|t[íi]tulos?|tit|contas?|cobran[çc]a|conv[êe]nio|eletr[ôo]nico|eletron)(?: (?:banco|efetuado|cobran[çc]a|outros bancos|de cobran[çc]a|\\d{1,3}\\b))?', 'pagamento efetuado', 'pagamento', 'pagto', 'pgto', 'boleto(?: pago)?', 'cobran[çc]a',
-  'dep(?:[óo]sito)?\\b(?: (?:em )?(?:dinheiro|cheque|atm|envelope|identificado))*', 'atm\\b', 'no estabelecimento', 'estabelecimento', 'favorecido', 'recebido de', 'enviado para', 'enviado', 'recebido', 'recebida', 'enviada', 'des', 'rem', 'para', 'de', 'cp', 'cpf', 'cnpj',
+  'dep(?:[óo]sito)?\\b(?: (?:em )?(?:dinheiro|cheque|atm|envelope|identificado))*', 'atm\\b', 'no estabelecimento', 'estabelecimento', 'favorecido', 'recebido de', 'enviado para', 'enviado', 'recebido', 'recebida', 'enviada', 'des', 'rem', 'deb', 'para', 'de', 'cp', 'cpf', 'cnpj',
 ].join('|')})(?=$|[\\s:*"'\\-–.])[\\s:*"'\\-–.]*`, 'i');
 const LIXO = [
   /(?<=\S)\s+-\s*(?:[•*xX]{2,}[.,]|\d{2,3}\.\d{3}\.\d{3}).*$/, // "FULANO - •••.123.456-•• - BANCO…": depois do CPF nada interessa
@@ -40,17 +40,32 @@ export function lerDescricao(original) {
   // ( "FULANO03/12", do Itaú, cola a data no nome )
   let n = String(original).replace(/[“”]/g, '"').replace(/([a-zà-ú.])(\d{2}\/\d{2})(?!\d)/gi, '$1 $2').replace(/\bcp ?:\s*\d+-/gi, '');
   n = n.replace(/["']/g, ' ').trim();
-  for (const re of LIXO) n = n.replace(re, ' ').trim();
-  n = n.replace(/\s+/g, ' ');
-  for (let i = 0; i < 6; i++) { const antes = n; n = n.replace(/^[\s\-–:.*,|/()]+/, '').replace(COMECO, ''); if (n === antes) break; }
+  const cortar = (t, lixo) => {
+    for (const re of lixo) t = t.replace(re, ' ').trim();
+    t = t.replace(/\s+/g, ' ');
+    for (let i = 0; i < 6; i++) { const antes = t; t = t.replace(/^[\s\-–:.*,|/()]+/, '').replace(COMECO, ''); if (t === antes) break; }
+    return t;
+  };
+  // "AMAZON BR": o que parecia a cidade era o nome
+  n = cortar(n, LIXO) || cortar(n, LIXO.filter((re) => !/bra\?/.test(re.source)));
   n = n.replace(MAQUININHA, '').replace(/^(?:\d+[.\s]+)+(?=\D)/, '').replace(/\*+/g, ' ').replace(/\s+(?:ltda|me|eireli|s\/?a|epp|s\.a)\.?(?:\s+me)?$/i, '').replace(/[\s\-–:.,|/(]+$/, '').replace(/^[\s\-–:.,|/)]+/, '').replace(/\s*-\s*(?:-\s*)+/g, ' - ').replace(/\s+/g, ' ').trim();
-  return { nome: /[a-zà-ú]{2}/i.test(n) ? emTitulo(n) : '', operacao };
+  return { nome: /[a-zà-ú]{2}|[a-z]&[a-z]/i.test(n) ? emTitulo(n) : '', operacao };
 }
 
-const igual = (a, b) => simples(a).replace(/[^a-z0-9]/g, '') === simples(b).replace(/[^a-z0-9]/g, '');
+/** O mesmo nome, ainda que um dos bancos tenha cortado o fim ("SUPERMERCADO CONF"). */
+const letras = new Map(); // o mesmo nome é comparado com todos os lançamentos, muitas vezes
+const soLetras = (t) => {
+  if (!letras.has(t)) { if (letras.size > 5000) letras.clear(); letras.set(t, simples(t).replace(/[^a-z0-9]/g, '')); }
+  return letras.get(t);
+};
+const mesmaLoja = (a, b) => {
+  const [x, y] = [soLetras(a || ''), soLetras(b || '')], [curto, longo] = x.length < y.length ? [x, y] : [y, x];
+  return x === y || (curto.length >= 9 && longo.startsWith(curto));
+};
 /** O nome é o da própria pessoa? O banco corta ("MAURO TEOD"), então vale o começo do 2º nome. */
-export function ehDaPessoa(nome, perfil = {}) {
-  const eu = simples(perfil.nome).split(' ').filter((p) => p.length > 2), x = simples(nome).split(/[^a-z]+/).filter((p) => p.length > 1 && !/^(?:de|da|do|dos|das)$/.test(p));
+export const ehDaPessoa = (nome, perfil = {}) => [perfil?.nome, ...(perfil?.nomes || [])].some((n) => temONome(nome, n));
+function temONome(nome, meu) {
+  const eu = simples(meu).split(' ').filter((p) => p.length > 2), x = simples(nome).split(/[^a-z]+/).filter((p) => p.length > 1 && !/^(?:de|da|do|dos|das)$/.test(p));
   return eu.length > 1 && x.length > 1 && x[0] === eu[0] && eu.slice(1).some((p) => x.slice(1).some((q) => q.length > 2 && (p.startsWith(q) || q === p)));
 }
 
@@ -90,18 +105,18 @@ export function classificar(m, dados, { cartao = false } = {}) {
       if (estorno) return com('entrada', { ...(achar(['Renda Extra', 'Outros'], 'Reembolso') || {}), descricao: nome && !/^(?:estorno|devoluc)/i.test(simples(nome)) ? `Estorno ${nome}` : 'Estorno' });
     }
   }
-  if (!entra && /^(?:tarifa|tar\b|taxa|cesta|pacote de serv|manutencao de conta|anuidade|encargos?|juros|multa|mora\b|\biof\b)|\btarifa\b|\biof\b|\banuidade|\bjuros\b|cesta (?:de )?(?:serv|b\.|exp)|encargos? (?:de|limite|rotativ)|cheque especial/.test(s)) {
+  if (!entra && /^(?:tarifa|tar\b|taxa|cesta|pacote de serv|manutencao de conta|anuidade|encargos?|juros|multa|mora\b|\biof\b)|\btarifa\b|\biof\b|\banuidade|\bjuros\b|cesta (?:de )?(?:serv|b\.|exp)|^seg(?:uro)?\.? ?(?:do |de )?(?:cartao|conta|prestam)|\blis\/enc|encargos? (?:de|limite|rotativ)|cheque especial/.test(s)) {
     const oq = /\biof\b/.test(s) ? 'IOF' : /anuidade/.test(s) ? 'Anuidade do cartão' : /juros|encargo|mora\b|rotativ|cheque esp/.test(s) ? 'Juros do banco' : /^multa/.test(s) ? 'Multa por atraso' : 'Tarifa do banco';
     return com('gasto', { ...(achar(['Impostos e taxas', 'Outros'], 'Taxas Bancárias') || {}), descricao: oq, forma: cartao ? 'credito' : '', chave: `-${simples(oq)}` });
   }
   if (!entra && /emprestimo|consignado|\bfinanciamento|\bparc(?:ela)? (?:emp|cred|fin)|\brenegoc|\bacordo\b|\bconsorcio|credito pessoal/.test(s)) return com('gasto', { ...(achar(['Pagto. Dívida', 'Outros'], /financ/.test(s) ? 'Financiamento' : /renegoc|acordo/.test(s) ? 'Renegociação' : 'Empréstimo') || {}), descricao: nome || 'Empréstimo' });
 
   // o que a pessoa já fez com este nome vale mais que tudo
-  const antes = nome && (dados.lancamentos || []).findLast((l) => ehReceita(l) === entra && !l.isTransferencia && !l.isAjuste && l.categoria && simples(l.categoria) !== 'outros' && !l.importado?.duvida && (igual(l.descricao, nome) || igual(l.importado?.nome || '', nome)) && cats.some((c) => c.nome === l.categoria));
+  const antes = nome && (dados.lancamentos || []).findLast((l) => ehReceita(l) === entra && !l.isTransferencia && !l.isAjuste && l.categoria && simples(l.categoria) !== 'outros' && !l.importado?.duvida && (mesmaLoja(l.descricao, nome) || mesmaLoja(l.importado?.nome || '', nome)) && cats.some((c) => c.nome === l.categoria));
   // sem subcategoria no que já existe, vale a da loja, se for da mesma categoria
   const daLoja = antes && !antes.subcategoria && !entra ? ESTABELECIMENTOS.find(([re]) => re.test(simples(nome))) : null;
   const sub = daLoja && achar(daLoja[1], daLoja[2]);
-  if (antes) return com(entra ? 'entrada' : 'gasto', { categoria: antes.categoria, subcategoria: antes.subcategoria || (sub?.categoria === antes.categoria ? sub.subcategoria : ''), descricao: igual(antes.importado?.nome || '', nome) ? antes.descricao : base.descricao });
+  if (antes) return com(entra ? 'entrada' : 'gasto', { categoria: antes.categoria, subcategoria: antes.subcategoria || (sub?.categoria === antes.categoria ? sub.subcategoria : ''), descricao: mesmaLoja(antes.importado?.nome || '', nome) ? antes.descricao : base.descricao });
 
   const gente = !cartao && (operacao === 'pix' || operacao === 'transferencia' || !operacao) && (pareceGente(nome) || (/[•*x]{3}\.?\d{3}\.\d{3}/i.test(m.descricao) && !/ltda|\bs\.?a\b|\bme\b/i.test(m.descricao)));
   if (!nome || gente) return com(entra ? 'entrada' : 'gasto', { certo: false });

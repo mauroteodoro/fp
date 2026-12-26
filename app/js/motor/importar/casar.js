@@ -3,6 +3,8 @@
 // transforma em documentos é motor/importar/montar.js. Sem DOM.
 import { simples, centavos, reais, semNumeros } from './valores.js';
 import { classificar } from './classificar.js';
+import { comOsNomes, contaNoTexto, paresDoArquivo } from './pares.js';
+import { TERCEIRO } from '../lancamentos.js';
 import { lerDataBR, dataBR, chaveMesCompacta } from '../datas.js';
 import { paraNumero } from '../dinheiro.js';
 import { lancamentosDoMes } from '../mes.js';
@@ -81,7 +83,8 @@ export function propor(extrato, dados, { contaId = '', cartaoId = '', vencimento
   const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
   if (ehCartao && paga === undefined) paga = !!dVenc && dVenc < dia;
 
-  const itens = extrato.movimentos.map((m, i) => ({ i, data: m.data, valor: m.valor, original: m.descricao, idBanco: m.id || '', parcela: m.parcela, parcelas: m.parcelas, situacao: 'novo', com: null, destinoId: '', ...classificar(m, dados, { cartao: ehCartao }) }));
+  const perfil = comOsNomes(dados);
+  const itens = extrato.movimentos.map((m, i) => ({ i, data: m.data, valor: m.valor, original: m.descricao, idBanco: m.id || '', parcela: m.parcela, parcelas: m.parcelas, situacao: 'novo', com: null, destinoId: '', ...classificar(m, { ...dados, perfil }, { cartao: ehCartao }) }));
   for (const x of itens) if (x.oque === 'fora' || x.oque === 'pagamento') x.situacao = 'fora';
   if (!itens.length) return { extrato, tipo: extrato.tipo, contaId, cartaoId, vencimento: venc, paga, itens, saldo: null };
 
@@ -144,7 +147,16 @@ export function propor(extrato, dados, { contaId = '', cartaoId = '', vencimento
     const contas = dados.contas, daqui = contas.find((c) => c.id === contaId);
     const carteira = contas.find((c) => c.id !== contaId && (c.id === 'c_padrao' || c.banco === 'carteira'));
     const cofres = contas.filter((c) => ehCofrinho(c) && c.id !== contaId && daqui && (c.banco || '') === (daqui.banco || ''));
+    // o outro lado já está no Vard, contando como gasto ou ganho: é uma transferência só
+    const livres = itens.filter((k) => k.situacao === 'novo' && ['propria', 'gasto', 'entrada'].includes(k.oque) && !/^Estorno/.test(k.descricao));
+    for (const [x, par] of paresDoArquivo(livres, contaId, dados, perfil)) {
+      x.par = { ...par, antes: { chave: x.chave, oque: x.oque, destinoId: x.oque === 'propria' ? contaNoTexto(x.original, dados, contaId) || TERCEIRO : '' } };
+      x.chave = `par:${x.i}`;
+      if (par.certo) Object.assign(x, { oque: 'propria', destinoId: par.contaId });
+    }
     for (const x of itens.filter((k) => k.situacao === 'novo')) {
+      // para qual conta, o banco às vezes diz; se não disser, também não é gasto
+      if (x.oque === 'propria' && !x.destinoId) x.destinoId = contaNoTexto(x.original, dados, contaId) || TERCEIRO;
       if (x.oque === 'saque') x.destinoId = carteira?.id || 'gasto';
       if (x.oque === 'guardado') x.destinoId = cofres.length === 1 ? cofres[0].id : 'fora';
       if (x.oque === 'fatura') x.fatura = acharFatura(x, dados, daqui, hoje);
