@@ -25,6 +25,16 @@ const { preparar } = require('./comum.cjs');
     await pg.click('[data-prov=google]'); await pg.waitForSelector('.inicio');
     conferir(await pg.$('.cabecalho .avatar img'), 'foto do Google não aparece no alto');
     await ir(pg, 'perfil'); await print(pg, 'perfil-com-foto', true);
+    // ver a foto grande: abre por cima da janela, e fechar volta para ela
+    await pg.click('[data-pessoa]'); await pg.waitForSelector('[data-form-folha=pessoa]'); await pg.waitForTimeout(350); await print(pg, 'perfil-voce');
+    for (const abre of ['.per-foto__acoes [data-ver-foto]', '.per-foto__ver']) {
+      await pg.click(abre); await pg.waitForSelector('.visor--foto img'); await pg.waitForTimeout(400);
+      const lado = await pg.$eval('.visor--foto img', (i) => { const r = i.getBoundingClientRect(); return i.naturalWidth && r.left >= 0 && r.right <= innerWidth && Math.abs(r.width - r.height) < 1 ? r.width : 0; });
+      conferir(lado >= 280, `foto grande com ${lado}px`);
+      if (abre.includes('acoes')) { await print(pg, 'perfil-foto-grande'); await pg.keyboard.press('Escape'); } else await pg.click('.visor__fechar');
+      await pg.waitForSelector('.visor', { state: 'detached' });
+      conferir(await pg.$('[data-form-folha=pessoa]'), 'fechar a foto fechou também a janela');
+    }
     await ctx.close();
   }
   { // Google desligado no Firebase: aviso claro.
