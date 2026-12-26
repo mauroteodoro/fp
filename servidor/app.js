@@ -346,26 +346,10 @@ async function logoDoPapel(pedido, codigo) {
   try { return (await logo(codigo)) || new Response(null, { status: 404 }); } catch { return new Response(null, { status: 502 }); }
 }
 
-// No Android, o MacroDroid cola a notificação no corpo sem cuidar das aspas e das
-// quebras de linha, o que estragaria um JSON: aqui chega texto puro, que vira o mesmo
-// envio do Atalhos do iPhone. Quem confere a chave da pessoa continua sendo a regra do Firestore.
-const DO_ANDROID = /^\/avisos(\/[A-Za-z0-9]{6,128}\/[a-z0-9]{32})$/;
-const MAX_AVISO = 600; // o que a regra do Firestore aceita (firestore-caixa.rules)
-async function avisoDoAndroid(pedido, env, caminho) {
-  if (pedido.method !== 'POST') return responder({ erro: 'metodo' }, 405);
-  if (Number(pedido.headers.get('content-length')) > 8192) return responder({ erro: 'grande' }, 413);
-  const texto = (await pedido.text()).replace(/\s+/g, ' ').trim().slice(0, MAX_AVISO);
-  if (!texto) return responder({ erro: 'vazio' }, 400);
-  const r = await env.AVISOS.fetch(`https://avisos.vard-app.workers.dev${caminho}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { texto: { stringValue: texto } } }) });
-  return responder(r.ok ? { ok: true } : { erro: 'recusado' }, r.status);
-}
-
 export default {
   fetch(pedido, env) {
     const papel = new URL(pedido.url).pathname.match(/^\/logo\/([A-Z0-9]{5,7})$/)?.[1];
     if (papel) return logoDoPapel(pedido, papel);
-    const [, caminho] = new URL(pedido.url).pathname.match(DO_ANDROID) || [];
-    if (caminho) return avisoDoAndroid(pedido, env, caminho);
     const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa, '/cota': minhaCota, '/pessoas': pessoas, '/pessoas/lista': pessoas, '/pessoas/congelar': pessoas, '/pessoas/apagar': pessoas }[new URL(pedido.url).pathname];
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },

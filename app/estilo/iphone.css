@@ -193,6 +193,11 @@
 [data-tema="claro"] .ip-tela { --ip-folhaios: #FBFAF7; --ip-bolha: #EBEAE8; --ip-grupo: #F1F1F6; --ip-folhaalta: #fff; }
 .ip-safari { font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; }
 .ip-janela { background: var(--ip-folhaios); overflow: hidden; }
+.ip-corta { overflow: hidden; }
+/* as janelas do sistema como nos prints: iPhone no escuro por cima de um site claro. Vidro cinza com letra branca, e as altas quase pretas */
+.ip-noite, .ip-cinza { color: #fff; --ip-texto: #fff; --ip-fraco: rgba(235,235,245,.62); --ip-fio: rgba(255,255,255,.16); --ip-folhaios: #2A2A2C; --ip-bolha: #363639; --ip-folhaalta: #1F1F21; --ip-grupo: #1C1C1E; --ip-anel-vidro: rgba(255,255,255,.14); --ip-linha: #2C2C2E; --ip-teclado: #1C1C1D; --ip-tecla: #434343; --ip-morto: #6C6C70; --ip-x: #6A6A6E; --ip-info: #6A6A6E; --ip-azul: #0A84FF; --ip-branco: #fff; }
+[data-tema="claro"] .ip-safari :is(.ip-noite, .ip-cinza) { --ip-texto: #fff; --ip-fraco: rgba(235,235,245,.62); --ip-fio: rgba(255,255,255,.16); --ip-folhaios: #2A2A2C; --ip-bolha: #363639; --ip-folhaalta: #1F1F21; --ip-grupo: #1C1C1E; --ip-linha: #2C2C2E; --ip-teclado: #1C1C1D; --ip-tecla: #434343; --ip-morto: #6C6C70; --ip-x: #6A6A6E; --ip-info: #6A6A6E; }
+.ip-cinza, [data-tema="claro"] .ip-safari .ip-cinza, [data-tema="claro"] .ip-safari .ip-janela.ip-cinza { --ip-folhaios: rgba(128,125,118,.86); --ip-bolha: rgba(255,255,255,.16); --ip-fraco: rgba(255,255,255,.66); --ip-fio: rgba(255,255,255,.2); }
 .ip-janela > div { position: absolute; }
 .ip-janela, .ip-sombra { box-shadow: inset 0 0 0 2px var(--ip-anel-vidro), 0 20px 90px rgba(0,0,0,.22); }
 .ip-veu--leve { background: rgba(0,0,0,.24); }

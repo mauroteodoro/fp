@@ -4,7 +4,7 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
-import { faltaInstalar } from '../ui/aparelho.js';
+import { faltaInstalar, ehAndroid } from '../ui/aparelho.js';
 import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { nomeMesCurto } from '../motor/datas.js';
 import { TONS } from '../motor/assistente.js';
@@ -60,7 +60,7 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     <header class="extrato__topo"><h1 class="extrato__titulo">Ajustes</h1></header>
     <div class="col"><div class="conf__grupo">
       ${linha('#/categorias', icone('etiqueta', 20), 'Categorias')}
-      ${linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
+      ${ehAndroid() ? '' : linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
       ${linha('#/backup', icone('documento', 20), 'Backup')}
       ${linha('#/comunidade', icone('pessoa', 20), 'Comunidade')}
       ${linha('#/sobre', logo(18), 'Sobre o Vard')}
@@ -92,6 +92,7 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
   </section>`);
   consultarAtalho(dados).then(() => {
     const lado = raiz.querySelector('[data-atalho]');
+    if (!lado) return; // no Android a linha não existe
     lado.dataset.atalho = estadoDoAtalho(dados);
     lado.textContent = ATALHO[lado.dataset.atalho];
   });
