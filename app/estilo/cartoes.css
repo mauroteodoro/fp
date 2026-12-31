@@ -158,7 +158,11 @@
 .cc__face > .cc-impresso--recuo { left: 15%; bottom: 8%; }
 
 /* Carrossel de aparências no cadastro: arrastar para o lado */
-.cc-carrossel { display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }
+.cc-pontos { display: flex; justify-content: center; gap: 6px; margin: -16px 0 10px; }
+.cc-pontos[hidden] { display: none; }
+.cc-pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--texto); opacity: .2; transition: opacity .2s; }
+.cc-pontos i.ativo { opacity: .85; }
+.cc-carrossel { position: relative; display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }
 .cc-carrossel::-webkit-scrollbar { display: none; }
 /* o cartão infla na medida em que chega ao meio (--longe: 0 no meio, 1 ao lado), sem troca brusca */
 .cc-slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(calc(1 - var(--longe, 1) * .1)); opacity: calc(1 - var(--longe, 1) * .45); }

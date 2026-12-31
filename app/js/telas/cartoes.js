@@ -6,6 +6,7 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
+import { ligarPaginas } from '../ui/paginar.js';
 import { topoFolha, folhaForm, campoTexto, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido, selo } from '../ui/selo.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
@@ -76,6 +77,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     <div class="cc-resto" data-resto ${c.contaId ? '' : 'hidden'}>
     <div class="cc-escolha">
       <div class="cc-carrossel" data-carrossel></div>
+      <div class="cc-pontos" data-pontos aria-hidden="true"></div>
       <div class="cc-escolha__dica">
         <button type="button" data-passo="-1" aria-label="Aparência anterior">${icone('voltar', 18)}</button>
         <p aria-live="polite"><b data-nome-estilo></b>Arraste o cartão para os lados</p>
@@ -122,6 +124,10 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     // cada aparência é um cartão de verdade: a bandeira vem junto, até a pessoa escolher outra
     if (!bandeiraMexida) form.elements.bandeira.value = bandeiraDoEstilo(bancoDe(dados, ler()), ler().tipo, id);
     [...trilho.children].forEach((el, k) => el.classList.toggle('ativo', k === i));
+    const pontos = form.querySelector('[data-pontos]');
+    pontos.hidden = estilos().length < 2;
+    if (pontos.children.length !== estilos().length) pontos.replaceChildren(...estilos().map(() => document.createElement('i')));
+    [...pontos.children].forEach((el, k) => el.classList.toggle('ativo', k === i));
     form.querySelector('[data-nome-estilo]').textContent = `${nome} · ${i + 1} de ${estilos().length}`;
     form.querySelectorAll('[data-passo]').forEach((b) => { b.disabled = !estilos()[i + Number(b.dataset.passo)]; });
   };
@@ -153,6 +159,8 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     trilho.scrollLeft = centro(trilho.children[i]);
     inflar();
   };
+  // girou o aparelho ou a janela mudou de tamanho: o escolhido volta para o meio
+  new ResizeObserver(() => { const el = trilho.children[indice()]; if (el) { trilho.scrollLeft = centro(el); inflar(); } }).observe(trilho);
   let quadro = 0;
   trilho.addEventListener('scroll', () => {
     cancelAnimationFrame(quadro);
@@ -213,6 +221,13 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
 
 // ---------- Um cartão: limite, fatura e pagamento ----------
 
+/** O dedo para os lados passa a fatura, como as setas. */
+const passarFaturas = (raiz) => ligarPaginas(raiz, {
+  area: '.cc-faturas',
+  partes: (el) => [...el.children],
+  ir: (d) => raiz.querySelector(`[data-fatura="${d}"]`)?.click(),
+});
+
 function mioloCartao(dados, c, ref, confirmando) {
   const conta = contaDe(dados, c);
   const credito = c.tipo === 'credito';
@@ -226,6 +241,7 @@ function mioloCartao(dados, c, ref, confirmando) {
         <div class="cc-limite__linha"><span>Disponível <b class="${disponivel < 0 ? 'cc-limite--passou' : ''}">${valor(disponivel)}</b></span><span>Usado <b>${valor(usado)}</b></span></div>
         <span class="ini-meta__barra" aria-hidden="true"><i style="width:${Math.min(100, (usado / c.limite) * 100).toFixed(1)}%"></i></span>
         <small class="suave">Limite de ${valor(c.limite)}</small></div>` : ''}
+      <div class="cc-faturas" data-pagina>
       <div class="ext-mes" role="group" aria-label="Fatura">
         <button type="button" class="ext-mes__seta" data-fatura="-1" aria-label="Fatura anterior">${icone('voltar', 20)}</button>
         <span class="ext-mes__nome" aria-live="polite">Fatura de ${nomeMes(f.mes)} <span class="suave">${f.ano}</span></span>
@@ -240,7 +256,8 @@ function mioloCartao(dados, c, ref, confirmando) {
           <button type="button" class="botao botao--branco" data-confirmar-fatura>Confirmar pagamento</button></div>`
       : html`<button type="button" class="botao botao--branco" data-pagar-fatura>${icone('pagar', 18)}<span class="rot">Pagar fatura</span></button>`) : ''}
       ${f.itens.length ? html`<ul class="ana-itens">${f.itens.map((l) => html`<li><span><b>${l.descricao || 'Sem descrição'}</b><small>${l._compra ? dataBR(l._compra).slice(0, 5) : ''}${l.totalParcelas ? ` · parcela ${l.parcelaAtual} de ${l.totalParcelas}` : l.isRecorrente ? ' · todo mês' : ''}</small></span>${valor(l._valor)}</li>`)}</ul>`
-      : html`<p class="suave pequeno cc-vazia">Nenhuma compra nesta fatura.</p>`}`;
+      : html`<p class="suave pequeno cc-vazia">Nenhuma compra nesta fatura.</p>`}
+      </div>`;
   } else {
     const meus = dados.lancamentos.filter((l) => l.cartaoId === c.id && l.forma === 'debito')
       .sort((a, b) => (b._vencimento || 0) - (a._vencimento || 0)).slice(0, 30);
@@ -317,6 +334,7 @@ export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
     <div class="cc-previa">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados) })}</div>
     ${controle.miolo()}`;
   folha = abrirFolha(corpo(), { rotulo: `Cartão final ${cartao.final}`, sobre, aoClicar: (e, fl) => controle.clicar(e, fl.corpo) });
+  passarFaturas(folha.corpo);
   return folha;
 }
 
@@ -395,5 +413,6 @@ export function montarCartoes(alvo, dados) {
       abrirFormCartao(dados, { aoMudar: () => { abertoId = null; renderizar(); } });
     } else if (controle && e.target.closest('.cc-aberto')) controle.clicar(e, raiz.querySelector('.cc-aberto'));
   });
+  passarFaturas(raiz);
   renderizar();
 }

@@ -4,6 +4,7 @@
 // hoje; os dias que já passaram ficam atrás de um botão. "Ano" resume os doze meses.
 // A chavinha "Mês inteiro" troca a fita por uma folhinha de parede só por agora: não é
 // guardada em lugar nenhum e, ao sair do app, volta a fita (pedido do Mauro).
+import { ligarPaginas } from '../ui/paginar.js';
 import { html, montar, $ } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
@@ -188,7 +189,7 @@ export function montarCalendario(alvo, dados) {
       ${diasDoMes(h, n)}${lista(agenda, ativo, h, dados, n)}`;
     }
     montar(raiz, html`
-    <section class="extrato">
+    <section class="extrato" data-pagina>
       <div class="cal-controles">
         <div class="segmento cal-vista" role="radiogroup" aria-label="Visão">
           ${[['mes', 'Mês'], ['ano', 'Ano']].map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="cal-vista" value="${v}" ${v === vista ? 'checked' : ''}><span>${t}</span></label>`)}
@@ -289,6 +290,12 @@ export function montarCalendario(alvo, dados) {
     else {
       abrirLancamento(dados, { modo: 'saida', dia: new Date(estado.ano, estado.mes, ativo), aoSalvar: renderizar });
     }
+  });
+  // o dedo para os lados passa o mês (ou o ano), como as setas
+  ligarPaginas(raiz, {
+    area: '[data-pagina]',
+    partes: (el) => [...el.children].filter((x) => !x.matches('.cal-controles')),
+    ir: (d) => raiz.querySelector(`.cal-seta[data-mes="${d}"]`)?.click(),
   });
   renderizar();
 }
