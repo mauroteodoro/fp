@@ -1,7 +1,7 @@
 // A porta do app, igual na primeira vez e depois de sair: criar a conta (Google ou
 // e-mail e senha) e, para quem já tem, entrar. Ver js/firebase.js.
 import { conteudoSobre } from './sobre.js';
-import { linhaDoAceite, abrirLegal } from './legais.js';
+import { linhaDoAceite, caixaDoAceite, abrirLegal } from './legais.js';
 import { RESPONSAVEL } from '../textos/legais.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
@@ -73,16 +73,17 @@ const campos = (modo) => html`
   </form>`;
 
 /** `esperando`: a conta Google que vai ser ligada assim que a pessoa entrar com a senha. */
-const conteudo = (modo, esperando) => html`
+const conteudo = (modo, esperando, aceito) => html`
   <h1 class="titulo">${MODOS[modo].titulo}</h1>
   <p class="suave" data-recado>${esperando ? `Este e-mail já entra no Vard com senha. Digite a senha uma vez e a conta ${NOME_PROVEDOR[esperando]} fica conectada.` : MODOS[modo].recado}</p>
+  ${modo === 'entrar' ? '' : caixaDoAceite(aceito)}
   ${esperando ? '' : html`<div class="login__provs">
     ${Object.entries(NOME_PROVEDOR).map(([id, nome]) => html`<button type="button" class="botao login__prov login__prov--${id}" data-prov="${id}">${SIMBOLO[id]}<span class="rot">Entrar com o ${nome}</span></button>`)}
   </div>
   <p class="login__ou" aria-hidden="true"><span>ou</span></p>`}
   ${modo === 'inicio' ? html`<button type="button" class="botao botao--branco" data-criar><span class="rot">Criar conta com e-mail</span></button>
     <p class="login__erro" role="alert" hidden></p>` : campos(modo)}
-  ${linhaDoAceite()}
+  ${modo === 'entrar' ? linhaDoAceite() : ''}
   <p class="login__troca">${modo === 'entrar'
     ? html`Ainda não tem conta? <button type="button" data-criar>Criar conta</button>`
     : html`Já tem conta? <button type="button" data-email>Entrar</button>`}</p>`;
@@ -99,7 +100,15 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
     </div>
   </main>`);
   const area = $('[data-modo]', raiz);
-  let modo;
+  let modo, aceito = false;
+  /** Criar conta só com a caixa marcada (quem já tem conta entra pela outra tela). */
+  const semAceitar = () => {
+    const caixa = $('[name=aceito]', area);
+    if (!caixa || caixa.checked) return false;
+    mostrarErro('Para criar a conta, marque que aceita os Termos e a Política.');
+    caixa.focus();
+    return true;
+  };
 
   const mostrarErro = (t, ok = false) => { const p = $('.login__erro', area); p.textContent = t; p.hidden = !t; p.classList.toggle('ok', ok); };
   /** Troca o jeito da tela sem perder o que já foi digitado. */
@@ -107,7 +116,8 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
     const antes = $('form', area);
     const email = antes?.email.value || '';
     modo = novo;
-    montar(area, conteudo(modo, conexaoPendente()));
+    aceito ||= !!$('[name=aceito]', area)?.checked;
+    montar(area, conteudo(modo, conexaoPendente(), aceito));
     const form = $('form', area);
     if (!form) return;
     form.email.value = email;
@@ -117,6 +127,7 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
 
   async function comProvedor(b) {
     mostrarErro('');
+    if (semAceitar()) return;
     const botoes = area.querySelectorAll('button');
     botoes.forEach((x) => { x.disabled = true; });
     try { await entrarCom(b.dataset.prov); } catch (err) {
@@ -176,6 +187,7 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
     mostrarErro('');
     const f = falta(form);
     if (f) { mostrarErro(f[1]); form[f[0]].focus(); return; }
+    if (semAceitar()) return;
     const espera = modo === 'entrar' ? faltaEsperar() : 0;
     if (espera) { mostrarErro(`Muitas tentativas. Espere ${espera} segundos e tente de novo.`); return; }
     const botao = form.querySelector('[type=submit]');

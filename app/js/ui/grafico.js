@@ -29,6 +29,9 @@ export const painel = (abas) => ['market-overview', (escuro) => {
   };
 }];
 
+const OK = 'norte:graficos';
+let aceitos = false;
+
 /** Desenha em `alvo`, no tamanho que a folha de estilo der a ele. `aoFalhar` recebe o alvo quando não carrega. */
 export function desenharGrafico(alvo, [tipo, opcoes, periodos = [['', '']]], aoFalhar) {
   let atual = periodos.length > 1 ? '1M' : '', telas, vez = 0;
@@ -61,7 +64,19 @@ export function desenharGrafico(alvo, [tipo, opcoes, periodos = [['', '']]], aoF
   };
   const mostrar = () => telas.forEach((t, p) => t.el.classList.toggle('grafico__tela--vista', p === atual));
 
+  // a TradingView é de fora e pode guardar cookies na janela dela: só com o ok da pessoa
+  const pedirOk = () => {
+    alvo.classList.add('grafico');
+    alvo.innerHTML = '<div class="grafico__ok"><p class="suave pequeno">O gráfico vem da TradingView, de fora do Brasil. Ela vê o seu IP e pode guardar cookies dela.</p><button type="button" class="botao botao--vidro">Mostrar gráficos</button></div>';
+    alvo.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); try { localStorage.setItem(OK, '1'); } catch { /* vale até fechar */ } aceitos = true; document.dispatchEvent(new Event('vard:graficos')); });
+  };
+  const liberado = () => { try { return aceitos || localStorage.getItem(OK) === '1'; } catch { return aceitos; } };
   async function desenhar() {
+    if (!liberado()) {
+      pedirOk();
+      document.addEventListener('vard:graficos', () => { if (alvo.isConnected) desenhar(); }, { once: true });
+      return;
+    }
     const minha = vez += 1;
     if (!navigator.onLine) { falhou(); return; }
     alvo.classList.add('grafico');

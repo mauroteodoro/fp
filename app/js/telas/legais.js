@@ -4,6 +4,8 @@
 import { html, montar } from '../ui/dom.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
+import { faltaInternet } from '../ui/rede.js';
+import { abrirApagarConta } from './apagar-conta.js';
 import { TERMOS, PRIVACIDADE, VERSAO, MUDANCAS, mudancasAAceitar } from '../textos/legais.js';
 import { guardarAceite, versaoAceita } from '../dados/aceite.js';
 import { nomeMes } from '../motor/datas.js';
@@ -32,6 +34,9 @@ const link = (id, nome) => html`<button type="button" class="legal__link" data-l
 /** A linha pequena junto dos botões de criar conta e entrar. */
 export const linhaDoAceite = () => html`<p class="login__legal">Ao continuar, você confirma que tem 18 anos ou mais, concorda com os ${link('termos', 'Termos de Uso')} e leu a ${link('privacidade', 'Política de Privacidade')}.</p>`;
 
+/** No cadastro: a caixa que a pessoa marca; a data, a hora e a versão ficam guardadas na conta (dados/aceite.js). */
+export const caixaDoAceite = (marcada) => html`<div class="login__aceite"><input type="checkbox" id="aceito" name="aceito" ${marcada ? 'checked' : ''}><p><label for="aceito">Tenho 18 anos ou mais e aceito os</label> ${link('termos', 'Termos de Uso')} e a ${link('privacidade', 'Política de Privacidade')}.</p></div>`;
+
 /** Abre o texto do botão tocado (`data-legal`), se for um; com `data-secao`, já naquela parte. */
 export function abrirLegal(alvo, opcoes) {
   const { legal, secao } = alvo.closest('[data-legal]')?.dataset || {};
@@ -44,13 +49,19 @@ export function abrirLegal(alvo, opcoes) {
   return !!t;
 }
 
-export function montarLegal(alvo, qual) {
+export function montarLegal(alvo, qual, dados) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
   montar(raiz, html`<section class="extrato">
     <header class="extrato__topo"><h1 class="extrato__titulo">${TEXTOS[qual].titulo}</h1></header>
+    ${qual === 'privacidade' && dados ? html`<div class="folha__acoes legal__seus">
+      <a class="botao botao--vidro" href="#/backup">Baixar meus dados</a>
+      <button type="button" class="botao botao--vidro" data-excluir>Excluir minha conta</button></div>` : ''}
     ${conteudo(TEXTOS[qual])}
   </section>`);
+  raiz.addEventListener('click', (e) => {
+    if (e.target.closest('[data-excluir]') && !faltaInternet('Apagar a conta precisa de internet.')) abrirApagarConta(dados, {});
+  });
 }
 
 /** Uma mudança: o que é, por que, e o botão que abre o texto naquela parte. */

@@ -15,7 +15,7 @@ const { preparar } = require('./comum.cjs');
   // ---------- Login ----------
   for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
     const { ctx, pg } = await abrir({ tema, largura, entrar: false });
-    conferir((await textos(pg, '.login__modo button')).join('|') === 'Entrar com o Google|Criar conta com e-mail|Termos de Uso|Política de Privacidade|Entrar', 'login: ' + await textos(pg, '.login__modo button'));
+    conferir((await textos(pg, '.login__modo button')).join('|') === 'Termos de Uso|Política de Privacidade|Entrar com o Google|Criar conta com e-mail|Entrar', 'login: ' + await textos(pg, '.login__modo button'));
     await semVazar(pg, '.login__caixa', `login ${largura}`);
     await print(pg, `login-${tema}`);
     await ctx.close();
