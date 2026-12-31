@@ -6,9 +6,6 @@
   background: linear-gradient(160deg, var(--c1), var(--c2));
   box-shadow: 0 18px 34px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1) inset;
 }
-/* impresso em pé: a face fica na vertical e vira de lado dentro do cartão deitado */
-.cc__pe { position: absolute; left: 50%; top: 50%; width: 63.0517%; aspect-ratio: 1 / 1.586; transform: translate(-50%, -50%) rotate(-90deg); container-type: inline-size; }
-.cc--em-pe .cc__face { border-radius: 7.93cqw; }
 .cc__face > * { position: absolute; margin: 0; line-height: 1; white-space: nowrap; }
 .cc__face small { font-weight: 400; }
 .cc__brilho { z-index: 2; pointer-events: none; left: -60%; top: -60%; width: 220%; height: 220%; opacity: 0;
@@ -29,41 +26,38 @@
 .cc-tipo { font-size: 3.8cqw; opacity: .8; }
 .cc-elo, .cc-amex { fill: currentColor; height: auto; }
 
-/* Itaú (em pé): laranja, bandeira no alto à esquerda, chip ao lado, logo embaixo */
-.cc--itau .cc__face { --c1: #e8691f; --c2: #c9540e; }
-.cc--itau .cc-marca { left: 7cqw; top: 9%; display: grid; justify-items: end; gap: 2.4cqw; }
-.cc--itau .cc-visa { width: 36cqw; }
-.cc--itau .cc-master { width: 34cqw; }
-.cc--itau .cc-elo { width: 32cqw; }
-.cc--itau .cc-amex { width: 24cqw; }
-.cc--itau .cc-marca small { font-size: 6cqw; }
-.cc--itau :is(.cc-master, .cc-elo, .cc-amex) + small { justify-self: center; }
-.cc--itau .cc-chip { left: 51%; top: 11%; width: 17cqw; }
-.cc--itau .cc-itau { left: 19%; top: 70%; width: 27cqw; }
-.cc--itau .cc-final { right: 7cqw; bottom: 9%; font-size: 5.6cqw; }
+/* Itaú: o laranja vivo da marca, logo no alto, chip à esquerda, bandeira embaixo */
+.cc--itau .cc__face { --c1: #ff7a00; --c2: #ec6500; }
+.cc--itau .cc-itau { right: 7cqw; top: 9%; width: 17cqw; }
+.cc--itau .cc-chip { left: 10%; top: 34%; width: 13cqw; }
+.cc--itau .cc-marca { right: 6cqw; bottom: 8%; display: grid; justify-items: end; gap: 1.4cqw; }
+.cc--itau .cc-visa { width: 22cqw; }
+.cc--itau :is(.cc-master, .cc-elo) { width: 17cqw; }
+.cc--itau .cc-amex { width: 13cqw; }
+.cc--itau .cc-marca small { font-size: 4.2cqw; }
+.cc--itau .cc-final { left: 8%; bottom: 10%; }
 
-/* Mercado Pago (em pé): preto, nome gigante em verniz */
+/* Mercado Pago: preto, o nome em verniz do lado direito */
 .cc--mp .cc__face { --c1: #232426; --c2: #111113; }
-.cc--mp .cc-chip { left: 51%; top: 10.8%; width: 16.6cqw; }
-.cc--mp .cc-onda { left: 81%; top: 12.5%; width: 15cqw; }
-.cc--mp .cc-mao { left: 9%; bottom: 6%; width: 24cqw; }
-.cc--mp .cc-visa { right: 8cqw; bottom: 6.8%; width: 35cqw; }
-.cc--mp :is(.cc-master, .cc-elo, .cc-amex) { right: 8cqw; bottom: 6.4%; width: 28cqw; }
-.cc--mp .cc-amex { width: 20cqw; }
-.cc--mp .cc-final { left: 10%; bottom: 20%; font-size: 5.6cqw; }
-.cc--mp .cc-tipo { right: 8cqw; bottom: 20.5%; font-size: 5cqw; }
+.cc--mp .cc-mao { left: 6.5%; top: 9%; width: 17cqw; }
+.cc--mp .cc-chip { left: 10%; top: 39%; width: 13cqw; }
+.cc--mp .cc-onda { left: 25%; top: 41%; width: 8cqw; }
+.cc--mp :is(.cc-visa, .cc-master, .cc-elo, .cc-amex) { right: 5cqw; bottom: 8%; width: 17cqw; }
+.cc--mp .cc-visa { width: 21cqw; }
+.cc--mp .cc-amex { width: 13cqw; }
+.cc--mp .cc-final { left: 8%; bottom: 10%; }
+.cc--mp .cc-tipo { right: 6cqw; top: 9%; }
 
-/* PagBank (em pé): preto, círculos, nome sobre o logo */
+/* PagBank: preto, círculos à direita, logo no alto */
 .cc--pagbank .cc__face { --c1: #2a2b2e; --c2: #18191b; }
-.cc--pagbank .cc-visa { left: 8cqw; top: 3.6%; width: 32cqw; }
-.cc--pagbank :is(.cc-master, .cc-elo, .cc-amex) { left: 8cqw; top: 3.6%; width: 28cqw; }
-.cc--pagbank .cc-amex { width: 20cqw; }
-.cc--pagbank .cc-chip { left: 50%; top: 11%; width: 16.2cqw; }
-.cc--pagbank .cc-onda { left: 68%; top: 14.5%; width: 10cqw; }
-.cc--pagbank .cc-dono { left: 8%; right: 8%; bottom: 23.6%; overflow: hidden; text-overflow: ellipsis; font-size: 5.8cqw; font-weight: 600; text-transform: uppercase; letter-spacing: .01em; }
-/* símbolo e letras traçados da foto do cartão, no lugar exato */
-.cc--pagbank .cc-pagbank { position: absolute; left: 5.6%; top: 81.4%; width: 57.4%; height: auto; }
-.cc--pagbank .cc-final { right: 8cqw; top: 6.5%; font-size: 5.6cqw; }
+.cc--pagbank .cc-pagbank { left: 6.5%; top: 9%; width: 36cqw; height: auto; }
+.cc--pagbank .cc-chip { left: 10%; top: 39%; width: 13cqw; }
+.cc--pagbank .cc-onda { left: 25%; top: 41%; width: 8cqw; }
+.cc--pagbank :is(.cc-visa, .cc-master, .cc-elo, .cc-amex) { right: 5cqw; bottom: 8%; width: 17cqw; }
+.cc--pagbank .cc-visa { width: 21cqw; }
+.cc--pagbank .cc-amex { width: 13cqw; }
+.cc--pagbank .cc-final { left: 8%; bottom: 10%; }
+.cc--pagbank .cc-dono { left: 8%; bottom: 22%; max-width: 60%; overflow: hidden; text-overflow: ellipsis; font-size: 4.2cqw; text-transform: uppercase; letter-spacing: .08em; }
 
 /* Revolut (deitado): roxo para azul */
 .cc--revolut .cc__face { background: radial-gradient(90% 120% at 0 100%, rgba(92,20,62,.9), transparent 60%), radial-gradient(60% 70% at 50% 85%, rgba(38,12,70,.9), transparent 70%), linear-gradient(100deg, #8c2c88 0, #4b2780 38%, #2a2474 68%, #1f2260); }
@@ -89,6 +83,7 @@
 
 /* Demais bancos */
 .cc--generico .cc__face { background: radial-gradient(120% 90% at 0 0, rgba(255,255,255,.16), transparent 55%), linear-gradient(135deg, var(--c1), var(--c2)); }
+.cc--generico.cc--marca .cc-logo { box-sizing: border-box; width: auto; max-width: 40cqw; height: 13cqw; padding: 2.4cqw 3cqw; border-radius: 3cqw; background: #fff; }
 .cc--preto .cc__face { --c1: #232325; --c2: #050506; }
 .cc--laranja .cc__face { --c1: #ff8a1f; --c2: #e45a00; --cor-texto: #fff; }
 .cc--azul .cc__face { --c1: #27b5ee; --c2: #0f6fbf; --cor-texto: #fff; }
@@ -161,11 +156,6 @@
 .cc-impresso b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4.2cqw; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
 .cc__face > .cc-impresso--canto { left: 8%; bottom: 9%; }
 .cc__face > .cc-impresso--recuo { left: 15%; bottom: 8%; }
-.cc__face > .cc-impresso--meio { left: 9%; top: 54%; max-width: 82%; }
-.cc__face > .cc-impresso--base { left: 9%; bottom: 6%; }
-.cc__face > .cc-impresso--alto { left: 9%; top: 29%; }
-.cc--em-pe .cc-impresso .cc-final { font-size: 6cqw; }
-.cc--em-pe .cc-impresso b { font-size: 5.6cqw; }
 
 /* Carrossel de aparências no cadastro: arrastar para o lado */
 .cc-carrossel { display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }

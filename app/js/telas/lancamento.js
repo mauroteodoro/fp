@@ -99,7 +99,8 @@ const modelo = (dados, c) => {
   const nome = nomeDoModelo(bancoValido(dados.contas.find((x) => x.id === c.contaId) || {}), c.estilo, c.tipo);
   return nome ? ` ${nome}` : '';
 };
-const rotuloCartao = (dados, c) => `${c.apelido ? `${c.apelido} · ` : ''}${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}${modelo(dados, c)} •••• ${c.final}`;
+// o final vem logo depois do nome: no celular, o que se corta é o modelo, nunca o número
+const rotuloCartao = (dados, c) => `${c.apelido || dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'} •••• ${c.final}${c.apelido ? ` · ${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}` : ''}${modelo(dados, c)}`;
 
 /**
  * Pix, débito, crédito ou dinheiro. Débito e crédito só valem com um cartão cadastrado
