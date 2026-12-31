@@ -78,6 +78,10 @@ const P = {
   lixeira: '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
   // uma folha com a seta que entra: trazer o extrato do banco
   importar: '<path d="M12 3v11M7.500 10 12 14.500 16.500 10"/><path d="M4 14v4.500A2.500 2.500 0 0 0 6.500 21h11a2.500 2.500 0 0 0 2.500-2.500V14"/>',
+  // um cofre de arquivo com a seta para dentro: a cópia dos dados
+  guardar: '<path d="M4 9v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM12 11.500v5m-2.500-2.200 2.500 2.500 2.500-2.500"/>',
+  enquete: '<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>',
+  pessoas: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.5-4 3.200-6 6.500-6s6 2 6.500 6M15.500 4.800a3.500 3.500 0 0 1 0 6.400M17.500 14.500c2.300.7 3.700 2.600 4 5.500"/>',
   documento: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
   recolher: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17M15.5 9.5 13 12l2.5 2.5"/>',
   cima: '<path d="m18 15-6-6-6 6"/>',

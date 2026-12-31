@@ -2,6 +2,7 @@
 // mostrado como as fases de um jogo. Pontos e medalhas ficam em telas/conquistas.js.
 import { contar } from '../dados/uso.js';
 import { html, montar, avisar } from '../ui/dom.js';
+import { vazio } from '../ui/vazio.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
@@ -55,7 +56,7 @@ export function montarBackup(alvo, dados) {
 
       <div class="col"><h2 class="cat-sub">Checkpoints</h2>
       <button type="button" class="botao botao--branco" data-criar>${icone('mais', 18)}<span class="rot">Salvar checkpoint agora</span></button>
-      ${!lista ? html`<p class="ini-nota">${semInternet() ? 'Sem internet. Seus checkpoints aparecem quando ela voltar; baixar os dados funciona.' : 'Carregando…'}</p>` : !lista.length ? html`<p class="ini-nota">Nenhum checkpoint ainda. Salve o primeiro antes de uma mudança grande.</p>`
+      ${!lista ? html`<p class="ini-nota">${semInternet() ? 'Sem internet. Seus checkpoints aparecem quando ela voltar; baixar os dados funciona.' : 'Carregando…'}</p>` : !lista.length ? vazio({ ic: 'guardar', titulo: 'Um ponto para voltar', texto: 'Nenhum checkpoint ainda. Salve o primeiro antes de uma mudança grande.' })
       : html`<ol class="bkp-trilha">${lista.map((b, i) => html`<li>
           <span class="bkp-no">${lista.length - i}</span>
           <button type="button" class="bkp-ponto" data-ver="${b.id}"><span><b>${b.data || '—'}</b><small>${b.nome} · ${b.resumo?.despesas ?? '?'} lançamentos · ${b.resumo?.contas ?? '?'} contas</small></span>${icone('seta', 16)}</button></li>`)}</ol>`}
