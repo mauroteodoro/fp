@@ -13,7 +13,7 @@ import { agendaDoMes, agendaDoAno } from '../motor/agenda.js';
 import { prazo } from '../motor/extrato.js';
 import { feriados, CIDADE_PADRAO } from '../motor/calendario.js';
 import { dataISO, nomeMes, nomeMesCurto } from '../motor/datas.js';
-import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
+import { iconeDaCategoria, iconeDaSubcategoria, listaDeCategorias } from '../dados/categorias.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirRecebimento } from './recebimento.js';
 import { abrirLancamento } from './lancamento.js';
@@ -96,7 +96,7 @@ function linha(l, dados, categorias) {
     conta,
     l.totalParcelas ? `${l.parcelaAtual}/${l.totalParcelas}` : null,
   ].filter(Boolean).join(' · ');
-  const desenho = l._transferencia ? 'transferir' : l._calculado ? 'dinheiro' : iconeDaCategoria(categorias.find((c) => c.nome === l.categoria) || l.categoria);
+  const desenho = l._transferencia ? 'transferir' : l._calculado ? 'dinheiro' : (l.subcategoria ? iconeDaSubcategoria : iconeDaCategoria)(categorias.find((c) => c.nome === l.categoria) || l.categoria, l.subcategoria);
   const neutro = l._transferencia || l.isAjuste;
   return html`
   <li><button type="button" class="cal-linha" ${l._tipo === 'media' ? html`data-media` : l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
