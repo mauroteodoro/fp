@@ -48,6 +48,8 @@ export function montarConquistas(alvo, dados) {
           <small>Faltam ${num(p.falta)} para o nível ${p.nivel + 1}</small></div>
       </div>
 
+      <a class="com-recado cq-comunidade" href="#/comunidade"><span><b>Comunidade</b><small>Quantas pessoas usam o Vard, e convide alguém</small></span>${icone('seta', 16)}</a>
+
       ${desafios.length ? html`<section class="cq-bloco">
         <h2 class="cat-sub">Próximos desafios</h2>
         <ul class="cq-desafios">${desafios.map((c) => html`<li><span class="cq-desafios__ic" aria-hidden="true">${icone(c.simbolo, 20)}</span>
@@ -62,7 +64,7 @@ export function montarConquistas(alvo, dados) {
 
       <div class="col col--b"><section class="cq-bloco">
         <h2 class="cat-sub">Medalhas <small>${feitas} de ${p.conquistas.length}</small></h2>
-        <ul class="cq-medalhas">${p.conquistas.map((c, i) => html`<li class="${c.feita ? 'feita' : ''}">${medalhaDaConquista(c, i)}<b>${c.nome}</b>${c.feita ? '' : html`<small>${c.texto}</small>`}</li>`)}</ul>
+        <ul class="cq-medalhas">${p.conquistas.map((c, i) => html`<li class="${c.feita ? 'feita' : ''}">${medalhaDaConquista(c, i)}<b>${c.nome}</b><small class="${c.feita ? 'cq-desc' : ''}">${c.texto}</small></li>`)}</ul>
       </section>
 
       <section class="cq-dobra">${dobra('cq-niveis', 'Níveis', '', html`
@@ -71,7 +73,8 @@ export function montarConquistas(alvo, dados) {
     </section>`);
   };
 
-  raiz.addEventListener('click', virarMedalha);
+  // tocar numa medalha a vira e mostra o que ela pede
+  raiz.addEventListener('click', (e) => { if (virarMedalha(e)) e.target.closest('.cq-medalhas li')?.classList.toggle('aberta'); });
   // a lista de checkpoints vem do servidor: até lá vale a da última vez, para o nível não pular
   const guardada = lembrar(dados.uid);
   desenhar(guardada);

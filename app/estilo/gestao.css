@@ -13,6 +13,14 @@
 .cat-sugestoes button { display: inline-flex; align-items: center; gap: 6px; padding: 10px 14px; border-radius: var(--pilula); border: 1px dashed var(--borda-forte); font-size: 14px; }
 .cat-pilha { display: inline-flex; align-items: center; gap: 4px; padding: 5px 6px; border-radius: var(--pilula); background: var(--sutil); border: 1px solid var(--borda); font-size: 14px; }
 .cat-pilha button { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: var(--texto-2); }
+.cat-pilha button.cat-pilha__nome { width: auto; display: flex; align-items: center; gap: 6px; padding: 0 4px; border-radius: var(--pilula); color: var(--texto); }
+.cat-pilha__nome [data-desenho] { display: grid; color: var(--texto-2); }
+.cat-pilha__nome > svg:last-child { color: var(--texto-2); }
+.cat-escolhido { width: 100%; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); text-align: left; }
+.cat-escolhido > span:nth-child(2) { flex: 1; }
+.cat-escolhido[aria-expanded="true"] > svg:last-child { transform: rotate(90deg); }
+[data-grade] { margin-top: 8px; }
+[data-grade][hidden] { display: none; }
 .cat-nova { display: flex; gap: 8px; margin-top: 8px; }
 .cat-nova input { flex: 1; min-width: 0; }
 .cat-nova button { flex: none; width: 48px; display: grid; place-items: center; border-radius: 14px; background: var(--campo); border: 1px solid var(--borda); }
@@ -128,6 +136,7 @@
 
 /* Pesquisa de público (telas/pesquisa.js) */
 .pesq-convite { max-width: 688px; margin: 14px auto 0; padding: 18px 20px; display: grid; gap: 14px; border-radius: 24px; background: var(--cartao); }
+.inst-convite__nunca { justify-self: center; color: var(--texto-2); font-weight: 400; }
 @media (max-width: 720px) { .pesq-convite { margin-inline: 16px; } }
 .pesq-convite p { display: grid; gap: 3px; }
 .pesq-convite b { font-size: 16px; font-weight: 600; }

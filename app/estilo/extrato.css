@@ -80,6 +80,8 @@
 .ext-linha { width: calc(100% + 20px); margin: 0 -10px; display: flex; align-items: center; gap: 14px; padding: 11px 10px; text-align: left; border-radius: 10px; transition: background .2s; }
 /* o destaque só com mouse: no toque ele ficava preso na linha depois de fechar o detalhe */
 @media (hover: hover) { .ext-linha:hover { background: var(--sutil); } }
+/* o contorno da linha escolhida fica por dentro: por fora, a lista cortava os lados */
+.ext-linha:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
 .ext-linha:active { background: var(--sutil-forte); }
 .ext-linha__data { flex: none; width: 38px; display: grid; justify-items: center; line-height: 1.05; }
 .ext-linha__data b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
@@ -132,6 +134,8 @@
 .proj__topo { display: grid; gap: 2px; padding-bottom: 6px; }
 .proj__topo h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .proj__topo small, .proj__linha small { font-size: 12.5px; color: var(--texto-2); }
+.proj__mes { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; padding: 0 4px; font-size: 13px; color: var(--texto-2); }
+.proj__mes b { color: var(--texto); font-weight: 500; white-space: nowrap; }
 .proj ul { list-style: none; }
 .proj li + li { border-top: 1px solid var(--borda); }
 .proj__linha { width: 100%; min-height: 56px; padding: 10px 0; display: flex; align-items: center; justify-content: space-between; gap: 14px; text-align: left; -webkit-tap-highlight-color: transparent; }

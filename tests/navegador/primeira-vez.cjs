@@ -71,7 +71,7 @@ async function alturaDoCursor(pg, sel) {
     t.conferir(cursor >= 24, `${n}: o cursor do campo vazio tem ${cursor}px`);
     await pg.keyboard.type('350000'); await pg.keyboard.press('Enter');
     await conferirLugar('contrato');
-    for (const id of ['pagamento', 'vale', 'adicionais', 'dependentes', 'tom', 'pin']) { await pg.click('.folha [type=submit]'); await conferirLugar(id); }
+    for (const id of ['pagamento', 'vale', 'adicionais', 'dependentes', 'tom', 'pin']) { if (id === 'adicionais') await pg.click('.folha .per-regime:has([name=temVale][value=Sim])'); await pg.click('.folha [type=submit]'); await conferirLugar(id); }
     const pulos = await pg.evaluate(() => { const p = {}; for (const [id, l] of window.__larguras) (p[id] ||= new Set()).add(l); return Object.entries(p).filter(([, v]) => v.size > 1).map(([id, v]) => `${id}: ${[...v]}`); });
     t.conferir(!pulos.length, `${n}: a largura pulou em ${pulos.join('; ')}`);
     await ctx.close();

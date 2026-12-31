@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { carregarLegado } from '../legado.mjs';
 import {
-  criarLancamento, editarLancamento, apagarLancamento, encerrarFixa, reativarFixa, criarTransferencia, TERCEIRO,
+  criarLancamento, converterLancamento, editarLancamento, apagarLancamento, encerrarFixa, reativarFixa, criarTransferencia, TERCEIRO,
 } from '../../app/js/motor/lancamentos.js';
 
 const raiz = new URL('../../', import.meta.url);
@@ -118,7 +118,7 @@ const casosEditar = [
   ['parcela e seguintes, mesmo valor', 12, 'todas', { editVencimento: '31/12/2026', editValor: '250,00' }],
   ['parcela e seguintes, valor novo', 12, 'todas', { editVencimento: '10/12/2026', editValor: '199,99', editOrigemManual: 'Vale' }],
   ['receita compõe', 20, 'unica', { editVencimento: '17/12/2026', chkEditCompoeSaldo: true }],
-  ['erro: fora do mês', 1, 'unica', { editVencimento: '10/01/2027' }],
+  ['erro: parcela fora do mês', 12, 'unica', { editVencimento: '10/01/2027' }],
 ];
 
 test('editar lançamento: mesmos documentos que o app atual', () => {
@@ -142,7 +142,9 @@ test('editar lançamento: mesmos documentos que o app atual', () => {
     if (erroLegado) { assert.ok(r.erro, `${nome}: Norte devia recusar`); continue; }
     assert.ok(!r.erro, `${nome}: ${r.erro}`);
     const novo = BANCO().map((d) => r.docs.find((x) => x.id === d.id) || d);
-    assert.deepEqual(json(novo), json(ctx.bancoDeDados), nome);
+    // diferença de propósito: a data do pagamento é só da parcela editada (o antigo carimbava todas)
+    const semOutras = (l) => l.map((d) => (d.id === id ? d : { ...d, dataEfetivacao: undefined }));
+    assert.deepEqual(json(semOutras(novo)), json(semOutras(ctx.bancoDeDados)), nome);
     comparados++;
   }
   assert.equal(comparados, 6);
@@ -188,4 +190,47 @@ test('transferências: mesmos documentos que o app atual', () => {
     assert.ok(!r.erro, `${nome}: ${r.erro}`);
     assert.deepEqual(json(r.docs), json(ctx.bancoDeDados), nome);
   }
+});
+
+const novo = { natureza: 'Despesa', descricao: 'Geladeira', valor: 75, categoria: 'Casa', contaId: 'conta_1', tipo: 'A Prazo', tipoValor: 'parcela', parcelas: 48,
+  dataLancamento: '10/04/2026', vencimento: '10/04/2026' };
+
+test('parcelas já pagas são marcadas uma a uma, com o vencimento como data do pagamento', () => {
+  const r = criarLancamento({ ...novo, pagas: [1, 2, 3, 4, 5, 6, 7, 8, 9] }, { hoje: new Date(2026, 11, 21) });
+  assert.equal(r.docs.filter((d) => d.pago).length, 9);
+  assert.equal(r.docs[8].dataEfetivacao, '10/12/2026');
+  assert.equal(r.docs[9].vencimento, '10/01/2027');
+  assert.equal(r.docs[9].pago, false);
+});
+
+test('"já paguei" começando na parcela 10 paga a 10, e não a deixa atrasada', () => {
+  const r = criarLancamento({ ...novo, parcelaAtual: 10, vencimento: '10/12/2026', pago: true }, {});
+  assert.deepEqual(r.docs.slice(0, 2).map((d) => [d.parcelaAtual, d.pago]), [[10, true], [11, false]]);
+});
+
+test('editar todas as parcelas muda as anteriores, e a data do pagamento só a editada', () => {
+  const docs = criarLancamento({ ...novo, parcelas: 3, dataLancamento: '10/11/2026', vencimento: '10/11/2026', pagas: [1] }, { idBase: 500 }).docs;
+  const r = editarLancamento(docs[1], docs, { ...novo, descricao: 'Freezer', valor: 80, dataLancamento: '10/11/2026', vencimento: '10/12/2026' }, { escopo: 'todas', ano: 2026, mes: 11 });
+  assert.deepEqual(r.docs.map((d) => [d.descricao, d.valor, d.vencimento, d.pago]), [['Freezer', '80.00', '10/11/2026', true], ['Freezer', '80.00', '10/12/2026', false], ['Freezer', '80.00', '10/01/2027', false]]);
+  assert.equal(r.docs[0].dataEfetivacao, '10/11/2026');
+});
+
+test('o lançamento único pode mudar de mês na edição', () => {
+  const [d] = criarLancamento({ ...novo, tipo: 'À Vista', dataLancamento: '10/12/2026', vencimento: '10/12/2026' }, { idBase: 7 }).docs;
+  const r = editarLancamento(d, [d], { ...d, valor: 75, vencimento: '12/11/2026', dataLancamento: '12/11/2026' }, { ano: 2026, mes: 11 });
+  assert.equal(r.docs[0].vencimento, '12/11/2026');
+});
+
+test('mudar o "Como é" preserva o que já passou', () => {
+  const [fixa] = criarLancamento({ ...novo, tipo: 'Recorrente', dataLancamento: '05/10/2026', vencimento: '05/10/2026', pagas: ['202610'] }, { idBase: 900 }).docs;
+  const u = converterLancamento(fixa, [fixa], { ...novo, tipo: 'À Vista', dataLancamento: '05/12/2026', vencimento: '05/12/2026' }, { ano: 2026, mes: 11, idBase: 2000 });
+  assert.deepEqual(u.docs.map((d) => [d.id, d.encerradoEm || null]), [[900, 202612], [2000, null]]);
+  assert.deepEqual(u.apagar, []);
+  const parc = criarLancamento({ ...novo, parcelas: 3, dataLancamento: '10/11/2026', vencimento: '10/11/2026', pagas: [1] }, { idBase: 500 }).docs;
+  assert.ok(converterLancamento(parc[1], parc, { ...novo, tipo: 'À Vista', dataLancamento: '10/11/2026', vencimento: '10/12/2026' }, { ano: 2026, mes: 11 }).erro);
+  const f = converterLancamento(parc[1], parc, { ...novo, tipo: 'Recorrente', dataLancamento: '10/12/2026', vencimento: '10/12/2026' }, { ano: 2026, mes: 11, idBase: 3000 });
+  assert.deepEqual(f.apagar, [502, 503]);
+  const unica = criarLancamento({ ...novo, tipo: 'À Vista', dataLancamento: '10/12/2026', vencimento: '10/12/2026' }, { idBase: 40 }).docs;
+  const p = converterLancamento(unica[0], unica, { ...novo, parcelas: 2, dataLancamento: '10/12/2026', vencimento: '10/12/2026' }, { ano: 2026, mes: 11 });
+  assert.deepEqual([p.docs.map((d) => d.id), p.apagar], [[41, 42], [40]]);
 });

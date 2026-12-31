@@ -101,5 +101,6 @@ export function conviteInstalar(dados) {
   if (!faltaInstalar() || !dados.perfil.norte?.guia || vezes >= 3 || Date.now() - em < SEMANA) return '';
   return html`<div class="pesq-convite inst-convite"><p><b>Deixe o Vard na tela inicial</b><small>Abre com um toque, em tela cheia, como os outros apps.</small></p>
     <div><button type="button" class="botao botao--branco botao--p" data-instalar><span class="rot">Ver como</span></button>
-      <button type="button" class="botao botao--fantasma botao--p" data-instalar-nao><span class="rot">Agora não</span></button></div></div>`;
+      <button type="button" class="botao botao--fantasma botao--p" data-instalar-nao><span class="rot">Agora não</span></button></div>
+    <button type="button" class="sal-link inst-convite__nunca" data-instalar-nunca>Não mostrar de novo</button></div>`;
 }

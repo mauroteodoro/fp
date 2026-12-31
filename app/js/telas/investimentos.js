@@ -45,7 +45,7 @@ let parte = 'renda'; // a parte aberta por último vale enquanto o app está abe
 /** A tela: renda fixa (a calculadora) ou bolsa. */
 export function montarInvestimentos(alvo, dados) {
   montar(alvo, html`<div class="investimentos"><section class="extrato">
-    <header class="extrato__topo"><h1 class="extrato__titulo">Investimentos</h1></header>
+    <header class="extrato__topo"><h1 class="extrato__titulo">Mercado financeiro</h1></header>
     <div class="inv-partes" aria-label="O que ver">${segmento('parte', [['renda', 'Renda fixa'], ['bolsa', 'Bolsa']], parte)}</div>
     <div data-parte></div>
   </section></div>`);

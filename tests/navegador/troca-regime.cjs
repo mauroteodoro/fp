@@ -67,7 +67,7 @@ const { preparar } = require('./comum.cjs');
     await pg.selectOption('.folha [name=desdeRegime]', '2027-04'); await espera(pg); await print(pg, `${n}-7-de-volta`);
     await passo(pg, 'salario'); await pg.fill('.folha [name=salario]', '350000');
     await passo(pg, 'contrato'); conferir(await pg.inputValue('.folha [name=admissao]') === '2027-03-01', `${n}: admissão`);
-    for (const id of ['pagamento', 'vale', 'adicionais', 'dependentes']) await passo(pg, id);
+    for (const id of ['pagamento', 'vale', 'adicionais', 'dependentes']) { if (id === 'adicionais' && await pg.$('.folha [type=radio][name=temVale]')) await pg.click('.folha .per-regime:has([name=temVale][value=Sim])'); await passo(pg, id); }
     await enviar(pg);
     await print(pg, `${n}-8-perfil-tres`, true);
     conferir((await pg.$$('[data-fase]')).length === 2 && (await t.textos(pg, '[data-fase] > b')).join() === 'Em breve,Agora' && /3\.500,00/.test(await texto(pg, '[data-folha=salario]')), `${n}: três fases`);

@@ -97,7 +97,7 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
   const faturas = (dados.cartoes || []).filter((c) => c.tipo === 'credito').map((c) => {
     const ref = faturaAtual(c, hoje), f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes, hoje);
     const banco = BANCOS[dados.contas.find((x) => x.id === c.contaId)?.banco]?.nome || 'Cartão';
-    return `${banco}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}: em aberto ${dinheiro(f.aberto)}, vence ${dataBR(f.vencimento)}${c.limite > 0 ? `, limite disponível ${dinheiro(Math.max(0, c.limite - limiteUsado(dados.lancamentos, c)))}` : ''}`;
+    return `${banco}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}: em aberto ${dinheiro(f.aberto)}, vence ${dataBR(f.vencimento)}${c.limite > 0 ? `, limite disponível ${dinheiro(c.limite - limiteUsado(dados.lancamentos, c))}` : ''}`;
   });
   const pagar = p.meses[0].despesas.filter((x) => !x.reserva && !x.meta);
   const hora = ganhoPorHora(dados, hoje);

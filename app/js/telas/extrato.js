@@ -5,7 +5,7 @@
 // claro, título grande, listas com divisória fina e valor à direita, saldo com
 // olho (o do cabeçalho). No celular o resumo do mês fica numa linha e abre numa folha: a primeira
 // coisa que se vê é a lista. O botão "Novo" abre o formulário de gasto, entrada ou transferência.
-import { html, montar, $ } from '../ui/dom.js';
+import { html, montar, $, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, valoresOcultos } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje, focoExtrato } from '../ui/estado.js';
@@ -44,12 +44,12 @@ export function linhasExtrato(itens, dados, { semData = false } = {}) {
 
 function linha(l, dados, ab, categorias, semData) {
   const conta = dados.contas.find((c) => c.id === l.contaId)?.nome;
-  const extras = l._calculado ? (l._editado ? 'Valor editado por você' : 'Do seu simulador') : [
+  const extras = l._tipo === 'media' ? 'Previsão, ainda não lançada' : l._calculado ? (l._editado ? 'Valor editado por você' : 'Do seu simulador') : [
     l.categoria,
     conta,
     l.isRecorrente ? rotuloFixa(l) : null,
     l.totalParcelas ? `${l.parcelaAtual}/${l.totalParcelas}` : null,
-    l._transferencia ? 'Transferência' : null,
+    l._transferencia ? 'Entre suas contas, fora do total' : null,
     l.isAjuste ? 'Ajuste de saldo' : null,
   ].filter(Boolean).join(' · ');
   const d = l._data;
@@ -58,7 +58,7 @@ function linha(l, dados, ab, categorias, semData) {
     : html`<small class="ext-linha__status ${l._atrasado ? 'ext-linha__status--atrasado' : l._dias <= 3 ? 'ext-linha__status--perto' : ''}">${l._calculado && l._dias <= 0 ? 'Toque para efetivar' : prazo(l._dias, l._receita)}</small>`;
   return html`
   <li>
-    <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" ${l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
+    <button type="button" class="ext-linha ${l._pago ? 'ext-linha--feito' : ''}" ${l._tipo === 'media' ? html`data-media` : l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
       <span class="ext-linha__marca">${logoDoLancamento(l, dados, categorias)}${semData ? '' : html`<small class="ext-linha__dia ${l._atrasado ? 'atrasado' : ''}">${d ? html`<b>${d.getDate()}</b> ${SEMANA[d.getDay()]}` : '–'}</small>`}</span>
       <span class="ext-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
       <span class="ext-linha__fim"><b class="${l._transferencia || l.isAjuste ? '' : l._receita ? 'entra' : 'sai'}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${status}</span>
@@ -264,7 +264,7 @@ export function montarExtrato(alvo, dados) {
 
   raiz.addEventListener('click', (e) => {
     if (tocarResumo(e)) return;
-    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-ver-resumo]');
+    const alvo = e.target.closest('[data-mes],[data-aba],[data-abrir],[data-receber],[data-media],[data-ver-resumo]');
     if (!alvo) return;
     const d = alvo.dataset;
     if (d.mes) {
@@ -275,6 +275,7 @@ export function montarExtrato(alvo, dados) {
       montar($('[data-abas]', raiz), abas(dados, hoje()));
       montar($('[data-lista]', raiz), listas(dados, hoje()));
     } else if (d.abrir) det.abrir(d.abrir);
+    else if (alvo.hasAttribute('data-media')) avisar('É só uma previsão pela sua média. Quando o dinheiro cair, lance a entrada.');
     else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: atualizar });
     else if (alvo.hasAttribute('data-ver-resumo')) abrirResumo();
   });

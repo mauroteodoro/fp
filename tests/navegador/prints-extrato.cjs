@@ -139,7 +139,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
     // Novo lançamento
     await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc'); await pg.waitForTimeout(400);
     await pg.screenshot({ path: `${saida}/celular-${tema}-novo.png` });
-    await pg.fill('[data-moeda]', '8590');
+    await pg.fill('[data-moeda]', '85,90');
     await pg.fill('input[name=descricao]', 'Farmácia');
     await pg.selectOption('select[name=categoria]', { index: 1 });
     await pg.fill('input[name=vencimento]', '23/12/2026'.split('/').reverse().join('-'));

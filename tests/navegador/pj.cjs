@@ -44,11 +44,11 @@ const { preparar } = require('./comum.cjs');
 
     await ir(pg, 'salario', '.salario');
     await print(pg, `${n}-5-ganhos-vazio`, true);
-    for (const [nome, v, dia, pago] of [['Cliente Ana', '18000', '2026-12-10', true], ['Pacote do Theo', '35000', '2026-12-29', false]]) {
+    for (const [nome, v, dia, pago] of [['Cliente Ana', '180,00', '2026-12-10', true], ['Pacote do Theo', '350,00', '2026-12-29', false]]) {
       await pg.click('.salario [data-entrada]'); await pg.waitForSelector('.folha [name=descricao]'); await espera(pg);
       conferir(!(await pg.isVisible('.folha :has(> [name=compoeResumo])')) || !/Conta no resumo/.test(await texto(pg, '.folha')), `${n}: ainda pergunta do resumo`);
       await pg.fill('.folha [name=descricao]', nome); await pg.fill('.folha [name=valor]', v);
-      await pg.evaluate(([d]) => { const s = document.querySelector('.folha [name=categoria]'); if (s && !s.value) s.value = [...s.options].find((o) => o.value && !o.disabled).value; for (const x of ['dataLancamento', 'vencimento']) document.querySelector(`.folha [name=${x}]`).value = d; }, [dia]);
+      await pg.evaluate(([d]) => { const s = document.querySelector('.folha [name=categoria]'); if (s && !s.value) s.value = [...s.options].find((o) => o.value && !o.disabled).value; for (const x of ['dataLancamento', 'vencimento']) { const c = document.querySelector(`.folha [name=${x}]`); c.value = d; c.dispatchEvent(new Event('change', { bubbles: true })); } }, [dia]);
       if (pago) await pg.click('.folha .interruptor:has([name=pago])');
       await enviar(pg);
     }

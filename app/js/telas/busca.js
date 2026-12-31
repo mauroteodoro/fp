@@ -5,10 +5,28 @@ import { valor } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { estado, focoExtrato } from '../ui/estado.js';
-import { buscarLancamentos } from '../motor/busca.js';
+import { buscarLancamentos, semAcento } from '../motor/busca.js';
+import { TELAS } from '../motor/mapa.js';
 import { nomeMes, nomeMesCurto, dataBR } from '../motor/datas.js';
 
 const LIMITE = 60;
+
+// o que se procura na lupa além dos lançamentos: as telas e o que há nos Ajustes
+const DOS_AJUSTES = [
+  { hash: '#/notificacoes', nome: 'Notificações do banco', caminho: 'Mais, Ajustes, Notificações do banco', re: /notifica|aviso do banco|atalho/ },
+  { hash: '#/sobre', nome: 'Sobre e Termos', caminho: 'Mais, Ajustes, Sobre', re: /sobre|termos|privacidade|versao/ },
+  { hash: '#/ajustes', nome: 'Tema e segurança', caminho: 'Mais, Ajustes', re: /tema|escuro|claro|\bpin\b|face ?id|senha|biometria/ },
+];
+
+function telasAchadas(texto) {
+  const q = semAcento(texto).trim();
+  if (q.length < 3) return [];
+  const todas = [...DOS_AJUSTES, ...TELAS];
+  const vistas = new Set();
+  return todas.filter((t) => (semAcento(t.nome).includes(q) || t.re.test(q)) && !vistas.has(t.hash) && vistas.add(t.hash)).slice(0, 4);
+}
+
+const atalhos = (telas) => (telas.length ? html`<ul class="busca__telas">${telas.map((t) => html`<li><a href="${t.hash}" data-tela><b>${t.nome}</b><small>${t.caminho}</small>${icone('seta', 14)}</a></li>`)}</ul>` : '');
 
 /** "Conta fixa, todo mês", "Parcela 3 de 10"… o que a pessoa precisa saber antes de abrir. */
 function explicacao(r) {
@@ -23,8 +41,9 @@ function explicacao(r) {
 
 function resultados(achados, texto) {
   if (texto.trim().length < 2) return html`<p class="busca__vazio suave">Digite o começo do nome ou algo que você anotou na observação.</p>`;
-  if (!achados.length) return html`<p class="busca__vazio suave">Nada encontrado para “${texto.trim()}”.</p>`;
-  return html`<p class="suave pequeno busca__qtd">${achados.length} ${achados.length === 1 ? 'resultado' : 'resultados'}${achados.length > LIMITE ? `, mostrando os ${LIMITE} mais recentes` : ''}</p>
+  const telas = telasAchadas(texto);
+  if (!achados.length) return telas.length ? atalhos(telas) : html`<p class="busca__vazio suave">Nada encontrado para “${texto.trim()}”.</p>`;
+  return html`${atalhos(telas)}<p class="suave pequeno busca__qtd">${achados.length} ${achados.length === 1 ? 'resultado' : 'resultados'}${achados.length > LIMITE ? `, mostrando os ${LIMITE} mais recentes` : ''}</p>
   <ul class="busca__lista">${achados.slice(0, LIMITE).map((r) => html`<li><button type="button" data-ir-lanc="${r.id}">
     <span class="busca__texto"><b>${r.descricao}</b>
       <small>${r.fixa ? `Em ${nomeMes(r.mes)} de ${r.ano}` : r.data ? dataBR(r.data) : ''}${r.categoria ? ` · ${r.categoria}` : ''}${r.pago ? ` · ${r.receita ? 'recebido' : 'pago'}` : ''}</small>
@@ -39,11 +58,13 @@ export function abrirBusca(dados, { irParaExtrato }) {
   let achados = [];
   const folha = abrirFolha(html`${topoFolha('Buscar')}
     <div class="busca">
-      <label class="busca__campo">${icone('busca', 18)}<input type="search" name="busca" placeholder="Nome ou observação" autocomplete="off" enterkeyhint="search" aria-label="Buscar lançamentos"></label>
+      <label class="busca__campo">${icone('busca', 18)}<input type="search" name="busca" placeholder="Lançamento ou tela" autocomplete="off" enterkeyhint="search" aria-label="Buscar lançamentos"></label>
       <div data-resultados aria-live="polite">${resultados([], '')}</div>
     </div>`, {
     rotulo: 'Buscar',
     aoClicar: (e, fl) => {
+      const tela = e.target.closest('[data-tela]');
+      if (tela) { e.preventDefault(); fl.fechar(); location.hash = tela.getAttribute('href'); return; }
       const b = e.target.closest('[data-ir-lanc]');
       if (!b) return;
       const r = achados.find((x) => String(x.id) === b.dataset.irLanc);

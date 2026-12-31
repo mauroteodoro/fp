@@ -23,8 +23,8 @@
   --cartao: #FDFCF9;
   --vidro: #FDFCF9;
   --vidro-solido: rgba(250,248,243,.86);
-  --vidro-fume: rgba(242,239,232,.78);
-  --vidro-barra: rgba(242,239,232,.92);
+  --vidro-fume: rgba(242,239,232,.97);
+  --vidro-barra: rgba(242,239,232,.98);
   --borda: rgba(10,10,10,.06);
   --borda-forte: rgba(10,10,10,.12);
   --sutil: rgba(10,10,10,.045);
@@ -39,7 +39,8 @@
   --realce: rgba(255,255,255,.9);
 
   --destaque: #2A2622;
-  --chave-on: #34C759;
+  --chave-on: #2A2622;
+  --chave-botao: #fff;
   --chave-off: #DEDAD2;
   --sobre-destaque: #F4F4F0;
   --sobre-destaque-2: rgba(244,244,240,.6);

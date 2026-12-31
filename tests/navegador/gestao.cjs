@@ -54,7 +54,7 @@ const { preparar } = require('./comum.cjs');
     { id: 'c21', nome: 'Casa', icon: 'home', padroes: 1, subcategorias: ['Móveis/Decoração', 'Eletrodomésticos', 'Móveis', 'Decoração'] }],`);
   const r = await t.abrir({ tela: 'categorias', dados: repetidas });
   const subs = await r.pg.locator('[data-categoria=c21] small').allTextContents();
-  t.conferir(subs.map((x) => x.trim()).join('|') === 'Móveis/Decoração, Eletrodomésticos', `repetidas: ${subs}`);
+  t.conferir(subs.map((x) => x.replace(/^Limite de [^·]+· /, '').trim()).join('|') === 'Móveis/Decoração, Eletrodomésticos', `repetidas: ${subs}`);
   if (process.argv[2]) await r.pg.screenshot({ path: `${process.argv[2]}/casa.png` });
   await t.terminar();
 })();

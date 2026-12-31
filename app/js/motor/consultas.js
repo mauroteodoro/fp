@@ -2,6 +2,7 @@
 // quanto sobra de cada dinheiro (salário, vale, férias, 13º), como fica cada mês,
 // contas a pagar, metas, parcelas, "posso comprar?", médias e onde fica cada coisa
 // no app. As contas são as mesmas das telas. Sem DOM, sem gravar e sem internet.
+import { telaPedida } from './mapa.js';
 import { saldosDoMes, SALDOS } from './recebimentos.js';
 import { projecaoMensal } from './projecao.js';
 import { porCategoria } from './analise.js';
@@ -363,6 +364,8 @@ function respostaMotivo(dados, hoje, tom) {
 // ---------- Onde fica no app ----------
 
 const APP = [
+  [/(limite|teto|orcamento).*(categoria|alimentac|mercado|transporte|lazer|por mes)|categoria.*(limite|teto)|limitar (um |o )?gasto/, 'Em Mais, Análise, toque em Definir limite, escolha a categoria e o valor do mês. Ali mesmo aparece quanto já foi usado. Também dá para pôr o limite ao editar a categoria.'],
+  [/comunidade|convidar|quantas pessoas usam/, 'A Comunidade mostra quantas pessoas usam o Vard e tem o botão Convidar alguém. Fica em Mais, Conquistas, Comunidade.'],
   [/import\w*|\bofx\b|\bcsv\b|(extrato|fatura) (do|da|de|no|em) (banco|cartao|itau|nubank|inter|bradesco|santander|caixa|pdf|excel)|(sub(ir|o)|mand(ar|o)|traz(er)?|carreg(ar|o)|puxar) .*(extrato|fatura|arquivo)/, 'Em Mais, Importar, você escolhe o extrato ou a fatura que baixou do banco (OFX, CSV, Excel ou PDF). Eu separo tudo nas categorias, você confere e lança.'],
   [/(apag|exclu|delet|remov)\w* .*(cartao)/, 'Em Mais, Cartões, toque no cartão: a opção Apagar aparece embaixo.'],
   [/cadastr\w* .*cartao|(adicion|coloc|cri|inclu)\w* .*cartao|cartao novo|novo cartao/, 'Em Mais, Cartões, toque em adicionar, escolha o banco e o modelo e diga o fechamento e o vencimento da fatura.'],
@@ -391,7 +394,7 @@ const APP = [
   [/calendario/, 'O calendário fica em Mais, Calendário, ou no ícone do alto do Extrato.'],
   [/parcel/, 'Toque em “+”, escolha Parcelada e diga em quantas vezes. Falando também funciona: “tênis 300 reais em 10 vezes”.'],
   [/fix[oa]|todo mes|repet|recorrente/, 'Ao lançar, escolha Fixa mensal. Para parar, abra o lançamento e toque em Encerrar.'],
-  [/investi/, 'Em Mais, Investimentos, você simula rendimentos com as taxas do dia.'],
+  [/investi/, 'Em Mais, Mercado financeiro, você simula rendimentos com as taxas do dia.'],
   [/lanc|anot|registr|adicion|coloc/, 'Toque em “+”, no meio do menu, e preencha ou toque em Lançar falando. Ou escreva aqui, por exemplo “gastei 25 no mercado”, e confirme.'],
 ];
 const PERGUNTA_APP = /\b(como (eu )?(faco|que (eu )?(faco|\w+)|posso|se)|como (?:eu )?\w+(ar|er|ir|o)\b|onde (eu )?(fica|vejo|mudo|coloco|acho|encontro|esta|cadastro|edito|apago)|tem como|da (pra|para) (?!comprar|gastar|pagar)|consigo (?!comprar|pagar|gastar)|nao (consigo|acho|encontro))\b/;
@@ -423,9 +426,11 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
   const analise = analisar(t, dados, { hoje, tom });
   if (analise) return ok(...analise);
 
-  if (PERGUNTA_APP.test(t) && !/\bcomo (esta|estou|to|ta|vai|vou|fica|ficam|anda|foi|fui|sera)\b/.test(t)) {
+  const tela = telaPedida(t);
+  if ((PERGUNTA_APP.test(t) || tela || /comunidade|limite (de|por|da|na|numa?) ?categoria/.test(t)) && !/\bcomo (esta|estou|to|ta|vai|vou|fica|ficam|anda|foi|fui|sera)\b|\bquanto\b/.test(t)) {
     const r = APP.find(([re]) => re.test(t));
     if (r) return ok('app', r[1]);
+    if (tela) return ok('app', `Fica em ${tela.caminho}: é lá que estão ${tela.diz}.`);
   }
   const comprar = /(posso|consigo|devo|da (pra|para)|vale a pena|compensa|cabe|se eu) .*(compr|pagar|parcel|gastar|troc|fazer|assinar|viaj|um\b|uma\b)|\bcabe\b/.test(t);
   if (comprar && lerValor(t)) return ok('comprar', respostaComprar(t, dados, hoje, tom));
@@ -438,7 +443,7 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
   if (/atrasad|vencid[oa]s?\b|\bvence(m|r)?\b|(conta|boleto|despesa)s? (a|para|pra) pagar|(tenho|falta|preciso|vou) (que |de )?(a |para |pra )?pagar|falta pagar|proxim[oa]s (contas|vencimentos|boletos)|(o que|quanto) (ainda )?(falta|tenho) .*pagar/.test(t) && !/fatura/.test(t)) return ok('pagar', respostaPagar(t, dados, hoje, tom));
 
   if (/quanto .*(guardar|juntar|economizar)|(quero|preciso|como|consigo|posso|dar? (pra|para)) .*\b(juntar|guardar)\b/.test(t) && !(dados.metas || []).some((m) => citaMeta(m, t))) return ok('juntar', respostaJuntar(t, dados, hoje, tom));
-  if (/\brend(e|er|em|imento|imentos)\b|\b(cdi|cdb|selic|tesouro|poupanca|investi\w*)\b/.test(t) && !gasto) return ok('investir', 'Em Mais, Investimentos, você simula quanto o dinheiro rende com as taxas do dia.', false);
+  if (/\brend(e|er|em|imento|imentos)\b|\b(cdi|cdb|selic|tesouro|poupanca|investi\w*)\b/.test(t) && !gasto) return ok('investir', 'Em Mais, Mercado financeiro, você simula quanto o dinheiro rende com as taxas do dia.', false);
   const tipo = tipoCitado(t);
   if (!tipo && /(falta\w*|quando|que dia|proximo) .*(receber?|recebo|pagamento|cair|entra)\b/.test(t)) return ok('proxima', respostaProximaEntrada(dados, hoje));
   if (tipo && !gasto) return ok(`dinheiro-${tipo}`, respostaDinheiro(t, tipo, dados, hoje, tom));

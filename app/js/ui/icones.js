@@ -3,6 +3,7 @@ import { seguro } from './dom.js';
 import { DESENHOS } from './icones-categorias.js';
 
 const P = {
+  calculadora: '<rect x="5" y="3" width="14" height="18" rx="2.500"/><path d="M8.500 7h7M8.500 11.500h.01M12 11.500h.01M15.500 11.500h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/>',
   cartao: '<rect x="2.500" y="5" width="19" height="14" rx="3"/><path d="M2.500 10h19M6 15h4"/>',
   pizza: '<path d="M11 3.2a9 9 0 1 0 9.8 9.8H11z"/><path d="M15 2.8a8 8 0 0 1 6.2 6.2H15z"/>',
   casa: '<path d="m3 10.5 9-7.5 9 7.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M9.5 21v-6h5v6"/>',

@@ -8,6 +8,7 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
+import { ligarPaginas } from '../ui/paginar.js';
 import { dobra } from '../ui/dobra.js';
 import { estado, simulador, mudarMes, voltarParaHoje } from '../ui/estado.js';
 import { campoMoeda, campoNumero, campoTexto, campoLista, campoSegmento, interruptor, folhaForm, topoFolha, passosDaConta, formatarDigitacao, nHoras } from '../ui/campos.js';
@@ -124,7 +125,7 @@ function abaMes(dados) {
   const pj = !calc.clt;
   return html`
   <div class="col">${resumoMes(calc)}
-  ${blocoProjecao(dados, estado.ano, estado.mes)}
+  ${blocoProjecao(dados, estado.ano, estado.mes, { noMes: true })}
   ${acrescentar(calc, e, dados)}
   ${avisoDaMedia(calc, dados)}</div>
   <div class="col col--b">${bloco('salario', pj ? 'Faturamento' : 'Ganhos', [...de('salario', 'extras', 'bonus')], { editar: 'salario', nota: pj ? '' : html`Pelo trabalho de ${nomeMes(ap.mes)}, com ${nHoras(e.horas)} h no mês. A empresa ainda deposita ${valor(calc.fgts)} no seu FGTS.` })}
@@ -243,7 +244,7 @@ function topoSimulador(dados, hoje = new Date()) {
 export function telaSalario(dados, hoje = new Date()) {
   const { aba } = simulador;
   return html`
-  <section class="extrato salario">
+  <section class="extrato salario" data-pagina>
     ${topoSimulador(dados, hoje)}
     ${aba === 'mes' ? abaMes(dadosEm(dados, estado.ano, estado.mes)) : aba === 'decimo' ? abaDecimo(dadosEm(dados, estado.ano, 11)) : abaAno(dados, hoje)}
   </section>`;
@@ -596,6 +597,17 @@ function montarHolerite(alvo, todos, { trocou }) {
     } else if (b.hasAttribute('data-confirmar-zerar')) concluir(b, zerarProjecao(daFase(), estado.ano, estado.mes), `${nome()} voltou ao padrão.`);
   }
 
+  // o dedo para os lados passa de aba (mês, ano, décimo)
+  const vizinha = (d) => {
+    const abas = [...raiz.querySelectorAll('.sal-abas [data-aba]')];
+    return abas[abas.findIndex((x) => x.dataset.aba === simulador.aba) + d];
+  };
+  ligarPaginas(raiz, {
+    area: '[data-pagina]',
+    partes: (el) => [...el.children].filter((x) => !x.matches('.extrato__topo, .sal-abas')),
+    pode: (d) => !!vizinha(d),
+    ir: (d) => vizinha(d)?.click(),
+  });
   raiz.addEventListener('click', (e) => {
     const b = e.target.closest('button');
     if (!b) return;

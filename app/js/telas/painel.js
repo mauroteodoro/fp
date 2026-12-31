@@ -20,7 +20,7 @@ import { projecaoMensal, explicarMes } from '../motor/projecao.js';
 import { salvarConta, podeApagarConta, ajusteDeConta, contasPorBanco, ehCofrinho, tipoDaConta, TIPOS_CONTA } from '../motor/contas.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
 import { nomeMes, nomeMesCurto, lerDataBR } from '../motor/datas.js';
-import { BANCOS, BANCOS_ORDEM, logoDoBanco } from '../dados/bancos.js';
+import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { gravarContas, gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
 import { perfilEm } from '../motor/fases.js';
 import { saldosDoMes, marcarGuardado, SALDOS, EXTRAS } from '../motor/recebimentos.js';
@@ -62,7 +62,8 @@ function blocoHoje(dados, p) {
     <ul class="ini-tiles">
       ${grupos.map((g) => {
         const todas = [...g.contas, ...g.cofrinhos];
-        const nome = BANCOS[g.banco]?.nome || (todas.length === 1 ? todas[0].nome : 'Outras contas');
+        // uma conta só: o nome que a pessoa deu; várias: o banco
+        const nome = todas.length === 1 ? todas[0].nome : BANCOS[g.banco]?.nome && g.banco !== 'outros' ? BANCOS[g.banco].nome : 'Outras contas';
         return html`<li class="${Math.abs(g.total) >= 1e6 ? 'ini-tiles__longo' : ''}"><button type="button" class="ini-tile" ${todas.length === 1 ? html`data-conta="${todas[0].id}"` : html`data-banco="${g.banco}"`}>
           ${selo(g.banco)}<small>${nome}</small><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></button></li>`;
       })}
@@ -258,7 +259,7 @@ function linhaBancoUnico(c, nome, p) {
   return html`
   <button type="button" class="ini-conta contas__unica" data-conta="${c.id}">
     ${selo(bancoValido(c))}
-    <span class="ini-conta__texto"><b>${nome}</b><small>${c.nome !== nome && bancoValido(c) !== 'carteira' ? `${c.nome} · ` : ''}${nomeDoTipo(c)}${metas > 0 ? html` · ${valor(metas)} para metas` : ''}</small></span>
+    <span class="ini-conta__texto"><b>${c.nome}</b><small>${c.nome !== nome && !['carteira', 'outros'].includes(bancoValido(c)) ? `${nome} · ` : ''}${nomeDoTipo(c)}${metas > 0 ? html` · ${valor(metas)} para metas` : ''}</small></span>
     <span class="ini-conta__valor ${c.saldo < 0 ? 'sai' : ''}">${valor(c.saldo)}</span>${icone('seta', 16)}
   </button>`;
 }
@@ -357,12 +358,12 @@ export function detalheMes(m, { noExtrato = false } = {}) {
 
 function detalheConta(c, p) {
   const cofre = ehCofrinho(c);
-  const banco = BANCOS[bancoValido(c)]?.nome || 'Outra conta';
+  const banco = bancoValido(c) === 'outros' ? '' : BANCOS[bancoValido(c)]?.nome || '';
   const metas = p.hoje.comprometido.get(c.id) || 0;
   const quais = p.metas.filter((m) => m.partes.some((x) => x.contaId === c.id && x.valor > 0));
   return html`
   <header class="folha__topo">${selo(bancoValido(c))}<button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-  <p class="suave pequeno ini-folha-banco">${banco} · ${nomeDoTipo(c)}</p>
+  <p class="suave pequeno ini-folha-banco">${banco && banco !== c.nome ? `${banco} · ` : ''}${nomeDoTipo(c)}</p>
   <h2 class="folha__titulo">${c.nome}</h2>
   <div class="folha__valor ${c.saldo < 0 ? 'sai' : ''}">${valorGrande(c.saldo)}</div>
   ${metas > 0 ? html`<dl class="ini-conta-mes">
@@ -377,7 +378,7 @@ function detalheConta(c, p) {
       <button type="button" class="botao botao--vidro" data-editar="${c.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>
       <button type="button" class="botao botao--vidro botao--perigo" data-apagar="${c.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
     </div>
-    ${logoDoBanco(bancoValido(c)) ? html`<button type="button" class="botao botao--fantasma" data-novo-cofre="${bancoValido(c)}">${icone('mais', 16)}<span class="rot">Criar cofrinho no ${banco}</span></button>` : ''}
+    ${!['carteira', 'outros'].includes(bancoValido(c)) ? html`<button type="button" class="botao botao--fantasma" data-novo-cofre="${bancoValido(c)}">${icone('mais', 16)}<span class="rot">Criar cofrinho no ${banco}</span></button>` : ''}
   </div>`;
 }
 
@@ -391,7 +392,7 @@ function folhaParcelas(dados) {
 
 function detalheBanco(bancoId, dados, p) {
   const g = contasPorBanco(dados.contas, p.hoje.saldos).find((x) => x.banco === bancoId);
-  const nome = BANCOS[bancoId]?.nome || 'Outras contas';
+  const nome = bancoId !== 'outros' && BANCOS[bancoId]?.nome || 'Outras contas';
   const todas = g ? [...g.contas, ...g.cofrinhos] : [];
   return html`
   <header class="folha__topo">${selo(bancoId)}<button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
@@ -400,8 +401,8 @@ function detalheBanco(bancoId, dados, p) {
   <ul class="ini-lista">${todas.map((c) => linhaConta(c, p, true))}</ul>
   ${cartoesDasContas(dados, todas.map((c) => c.id))}
   <div class="folha__acoes">
-    <button type="button" class="botao botao--vidro" data-novo-cofre="${bancoId}">${icone('mais', 18)}<span class="rot">Novo cofrinho no ${nome}</span></button>
-    <button type="button" class="botao botao--fantasma" data-nova-conta-banco="${bancoId}">${icone('mais', 16)}<span class="rot">Outra conta no ${nome}</span></button>
+    <button type="button" class="botao botao--vidro" data-novo-cofre="${bancoId}">${icone('mais', 18)}<span class="rot">${bancoId === 'outros' ? 'Novo cofrinho' : `Novo cofrinho no ${nome}`}</span></button>
+    <button type="button" class="botao botao--fantasma" data-nova-conta-banco="${bancoId}">${icone('mais', 16)}<span class="rot">${bancoId === 'outros' ? 'Adicionar conta' : `Outra conta no ${nome}`}</span></button>
   </div>`;
 }
 
@@ -409,11 +410,13 @@ function formConta(c, { banco, cofrinho } = {}) {
   const bancoAtual = c ? bancoValido(c) : banco || BANCOS_ORDEM[0];
   const cofre = c ? ehCofrinho(c) : !!cofrinho;
   const tipo = c ? tipoDaConta(c) : cofre ? 'cofrinho' : 'corrente';
+  // "Criar cofrinho no banco": banco e tipo já decididos, só faltam o nome e o saldo
+  const fixo = !c && cofre && !!banco;
   return html`
   <form class="form-lanc" data-form-conta="${c?.id || ''}" novalidate>
-    <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${c ? 'Editar' : cofre ? 'Novo cofrinho' : 'Nova conta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-    ${escolherBanco({ nome: 'banco', opcoes: BANCOS_ORDEM.map((id) => [id, id]), atual: bancoAtual })}
-    <div class="campo"><span>Tipo</span>
+    <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${c ? 'Editar' : fixo ? `Novo cofrinho no ${BANCOS[banco]?.nome || 'banco'}` : cofre ? 'Novo cofrinho' : 'Nova conta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
+    ${escolherBanco({ nome: 'banco', opcoes: BANCOS_ORDEM.map((id) => [id, id]), atual: bancoAtual, fixo })}
+    <div class="campo" ${fixo ? 'data-tipo-fixo hidden' : ''}><span>Tipo</span>
       <div class="segmento" role="radiogroup" aria-label="Tipo">${Object.entries(TIPOS_CONTA).map(([id, rot]) => html`
         <label class="segmento__op"><input type="radio" name="tipo" value="${id}" ${id === tipo ? 'checked' : ''}><span>${rot}</span></label>`)}
       </div>
@@ -457,7 +460,7 @@ export function telaContas(dados, hoje = new Date()) {
       <button type="button" class="ini-mais" data-nova-conta>${icone('mais', 16)}<span class="rot">Conta</span></button></header>
     ${grupos.map((g) => {
       const todas = [...g.contas, ...g.cofrinhos];
-      const nome = BANCOS[g.banco]?.nome || 'Outras contas';
+      const nome = g.banco !== 'outros' && BANCOS[g.banco]?.nome || 'Outras contas';
       return html`<section class="contas__banco">
         ${todas.length === 1 ? linhaBancoUnico(todas[0], nome, p) : html`<header class="contas__topo">${selo(g.banco)}<h2>${nome}</h2><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></header>
         <ul class="ini-lista">${todas.map((c) => linhaConta(c, p, true))}</ul>`}
@@ -472,6 +475,8 @@ export function telaContas(dados, hoje = new Date()) {
 // ---------- Interação ----------
 
 /** Monta o Início em `alvo`. `irParaExtrato()` troca para o extrato (no mês de `estado`). */
+let rascunhoDoCartao = null;
+
 export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } = {}) {
   deslocamento = 0;
   const raiz = document.createElement('div');
@@ -553,7 +558,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
       if (await salvar(() => gravarContas(dados, { docs: [limpar(r.doc)] }), msg)) {
         folha?.fechar(); renderizar();
         // veio do cadastro de cartão: volta a ele, já na conta nova
-        if (!id && form.dataset.paraCartao) abrirFormCartao(dados, { contaId: r.doc.id, aoMudar: renderizar });
+        if (!id && form.dataset.paraCartao) abrirFormCartao(dados, { contaId: r.doc.id, aoMudar: renderizar, rascunho: rascunhoDoCartao });
       } else botao.disabled = false;
     } else if (form.dataset.formAtualizar) {
       const c = contaComSaldo(form.dataset.formAtualizar);
@@ -642,6 +647,8 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     pedidoDeConta.banco = null;
     abrir(formConta(null, { banco: pedido }), 'Nova conta');
     folha.corpo.querySelector('[data-form-conta]').dataset.paraCartao = '1';
+    rascunhoDoCartao = pedidoDeConta.cartao;
+    pedidoDeConta.cartao = null;
   }
 }
 

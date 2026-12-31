@@ -42,6 +42,7 @@ export function avisar(texto, tipo = 'info') {
   const el = document.createElement('div');
   el.className = `aviso aviso--${tipo}`;
   el.textContent = texto;
+  el.dataset.em = Date.now();
   caixa.append(el);
   setTimeout(() => el.classList.add('saindo'), 3200);
   setTimeout(() => el.remove(), 3600);

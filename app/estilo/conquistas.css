@@ -89,3 +89,6 @@
 .trocando-tema .med__face { -webkit-backface-visibility: visible; backface-visibility: visible; }
 .trocando-tema .med:not([aria-pressed=true]) .med__face--verso, .trocando-tema .med[aria-pressed=true] .med__face--frente { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .med__luz { animation: none !important; transform: translateX(-12%); opacity: .5; } .med__giro { transition: none; animation: none; } }
+/* a medalha ganha conta o que pediu quando é tocada */
+.cq-medalhas li .cq-desc { display: none; }
+.cq-medalhas li.aberta .cq-desc { display: block; }

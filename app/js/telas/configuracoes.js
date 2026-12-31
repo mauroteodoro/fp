@@ -111,6 +111,10 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
   let temBiometria = true; // aparece desde já; só some se o aparelho disser que não tem
   const redesenharSeguranca = () => montar(raiz.querySelector('[data-seguranca]'), seguranca(temBiometria));
   pin.temBiometria().then((tem) => { if (!tem && !pin.usaBiometria()) { temBiometria = false; redesenharSeguranca(); } });
+  // o sol e a lua do alto também trocam o tema: a marcação daqui acompanha
+  const marcarTema = (p) => raiz.querySelectorAll('[data-tema-pref]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.temaPref === p)));
+  const aoTrocarTema = (e) => (raiz.isConnected ? marcarTema(e.detail) : removeEventListener('vard:tema', aoTrocarTema));
+  addEventListener('vard:tema', aoTrocarTema);
   raiz.addEventListener('change', async (e) => {
     const chave = e.target;
     if (chave.hasAttribute('data-ia')) { ligarIA(chave.checked); buscarCota(); }
@@ -149,7 +153,7 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     if (t) {
       const r = t.getBoundingClientRect();
       escolherTema(t.dataset.temaPref, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
-      raiz.querySelectorAll('[data-tema-pref]').forEach((b) => b.setAttribute('aria-checked', String(b === t)));
+      marcarTema(t.dataset.temaPref);
     } else if (e.target.closest('[data-tom]')) {
       const b = e.target.closest('[data-tom]');
       escolherTom(b.dataset.tom);

@@ -34,6 +34,8 @@
 html.com-folha, html.com-folha body { overflow: hidden; overscroll-behavior: none; }
 html { scrollbar-gutter: stable; }
 .folha { overscroll-behavior: contain; overflow-x: hidden; touch-action: pan-y; padding-top: 18px; }
+/* na escolha do vale a folha cresce depois do toque: a largura não pula quando a barra aparece */
+.folha:has([data-form-folha=vale] [type=radio][name=temVale]) { scrollbar-gutter: stable; }
 /* O X e o que fica ao lado dele (etiqueta, logo do banco) nunca se cortam. */
 .folha__topo { gap: 12px; min-height: 40px; }
 .folha__topo > :first-child { min-width: 0; }
@@ -117,6 +119,7 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
 .valor-campo span { font-size: 22px; color: var(--texto-2); font-weight: 300; }
 .valor-campo input { width: 100%; max-width: 300px; background: none; border: 0; outline: none; font: inherit; font-size: 44px; font-weight: 500; letter-spacing: -.035em; color: var(--texto); text-align: left; font-variant-numeric: tabular-nums; }
 .valor-campo input::placeholder { color: var(--texto-3); }
+.valor-campo__calc { flex: none; align-self: center; margin-left: auto; color: var(--texto-3); }
 .valor-campo--p span { font-size: 16px; }
 .valor-campo--p input { font-size: 30px; }
 .valor-campo:focus-within { border-color: var(--azul); }
@@ -144,6 +147,16 @@ p.dica a { text-decoration: underline; text-underline-offset: 3px; }
 .segmento__op > span { display: block; line-height: 40px; height: 40px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: var(--pilula); font-size: 14px; color: var(--texto-2); cursor: pointer; text-align: center; transition: background .2s, color .2s; }
 .segmento__op input:checked + span { background: var(--tinta); color: var(--sobre-tinta); }
 .segmento__op input:focus-visible + span { outline: 2px solid var(--gelo); outline-offset: 2px; }
+.segmento__op input:disabled + span { opacity: .35; cursor: not-allowed; }
+.pagas { display: grid; gap: 8px; }
+.pagas:empty { display: none; }
+.pagas__topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; color: var(--texto-2); }
+.pagas__lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; max-height: 196px; overflow-y: auto; touch-action: pan-y; overscroll-behavior: contain; }
+.pagas__lista button { height: 44px; border-radius: 12px; border: 1px solid var(--borda-forte); font-size: 14px; font-variant-numeric: tabular-nums; }
+.pagas__lista button[aria-pressed="true"] { background: var(--tinta); color: var(--sobre-tinta); border-color: var(--tinta); }
+.sal-previa.sal-previa--passa { color: var(--perda); }
+p.recuperado { display: flex; justify-content: space-between; gap: 12px; }
+.recuperado .sal-link { flex: none; }
 .segmento--coluna { flex-direction: column; border-radius: 20px; margin: 8px 0 4px; }
 .segmento--coluna .segmento__op > span { border-radius: 16px; height: 46px; }
 .interruptor { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); cursor: pointer; }
@@ -154,7 +167,7 @@ p.dica a { text-decoration: underline; text-underline-offset: 3px; }
 .interruptor i { flex: none; width: 48px; height: 28px; border-radius: 28px; background: var(--chave-off); position: relative; transition: background .2s; }
 .interruptor i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s var(--mola); }
 .interruptor input:checked + i { background: var(--chave-on); }
-.interruptor input:checked + i::after { transform: translateX(20px); }
+.interruptor input:checked + i::after { transform: translateX(20px); background: var(--chave-botao); }
 .interruptor input:focus-visible + i { outline: 2px solid var(--gelo); outline-offset: 2px; }
 .acoes-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
 .botao--perigo { color: var(--perda); }
@@ -197,3 +210,5 @@ p.dica a { text-decoration: underline; text-underline-offset: 3px; }
 .visor__abrir { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #fff; border-color: transparent; color: #1B1A18; }
 .visor__abrir:hover { background: #fff; transform: translateX(-50%); }
 .visor.saindo { opacity: 0; transition: opacity .2s; }
+[data-escolher-banco][hidden] { display: none; }
+[data-tipo-fixo][hidden] { display: none; }

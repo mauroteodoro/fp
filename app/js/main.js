@@ -2,6 +2,7 @@
 // Extrato, Simulador, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
+import { estado } from './ui/estado.js';
 import { aoMudarSessao, sair, dadosDaConta, acessoUsado, gravando } from './firebase.js';
 import { carregarDados, carregarDoAparelho } from './dados/repositorio.js';
 import { montarCabecalho, definirNome, definirAvatar } from './telas/cabecalho.js';
@@ -42,6 +43,7 @@ import { montarConfiguracoes } from './telas/configuracoes.js';
 import { abrirLancamento } from './telas/lancamento.js';
 import { ligarDeslizar } from './ui/deslizar.js';
 import { ligarCalculadora } from './ui/calculadora.js';
+import { ligarMascara, ligarTexto } from './ui/campos.js';
 import { ligarOpcoes } from './ui/opcoes.js';
 import { abrirAssistente } from './telas/assistente.js';
 import { enderecoAntigo, telaMudou } from './telas/mudou.js';
@@ -74,6 +76,8 @@ ligarVoltarDoAndroid();
 if (!enderecoAntigo()) ligarBloqueio({ sair });
 ligarBarras();
 ligarCalculadora();
+ligarMascara();
+ligarTexto();
 // sem dados na tela a pessoa está entrando na conta: não recarrega no meio
 ligarAtualizacao(() => gravando() || temPendentes() || !dadosAtuais);
 ligarOpcoes();
@@ -94,7 +98,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -151,7 +155,7 @@ function abrirMais() {
   const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
     ${tile('data-ir="analise"', icone('pizza', 22), 'Análise')}
     ${tile('data-ir="calendario"', icone('calendario', 22), 'Calendário')}
-    ${tile('data-ir="investimentos"', icone('investir', 22), 'Investimentos')}
+    ${tile('data-ir="investimentos"', icone('investir', 22), 'Mercado financeiro')}
     ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
     ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
@@ -194,9 +198,17 @@ function porAviso(caixa, { aVista = false } = {}) {
   for (const el of caixa.children) if (!el.matches('.cheg-aviso')) el.animate([{ transform: `translateY(${-andou}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2, .7, .3, 1)' });
 }
 
+// o mês folheado no Calendário é só dele: ao sair, as outras telas voltam ao que mostravam
+let mesAntesDoCalendario = null;
+function guardarMes(tela) {
+  if (tela === 'calendario') mesAntesDoCalendario ||= { ano: estado.ano, mes: estado.mes };
+  else if (mesAntesDoCalendario) { Object.assign(estado, mesAntesDoCalendario); mesAntesDoCalendario = null; }
+}
+
 function mostrarTela() {
   if (!dadosAtuais) return;
   const atual = telaDoEndereco();
+  guardarMes(atual);
   const caixa = document.createElement('div');
   const antiga = norte.querySelector(':scope > .barra-telas');
   if (antiga) { [...norte.children].forEach((el) => { if (el !== antiga) el.remove(); }); antiga.before(caixa); } else norte.replaceChildren(caixa);
@@ -322,6 +334,7 @@ norte.addEventListener('click', (e) => {
   if (e.target.closest('[data-chegadas]')) { abrirChegadas(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('[data-apresentar]')) { abrirEntrada({ rever: true }); return; }
   if (e.target.closest('[data-instalar-nao]')) { dispensarInstalar(); refazerTela(); return; }
+  if (e.target.closest('[data-instalar-nunca]')) { dispensarInstalar(true); refazerTela(); return; }
   if (e.target.closest('[data-instalar]')) { abrirInstalar({ aoInstalar: () => { dispensarInstalar(true); refazerTela(); } }); return; }
   if (e.target.closest('[data-pesquisa-nao]')) { recusarPesquisa(dadosAtuais); refazerTela(); return; }
   if (e.target.closest('[data-recado]')) { abrirRecado(); return; }
@@ -334,6 +347,8 @@ norte.addEventListener('click', (e) => {
   }
 });
 addEventListener('hashchange', () => {
+  // o aviso é da tela onde apareceu; o que acabou de nascer (salvou e saiu) fica
+  for (const a of document.querySelectorAll('#avisos .aviso')) if (Date.now() - Number(a.dataset.em) > 700) a.remove();
   fotografar();
   const jaAberta = registrar();
   mostrarTela();

@@ -191,7 +191,7 @@ function respostaJuntando(t) {
   const meses = /ano/.test(q[2]) ? n * 12 : /semana/.test(q[2]) ? (n * 7) / 30.4375 : n;
   const total = arredondar(v * (x[3] === 'mes' ? meses : x[3] === 'semana' ? Math.round((meses * 30.4375) / 7) : Math.round(meses * 30.4375)));
   if (!(v > 0) || !(total > 0)) return '';
-  return juntar(`Guardando ${dinheiro(v)} por ${x[3] === 'mes' ? 'mês' : x[3]}, em ${n} ${q[2].replace(/^mes$/, 'mês')} você junta ${dinheiro(total)}.`, 'Sem contar o rendimento: em Mais, Investimentos, dá para simular com juros.');
+  return juntar(`Guardando ${dinheiro(v)} por ${x[3] === 'mes' ? 'mês' : x[3]}, em ${n} ${q[2].replace(/^mes$/, 'mês')} você junta ${dinheiro(total)}.`, 'Sem contar o rendimento: em Mais, Mercado financeiro, dá para simular com juros.');
 }
 
 /** "quanto é 15% de 300", "300 dividido por 4", "120 + 45". */

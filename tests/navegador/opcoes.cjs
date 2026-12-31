@@ -67,7 +67,7 @@ const { preparar } = require('./comum.cjs');
     // editar: limites do mês; meta: campo de mês
     await pg.locator('.ext-linha').first().click(); await pg.click('.folha [data-editar]'); await espera(pg);
     await tocar('.folha [name=vencimento]'); await pg.tap('.opc [data-op=depois]');
-    conferir(await pg.locator('.opc__casa:not(:disabled)').count() === 0, `${n}: fora do mês deveria estar desligado`);
+    conferir(await pg.locator('.opc__casa:not(:disabled)').count() > 0, `${n}: lançamento único pode mudar de mês`);
     await pg.tap('.opc [data-op-fechar]'); await fecharFolha(pg);
     await pg.evaluate(() => { location.hash = '#/metas'; }); await pg.waitForSelector('.metas'); await espera(pg);
     await pg.tap('[data-nova-meta]'); await espera(pg);

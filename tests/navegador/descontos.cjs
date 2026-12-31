@@ -14,7 +14,7 @@ const mesDe = (n) => { const h = new Date(), d = new Date(h.getFullYear(), h.get
     await pg.waitForSelector('[data-form-folha=regime]');
     await pg.click('.folha .per-regime:has([value=CLT])'); await pg.click('.folha [type=submit]');
     await pg.waitForSelector('[data-form-folha=salario]'); await pg.fill('.folha [name=salario]', '350000');
-    for (const id of ['contrato', 'pagamento', 'vale', 'adicionais', 'dependentes', 'tom', 'pin']) { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(350); }
+    for (const id of ['contrato', 'pagamento', 'vale', 'adicionais', 'dependentes', 'tom', 'pin']) { if (id === 'adicionais') await pg.click('.folha .per-regime:has([name=temVale][value=Sim])'); await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(350); }
     await pg.click('.folha [data-fechar]');
 
     // ---------- O destaque: o resto escurece, o bloco fica à vista e tudo volta sozinho ----------

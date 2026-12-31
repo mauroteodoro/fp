@@ -16,7 +16,9 @@ const base = (lancamentos = [], norte = {}) => ({
 
 test('nada é calculado: sem salário, vale nem 13º', () => {
   for (const mes of [10, 11]) assert.deepEqual(entradasDoTrabalho(base(), 2026, mes).lista, []);
-  assert.deepEqual(previstasDoMes(base([], { mediaPJ: 3000 }), 2027, 0), [], 'a média não vai para o extrato');
+  // no extrato e no calendário a média aparece só à frente, marcada como previsão
+  assert.deepEqual(previstasDoMes(base([], { mediaPJ: 3000 }), 2027, 0, HOJE).map((r) => [r.tipo, r.valor, r.recebido]), [['media', 3000, false]]);
+  assert.deepEqual(previstasDoMes(base([], { mediaPJ: 3000 }), HOJE.getFullYear(), HOJE.getMonth(), HOJE), []);
   assert.deepEqual(saldosDoMes(base(), 2027, 0), []);
 });
 

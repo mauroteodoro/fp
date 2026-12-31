@@ -2,6 +2,7 @@
 // contas de acesso. Cada linha mostra o que está valendo e abre uma folha curta. O
 // passo a passo do primeiro acesso usa as mesmas folhas, em sequência. Regras em
 // motor/trabalho.js.
+import { aceiteDe } from '../dados/aceite.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
@@ -152,7 +153,8 @@ export function telaPerfil(todos, hoje = new Date()) {
     </button>
     ${dados.perfil.norte?.guia ? (faltaPin() ? html`
     <div class="per-guia"><p>Falta só criar o seu PIN.</p>
-      <button type="button" class="botao botao--branco botao--p" data-criar-pin><span class="rot">Criar PIN</span></button></div>` : '') : html`
+      <button type="button" class="botao botao--branco botao--p" data-criar-pin><span class="rot">Criar PIN</span></button>
+      <button type="button" class="botao botao--fantasma botao--p" data-sem-pin><span class="rot">Não mostrar de novo</span></button></div>` : '') : html`
     <div class="per-guia"><p>${salarioVigente(dados.perfil, quando.getFullYear(), quando.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Vard calcula o que cai em cada mês.'}</p>
       <button type="button" class="botao botao--branco botao--p" data-guia><span class="rot">Começar</span></button></div>`}
     <div class="col"><section class="per-bloco">
@@ -165,6 +167,7 @@ export function telaPerfil(todos, hoje = new Date()) {
       <header class="ini-secao__topo"><h2>Você entrou com</h2></header>
       <ul class="per-lista">${acessos(c)}</ul>
     </section>
+    ${linhaDoAceite(dados)}
     <ul class="per-lista per-ajustes"><li><a class="per-linha" href="#/ajustes">${icone('ajustes', 20)}<span>Ajustes do app<small>Tema, segurança, assistente e notificações</small></span>${icone('seta', 16)}</a></li></ul>
     <button type="button" class="botao botao--fantasma per-sair" data-sair-conta>${icone('sair', 18)}<span class="rot">Sair da conta</span></button></div>
   </section>`;
@@ -236,9 +239,12 @@ const FOLHAS = {
     ${campoLista('diaSalario', 'Cai na conta', [[0, '5º dia útil'], ...DIAS], d.perfil.norte?.diaSalario || 0, 'Se cair em domingo ou feriado, conta o dia útil anterior.')}`, op),
   vale: (d, _h, op) => {
     const p = d.perfil, n = p.norte || {}, sim = p.temVale !== 'Não', fixo = n.tipoVale === 'valor';
+    // no passo a passo nada vem marcado: quem escolhe se tem vale é a pessoa
+    const perguntar = op.guia && !n.tipoVale && !n.guia;
     return folhaForm('vale', 'Vale (adiantamento)', html`
-      ${interruptor('temVale', 'Recebo vale', sim, 'Parte do salário que cai antes, sem descontos')}
-      <div class="sal-grupo" data-se-vale ${sim ? '' : 'hidden'}>
+      ${perguntar ? escolhas('temVale', 'Recebe vale', [['Sim', 'Recebo vale', 'Parte do salário cai antes, sem descontos.'], ['Não', 'Não recebo', 'O salário cai todo de uma vez.']], null)
+    : interruptor('temVale', 'Recebo vale', sim, 'Parte do salário que cai antes, sem descontos')}
+      <div class="sal-grupo" data-se-vale ${sim && !perguntar ? '' : 'hidden'}>
         ${campoSegmento('Quanto', 'tipoVale', [['pct', '% do salário'], ['valor', 'Valor fixo']], fixo ? 'valor' : 'pct')}
         <div data-vale-pct ${fixo ? 'hidden' : ''}>${campoNumero('pctVale', 'Percentual', n.pctVale || PCT_VALE_PADRAO, '% do bruto')}</div>
         <div data-vale-valor ${fixo ? '' : 'hidden'}>${campoMoeda('valorVale', 'Valor por mês', paraNumero(n.valorVale), { direto: op.guia })}</div>
@@ -281,7 +287,8 @@ const FOLHAS = {
     <p class="suave pequeno">O Sincerão zoa e fala palavrão. Dá para trocar depois em Ajustes.</p>`, op),
   pin: (_d, _h, op) => folhaForm('pin', 'Crie seu PIN', html`
     <p>São ${TAMANHO} números para confirmar o que é importante, como apagar a conta.</p>
-    <p class="suave pequeno">Ele fica só neste aparelho. Se quiser que o Vard também peça o PIN para abrir, ligue em Ajustes.</p>`, { ...op, botao: 'Criar PIN' }),
+    <p class="suave pequeno">Ele fica só neste aparelho. Se quiser que o Vard também peça o PIN para abrir, ligue em Ajustes.</p>
+    <button type="button" class="botao botao--vidro" data-pular-pin><span class="rot">Pular</span></button>`, { ...op, botao: 'Criar PIN' }),
 };
 const DICA_INSALUBRIDADE = 'Calculada sobre o salário mínimo.';
 // O regime vem primeiro: é ele que decide o resto.
@@ -354,6 +361,8 @@ function acertarInsalubridade(lista, comPericulosidade) {
   lista.closest('.campo').querySelector('small').textContent = comPericulosidade ? 'Não acumula com a periculosidade.' : DICA_INSALUBRIDADE;
 }
 
+const respostaDoVale = (form) => (form.querySelector('[type=radio][name=temVale]') ? form.querySelector('[name=temVale]:checked')?.value || null : form.elements.temVale.checked ? 'Sim' : 'Não');
+
 /** Lê a folha e devolve só os campos que ela tem, no formato de salvarTrabalho. */
 function lerFolha(id, form, perfil = {}) {
   const el = form.elements;
@@ -373,7 +382,7 @@ function lerFolha(id, form, perfil = {}) {
     case 'contrato': return { horas: v('horas'), admissao: v('admissao'), cidade: v('cidade') };
     case 'pagamento': return { diaSalario: Number(v('diaSalario')) };
     case 'vale': return {
-      temVale: el.temVale.checked ? 'Sim' : 'Não', tipoVale: marcado('tipoVale'), pctVale: Math.min(100, paraNumero(v('pctVale'))) || PCT_VALE_PADRAO,
+      temVale: respostaDoVale(form), tipoVale: marcado('tipoVale'), pctVale: Math.min(100, paraNumero(v('pctVale'))) || PCT_VALE_PADRAO,
       valorVale: paraNumero(v('valorVale')), diaVale: Number(v('diaVale')), valeFerias: v('valeFerias'),
     };
     case 'regras': return {
@@ -400,6 +409,15 @@ function lerFolha(id, form, perfil = {}) {
 let regrasPedidas = false;
 /** Vai ao Perfil já com as regras da empresa abertas (vindo do simulador). */
 export function abrirRegrasNoPerfil() { regrasPedidas = true; location.hash = '#/perfil'; }
+
+/** Com qual texto a pessoa concordou e quando. */
+function linhaDoAceite(dados) {
+  const t = aceiteDe(dados);
+  if (!t?.versao || !t.em) return '';
+  const [a, m, d] = String(t.versao).split('-');
+  const quando = new Date(t.em);
+  return html`<ul class="per-lista"><li><a class="per-linha per-aceite" href="#/termos"><span>Termos e Privacidade<small>Você aceitou a versão de ${d}/${m}/${a} em ${quando.toLocaleDateString('pt-BR')} às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></span>${icone('seta', 16)}</a></li></ul>`;
+}
 
 export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   const raiz = document.createElement('div');
@@ -442,7 +460,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
       troca.querySelector('[data-nota-troca]').textContent = notaDaTroca(troca.dataset.era, el.desdeRegime.value, dados.lancamentos);
     }
     if (el.temVale) {
-      mostrar('[data-se-vale]', el.temVale.checked);
+      mostrar('[data-se-vale]', respostaDoVale(form) === 'Sim');
       const fixo = form.querySelector('[name=tipoVale]:checked').value === 'valor';
       mostrar('[data-vale-pct]', !fixo); mostrar('[data-vale-valor]', fixo);
     }
@@ -512,7 +530,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   /** Primeira visita: a tela escurece e só o convite (texto e botão) fica em destaque. */
   function convidar() {
     const texto = raiz.querySelector('.per-guia p')?.textContent;
-    try { if (!texto || sessionStorage.getItem('norte:foco-guia')) return; sessionStorage.setItem('norte:foco-guia', '1'); } catch { return; }
+    try { if (!texto || sessionStorage.getItem('norte:foco-guia') || localStorage.getItem('norte:foco-guia')) return; sessionStorage.setItem('norte:foco-guia', '1'); } catch { return; }
     const foco = document.createElement('div');
     foco.className = 'per-foco';
     foco.setAttribute('role', 'dialog');
@@ -525,7 +543,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     addEventListener('hashchange', sair);
     foco.addEventListener('click', (e) => {
       if (e.target.closest('[data-comecar]')) { abrirPasso(0); sair(); }
-      else if (e.target.closest('[data-depois]')) sair();
+      else if (e.target.closest('[data-depois]')) { try { localStorage.setItem('norte:foco-guia', '1'); } catch { /* sem armazenamento */ } sair(); }
     });
     document.body.append(foco);
     foco.querySelector('[data-comecar]').focus({ preventScroll: true });
@@ -572,6 +590,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   async function salvarFolha(id, form) {
     const f = lerFolha(id, form, atual().perfil);
     if (id === 'regime' && !f.regime) { avisar('Escolha como você trabalha.', 'erro'); return false; }
+    if (id === 'vale' && !f.temVale) { avisar('Escolha se você recebe vale.', 'erro'); return false; }
     const troca = id === 'regime' ? form.querySelector('[data-se-troca]') : null;
     const mes = troca && troca.dataset.era !== f.regime ? form.elements.desdeRegime.value : 'sempre';
     if (mes !== 'sempre') {
@@ -679,6 +698,8 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
       abrir(folhaDesconto(lista.find((y) => y.id === d.desconto), lista, hoje, inicio()), 'Desconto');
     } else if (b.hasAttribute('data-pessoa')) abrir(folhaPessoa(dados), 'Você');
     else if (b.hasAttribute('data-guia')) abrirPasso(0);
+    else if (b.hasAttribute('data-pular-pin')) { avisar(pronto(), 'sucesso'); folha?.fechar(); }
+    else if (b.hasAttribute('data-sem-pin')) { marcarFaltaPin(false); renderizar(); avisar('Tudo bem. O PIN continua em Ajustes, quando quiser.'); }
     else if (b.hasAttribute('data-criar-pin')) { if (await criarPin()) { avisar('PIN criado.', 'sucesso'); renderizar(); } }
     else if (b.hasAttribute('data-sair-conta')) { if (!faltaInternet('Sem internet não daria para entrar de novo. Saia quando ela voltar.')) sair(); }
     else if (b.hasAttribute('data-confirmar-email')) {

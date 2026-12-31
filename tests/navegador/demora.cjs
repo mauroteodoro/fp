@@ -24,7 +24,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
 
   // lançamento
   await pg.click('.barra-telas__novo'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(700);
-  await pg.fill('.folha [name=descricao]', 'Feira lenta'); await pg.fill('.folha [name=valor]', '4200');
+  await pg.fill('.folha [name=descricao]', 'Feira lenta'); await pg.fill('.folha [name=valor]', '42,00');
   await pg.selectOption('.folha [name=categoria]', { index: 1 });
   await cronometro('lançamento', () => pg.click('.folha [type=submit]'), semFolha);
   conferir((await pg.evaluate(() => window.__gravacoes.length)) === 0, 'o Firebase ainda não respondeu');

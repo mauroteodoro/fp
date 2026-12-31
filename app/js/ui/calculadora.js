@@ -1,13 +1,13 @@
-// Calculadora dos campos de valor: tocar num campo de dinheiro abre um teclado
-// próprio (o do celular não sobe). Digite o valor e confirme, ou faça a conta antes.
-// Na configuração inicial os campos são `data-direto`: digita-se neles, sem calculadora.
+// Calculadora do valor do lançamento (`data-calculadora`): tocar no campo abre um teclado
+// próprio (o do celular não sobe); digite o valor, com vírgula, ou faça a conta antes.
+// Os outros campos de dinheiro usam a máscara de centavos (ui/campos.js).
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
 import { aoTocar } from './toque.js';
 import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
 import { nova, tecla, resultado, SINAIS } from '../motor/calculadora.js';
 
-const CAMPO = 'input[data-moeda]:not([data-direto])';
+const CAMPO = 'input[data-calculadora]';
 /** Número como se escreve numa calculadora: milhar com ponto, sem forçar centavos. */
 const simples = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 }).replace('-', '−');
 /** O que foi digitado, guardando a vírgula e os zeros depois dela. */
@@ -98,7 +98,7 @@ export function abrirCalculadora(campo) {
   desenhar();
 }
 
-/** Liga a calculadora em todos os campos de dinheiro, de agora e futuros. */
+/** Liga a calculadora nos campos que a pedem, de agora e futuros. */
 export function ligarCalculadora() {
   const semTeclado = () => document.querySelectorAll(`${CAMPO}:not([inputmode="none"])`).forEach((c) => c.setAttribute('inputmode', 'none'));
   new MutationObserver(semTeclado).observe(document.body, { childList: true, subtree: true });

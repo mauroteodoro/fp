@@ -11,6 +11,9 @@ const ENROLADA = /\b(?:que|eu|aquel[ea]s?|daquel[ea]s?|tipo|assim|entao|comprei|
 const PEDIDO = /\b(?:coloc\w+|lanc(?:a|ar|e)|anot(?:a|ar|e)|registr(?:a|ar|e)|por favor|favor|descricao|valor|observacao|forma de|voce|pra mim|para mim)\b/;
 const NAO_E_ITEM = /\b(?:cartao|credito|debito|pix|parcelas?|parcelad[oa]|vezes|reais|r\$|compra foi|data da|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/;
 
+// mais de um assunto (frases separadas): a IA não junta nem resume
+const VARIAS = /\n|[.!?] (?=\p{Lu})/u;
+
 /** A descrição ainda tem jeito de conversa: o pedido, o nome de um campo ou frase demais. */
 export function pareceFala(descricao) {
   const d = chave(descricao);
@@ -20,7 +23,7 @@ export function pareceFala(descricao) {
 /** A descrição ou a observação ainda parece fala, ou ninguém sabe a categoria? */
 export function precisaLapidar(f) {
   const o = chave(f.observacao);
-  return pareceFala(f.descricao) || (palavras(o).length > 7 && !f.observacao.includes('\n')) || (f.categoria === 'Outros' && !f.subcategoria);
+  return pareceFala(f.descricao) || (palavras(o).length > 7 && !VARIAS.test(f.observacao)) || (f.categoria === 'Outros' && !f.subcategoria);
 }
 
 /** Quantas letras mudam de uma palavra para a outra (para em 3). */
@@ -48,7 +51,7 @@ export function juntarLapidado(f, r, fala, categorias) {
   if (d && d !== f.descricao && d.length <= 80 && !NAO_E_ITEM.test(chave(d)) && foiDito(d, fala) && pareceFala(f.descricao)) saida.descricao = d;
   const o = capitalizar(r?.observacao || '');
   const antes = palavras(f.observacao);
-  if (o && antes.length && !f.observacao.includes('\n') && o !== f.observacao && foiDito(o, fala, Math.max(1, Math.floor(antes.length * 0.15))) && palavras(o).length >= antes.length * 0.6
+  if (o && antes.length && !VARIAS.test(f.observacao) && o !== f.observacao && foiDito(o, fala, Math.max(1, Math.floor(antes.length * 0.15))) && palavras(o).length >= antes.length * 0.6
     && palavras(f.observacao).filter((p) => /\d/.test(p)).every((p) => palavras(o).includes(p))) saida.observacao = o;
   if (f.categoria === 'Outros' && !f.subcategoria) {
     const c = categorias.find((x) => chave(x.nome) === chave(r?.categoria));

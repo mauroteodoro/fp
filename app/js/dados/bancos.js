@@ -42,7 +42,7 @@ const OUTROS_BANCOS = {
 };
 const PRINCIPAIS = Object.keys(BANCOS).filter((id) => !BANCOS[id].icone);
 for (const [id, [nome, busca, comum]] of Object.entries(OUTROS_BANCOS)) BANCOS[id] = { nome, busca, comum: !!comum };
-for (const [id, busca] of Object.entries({ revolut: '620', inter: '077', mp: '323', itau: '341 iti', caixa: '104 caixa tem poupanca', pagbank: '290 pagseguro', bradesco: '237', santander: '033', nubank: '260 nu', original: '212', picpay: '380 079', c6: '336', bb: '001', next: '237', btg: '208 pactual', pan: '623', neon: '536', agibank: '121 agi', bmg: '318', xp: '348 102', rico: '102 investimentos', carteira: 'dinheiro', outros: '' })) BANCOS[id].busca = busca;
+for (const [id, busca] of Object.entries({ revolut: '620', inter: '077', mp: '323', itau: '341 iti', caixa: '104 caixa tem poupanca', pagbank: '290 pagseguro', bradesco: '237', santander: '033', nubank: '260 nu', original: '212', picpay: '380 079', c6: '336', bb: '001', next: '237', btg: '208 pactual', pan: '623', neon: '536', agibank: '121 agi', bmg: '318', xp: '348 102', rico: '102 investimentos', carteira: 'dinheiro', outros: 'outro banco' })) BANCOS[id].busca = busca;
 
 /** Os que uma frase pode citar pelo nome: todos, menos os de nome comum em que a pessoa não tem conta. */
 export const bancosCitaveis = (contas = []) => Object.entries(BANCOS).filter(([id, b]) => !b.icone && (!b.comum || contas.some((c) => c.banco === id)));

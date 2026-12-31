@@ -4,7 +4,8 @@
 // hoje; os dias que já passaram ficam atrás de um botão. "Ano" resume os doze meses.
 // A chavinha "Mês inteiro" troca a fita por uma folhinha de parede só por agora: não é
 // guardada em lugar nenhum e, ao sair do app, volta a fita (pedido do Mauro).
-import { html, montar, $ } from '../ui/dom.js';
+import { ligarPaginas } from '../ui/paginar.js';
+import { html, montar, $, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
@@ -12,7 +13,7 @@ import { agendaDoMes, agendaDoAno } from '../motor/agenda.js';
 import { prazo } from '../motor/extrato.js';
 import { feriados, CIDADE_PADRAO } from '../motor/calendario.js';
 import { dataISO, nomeMes, nomeMesCurto } from '../motor/datas.js';
-import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
+import { iconeDaCategoria, iconeDaSubcategoria, listaDeCategorias } from '../dados/categorias.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirRecebimento } from './recebimento.js';
 import { abrirLancamento } from './lancamento.js';
@@ -90,15 +91,15 @@ function folhinha(agenda, marcado, hoje, nomesFeriado) {
 
 function linha(l, dados, categorias) {
   const conta = dados.contas.find((c) => c.id === l.contaId)?.nome;
-  const extras = l._calculado ? 'Do seu simulador' : [
+  const extras = l._tipo === 'media' ? 'Previsão, ainda não lançada' : l._calculado ? 'Do seu simulador' : [
     l._transferencia ? 'Transferência' : l.isAjuste ? 'Ajuste de saldo' : l.categoria,
     conta,
     l.totalParcelas ? `${l.parcelaAtual}/${l.totalParcelas}` : null,
   ].filter(Boolean).join(' · ');
-  const desenho = l._transferencia ? 'transferir' : l._calculado ? 'dinheiro' : iconeDaCategoria(categorias.find((c) => c.nome === l.categoria) || l.categoria);
+  const desenho = l._transferencia ? 'transferir' : l._calculado ? 'dinheiro' : (l.subcategoria ? iconeDaSubcategoria : iconeDaCategoria)(categorias.find((c) => c.nome === l.categoria) || l.categoria, l.subcategoria);
   const neutro = l._transferencia || l.isAjuste;
   return html`
-  <li><button type="button" class="cal-linha" ${l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
+  <li><button type="button" class="cal-linha" ${l._tipo === 'media' ? html`data-media` : l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
     <span class="cal-linha__ic">${icone(desenho, 20)}</span>
     <span class="cal-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
     <span class="cal-linha__fim"><b class="${neutro ? '' : l._receita ? 'entra' : 'sai'}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${
@@ -188,7 +189,7 @@ export function montarCalendario(alvo, dados) {
       ${diasDoMes(h, n)}${lista(agenda, ativo, h, dados, n)}`;
     }
     montar(raiz, html`
-    <section class="extrato">
+    <section class="extrato" data-pagina>
       <div class="cal-controles">
         <div class="segmento cal-vista" role="radiogroup" aria-label="Visão">
           ${[['mes', 'Mês'], ['ano', 'Ano']].map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="cal-vista" value="${v}" ${v === vista ? 'checked' : ''}><span>${t}</span></label>`)}
@@ -265,7 +266,7 @@ export function montarCalendario(alvo, dados) {
     if (e.target.name === 'cal-mes-inteiro') { mesInteiro = e.target.checked; acompanhar = false; trocarDias(); }
   });
   raiz.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-mes],[data-dia],[data-ver-mes],[data-abrir],[data-receber],[data-lancar],[data-passado]');
+    const b = e.target.closest('[data-mes],[data-dia],[data-ver-mes],[data-abrir],[data-receber],[data-media],[data-lancar],[data-passado]');
     if (!b) return;
     const d = b.dataset;
     if (d.mes) {
@@ -285,10 +286,17 @@ export function montarCalendario(alvo, dados) {
       renderizar();
       scrollTo(0, 0);
     } else if (d.abrir) det.abrir(d.abrir);
+    else if (b.hasAttribute('data-media')) avisar('É só uma previsão pela sua média. Quando o dinheiro cair, lance a entrada.');
     else if (d.receber) abrirRecebimento(dados, { ano: estado.ano, mes: estado.mes, tipo: d.receber, aoMudar: renderizar });
     else {
       abrirLancamento(dados, { modo: 'saida', dia: new Date(estado.ano, estado.mes, ativo), aoSalvar: renderizar });
     }
+  });
+  // o dedo para os lados passa o mês (ou o ano), como as setas
+  ligarPaginas(raiz, {
+    area: '[data-pagina]',
+    partes: (el) => [...el.children].filter((x) => !x.matches('.cal-controles')),
+    ir: (d) => raiz.querySelector(`.cal-seta[data-mes="${d}"]`)?.click(),
   });
   renderizar();
 }

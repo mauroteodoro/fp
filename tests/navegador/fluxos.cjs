@@ -148,7 +148,10 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.inputValue('.folha [name=salario]') === '4.000,00', 'salário digitado: ' + await pg.inputValue('.folha [name=salario]'));
     const continuar = async (id) => { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(150); };
     await continuar('contrato'); await continuar('pagamento'); await continuar('vale');
-    await print(pg, 'guia-4');
+    conferir(!(await pg.$('.folha [name=temVale]:checked')), 'o vale veio marcado antes da escolha');
+    await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
+    conferir(await pg.$('[data-form-folha=vale]'), 'passou sem dizer se tem vale');
+    await pg.click('.folha .per-regime:has([name=temVale][value=Sim])'); await print(pg, 'guia-4');
     await continuar('adicionais'); await conferirAdicionais(pg, 'guia'); await continuar('dependentes'); await continuar('tom'); await continuar('pin');
     // o PIN é o último passo: cancelar volta para ele, fechar deixa o lembrete no Perfil
     await pg.waitForTimeout(300); await print(pg, 'guia-pin'); await semVazar(pg, '.folha', 'passo do PIN');
@@ -251,7 +254,7 @@ const { preparar } = require('./comum.cjs');
 
     // Gasto que sai das férias.
     await ir(pg, 'extrato'); await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc');
-    await pg.fill('.folha [name=descricao]', 'Passagem'); await pg.fill('.folha [name=valor]', '80000');
+    await pg.fill('.folha [name=descricao]', 'Passagem'); await pg.fill('.folha [name=valor]', '800,00');
     await pg.selectOption('.folha [name=categoria]', { index: 1 });
     for (const n of ['dataLancamento', 'vencimento']) await pg.fill(`.folha [name=${n}]`, '2027-05-20');
     await pg.waitForTimeout(150);

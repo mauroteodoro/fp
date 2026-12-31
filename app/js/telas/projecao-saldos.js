@@ -6,6 +6,7 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande, valoresOcultos } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
+import { agendaDoMes } from '../motor/agenda.js';
 import { saldosDoMes } from '../motor/recebimentos.js';
 import { nomeMes, nomeMesCurto, lerDataBR } from '../motor/datas.js';
 
@@ -15,8 +16,11 @@ const cor = (s) => (valoresOcultos() ? '' : falta(s) ? 'sai' : 'entra');
 /** As despesas do mês já foram todas pagas e o dinheiro já entrou: não é mais previsão. */
 const confirmado = (s) => s.aPagar < 0.005 && s.entradas.length > 0 && s.entradas.every((e) => e.recebido);
 
+const mesTodo = (saldo) => html`<p class="proj__mes"><span>O mês todo, como no Calendário</span><b>${!valoresOcultos() && saldo < -0.005 ? 'Falta ' : !valoresOcultos() ? 'Sobra ' : ''}${valor(Math.abs(saldo))}</b></p>`;
+
 /** Os saldos do mês, um por linha. Tocar abre a conta (ver `abrirProjecao`). */
-export function blocoProjecao(dados, ano, mes) {
+// `noMes`: no Simulador, o mês inteiro (com o vale), o mesmo número do Calendário e do Extrato
+export function blocoProjecao(dados, ano, mes, { noMes = false } = {}) {
   const saldos = saldosDoMes(dados, ano, mes);
   if (!saldos.length) return '';
   return html`
@@ -27,6 +31,7 @@ export function blocoProjecao(dados, ano, mes) {
         <span class="proj__texto"><b>${s.nome}</b></span>
         <span class="proj__fim">${falta(s) ? html`<small>${rotulo(s)}</small>` : ''}<b class="${cor(s)}">${valor(Math.abs(s.saldo))}</b></span>
       </button></li>`)}</ul>
+    ${noMes && saldos.length > 1 ? mesTodo(agendaDoMes(dados, ano, mes).totais.saldo) : ''}
   </section>`;
 }
 

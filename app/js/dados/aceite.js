@@ -13,6 +13,8 @@ const lembrar = (uid, termos) => { try { if (termos) localStorage.setItem(chave(
 
 /** A versão com que a pessoa concordou por último, ou '' se nunca. */
 export const versaoAceita = (dados) => maior(dados.brutos.raiz.termos?.versao, aEnviar(dados.uid)?.versao);
+/** O último aceite, { versao, em }, ou null: é o que o Perfil mostra. */
+export const aceiteDe = (dados) => aEnviar(dados.uid) || dados.brutos.raiz.termos || null;
 /** Concordou, e nada importante mudou desde então? */
 export const aceitou = (dados) => !!versaoAceita(dados) && !mudancasAAceitar(versaoAceita(dados)).length;
 

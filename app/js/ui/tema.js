@@ -42,6 +42,8 @@ export function escolherTema(p, origem) {
   if (!OPCOES.includes(p)) return;
   try { localStorage.setItem(CHAVE, p); localStorage.removeItem(TEMA_AUTO); } catch { /* sem armazenamento: vale só nesta sessão */ }
   escolheu('tema');
+  // quem mostra a escolha (Ajustes) acompanha, venha a troca de onde vier
+  dispatchEvent(new CustomEvent('vard:tema', { detail: p }));
   const raiz = document.documentElement;
   if (temaEfetivo(p) === raiz.dataset.tema) return;
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;

@@ -87,3 +87,6 @@ div.rec-vazio { display: grid; justify-items: start; gap: 12px; }
   .com-barra .com-marco { max-width: 340px; }
   .com-barra .com-fatos { display: grid; align-content: center; padding: 4px 28px; }
 }
+
+.com-convite { margin-top: 14px; width: 100%; }
+.cq-comunidade { margin-top: 12px; text-decoration: none; }

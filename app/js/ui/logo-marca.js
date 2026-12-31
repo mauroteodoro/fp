@@ -4,7 +4,7 @@ import { html } from './dom.js';
 import { icone } from './icones.js';
 import { bancoValido } from './selo.js';
 import { BANCOS, logoDoBanco } from '../dados/bancos.js';
-import { iconeDaCategoria } from '../dados/categorias.js';
+import { iconeDaCategoria, iconeDaSubcategoria } from '../dados/categorias.js';
 import { COM_LOGO, CHEIAS_DE_COR } from '../dados/logos.js';
 import { marcaDoLancamento } from '../motor/marcas-lancamento.js';
 
@@ -36,7 +36,9 @@ function contasDaTransferencia(l, { contas, lancamentos = [] }) {
 export function logoDoLancamento(l, dados, categorias) {
   if (l.isTransferencia) return html`<span class="logo-par" aria-hidden="true">${contasDaTransferencia(l, dados).map(banco)}</span>`;
   if (l.isAjuste) return soIcone('ajuste');
-  const desenho = l._calculado ? 'l-banknote' : iconeDaCategoria(categorias.find((c) => c.nome === l.categoria) || l.categoria);
+  const cat = categorias.find((c) => c.nome === l.categoria) || l.categoria;
+  // com subcategoria, o desenho é o dela
+  const desenho = l._calculado ? 'l-banknote' : l.subcategoria ? iconeDaSubcategoria(cat, l.subcategoria) : iconeDaCategoria(cat);
   const marca = l._receita ? null : marcaDoLancamento(l)?.id, src = logoDaMarca(marca);
   return src ? comImagem(src, icone(desenho, 18), CHEIAS_DE_COR.has(marca)) : soIcone(desenho);
 }

@@ -1,13 +1,14 @@
 // A conversa com o assistente, numa folha. Entende no aparelho
 // (motor/assistente.js); o que ele não souber vai para a IA (dados/ia.js), a não ser
 // que a pessoa a desligue em Ajustes. Nada é gravado sem o toque em Confirmar.
+import { telaDaResposta } from '../motor/mapa.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { semInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, botaoFechar } from '../ui/campos.js';
 import { valoresOcultos } from '../ui/valores.js';
-import { responder, rascunho, descreverRascunho, falar, dinheiro, SUGESTOES } from '../motor/assistente.js';
+import { responder, rascunho, descreverRascunho, semCartao, falar, dinheiro, SUGESTOES } from '../motor/assistente.js';
 import { arrumarFala } from '../motor/fala.js';
 import { corrigirNomes } from '../motor/vocabulario.js';
 import { perfilEm } from '../motor/fases.js';
@@ -87,8 +88,13 @@ function resumoDaFala(dados, f) {
 
 /** Só na última resposta do próprio app: se ele entendeu errado, a IA responde e ele aprende. */
 const naoEraIsso = (fala, i) => (fala.pergunta && i === conversa.falas.length - 1 && iaLigada() && !voltaDaIA() ? html`<button type="button" class="as-nao" data-nao-era="${i}">Não era isso</button>` : '');
+/** A resposta que cita uma tela ganha o link que leva lá. */
+const atalho = (fala) => {
+  const tela = fala.de === 'ele' && !fala.rascunho && !fala.proposta && /\b(Mais|fica|toque|Toque|aba|tela|Abra|Em )\b/.test(fala.texto) && telaDaResposta(fala.texto);
+  return tela ? html`<a class="as-atalho" href="${tela.hash}" data-atalho>Abrir ${tela.nome}${icone('seta', 14)}</a>` : '';
+};
 const balao = (dados, fala, i) => html`<li class="as-fala as-fala--${fala.de}">
-  <p>${ocultar(fala.texto)}</p>${fala.rascunho || fala.proposta || fala.escolher || fala.estado ? cartaoConfirmar(dados, fala, i) : ''}${naoEraIsso(fala, i)}</li>`;
+  <p>${ocultar(fala.texto)}</p>${atalho(fala)}${fala.rascunho || fala.proposta || fala.escolher || fala.estado ? cartaoConfirmar(dados, fala, i) : ''}${naoEraIsso(fala, i)}</li>`;
 
 export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   // a conversa é da pessoa, não da tela: gravar ou atualizar os dados não a recomeça
@@ -199,7 +205,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     const fala = conversa.falas[i];
     if (ocupado || !(fala?.rascunho || fala?.proposta) || fala.estado) return;
     const acao = fala.rascunho ? 'criar' : fala.proposta.acao;
-    const r = fala.rascunho ? criarLancamento(fala.rascunho, { perfil: dados.perfil }) : resolverProposta(dados, fala.proposta);
+    const r = fala.rascunho ? criarLancamento(semCartao(fala.rascunho) ? { ...fala.rascunho, forma: 'pix' } : fala.rascunho, { perfil: dados.perfil }) : resolverProposta(dados, fala.proposta);
     if (r.erro) { avisar(r.erro, 'erro'); desenhar(); return; }
     ocupado = true; botao.disabled = true;
     try {
@@ -251,6 +257,9 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     rotulo: 'Assistente',
     aoFechar: () => voz?.cancelar(),
     aoClicar: (e) => {
+      // o link da resposta: sai da conversa e abre a tela
+      const atalhoTocado = e.target.closest('[data-atalho]');
+      if (atalhoTocado) { e.preventDefault(); folha.fechar(); location.hash = atalhoTocado.getAttribute('href'); return; }
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.sugestao) enviar(b.dataset.sugestao);

@@ -3,14 +3,16 @@
 import { html } from './dom.js';
 import { icone } from './icones.js';
 import { valor } from './valores.js';
-import { formatarNumero, arredondar } from '../motor/dinheiro.js';
+import { formatarNumero, paraNumero, arredondar } from '../motor/dinheiro.js';
+import { espacosComuns } from '../motor/fala.js';
 
 export const nHoras = (n) => String(arredondar(n)).replace('.', ',');
 
 const ajuda = (dica) => (dica ? html`<small class="suave">${dica}</small>` : '');
+const DICA_CENTAVOS = 'Os dois últimos números são os centavos: 500000 vira 5.000,00.';
 /** `direto`: digita-se no próprio campo, sem abrir a calculadora. */
 export const campoMoeda = (nome, rotulo, v, { dica, exemplo = '0,00', direto = false } = {}) => html`
-  <label class="campo"><span>${rotulo}</span><div class="campo__caixa ${direto ? 'campo__caixa--direto' : ''}"><small>R$</small><input name="${nome}" inputmode="numeric" data-moeda ${direto ? 'data-direto' : ''} value="${v ? formatarNumero(v) : ''}" placeholder="${exemplo}" autocomplete="off"></div>${ajuda(dica)}</label>`;
+  <label class="campo"><span>${rotulo}</span><div class="campo__caixa ${direto ? 'campo__caixa--direto' : ''}"><small>R$</small><input name="${nome}" inputmode="numeric" data-moeda ${direto ? 'data-direto' : ''} value="${v ? formatarNumero(v) : ''}" placeholder="${exemplo}" autocomplete="off"></div>${ajuda(direto ? [dica, DICA_CENTAVOS].filter(Boolean).join(' ') : dica)}</label>`;
 export const campoNumero = (nome, rotulo, v, sufixo, { dica, exemplo = '0' } = {}) => html`
   <label class="campo"><span>${rotulo}</span><div class="campo__caixa"><input name="${nome}" inputmode="decimal" data-numero value="${v ? nHoras(v) : ''}" placeholder="${exemplo}" autocomplete="off"><small>${sufixo}</small></div>${ajuda(dica)}</label>`;
 export const campoTexto = (nome, rotulo, v, exemplo) => html`
@@ -53,6 +55,30 @@ export const mascara = (input) => {
   input.value = d ? formatarNumero(parseInt(d, 10) / 100) : '';
 };
 /** Aplica as máscaras no que foi digitado. */
+export function ligarMascara(raiz = document) {
+  raiz.addEventListener('input', (e) => { if (e.target.matches?.('input[data-moeda]:not([data-calculadora])')) mascara(e.target); }, true);
+  // o valor da calculadora, se escrito direto no campo, mostra ao sair o que foi entendido
+  raiz.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el.matches?.('input[data-calculadora]') || !el.value) return;
+    const n = paraNumero(el.value);
+    el.value = n > 0 ? formatarNumero(n) : '';
+  }, true);
+}
+
+/** Nos campos de texto, o que foi colado com espaço invisível volta a ter espaço que se vê. */
+export function ligarTexto(raiz = document) {
+  raiz.addEventListener('input', (e) => {
+    const el = e.target;
+    if (e.isComposing || !el.matches?.('textarea, input:not([type]), input[type=text], input[type=search]')) return;
+    const limpo = espacosComuns(el.value);
+    if (limpo === el.value) return;
+    const { selectionStart: a, selectionEnd: b } = el;
+    el.value = limpo; // mesma quantidade de letras: o cursor não anda
+    el.setSelectionRange(a, b);
+  }, true);
+}
+
 export function formatarDigitacao(el) {
   if (el.matches('[data-moeda]')) mascara(el);
   if (el.matches('[data-numero]')) el.value = el.value.replace(/[^\d.,]/g, '').replace('.', ',').slice(0, 6);
