@@ -70,7 +70,7 @@ function emLinhas(partes) {
 /** Como a observação fica escrita: um assunto só, como foi dito; mais de um, frases com ponto. */
 export function escreverObservacao(observacao) {
   const linhas = String(observacao || '').split('\n').map(capitalizar).filter(Boolean);
-  return linhas.length > 1 ? linhas.map((l) => (/[.!?]$/.test(l) ? l : `${l}.`)).join(' ') : linhas[0] || '';
+  return linhas.length > 1 ? linhas.map(comPonto).join(' ') : linhas[0] || '';
 }
 
 /**
@@ -99,3 +99,6 @@ export function separarObservacao(fala, { achaValor, soDados }) {
   antes = [antes, ...voltam.map((p) => p.trim())].filter(Boolean).join(', ');
   return { resto: antes, observacao: emLinhas(ficam) };
 }
+
+/** O que foi falado entra no campo com ponto no fim. */
+export const comPonto = (texto) => { const t = String(texto || '').trimEnd(); return !t || /[.!?…]$/.test(t) ? t : `${t}.`; };

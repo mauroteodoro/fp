@@ -56,13 +56,13 @@
     @keyframes abertura-desiste { to { visibility: hidden; } }
   </style>
   <title>Vard</title>
-  <link rel="icon" href="marca/vard.svg?v=8" type="image/svg+xml">
-  <link rel="icon" href="marca/icones/icone-192.png?v=8" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png?v=8" sizes="180x180">
-  <link rel="manifest" href="manifest.webmanifest?v=8">
+  <link rel="icon" href="marca/vard.svg?v=9" type="image/svg+xml">
+  <link rel="icon" href="marca/icones/icone-192.png?v=9" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png?v=9" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest?v=9">
   <script>
     /* No Android, a tela que aparece antes de o app abrir usa a cor do manifesto: a do tema escolhido, para não abrir preta e virar clara. */
-    if (/Android/.test(navigator.userAgent) && document.documentElement.dataset.tema === 'claro') document.querySelector('link[rel=manifest]').href = 'manifest-claro.webmanifest?v=8';
+    if (/Android/.test(navigator.userAgent) && document.documentElement.dataset.tema === 'claro') document.querySelector('link[rel=manifest]').href = 'manifest-claro.webmanifest?v=9';
   </script>
   <meta name="apple-mobile-web-app-title" content="Vard">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -72,7 +72,7 @@
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <div class="abertura-inicial" aria-hidden="true"><svg style="--i:0" viewBox="0 0 2030 655" fill="currentColor"><path d="M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6Z"/></svg><svg style="--i:1" viewBox="0 0 2030 655" fill="currentColor"><path d="M204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8Z"/></svg><svg style="--i:2" viewBox="0 0 2030 655" fill="currentColor"><path d="M18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z"/></svg></div>
+  <div class="abertura-inicial" aria-hidden="true"><svg style="--i:0" viewBox="0 0 2030 655" fill="currentColor"><path d="M231.7 599.7Q224.5 581 244.5 581L435.5 581Q455.5 581 448.3 599.7L437.2 628.3Q430 647 410 647L270 647Q250 647 242.8 628.3Z"/></svg><svg style="--i:1" viewBox="0 0 2030 655" fill="currentColor"><path d="M191.9 496.7Q184.7 478 204.7 478L475.3 478Q495.3 478 488.1 496.7L475.5 529.3Q468.3 548 448.3 548L231.7 548Q211.7 548 204.5 529.3Z"/></svg><svg style="--i:2" viewBox="0 0 2030 655" fill="currentColor"><path d="M10.8 28Q0 0 30 0L150 0Q180 0 190.9 27.9L329.1 382.1Q340 410 350.9 382.1L489.1 27.9Q500 0 530 0L650 0Q680 0 669.2 28L518.9 417Q508.1 445 478.1 445L201.9 445Q171.9 445 161.1 417Z"/></svg></div>
   <!-- Os estilos vêm depois do primeiro quadro de propósito: no <head> eles seguravam a primeira pintura, e no
        escuro o iPhone mostra um clarão enquanto a página não pinta nada. O quadro tem o próprio estilo, acima. -->
   <link rel="stylesheet" href="estilo/tokens.css">

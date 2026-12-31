@@ -14,8 +14,8 @@ export function telaAssinaturas(dados, hoje = new Date()) {
       <ul class="ana-itens assin__lista">${a.itens.map((x) => html`<li><span><b>${x.nome}</b>
         <small>${x.proxima ? `próxima em ${x.proxima.getDate()} ${nomeMesCurto(x.proxima.getMonth())} · ` : ''}${valor(x.ano)} por ano</small>
         ${x.aumento ? html`<small class="sai">Subiu: era ${valor(x.aumento.de)}</small>` : ''}</span><span>${valor(x.mes)}</span></li>`)}</ul>
-      <p class="suave pequeno">Entram aqui as contas fixas de serviços conhecidos e as da categoria Assinaturas. Cancelou alguma? Abra no Extrato e encerre ou apague.</p>`
-    : html`<p class="suave">Nenhuma assinatura encontrada. Lance como "Fixa mensal" o que cobra todo mês, como streaming e aplicativos.</p>`}
+      <p class="suave pequeno">O que entra aqui: tudo da categoria Assinaturas e as contas fixas de serviços conhecidos, como streaming e aplicativos. Serve para ver quanto elas somam no ano. Cancelou alguma? Abra no Extrato e encerre ou apague.</p>`
+    : html`<p class="suave">Aqui aparece quanto suas assinaturas somam por mês e por ano. Para uma entrar, lance na categoria Assinaturas, ou lance como "Fixa mensal" um serviço como Netflix ou Spotify.</p>`}
   </section>`;
 }
 

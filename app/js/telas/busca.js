@@ -2,7 +2,7 @@
 import { html, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
-import { abrirFolha } from '../ui/folha.js';
+import { abrirFolha, fecharFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { estado, focoExtrato } from '../ui/estado.js';
 import { buscarLancamentos, semAcento } from '../motor/busca.js';
@@ -66,7 +66,7 @@ export function abrirBusca(dados, { irParaExtrato }) {
     rotulo: 'Buscar',
     aoClicar: (e, fl) => {
       const tela = e.target.closest('[data-tela]');
-      if (tela) { e.preventDefault(); fl.fechar(); location.hash = tela.getAttribute('href'); return; }
+      if (tela) { e.preventDefault(); fecharFolha(true); location.hash = tela.getAttribute('href'); return; }
       const b = e.target.closest('[data-ir-lanc]');
       if (!b) return;
       const r = achados.find((x) => String(x.id) === b.dataset.irLanc);
@@ -75,7 +75,7 @@ export function abrirBusca(dados, { irParaExtrato }) {
       estado.mes = r.mes;
       focoExtrato.id = r.id;
       focoExtrato.aba = r.receita ? 'entradas' : 'saidas';
-      fl.fechar();
+      fecharFolha(true);
       irParaExtrato();
     },
   });

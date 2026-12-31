@@ -1,15 +1,15 @@
 // Marca do Vard (dez/2026). Vard vem do nórdico "varða", o marco de pedras que
-// mostrava o caminho antes dos mapas. O símbolo é um marco: um V apoiado em duas
-// pedras achatadas (escolha do Mauro, 23/dez), e é também a primeira letra do logotipo "Vard": "a", "r" e "d"
+// mostrava o caminho antes dos mapas. O símbolo é um marco: um V feito de três
+// pedras empilhadas (31/dez: o desenho anterior, V sobre duas pedras, se lia "Y"), e é também a primeira letra do logotipo "Vard": "a", "r" e "d"
 // usam a mesma grade (traço 114, anéis de raio 258, linha de base em y = 647).
 // Tudo em caminhos e em currentColor.
 import { seguro } from './dom.js';
 
 /** As pedras do símbolo, de baixo para cima (680 x 647). */
 export const PEDRAS = {
-  base: 'M107.7 585.4Q120.0 558.0 150.0 558.0L530.0 558.0Q560.0 558.0 572.3 585.4L587.7 619.6Q600.0 647.0 570.0 647.0L110.0 647.0Q80.0 647.0 92.3 619.6Z',
-  meio: 'M204.6 453.2Q215.0 425.0 245.0 425.0L435.0 425.0Q465.0 425.0 475.4 453.2L489.6 491.8Q500.0 520.0 470.0 520.0L210.0 520.0Q180.0 520.0 190.4 491.8Z',
-  topo: 'M18.5 28.5Q0.0 0.0 34.0 0.0L156.0 0.0Q190.0 0.0 208.6 28.5L321.4 201.5Q340.0 230.0 358.6 201.5L471.4 28.5Q490.0 0.0 524.0 0.0L646.0 0.0Q680.0 0.0 661.5 28.5L448.5 356.5Q430.0 385.0 396.0 385.0L284.0 385.0Q250.0 385.0 231.5 356.5Z',
+  base: 'M231.7 599.7Q224.5 581 244.5 581L435.5 581Q455.5 581 448.3 599.7L437.2 628.3Q430 647 410 647L270 647Q250 647 242.8 628.3Z',
+  meio: 'M191.9 496.7Q184.7 478 204.7 478L475.3 478Q495.3 478 488.1 496.7L475.5 529.3Q468.3 548 448.3 548L231.7 548Q211.7 548 204.5 529.3Z',
+  topo: 'M10.8 28Q0 0 30 0L150 0Q180 0 190.9 27.9L329.1 382.1Q340 410 350.9 382.1L489.1 27.9Q500 0 530 0L650 0Q680 0 669.2 28L518.9 417Q508.1 445 478.1 445L201.9 445Q171.9 445 161.1 417Z',
 };
 export const CAMINHO_SIMBOLO = Object.values(PEDRAS).join('');
 export const SIMBOLO = { largura: 680, altura: 647 };

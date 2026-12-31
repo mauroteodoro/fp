@@ -1,6 +1,7 @@
 // Formulário de lançamento (Fase 3): novo gasto, nova entrada, transferência
 // e edição. Monta os documentos com motor/lancamentos.js (mesmo formato do app
 // atual) e grava por dados/gravacao.js (backup antes).
+import { abrirFormCartao } from './cartoes.js';
 import { bancoValido } from '../ui/selo.js';
 import { nomeDoModelo } from '../ui/cartao-visual.js';
 import { html, montar, avisar } from '../ui/dom.js';
@@ -23,9 +24,9 @@ import { marcaDoLancamento } from '../motor/marcas-lancamento.js';
 import { marcasSugeridas } from '../motor/marcas-sugeridas.js';
 import { logoDoLancamento, logoDaEmpresa } from '../ui/logo-marca.js';
 import { COM_LOGO } from '../dados/logos.js';
-import { entenderFala } from '../motor/assistente.js';
+import { entenderFala, lojaNaObservacao } from '../motor/assistente.js';
 import { entenderTransferencia, pareceTransferencia } from '../motor/transferir.js';
-import { semPausas } from '../motor/observacao.js';
+import { semPausas, comPonto } from '../motor/observacao.js';
 import { precisaLapidar, juntarLapidado } from '../motor/lapidar.js';
 import { ouvir, EXEMPLO } from '../ui/voz.js';
 import { ligarFala } from '../ui/falar.js';
@@ -122,7 +123,7 @@ function blocoForma(dados, forma, cartaoId, contaId = '', manter = '') {
     ${campo('Paguei com', segmento('forma', Object.entries(FORMAS), forma, fora))}
     ${(forma === 'debito' || forma === 'credito') && cartoes.length
       ? campo('Cartão', html`<select name="cartaoId">${cartoes.map((c) => html`<option value="${c.id}" ${c.id === marcado ? 'selected' : ''}>${rotuloCartao(dados, c)}</option>`)}</select>`) : ''}
-    ${fora.length ? html`<p class="dica suave pequeno">${falta} só com cartão cadastrado. <a href="#/cartoes" data-ir-cartoes>Cadastrar em Cartões</a></p>` : ''}
+    ${fora.length ? html`<p class="dica suave pequeno">Para pagar no ${falta.replace(' e ', ' ou ')}, falta cadastrar o cartão ${fora.length === 2 ? 'de débito ou de crédito' : `de ${fora[0] === 'debito' ? 'débito' : 'crédito'}`} no Vard. ${fora.map((t) => html`<button type="button" class="dica__link" data-novo-cartao-forma="${t}">Cadastrar cartão de ${t === 'debito' ? 'débito' : 'crédito'}</button> `)}</p>` : ''}
   </div>`;
 }
 
@@ -299,14 +300,19 @@ const botaoFalar = (exemplo) => html`<button type="button" class="lanc-voz" data
       <span class="lanc-voz__txt"><b>Lançar falando</b><small>${exemplo}</small><em class="lanc-voz__resta" data-resta></em></span></button>
     <div data-voz-caixa></div>`;
 
+/** O artigo combina com a primeira palavra do nome: "da Carteira", "do Itaú". */
+const feminina = (nome) => /^(carteira|conta|poupan[çc]a|caixa|caixinha|reserva)(?![\p{L}])/iu.test(nome);
+const da = (nome) => `${feminina(nome) ? 'da' : 'do'} ${nome}`;
+const a_ = (nome) => `${feminina(nome) ? 'a' : 'o'} ${nome}`;
+
 /** Com as contas da própria pessoa; quem só tem uma manda para alguém. */
 function exemploTransferencia(dados, origemId, destinoId) {
   const porId = (id) => dados.contas.find((c) => c.id === id);
   const escolhidas = [porId(origemId), porId(destinoId)];
-  if (escolhidas[0] && escolhidas[1] && origemId !== destinoId) return `“200 reais do ${escolhidas[0].nome} para o ${escolhidas[1].nome}”`;
-  if (escolhidas[0] && destinoId === TERCEIRO) return `“200 reais do ${escolhidas[0].nome} para a Ana”`;
+  if (escolhidas[0] && escolhidas[1] && origemId !== destinoId) return `“200 reais ${da(escolhidas[0].nome)} para ${a_(escolhidas[1].nome)}”`;
+  if (escolhidas[0] && destinoId === TERCEIRO) return `“200 reais ${da(escolhidas[0].nome)} para a Ana”`;
   const [a, b] = dados.contas.filter((c) => c.id !== 'c_padrao' && c.banco !== 'carteira');
-  return b ? `“200 reais do ${a.nome} para o ${b.nome}”` : `“200 reais ${a ? `do ${a.nome} ` : ''}para a Ana”`;
+  return b ? `“200 reais ${da(a.nome)} para ${a_(b.nome)}”` : `“200 reais ${a ? `${da(a.nome)} ` : ''}para a Ana”`;
 }
 
 function abasNovo(ativa) {
@@ -559,12 +565,22 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     });
     form.addEventListener('input', (e) => {
       if (e.target.name === 'descricao' && !preenchendo && e.isTrusted) mostrarJaUsadas();
+      if (e.target.name === 'observacao' && el.loja && !el.loja.value.trim()) el.loja.value = lojaNaObservacao(e.target.value);
       if (e.target.name === 'descricao' || e.target.name === 'loja') sugerir();
       marcarVencimento(e);
       atualizarVisiveis(form, dados);
     });
     form.addEventListener('click', (e) => {
-      if (e.target.closest('[data-ir-cartoes]')) folha.fechar();
+      // o cadastro abre por cima: o que já foi digitado continua aqui
+      const novo = e.target.closest('[data-novo-cartao-forma]')?.dataset.novoCartaoForma;
+      if (novo) {
+        const conta = form.elements.contaId.value;
+        abrirFormCartao(dados, { contaId: conta, sobre: true, rascunho: { tipo: novo }, aoMudar: () => {
+          const caixa = form.querySelector('[data-forma]');
+          if (caixa) caixa.outerHTML = blocoForma(dados, novo, '', conta, caixa.dataset.manter).__html;
+        } });
+        return;
+      }
       const marca = e.target.closest('[data-marca]')?.dataset.marca;
       if (marca) { form.elements.descricao.value = marca; atualizarVisiveis(form, dados); }
       const paga = e.target.closest('[data-paga]');
@@ -748,7 +764,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     try { novo = juntarLapidado(f, await lapidar(semPausas(dito)), semPausas(dito), listaDeCategorias(dados)); } catch (e) { console.warn('Norte: revisão da fala', e?.code || e?.message); }
     if (!form.isConnected) { aviso.textContent = 'Preenchido. Confira e toque em Salvar.'; return; } // já está conferindo: nada muda por trás
     if (novo.descricao && el.descricao.value === f.descricao) el.descricao.value = novo.descricao;
-    if (novo.observacao && el.observacao.value === f.observacao) el.observacao.value = el.observacao.dataset.falada = novo.observacao;
+    if (novo.observacao && el.observacao.value === comPonto(f.observacao)) el.observacao.value = el.observacao.dataset.falada = comPonto(novo.observacao);
     if (novo.categoria && el.categoria.value === f.categoria && !el.subcategoria.value) {
       el.categoria.value = novo.categoria;
       el.subcategoria.innerHTML = opcoesSub(dados, novo.categoria, novo.subcategoria).__html;
@@ -796,7 +812,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     avisar_('vencimento');
     // a observação ditada; falar de novo troca a anterior, mas não apaga o que foi digitado
     const obs = el().observacao;
-    if (f.observacao || obs.value === obs.dataset.falada) obs.value = obs.dataset.falada = f.observacao;
+    if (f.observacao || obs.value === obs.dataset.falada) obs.value = obs.dataset.falada = comPonto(f.observacao);
     if (f.falta) return;
     avisar_('valor', 'input');
     fl.corpo.querySelector('[data-voz-caixa]').innerHTML = '<p class="voz__pronto" role="status">Preenchido. Confira e toque em Salvar.</p>';
@@ -817,7 +833,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     el.data.value = brParaISO(f.data);
     el.data.dispatchEvent(new Event('change', { bubbles: true }));
     el.pago.checked = f.pago;
-    if (f.observacao || el.observacao.value === el.observacao.dataset.falada) el.observacao.value = el.observacao.dataset.falada = f.observacao;
+    if (f.observacao || el.observacao.value === el.observacao.dataset.falada) el.observacao.value = el.observacao.dataset.falada = comPonto(f.observacao);
     if (!f.falta) fl.corpo.querySelector('[data-voz-caixa]').innerHTML = '<p class="voz__pronto" role="status">Preenchido. Confira e toque em Transferir.</p>';
   }
 

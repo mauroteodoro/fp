@@ -173,7 +173,7 @@ function abrirMais() {
       const b = e.target.closest('.mais__item');
       if (!b) return;
       if (b.hasAttribute('data-assistente-mais')) { conversar({ sobre: true }); return; }
-      folha.fechar();
+      fecharFolha(true); // indo para outra tela, a janela sai na hora: esmaecendo, ficava por cima dela
       location.hash = `#/${b.dataset.ir}`;
     },
   });
