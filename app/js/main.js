@@ -334,6 +334,7 @@ norte.addEventListener('click', (e) => {
   if (e.target.closest('[data-chegadas]')) { abrirChegadas(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('[data-apresentar]')) { abrirEntrada({ rever: true }); return; }
   if (e.target.closest('[data-instalar-nao]')) { dispensarInstalar(); refazerTela(); return; }
+  if (e.target.closest('[data-instalar-nunca]')) { dispensarInstalar(true); refazerTela(); return; }
   if (e.target.closest('[data-instalar]')) { abrirInstalar({ aoInstalar: () => { dispensarInstalar(true); refazerTela(); } }); return; }
   if (e.target.closest('[data-pesquisa-nao]')) { recusarPesquisa(dadosAtuais); refazerTela(); return; }
   if (e.target.closest('[data-recado]')) { abrirRecado(); return; }

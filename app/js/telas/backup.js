@@ -12,13 +12,32 @@ async function baixar(nome, conteudo, tipo) {
   const arquivo = new File([conteudo], nome, { type: tipo });
   // no iPhone, a folha de compartilhar é o jeito de guardar em Arquivos
   if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [arquivo] })) {
-    try { await navigator.share({ files: [arquivo] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [arquivo] }); return 'compartilhado'; } catch (e) { if (e.name === 'AbortError') return 'cancelado'; }
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(arquivo);
   a.download = nome;
   a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  return 'baixado';
+}
+
+/** O botão diz o que está fazendo, e no fim o app conta o que aconteceu. */
+async function baixarAvisando(botao, gerar) {
+  const rotulo = botao.querySelector('.rot'), antes = rotulo.textContent;
+  botao.disabled = true;
+  rotulo.textContent = 'Preparando o arquivo…';
+  try {
+    await new Promise((r) => { setTimeout(r, 60); }); // o texto aparece antes do trabalho
+    const [nome, conteudo, tipo] = gerar();
+    const como = await baixar(nome, conteudo, tipo);
+    if (como !== 'cancelado') avisar(como === 'baixado' ? `${nome} está nos seus downloads.` : 'Arquivo pronto.', 'sucesso');
+  } catch {
+    avisar('Não deu para gerar o arquivo. Tente de novo.', 'erro');
+  } finally {
+    botao.disabled = false;
+    rotulo.textContent = antes;
+  }
 }
 
 export function montarBackup(alvo, dados) {
@@ -90,8 +109,8 @@ export function montarBackup(alvo, dados) {
     const hoje = new Date();
     const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
     if (b.dataset.ver) ver(lista.find((x) => String(x.id) === b.dataset.ver));
-    else if (b.hasAttribute('data-planilha')) baixar(`vard-lancamentos-${dia}.csv`, planilha(dados), 'text/csv');
-    else if (b.hasAttribute('data-copia')) baixar(`vard-copia-${dia}.json`, JSON.stringify(montarSnapshot(dados), null, 2), 'application/json');
+    else if (b.hasAttribute('data-planilha')) baixarAvisando(b, () => [`vard-lancamentos-${dia}.csv`, planilha(dados), 'text/csv']);
+    else if (b.hasAttribute('data-copia')) baixarAvisando(b, () => [`vard-copia-${dia}.json`, JSON.stringify(montarSnapshot(dados), null, 2), 'application/json']);
     else if (b.hasAttribute('data-criar') && !ocupado) {
       if (faltaInternet('Salvar um checkpoint precisa de internet.')) return;
       ocupado = true; b.disabled = true;

@@ -55,6 +55,7 @@ export function tocarFilme(caixa, cenas, aoDizer, { toque = false, aoPassar } = 
     aparelho.style.transform = `translate(${(w - la * escala) / 2}px, ${y}px) scale(${escala})`;
   };
   const medir = () => {
+    if (caixa.clientWidth < 40) return; // ainda sem tamanho: o observador mede de novo quando tiver
     k = Math.min((caixa.clientWidth - BORDA * 2 - 2) / LARGURA, 0.3);
     tela.style.width = `${LARGURA * k}px`; tela.style.height = `${ALTURA * k}px`;
     tela.style.setProperty('--k', k);
