@@ -24,6 +24,8 @@
 .per-linha > svg:first-child { flex: none; }
 .per-linha > span { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .per-linha small { font-size: 12.5px; color: var(--texto-2); }
+.per-aceite span { flex: 1; display: grid; gap: 2px; min-width: 0; color: inherit; font-size: 15px; }
+.per-aceite { color: inherit; text-decoration: none; }
 .per-linha > b { flex: 0 1 auto; min-width: 0; text-align: right; font-size: 14.5px; font-weight: 400; color: var(--texto-2); }
 .per-linha[data-confirmar-email] > b { flex: none; }
 .per-linha--fim { opacity: .55; }

@@ -2,6 +2,7 @@
 // contas de acesso. Cada linha mostra o que está valendo e abre uma folha curta. O
 // passo a passo do primeiro acesso usa as mesmas folhas, em sequência. Regras em
 // motor/trabalho.js.
+import { aceiteDe } from '../dados/aceite.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
@@ -166,6 +167,7 @@ export function telaPerfil(todos, hoje = new Date()) {
       <header class="ini-secao__topo"><h2>Você entrou com</h2></header>
       <ul class="per-lista">${acessos(c)}</ul>
     </section>
+    ${linhaDoAceite(dados)}
     <ul class="per-lista per-ajustes"><li><a class="per-linha" href="#/ajustes">${icone('ajustes', 20)}<span>Ajustes do app<small>Tema, segurança, assistente e notificações</small></span>${icone('seta', 16)}</a></li></ul>
     <button type="button" class="botao botao--fantasma per-sair" data-sair-conta>${icone('sair', 18)}<span class="rot">Sair da conta</span></button></div>
   </section>`;
@@ -407,6 +409,15 @@ function lerFolha(id, form, perfil = {}) {
 let regrasPedidas = false;
 /** Vai ao Perfil já com as regras da empresa abertas (vindo do simulador). */
 export function abrirRegrasNoPerfil() { regrasPedidas = true; location.hash = '#/perfil'; }
+
+/** Com qual texto a pessoa concordou e quando. */
+function linhaDoAceite(dados) {
+  const t = aceiteDe(dados);
+  if (!t?.versao || !t.em) return '';
+  const [a, m, d] = String(t.versao).split('-');
+  const quando = new Date(t.em);
+  return html`<ul class="per-lista"><li><a class="per-linha per-aceite" href="#/termos"><span>Termos e Privacidade<small>Você aceitou a versão de ${d}/${m}/${a} em ${quando.toLocaleDateString('pt-BR')} às ${quando.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</small></span>${icone('seta', 16)}</a></li></ul>`;
+}
 
 export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   const raiz = document.createElement('div');
