@@ -12,7 +12,7 @@
 // mesma porta do resto (dados/gravacao.js).
 import { contar } from '../dados/uso.js';
 import { cartoesDasContas, abrirCartao, abrirFormCartao } from './cartoes.js';
-import { html, montar, avisar } from '../ui/dom.js';
+import { html, montar, avisar, seguro } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -74,6 +74,7 @@ function blocoHoje(dados, p) {
   const grupos = contasPorBanco(dados.contas, h.saldos);
   return html`
   <div class="ini-hoje">
+    ${blocoPodeGastar(possoGastar(dados, new Date()))}
     <div class="ini-heroi">
       <div class="ini-hoje__topo">
         <span>Você tem hoje</span>
@@ -241,11 +242,21 @@ const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMon
 function blocoPodeGastar(g) {
   const ok = g.valor >= 0.005;
   const porque = g.falta > 0 ? `Falta dinheiro em ${diaMes(g.quando)}` : 'Tudo o que há já está comprometido';
+  // o anel: quanto do que você tem livre e ainda vai receber até a data continua sem dono
+  const base = g.livre + g.totalEntradas;
+  const parte = ok && base > 0 ? Math.min(1, g.valor / base) : 0;
+  const numero = valorGrande(ok ? g.valor : -g.falta);
   return html`
-  <button type="button" class="ini-gastar ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
-    <span class="ini-gastar__texto"><b>${ok ? 'Pode gastar hoje' : g.falta > 0 ? 'No vermelho' : 'Sem folga'}</b>
-      <small>${ok ? (valoresOcultos() ? 'Sem faltar em nenhum dia' : html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}`) : porque}</small></span>
-    <span class="ini-gastar__valor">${valor(ok ? g.valor : -g.falta)}</span>
+  <button type="button" class="ini-gastar ini-anel ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
+    <span class="ini-anel__roda">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/>${seguro(parte > 0.004 && !valoresOcultos() ? `<circle class="ini-anel__cheio" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${Math.max(1, Math.round(parte * 100))} 100" transform="rotate(-90 50 50)"/>` : '')}</svg>
+      <span class="ini-anel__meio">
+        <b class="ini-anel__titulo">${ok ? 'Pode gastar' : g.falta > 0 ? 'No vermelho' : 'Sem folga'}</b>
+        <span class="ini-gastar__valor" style="--letras:${String(Math.round(Math.abs(ok ? g.valor : g.falta))).length}">${numero}</span>
+        <small>${ok ? (valoresOcultos() ? 'Sem faltar em nenhum dia' : html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}`) : porque}</small>
+      </span>
+    </span>
+    ${ok && !valoresOcultos() ? html`<small class="ini-anel__legenda">O laranja é o que ainda está livre: ${Math.round(parte * 100) || 'menos de 1'}% do que você tem e vai receber até ${diaMes(g.ate)}.</small>` : ''}
   </button>`;
 }
 
@@ -253,7 +264,7 @@ function blocoAdiante(dados, p, hoje) {
   return html`
   <section class="ini-secao">
     <header class="ini-secao__topo ini-secao__topo--mes"><h2>Daqui para frente</h2></header>
-    <div class="ini-adiante">${blocoPodeGastar(possoGastar(dados, hoje))}${blocoMeses()}</div>
+    <div class="ini-adiante">${blocoMeses()}</div>
   </section>`;
 }
 

@@ -1,9 +1,9 @@
 // Abertura do Vard (24/dez/2026, pedida pelo Mauro):
-//   1. as três pedras do V se empilham, já à esquerda, no lugar que ele ocupa na
-//      palavra. É HTML e CSS puros (app/index.html), para começar na hora;
-//   2. pronto o V, as outras letras completam "Vard";
-//   3. a palavra sobe ao cabeçalho e lá se recolhe no V;
-//   4. o V dá lugar à foto da pessoa (ou às iniciais).
+//   1. o anel se preenche e o V se desenha como um "certo" (check), já no lugar que o
+//      símbolo ocupa na palavra. É HTML e CSS puros (app/index.html), para começar na hora;
+//   2. o "certo" se arruma em V e as letras completam "vard";
+//   3. a palavra sobe ao cabeçalho e lá se recolhe no símbolo;
+//   4. o símbolo dá lugar à foto da pessoa (ou às iniciais).
 // No computador a palavra não se recolhe: pousa no "Vard" do menu do lado (ou no do login; com a
 // apresentação aberta por cima, no dela).
 // Do passo 2 em diante, um canvas transparente e um relógio só. O fundo é sempre o
@@ -11,7 +11,7 @@
 // Com o app bloqueado (ui/bloqueio.js), a palavra não se recolhe: sobe e para no
 // lugar do "Vard" que fica acima de "Digite seu PIN".
 // Roda uma vez por sessão; toque/clique pula. Com movimento reduzido, não roda.
-import { PEDRAS, LETRAS, SIMBOLO, LOGOTIPO } from './marca.js';
+import { LETRAS, SIMBOLO, LOGOTIPO, ANEL, V, LETRA_V, DESLOCA } from './marca.js';
 
 const CHAVE = 'norte:abertura-vista';
 
@@ -124,16 +124,35 @@ export function tocarAbertura(alvo, revelar = []) {
   const g = tela.getContext('2d');
 
   // a palavra no meio da tela: as mesmas medidas do primeiro quadro (app/index.html)
-  const largura = Math.min(vw * 0.62, 300);
+  const cvw = Math.max(vw, innerWidth); // o "vw" do CSS conta a barra de rolagem
+  const largura = Math.min(cvw * 0.68, 330);
   const k = largura / LOGOTIPO.largura;
   const x0 = (vw - largura) / 2;
-  const y0 = vh * 0.45 - largura * 0.16133;
-  const pedras = Object.values(PEDRAS).map((d) => new Path2D(d));
-  const letras = Object.values(LETRAS).map((d) => new Path2D(d));
+  const y0 = vh * 0.45 - largura * 0.12279;
+  const laranja = getComputedStyle(document.documentElement).getPropertyValue('--marca').trim() || '#FF6A13';
+  const letras = [new Path2D(LETRA_V), ...Object.values(LETRAS).map((d) => { const p = new Path2D(); p.addPath(new Path2D(d), { e: DESLOCA }); return p; })];
+  /** O anel e o V; `arruma` leva o "certo" (0) ao V (1). */
+  const simbolo = (arruma) => {
+    g.strokeStyle = laranja;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    g.lineWidth = ANEL.traco;
+    g.globalAlpha = ANEL.fundo;
+    g.beginPath(); g.arc(ANEL.c, ANEL.c, ANEL.r, 0, 2 * Math.PI); g.stroke();
+    g.globalAlpha = 1;
+    g.beginPath(); g.arc(ANEL.c, ANEL.c, ANEL.r, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * ANEL.cheio); g.stroke();
+    g.lineWidth = V.traco;
+    g.beginPath();
+    V.certo.forEach(([cx, cy], i) => {
+      const [vx, vy] = V.pontos[i];
+      g[i ? 'lineTo' : 'moveTo'](cx + (vx - cx) * arruma, cy + (vy - cy) * arruma);
+    });
+    g.stroke();
+  };
 
   // tempos (ms), contados do V pronto
-  const LETRA = 90;                      // de uma letra para a outra
-  const PRONTA = 2 * LETRA + 380;        // a palavra completa
+  const LETRA = 80;                      // de uma letra para a outra
+  const PRONTA = 3 * LETRA + 420;        // a palavra completa
   const SOBE = PRONTA + 320;             // um instante parada, e sobe
   const NO_ALTO = SOBE + 640;
   const RECOLHE = NO_ALTO + 90;          // as letras voltam para o V
@@ -192,9 +211,9 @@ export function tocarAbertura(alvo, revelar = []) {
       py = y0 + (cy - (SIMBOLO.altura * noAlto) / 2 - y0) * sobe;
     }
     g.setTransform(dpr * s, 0, 0, dpr * s, dpr * px, dpr * py);
-    pedras.forEach((forma) => g.fill(forma));
+    simbolo(suave(trecho(t, 240, 280))); // só depois que o desenho do HTML saiu
     letras.forEach((forma, i) => {
-      const vem = chega(trecho(t, i * LETRA, 380));
+      const vem = chega(trecho(t, 140 + i * LETRA, 380));
       g.globalAlpha = Math.max(0, vem * (1 - volta * 1.5));
       if (!g.globalAlpha) return;
       const dx = (vem - 1) * 150 - volta * (420 + i * 420);
@@ -222,9 +241,9 @@ export function tocarAbertura(alvo, revelar = []) {
     surgir(380, { curva: 'cubic-bezier(.45, 0, .2, 1)' });
     inicial.style.visibility = 'hidden';
   };
-  // as pedras seguem caindo no HTML; o canvas entra quando a última assenta
+  // o símbolo segue se desenhando no HTML; o canvas entra quando termina
   const empilhado = Promise.race([
-    Promise.all([...inicial.querySelectorAll('svg')].flatMap((x) => x.getAnimations?.() || []).map((a) => a.finished)).catch(() => {}),
+    Promise.all([...inicial.querySelectorAll('svg')].flatMap((x) => x.getAnimations?.({ subtree: true }) || []).map((a) => a.finished)).catch(() => {}),
     new Promise((ok) => setTimeout(ok, 1500)),
   ]);
 
@@ -241,8 +260,8 @@ export function tocarAbertura(alvo, revelar = []) {
       antes = agora;
       if (!pronta) tempo = Math.min(tempo, SOBE);
       desenhar(tempo);
-      // as pedras do HTML só saem bem depois que o canvas já foi para a tela (o V fica parado até subir)
-      if (tempo >= 300 && inicial.firstChild) inicial.replaceChildren();
+      // o desenho do HTML só sai bem depois que o canvas já foi para a tela
+      if (tempo >= 180 && inicial.firstChild) inicial.replaceChildren();
       if (pronta && tempo >= PRONTA + 60) document.body.classList.remove('abertura-cobre');
       if (!desfazendo && tempo >= SOBE + 340) desfazer();
       if (porta && !pousa()) { ok(); return; } // o rosto abriu o app no meio da cena

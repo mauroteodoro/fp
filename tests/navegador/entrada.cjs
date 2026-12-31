@@ -31,10 +31,11 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
         for (let i = 0; i <= 900; i++) { const q = p.getPointAtLength(total * i / 900).matrixTransform(m); if (Math.abs(q.x - x) < 6) y = Math.min(y, q.y); }
         return y;
       };
-      const chao = document.querySelector('.ent__serra--frente'), base = [...document.querySelectorAll('.ent__marco path')].map((p) => p.getBoundingClientRect()).sort((a, b) => b.bottom - a.bottom)[0];
+      const chao = document.querySelector('.ent__serra--frente'), base = document.querySelector('.ent__marco circle').getBoundingClientRect();
       const serras = [...document.querySelectorAll('.ent__cena .ent__serra')];
       for (let x = 4; x < innerWidth; x += 12) if (serras.some((s) => alto(s, x) < alto(chao, x))) return false;
-      return [base.left, base.right].every((x) => alto(chao, x) < base.bottom - base.height * .15);
+      // o anel encosta no morro pelo pé, sem ficar no ar
+      return [.45, .55].every((p) => alto(chao, base.left + base.width * p) < base.bottom + 2);
     }), `${onde}: sobra de paisagem ao lado do marco`);
     const total = await pg.$$eval('.ent__fala', (l) => l.length);
     t.conferir(total === (android ? 11 : 13), `${onde}: ${total} passos`);
