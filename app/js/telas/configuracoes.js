@@ -17,6 +17,7 @@ import { semInternet } from '../ui/rede.js';
 import { quantasAprendidas, esquecerTudo } from '../dados/memoria.js';
 import * as pin from '../dados/pin.js';
 import { participa } from '../dados/pesquisa.js';
+import { usoAceito, responderUso } from '../dados/uso.js';
 import { pedirPinNovo, confirmarPin, confirmarRosto } from '../ui/bloqueio.js';
 import { abrirApagarConta } from './apagar-conta.js';
 import { procurarVersao, recarregar, temAtualizacao } from '../ui/atualizacao.js';
@@ -87,6 +88,8 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     <label class="interruptor conf__ia"><span><b>IA no assistente</b><small>Entra sozinha quando o app não sabe responder. Vão a pergunta (e o áudio, se você falar) e um resumo das suas contas para a Cloudflare, sem seu nome nem e-mail. Ela não guarda nem treina com isso.</small></span><input type="checkbox" data-ia ${iaLigada() ? 'checked' : ''}><i></i></label>
     <div class="conf__cota" data-cota aria-live="polite" hidden></div>
     <div data-aprendidas>${aprendidas()}</div></section>
+    <section class="grp"><h2 class="conf__titulo">Melhorar o Vard</h2>
+    <label class="interruptor conf__ia"><span><b>Contagem de uso anônima</b><small>Só quantas vezes cada tela e botão foi usado. Sem nome, e-mail, valor nem texto.</small></span><input type="checkbox" data-contagem ${usoAceito(dados) ? 'checked' : ''}><i></i></label></section>
     <section class="grp"><h2 class="conf__titulo">Avisar contas a pagar</h2>
     <div class="conf__temas" role="radiogroup" aria-label="Com quanta antecedência avisar">
       ${[[0, 'No dia'], [3, '3 dias antes'], [7, '7 dias antes']].map(([v, nome]) => html`<button type="button" role="radio" data-avisar="${v}" aria-checked="${String(diasDeAviso() === v)}">${nome}</button>`)}
@@ -141,6 +144,9 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
   raiz.addEventListener('change', async (e) => {
     const chave = e.target;
     if (chave.hasAttribute('data-ia')) { ligarIA(chave.checked); buscarCota(); }
+    else if (chave.hasAttribute('data-contagem')) {
+      try { await responderUso(dados, chave.checked); avisar(chave.checked ? 'Pronto, obrigado.' : 'Contagem desligada.', 'sucesso'); } catch (erro) { console.error('Vard: uso', erro); chave.checked = !chave.checked; avisar('Não foi possível salvar. Nada foi alterado.', 'erro'); }
+    }
     else if (chave.hasAttribute('data-pin')) {
       if (chave.checked) {
         if (pin.temPin() || await pedirPinNovo()) { pin.pedirPinParaAbrir(true); avisar('Pronto. O Vard vai pedir o PIN ao abrir.', 'sucesso'); }

@@ -2,6 +2,7 @@
 // contas de acesso. Cada linha mostra o que está valendo e abre uma folha curta. O
 // passo a passo do primeiro acesso usa as mesmas folhas, em sequência. Regras em
 // motor/trabalho.js.
+import { contar } from '../dados/uso.js';
 import { aceiteDe } from '../dados/aceite.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { faltaInternet } from '../ui/rede.js';
@@ -487,6 +488,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
       folha = abrirFolha(conteudo, { rotulo, aoClicar: aoClicarFolha, aoFechar: () => {
         const noGuia = passo !== null, noFim = noGuia && passo === passosAgora().length - 1;
         folha = null; passo = null;
+        if (noFim) contar('config.fim');
         if (noGuia && raiz.isConnected) renderizar(); // a tela de trás só se redesenha no fim do passo a passo
         if (noFim) destacarDescontos();
       } });
@@ -503,7 +505,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
    * entra deslizando e a altura da folha acompanha, sem pulo.
    */
   function abrirPasso(i, lado = 1) {
-    if (passo === null) pedePin = !temPin();
+    if (passo === null) { pedePin = !temPin(); contar('config.inicio'); }
     const passos = passosAgora();
     passo = i;
     if (passos[i] === 'pin') marcarFaltaPin(true);

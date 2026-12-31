@@ -6,6 +6,7 @@
 // Quem cria a conta vê antes da configuração inicial, e o Pular leva direto a ela (pode
 // já ter visto pelo "Conheça o Vard"). Antes do login só abre se a pessoa pedir. Os
 // números são inventados (os do Simulador saem da conta de verdade) e nada daqui toca nos dados de ninguém.
+import { contar as contarUso } from '../dados/uso.js';
 import { html, seguro, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { selo } from '../ui/selo.js';
@@ -319,6 +320,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     rolagem?.cancel(); rolagem = null;
     n = para;
     const p = passos[n];
+    if (!rever) contarUso(`tour.passo${n + 1}`);
     el.dataset.passo = p.id;
     andar(n);
     el.classList.remove('ent--fala', 'ent--anotou', 'ent--lancou');
@@ -355,7 +357,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     setTimeout(() => el.remove(), calmo() ? 0 : 420);
   }
 
-  const pular = () => fechar(rever && !contaNova ? null : aoCriar);
+  const pular = () => { if (!rever) contarUso('tour.pulou'); fechar(rever && !contaNova ? null : aoCriar); };
   const tecla = (e) => {
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); pular(); }
     else if (e.key === 'ArrowRight') ir(n + 1);
@@ -370,7 +372,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-ent-seguir')) {
-      if (passos[n] === INSTALAR && instalaComToque()) { if (await instalarComAviso()) { dispensarInstalar(true); ir(n + 1); } else mostrarInstalar(); } else if (ultimo()) fechar(aoCriar); else ir(n + 1);
+      if (passos[n] === INSTALAR && instalaComToque()) { if (await instalarComAviso()) { dispensarInstalar(true); ir(n + 1); } else mostrarInstalar(); } else if (ultimo()) { if (!rever) contarUso('tour.fim'); fechar(aoCriar); } else ir(n + 1);
     } else if (b.hasAttribute('data-ent-voltar')) ir(n - 1);
     else if (b.hasAttribute('data-ent-pular')) pular();
     else if (b.hasAttribute('data-ent-outro')) { if (passos[n] === INSTALAR && instalaComToque()) ir(n + 1); else fechar(aoEntrar); }

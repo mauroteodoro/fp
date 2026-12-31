@@ -1,5 +1,6 @@
 // Backup: baixar os dados (cópia completa ou planilha) e voltar a um checkpoint,
 // mostrado como as fases de um jogo. Pontos e medalhas ficam em telas/conquistas.js.
+import { contar } from '../dados/uso.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -31,6 +32,7 @@ async function baixarAvisando(botao, gerar) {
     await new Promise((r) => { setTimeout(r, 60); }); // o texto aparece antes do trabalho
     const [nome, conteudo, tipo] = gerar();
     const como = await baixar(nome, conteudo, tipo);
+    if (como !== 'cancelado') contar('acao.backup');
     if (como !== 'cancelado') avisar(como === 'baixado' ? `${nome} está nos seus downloads.` : 'Arquivo pronto.', 'sucesso');
   } catch {
     avisar('Não deu para gerar o arquivo. Tente de novo.', 'erro');
@@ -114,7 +116,7 @@ export function montarBackup(alvo, dados) {
     else if (b.hasAttribute('data-criar') && !ocupado) {
       if (faltaInternet('Salvar um checkpoint precisa de internet.')) return;
       ocupado = true; b.disabled = true;
-      try { await criarBackupManual(dados); avisar('Checkpoint salvo!', 'sucesso'); await carregar(); } catch (erro) {
+      try { await criarBackupManual(dados); contar('acao.backup'); avisar('Checkpoint salvo!', 'sucesso'); await carregar(); } catch (erro) {
         console.error('Norte: falha ao criar checkpoint', erro);
         avisar('Não foi possível salvar o checkpoint.', 'erro');
         b.disabled = false;

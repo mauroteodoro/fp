@@ -211,7 +211,7 @@ export async function gravarContas(dados, { docs = [], apagar = [] }) {
 
 /** Campos do documento principal que o Norte pode gravar (mesmos do syncToFirebase do app atual). */
 // Os CAMPOS_NORTE são só do Norte (dez/2026); o app antigo grava com merge e não os apaga.
-const CAMPOS_RAIZ = ['configHolerite', 'saldoBaseMensal', 'orcamentos', 'perfil', 'caixaNotificacoes', 'pesquisa', 'preferencias', ...CAMPOS_NORTE]; // a chave da caixa, o aceite da pesquisa e as preferências não vão para o backup
+const CAMPOS_RAIZ = ['configHolerite', 'saldoBaseMensal', 'orcamentos', 'perfil', 'caixaNotificacoes', 'pesquisa', 'uso', 'preferencias', ...CAMPOS_NORTE]; // a chave da caixa, os aceites da pesquisa e da contagem de uso e as preferências não vão para o backup
 
 /**
  * Grava campos do documento principal (userData/{uid}), cada um inteiro, com

@@ -123,3 +123,10 @@
 .vazio__arte b { order: -1; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 24px; background: #F7DFA6; color: #2A2622; transform: rotate(-4deg); }
 .vazio__arte i { width: 46px; height: 7px; border-radius: 6px; background: var(--borda); }
 .vazio__arte i:last-child { width: 30px; }
+
+/* painel de uso, só do dono (telas/uso.js) */
+.uso__titulo { margin: 22px 0 8px; font-size: 14px; font-weight: 600; }
+.uso__lista { list-style: none; margin: 0; padding: 6px 14px; border-radius: 18px; background: var(--cartao); }
+.uso__lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0; font-size: 13.5px; }
+.uso__lista li b { font-weight: 600; }
+.uso__lista li i { grid-column: 1 / -1; height: 4px; width: var(--p); border-radius: 4px; background: var(--tinta); }

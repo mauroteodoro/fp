@@ -1,6 +1,8 @@
 // Formulário de lançamento (Fase 3): novo gasto, nova entrada, transferência
 // e edição. Monta os documentos com motor/lancamentos.js (mesmo formato do app
 // atual) e grava por dados/gravacao.js (backup antes).
+import { usuarioAtual } from '../firebase.js';
+import { contar } from '../dados/uso.js';
 import { abrirFormCartao } from './cartoes.js';
 import { bancoValido } from '../ui/selo.js';
 import { nomeDoModelo } from '../ui/cartao-visual.js';
@@ -486,6 +488,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
     : formLancamento(dados, { dia, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos }));
   let salvando = false, falado = false, salvou = false, mexeu = false;
+  let corrigiu = false; // mexeu à mão no que a fala preencheu
+  const aberto = Date.now();
   const novo = modo !== 'editar';
   // voltou a abrir o que tinha fechado sem salvar
   const rascunho = novo && !inicial && !dia && !escolherArquivo && rascunhoNovo?.uid === dados.uid ? rascunhoNovo : null;
@@ -500,7 +504,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   const preparar = (folha) => {
     const form = folha.corpo.querySelector('form');
     mexeu = false;
-    form.addEventListener('input', () => { if (!preenchendo) mexeu = true; });
+    form.addEventListener('input', (e) => { if (!preenchendo) mexeu = true; if (falado && e.isTrusted) corrigiu = true; });
     form.addEventListener('change', () => { if (!preenchendo) mexeu = true; });
     // na captura: a marca precisa existir antes de o formulário se redesenhar
     form.addEventListener('input', (e) => { if (e.target.name === 'pago') form.dataset.pagoManual = '1'; }, true);
@@ -732,6 +736,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     try {
       await gravarMudancas(dados, { docs: r.docs, apagar: r.apagar || [] });
       salvou = true;
+      if (!item) contarLancamento(form.dataset.form === 'transferencia');
       if (novo) rascunhoNovo = null;
       folha.fechar();
       const n = r.docs.length;
@@ -742,6 +747,18 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       avisar('Não foi possível salvar. Confira a conexão e tente de novo.', 'erro');
       botao.disabled = false; botao.textContent = 'Tentar de novo';
     } finally { salvando = false; }
+  }
+
+  /** Só a contagem (se a pessoa deixou): o jeito de lançar e quanto tempo levou. Nada do que foi lançado. */
+  function contarLancamento(transferencia) {
+    contar(transferencia ? 'lanc.transferencia' : falado ? (corrigiu ? 'lanc.falado_corrigido' : 'lanc.falado') : 'lanc.manual');
+    const s = (Date.now() - aberto) / 1000;
+    contar(s <= 15 ? 'tempo.ate15' : s <= 60 ? 'tempo.ate60' : 'tempo.mais');
+    const criada = Date.parse(usuarioAtual()?.metadata?.creationTime || '');
+    if (!dados.lancamentos.length && criada) {
+      const dias = (Date.now() - criada) / 864e5;
+      contar(dias < 1 ? 'primeiro.mesmo_dia' : dias <= 7 ? 'primeiro.ate7' : 'primeiro.depois');
+    }
   }
 
   let calar = () => {};
@@ -821,6 +838,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   /** Põe a transferência falada no formulário. O lado que não foi dito fica por escolher, nunca chutado. */
   function preencherTransferencia(fl, f) {
     falado = true;
+    corrigiu = false;
     if (fl.corpo.querySelector('form').dataset.form !== 'transferencia') { fl.trocar(montarForm('transferencia')); preparar(fl); desenharGaleria(); }
     const form = fl.corpo.querySelector('form'), el = form.elements;
     if (f.valor) el.valor.value = formatarNumero(f.valor);
@@ -864,6 +882,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     let f = ler(texto);
     if (!f) return false;
     falado = true;
+    corrigiu = false;
     if (f.falta) {
       // "25 reais no Pix" completa o que já foi dito ou digitado
       const noForm = f.falta === 'valor' ? (paraNumero(form.elements.valor.value || '0') > 0 ? `${form.elements.valor.value} reais` : '') : form.elements.descricao.value.trim();
@@ -942,6 +961,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       calar();
       const form = folha.corpo.querySelector('form');
       if (novo && !salvou && mexeu && form && (paraNumero(form.elements.valor.value || '0') > 0 || form.elements.descricao?.value.trim())) rascunhoNovo = guardarRascunho(dados, form);
+      if (novo && !salvou && (mexeu || falado)) contar(falado ? 'lanc.falado_abandonado' : 'lanc.abandonado');
       if (falado && !salvou) avisar('Nada foi lançado.');
     },
   });
