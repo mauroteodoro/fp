@@ -241,13 +241,14 @@ export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = 
       <span class="cc__brilho" aria-hidden="true"></span>${d.arte ? desenhoDoCartao(banco, c, d, dono) : miolo(banco, c, conta, dono)}</span>`;
     return html`<span class="cc cc--deitado cc--${banco} ${extra} ${classeDoEstilo(c, banco)} ${classe}" style="--atraso:${atraso}ms">${face}</span>`;
   }
-  const nome = conta ? BANCOS[banco]?.nome || conta.nome : 'Conta';
+  // banco fora da lista: vale o nome que a pessoa deu à conta
+  const nome = banco === 'outros' ? (conta?.nome && conta.nome !== BANCOS.outros.nome ? conta.nome : 'Outro banco') : conta ? BANCOS[banco]?.nome || conta.nome : 'Conta';
   const logo = logoDoBanco(banco);
   const bandeira = c.bandeira || 'master';
   const marca = COR_MARCA[banco];
   return html`<span class="cc cc--generico cc--${c.cor || corDoBanco(banco)} ${marca ? 'cc--marca' : ''} ${classeDoEstilo(c, banco)} ${classe}" style="--atraso:${atraso}ms"><span class="cc__face" ${marca ? html`style="${naCorDaMarca(marca)}"` : ''}>
     <span class="cc__brilho" aria-hidden="true"></span>
-    ${logo ? html`<img class="cc-logo cc-logo--${banco}" src="${logo}" alt="${nome}">` : html`<b class="cc-banco">${conta?.nome || nome}</b>`}
+    ${logo ? html`<img class="cc-logo cc-logo--${banco}" src="${logo}" alt="${nome}">` : html`<b class="cc-banco">${banco === 'outros' ? nome : conta?.nome || nome}</b>`}
     <small class="cc-tipo">${c.tipo === 'debito' ? 'débito' : 'crédito'}</small>${seguro(chip('ouro'))}${seguro(ONDA)}
     ${seguro(MARCAS[bandeira] || '')}
     ${seguro(numero(c))}</span></span>`;
