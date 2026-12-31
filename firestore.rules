@@ -1,0 +1,33 @@
+// Regras do Firestore do Vard: tudo é negado, menos o que está liberado aqui.
+// Colar no console do Firebase (Firestore Database, Regras) e publicar.
+// Testes: tests/regras/ (duas contas, sem login e caminho forjado).
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function meu(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // O dono de cada registro é o caminho: userData/{uid}. Não há campo que dê para forjar.
+    match /userData/{uid} {
+      allow read, write: if meu(uid);
+
+      match /{colecao}/{id} {
+        allow read, write: if meu(uid)
+          && colecao in ['despesas', 'contas', 'categorias', 'anexos', 'backups'];
+      }
+    }
+
+    // Notificações do banco, deixadas pelo app Atalhos (ver firestore-caixa.rules).
+    // Quem tem a chave só deixa um texto curto; ler e apagar, só a própria pessoa.
+    match /caixa/{uid}/{chave}/{item} {
+      allow read, delete: if meu(uid);
+      allow create: if chave.size() == 32
+        && chave == get(/databases/$(database)/documents/userData/$(uid)).data.caixaNotificacoes
+        && request.resource.data.keys().hasOnly(['texto'])
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() <= 600;
+    }
+  }
+}
