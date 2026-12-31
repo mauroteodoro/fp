@@ -98,7 +98,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Investimentos', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -155,7 +155,7 @@ function abrirMais() {
   const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
     ${tile('data-ir="analise"', icone('pizza', 22), 'Análise')}
     ${tile('data-ir="calendario"', icone('calendario', 22), 'Calendário')}
-    ${tile('data-ir="investimentos"', icone('investir', 22), 'Investimentos')}
+    ${tile('data-ir="investimentos"', icone('investir', 22), 'Mercado financeiro')}
     ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
     ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}

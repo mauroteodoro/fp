@@ -394,7 +394,7 @@ const APP = [
   [/calendario/, 'O calendário fica em Mais, Calendário, ou no ícone do alto do Extrato.'],
   [/parcel/, 'Toque em “+”, escolha Parcelada e diga em quantas vezes. Falando também funciona: “tênis 300 reais em 10 vezes”.'],
   [/fix[oa]|todo mes|repet|recorrente/, 'Ao lançar, escolha Fixa mensal. Para parar, abra o lançamento e toque em Encerrar.'],
-  [/investi/, 'Em Mais, Investimentos, você simula rendimentos com as taxas do dia.'],
+  [/investi/, 'Em Mais, Mercado financeiro, você simula rendimentos com as taxas do dia.'],
   [/lanc|anot|registr|adicion|coloc/, 'Toque em “+”, no meio do menu, e preencha ou toque em Lançar falando. Ou escreva aqui, por exemplo “gastei 25 no mercado”, e confirme.'],
 ];
 const PERGUNTA_APP = /\b(como (eu )?(faco|que (eu )?(faco|\w+)|posso|se)|como (?:eu )?\w+(ar|er|ir|o)\b|onde (eu )?(fica|vejo|mudo|coloco|acho|encontro|esta|cadastro|edito|apago)|tem como|da (pra|para) (?!comprar|gastar|pagar)|consigo (?!comprar|pagar|gastar)|nao (consigo|acho|encontro))\b/;
@@ -443,7 +443,7 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
   if (/atrasad|vencid[oa]s?\b|\bvence(m|r)?\b|(conta|boleto|despesa)s? (a|para|pra) pagar|(tenho|falta|preciso|vou) (que |de )?(a |para |pra )?pagar|falta pagar|proxim[oa]s (contas|vencimentos|boletos)|(o que|quanto) (ainda )?(falta|tenho) .*pagar/.test(t) && !/fatura/.test(t)) return ok('pagar', respostaPagar(t, dados, hoje, tom));
 
   if (/quanto .*(guardar|juntar|economizar)|(quero|preciso|como|consigo|posso|dar? (pra|para)) .*\b(juntar|guardar)\b/.test(t) && !(dados.metas || []).some((m) => citaMeta(m, t))) return ok('juntar', respostaJuntar(t, dados, hoje, tom));
-  if (/\brend(e|er|em|imento|imentos)\b|\b(cdi|cdb|selic|tesouro|poupanca|investi\w*)\b/.test(t) && !gasto) return ok('investir', 'Em Mais, Investimentos, você simula quanto o dinheiro rende com as taxas do dia.', false);
+  if (/\brend(e|er|em|imento|imentos)\b|\b(cdi|cdb|selic|tesouro|poupanca|investi\w*)\b/.test(t) && !gasto) return ok('investir', 'Em Mais, Mercado financeiro, você simula quanto o dinheiro rende com as taxas do dia.', false);
   const tipo = tipoCitado(t);
   if (!tipo && /(falta\w*|quando|que dia|proximo) .*(receber?|recebo|pagamento|cair|entra)\b/.test(t)) return ok('proxima', respostaProximaEntrada(dados, hoje));
   if (tipo && !gasto) return ok(`dinheiro-${tipo}`, respostaDinheiro(t, tipo, dados, hoje, tom));

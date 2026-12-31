@@ -9,7 +9,7 @@ export const TELAS = [
   { hash: '#/metas', nome: 'Metas', caminho: 'Mais, Metas', re: /\bmetas?\b|reserva pessoal/, acha: /Metas/, diz: 'as metas e a reserva pessoal' },
   { hash: '#/calendario', nome: 'Calendário', caminho: 'Mais, Calendário', re: /calendario/, acha: /Calendário/, diz: 'o que entra e sai em cada dia' },
   { hash: '#/analise', nome: 'Análise', caminho: 'Mais, Análise', re: /analise|grafico|limite (de|por|da|na|numa?) ?categoria|teto|orcamento/, acha: /Análise/, diz: 'os gastos por categoria e o limite de cada uma' },
-  { hash: '#/investimentos', nome: 'Investimentos', caminho: 'Mais, Investimentos', re: /investi|mercado financeiro|bolsa/, acha: /Investimentos/, diz: 'a simulação de rendimento e a Bolsa' },
+  { hash: '#/investimentos', nome: 'Mercado financeiro', caminho: 'Mais, Mercado financeiro', re: /investi|mercado financeiro|bolsa/, acha: /Mercado financeiro|Investimentos/, diz: 'a simulação de rendimento e a Bolsa' },
   { hash: '#/importar', nome: 'Importar', caminho: 'Mais, Importar', re: /importa/, acha: /Importar/, diz: 'trazer o extrato do banco' },
   { hash: '#/conquistas', nome: 'Conquistas', caminho: 'Mais, Conquistas', re: /conquista|medalha|pontos|nivel/, acha: /Conquistas/, diz: 'pontos, níveis e medalhas' },
   { hash: '#/backup', nome: 'Backup', caminho: 'Mais, Ajustes, Backup', re: /backup|copia de seguranca/, acha: /Backup/, diz: 'cópia dos dados' },

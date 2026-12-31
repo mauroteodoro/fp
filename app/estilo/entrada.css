@@ -157,6 +157,8 @@
 .app-extrato .transf em { color: var(--texto-2); background: var(--sutil-forte); }
 .app-extrato .entrou i > svg, .app-extrato em { color: var(--ganho); background: color-mix(in srgb, var(--ganho) 14%, transparent); }
 .app-extrato li.entrou > span:last-child b { color: var(--ganho); }
+.app-extrato li.apagar em { color: var(--atencao, #B7791F); }
+.ent__como b, .ent__fala p b { font-weight: 700; color: var(--texto); }
 .app-extrato b { font-size: calc(var(--p) * 16); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .app-extrato small { font-size: calc(var(--p) * 13); color: var(--texto-2); }
 .app-extrato i small, .app-extrato i b { font-size: calc(var(--p) * 11.5); }
@@ -553,3 +555,9 @@
 .and-passos li > div { min-width: 0; display: grid; gap: 6px; justify-items: start; }
 .and-passos b { font-size: 16px; font-weight: 600; line-height: 30px; }
 .and-passos p { font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
+
+/* notebook baixo: título e texto menores, para o botão não encostar */
+@media (min-width: 900px) and (max-height: 820px) {
+  .ent__fala h1 { font-size: clamp(34px, 3.6vw, 50px); }
+  .ent__fala p { font-size: 15.5px; }
+}
