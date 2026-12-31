@@ -67,10 +67,10 @@ function emLinhas(partes) {
   return linhas.map(resumirObservacao).filter(Boolean).join('\n');
 }
 
-/** Como a observação fica escrita: um assunto só, corrida; mais de um, em tópicos. */
+/** Como a observação fica escrita: um assunto só, como foi dito; mais de um, frases com ponto. */
 export function escreverObservacao(observacao) {
   const linhas = String(observacao || '').split('\n').map(capitalizar).filter(Boolean);
-  return linhas.length > 1 ? linhas.map((l) => `• ${l}`).join('\n') : linhas[0] || '';
+  return linhas.length > 1 ? linhas.map((l) => (/[.!?]$/.test(l) ? l : `${l}.`)).join(' ') : linhas[0] || '';
 }
 
 /**

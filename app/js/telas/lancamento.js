@@ -205,6 +205,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
     ${editando && item.isRecorrente ? html`<p class="dica suave pequeno" data-escopo>Esta conta é fixa: o que mudar vale para todos os meses.</p>` : ''}
     ${campoValor(item ? paraNumero(item.valor) : 0)}
     ${campo('Descrição', html`<span class="desc-marca"><input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required><span class="desc-marca__logo" data-logo-desc></span></span>`)}
+    ${receita ? '' : campo('Loja (opcional)', html`<input name="loja" value="${item?.loja || ''}" placeholder="Ex.: Amazon, Magazine Luiza" autocomplete="off" maxlength="60">`)}
     <div class="duas">
       ${campo('Categoria', html`<select name="categoria" required>${opcoesCategoria(dados, item?.categoria)}</select>`)}
       ${campo('Subcategoria', html`<select name="subcategoria">${opcoesSub(dados, item?.categoria, item?.subcategoria)}</select>`)}
@@ -346,7 +347,7 @@ function mostrarMarca(form, dados) {
   if (!lugar || form.dataset.natureza === 'Receita') return;
   const { descricao, observacao, categoria, subcategoria } = form.elements;
   const escrito = descricao.value.trim();
-  const l = { descricao: escrito, observacao: observacao.value, categoria: categoria.value };
+  const l = { descricao: escrito, observacao: observacao.value, categoria: categoria.value, loja: form.elements.loja?.value || '' };
   const chave = escrito && (categoria.value || marcaDoLancamento(l)) ? `${marcaDoLancamento(l)?.id || ''}|${categoria.value}` : '';
   if (lugar.dataset.chave !== chave) {
     lugar.dataset.chave = chave;
@@ -479,7 +480,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       sub.dataset.cat = s?.categoria || '';
     };
     form.addEventListener('input', (e) => {
-      if (e.target.name === 'descricao') sugerir();
+      if (e.target.name === 'descricao' || e.target.name === 'loja') sugerir();
       marcarVencimento(e);
       atualizarVisiveis(form, dados);
     });
@@ -568,6 +569,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     const forma = form.querySelector('[name=forma]:checked')?.value;
     const linhas = transferencia ? [['De', lado('origemId')], ['Para', lado('destinoId')], ['Data', isoParaBR(el.data.value)]] : [
       ['Descrição', el.descricao.value.trim()],
+      ...(el.loja?.value.trim() ? [['Loja', el.loja.value.trim()]] : []),
       ['Categoria', [el.categoria.value, el.subcategoria.value].filter(Boolean).join(' · ')],
       ...(forma ? [['Forma', FORMAS[forma]]] : []),
       ['Conta', el.cartaoId?.value ? escolhido('cartaoId') : escolhido('contaId')],
@@ -696,6 +698,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     form.dataset.vencManual = f.vencimento && f.vencimento !== f.dataLancamento ? '1' : '';
     form._pagas = new Set(f.tipo === 'A Prazo' ? f.pagas || (f.pago ? [1] : []) : []);
     if (el().pago) el().pago.checked = f.pago;
+    if (el().loja) el().loja.value = f.loja || '';
+    if (f.tipo === 'A Prazo' && el().parcelaAtual) el().parcelaAtual.value = f.parcelaAtual || 1;
     avisar_('vencimento');
     // a observação ditada; falar de novo troca a anterior, mas não apaga o que foi digitado
     const obs = el().observacao;

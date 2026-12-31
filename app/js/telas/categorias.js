@@ -3,11 +3,13 @@
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
-import { topoFolha } from '../ui/campos.js';
+import { topoFolha, campoMoeda } from '../ui/campos.js';
+import { definirTeto } from '../motor/mes.js';
+import { formatarMoeda, paraNumero } from '../motor/dinheiro.js';
 import { salvarCategoria } from '../motor/ajustes.js';
 import { listaDeCategorias, iconeDaCategoria, iconeDaSubcategoria, CATEGORIAS_PADRAO } from '../dados/categorias.js';
 import { GRUPOS_DE_ICONES } from '../ui/icones-categorias.js';
-import { gravarCategorias, gravarMudancas } from '../dados/gravacao.js';
+import { gravarCategorias, gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
 
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 const igual = (a, b) => a.localeCompare(b, 'pt-BR', { sensitivity: 'base' }) === 0;
@@ -24,7 +26,7 @@ function tela(dados) {
       <button type="button" class="ini-mais" data-nova>${icone('mais', 16)}<span class="rot">Categoria</span></button></header>
     <ul class="cat-lista">${cats.map((c) => html`<li><button type="button" class="cat-item" data-categoria="${c.id}">
       <span class="cat-ic">${icone(iconeDaCategoria(c), 20)}</span>
-      <span class="cat-item__texto"><b>${c.nome}</b><small>${c.subcategorias?.length ? c.subcategorias.join(', ') : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
+      <span class="cat-item__texto"><b>${c.nome}</b><small>${dados.orcamentos?.[c.nome] > 0 ? `Limite de ${formatarMoeda(dados.orcamentos[c.nome])} por mês · ` : ''}${c.subcategorias?.length ? c.subcategorias.join(', ') : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
     </ul>
     ${novas.length ? html`<h2 class="cat-sub">Sugestões para adicionar</h2>
       <div class="cat-sugestoes">${novas.map((s) => html`<button type="button" data-sugestao="${s.id}">${icone(s.icone, 16)}<span class="rot">${s.nome}</span></button>`)}</div>
@@ -52,6 +54,7 @@ function formulario(dados, c) {
   <form class="form-lanc" data-form="${c?.id || ''}" novalidate>
     ${topoFolha(c ? 'Editar categoria' : 'Nova categoria')}
     <label class="campo"><span>Nome</span><input name="nome" value="${c?.nome || ''}" autocomplete="off" maxlength="40"></label>
+    ${campoMoeda('limite', 'Limite por mês (opcional)', dados.orcamentos?.[c?.nome], { dica: 'A Análise mostra quanto do limite já foi usado em cada mês.', exemplo: 'Sem limite' })}
     <div class="campo"><span>Subcategorias</span>
       <div class="cat-pilhas" data-subs>${(c?.subcategorias || []).map((x) => pilha(c, x))}</div>
       <div class="cat-nova"><input name="novaSub" placeholder="Nova subcategoria" autocomplete="off" enterkeyhint="done" maxlength="40"><button type="button" data-por aria-label="Adicionar subcategoria">${icone('mais', 20)}</button></div>
@@ -159,6 +162,12 @@ export function montarCategorias(alvo, dados) {
       const ok = await gravar(async () => {
         await gravarCategorias(dados, { docs: [r.doc] }, CATEGORIAS_PADRAO);
         await gravarMudancas(dados, { docs: antigos });
+        // o limite acompanha o nome da categoria
+        const limite = paraNumero(form.elements.limite.value || '0');
+        let tetos = dados.orcamentos || {};
+        if (c && c.nome !== r.doc.nome) tetos = definirTeto(tetos, c.nome, 0);
+        tetos = definirTeto(tetos, r.doc.nome, limite);
+        if (JSON.stringify(tetos) !== JSON.stringify(dados.orcamentos || {})) await gravarRaiz(dados, { orcamentos: tetos });
       }, c ? 'Categoria salva.' : 'Categoria criada.');
       if (ok) { folha.fechar(); desenhar(); }
     });

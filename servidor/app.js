@@ -87,16 +87,19 @@ Exemplo: "Você gastou R$ 612,00 em delivery. São cinco dias de trabalho entreg
 };
 
 const APP = `Como o app funciona, para explicar quando perguntarem:
-- Barra de baixo: Carteira (saldo, bancos, faturas, categorias), Extrato (lançamentos do mês), "+" no meio (novo lançamento), Simulador (holerite, vale, 13º, férias) e Mais (Análise com gráficos, Calendário, Investimentos, Contas, Cartões, Metas, Conquistas, Ajustes, Assistente).
+- Barra de baixo: Carteira (saldo, bancos, faturas, categorias), Extrato (lançamentos do mês), "+" no meio (novo lançamento), Simulador (holerite, vale, 13º, férias) e Mais (Análise com gráficos, Calendário, Investimentos, Contas, Cartões, Metas, Importar, Conquistas, Ajustes, Assistente).
 - Novo lançamento: botão "+" no meio do menu; ali escolhe Gasto, Entrada ou Transferência e preenche ou toca em "Lançar falando". Tocar num lançamento do Extrato abre o detalhe, para marcar como pago, editar, apagar ou anexar comprovante. A lupa no alto busca.
 - Cartões: passar o dedo, tocar num deles para ver fatura, limite e pagar. Compra no crédito entra na fatura e só sai da conta no vencimento.
 - Salário, vale, férias e 13º calculados na tela Simulador entram sozinhos no Extrato, em Entradas, no mês e no dia configurados. Quando caem, a pessoa toca e escolhe Efetivar; também pode editar valor, data e conta.
 - Extrato e Simulador mostram "Quanto sobra" de cada dinheiro do mês, contando as despesas ainda não pagas.
 - Metas: guardar dinheiro para algo, separando valores das contas. O que está separado não conta em "pode gastar".
 - Tocar na foto ou no nome, no alto, abre o Perfil: nome, foto e dados do trabalho.
-- Mais, Ajustes: tema, PIN e Face ID, tom do assistente, notificações do banco, categorias e backup.`;
+- Mais, Ajustes: tema, PIN e Face ID, tom do assistente, notificações do banco, categorias e backup.
+- Limite por categoria: Mais, Análise, "Definir limite" (ou ao editar a categoria).
+- Comunidade (quantas pessoas usam o app e "Convidar alguém"): Mais, Conquistas, Comunidade. Ela existe.
+- Ao indicar onde algo fica, escreva o nome da tela como acima (ex.: "Mais, Cartões"): o app transforma em link.`;
 
-const APP_CURTO = 'O app tem Carteira, Extrato, "+" (lançar), Simulador e Mais (Análise, Calendário, Investimentos, Contas, Cartões, Metas, Ajustes, Assistente). Perfil: tocar na foto.';
+const APP_CURTO = 'O app tem Carteira, Extrato, "+" (lançar), Simulador e Mais (Análise, Calendário, Investimentos, Contas, Cartões, Metas, Importar, Conquistas, Ajustes, Assistente). Comunidade: em Conquistas. Limite por categoria: em Análise. Perfil: tocar na foto.';
 
 function instrucao({ tom, hoje, contexto, app }) {
   return `Você é o assistente de finanças pessoais de um aplicativo chamado Vard. Vard é o nome do aplicativo, não o seu: você não tem nome, é "o assistente". Responda em português do Brasil, direto e curto (até 5 frases), sem markdown, sem tabelas. ${TOM[tom] || TOM.acolhedor}

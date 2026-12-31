@@ -2,6 +2,7 @@
 // quanto sobra de cada dinheiro (salário, vale, férias, 13º), como fica cada mês,
 // contas a pagar, metas, parcelas, "posso comprar?", médias e onde fica cada coisa
 // no app. As contas são as mesmas das telas. Sem DOM, sem gravar e sem internet.
+import { telaPedida } from './mapa.js';
 import { saldosDoMes, SALDOS } from './recebimentos.js';
 import { projecaoMensal } from './projecao.js';
 import { porCategoria } from './analise.js';
@@ -363,6 +364,8 @@ function respostaMotivo(dados, hoje, tom) {
 // ---------- Onde fica no app ----------
 
 const APP = [
+  [/(limite|teto|orcamento).*(categoria|alimentac|mercado|transporte|lazer|por mes)|categoria.*(limite|teto)|limitar (um |o )?gasto/, 'Em Mais, Análise, toque em Definir limite, escolha a categoria e o valor do mês. Ali mesmo aparece quanto já foi usado. Também dá para pôr o limite ao editar a categoria.'],
+  [/comunidade|convidar|quantas pessoas usam/, 'A Comunidade mostra quantas pessoas usam o Vard e tem o botão Convidar alguém. Fica em Mais, Conquistas, Comunidade.'],
   [/import\w*|\bofx\b|\bcsv\b|(extrato|fatura) (do|da|de|no|em) (banco|cartao|itau|nubank|inter|bradesco|santander|caixa|pdf|excel)|(sub(ir|o)|mand(ar|o)|traz(er)?|carreg(ar|o)|puxar) .*(extrato|fatura|arquivo)/, 'Em Mais, Importar, você escolhe o extrato ou a fatura que baixou do banco (OFX, CSV, Excel ou PDF). Eu separo tudo nas categorias, você confere e lança.'],
   [/(apag|exclu|delet|remov)\w* .*(cartao)/, 'Em Mais, Cartões, toque no cartão: a opção Apagar aparece embaixo.'],
   [/cadastr\w* .*cartao|(adicion|coloc|cri|inclu)\w* .*cartao|cartao novo|novo cartao/, 'Em Mais, Cartões, toque em adicionar, escolha o banco e o modelo e diga o fechamento e o vencimento da fatura.'],
@@ -423,9 +426,11 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
   const analise = analisar(t, dados, { hoje, tom });
   if (analise) return ok(...analise);
 
-  if (PERGUNTA_APP.test(t) && !/\bcomo (esta|estou|to|ta|vai|vou|fica|ficam|anda|foi|fui|sera)\b/.test(t)) {
+  const tela = telaPedida(t);
+  if ((PERGUNTA_APP.test(t) || tela || /comunidade|limite (de|por|da|na|numa?) ?categoria/.test(t)) && !/\bcomo (esta|estou|to|ta|vai|vou|fica|ficam|anda|foi|fui|sera)\b|\bquanto\b/.test(t)) {
     const r = APP.find(([re]) => re.test(t));
     if (r) return ok('app', r[1]);
+    if (tela) return ok('app', `Fica em ${tela.caminho}: é lá que estão ${tela.diz}.`);
   }
   const comprar = /(posso|consigo|devo|da (pra|para)|vale a pena|compensa|cabe|se eu) .*(compr|pagar|parcel|gastar|troc|fazer|assinar|viaj|um\b|uma\b)|\bcabe\b/.test(t);
   if (comprar && lerValor(t)) return ok('comprar', respostaComprar(t, dados, hoje, tom));

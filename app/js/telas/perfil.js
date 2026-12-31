@@ -152,7 +152,8 @@ export function telaPerfil(todos, hoje = new Date()) {
     </button>
     ${dados.perfil.norte?.guia ? (faltaPin() ? html`
     <div class="per-guia"><p>Falta só criar o seu PIN.</p>
-      <button type="button" class="botao botao--branco botao--p" data-criar-pin><span class="rot">Criar PIN</span></button></div>` : '') : html`
+      <button type="button" class="botao botao--branco botao--p" data-criar-pin><span class="rot">Criar PIN</span></button>
+      <button type="button" class="botao botao--fantasma botao--p" data-sem-pin><span class="rot">Não mostrar de novo</span></button></div>` : '') : html`
     <div class="per-guia"><p>${salarioVigente(dados.perfil, quando.getFullYear(), quando.getMonth()) > 0 ? 'Confira seus dados em um minuto para os cálculos saírem certos.' : 'Preencha o básico e o Vard calcula o que cai em cada mês.'}</p>
       <button type="button" class="botao botao--branco botao--p" data-guia><span class="rot">Começar</span></button></div>`}
     <div class="col"><section class="per-bloco">
@@ -281,7 +282,8 @@ const FOLHAS = {
     <p class="suave pequeno">O Sincerão zoa e fala palavrão. Dá para trocar depois em Ajustes.</p>`, op),
   pin: (_d, _h, op) => folhaForm('pin', 'Crie seu PIN', html`
     <p>São ${TAMANHO} números para confirmar o que é importante, como apagar a conta.</p>
-    <p class="suave pequeno">Ele fica só neste aparelho. Se quiser que o Vard também peça o PIN para abrir, ligue em Ajustes.</p>`, { ...op, botao: 'Criar PIN' }),
+    <p class="suave pequeno">Ele fica só neste aparelho. Se quiser que o Vard também peça o PIN para abrir, ligue em Ajustes.</p>
+    <button type="button" class="botao botao--vidro" data-pular-pin><span class="rot">Pular</span></button>`, { ...op, botao: 'Criar PIN' }),
 };
 const DICA_INSALUBRIDADE = 'Calculada sobre o salário mínimo.';
 // O regime vem primeiro: é ele que decide o resto.
@@ -512,7 +514,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   /** Primeira visita: a tela escurece e só o convite (texto e botão) fica em destaque. */
   function convidar() {
     const texto = raiz.querySelector('.per-guia p')?.textContent;
-    try { if (!texto || sessionStorage.getItem('norte:foco-guia')) return; sessionStorage.setItem('norte:foco-guia', '1'); } catch { return; }
+    try { if (!texto || sessionStorage.getItem('norte:foco-guia') || localStorage.getItem('norte:foco-guia')) return; sessionStorage.setItem('norte:foco-guia', '1'); } catch { return; }
     const foco = document.createElement('div');
     foco.className = 'per-foco';
     foco.setAttribute('role', 'dialog');
@@ -525,7 +527,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
     addEventListener('hashchange', sair);
     foco.addEventListener('click', (e) => {
       if (e.target.closest('[data-comecar]')) { abrirPasso(0); sair(); }
-      else if (e.target.closest('[data-depois]')) sair();
+      else if (e.target.closest('[data-depois]')) { try { localStorage.setItem('norte:foco-guia', '1'); } catch { /* sem armazenamento */ } sair(); }
     });
     document.body.append(foco);
     foco.querySelector('[data-comecar]').focus({ preventScroll: true });
@@ -679,6 +681,8 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
       abrir(folhaDesconto(lista.find((y) => y.id === d.desconto), lista, hoje, inicio()), 'Desconto');
     } else if (b.hasAttribute('data-pessoa')) abrir(folhaPessoa(dados), 'Você');
     else if (b.hasAttribute('data-guia')) abrirPasso(0);
+    else if (b.hasAttribute('data-pular-pin')) { avisar(pronto(), 'sucesso'); folha?.fechar(); }
+    else if (b.hasAttribute('data-sem-pin')) { marcarFaltaPin(false); renderizar(); avisar('Tudo bem. O PIN continua em Ajustes, quando quiser.'); }
     else if (b.hasAttribute('data-criar-pin')) { if (await criarPin()) { avisar('PIN criado.', 'sucesso'); renderizar(); } }
     else if (b.hasAttribute('data-sair-conta')) { if (!faltaInternet('Sem internet não daria para entrar de novo. Saia quando ela voltar.')) sair(); }
     else if (b.hasAttribute('data-confirmar-email')) {

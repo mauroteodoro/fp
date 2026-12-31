@@ -470,6 +470,10 @@ const semAcentoFixo = (t) => [...t].map((c) => { const s = chave(c); return s.le
 const CONTEXTO = /(?:conta|plano|fatura|recarga|chip|celular|loja|lojas|posto|passagem|voo|internet|assinatura|compra|curso|mercado|supermercado|aluguel)(?: (?:da|do|de|na|no|pela|pelo))? $/;
 // "Claro celular", "Vivo Fibra": o serviço depois do nome também diz que é a operadora
 const OPERADORAS = new Set(['claro', 'vivo', 'tim', 'oi']);
+// "Claude Pro", "Max família": o plano depois do nome, no começo, diz que é o serviço
+const PLANO = /^ (?:pro|plus|premium|max|ai|plano|mensal|anual|familia|familiar|individual|assinatura)(?![a-z0-9])/;
+// o console leva o logo de quem faz o jogo: "PlayStation 5" é PlayStation
+const DA_LINHA = { 'playstation-4': 'playstation', 'playstation-5': 'playstation', 'xbox-series-s': 'xbox', 'xbox-series-x': 'xbox', 'nintendo-switch': 'nintendo' };
 const SERVICO = /^ (?:celular|movel|internet|fibra|controle|pos|pre|residencial|tv|recarga)(?![a-z0-9])/;
 
 // "fogão Consul", "tênis Puma": o item antes diz que é a marca
@@ -487,7 +491,7 @@ export function marcasEm(texto) {
     const de = x.index, ate = de + x[0].length;
     if (!achou) continue;
     const sozinha = original.trim().length === x[0].length;
-    if (achou.ambigua && !sozinha && !(x[0] === '99' ? corrida99(t.slice(0, de), t.slice(ate)) : CONTEXTO.test(t.slice(0, de)) || (OPERADORAS.has(achou.marca.id) && SERVICO.test(t.slice(ate))) || (achou.marca.tipo === 'fabricante' && ITEM.test(t.slice(0, de)) && !/\bcor $/.test(t.slice(0, de))))) continue;
+    if (achou.ambigua && !sozinha && !(x[0] === '99' ? corrida99(t.slice(0, de), t.slice(ate)) : CONTEXTO.test(t.slice(0, de)) || (OPERADORAS.has(achou.marca.id) && SERVICO.test(t.slice(ate))) || (!de && achou.marca.tipo === 'empresa' && PLANO.test(t.slice(ate))) || (achou.marca.tipo === 'fabricante' && ITEM.test(t.slice(0, de)) && !/\bcor $/.test(t.slice(0, de))))) continue;
     achadas.push({ marca: achou.marca, escrita: achou.escrita, de, ate });
   }
   return achadas;
@@ -495,8 +499,13 @@ export function marcasEm(texto) {
 
 /** A marca de um lançamento, ou null. `tipo: 'empresa'` deixa de fora fabricantes e modelos. */
 export function acharMarca(texto, { tipo } = {}) {
-  const lista = marcasEm(texto).filter((x) => !tipo || x.marca.tipo === tipo);
-  return lista.sort((a, b) => (b.ate - b.de) - (a.ate - a.de))[0]?.marca || null;
+  const todas = marcasEm(texto);
+  const maior = (l) => l.sort((a, b) => (b.ate - b.de) - (a.ate - a.de))[0]?.marca || null;
+  const achada = maior(todas.filter((x) => !tipo || x.marca.tipo === tipo));
+  if (achada || tipo !== 'empresa') return achada;
+  // sem loja na frase, o console diz de quem é
+  const id = todas.map((x) => DA_LINHA[x.marca.id]).find(Boolean);
+  return MARCAS.find((m) => m.tipo === 'empresa' && m.id === id) || null;
 }
 
 /** Escreve cada marca do jeito dela: "geladeira eletrolux" → "geladeira Electrolux". */

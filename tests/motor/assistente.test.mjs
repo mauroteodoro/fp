@@ -94,3 +94,12 @@ test('sincerão é sério: sem palavrão, gíria nem exclamação', () => {
     assert.ok(frasesDoTom('acolhedor', chave).length, chave);
   }
 });
+
+test('perguntas sobre o app dizem onde fica, inclusive Comunidade e limite por categoria', async () => {
+  const { responder } = await import('../../app/js/motor/assistente.js');
+  const { telaDaResposta } = await import('../../app/js/motor/mapa.js');
+  const vazio = { lancamentos: [], perfil: {}, contas: [{ id: 'c', nome: 'Carteira', banco: 'carteira' }], cartoes: [], orcamentos: {}, metas: [] };
+  for (const [pergunta, hash] of [['como coloco limite numa categoria?', '#/analise'], ['onde fica a comunidade?', '#/comunidade'], ['onde vejo meus cartões?', '#/cartoes'], ['cadê as metas', '#/metas']]) {
+    assert.equal(telaDaResposta(responder(pergunta, vazio).texto)?.hash, hash, pergunta);
+  }
+});

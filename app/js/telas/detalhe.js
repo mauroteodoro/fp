@@ -39,6 +39,7 @@ function detalhe(l, dados) {
     ['Parcela', l.totalParcelas ? `${l.parcelaAtual} de ${l.totalParcelas}` : null],
     ['Repete', l.isRecorrente ? (l.encerradoEm ? `Até ${ultimoMesDaFixa(l.encerradoEm)}` : 'Todo mês') : null],
     ['Pago em', l._pago && typeof pagoEm === 'string' && pagoEm.includes('/') ? pagoEm : null],
+    ['Loja', l.loja],
     ['Observação', l.observacao],
   ].filter(([, v]) => v);
   const doTrabalho = l._receita ? entradasDoTrabalho(dados, estado.ano, estado.mes).lista.find((r) => r.lancados.some((x) => String(x.id) === String(l.id))) : null;

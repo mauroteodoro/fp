@@ -1,11 +1,14 @@
 // Análise: visual do mês e do ano. Rosca e barras por categoria (cada uma com seu
 // ícone), hábitos que pesam (delivery, combustível…), maiores gastos, colunas do
 // ano e o andamento das metas. Toque numa categoria para ver os gastos dela.
-import { html, montar, seguro } from '../ui/dom.js';
+import { html, montar, seguro, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, animarContagens } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
-import { topoFolha } from '../ui/campos.js';
+import { topoFolha, folhaForm, campoMoeda, campoLista } from '../ui/campos.js';
+import { statusOrcamentos, definirTeto } from '../motor/mes.js';
+import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
+import { gravarRaiz } from '../dados/gravacao.js';
 import { resumoDoMes, resumoDoAno, porCategoria, porTipo, habitos, variacao, ritmoDoMes } from '../motor/analise.js';
 import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
 import { CORES } from '../ui/cores-categorias.js';
@@ -81,6 +84,40 @@ function blocoMetas(dados, hoje) {
     : html`<p class="suave pequeno">Nenhuma meta ainda.</p>`}</section>`;
 }
 
+/** Quanto de cada limite já foi neste mês. Tocar numa linha muda o limite. */
+function blocoLimites(dados) {
+  const { itens } = statusOrcamentos(dados.orcamentos, dados.lancamentos, visao.ano, visao.mes);
+  return html`<section class="ana-bloco"><header class="ana-bloco__topo"><h2>Limite por categoria</h2><button type="button" class="ini-mais" data-limite="">Definir limite</button></header>
+    ${itens.length ? html`<ul class="ana-limites">${itens.map((x) => html`<li><button type="button" data-limite="${x.cat}">
+      <span><b>${x.cat}</b><small>${valor(x.gasto)} de ${valor(x.teto)}</small></span>
+      <em class="${x.gasto > x.teto + 0.005 ? 'sai' : ''}">${x.gasto > x.teto + 0.005 ? html`Passou ${valor(x.gasto - x.teto)}` : html`Restam ${valor(x.teto - x.gasto)}`}</em>
+      <span class="ini-meta__barra" aria-hidden="true"><i class="${x.pct > 100 ? 'ana-limites--passou' : ''}" style="width:${Math.min(100, x.pct).toFixed(1)}%"></i></span></button></li>`)}</ul>`
+    : html`<p class="suave pequeno">Escolha quanto quer gastar por mês em uma categoria, como Alimentação, e acompanhe aqui.</p>`}</section>`;
+}
+
+function abrirLimite(dados, categoria, aoSalvar) {
+  const nomes = categorias.map((c) => c.nome).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const atual = categoria || nomes[0];
+  const folha = abrirFolha(folhaForm('limite', 'Limite por categoria', html`
+    ${campoLista('categoria', 'Categoria', nomes.map((n) => [n, n]), atual)}
+    ${campoMoeda('limite', 'Limite por mês', dados.orcamentos?.[atual], { dica: 'Deixe em branco para tirar o limite.' })}`), { rotulo: 'Limite' });
+  const form = folha.corpo.querySelector('form');
+  form.elements.categoria.addEventListener('change', () => {
+    const v = dados.orcamentos?.[form.elements.categoria.value];
+    form.elements.limite.value = v ? formatarNumero(v) : '';
+  });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nome = form.elements.categoria.value, v = paraNumero(form.elements.limite.value || '0');
+    try {
+      await gravarRaiz(dados, { orcamentos: definirTeto(dados.orcamentos, nome, v) });
+      avisar(v > 0 ? `Limite de ${nome} salvo.` : `${nome} ficou sem limite.`, 'sucesso');
+      folha.fechar();
+      aoSalvar();
+    } catch (erro) { console.error('Vard: limite', erro); avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro'); }
+  });
+}
+
 const navegar = (rotulo) => html`<div class="ext-mes" role="group" aria-label="Período">
   <button type="button" class="ext-mes__seta" data-passo="-1" aria-label="Anterior">${icone('voltar', 20)}</button>
   <span class="ext-mes__nome" aria-live="polite">${rotulo}</span>
@@ -101,7 +138,7 @@ function telaDoMes(dados, hoje, metas) {
     ${porVir > 0.005 ? html`<a class="ana-por-vir" href="#/ritmo"><span class="rot">${valor(porVir)} ainda a vencer</span>${icone('seta', 14)}</a>` : ''}</div>
   ${cats.length ? html`
     <section class="ana-bloco ana-bloco--graf">${rosca(cats)}<div class="ana-lista">${listaCategorias(cats)}${semCategoria(dados, cats)}</div></section>` : vazio('Nenhum gasto lançado neste mês.')}</div>
-  <div class="col col--b">${cats.length ? html`${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
+  <div class="col col--b">${blocoLimites(dados)}${cats.length ? html`${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
     ${maiores(r.saidas)}` : ''}${metas}</div>`;
 }
 
@@ -164,9 +201,10 @@ export function montarAnalise(alvo, dados, { mesAtual = false } = {}) {
   alvo.replaceChildren(raiz);
   const renderizar = () => { montar(raiz, telaAnalise(dados, new Date())); animarContagens(raiz); };
   raiz.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-arrumar],[data-modo],[data-passo],[data-coluna],[data-cat],[data-habito]');
+    const b = e.target.closest('[data-limite],[data-arrumar],[data-modo],[data-passo],[data-coluna],[data-cat],[data-habito]');
     if (!b) return;
     if ('arrumar' in b.dataset) { irArrumar(); return; }
+    if ('limite' in b.dataset) { abrirLimite(dados, b.dataset.limite, renderizar); return; }
     const { modo, passo, coluna, cat, habito } = b.dataset;
     if (modo) visao.modo = modo;
     else if (passo) {

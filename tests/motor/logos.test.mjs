@@ -75,3 +75,8 @@ test('a empresa escrita leva à categoria certa, mesmo com nome parecido no hist
   assert.equal(cat('99Pop'), 'Transporte/Aplicativo');
   assert.equal(cat('Uber Eats'), 'Alimentação/Delivery');
 });
+
+test('o nome completado não perde a marca', async () => {
+  const { acharMarca } = await import('../../app/js/motor/marcas.js');
+  for (const [dito, id] of [['PlayStation 5', 'playstation'], ['PS5', 'playstation'], ['Claude Pro', 'claude'], ['PS5 na Amazon', 'amazon']]) assert.equal(acharMarca(dito, { tipo: 'empresa' })?.id, id, dito);
+});

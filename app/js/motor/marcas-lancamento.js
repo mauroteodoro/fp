@@ -5,11 +5,11 @@ import { acharMarca } from './marcas.js';
 
 const guardadas = new Map(); // as listas redesenham muito; a mesma frase dá sempre a mesma marca
 export function marcaDoLancamento(l) {
-  const descricao = String(l.descricaoOriginal || l.descricao || ''), observacao = String(l.observacao || '');
-  const chave = `${descricao}\n${observacao}`;
+  const descricao = String(l.descricaoOriginal || l.descricao || ''), observacao = String(l.observacao || ''), loja = String(l.loja || '');
+  const chave = `${loja}\n${descricao}\n${observacao}`;
   if (!guardadas.has(chave)) {
     if (guardadas.size > 3000) guardadas.clear();
-    guardadas.set(chave, acharMarca(descricao, { tipo: 'empresa' }) || acharMarca(observacao, { tipo: 'empresa' }) || null);
+    guardadas.set(chave, acharMarca(loja, { tipo: 'empresa' }) || acharMarca(descricao, { tipo: 'empresa' }) || acharMarca(observacao, { tipo: 'empresa' }) || null);
   }
   return guardadas.get(chave);
 }

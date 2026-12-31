@@ -38,7 +38,7 @@ export function buscarLancamentos(lancamentos, texto, hoje = new Date()) {
   const achados = [];
   for (const l of lancamentos) {
     if (l.ocultoExtrato || l.isAjuste) continue;
-    const nome = semAcento(l.descricao), obs = semAcento(l.observacao);
+    const nome = semAcento(`${l.descricao || ''}${l.loja ? ` ${l.loja}` : ''}`), obs = semAcento(l.observacao);
     const tudo = `${nome} ${obs} ${semAcento(l.categoria)} ${semAcento(l.subcategoria)}`;
     if (!termos.every((t) => tudo.includes(t))) continue;
     let ano, mes, data;

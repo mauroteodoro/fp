@@ -174,9 +174,9 @@ test('pagar a fatura continua sendo dívida, e sai da conta', () => {
   assert.deepEqual([f.descricao, f.categoria, f.subcategoria, f.forma === 'credito', f.contaId], ['Fatura do cartão', 'Pagto. Dívida', 'Cartão de Crédito', false, 'i']);
 });
 
-test('datas ditas com nome não viram descrição, e a observação sai em tópicos', () => {
+test('datas ditas com nome não viram descrição, e a observação sai em frases', () => {
   const f = (t) => { const x = doc(t); return [x.descricao, x.valor, x.dataLancamento, x.vencimento, x.pago, x.forma, x.contaId, x.observacao]; };
-  const obs = '• Ida à casa da Isa\n• Natal na casa do tio Rubens\n• Pagamento para a mãe';
+  const obs = 'Ida à casa da Isa. Natal na casa do tio Rubens. Pagamento para a mãe.';
   const certo = ['Combustível', 14, '24/12/2026', '25/12/2026', false, 'pix', 'i', obs];
   const comeco = 'combustível, R$ 14, data da compra, 24 de dezembro, data de vencimento, 25 de dezembro, ainda não paguei. Será no Pix, conta Itaú. Coloque nas observações: ';
   for (const o of ['ida à casa da Isa, ponto final. Natal na casa do tio Rubens, ponto final. Pagamento para a mãe.',
@@ -200,4 +200,21 @@ test('frase escrita tudo junto ou com espaço invisível volta a ter espaços', 
   assert.equal(desgrudar('gastei50reaisnomercado'), 'gastei 50 reais no mercado');
   assert.equal(desgrudar('Cartão\u200bTeste'), 'Cartão Teste');
   assert.equal(desgrudar('PlayStation5'), 'PlayStation5');
+});
+
+test('parcelas já pagas, parcela inicial e vencimento ditos na frase', () => {
+  const contas = [...dados.contas, { id: 'i', nome: 'Itaú', banco: 'itau' }];
+  const f = entenderFala('geladeira nova de três mil e seiscentos reais, parcelada em quarenta e oito vezes, no débito da conta do Itaú, já paguei as nove primeiras, registra a partir da décima parcela, vencendo todo dia dez a partir de 10/01/2027', { ...dados, contas }, new Date(2026, 11, 31));
+  assert.deepEqual([f.descricao, f.valor, f.tipo, f.parcelas, f.parcelaAtual, f.pagas, f.dataLancamento, f.vencimento, f.forma, f.contaId],
+    ['Geladeira nova', 3600, 'A Prazo', 48, 1, [1, 2, 3, 4, 5, 6, 7, 8, 9], '10/04/2026', '10/04/2026', 'debito', 'i']);
+  const terceira = entenderFala('bicicleta 2400 reais em 12 vezes, começando na terceira parcela', dados, new Date(2026, 11, 31));
+  assert.deepEqual([terceira.descricao, terceira.parcelaAtual, terceira.pagas], ['Bicicleta', 3, undefined]);
+});
+
+test('o valor não vaza para a descrição e a loja vai para o campo dela', () => {
+  assert.equal(falar('taxa de obra 1250 R$ 1.250 no pix').descricao, 'Taxa de obra');
+  assert.equal(falar('bicicleta ergométrica de 1200 reais, começando dia 10').descricao, 'Bicicleta ergométrica');
+  const loja = falar('fone de ouvido 200 reais na Magazine Luiza no pix');
+  assert.deepEqual([loja.descricao, loja.loja], ['Fone de ouvido', 'Magazine Luiza']);
+  assert.equal(falar('mouse 80 reais para o trabalho').categoria, 'Trabalho');
 });

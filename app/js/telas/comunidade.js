@@ -32,7 +32,7 @@ const contagem = (c) => html`<div class="com-conta">
     <p class="com-conta__n"><span>Já somos</span><b data-total>${num(c.total)}</b><span>${c.total === 1 ? 'pessoa no Vard' : 'pessoas no Vard'}</span></p>
   </div>
   <div class="com-fatos">
-    ${c.lugar ? html`<p><b>${c.lugar}ª</b><span>pessoa a chegar foi você, em ${mesDe(c.desde)}. A pedra dourada é a sua.</span></p>` : ''}
+    ${c.lugar ? html`<p><b>${icone('pagar', 22)}</b><span>Você faz parte desde ${mesDe(c.desde)}. A pedra dourada é a sua.</span></p>` : ''}
     <p><b>${num(c.novas)}</b><span>${c.novas === 1 ? 'chegou' : 'chegaram'} nos últimos 30 dias.</span></p>
   </div>`;
 
@@ -189,16 +189,27 @@ function abrirPessoa(p, espera, aoMudar) {
 
 // ---------- A tela ----------
 
+/** O próximo passo de quem vê: chamar alguém. Só o endereço do app vai junto, nada da pessoa. */
+async function convidar() {
+  const url = new URL('./', location.href.split('#')[0]).href;
+  try {
+    if (navigator.share) await navigator.share({ title: 'Vard', text: 'Estou organizando meu dinheiro no Vard. É grátis.', url });
+    else { await navigator.clipboard.writeText(url); avisar('Link copiado. É só mandar para quem quiser.', 'sucesso'); }
+  } catch (e) { if (e?.name !== 'AbortError') avisar(`O endereço é ${url}`); }
+}
+
 export function montarComunidade(alvo) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
   montar(raiz, html`<section class="extrato com">
     <header class="extrato__topo"><h1 class="extrato__titulo">Comunidade</h1></header>
     <div class="com-todos" data-todos></div>
+    <button type="button" class="botao botao--branco com-convite" data-convidar><span class="rot">Convidar alguém</span></button>
     <button type="button" class="com-recado" data-recado><span><b>Teve um problema ou uma ideia?</b><small>Conte sem se identificar</small></span>${icone('seta', 16)}</button>
     <section class="com-controle" data-recados hidden></section>
     <section class="com-controle" data-controle hidden></section>
   </section>`);
+  raiz.querySelector('[data-convidar]').addEventListener('click', convidar);
   const todos = raiz.querySelector('[data-todos]');
   const area = raiz.querySelector('[data-controle]');
   let pessoas = [], espera = 0;

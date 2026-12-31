@@ -83,3 +83,13 @@ ul.ana-tipos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margi
 .ana-vazio { display: grid; justify-items: center; gap: 10px; padding: 34px 10px; color: var(--texto-2); text-align: center; }
 .ana-parada *, .ana-parada .ana-arco { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .analise * { animation: none !important; } }
+
+/* limite por categoria */
+.ana-limites { list-style: none; display: grid; gap: 4px; }
+.ana-limites button { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; padding: 10px 0; text-align: left; }
+.ana-limites button > span:first-child { display: grid; min-width: 0; }
+.ana-limites b { font-weight: 500; }
+.ana-limites small { color: var(--texto-2); font-size: 13px; }
+.ana-limites em { font-style: normal; font-size: 13px; white-space: nowrap; }
+.ana-limites .ini-meta__barra { grid-column: 1 / -1; }
+.ana-limites i.ana-limites--passou { background: var(--perda); }

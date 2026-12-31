@@ -48,6 +48,8 @@ export function montarConquistas(alvo, dados) {
           <small>Faltam ${num(p.falta)} para o nível ${p.nivel + 1}</small></div>
       </div>
 
+      <a class="com-recado cq-comunidade" href="#/comunidade"><span><b>Comunidade</b><small>Quantas pessoas usam o Vard, e convide alguém</small></span>${icone('seta', 16)}</a>
+
       ${desafios.length ? html`<section class="cq-bloco">
         <h2 class="cat-sub">Próximos desafios</h2>
         <ul class="cq-desafios">${desafios.map((c) => html`<li><span class="cq-desafios__ic" aria-hidden="true">${icone(c.simbolo, 20)}</span>

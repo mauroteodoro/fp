@@ -92,7 +92,7 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
     transacaoId: idBase, dataLancamento, descricaoOriginal: f.descricao, descricao: f.descricao,
     categoria: f.categoria, subcategoria: f.subcategoria || '', contaId: f.contaId || 'c_padrao',
     tipo, natureza: nat, compoeResumo: nat === 'Receita' ? !!f.compoeResumo : false,
-    observacao: f.observacao || '', anexo: f.anexo ?? null,
+    observacao: f.observacao || '', anexo: f.anexo ?? null, ...(f.loja ? { loja: String(f.loja).trim() } : {}),
   };
   // Como foi pago (campos só do Norte).
   if (nat !== 'Receita' && f.forma) Object.assign(comum, { forma: f.forma, cartaoId: f.cartaoId || '' });
@@ -178,7 +178,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
     Object.assign(d, {
       descricaoOriginal: f.descricao, descricao: f.descricao, valor: nv.toFixed(2), dataLancamento: compra,
       vencimento: normalizarData(venc), categoria: f.categoria ?? d.categoria, subcategoria: f.subcategoria ?? d.subcategoria,
-      origem: origemDoLancamento(venc, perfil, d.natureza, origemManual), observacao: f.observacao ?? '',
+      origem: origemDoLancamento(venc, perfil, d.natureza, origemManual), observacao: f.observacao ?? '', ...(f.loja !== undefined && (f.loja || d.loja) ? { loja: String(f.loja).trim() } : {}),
       contaId, anexo: d.anexo ?? null,
     });
     if (d.isRecorrente) {
@@ -209,7 +209,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
     const d = structuredClone(orig);
     Object.assign(d, {
       descricaoOriginal: f.descricao, descricao: f.descricao, dataLancamento: compra, categoria: f.categoria ?? d.categoria,
-      subcategoria: f.subcategoria ?? d.subcategoria, observacao: f.observacao ?? '', contaId,
+      subcategoria: f.subcategoria ?? d.subcategoria, observacao: f.observacao ?? '', ...(f.loja !== undefined && (f.loja || d.loja) ? { loja: String(f.loja).trim() } : {}), contaId,
       anexo: item.anexo ?? null,
     });
     if (String(d.id) === String(item.id)) pagouEm(d);
