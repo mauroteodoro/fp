@@ -1,11 +1,12 @@
 // A conversa com o assistente, numa folha. Entende no aparelho
 // (motor/assistente.js); o que ele não souber vai para a IA (dados/ia.js), a não ser
 // que a pessoa a desligue em Ajustes. Nada é gravado sem o toque em Confirmar.
+import { comPonto } from '../motor/observacao.js';
 import { telaDaResposta } from '../motor/mapa.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { semInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
-import { abrirFolha } from '../ui/folha.js';
+import { abrirFolha, fecharFolha } from '../ui/folha.js';
 import { topoFolha, botaoFechar } from '../ui/campos.js';
 import { valoresOcultos } from '../ui/valores.js';
 import { responder, rascunho, descreverRascunho, semCartao, falar, dinheiro, SUGESTOES } from '../motor/assistente.js';
@@ -224,6 +225,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     conversa.ctx = r.ctx || {};
     // a IA refez o que estava esperando a confirmação, ou a pessoa disse o mesmo lançamento de novo, com outras palavras
     if (mesa && ((r.rascunho && mesa.rascunho && (!r.doApp || r.rascunho.valor === mesa.rascunho.valor)) || (r.proposta && r.proposta.id === mesa.pendente?.id))) trocar();
+    if (r.rascunho?.observacao) r.rascunho.observacao = comPonto(r.rascunho.observacao);
     dizer({ texto: r.texto, rascunho: r.rascunho, proposta: r.proposta, pergunta: r.doApp && !r.conversa ? texto : '' });
     terminar();
   }
@@ -286,7 +288,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     aoClicar: (e) => {
       // o link da resposta: sai da conversa e abre a tela
       const atalhoTocado = e.target.closest('[data-atalho]');
-      if (atalhoTocado) { e.preventDefault(); folha.fechar(); location.hash = atalhoTocado.getAttribute('href'); return; }
+      if (atalhoTocado) { e.preventDefault(); fecharFolha(true); location.hash = atalhoTocado.getAttribute('href'); return; }
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.uso) {

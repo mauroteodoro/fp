@@ -769,6 +769,12 @@ function comParcelas(f, p, dados, hoje) {
   return { ...f, dataLancamento: data, vencimento: data, primeira: true, pago: false, parcelaAtual: pagas ? 1 : k, ...(pagas ? { pagas: Array.from({ length: pagas }, (_, i) => i + 1) } : {}) };
 }
 
+/** Lojas que vendem de tudo: ditas junto do produto, são a loja, com ou sem "na". */
+const VAREJO = /^(amazon|mercado livre|casas bahia|magazine luiza|magalu|americanas|shopee|aliexpress|shein|fast shop|kabum|ponto|ponto frio|leroy merlin)$/;
+const varejoEm = (texto) => marcasEm(texto).find((x) => VAREJO.test(semAcento(x.marca.nome)));
+/** A loja citada na observação, para o campo Loja que ficou vazio. */
+export const lojaNaObservacao = (texto) => varejoEm(String(texto || ''))?.escrita || '';
+
 /** "na Amazon", "pela Magazine Luiza": a loja tem campo próprio e sai do nome. */
 function separarLoja(texto, contas) {
   const bancos = new Set(bancosCitaveis(contas).map(([, b]) => semAcento(b.nome)));
@@ -776,6 +782,12 @@ function separarLoja(texto, contas) {
     if (x.marca.tipo !== 'empresa' || bancos.has(semAcento(x.escrita))) continue;
     const antes = texto.slice(0, x.de).match(/(?<![\p{L}\p{N}])(?:n[ao]s?|pel[ao]|da loja|do site|na loja|no site)\s+$/iu);
     if (antes) return { loja: x.escrita, resto: `${texto.slice(0, antes.index)} | ${texto.slice(x.ate)}` };
+  }
+  // "PS5 Amazon", "geladeira 2000 Casas Bahia": sobrando o produto, o produto é o nome
+  const x = varejoEm(texto);
+  if (x && !bancos.has(semAcento(x.escrita))) {
+    const resto = `${texto.slice(0, x.de)} | ${texto.slice(x.ate)}`;
+    if (descricaoDe(semConversaFiada(resto), contas)) return { loja: x.escrita, resto };
   }
   return { loja: '', resto: texto };
 }
@@ -813,7 +825,8 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
   const divida = !receita && falaDeDivida(t);
   let forma = /\bpix\b/.test(t) ? 'pix' : /\bdebito\b/.test(t) ? 'debito' : /\bcredito\b/.test(t) ? 'credito' : /\bem dinheiro\b|\bno dinheiro\b/.test(t) ? 'dinheiro' : /\bcartao\b|parcelad/.test(t) ? 'credito' : '';
   const cat = categoriaDita(t, dados);
-  const semCat = cat ? `${original.slice(0, cat.de)} | ${original.slice(cat.ate)}` : original;
+  // "PS5" é o PlayStation 5: o nome inteiro traz a categoria e o logo certos
+  const semCat = (cat ? `${original.slice(0, cat.de)} | ${original.slice(cat.ate)}` : original).replace(/(?<![\p{L}\p{N}])ps ?([45])(?![\p{L}\p{N}])/giu, 'PlayStation $1');
   // pagar a fatura não é comprar no crédito: o dinheiro sai da conta
   if (divida && forma === 'credito') forma = '';
   // "em 12 vezes no Nubank": parcelou no banco em que tem cartão
@@ -833,7 +846,7 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
   const principal = comeco !== descricao && sugerirCategoria(comeco, { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita });
   const f = rascunho(dados, {
     natureza: receita ? 'Receita' : 'Despesa', descricao, valor: v?.valor, forma, observacao: escreverObservacao(observacao),
-    ...(cat ? { categoria: cat.categoria, subcategoria: cat.subcategoria || undefined } : trabalho ? { categoria: 'Trabalho', subcategoria: '' } : principal || {}), loja,
+    ...(cat ? { categoria: cat.categoria, subcategoria: cat.subcategoria || undefined } : trabalho ? { categoria: 'Trabalho', subcategoria: '' } : principal || {}), loja: loja || (receita ? '' : lojaNaObservacao(observacao)),
     data: quando ? dataBR(quando) : '', primeira: !!venc?.primeira, tipoValor: v?.parcela ? 'parcela' : 'total',
     vencimento: venc?.data, pago: naoPago ? false : /\bja (paguei|recebi|(foi |esta |ta )?pag[oa])\b/.test(t) ? true : null,
     parcelas: parc?.[1], fixa: /todo mes|por mes|mensal|\bfix[oa]\b/.test(t),

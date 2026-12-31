@@ -248,3 +248,4 @@
 .busca__telas .busca__tela--1 a { background: var(--sutil-forte); border-radius: 14px; }
 .ini-conta-titulo { margin: 16px 0 0; font-size: 14px; font-weight: 500; }
 .ini-conta-mes__total { border-top: 1px solid var(--borda); font-weight: 600; }
+.dica__link { padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; color: var(--texto); font: inherit; }

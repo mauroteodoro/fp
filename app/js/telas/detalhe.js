@@ -11,6 +11,7 @@ import { logoDoLancamento } from '../ui/logo-marca.js';
 import { listaDeCategorias } from '../dados/categorias.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { estado } from '../ui/estado.js';
+import { dataDoPagamento } from '../motor/acoes.js';
 import { nomeMes, chaveMesCompacta } from '../motor/datas.js';
 import { origemDoLancamento } from '../motor/calendario.js';
 import { alternarPago, podeAlternarPago } from '../motor/acoes.js';
@@ -29,7 +30,6 @@ function ultimoMesDaFixa(encerradoEm) {
 function detalhe(l, dados) {
   const conta = dados.contas.find((c) => c.id === l.contaId)?.nome;
   const origem = l.isAjuste ? null : (l.origem || origemDoLancamento(l.vencimento, dados.perfil, l.natureza || l.tipo));
-  const pagoEm = l.isRecorrente ? l.pagamentos?.[chaveMesCompacta(estado.ano, estado.mes)] : l.dataPagamento;
   const campos = [
     ['Vencimento', l.vencimento],
     ['Conta', conta],
@@ -38,7 +38,7 @@ function detalhe(l, dados) {
     ['Sai de', l._receita ? null : origem],
     ['Parcela', l.totalParcelas ? `${l.parcelaAtual} de ${l.totalParcelas}` : null],
     ['Repete', l.isRecorrente ? (l.encerradoEm ? `Até ${ultimoMesDaFixa(l.encerradoEm)}` : 'Todo mês') : null],
-    ['Pago em', l._pago && typeof pagoEm === 'string' && pagoEm.includes('/') ? pagoEm : null],
+    ['Pago em', l._pago ? dataDoPagamento(l, chaveMesCompacta(estado.ano, estado.mes)) : null],
     ['Loja', l.loja],
     ['Observação', l.observacao],
   ].filter(([, v]) => v);

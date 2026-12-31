@@ -187,7 +187,7 @@ export const PRIVACIDADE = {
         'Apple, Google, Mozilla ou Microsoft: entrega do número no ícone do app, se você ligar essa função.',
       ],
       'O app também consulta taxas no Banco Central, sem enviar nenhum dado seu.',
-      'Se você abrir a Bolsa, em Investimentos, os gráficos são carregados pelo seu aparelho direto da TradingView, uma empresa de fora do Brasil. Ela recebe o endereço IP, o endereço da página e o papel que está no gráfico, e segue a política de privacidade dela. O Vard não envia a ela seu nome, seu e-mail nem seus registros. Os preços da B3 vêm da brapi.dev pelo nosso servidor, e ela não recebe nada seu.',
+      'Se você abrir a Bolsa, em Mercado financeiro, os gráficos são carregados pelo seu aparelho direto da TradingView, uma empresa de fora do Brasil. Ela recebe o endereço IP, o endereço da página e o papel que está no gráfico, e segue a política de privacidade dela. O Vard não envia a ela seu nome, seu e-mail nem seus registros. Os preços da B3 vêm da brapi.dev pelo nosso servidor, e ela não recebe nada seu.',
       'Esses serviços também registram dados técnicos de acesso, como endereço IP e horário, para segurança e funcionamento.',
     ]],
     ['O assistente e a sua voz', [

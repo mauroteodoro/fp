@@ -480,7 +480,7 @@
   .com-barra .barra-telas__item { height: 32px; }
 }
 @media (min-width: 1024px) and (max-width: 1240px) {
-  :root { --lado: 216px; }
+  :root { --lado: 232px; }
   .com-barra :is(.cabecalho, .extrato, .inicio, .voltar-tela, .cheg-aviso) { padding-inline: 24px; }
   .com-barra .pesq-convite { width: calc(100% - 48px); }
   .com-barra .inicio:not(.contas) .ini-hoje { gap: 24px; padding: 24px; }
