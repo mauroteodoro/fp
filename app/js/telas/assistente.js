@@ -1,6 +1,7 @@
 // A conversa com o assistente, numa folha. Entende no aparelho
 // (motor/assistente.js); o que ele não souber vai para a IA (dados/ia.js), a não ser
 // que a pessoa a desligue em Ajustes. Nada é gravado sem o toque em Confirmar.
+import { contar } from '../dados/uso.js';
 import { comPonto } from '../motor/observacao.js';
 import { telaDaResposta } from '../motor/mapa.js';
 import { html, montar, avisar } from '../ui/dom.js';
@@ -169,6 +170,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     texto = texto.trim();
     if (ocupado || !texto) return;
     ocupado = true;
+    if (!querIA) contar('acao.assistente');
     if (!querIA) conversa.falas.push({ de: 'voce', texto });
     desenhar();
     const tom = tomAtual();

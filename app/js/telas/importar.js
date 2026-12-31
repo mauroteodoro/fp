@@ -1,6 +1,7 @@
 // Importar extrato: a pessoa escolhe o arquivo do banco, o app lê aqui mesmo no aparelho,
 // diz o que entendeu e só grava depois do "Lançar". Quem lê e classifica é motor/importar;
 // aqui fica a conversa: de que conta é, o que falta dizer e o que vai entrar.
+import { contar } from '../dados/uso.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { selo } from '../ui/selo.js';
@@ -377,6 +378,7 @@ export function montarImportar(alvo, dados) {
       const duvidas = p.itens.filter((x) => x.situacao === 'novo' && !x.certo && ['gasto', 'entrada'].includes(x.oque)).length;
       const r = montarDocs(p, dados, { saldoHoje });
       await gravarMudancas(dados, { docs: r.docs, apagar: r.apagar });
+      contar('acao.importar');
       const f = em.feito;
       Object.assign(f, { novos: f.novos + r.novos, baixas: f.baixas + r.baixas, duvidas: f.duvidas + duvidas, lotes: [r.lote, ...f.lotes], ate: p.tipo === 'cartao' ? p.vencimento : p.extrato.ate });
       em.fila.shift(); em.lidos++;

@@ -1,6 +1,7 @@
 // Carteira (Fase 5): total nas contas, distribuição, cada conta com saldo e
 // previsão do mês, extrato curto por conta, e gestão das contas (criar,
 // editar, apagar, reordenar, reajustar saldo). Gravação via dados/gravacao.js.
+import { contar } from '../dados/uso.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
@@ -208,7 +209,7 @@ export function ligarCarteira(tela, dados, renderizar, signal) {
       const r = salvarConta({ id, nome: form.nome.value, banco: form.querySelector('[name=banco]:checked')?.value || bruta(id)?.banco || 'outros', saldoInicial: paraNumero(form.saldoInicial.value) }, dados.brutos.contas.length ? dados.brutos.contas : dados.contas);
       if (r.erro) { avisar(r.erro, 'erro'); return; }
       botao.disabled = true;
-      if (await salvar(() => gravarContas(dados, { docs: [r.doc] }), id ? 'Conta salva.' : 'Conta criada.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;
+      if (await salvar(() => gravarContas(dados, { docs: [r.doc] }), id ? 'Conta salva.' : 'Conta criada.')) { if (!id) contar('criar.conta'); folha?.fechar(); renderizar(); } else botao.disabled = false;
     } else if (form.dataset.formReajuste) {
       const c = conta(form.dataset.formReajuste);
       const negativo = form.querySelector('[data-sinal]').textContent === '−';

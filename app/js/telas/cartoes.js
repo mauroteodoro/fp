@@ -2,6 +2,7 @@
 // números), a tela com todos, a folha com fatura e limite e o cadastro. Os
 // mesmos cartões aparecem dentro de cada conta, no Painel. Regras em
 // motor/cartoes.js; gravação só por dados/gravacao.js.
+import { contar } from '../dados/uso.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
@@ -213,7 +214,9 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     const botao = form.querySelector('[type=submit]');
     botao.disabled = true;
     try {
+      const novo = r.lista.length > (dados.cartoes || []).length;
       await gravarRaiz(dados, { cartoes: r.lista });
+      if (novo) contar('criar.cartao');
       avisar('Cartão salvo.', 'sucesso');
       folha.fechar();
       aoMudar?.();

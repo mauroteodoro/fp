@@ -34,6 +34,7 @@ async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {})
     await ctx.route('**/cota', (r) => r.fulfill({ json: { resta: 82, geral: 90 } })); // o medidor da IA (servidor/cota.js)
     await ctx.route('**/pessoas', (r) => r.fulfill({ json: { total: 12, novas: 3, lugar: 4, desde: Date.UTC(2026, 10, 3), dono: false } })); // quem usa (servidor/pessoas.js)
     await ctx.route('**/recados', (r) => r.fulfill({ json: { ok: true, recados: [] } })); // problemas e sugestões (servidor/recados.js)
+    await ctx.route(/\/uso(\/totais)?(\?|$)/, (r) => r.fulfill({ json: { ok: true, totais: {}, teste: {} } })); // contagem de uso (servidor/uso.js)
     if (rotas) await rotas(ctx);
     // a caixa do aceite no cadastro já vem marcada nos testes (termos-pesquisa.cjs confere sem ela)
     if (marcarAceite) await ctx.addInitScript(() => new MutationObserver(() => { const c = document.querySelector('.login input[name=aceito]:not([data-visto])'); if (c) { c.dataset.visto = '1'; c.checked = true; } }).observe(document, { childList: true, subtree: true }));

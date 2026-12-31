@@ -39,6 +39,8 @@ import { montarComunidade } from './telas/comunidade.js';
 import { montarLegal, pedirAceite } from './telas/legais.js';
 import { aceitou, guardarAceite, reenviarAceite } from './dados/aceite.js';
 import { abrirPesquisa, convitePesquisa } from './telas/pesquisa.js';
+import { conviteUso } from './telas/uso.js';
+import { contar, sintonizarUso, responderUso } from './dados/uso.js';
 import { abrirRecado } from './telas/recados.js';
 import { recusarPesquisa } from './dados/pesquisa.js';
 import { pausarNumero } from './dados/numero.js';
@@ -158,6 +160,7 @@ function barra(atual) {
 
 /** O que não cabe na barra. O que é do app fica em Ajustes; o que é da pessoa, no Perfil. */
 function abrirMais() {
+  contar('tela.mais');
   // no computador, o que já está no menu do lado não se repete aqui (estilo/barras.css)
   const noLado = (ir) => (NO_LADO.some(([x]) => x === ir) || ir === 'ajustes' ? ' mais__item--no-lado' : '');
   const tile = (ir, ic, nome) => html`<button type="button" class="mais__item${noLado(ir)}" data-ir="${ir}"><span class="mais__ic" aria-hidden="true">${icone(ic, 20)}</span><span>${nome}</span></button>`;
@@ -172,7 +175,7 @@ function abrirMais() {
     aoClicar: (e) => {
       const b = e.target.closest('.mais__item');
       if (!b) return;
-      if (b.hasAttribute('data-assistente-mais')) { conversar({ sobre: true }); return; }
+      if (b.hasAttribute('data-assistente-mais')) { contar('tela.assistente'); conversar({ sobre: true }); return; }
       fecharFolha(true); // indo para outra tela, a janela sai na hora: esmaecendo, ficava por cima dela
       location.hash = `#/${b.dataset.ir}`;
     },
@@ -209,10 +212,13 @@ function guardarMes(tela) {
   else if (mesAntesDoCalendario) { Object.assign(estado, mesAntesDoCalendario); mesAntesDoCalendario = null; }
 }
 
+let telaContada = '';
 function mostrarTela() {
   if (!dadosAtuais) return;
   const atual = telaDoEndereco();
   guardarMes(atual);
+  sintonizarUso(dadosAtuais);
+  if (atual !== telaContada) { telaContada = atual; contar(`tela.${atual}`); }
   const caixa = document.createElement('div');
   const antiga = norte.querySelector(':scope > .barra-telas');
   if (antiga) { [...norte.children].forEach((el) => { if (el !== antiga) el.remove(); }); antiga.before(caixa); } else norte.replaceChildren(caixa);
@@ -252,7 +258,7 @@ function mostrarTela() {
     porAviso(caixa);
     numeroNoIcone(dadosAtuais, quantasChegaram(dadosAtuais));
     // um aviso por vez: as notificações do banco, depois pôr na tela inicial, depois a pesquisa
-    const convite = !caixa.querySelector(':scope > .cheg-aviso') && (conviteInstalar(dadosAtuais) || convitePesquisa(dadosAtuais));
+    const convite = !caixa.querySelector(':scope > .cheg-aviso') && (conviteInstalar(dadosAtuais) || convitePesquisa(dadosAtuais) || conviteUso(dadosAtuais));
     if (convite) caixa.insertAdjacentHTML('afterbegin', convite.__html);
   }
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
@@ -339,12 +345,14 @@ norte.addEventListener('click', (e) => {
   if (recolher) { recolherMenu(recolher); return; }
   // no computador a conversa ocupa o meio da tela e o menu segue à mão: um clique nele sai da conversa
   if (e.target.closest('.barra-telas a') && folhaAberta()) fecharFolha(true);
-  if (e.target.closest('[data-assistente]')) { if (!document.querySelector('.folha--conversa')) conversar(); return; }
+  if (e.target.closest('[data-assistente]')) { if (!document.querySelector('.folha--conversa')) { contar('tela.assistente'); conversar(); } return; }
   if (e.target.closest('[data-chegadas]')) { abrirChegadas(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('[data-apresentar]')) { abrirEntrada({ rever: true }); return; }
   if (e.target.closest('[data-instalar-nao]')) { dispensarInstalar(); refazerTela(); return; }
   if (e.target.closest('[data-instalar-nunca]')) { dispensarInstalar(true); refazerTela(); return; }
   if (e.target.closest('[data-instalar]')) { abrirInstalar({ aoInstalar: () => { dispensarInstalar(true); refazerTela(); } }); return; }
+  const uso = e.target.closest('[data-uso]');
+  if (uso) { responderUso(dadosAtuais, uso.dataset.uso === 'sim').then(refazerTela).catch((erro) => { console.error('Vard: uso', erro); avisar('Não foi possível salvar. Nada foi alterado.', 'erro'); }); return; }
   if (e.target.closest('[data-pesquisa-nao]')) { recusarPesquisa(dadosAtuais); refazerTela(); return; }
   if (e.target.closest('[data-recado]')) { abrirRecado(); return; }
   if (e.target.closest('[data-pesquisa]')) { abrirPesquisa(dadosAtuais, { aoMudar: refazerTela }); return; }
@@ -393,6 +401,7 @@ addEventListener('vard:preferencia', (e) => { if (dadosAtuais) lembrar(dadosAtua
 ligarReflexo();
 app.addEventListener('click', (e) => {
   if (!e.target.closest('[data-buscar]') || !dadosAtuais) return;
+  contar('tela.busca');
   abrirBusca(dadosAtuais, {
     irParaExtrato: () => {
       if (telaDoEndereco() !== 'extrato') { fotografar(); history.pushState(null, '', '#/extrato'); registrar(); }

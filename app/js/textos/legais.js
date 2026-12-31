@@ -10,6 +10,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2026-12-31-2', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
+    oQue: 'Se você permitir, o Vard conta quantas vezes cada tela e botão é usado, sem dizer quem usou.',
+    porque: 'Para saber o que melhorar. Começa desligado e dá para desligar em Ajustes.' },
   { versao: '2026-12-31', texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'Dá para mandar problemas e sugestões sem se identificar. Fica o texto, o tipo do aparelho e a semana, sem nada que diga quem mandou.',
     porque: 'Para saber o que melhorar no app.' },
@@ -156,6 +159,7 @@ export const PRIVACIDADE = {
         'Comprovantes: as fotos e os PDFs que você anexa.',
         'Extratos importados, só se você usar essa função: o arquivo é lido no seu aparelho e não é enviado nem guardado. De cada lançamento que você confirma ficam o valor, a data, o nome do arquivo e o texto que o banco escreveu, sem CPF nem número de conta, para não lançar duas vezes e poder desfazer.',
         'Uso da IA: um código embaralhado da sua conta, o último dia em que você abriu o app e quanto da IA usou nesse dia. Fica na Cloudflare, sem nome, e-mail nem conversa, e é apagado depois de 30 dias sem uso ou quando você apaga a conta.',
+        'Contagem de uso, só se você permitir: o dia, o nome da tela ou da ação (por exemplo, "abriu o Extrato" ou "salvou um lançamento falado") e quantas vezes. Fica na Cloudflare, sem nome, e-mail, código da sua conta, valor, descrição nem qualquer texto seu, e é apagada depois de 90 dias. Dá para desligar em Ajustes, em "Contagem de uso anônima".',
         'Problemas e sugestões, só se você mandar: o texto, o tipo do aparelho (iPhone, Android ou computador) e a semana. Fica na Cloudflare, sem nome, e-mail nem código da sua conta. O servidor confere o login só para limitar os envios. Só o responsável lê.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
       ],
@@ -183,7 +187,7 @@ export const PRIVACIDADE = {
       'Não vendemos nem alugamos dados. Eles passam pelas empresas abaixo, que prestam serviço para o app funcionar:',
       [
         'Google (Firebase): login, banco de dados e comprovantes.',
-        'Cloudflare: entrega do app, inteligência artificial do assistente, avisos do banco, pesquisa de público e os problemas e sugestões que você mandar.',
+        'Cloudflare: entrega do app, inteligência artificial do assistente, avisos do banco, pesquisa de público, contagem de uso e os problemas e sugestões que você mandar.',
         'Apple, Google, Mozilla ou Microsoft: entrega do número no ícone do app, se você ligar essa função.',
       ],
       'O app também consulta taxas no Banco Central, sem enviar nenhum dado seu.',

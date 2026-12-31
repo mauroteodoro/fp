@@ -1,6 +1,7 @@
 // Metas: juntar um valor até um mês, com o que já foi separado de cada conta, e a
 // reserva pessoal (quanto separar por mês para si). As duas saem do "pode gastar"
 // do Início. Contas em motor/metas.js e motor/projecao.js.
+import { contar } from '../dados/uso.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
@@ -222,7 +223,7 @@ export function montarMetas(alvo, dados) {
       const r = salvarMeta({ id, nome: form.nome.value, valor: paraNumero(form.valor.value), mes: form.mes.value, separacoes }, dados.metas || [], { limites, nomes });
       if (r.erro) { avisar(r.erro, 'erro'); if (r.contaId) form.querySelector(`[data-separar="${r.contaId}"]`)?.focus(); return; }
       botao.disabled = true;
-      if (await salvar(() => gravarRaiz(dados, { metas: r.metas }), id ? 'Meta salva.' : 'Meta criada.')) { folha?.fechar(); renderizar(); } else botao.disabled = false;
+      if (await salvar(() => gravarRaiz(dados, { metas: r.metas }), id ? 'Meta salva.' : 'Meta criada.')) { if (!id) contar('criar.meta'); folha?.fechar(); renderizar(); } else botao.disabled = false;
     } else if (form.hasAttribute('data-form-reserva')) {
       botao.disabled = true;
       const r = salvarReserva(paraNumero(form.valor.value || '0'));

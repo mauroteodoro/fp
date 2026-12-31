@@ -1,6 +1,7 @@
 // Comunidade (em Ajustes): quantas pessoas usam o Vard. Cada uma é uma pedra do marco,
 // e a de quem está vendo fica em destaque. Para o dono do app, a mesma tela ganha embaixo
 // o controle: quem são, congelar e apagar. Quem decide se é o dono é o servidor.
+import { montarUso } from './uso.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -194,6 +195,7 @@ export function montarComunidade(alvo) {
     <button type="button" class="botao botao--branco com-convite" data-convidar><span class="rot">Convidar alguém</span></button>
     <button type="button" class="com-recado" data-recado><span><b>Teve um problema ou uma ideia?</b><small>Conte sem se identificar</small></span>${icone('seta', 16)}</button>
     <section class="com-controle" data-recados hidden></section>
+    <section class="com-controle" data-painel-uso hidden></section>
     <section class="com-controle" data-controle hidden></section>
   </section>`);
   raiz.querySelector('[data-convidar]').addEventListener('click', convidar);
@@ -206,6 +208,7 @@ export function montarComunidade(alvo) {
     if (!lugar.hidden) return; // já abertos: eles se atualizam sozinhos
     lugar.hidden = false;
     montarRecados(lugar);
+    montarUso(raiz.querySelector('[data-painel-uso]'));
   }
 
   async function carregarControle() {

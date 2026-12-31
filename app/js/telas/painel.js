@@ -10,6 +10,7 @@
 // explicação ficam na folha que abre ao tocar, nunca na tela.
 // Metas e reserva pessoal ficam na tela Metas. Contas e cofrinhos gravam pela
 // mesma porta do resto (dados/gravacao.js).
+import { contar } from '../dados/uso.js';
 import { cartoesDasContas, abrirCartao, abrirFormCartao } from './cartoes.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -605,6 +606,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
       botao.disabled = true;
       const msg = id ? 'Salvo.' : cofrinho ? 'Cofrinho criado.' : 'Conta criada.';
       if (await salvar(() => gravarContas(dados, { docs: [limpar(r.doc)] }), msg)) {
+        if (!id) contar(cofrinho ? 'criar.cofrinho' : 'criar.conta');
         folha?.fechar(); renderizar();
         // veio do cadastro de cartão: volta a ele, já na conta nova
         if (!id && form.dataset.paraCartao) abrirFormCartao(dados, { contaId: r.doc.id, aoMudar: renderizar, rascunho: rascunhoDoCartao });
