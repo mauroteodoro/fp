@@ -75,7 +75,7 @@ function blocoHoje(dados, p) {
 function detalheHoje(dados, p) {
   const h = p.hoje;
   const cofres = dados.contas.filter(ehCofrinho).map((c) => ({ nome: c.nome, valor: arredondarTela((h.saldos.get(c.id) || 0) - (h.comprometido.get(c.id) || 0)) }));
-  const linhas = [...p.metas.map((m) => ({ nome: m.nome, tipo: 'meta', valor: m.guardado })), ...cofres.map((c) => ({ ...c, tipo: 'cofrinho' }))].filter((x) => Math.abs(x.valor) > 0.005);
+  const linhas = [...p.metas.map((m) => ({ nome: m.nome, tipo: 'Meta', valor: m.guardado })), ...cofres.map((c) => ({ ...c, tipo: 'Cofrinho' }))].filter((x) => Math.abs(x.valor) > 0.005);
   return html`
   ${topoFolha('Você tem hoje')}
   <div class="folha__valor ${h.total < 0 && !valoresOcultos() ? 'sai' : ''}">${valorGrande(h.total)}</div>
@@ -83,7 +83,7 @@ function detalheHoje(dados, p) {
   <dl class="ini-conta-mes">
     <div><dt>Livre</dt><dd class="${h.livre < 0 ? 'sai' : ''}">${valor(h.livre)}</dd></div>
     <div><dt>Guardado</dt><dd>${valor(arredondarTela(h.paraMetas + h.cofrinhosLivres))}</dd></div>
-    ${linhas.map((x) => html`<div class="ini-conta-mes__sub"><dt>${x.nome}<small>${x.tipo}</small></dt><dd>${valor(x.valor)}</dd></div>`)}
+    ${linhas.map((x) => html`<div class="ini-conta-mes__sub ini-guardado"><dt><b>${x.nome}</b><small>${icone(x.tipo === 'Meta' ? 'alvo' : 'l-piggy-bank', 14)}<span class="rot">${x.tipo}</span></small></dt><dd>${valor(x.valor)}</dd></div>`)}
     <div class="ini-conta-mes__total"><dt>Total nas contas</dt><dd>${valor(h.total)}</dd></div>
   </dl>`;
 }

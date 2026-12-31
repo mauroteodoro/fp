@@ -84,4 +84,8 @@
 .med--fosca .med__luz { display: none; }
 @keyframes med-luz { 0% { transform: translateX(-75%); } 22%, 100% { transform: translateX(75%); } }
 @keyframes med-luz-verso { 0% { transform: translateX(-75%); } 22%, 100% { transform: translateX(75%); } }
+/* Na foto da troca de tema o Safari achata o 3D e mostra o verso espelhado por cima
+   da frente: durante a troca só existe a face que está virada para a pessoa. */
+.trocando-tema .med__face { -webkit-backface-visibility: visible; backface-visibility: visible; }
+.trocando-tema .med:not([aria-pressed=true]) .med__face--verso, .trocando-tema .med[aria-pressed=true] .med__face--frente { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .med__luz { animation: none !important; transform: translateX(-12%); opacity: .5; } .med__giro { transition: none; animation: none; } }

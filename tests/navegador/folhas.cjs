@@ -30,6 +30,7 @@ const FOLHAS = [
   ['metas', 'editar-meta', async (pg) => { await pg.click('[data-meta]'); await pg.waitForSelector('[data-editar-meta]'); await pg.click('[data-editar-meta]'); }],
   ['metas', 'nova-meta', async (pg) => pg.click('[data-nova-meta]')],
   ['metas', 'reserva', async (pg) => pg.click('[data-reserva]')],
+  ['inicio', 'tem-hoje', async (pg) => pg.click('[data-partes]')],
   ['inicio', 'banco-itau', async (pg) => pg.click('[data-banco="itau"]')],
   ['inicio', 'conta-mp', async (pg) => pg.click('.ini-tile:has-text("Mercado Pago")')],
   ['inicio', 'conta-revolut', async (pg) => pg.click('.ini-tile:has-text("Revolut")')],
