@@ -133,11 +133,11 @@
   .com-barra .inicio .ini-hoje__valor { margin: 4px 0 0; font-size: clamp(48px, 4.6vw, 72px); line-height: 1.1; }
   .com-barra .inicio .ini-hoje__valor .centavos { font-size: .44em; }
   .com-barra .inicio .ini-partes { width: auto; margin-top: 18px; padding: 14px 0 0; }
-  .com-barra .ini-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .com-barra .ini-tiles { grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px; } /* o saldo inteiro, sem reticências */
   .com-barra .ini-tiles > li { grid-column: auto; }
   .com-barra .ini-tiles:not(:has(> :nth-child(5))) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .com-barra .ini-tiles > :is(:only-child, :nth-child(3)):last-child { grid-column: 1 / -1; }
-  .com-barra .ini-tile { min-height: 72px; padding: 12px 14px; grid-template: auto auto / auto minmax(0, 1fr); gap: 2px 12px; align-content: center; border-radius: 18px; background: var(--sutil); }
+  .com-barra .ini-tile { min-height: 72px; padding: 12px; grid-template: auto auto / auto minmax(0, 1fr); gap: 2px 12px; align-content: center; border-radius: 18px; background: var(--sutil); }
   .com-barra .ini-tile .selo { grid-row: 1 / -1; align-self: center; margin: 0; }
   .com-barra .ini-tile b { font-size: 17px; }
   .com-barra .ini-tile--novo { grid-template: auto / auto auto; place-content: center; background: none; }
