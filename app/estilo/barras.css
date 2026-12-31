@@ -38,7 +38,7 @@
 .barra-telas__ic > * { display: block; }
 .barra-telas .avatar--barra { width: 22px; height: 22px; }
 .barra-telas__item .rot { line-height: 14px; }
-.barra-telas__item[aria-current="page"] { color: var(--texto); }
+.barra-telas__item[aria-current="page"] { color: var(--azul); }
 .barra-telas .ic--cheio, .barra-telas__item[aria-current="page"] .ic--vazio { display: none; }
 .barra-telas__item[aria-current="page"] .ic--cheio { display: block; fill: currentColor; }
 .barra-telas__item[aria-current="page"] .avatar--barra { box-shadow: 0 0 0 2px currentColor; }

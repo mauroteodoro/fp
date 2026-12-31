@@ -4,7 +4,7 @@
    desenho (display: contents) e o que é só do computador (`.so-pc`) não aparece. */
 .col { display: contents; }
 .so-pc { display: none !important; }
-.grp { display: contents; } /* no computador, um cartão com título */
+.grp, .conf__dir { display: contents; } /* no computador, um cartão com título */
 
 @media (min-width: 1024px) {
   :root { --lado: 248px; --vao: 16px; --vao-secao: 32px; }
@@ -362,7 +362,8 @@
   .com-barra .conf .grp :is(.conf__ia, .conf__grupo) { padding: 0; border-radius: 0; background: none; }
   .com-barra .conf .grp .conf__seguranca { gap: 10px; }
   .com-barra .conf .grp .conf__grupo { border-top: 1px solid var(--borda); }
-  .com-barra .conf .col--b > .grp { grid-column: 7 / -1; grid-row: 3 / span 2; }
+  /* os blocos da direita empilham numa coluna só, um embaixo do outro */
+  .com-barra .conf .conf__dir { display: flex; flex-direction: column; gap: var(--vao); grid-column: 7 / -1; grid-row: 3 / span 2; }
   .com-barra .conf .col:not(.col--b) > .grp:last-child { grid-column: 1 / span 6; grid-row: 4; }
   .com-barra .conf .col > .conf__grupo { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; padding: 6px 24px; }
   .com-barra .conf .col > .conf__grupo > .conf__linha:nth-child(2) { border-top: 0; }

@@ -130,3 +130,7 @@
 .uso__lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 0; font-size: 13.5px; }
 .uso__lista li b { font-weight: 600; }
 .uso__lista li i { grid-column: 1 / -1; height: 4px; width: var(--p); border-radius: 4px; background: var(--tinta); }
+
+/* o logo leva a cor da marca */
+.lado__marca, .login__marca, .ent__marca, .bloqueio .logotipo, .com-barra .lado__marca { color: var(--marca) !important; }
+.vazio__arte b { background: var(--marca); color: var(--sobre-tinta); }
