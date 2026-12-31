@@ -1,0 +1,54 @@
+// Arquivo 04, leva 2: aviso de contas, posso gastar, fôlego em meses, dia a dia
+// à frente, assinaturas e o alerta de compra que aperta um mês.
+const { preparar } = require('./comum.cjs');
+
+(async () => {
+  const t = await preparar(process.argv[2]);
+  const { conferir, texto, semVazar, print, fecharFolha } = t;
+  const dados = t.falso.replace("{ id: 8, descricao: 'Cinema'", "{ id: 90, descricao: 'Netflix', valor: '55.90', natureza: 'Despesa', categoria: 'Lazer', contaId: 'conta_1', isRecorrente: true, vencimentoOriginal: '22/09/2026', pagamentos: {}, reajuste: { de: '44.90', em: '11/2026' } },\n    { id: 8, descricao: 'Cinema'");
+  for (const [tema, largura] of [['claro', 390], ['escuro', 390], ['claro', 320], ['claro', 1280]]) {
+    const n = `${tema}-${largura}`;
+    const { pg } = await t.abrir({ tema, largura, tela: 'inicio', dados });
+    await pg.waitForSelector('[data-vencendo]');
+    await print(pg, `${n}-1-carteira`, true);
+    await semVazar(pg, '.inicio', `${n} carteira`);
+    await pg.click('[data-folego]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+    conferir(/Um mês custa/.test(await texto(pg, '.folha')), `${n}: fôlego sem explicação`);
+    await print(pg, `${n}-2-folego`);
+    await fecharFolha(pg);
+    await pg.click('[data-vencendo]'); await pg.waitForSelector('.venc'); await pg.waitForTimeout(450);
+    const antes = await pg.locator('.venc li').count();
+    await print(pg, `${n}-3-vencendo`);
+    await semVazar(pg, '.folha', `${n} vencendo`);
+    await pg.click('[data-paguei="0"]'); await pg.waitForTimeout(500);
+    conferir(await pg.locator('.venc li').count() === antes - 1, `${n}: "Paguei" não tirou o aviso`);
+    await pg.click('[data-ignorar="0"]'); await pg.waitForTimeout(300);
+    conferir(await pg.locator('.venc li').count() === antes - 2, `${n}: "Ignorar" não tirou o aviso`);
+    await fecharFolha(pg);
+
+    await pg.evaluate(() => { location.hash = '#/analise/frente'; }); await pg.waitForSelector('[data-graf]'); await pg.waitForTimeout(500);
+    const caixa = await pg.locator('[data-graf]').boundingBox();
+    await pg.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
+    conferir(/livres/.test(await texto(pg, '[data-dica]')), `${n}: gráfico sem leitura`);
+    await print(pg, `${n}-4-frente`, true);
+    await semVazar(pg, '.analise', `${n} à frente`);
+    await pg.click('[data-prazo="180"]'); await pg.waitForTimeout(300);
+
+    await pg.evaluate(() => { location.hash = '#/assinaturas'; }); await pg.waitForSelector('.assinaturas'); await pg.waitForTimeout(500);
+    conferir(/Netflix/.test(await texto(pg, '.assinaturas')) && /Subiu/.test(await texto(pg, '.assinaturas')), `${n}: assinatura não apareceu`);
+    await print(pg, `${n}-5-assinaturas`, true);
+    await semVazar(pg, '.assinaturas', `${n} assinaturas`);
+
+    await pg.evaluate(() => { location.hash = '#/extrato'; }); await pg.waitForTimeout(500);
+    await pg.locator('.barra-telas__novo, [data-novo-global]').locator('visible=true').first().click();
+    await pg.waitForSelector('form[data-form="lancamento"]'); await pg.waitForTimeout(400);
+    await pg.fill('[name="descricao"]', 'Geladeira');
+    await pg.fill('[name="valor"]', '9000000');
+    await pg.selectOption('[name="categoria"]', 'Casa');
+    await pg.click('.folha [type=submit]'); await pg.waitForTimeout(700);
+    conferir(/passa a faltar/.test(await texto(pg, '.folha')), `${n}: não avisou que o mês quebra`);
+    await print(pg, `${n}-6-aperta`);
+    await pg.close();
+  }
+  await t.terminar();
+})();

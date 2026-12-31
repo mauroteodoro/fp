@@ -74,13 +74,14 @@ export async function pausarNumero() {
 let espera = 0;
 let conferido = null; // o endereço já conferido nesta abertura
 /** Com o app aberto: põe o número certo e tira os avisos que já foram vistos. */
-export function acertarNumero(dados, n) {
+export function acertarNumero(dados, n, contas = 0) {
   if (!temNumero() || !podeNumero() || !localStorage.getItem(LIGADO) || !chaveDaCaixa(dados)) return;
   clearTimeout(espera); // lançar vários de uma vez manda só o número final
   espera = setTimeout(async () => {
     if (Notification.permission !== 'granted' || !localStorage.getItem(LIGADO)) return;
     try {
-      await (n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.());
+      // no ícone somam as contas vencendo; o servidor conta só os movimentos do banco
+      await (n + contas ? navigator.setAppBadge?.(n + contas) : navigator.clearAppBadge?.());
       (await (await registro())?.getNotifications?.())?.forEach((a) => a.close());
       const endereco = enderecoDoAtalho(dados);
       // o iPhone pode trocar a inscrição sozinho: confere uma vez por abertura

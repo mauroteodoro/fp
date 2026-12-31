@@ -218,7 +218,9 @@ const TEXTOS = [
     await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // voltou ao app
     await pg.waitForSelector('.cheg-aviso');
     t.conferir(/4 movimentos/.test(await t.texto(pg, '.cheg-aviso')), 'a propaganda entrou na conta');
-    await pg.waitForFunction(() => window.__icone === 4);
+    // o número soma os movimentos do banco às contas vencendo
+    const contas = await pg.evaluate(() => parseInt(document.querySelector('[data-vencendo] b')?.textContent, 10) || 0);
+    await pg.waitForFunction((k) => window.__icone === 4 + k, contas);
     await t.semVazar(pg, '.cheg-aviso', `aviso ${largura}`);
     await t.print(pg, `notificacoes-carteira-${tema}-${largura}`);
     await pg.click('[data-chegadas]'); await pg.waitForSelector('.cheg'); await pg.waitForTimeout(400);
@@ -245,7 +247,7 @@ const TEXTOS = [
     t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 7, 'não limpou a caixa');
     t.conferir(await pg.locator('.cheg-aviso').count() === 0, 'aviso ficou depois de conferir tudo');
 
-    await pg.waitForFunction(() => window.__icone === 0); await pg.waitForTimeout(300);
+    await pg.waitForFunction((k) => window.__icone === k, contas); await pg.waitForTimeout(300);
     t.conferir(servidor.visto === 0, `servidor ficou com ${servidor.visto}`);
 
     // só a propaganda na caixa: nada na Carteira, e o caminho para vê-la é a tela Notificações

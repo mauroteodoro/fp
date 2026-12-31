@@ -26,6 +26,18 @@ import { memoria, recusar } from '../dados/memoria.js';
 import { entender } from '../motor/entender.js';
 import { tomAtual } from '../ui/tom.js';
 import { ligarFala } from '../ui/falar.js';
+import { formatarMoeda } from '../motor/dinheiro.js';
+import { assinaturas, perguntaDeUso } from '../motor/assinaturas.js';
+
+const USO = 'norte:assinaturas-uso'; // { ultima, de: { id: quando } }
+const lerUso = () => { try { return JSON.parse(localStorage.getItem(USO)) || {}; } catch { return {}; } };
+
+/** "Você ainda usa?": discreto, no máximo a cada duas semanas (motor/assinaturas.js). */
+function perguntaAssinatura(dados) {
+  const x = perguntaDeUso(assinaturas(dados.lancamentos).itens, lerUso());
+  return x ? html`<div class="as-uso" data-uso-caixa><span>Você ainda usa ${x.nome} (${formatarMoeda(x.mes)} por mês)?</span>
+    <button type="button" data-uso="sim" data-id="${x.id}">Uso</button><button type="button" data-uso="nao" data-id="${x.id}">Não uso</button></div>` : '';
+}
 
 const ler = (k, padrao) => { try { return localStorage.getItem(k) || padrao; } catch { return padrao; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem armazenamento */ } };
@@ -118,6 +130,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       <ul class="as-falas" aria-live="polite"></ul>
       ${avisarIA ? html`<p class="as-sobre-ia">Quando o app não sabe, a IA responde. Vão a pergunta e um resumo das suas contas, sem seu nome nem e-mail. Dá para desligar em Ajustes.</p>` : ''}
       <div class="as-pe">
+        ${perguntaAssinatura(dados)}
         <div class="as-sugestoes">${SUGESTOES.map((s, i) => (i === 0 && perfilEm(dados.perfil, new Date().getFullYear(), new Date().getMonth())?.regime === 'PJ' ? 'Quanto eu recebo este mês?' : s)).map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
         <form class="as-caixa">
           <div class="as-campo"><textarea name="pergunta" rows="1" autocomplete="off" enterkeyhint="send" placeholder="Pergunte ou diga um gasto" aria-label="Mensagem para o assistente" maxlength="${MAXIMO}"></textarea>
@@ -262,7 +275,12 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       if (atalhoTocado) { e.preventDefault(); folha.fechar(); location.hash = atalhoTocado.getAttribute('href'); return; }
       const b = e.target.closest('button');
       if (!b) return;
-      if (b.dataset.sugestao) enviar(b.dataset.sugestao);
+      if (b.dataset.uso) {
+        const memoria = lerUso();
+        localStorage.setItem(USO, JSON.stringify({ ultima: Date.now(), de: { ...memoria.de, [b.dataset.id]: Date.now() } }));
+        const caixa = b.closest('[data-uso-caixa]');
+        montar(caixa, b.dataset.uso === 'sim' ? html`<span>Anotado.</span>` : html`<span>Vale cancelar no serviço. Depois, encerre a conta fixa no Extrato. <a data-atalho href="#/assinaturas">Ver assinaturas</a></span>`);
+      } else if (b.dataset.sugestao) enviar(b.dataset.sugestao);
       else if (b.hasAttribute('data-falar-aqui')) falarAqui();
       else if (b.dataset.naoEra) {
         const { pergunta } = conversa.falas[Number(b.dataset.naoEra)];
