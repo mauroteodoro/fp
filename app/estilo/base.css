@@ -10,7 +10,8 @@ a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { background: none; border: 0; cursor: pointer; }
 img { display: block; max-width: 100%; }
-.ic { stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.ic { fill: currentColor; stroke: none; flex: none; }
+.ic--traco { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .num { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
 .suave { color: var(--texto-2); }
 .pequeno { font-size: 13px; }

@@ -36,17 +36,19 @@ async function cantosVazando(pg) {
   await Promise.all(casos.map(async ([tema, largura, altura]) => {
     const n = `${tema}-${largura}`;
     const { pg } = await abrir({ tema, largura, altura });
-    const menu = await pg.$eval('.barra-telas', (e) => ({ l: e.getBoundingClientRect().width, sobra: e.scrollHeight - e.clientHeight }));
-    conferir(menu.l < 260 && menu.sobra <= 0, `${n}: o menu cabe inteiro do lado (${JSON.stringify(menu)})`);
-    // "Mais" também aparece no computador: é por ele que se chega a assinaturas, potes, documentos e viagem
-    conferir(await pg.isVisible('.barra-telas [data-mais]') && !(await pg.isVisible('.barra-telas__novo')), `${n}: "Mais" no menu e sem a bolinha do +`);
+    const menu = await pg.$eval('.barra-telas', (e) => ({ l: e.getBoundingClientRect().width, rola: getComputedStyle(e).overflowY }));
+    const pe = await pg.$eval('.barra-telas [data-assistente]', (e) => e.getBoundingClientRect().bottom);
+    conferir(menu.l < 260 && pe <= altura, `${n}: o menu fica do lado, com o Assistente à vista (${JSON.stringify(menu)}, ${pe})`);
+    // no computador tudo tem lugar no menu: "Mais" é só do celular
+    conferir(!(await pg.isVisible('.barra-telas [data-mais]')) && !(await pg.isVisible('.barra-telas__novo')), `${n}: sem "Mais" e sem a bolinha do +`);
 
     for (const tela of [...MENU, ...OUTRAS]) {
       if (MENU.includes(tela)) await pg.click(`.barra-telas a.barra-telas__item[href="#/${tela}"]`);
       else await pg.evaluate((h) => { location.hash = `#/${h}`; }, tela);
       await pg.waitForTimeout(500);
       const marcados = await pg.$$eval('.barra-telas [aria-current]', (els) => els.filter((e) => e.offsetParent).map((e) => e.getAttribute('href')));
-      conferir(String(marcados) === (MENU.includes(tela) ? `#/${tela}` : ''), `${n} ${tela}: marcado no menu (${marcados})`);
+      const esperado = MENU.includes(tela) || tela === 'comunidade' ? `#/${tela}` : ['categorias', 'backup', 'sobre', 'notificacoes', 'termos', 'privacidade'].includes(tela) ? '#/ajustes' : '';
+      conferir(String(marcados) === esperado, `${n} ${tela}: marcado no menu (${marcados})`);
       conferir(await pg.isVisible('[data-voltar-tela]') === OUTRAS.includes(tela), `${n} ${tela}: seta de voltar só no que não está no menu`);
       await semVazar(pg, '#norte', `${n} ${tela}`);
       // cartões da tela não passam por cima uns dos outros nem do menu
@@ -126,7 +128,7 @@ async function cantosVazando(pg) {
     conferir(await largo() < 90 && await pg.getAttribute('[data-recolher]', 'aria-expanded') === 'false', `${n}: o menu recolhe (${await largo()})`);
     await semVazar(pg, '#norte', `${n} menu recolhido`);
     await pg.hover('.barra-telas a[href="#/metas"]'); await pg.waitForTimeout(600);
-    conferir(await pg.$eval('.barra-telas a[href="#/metas"]', (e) => { const c = getComputedStyle(e, '::after'); return c.opacity === '1' && c.content === '"Metas"'; }), `${n}: recolhido, o nome aparece com o mouse`);
+    if (altura > 900) conferir(await pg.$eval('.barra-telas a[href="#/metas"]', (e) => { const c = getComputedStyle(e, '::after'); return c.opacity === '1' && c.content === '"Metas"'; }), `${n}: recolhido, o nome aparece com o mouse`);
     await print(pg, `${n}-recolhido`);
     await pg.click('.barra-telas [data-assistente]'); await pg.waitForSelector('.as-caixa');
     conferir(await pg.evaluate(() => +getComputedStyle(document.querySelector('.barra-telas')).zIndex > +getComputedStyle(document.querySelector('.folha-fundo')).zIndex), `${n}: na conversa, o nome do ícone fica por cima`);

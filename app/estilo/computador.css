@@ -40,14 +40,15 @@
   .com-barra .lado__novo { display: flex !important; gap: 8px; margin-bottom: 18px; }
   .lado__novo .botao { flex: 1; height: 44px; padding: 0 16px; font-size: 15px; }
   .com-barra .barra-telas__item {
-    display: flex !important; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: 42px; padding: 0 12px;
+    display: flex !important; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: clamp(31px, calc((100dvh - 250px) / 18), 40px); padding: 0 12px;
     border-radius: 14px; font-size: 15px; letter-spacing: 0; text-align: left; transition: background-color .15s, color .15s;
   }
-  /* o que não tem lugar próprio no menu (assinaturas, potes, documentos, viagem) abre por "Mais" */
   .barra-telas__item .rot { line-height: 20px; }
   .com-barra .barra-telas__item:hover { color: var(--texto); background: var(--sutil); }
   .com-barra .barra-telas__item[aria-current="page"] { color: var(--texto); font-weight: 600; background: var(--cartao); }
   .com-barra .barra-telas__item:active { transform: none; }
+  /* tudo tem lugar no menu: "Mais" é só do celular (rodada 3, item 8) */
+  .com-barra .barra-telas [data-mais] { display: none !important; }
   .com-barra .lado__fio { display: block !important; height: 1px; margin: 10px 12px; background: var(--borda-forte); }
   .com-barra .lado__fio--fim { margin-top: auto; background: none; }
   .com-barra .voltar-tela--no-lado { display: none; }
@@ -542,4 +543,21 @@
   .com-barra .inicio:has(.ini-aviso) .col > .ini-secao:has(#ini-saldos-titulo, > .per-guia),
   .com-barra .inicio:has(.ini-aviso) .col > .ini-secao:has(.ini-adiante) { grid-row: 4; }
   .com-barra .analise > .ana-modo.ana-modo--prazo { grid-column: 1 / span 4; grid-row: auto; }
+}
+
+/* em tela baixa o menu rola; recolhido, os nomes ao passar o mouse continuam por fora */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .com-barra .barra-telas { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .com-barra .barra-telas .lado__fio { margin-block: 6px; }
+}
+/* Assistente e Ajustes ficam sempre à vista no pé do menu */
+@media (min-width: 1024px) and (max-height: 900px) {
+  .com-barra .barra-telas > :is([data-assistente], a[href="#/ajustes"]) { position: sticky; z-index: 1; bottom: 31px; background-color: var(--noite); }
+  .com-barra .barra-telas > a[href="#/ajustes"] { bottom: 0; }
+}
+/* recolhido e em tela baixa também rola, para nada ficar fora da tela */
+@media (min-width: 1024px) and (max-height: 900px) {
+  html.lado-fino .com-barra .barra-telas { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  html.lado-fino .com-barra .barra-telas > :is([data-assistente], a[href="#/ajustes"]) { position: sticky; z-index: 1; bottom: 31px; background-color: var(--noite); }
+  html.lado-fino .com-barra .barra-telas > a[href="#/ajustes"] { bottom: 0; }
 }

@@ -10,7 +10,7 @@ import * as safari from './iphone-safari.js';
 import { tocarFilme } from './filme.js';
 import { faltaInstalar, instalaComToque, aoPoderInstalar, instalar, navegador, ehIOS } from '../ui/aparelho.js';
 
-const desenho = (d) => seguro(`<svg class="ic" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
+const desenho = (d) => seguro(`<svg class="ic ic--traco" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
 const COMPARTILHAR = desenho('<path d="M8 9H6.500A1.500 1.500 0 0 0 5 10.500v9A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-9A1.500 1.500 0 0 0 17.500 9H16M12 14.500V3M8.500 6.500 12 3l3.500 3.500"/>');
 const DEITADOS = desenho('<path stroke-width="2.600" d="M5.500 12h.01M12 12h.01M18.500 12h.01"/>');
 const EM_PE = desenho('<path stroke-width="2.600" d="M12 5.500v.01M12 12v.01M12 18.500v.01"/>');

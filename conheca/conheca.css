@@ -294,10 +294,3 @@ footer p { grid-column: 1 / -1; max-width: none !important; margin: 0 !important
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .js .vem { transform: none; } .cena-2, .bloqueio::before { opacity: 1 !important; } .bloqueio .fone__barra { color: #24211D; }
 }
-
-/* azul cobalto, a cor do Vard (31/dez) */
-.botao:not(.botao--claro) { background: #2747E8; color: #fff; }
-.no-escuro .topo .botao { background: #F6F3EC; color: #2747E8; }
-.marco svg { fill: #2747E8; }
-.topo:not(.no-escuro *) .topo__marca { color: #2747E8; }
-.no-escuro .topo__marca { color: #F6F3EC; }

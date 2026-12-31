@@ -118,11 +118,15 @@ const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: '
 const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'documentos', 'potes', 'viagem', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
 
 /** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
-const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['importar', 'importar'], ['conquistas', 'medalha']];
+const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['assinaturas', 'repetir'], ['documentos', 'documento'], ['metas', 'alvo'], ['potes', 'potes'], ['viagem', 'mala'], ['importar', 'importar'], ['conquistas', 'medalha'], ['comunidade', 'pessoas']];
+/** No computador não há "Mais": o que se abre pelos Ajustes marca os Ajustes. */
+const DOS_AJUSTES_NO_PC = ['categorias', 'notificacoes', 'backup', 'sobre', 'termos', 'privacidade'];
 /** Telas com lugar no menu do computador: abertas por ele, dispensam a seta de voltar. */
 const TEM_NO_LADO = [...NO_LADO.map(([id]) => id), 'ajustes'];
-/** "Mais" fica marcado nas telas que só se abrem por ele; no computador, as que têm lugar no menu marcam o próprio lugar. */
-const marcaMais = (atual) => DE_MAIS.includes(atual) && !(matchMedia('(min-width: 1024px)').matches && TEM_NO_LADO.includes(atual));
+/** "Mais" (só no celular) fica marcado nas telas que se abrem por ele. */
+const noComputador = () => matchMedia('(min-width: 1024px)').matches;
+const marcaMais = (atual) => DE_MAIS.includes(atual) && !noComputador();
+const noMenu = (atual) => (noComputador() && DOS_AJUSTES_NO_PC.includes(atual) ? 'ajustes' : atual);
 
 /** O menu do computador fica inteiro ou só com os ícones; a escolha é deste aparelho (index.html a aplica antes de pintar). */
 const fino = () => document.documentElement.classList.contains('lado-fino');
@@ -141,7 +145,7 @@ function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
   const desenho = (ic) => [icone(ic, 22, 'ic--vazio'), icone(CHEIOS[ic] || ic, 22, 'ic--cheio')];
   const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" data-dica="${TELAS[id]}" ${id === atual ? html`aria-current="page"` : ''}>${aba(desenho(ic), TELAS[id])}</a>`;
-  const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" data-dica="${TELAS[id]}" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
+  const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" data-dica="${TELAS[id]}" ${id === noMenu(atual) ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">
     <a class="lado__marca so-pc" href="#/inicio" aria-label="Vard, ir para a Carteira">${logotipo(26)}<span class="lado__v">${logo(26)}</span></a>
     <button type="button" class="lado__recolher so-pc" data-recolher ${seguro(comoRecolher())}>${icone('voltar', 16)}</button>
@@ -167,8 +171,8 @@ function abrirMais() {
   const grupo = (nome, itens) => html`<section class="mais__grupo${itens.every(([ir]) => noLado(ir)) ? ' mais__grupo--no-lado' : ''}"><h3>${nome}</h3><div class="mais">${itens.map((x) => tile(...x))}</div></section>`;
   const folha = abrirFolha(html`${topoFolha('Mais')}
     ${grupo('Planejar', [['calendario', 'calendario', 'Calendário'], ['metas', 'alvo', 'Metas'], ['potes', 'potes', 'Potes']])}
-    ${grupo('Acompanhar', [['analise', 'pizza', 'Análise'], ['investimentos', 'investir', 'Mercado financeiro']])}
-    ${grupo('Organizar', [['contas', 'l-landmark', 'Contas'], ['cartoes', 'cartao', 'Cartões'], ['assinaturas', 'repetir', 'Assinaturas'], ['documentos', 'documento', 'Documentos'], ['importar', 'importar', 'Importar']])}
+    ${grupo('Acompanhar', [['analise', 'pizza', 'Análise'], ['investimentos', 'investir', 'Mercado financeiro'], ['importar', 'importar', 'Importar']])}
+    ${grupo('Organizar', [['contas', 'l-landmark', 'Contas'], ['cartoes', 'cartao', 'Cartões'], ['assinaturas', 'repetir', 'Assinaturas'], ['documentos', 'documento', 'Documentos']])}
     ${grupo('Extras', [['conquistas', 'medalha', 'Conquistas'], ['comunidade', 'pessoas', 'Comunidade'], ['viagem', 'mala', 'Viagem e rateio']])}
     <div class="mais mais--fim">${tile('ajustes', 'ajustes', 'Ajustes')}<button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 22)}</span><span>Assistente</span></button></div>`, {
     rotulo: 'Mais',
@@ -332,7 +336,7 @@ const tirarPrevia = ligarDeslizar(norte, {
 /** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
 function marcarAba(nav, atual) {
   for (const el of nav.querySelectorAll('.barra-telas__item:not([data-assistente])')) {
-    if (el.hasAttribute('data-mais') ? marcaMais(atual) : el.getAttribute('href').slice(2) === atual) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+    if (el.hasAttribute('data-mais') ? marcaMais(atual) : el.getAttribute('href').slice(2) === noMenu(atual)) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
 }
 /** A saudação e a foto da barra acompanham a troca feita no Perfil. */

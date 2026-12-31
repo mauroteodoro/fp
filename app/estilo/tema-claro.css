@@ -4,10 +4,9 @@
 :root[data-tema="claro"] {
   color-scheme: light;
   --noite: #F2EFE8;
-  --marca: #2747E8;
-  --azul: #2747E8;
-  --azul-claro: #4A66F0;
-  --azul-escuro: #1C34B8;
+  --azul: #24211D;
+  --azul-claro: #24211D;
+  --azul-escuro: #24211D;
   --gelo: #3A3630;
   --acento-rgb: 10,10,10;
   --ganho: #1C9A62;
@@ -33,14 +32,14 @@
   --campo: #FFFEFC;
   --folha: #F8F6F1;
   --forte: #171512;
-  --tinta: #2747E8;
+  --tinta: #2A2622;
   --sobre-tinta: #fff;
   --sombra: rgba(30,32,26,.16);
   --sombra-cartao: none;
   --realce: rgba(255,255,255,.9);
 
   --destaque: #2A2622;
-  --chave-on: #2747E8;
+  --chave-on: #2A2622;
   --chave-botao: #fff;
   --chave-off: #DEDAD2;
   --sobre-destaque: #F4F4F0;

@@ -28,8 +28,8 @@
 .check--fixo::before { background: var(--sutil-forte); border-color: transparent; }
 .check--fixo .ic { color: var(--texto-2); }
 /* Folha de detalhe (de baixo no celular, lateral no computador) */
-.folha-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.56); display: flex; align-items: flex-end; justify-content: center; animation: aparecer-fundo .2s ease; }
-.folha { width: min(100%, 560px); max-height: 88dvh; overflow-y: auto; background: var(--folha); border: 1px solid var(--borda-forte); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 10px 22px calc(24px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px var(--sombra), inset 0 1px 0 var(--realce); animation: subir-folha .32s var(--suave); }
+.folha-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.56); display: flex; align-items: flex-end; justify-content: center; animation: aparecer-fundo .14s ease; }
+.folha { width: min(100%, 560px); max-height: 88dvh; overflow-y: auto; background: var(--folha); border: 1px solid var(--borda-forte); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 10px 22px calc(32px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px var(--sombra), inset 0 1px 0 var(--realce); animation: subir-folha .2s var(--suave); }
 /* Com folha aberta, a tela de trás não rola (nem por arraste, nem por elástico). */
 html.com-folha, html.com-folha body { overflow: hidden; overscroll-behavior: none; }
 html { scrollbar-gutter: stable; }
@@ -95,7 +95,7 @@ body.com-folha #avisos { bottom: auto; top: calc(16px + env(safe-area-inset-top)
   .chips { margin: 0 0 6px; padding: 0 0 4px; }
   .seletor { max-width: 240px; }
   .folha-fundo { justify-content: flex-end; align-items: stretch; }
-  .folha { max-height: none; height: 100%; width: 440px; border-radius: 28px 0 0 28px; border: 1px solid var(--borda-forte); border-right: 0; padding: 26px 28px; animation: entrar-lado .3s var(--suave); }
+  .folha { max-height: none; height: 100%; width: 440px; border-radius: 28px 0 0 28px; border: 1px solid var(--borda-forte); border-right: 0; padding: 26px 28px; animation: entrar-lado .18s var(--suave); }
   .folha-fundo.saindo .folha { transform: translateX(40px); }
 }
 @keyframes entrar-lado { from { transform: translateX(100%); } to { transform: none; } }
