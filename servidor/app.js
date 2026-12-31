@@ -2,7 +2,7 @@
 // dos "assets"; só /ia (a IA do assistente), /ouvir (a fala vira texto) e /lancar (limpa um lançamento falado), na Cloudflare
 // (Workers AI, plano grátis: acabou a cota do dia, ela para; nunca cobra), /bolsa (as
 // cotações, servidor/bolsa.js), /logo (os logos dos papéis da B3), /pesquisa (a pesquisa de público,
-// servidor/pesquisa.js), /pessoas (quantos usam e o controle do dono, servidor/pessoas.js), /cota (quanto da IA resta a cada um, servidor/cota.js) e /avisos (a notificação do banco que vem do Android) passam por aqui.
+// servidor/pesquisa.js), /pessoas (quantos usam e o controle do dono, servidor/pessoas.js), /recados (problemas e sugestões, sem dizer de quem, servidor/recados.js), /cota (quanto da IA resta a cada um, servidor/cota.js) e /avisos (a notificação do banco que vem do Android) passam por aqui.
 //
 // O que chega: a conversa, a fala e os números que o app montou no aparelho. Nada é
 // guardado nem registrado aqui, e a Cloudflare não treina modelos com isso
@@ -13,10 +13,12 @@ import { cotacoes, logo } from './bolsa.js';
 import { atenderPesquisa } from './pesquisa.js';
 import { cota, comMedidor } from './cota.js';
 import { atenderPessoas } from './pessoas.js';
+import { atenderRecados } from './recados.js';
 import { CATEGORIAS_PADRAO } from '../app/js/dados/categorias.js';
 
 export { Pesquisa } from './pesquisa.js';
 export { Cota } from './cota.js';
+export { Recados } from './recados.js';
 
 const PROJETO = 'financas-pessoais-mauro';
 const CHAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -331,6 +333,13 @@ async function pessoas(pedido, env) {
   return atenderPessoas(pedido, env, cracha, PROJETO);
 }
 
+async function recados(pedido, env) {
+  const cracha = await lerCracha(crachaDe(pedido));
+  if (!cracha) return responder({ erro: 'entrar' }, 401);
+  if (rapidoDemais(cracha.sub)) return responder({ erro: 'devagar' }, 429);
+  return atenderRecados(pedido, env, cracha);
+}
+
 async function bolsa(pedido, env) {
   const { nao } = await receber(pedido, 100);
   if (nao) return nao;
@@ -350,7 +359,7 @@ export default {
   fetch(pedido, env) {
     const papel = new URL(pedido.url).pathname.match(/^\/logo\/([A-Z0-9]{5,7})$/)?.[1];
     if (papel) return logoDoPapel(pedido, papel);
-    const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa, '/cota': minhaCota, '/pessoas': pessoas, '/pessoas/lista': pessoas, '/pessoas/congelar': pessoas, '/pessoas/apagar': pessoas }[new URL(pedido.url).pathname];
+    const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa, '/cota': minhaCota, '/pessoas': pessoas, '/pessoas/lista': pessoas, '/pessoas/congelar': pessoas, '/pessoas/apagar': pessoas, '/recados': recados, '/recados/mudar': recados }[new URL(pedido.url).pathname];
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },
 };
