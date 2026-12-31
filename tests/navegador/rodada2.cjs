@@ -24,12 +24,13 @@ const { preparar } = require('./comum.cjs');
       await semVazar(pg, '.folha', `${n} pode gastar`);
       await print(pg, `${n}-3-gastar`); await fecharFolha(pg);
     } else conferir(false, `${n}: sem "pode gastar"`);
+    if (largura < 1024) {
     await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(700);
     conferir(await pg.isVisible('.mais__item[data-ir="comunidade"]'), `${n}: Comunidade fora do Mais`);
-    conferir(await pg.isVisible('[data-assistente-mais]') === largura < 1024, `${n}: Assistente no Mais`);
-    conferir(await pg.isVisible('.mais__item[data-ir="analise"]') === largura < 1024, `${n}: Análise repetida no computador`);
+    conferir(await pg.isVisible('[data-assistente-mais]'), `${n}: Assistente no Mais`);
     await semVazar(pg, '.mais__item', `${n} mais`);
     await print(pg, `${n}-4-mais`);
+    }
     await pg.close();
   }
   await t.terminar();

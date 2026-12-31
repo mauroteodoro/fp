@@ -38,7 +38,9 @@
 .barra-telas__ic > * { display: block; }
 .barra-telas .avatar--barra { width: 22px; height: 22px; }
 .barra-telas__item .rot { line-height: 14px; }
-.barra-telas__item[aria-current="page"] { color: var(--azul); }
+.barra-telas__item[aria-current="page"] { color: var(--texto); }
+/* o toque responde na hora (rodada 3, item 7) */
+.barra-telas__item:active, .barra-telas__novo:active { opacity: .6; transform: scale(.94); }
 .barra-telas .ic--cheio, .barra-telas__item[aria-current="page"] .ic--vazio { display: none; }
 .barra-telas__item[aria-current="page"] .ic--cheio { display: block; fill: currentColor; }
 .barra-telas__item[aria-current="page"] .avatar--barra { box-shadow: 0 0 0 2px currentColor; }
@@ -48,22 +50,15 @@ body.com-folha .barra-telas { visibility: hidden; }
 .com-barra .inicio, .com-barra .extrato, .com-barra .analise, .com-barra .cartoes { padding-bottom: calc(var(--barra-telas-h) + 32px); }
 
 /* "Mais": três grupos de quatro, Ajustes e o Assistente embaixo */
-.mais__grupo { margin-top: 14px; }
-.mais__grupo h3 { margin: 0 2px 7px; font-size: 12px; font-weight: 500; color: var(--texto-2); }
+.mais__grupo { margin-top: 10px; }
+.mais__grupo h3 { margin: 0 2px 5px; font-size: 12px; font-weight: 500; color: var(--texto-2); }
 .mais { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.mais--fim { margin-top: 14px; }
-.mais--fim .mais__item:not(.mais__ia) { grid-column: 1 / -1; min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 8px 16px; font-size: 14px; }
-.mais__item { min-height: 80px; display: grid; justify-items: center; align-content: start; gap: 7px; padding: 10px 4px 8px; border-radius: 18px; background: var(--cartao); border: 0; font-size: 12px; line-height: 1.2; text-align: center; transition: background .2s, transform .15s var(--suave); }
-/* Assistente: a IA do app. Sempre uma faixa inteira embaixo das telas, com o nome no
-   centro, um fundo com luz própria (sem borda, como os outros) e um reflexo leve que passa uma vez ao abrir. */
-.mais .mais__ia { grid-column: 1 / -1; min-height: 72px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px; font-size: 16px; font-weight: 500;
-  background: radial-gradient(120% 170% at 50% 125%, rgba(var(--c), .34), rgba(var(--c), .08) 62%), var(--cartao); }
-.mais__ia-ic { display: grid; color: rgb(var(--c)); }
-.mais__ia::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(105deg, transparent 35%, rgba(var(--c), .13) 50%, transparent 65%) no-repeat 180% 0 / 300% 100%; animation: ia-brilho 2.2s .3s cubic-bezier(.4, 0, .2, 1) 1 both; }
-/* no claro ele continua escuro, como os botões principais: a mesma luz sobre fundo claro sumia */
-[data-tema="claro"] .mais .mais__ia { --c: 110,188,190; color: #F4F1EA; background: radial-gradient(120% 170% at 50% 125%, rgba(var(--c), .42), rgba(var(--c), .1) 62%), #222; }
-@keyframes ia-brilho { from { background-position: 180% 0; } to { background-position: -80% 0; } }
-@media (prefers-reduced-motion: reduce) { .mais__ia::after { display: none; } }
+.mais--fim { margin-top: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mais--fim .mais__item { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 12px; font-size: 14px; }
+.mais__item { min-height: 72px; display: grid; justify-items: center; align-content: start; gap: 5px; padding: 8px 4px 6px; border-radius: 18px; background: var(--cartao); border: 0; font-size: 12px; line-height: 1.2; text-align: center; transition: background .1s, transform .1s var(--suave); }
+/* Assistente: ao lado de Ajustes, cheio na cor dos botões principais, sem degradê (rodada 3, item 6). */
+.mais .mais__ia { background: var(--tinta); color: var(--sobre-tinta); }
+.mais__ia-ic { display: grid; }
 /* uma cor discreta por opção, só no ícone, para achar sem ler (os tons são da paleta quente do app) */
 .mais__ic { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: rgb(var(--c)); background: rgba(var(--c), .14); }
 .mais__item[data-ir=analise] { --c: 134,164,214; }
@@ -79,7 +74,6 @@ body.com-folha .barra-telas { visibility: hidden; }
 .mais__item[data-ir=importar] { --c: 122,186,170; }
 .mais__item[data-ir=conquistas] { --c: 184,178,96; }
 .mais__item[data-ir=ajustes] { --c: 170,166,158; }
-.mais__item[data-assistente-mais] { --c: 110,188,190; }
 [data-tema="claro"] .mais__item[data-ir=analise] { --c: 62,96,158; }
 [data-tema="claro"] .mais__item[data-ir=calendario] { --c: 184,88,58; }
 [data-tema="claro"] .mais__item[data-ir=investimentos] { --c: 46,128,80; }
@@ -95,7 +89,7 @@ body.com-folha .barra-telas { visibility: hidden; }
 [data-tema="claro"] .mais__item[data-ir=ajustes] { --c: 98,92,84; }
 @media (max-width: 350px) { .mais { gap: 4px; } .mais__item { font-size: 10.5px; letter-spacing: -.03em; padding-inline: 0; } }
 @media (min-width: 1024px) {
-  .mais__item--no-lado, .mais__grupo--no-lado, .mais .mais__ia, .mais--fim { display: none; }
+  .mais__item--no-lado, .mais__grupo--no-lado, .mais--fim { display: none; }
   .mais { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 12px; }
   .mais__item { min-height: 104px; align-content: center; font-size: 13.5px; }
 }
@@ -126,3 +120,12 @@ html { touch-action: manipulation; }
 .previa { position: fixed; left: 0; right: 0; bottom: 0; overflow: hidden; background: var(--noite); pointer-events: none; }
 .previa--voltar { z-index: 1; }
 .previa--avancar { z-index: 3; box-shadow: -12px 0 32px rgba(0,0,0,.18); }
+
+/* tela baixa: o "Mais" cabe inteiro, com o Assistente à vista (rodada 3, item 7) */
+@media (max-width: 1023px) and (max-height: 700px) {
+  .mais__grupo { margin-top: 6px; }
+  .mais__item { min-height: 64px; padding: 6px 4px 4px; gap: 3px; }
+  .mais__ic { width: 32px; height: 32px; }
+  .mais--fim { margin-top: 8px; }
+  .mais--fim .mais__item { min-height: 48px; }
+}

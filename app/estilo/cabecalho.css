@@ -27,7 +27,7 @@
 .conta-botao .avatar--topo { width: 40px; height: 40px; font-size: 13px; font-weight: 600; color: var(--texto-2); background: none; }
 .conta-botao .logo { opacity: 0; pointer-events: none; }
 .conta-botao.com-v { background: none; }
-.conta-botao.com-v .logo { opacity: 1; color: var(--marca); }
+.conta-botao.com-v .logo { opacity: 1; }
 .conta-botao.com-v [data-avatar] { opacity: 0; }
 @media (min-width: 900px) { .cabecalho { padding: 22px 32px; } }
 

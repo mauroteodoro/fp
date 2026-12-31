@@ -46,8 +46,8 @@
     html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #000000; color-scheme: dark; }
     /* Primeiro quadro da abertura (js/ui/abertura.js assume daqui). Se o app não carregar, sai sozinho. */
     .abertura-inicial { display: none; }
-    .vai-abrir .abertura-inicial, .abre-direto .abertura-inicial { --w: min(62vw, 300px); display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 49; background: #F2EFE8; color: #2747E8; animation: abertura-desiste 0s 8s forwards; }
-    [data-tema="escuro"] .abertura-inicial { background: #000000 !important; color: #8C9EFF !important; }
+    .vai-abrir .abertura-inicial, .abre-direto .abertura-inicial { --w: min(62vw, 300px); display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 49; background: #F2EFE8; color: #2A2622; animation: abertura-desiste 0s 8s forwards; }
+    [data-tema="escuro"] .abertura-inicial { background: #000000 !important; color: #F4F1EA !important; }
     .abre-direto .abertura-inicial { animation-delay: 3s; }
     .abre-direto .abertura-inicial svg { display: none; }
     /* as três pedras do V caem uma sobre a outra, já no lugar que ele ocupa na palavra */
@@ -56,13 +56,13 @@
     @keyframes abertura-desiste { to { visibility: hidden; } }
   </style>
   <title>Vard</title>
-  <link rel="icon" href="marca/vard.svg?v=10" type="image/svg+xml">
-  <link rel="icon" href="marca/icones/icone-192.png?v=10" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png?v=10" sizes="180x180">
-  <link rel="manifest" href="manifest.webmanifest?v=10">
+  <link rel="icon" href="marca/vard.svg?v=11" type="image/svg+xml">
+  <link rel="icon" href="marca/icones/icone-192.png?v=11" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png?v=11" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest?v=11">
   <script>
     /* No Android, a tela que aparece antes de o app abrir usa a cor do manifesto: a do tema escolhido, para não abrir preta e virar clara. */
-    if (/Android/.test(navigator.userAgent) && document.documentElement.dataset.tema === 'claro') document.querySelector('link[rel=manifest]').href = 'manifest-claro.webmanifest?v=10';
+    if (/Android/.test(navigator.userAgent) && document.documentElement.dataset.tema === 'claro') document.querySelector('link[rel=manifest]').href = 'manifest-claro.webmanifest?v=11';
   </script>
   <meta name="apple-mobile-web-app-title" content="Vard">
   <meta name="apple-mobile-web-app-capable" content="yes">
