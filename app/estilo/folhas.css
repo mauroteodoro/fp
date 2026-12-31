@@ -212,3 +212,14 @@ p.recuperado { display: flex; justify-content: space-between; gap: 12px; }
 .visor.saindo { opacity: 0; transition: opacity .2s; }
 [data-escolher-banco][hidden] { display: none; }
 [data-tipo-fixo][hidden] { display: none; }
+
+/* ---------- lançamento: o que já foi usado, 5º dia útil e quanto resta da IA ---------- */
+.lanc-voz__resta { font-style: normal; font-size: 11.5px; opacity: .55; }
+.lanc-voz__resta:empty { display: none; }
+.desc-sug { display: grid; gap: 4px; margin-top: -6px; }
+.desc-sug[hidden] { display: none; }
+.desc-sug button { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; width: 100%; padding: 10px 14px; border-radius: 14px; background: var(--campo); text-align: left; }
+.desc-sug b { font-size: 14.5px; font-weight: 500; min-width: 0; overflow-wrap: break-word; }
+.desc-sug small { font-size: 12.5px; color: var(--texto-2); white-space: nowrap; }
+.quinto { margin-top: 6px; padding: 4px 0; font-size: 12.5px; color: var(--texto-2); text-decoration: underline; text-underline-offset: 3px; }
+.quinto[hidden] { display: none; }

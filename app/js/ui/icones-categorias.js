@@ -262,3 +262,22 @@ export const GRUPOS_DE_ICONES = [
   ['Estudo e trabalho', [['l-graduation-cap', 'faculdade formatura educacao'], ['l-school', 'escola mensalidade'], ['l-book', 'livro'], ['l-book-open', 'curso estudo'], ['l-notebook-pen', 'caderno material'], ['l-pencil', 'lapis papelaria'], ['l-ruler', 'regua'], ['l-calculator', 'calculadora contador'], ['l-languages', 'idioma ingles'], ['l-code', 'programacao'], ['l-briefcase-business', 'trabalho emprego'], ['l-laptop', 'freela home office'], ['l-hard-hat', 'obra epi'], ['l-hammer', 'ferramenta'], ['l-toolbox', 'ferramentas'], ['l-printer', 'impressao'], ['l-paperclip', 'escritorio'], ['l-presentation', 'reuniao'], ['l-badge-check', 'certificado'], ['l-megaphone', 'marketing anuncio'], ['l-cloud', 'nuvem software'], ['l-server', 'hospedagem site'], ['l-mail', 'correio'], ['l-users-round', 'equipe sindicato']]],
   ['Dinheiro', [['l-banknote', 'dinheiro cedula salario'], ['l-coins', 'moedas troco'], ['l-wallet', 'carteira'], ['l-piggy-bank', 'poupanca cofrinho reserva'], ['l-landmark', 'banco imposto'], ['l-credit-card', 'cartao fatura'], ['l-hand-coins', 'emprestimo'], ['l-badge-dollar-sign', 'bonus comissao'], ['l-circle-dollar-sign', 'renda'], ['l-trending-up', 'investimento acoes rendimento'], ['l-chart-line', 'fundos bolsa'], ['l-chart-pie', 'carteira investimento'], ['l-bitcoin', 'cripto'], ['l-vault', 'cofre'], ['l-receipt-text', 'boleto recibo conta'], ['l-receipt', 'nota'], ['l-file-text', 'documento contrato'], ['l-scroll-text', 'cartorio taxa'], ['l-percent', 'juros taxa'], ['l-scale', 'justica advogado'], ['l-calendar-check', 'parcela mensalidade'], ['l-repeat', 'assinatura recorrente'], ['l-refresh-cw', 'estorno reembolso'], ['l-arrow-left-right', 'transferencia'], ['l-qr-code', 'pix'], ['l-shield', 'seguro'], ['l-umbrella', 'previdencia'], ['l-target', 'meta objetivo'], ['l-gift', 'premio'], ['l-sun', 'ferias'], ['l-tree-pine', '13 decimo natal'], ['l-hand-helping', 'auxilio beneficio'], ['l-triangle-alert', 'multa divida'], ['l-ellipsis', 'outros']]],
 ];
+
+// o nome que aparece ao passar o mouse ou segurar o dedo: a primeira palavra, com acento
+const COM_ACENTO = {
+  predio: 'Prédio', agua: 'Água', gas: 'Gás', sofa: 'Sofá', luminaria: 'Luminária', microondas: 'Micro-ondas', acai: 'Açaí', hamburguer: 'Hambúrguer',
+  sanduiche: 'Sanduíche', cafe: 'Café', combustivel: 'Combustível', onibus: 'Ônibus', caminhao: 'Caminhão', revisao: 'Revisão', aviao: 'Avião',
+  saude: 'Saúde', coracao: 'Coração', medico: 'Médico', remedio: 'Remédio', farmacia: 'Farmácia', oculos: 'Óculos', audicao: 'Audição',
+  psicologo: 'Psicólogo', natacao: 'Natação', musica: 'Música', televisao: 'Televisão', video: 'Vídeo', volei: 'Vôlei', verao: 'Verão',
+  calcado: 'Calçado', relogio: 'Relógio', acessorio: 'Acessório', racao: 'Ração', passaro: 'Pássaro', aquario: 'Aquário', lapis: 'Lápis',
+  regua: 'Régua', programacao: 'Programação', escritorio: 'Escritório', reuniao: 'Reunião', cedula: 'Dinheiro', poupanca: 'Poupança',
+  emprestimo: 'Empréstimo', bonus: 'Bônus', cartorio: 'Cartório', justica: 'Justiça', transferencia: 'Transferência', previdencia: 'Previdência',
+  premio: 'Prêmio', auxilio: 'Auxílio', ferias: 'Férias', moveis: 'Móveis', fas: 'Fãs',
+};
+const FRASES = [['guarda sol', 'Guarda-sol'], ['codigo barras', 'Código de barras'], ['a pe ', 'A pé'], ['13 ', '13º salário'], ['ar condicionado', 'Ar-condicionado'], ['home office', 'Home office']];
+export function nomeDoIcone(palavras = '') {
+  const frase = FRASES.find(([p]) => `${palavras} `.startsWith(p));
+  if (frase) return frase[1];
+  const p = palavras.split(' ')[0];
+  return COM_ACENTO[p] || p.charAt(0).toUpperCase() + p.slice(1);
+}

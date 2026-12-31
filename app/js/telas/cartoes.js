@@ -360,11 +360,24 @@ function linhaDoCartao(dados, c) {
     <span class="cc-item__valor">${direita}</span></button></li>`;
 }
 
+/** Arrumar a ordem: a mesma vale no leque, na lista e na escolha do lançamento. */
+function telaOrdem(dados, ordem) {
+  const lista = ordem.map((id) => dados.cartoes.find((c) => c.id === id)).filter(Boolean);
+  return html`<section class="extrato cartoes">
+    <header class="extrato__topo"><h1 class="extrato__titulo">Ordem dos cartões</h1>
+      <span class="cc-ordem__acoes"><button type="button" class="botao botao--vidro botao--p" data-ordem="cancelar">Cancelar</button><button type="button" class="botao botao--branco botao--p" data-ordem="salvar">Salvar</button></span></header>
+    <ul class="cc-lista cc-ordem">${lista.map((c, i) => { const nome = c.apelido || nomeDoCartao(dados, c); return html`<li><span class="cc-item">${selo(bancoDe(dados, c))}<span class="cc-item__nome"><b>${nome}</b><small>•••• ${c.final}</small></span></span>
+      <span class="conta__setas"><button type="button" class="botao-ic botao-ic--p" data-mover-cartao="${c.id}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir ${nome}">${icone('cima', 16)}</button>
+      <button type="button" class="botao-ic botao-ic--p" data-mover-cartao="${c.id}" data-dir="1" ${i === lista.length - 1 ? 'disabled' : ''} aria-label="Descer ${nome}">${icone('baixo', 16)}</button></span></li>`; })}</ul>
+  </section>`;
+}
+
 export function telaCartoes(dados) {
   const cartoes = dados.cartoes || [];
   return html`<section class="extrato cartoes">
     <header class="extrato__topo"><h1 class="extrato__titulo">Cartões</h1>
-      <button type="button" class="ini-mais" data-novo-cartao="">${icone('mais', 16)}<span class="rot">Cartão</span></button></header>
+      <span class="cc-ordem__acoes">${cartoes.length > 1 ? html`<button type="button" class="ini-mais" data-ordem="iniciar">${icone('ordenar', 16)}<span class="rot">Ordenar</span></button>` : ''}
+      <button type="button" class="ini-mais" data-novo-cartao="">${icone('mais', 16)}<span class="rot">Cartão</span></button></span></header>
     ${cartoes.length ? html`
       <div class="col"><div class="lq" data-leque>${cartoes.map((c) => html`<div class="lq-c" role="button" tabindex="0" aria-expanded="false" aria-label="${`Cartão ${c.apelido || nomeDoCartao(dados, c)}, final ${c.final}`}">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}</div>
       <p class="lq-legenda" data-legenda aria-live="polite"></p></div>
@@ -378,7 +391,7 @@ export function telaCartoes(dados) {
 export function montarCartoes(alvo, dados) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
-  let leque = null, controle = null, abertoId = null;
+  let leque = null, controle = null, abertoId = null, ordem = null;
   const lista = () => dados.cartoes || [];
 
   /** Embaixo do leque: a lista ou, com um cartão deitado, as informações dele. */
@@ -403,7 +416,7 @@ export function montarCartoes(alvo, dados) {
   }
   function renderizar(entrada = true) {
     leque?.parar();
-    montar(raiz, telaCartoes(dados));
+    montar(raiz, ordem ? telaOrdem(dados, ordem) : telaCartoes(dados));
     const palco = raiz.querySelector('[data-leque]');
     if (!palco) return;
     // um cartão só já abre deitado: não há o que passar com o dedo
@@ -413,7 +426,31 @@ export function montarCartoes(alvo, dados) {
     if (inicial === null) { abertoId = null; controle = null; abaixo(entrada); legenda(null); } else if (entrada || !controle) escolher(inicial);
     else { abaixo(false); legenda(null); }
   }
-  raiz.addEventListener('click', (e) => {
+  raiz.addEventListener('click', async (e) => {
+    const o = e.target.closest('[data-ordem],[data-mover-cartao]');
+    if (o) {
+      const acao = o.dataset.ordem;
+      if (o.dataset.moverCartao) {
+        const i = ordem.indexOf(o.dataset.moverCartao), j = i + Number(o.dataset.dir);
+        [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+      } else if (acao === 'iniciar') { ordem = lista().map((c) => c.id); controle = null; abertoId = null; } else if (acao === 'cancelar') ordem = null;
+      else {
+        o.disabled = true;
+        const nova = [...ordem.map((id) => lista().find((c) => c.id === id)).filter(Boolean), ...lista().filter((c) => !ordem.includes(c.id))];
+        try {
+          await gravarRaiz(dados, { cartoes: nova });
+          ordem = null;
+          avisar('Ordem dos cartões salva.', 'sucesso');
+        } catch (erro) {
+          console.error('Norte: falha ao gravar', erro);
+          avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro');
+          o.disabled = false;
+          return;
+        }
+      }
+      renderizar();
+      return;
+    }
     const b = e.target.closest('[data-cartao],[data-novo-cartao]');
     if (b?.dataset.cartao) { leque.abrir(lista().findIndex((c) => c.id === b.dataset.cartao)); scrollTo({ top: 0, behavior: 'smooth' }); } else if (b) {
       abrirFormCartao(dados, { aoMudar: () => { abertoId = null; renderizar(); } });

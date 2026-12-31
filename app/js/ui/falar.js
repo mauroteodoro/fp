@@ -12,7 +12,6 @@ const LIMITE = 90;      // segundos de uma fala
 const SEM_SOM = 4000;   // o microfone abriu e não manda nada
 const BARRAS = 48;
 const TECLADO = 'Use o microfone do teclado.';
-const NOTA = 'Sua voz vai para a IA da Cloudflare só para virar texto. O áudio não fica guardado.';
 const COLHEDOR = `registerProcessor('colher', class extends AudioWorkletProcessor {
   constructor() { super(); this.b = new Float32Array(2048); this.n = 0; }
   process(e) { const c = e[0][0]; if (c) for (const x of c) { this.b[this.n++] = x; if (this.n === 2048) { this.port.postMessage(this.b.slice()); this.n = 0; } } return true; }
@@ -53,7 +52,7 @@ export function ligarFala(caixa, { transcrever, aoTexto, aoMudar, aoFalhar, semC
   const desistir = (motivo) => { cancelar(); aoFalhar(motivo); };
   const acabou = () => `${semCota()} ${TECLADO}`;
 
-  const quadro = (meio, botao, nota = NOTA) => montar(caixa, html`<p class="as-voz__nota" aria-live="polite">${nota}</p>
+  const quadro = (meio, botao, nota = '') => montar(caixa, html`<p class="as-voz__nota" aria-live="polite">${nota}</p>
     <div class="as-voz__linha">
       <button type="button" class="as-voz__bt" data-voz-cancelar aria-label="Descartar">${icone('fechar', 20)}</button>
       <div class="as-voz__meio">${meio}</div>${botao}

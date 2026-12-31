@@ -159,3 +159,9 @@
 .legal__mudancas { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 12px; }
 .legal__mudancas li { padding: 16px 20px; border-radius: 24px; background: var(--sutil-forte); display: grid; gap: 6px; justify-items: start; }
 .legal__mudancas .legal__link { text-align: left; }
+
+.cat-busca--tela { width: 100%; margin: 0 0 10px; padding: 12px 16px; border-radius: 16px; border: 1px solid var(--borda); background: var(--campo); color: var(--texto); font: inherit; font-size: 16px; }
+.cat-nada { display: grid; justify-items: start; gap: 8px; margin-bottom: 10px; }
+.cat-nada[hidden], .cat-lista li[hidden], .cat-sugestoes[hidden] { display: none; }
+.cat-icones label[data-nome] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.cat-icones label.cat-nome::after { content: attr(data-nome); position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); padding: 5px 10px; border-radius: 10px; background: var(--tinta); color: var(--sobre-tinta); font-size: 12px; white-space: nowrap; pointer-events: none; }
