@@ -23,6 +23,7 @@ import { chaveMesBarra, dataBR, dataISO, diasNoMes, nomeMes, nomeMesCurto } from
 import { gravarRaiz } from '../dados/gravacao.js';
 import { montarGanhos } from './ganhos.js';
 import { blocoProjecao, abrirProjecao } from './projecao-saldos.js';
+import { blocoSeparar, ligarSeparar } from './separar.js';
 import { abrirRegrasNoPerfil } from './perfil.js';
 
 const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
@@ -125,6 +126,7 @@ function abaMes(dados) {
   const pj = !calc.clt;
   return html`
   <div class="col">${resumoMes(calc)}
+  ${pj ? blocoSeparar(dados, calc.recebimentos.map((r) => ({ nome: r.nome, valor: r.valor })), estado.mes) : ''}
   ${blocoProjecao(dados, estado.ano, estado.mes, { noMes: true })}
   ${acrescentar(calc, e, dados)}
   ${avisoDaMedia(calc, dados)}</div>
@@ -625,6 +627,7 @@ function montarHolerite(alvo, todos, { trocou }) {
     else if (b.hasAttribute('data-recibo')) imprimirRecibo(daFase());
     else if (b.hasAttribute('data-zerar')) abrir(confirmarZerar(), 'Voltar ao padrão');
   });
+  ligarSeparar(raiz, todos, renderizar);
   renderizar();
 }
 

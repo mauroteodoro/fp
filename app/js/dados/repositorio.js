@@ -110,6 +110,7 @@ function montarDados(uid, { raiz, despesas, contas, categorias }, conta) {
     reservaPessoal: raiz.reservaPessoal || { valor: 0 },
     cartoes: Array.isArray(raiz.cartoes) ? raiz.cartoes : [],
     bolsa: raiz.bolsa || {},
+    viagens: Array.isArray(raiz.viagens) ? raiz.viagens : [],
     decimoTerceiro: raiz.decimoTerceiro || {},
     tema: raiz.tema || null,
     contas: ordenarContas((brutas.length ? brutas : [CONTA_CARTEIRA]).map(adaptarConta)),

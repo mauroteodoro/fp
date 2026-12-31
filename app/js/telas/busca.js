@@ -23,10 +23,12 @@ function telasAchadas(texto) {
   if (q.length < 3) return [];
   const todas = [...DOS_AJUSTES, ...TELAS];
   const vistas = new Set();
-  return todas.filter((t) => (semAcento(t.nome).includes(q) || t.re.test(q)) && !vistas.has(t.hash) && vistas.add(t.hash)).slice(0, 4);
+  // a que bate pelo nome vem primeiro (“mod” leva ao Modo viagem antes de qualquer outra)
+  const nota = (t) => (semAcento(t.nome).startsWith(q) ? 0 : semAcento(t.nome).includes(q) ? 1 : 2);
+  return todas.filter((t) => (semAcento(t.nome).includes(q) || t.re.test(q)) && !vistas.has(t.hash) && vistas.add(t.hash)).sort((a, c) => nota(a) - nota(c)).slice(0, 4);
 }
 
-const atalhos = (telas) => (telas.length ? html`<ul class="busca__telas">${telas.map((t) => html`<li><a href="${t.hash}" data-tela><b>${t.nome}</b><small>${t.caminho}</small>${icone('seta', 14)}</a></li>`)}</ul>` : '');
+const atalhos = (telas) => (telas.length ? html`<ul class="busca__telas">${telas.map((t, i) => html`<li class="${i ? '' : 'busca__tela--1'}"><a href="${t.hash}" data-tela><b>${t.nome}</b><small>${t.caminho}</small>${icone('seta', 14)}</a></li>`)}</ul>` : '');
 
 /** "Conta fixa, todo mês", "Parcela 3 de 10"… o que a pessoa precisa saber antes de abrir. */
 function explicacao(r) {

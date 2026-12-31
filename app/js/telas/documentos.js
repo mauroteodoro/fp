@@ -1,0 +1,43 @@
+// Documentos: notas, garantias, contratos, boletos e comprovantes de todos os
+// lançamentos, com busca e filtro. Regras em motor/documentos.js.
+import { html, montar } from '../ui/dom.js';
+import { icone } from '../ui/icones.js';
+import { valor } from '../ui/valores.js';
+import { verComprovante } from '../ui/comprovantes.js';
+import { documentos, filtrarDocumentos, TIPOS_DE_DOC } from '../motor/documentos.js';
+import { dataBR } from '../motor/datas.js';
+
+const lista = (itens, todos) => (itens.length ? html`<ul class="docs">${itens.map((d) => html`<li><button type="button" data-doc="${todos.indexOf(d)}">
+  <span class="docs__ic" aria-hidden="true">${icone(d.anexo.tipo === 'pdf' ? 'documento' : 'imagem', 20)}</span>
+  <span class="docs__texto"><b>${d.de}</b><small>${d.data ? dataBR(d.data) : ''} · ${TIPOS_DE_DOC[d.tipo].replace(/s$/, '')} · ${d.anexo.nome || 'arquivo'}</small></span>
+  <span class="docs__valor">${valor(d.valor)}</span></button></li>`)}</ul>`
+  : html`<p class="suave">Nada com esse filtro.</p>`);
+
+export function montarDocumentos(alvo, dados) {
+  const raiz = document.createElement('div');
+  alvo.replaceChildren(raiz);
+  const todos = documentos(dados.lancamentos);
+  const filtro = { texto: '', tipo: '' };
+  const tipos = Object.entries(TIPOS_DE_DOC).filter(([id]) => todos.some((d) => d.tipo === id));
+  montar(raiz, html`<section class="extrato documentos">
+    <header class="extrato__topo"><h1 class="extrato__titulo">Documentos</h1></header>
+    ${todos.length ? html`
+      <input type="search" class="cat-busca--tela" data-busca-doc placeholder="Buscar por nome ou lançamento" aria-label="Buscar documento" autocomplete="off">
+      ${tipos.length > 1 ? html`<div class="docs__tipos" role="group" aria-label="Tipo">${[['', 'Todos'], ...tipos].map(([id, nome]) => html`<button type="button" data-tipo-doc="${id}" aria-pressed="${String(filtro.tipo === id)}">${nome}</button>`)}</div>` : ''}
+      <div data-lista-docs>${lista(todos, todos)}</div>`
+    : html`<p class="suave">Aqui ficam os arquivos que você anexar aos lançamentos: nota, garantia, contrato, boleto e comprovante. No lançamento, use "Comprovantes".</p>`}
+  </section>`);
+  const refazer = () => montar(raiz.querySelector('[data-lista-docs]'), lista(filtrarDocumentos(todos, filtro), todos));
+  raiz.addEventListener('input', (e) => { if (e.target.matches('[data-busca-doc]')) { filtro.texto = e.target.value; refazer(); } });
+  raiz.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-tipo-doc]');
+    if (t) {
+      filtro.tipo = t.dataset.tipoDoc;
+      for (const b of raiz.querySelectorAll('[data-tipo-doc]')) b.setAttribute('aria-pressed', String(b === t));
+      refazer();
+      return;
+    }
+    const d = e.target.closest('[data-doc]');
+    if (d) verComprovante(todos[Number(d.dataset.doc)].anexo);
+  });
+}

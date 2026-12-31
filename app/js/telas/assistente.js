@@ -29,6 +29,10 @@ import { ligarFala } from '../ui/falar.js';
 import { formatarMoeda } from '../motor/dinheiro.js';
 import { assinaturas, perguntaDeUso } from '../motor/assinaturas.js';
 
+import { perguntaDeCartao, resumoDoCartao } from '../motor/qualcartao.js';
+import { opcoesDeCartao, listaDeOpcoes } from './qualcartao.js';
+import { nomeDoCartao } from './cartoes.js';
+
 const USO = 'norte:assinaturas-uso'; // { ultima, de: { id: quando } }
 const lerUso = () => { try { return JSON.parse(localStorage.getItem(USO)) || {}; } catch { return {}; } };
 
@@ -106,7 +110,7 @@ const atalho = (fala) => {
   return tela ? html`<a class="as-atalho" href="${tela.hash}" data-atalho>Abrir ${tela.nome}${icone('seta', 14)}</a>` : '';
 };
 const balao = (dados, fala, i) => html`<li class="as-fala as-fala--${fala.de}">
-  <p>${ocultar(fala.texto)}</p>${atalho(fala)}${fala.rascunho || fala.proposta || fala.escolher || fala.estado ? cartaoConfirmar(dados, fala, i) : ''}${naoEraIsso(fala, i)}</li>`;
+  <p>${ocultar(fala.texto)}</p>${fala.cartoes ? listaDeOpcoes(dados, fala.cartoes) : ''}${atalho(fala)}${fala.rascunho || fala.proposta || fala.escolher || fala.estado ? cartaoConfirmar(dados, fala, i) : ''}${naoEraIsso(fala, i)}</li>`;
 
 export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   // a conversa é da pessoa, não da tela: gravar ou atualizar os dados não a recomeça
@@ -171,6 +175,16 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     // o que espera a confirmação dá lugar ao que veio corrigido
     const trocar = () => { if (mesa && conversa.falas[mesa.i] && !conversa.falas[mesa.i].estado) conversa.falas[mesa.i].estado = 'trocado'; };
     const terminar = () => { ocupado = false; guardarAgora(); if (folha.el.isConnected) desenhar(); };
+    // "qual cartão uso?": com a miniatura de cada um
+    const pedidoCartao = !querIA && !conversa.ctx?.espera && perguntaDeCartao(texto);
+    if (pedidoCartao) {
+      const opcoes = opcoesDeCartao(dados, pedidoCartao.valor, (c) => c.apelido || nomeDoCartao(dados, c));
+      conversa.porIA = false;
+      dizer(opcoes.length ? { texto: pedidoCartao.valor ? resumoDoCartao(opcoes, pedidoCartao.valor) : 'Estes dão mais prazo hoje. Diga o valor para eu conferir o limite.', cartoes: opcoes }
+        : { texto: 'Cadastre seus cartões em Cartões e eu digo qual usar.' });
+      terminar();
+      return;
+    }
     // transferir, corrigir ou apagar um lançamento: o app prepara, e só a pessoa confirma
     const mexer = querIA || conversa.ctx?.espera ? null : lerPedidoDeMudanca(texto, dados, { sobre: mesa, transferindo: conversa.ctx?.transferindo });
     if (mexer && !mexer.duvida) {
