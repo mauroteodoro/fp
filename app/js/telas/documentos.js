@@ -5,6 +5,8 @@ import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
 import { verComprovante } from '../ui/comprovantes.js';
 import { documentos, filtrarDocumentos, TIPOS_DE_DOC } from '../motor/documentos.js';
+import { vazio } from '../ui/vazio.js';
+import { seguro } from '../ui/dom.js';
 import { dataBR } from '../motor/datas.js';
 
 const lista = (itens, todos) => (itens.length ? html`<ul class="docs">${itens.map((d) => html`<li><button type="button" data-doc="${todos.indexOf(d)}">
@@ -25,7 +27,7 @@ export function montarDocumentos(alvo, dados) {
       <input type="search" class="cat-busca--tela" data-busca-doc placeholder="Buscar por nome ou lançamento" aria-label="Buscar documento" autocomplete="off">
       ${tipos.length > 1 ? html`<div class="docs__tipos" role="group" aria-label="Tipo">${[['', 'Todos'], ...tipos].map(([id, nome]) => html`<button type="button" data-tipo-doc="${id}" aria-pressed="${String(filtro.tipo === id)}">${nome}</button>`)}</div>` : ''}
       <div data-lista-docs>${lista(todos, todos)}</div>`
-    : html`<p class="suave">Aqui ficam os arquivos que você anexar aos lançamentos: nota, garantia, contrato, boleto e comprovante. No lançamento, use "Comprovantes".</p>`}
+    : vazio({ ic: 'documento', titulo: 'Suas notas num lugar só', texto: 'Nota, garantia, contrato, boleto e comprovante. Anexe em "Comprovantes" ao lançar, e eles aparecem aqui para achar depois.', acao: { rotulo: 'Fazer um lançamento', atributo: seguro('data-novo-global') } })}
   </section>`);
   const refazer = () => montar(raiz.querySelector('[data-lista-docs]'), lista(filtrarDocumentos(todos, filtro), todos));
   raiz.addEventListener('input', (e) => { if (e.target.matches('[data-busca-doc]')) { filtro.texto = e.target.value; refazer(); } });

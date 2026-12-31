@@ -36,19 +36,6 @@ const contagem = (c) => html`<div class="com-conta">
     <p><b>${num(c.novas)}</b><span>${c.novas === 1 ? 'chegou' : 'chegaram'} nos últimos 30 dias.</span></p>
   </div>`;
 
-/** O número sobe até o total, uma vez. */
-function subir(el, total) {
-  if (total < 3 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const inicio = performance.now(), dura = 900;
-  const passo = (t) => {
-    if (!el.isConnected) return;
-    const p = Math.min(1, Math.max(0, t - inicio) / dura);
-    el.textContent = num(Math.round(total * (1 - (1 - p) ** 3)));
-    if (p < 1) requestAnimationFrame(passo);
-  };
-  requestAnimationFrame(passo);
-}
-
 const semContagem = (texto, denovo = true) => html`<div class="com-conta com-conta--sem"><p>${texto}</p>${denovo ? html`<button type="button" class="botao botao--vidro botao--p" data-de-novo><span class="rot">Tentar de novo</span></button>` : ''}</div>`;
 
 // ---------- Só para o dono ----------
@@ -246,7 +233,6 @@ export function montarComunidade(alvo) {
       return;
     }
     montar(todos, contagem(c));
-    if (animar) { todos.classList.add('com-todos--chega'); subir(todos.querySelector('[data-total]'), c.total); } else todos.classList.remove('com-todos--chega');
     if (c.dono) { carregarRecados(); carregarControle(); }
   }
 

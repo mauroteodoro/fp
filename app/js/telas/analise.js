@@ -3,7 +3,7 @@
 // ano e o andamento das metas. Toque numa categoria para ver os gastos dela.
 import { html, montar, seguro, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { valor, valorGrande, animarContagens } from '../ui/valores.js';
+import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, folhaForm, campoMoeda, campoLista } from '../ui/campos.js';
 import { statusOrcamentos, definirTeto } from '../motor/mes.js';
@@ -135,7 +135,7 @@ function telaDoMes(dados, hoje, metas) {
   // o mesmo "ainda a vencer" do cartão da Carteira; tocar mostra quais são
   const porVir = visao.ano === hoje.getFullYear() && visao.mes === hoje.getMonth() ? ritmoDoMes(dados, hoje).porVir.valor : 0;
   return html`${navegar(html`${maiuscula(nomeMes(visao.mes))} <span class="suave">${visao.ano}</span>`)}
-  <div class="col"><div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto, { contar: true })}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}
+  <div class="col"><div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto)}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}
     ${porVir > 0.005 ? html`<a class="ana-por-vir" href="#/ritmo"><span class="rot">${valor(porVir)} ainda a vencer</span>${icone('seta', 14)}</a>` : ''}</div>
   ${cats.length ? html`
     <section class="ana-bloco ana-bloco--graf">${rosca(cats)}<div class="ana-lista">${listaCategorias(cats)}${semCategoria(dados, cats)}</div></section>` : vazio('Nenhum gasto lançado neste mês.')}</div>
@@ -201,7 +201,7 @@ export function montarAnalise(alvo, dados, { mesAtual = false, frente = false } 
   if (mesAtual || visao.ano === null) { visao.ano = hoje.getFullYear(); visao.mes = hoje.getMonth(); }
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
-  const renderizar = () => { montar(raiz, telaAnalise(dados, new Date())); animarContagens(raiz); };
+  const renderizar = () => { montar(raiz, telaAnalise(dados, new Date())); };
   ligarFrente(raiz);
   raiz.addEventListener('click', (e) => {
     const prazo = e.target.closest('[data-prazo]')?.dataset.prazo;

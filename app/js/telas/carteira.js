@@ -67,7 +67,7 @@ export function telaCarteira(dados, hoje = new Date()) {
 
     <div class="vidro cartao patrimonio">
       <div class="patrimonio__topo">
-        <div><small class="suave">Total em ${contas.length} ${contas.length === 1 ? 'conta' : 'contas'}</small><div class="patrimonio__valor">${valorGrande(total, { contar: true })}</div></div>
+        <div><small class="suave">Total em ${contas.length} ${contas.length === 1 ? 'conta' : 'contas'}</small><div class="patrimonio__valor">${valorGrande(total)}</div></div>
         <div class="patrimonio__prev"><small class="suave">Previsto no fim de ${nomeMes(hoje.getMonth())}</small><b>${valor(previsto)}</b></div>
       </div>
       <div class="distribuicao" aria-hidden="true">${positivos.map((c, i) => html`<i style="width:${(c.saldo / somaPos) * 100}%;--o:${1 - i * (0.7 / Math.max(1, positivos.length))}" title="${c.nome}"></i>`)}</div>

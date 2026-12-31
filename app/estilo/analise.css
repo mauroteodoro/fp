@@ -17,8 +17,9 @@
 .ana-ic { flex: none; width: 40px; height: 40px; border-radius: 14px; display: grid; place-items: center; color: var(--cor, var(--tinta)); background: color-mix(in srgb, var(--cor, var(--tinta)) 16%, transparent); }
 .ana-rosca { position: relative; width: min(240px, 100%); margin: 4px auto 18px; aspect-ratio: 1; }
 .ana-rosca > svg { width: 100%; height: 100%; display: block; }
-.ana-arco { fill: none; stroke-width: 17; stroke-dasharray: var(--tam) var(--c); animation: ana-arco .9s var(--suave) var(--atraso) both; }
-@keyframes ana-arco { from { stroke-dasharray: 0 var(--c); } }
+.ana-arco { fill: none; stroke-width: 17; stroke-dasharray: var(--tam) var(--c); animation: ana-surge .4s var(--suave) both; }
+/* arcos e barras aparecem já no tamanho certo: crescendo, mostrariam um valor que não é o da pessoa */
+@keyframes ana-surge { from { opacity: 0; } }
 .ana-rosca__meio { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2px; text-align: center; padding: 0 52px; }
 .ana-rosca__meio b { font-size: 26px; font-weight: 500; letter-spacing: -.03em; line-height: 1.2; }
 .ana-rosca__meio small { color: var(--texto-2); font-size: 12.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -29,9 +30,8 @@
 .ana-cat__linha b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ana-cat__linha .valor { white-space: nowrap; }
 .ana-cat__barra { display: block; height: 7px; border-radius: 7px; background: var(--sutil-forte); overflow: hidden; }
-.ana-cat__barra i { display: block; height: 100%; border-radius: inherit; background: var(--cor); transform-origin: left; animation: ana-cresce-x .8s var(--suave) var(--atraso) both; }
+.ana-cat__barra i { display: block; height: 100%; border-radius: inherit; background: var(--cor); transform-origin: left; animation: ana-surge .4s var(--suave) both; }
 .ana-cat > small { flex: none; width: 34px; text-align: right; color: var(--texto-2); font-size: 12px; }
-@keyframes ana-cresce-x { from { transform: scaleX(0); } }
 @keyframes ana-sobe { from { opacity: 0; transform: translateY(8px); } }
 .ana-habitos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
 .ana-habitos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -59,7 +59,7 @@ ul.ana-tipos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margi
 .ana-balanco li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 6px 12px; }
 .ana-balanco li > span { color: var(--texto-2); font-size: 14.5px; }
 .ana-balanco li > b { font-weight: 500; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
-.ana-balanco li > i { grid-column: 1 / -1; height: 10px; border-radius: 10px; transform-origin: left; animation: ana-cresce-x .8s var(--suave) both; }
+.ana-balanco li > i { grid-column: 1 / -1; height: 10px; border-radius: 10px; transform-origin: left; animation: ana-surge .4s var(--suave) both; }
 .ana-balanco p { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--borda); font-size: 15px; line-height: 1.4; }
 .ana-balanco p b { font-weight: 500; white-space: nowrap; }
 .ana-lista { min-width: 0; }
@@ -71,12 +71,11 @@ ul.ana-tipos { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margi
 .ana-col { display: grid; grid-template-rows: 1fr 18px; justify-items: center; gap: 6px; padding: 6px 0 4px; border-radius: 10px; min-width: 0; }
 .ana-col--sel { background: var(--sutil-forte); }
 .ana-col__barras { display: flex; align-items: flex-end; gap: 2px; height: 100%; min-height: 0; }
-.ana-col__barras i { width: 7px; border-radius: 4px 4px 2px 2px; transform-origin: bottom; animation: ana-cresce-y .8s var(--suave) var(--atraso) both; }
+.ana-col__barras i { width: 7px; border-radius: 4px 4px 2px 2px; transform-origin: bottom; animation: ana-surge .4s var(--suave) both; }
 .ana-col__entra { background: var(--ganho); }
 .ana-col__sai { background: var(--perda); }
 .ana-col--previsto i { opacity: .45; }
 .ana-col small { font-size: 11px; color: var(--texto-2); }
-@keyframes ana-cresce-y { from { transform: scaleY(0); } }
 .ana-col__info { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; margin-top: 12px; font-size: 13.5px; }
 .ana-col__info b { font-weight: 500; margin-right: auto; }
 @media (max-width: 1023px) { .ana-col__info b { flex-basis: 100%; } }

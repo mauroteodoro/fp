@@ -128,9 +128,9 @@ const chip = (metal) => {
 let desenho = 0; // ids de degradê únicos por cartão
 
 /** Alto-relevo com verniz: quina clara em cima, sombra embaixo e um brilho que anda com o celular. */
-const relevo = (formas) => {
+const relevo = (formas, caixa) => {
   const id = `v${desenho += 1}`;
-  return `<svg class="cc-agua" viewBox="0 0 1000 1586" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs>
+  return `<svg class="cc-agua" viewBox="${caixa}" preserveAspectRatio="xMaxYMid meet" aria-hidden="true"><defs>
 <linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="1586" x2="1000" y2="0"><stop stop-color="#020203"/><stop offset=".55" stop-color="#08080a"/><stop offset="1" stop-color="#17181a"/></linearGradient>
 <linearGradient id="${id}b" data-verniz gradientUnits="userSpaceOnUse" x1="0" y1="1000" x2="1000" y2="300"><stop offset=".32" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset=".68" stop-color="#fff" stop-opacity="0"/></linearGradient>
 <g id="${id}f" fill-rule="evenodd">${formas}</g></defs>
@@ -161,11 +161,11 @@ function miolo(banco, c, conta, dono) {
       <img class="cc-itau" src="${ARTE}/itau.svg" alt="Itaú">${seguro(numero(c))}`;
   }
   if (banco === 'mp') {
-    return html`${seguro(relevo(LETRAS_MP))}${seguro(chip('prata'))}${seguro(ONDA)}
+    return html`${seguro(relevo(LETRAS_MP, '-28 110 1122 970'))}${seguro(chip('prata'))}${seguro(ONDA)}
       <img class="cc-mao" src="${ARTE}/mp.png" alt="Mercado Pago">${seguro(marca)}${seguro(numero(c))}<small class="cc-tipo">${tipo}</small>`;
   }
   if (banco === 'pagbank') {
-    return html`${seguro(relevo(SIMBOLO_PAGBANK))}${seguro(marca)}${seguro(chip('ouro'))}${seguro(ONDA)}
+    return html`${seguro(relevo(SIMBOLO_PAGBANK, '-18 -18 1008 1126'))}${seguro(marca)}${seguro(chip('ouro'))}${seguro(ONDA)}
       <span class="cc-dono">${dono}</span>
       <img class="cc-pagbank" src="${ARTE}/pagbank.svg" alt="PagBank">${seguro(numero(c))}`;
   }
