@@ -63,7 +63,7 @@ function detalheFolego(f) {
     <div><dt>Dinheiro nas contas</dt><dd>${valor(f.total)}</dd></div>
     <div><dt>Um mês custa</dt><dd>${valor(f.custo.valor)}</dd></div>
   </dl>
-  <p class="suave pequeno">${f.custo.previsto ? 'Média do que está lançado para os próximos meses.' : `Média do que você pagou ${f.custo.meses === 1 ? 'no último mês' : `nos últimos ${f.custo.meses} meses`}.`}</p>`;
+  <p class="suave pequeno">${f.custo.de === 'mes' ? `“Um mês custa” é tudo o que está lançado de despesa em ${nomeMes(new Date().getMonth())}, pago e por pagar, mais a reserva pessoal.` : f.custo.previsto ? 'Média do que está lançado para os próximos meses.' : `Média do que você pagou ${f.custo.meses === 1 ? 'no último mês' : `nos últimos ${f.custo.meses} meses`}.`}</p>`;
 }
 
 function blocoHoje(dados, p) {
@@ -86,8 +86,8 @@ function blocoHoje(dados, p) {
     <ul class="ini-tiles">
       ${grupos.map((g) => {
         const todas = [...g.contas, ...g.cofrinhos];
-        // uma conta só: o nome que a pessoa deu; várias: o banco
-        const nome = todas.length === 1 ? todas[0].nome : BANCOS[g.banco]?.nome && g.banco !== 'outros' ? BANCOS[g.banco].nome : 'Outras contas';
+        // uma conta (fora os cofrinhos): o nome que a pessoa deu; várias: o banco
+        const nome = g.contas.length === 1 || todas.length === 1 ? todas[0].nome : BANCOS[g.banco]?.nome && g.banco !== 'outros' ? BANCOS[g.banco].nome : 'Outras contas';
         return html`<li class="${Math.abs(g.total) >= 1e6 ? 'ini-tiles__longo' : ''}"><button type="button" class="ini-tile" ${todas.length === 1 ? html`data-conta="${todas[0].id}"` : html`data-banco="${g.banco}"`}>
           ${selo(g.banco)}<small>${nome}</small><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></button></li>`;
       })}
@@ -259,6 +259,21 @@ function blocoAdiante(dados, p, hoje) {
   </section>`;
 }
 
+/** Livre hoje, mais o que entra, menos o que sai até o ponto mais apertado: dá o número do alto. */
+function contaDoPodeGastar(p, g) {
+  const dias = g.previsao.dias.filter((d) => d.considerado);
+  const pior = (dias.length ? dias : g.previsao.dias).reduce((a, d) => (d.saldo < a.saldo ? d : a));
+  const porDia = pior.saldo < p.podeGastar - 0.005;
+  const ate = porDia ? g.previsao.dias.slice(0, g.previsao.dias.indexOf(pior) + 1) : p.meses.slice(0, p.meses.indexOf(p.mesMaisApertado) + 1);
+  const soma = (xs) => arredondarTela(xs.reduce((s, x) => s + x, 0));
+  const entra = porDia ? soma(ate.flatMap((d) => d.entradas.map((x) => x.valor))) : soma(ate.map((m) => m.entradas));
+  const sai = porDia ? soma(ate.flatMap((d) => d.saidas.map((x) => x.valor))) : soma(ate.map((m) => m.saidas));
+  const quando = porDia ? diaMes(pior.data) : `o fim de ${nomeMes(p.mesMaisApertado.mes)}`;
+  return html`<div><dt>Entra até ${quando}</dt><dd>+ ${valor(entra)}</dd></div>
+    <div><dt>Sai até ${quando}</dt><dd>− ${valor(sai)}</dd></div>
+    <div class="ini-conta-mes__total"><dt>Sobra no ponto mais apertado</dt><dd>${valor(porDia ? pior.saldo : p.mesMaisApertado.fim)}</dd></div>`;
+}
+
 function detalheGastar(p, g) {
   const m = p.mesMaisApertado;
   const ok = p.podeGastar >= 0.005;
@@ -275,11 +290,12 @@ function detalheGastar(p, g) {
     : m.fim < 0
       ? html`${nomeDoMes(m)} fecha em ${valor(m.fim)}. Para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
       : html`${nomeDoMes(m)} fecha no zero: o que você tem já está comprometido.`}</p>
+  <h3 class="ini-conta-titulo">De onde vem esse número</h3>
   <dl class="ini-conta-mes">
     <div><dt>Livre hoje</dt><dd>${valor(p.hoje.livre)}</dd></div>
-    ${metas > 0 ? html`<div><dt>Metas, já fora da conta</dt><dd>${valor(metas)}</dd></div>` : ''}
-    ${p.reserva > 0 ? html`<div><dt>Reserva pessoal por mês, já fora da conta</dt><dd>${valor(p.reserva)}</dd></div>` : ''}
-  </dl>`;
+    ${contaDoPodeGastar(p, g)}
+  </dl>
+  ${metas > 0 || p.reserva > 0 ? html`<p class="suave pequeno">${metas > 0 ? html`As metas (${valor(metas)}) ` : ''}${metas > 0 && p.reserva > 0 ? 'e ' : ''}${p.reserva > 0 ? html`a reserva pessoal (${valor(p.reserva)} por mês) ` : ''}já estão descontadas nessa conta.</p>` : ''}`;
 }
 
 /** Dinheiro na mão não é conta corrente. */

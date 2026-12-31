@@ -75,7 +75,11 @@ export function possoGastar(dados, hoje = new Date()) {
   return { valor, falta: menor < -0.005 ? -menor : 0, porDia: arredondar(valor / quantos), dias: quantos, ate, previsao: f };
 }
 
-/** Quanto custa um mês da pessoa: a média dos 3 últimos meses pagos; sem eles, a dos 3 próximos lançados. */
+/**
+ * Quanto custa um mês da pessoa: a média do que ela pagou nos 3 últimos meses ou o que está
+ * lançado neste mês (com a reserva pessoal), o que for maior. Sem nenhum dos dois, a média
+ * dos próximos. `de` diz qual foi a base, para a tela mostrar.
+ */
 export function custoDoMes(dados, hoje = new Date()) {
   const soma = (itens) => itens.reduce((s, l) => s + paraNumero(l.valor), 0);
   const passados = [1, 2, 3].map((k) => {
@@ -83,9 +87,12 @@ export function custoDoMes(dados, hoje = new Date()) {
     return soma(lancamentosDoMes(dados.lancamentos || [], r.getFullYear(), r.getMonth()).filter((l) => contaComoDespesa(l) && estaPagoNoMes(l, r.getFullYear(), r.getMonth())));
   }).filter((v) => v > 0.005);
   const media = (xs) => (xs.length ? arredondar(xs.reduce((a, b) => a + b, 0) / xs.length) : 0);
-  if (passados.length) return { valor: media(passados), meses: passados.length, previsto: false };
+  const mediaPaga = media(passados);
+  const deste = arredondar(soma(lancamentosDoMes(dados.lancamentos || [], hoje.getFullYear(), hoje.getMonth()).filter(contaComoDespesa)) + paraNumero(dados.reservaPessoal?.valor));
+  if (deste > mediaPaga + 0.005) return { valor: deste, meses: 1, previsto: false, de: 'mes' };
+  if (passados.length) return { valor: mediaPaga, meses: passados.length, previsto: false, de: 'pagos' };
   const frente = projecaoMensal(dados, hoje, { meses: 4 }).meses.slice(1).map((m) => m.saidasContas + m.reservaMes).filter((v) => v > 0.005);
-  return { valor: media(frente), meses: frente.length, previsto: true };
+  return { valor: media(frente), meses: frente.length, previsto: true, de: 'frente' };
 }
 
 /** "Sem renda, você aguenta 3,2 meses": todo o dinheiro nas contas dividido pelo custo de um mês. */

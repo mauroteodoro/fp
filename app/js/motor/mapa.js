@@ -2,7 +2,7 @@
 // `re`: como a pessoa chama a tela (sem acento). `acha`: como a resposta a cita.
 
 export const TELAS = [
-  { hash: '#/comunidade', nome: 'Comunidade', caminho: 'Mais, Conquistas, Comunidade', re: /comunidade|quantas pessoas (usam|tem)|convid/, acha: /Comunidade/, diz: 'quantas pessoas usam o Vard e o convite para chamar alguém' },
+  { hash: '#/comunidade', nome: 'Comunidade', caminho: 'Mais, Comunidade', re: /comunidade|quantas pessoas (usam|tem)|convid/, acha: /Comunidade/, diz: 'quantas pessoas usam o Vard e o convite para chamar alguém' },
   { hash: '#/categorias', nome: 'Categorias', caminho: 'Mais, Ajustes, Categorias', re: /categoria/, acha: /Categorias/, diz: 'criar e editar categorias, subcategorias e ícones' },
   { hash: '#/cartoes', nome: 'Cartões', caminho: 'Mais, Cartões', re: /carto(es|ao)|fatura/, acha: /Cartões/, diz: 'os cartões, o limite e as faturas' },
   { hash: '#/assinaturas', nome: 'Assinaturas', caminho: 'Mais, Assinaturas', re: /assinatura/, acha: /Assinaturas/, diz: 'o que cobra todo mês e quanto dá no ano' },

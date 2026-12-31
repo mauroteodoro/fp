@@ -60,3 +60,9 @@ test('assinaturas: só o que tem cara de assinatura, com o ano e o aumento', () 
   assert.equal(perguntaDeUso(a.itens, {}, 1e12).nome, 'Netflix');
   assert.equal(perguntaDeUso(a.itens, { ultima: 1e12 - 1000 }, 1e12), null);
 });
+
+test('um mês custa pelo menos o que já está lançado neste mês', () => {
+  const f = folegoEmMeses(dados([d(1, 50, '10/11/2026', { pago: true }), d(2, 500, '28/12/2026')]), hoje);
+  assert.equal(f.custo.valor, 500);
+  assert.equal(f.custo.de, 'mes');
+});

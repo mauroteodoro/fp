@@ -158,12 +158,15 @@ function barra(atual) {
 
 /** O que não cabe na barra. O que é do app fica em Ajustes; o que é da pessoa, no Perfil. */
 function abrirMais() {
-  const tile = (ir, ic, nome) => html`<button type="button" class="mais__item" data-ir="${ir}"><span class="mais__ic" aria-hidden="true">${icone(ic, 20)}</span><span>${nome}</span></button>`;
-  const grupo = (nome, itens) => html`<section class="mais__grupo"><h3>${nome}</h3><div class="mais">${itens.map((x) => tile(...x))}</div></section>`;
+  // no computador, o que já está no menu do lado não se repete aqui (estilo/barras.css)
+  const noLado = (ir) => (NO_LADO.some(([x]) => x === ir) || ir === 'ajustes' ? ' mais__item--no-lado' : '');
+  const tile = (ir, ic, nome) => html`<button type="button" class="mais__item${noLado(ir)}" data-ir="${ir}"><span class="mais__ic" aria-hidden="true">${icone(ic, 20)}</span><span>${nome}</span></button>`;
+  const grupo = (nome, itens) => html`<section class="mais__grupo${itens.every(([ir]) => noLado(ir)) ? ' mais__grupo--no-lado' : ''}"><h3>${nome}</h3><div class="mais">${itens.map((x) => tile(...x))}</div></section>`;
   const folha = abrirFolha(html`${topoFolha('Mais')}
-    ${grupo('Ver', [['analise', 'pizza', 'Análise'], ['calendario', 'calendario', 'Calendário'], ['investimentos', 'investir', 'Mercado financeiro'], ['conquistas', 'medalha', 'Conquistas']])}
-    ${grupo('Seu dinheiro', [['contas', 'dinheiro', 'Contas'], ['cartoes', 'cartao', 'Cartões'], ['metas', 'alvo', 'Metas'], ['potes', 'potes', 'Potes']])}
-    ${grupo('Organizar', [['assinaturas', 'repetir', 'Assinaturas'], ['documentos', 'documento', 'Documentos'], ['viagem', 'mala', 'Modo viagem'], ['importar', 'importar', 'Importar']])}
+    ${grupo('Planejar', [['calendario', 'calendario', 'Calendário'], ['metas', 'alvo', 'Metas'], ['potes', 'potes', 'Potes']])}
+    ${grupo('Acompanhar', [['analise', 'pizza', 'Análise'], ['investimentos', 'investir', 'Mercado financeiro']])}
+    ${grupo('Organizar', [['contas', 'dinheiro', 'Contas'], ['cartoes', 'cartao', 'Cartões'], ['assinaturas', 'repetir', 'Assinaturas'], ['documentos', 'documento', 'Documentos'], ['importar', 'importar', 'Importar']])}
+    ${grupo('Extras', [['conquistas', 'medalha', 'Conquistas'], ['comunidade', 'pessoa', 'Comunidade'], ['viagem', 'mala', 'Modo viagem']])}
     <div class="mais mais--fim">${tile('ajustes', 'ajustes', 'Ajustes')}<button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 22)}</span><span>Assistente</span></button></div>`, {
     rotulo: 'Mais',
     aoClicar: (e) => {

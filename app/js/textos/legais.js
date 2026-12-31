@@ -5,9 +5,8 @@
 
 /**
  * O que mudou desde a primeira versão, a mais nova no alto. `versao` é o dia em que passa a
- * valer (AAAA-MM-DD; outra no mesmo dia leva um número no fim). `aceite`: a pessoa precisa
- * concordar de novo. Só para mudança importante: dado que passa a ir para outra empresa,
- * uso novo dos dados, obrigação ou preço. As outras ficam só na lista do alto do texto.
+ * valer (AAAA-MM-DD; outra no mesmo dia leva um número no fim). Toda versão nova pede o
+ * aceite de novo na entrada (pedido do dono, 31/12/2026); trocar só palavras não entra aqui.
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
@@ -47,7 +46,7 @@ const partes = (v) => String(v).split('-').map(Number);
 const maisNova = (a, b) => { const x = partes(a), y = partes(b); for (let i = 0; i < 4; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
 export const maior = (a, b) => (!b || (a && maisNova(a, b)) ? a : b) || '';
 /** O que mudou depois da versão que a pessoa aceitou e precisa do aceite dela. */
-export const mudancasAAceitar = (aceita, mudancas = MUDANCAS) => mudancas.filter((m) => m.aceite && maisNova(m.versao, aceita));
+export const mudancasAAceitar = (aceita, mudancas = MUDANCAS) => mudancas.filter((m) => maisNova(m.versao, aceita));
 
 /** Quem responde pelo Vard. Sem nome ou e-mail, aparece "a preencher" e a publicação para (tools/publicar.mjs). O documento (CNPJ ou CPF) é opcional. */
 export const RESPONSAVEL = { nome: 'Mauro Teodoro dos Santos Júnior', documento: '', email: 'mauroteojunior@gmail.com' };

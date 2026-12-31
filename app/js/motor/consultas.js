@@ -364,7 +364,7 @@ function respostaMotivo(dados, hoje, tom) {
 // ---------- Onde fica no app ----------
 
 const APP = [
-  [/(limite|teto|orcamento).*(categoria|alimentac|mercado|transporte|lazer|por mes)|categoria.*(limite|teto)|limitar (um |o )?gasto/, 'Em Mais, Análise, toque em Definir limite, escolha a categoria e o valor do mês. Ali mesmo aparece quanto já foi usado. Também dá para pôr o limite ao editar a categoria.'],
+  [/(limite|teto|orcamento).*(categoria|alimentac|mercado|transporte|lazer|por mes)|categoria.*(limite|teto)|limitar (um |o )?gasto/, 'Abra a Análise (no celular, ela fica em Mais), toque em Definir limite, escolha a categoria e o valor do mês. Ali mesmo aparece quanto já foi usado. Também dá para pôr o limite ao editar a categoria.'],
   [/comunidade|convidar|quantas pessoas usam/, 'A Comunidade mostra quantas pessoas usam o Vard e tem o botão Convidar alguém. Fica em Mais, Conquistas, Comunidade.'],
   [/import\w*|\bofx\b|\bcsv\b|(extrato|fatura) (do|da|de|no|em) (banco|cartao|itau|nubank|inter|bradesco|santander|caixa|pdf|excel)|(sub(ir|o)|mand(ar|o)|traz(er)?|carreg(ar|o)|puxar) .*(extrato|fatura|arquivo)/, 'Em Mais, Importar, você escolhe o extrato ou a fatura que baixou do banco (OFX, CSV, Excel ou PDF). Eu separo tudo nas categorias, você confere e lança.'],
   [/(apag|exclu|delet|remov)\w* .*(cartao)/, 'Em Mais, Cartões, toque no cartão: a opção Apagar aparece embaixo.'],
