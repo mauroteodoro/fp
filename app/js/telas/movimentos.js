@@ -1,8 +1,9 @@
 // Movimentos (Fase 2): extrato do mês agrupado por dia, com busca, filtros,
 // detalhe do lançamento (telas/detalhe.js) e o botão de pago. É a primeira tela que grava:
 // marcar/desmarcar pago passa por dados/gravacao.js (backup antes).
-import { html, montar, $ } from '../ui/dom.js';
+import { html, montar, $, seguro } from '../ui/dom.js';
 import { criarDetalhe } from './detalhe.js';
+import { vazio } from '../ui/vazio.js';
 import { icone } from '../ui/icones.js';
 import { valor } from '../ui/valores.js';
 import { estado, filtrosMov, focoMov } from '../ui/estado.js';
@@ -90,10 +91,9 @@ function lista(dados, hoje) {
   const itens = filtrar(itensDoMes(dados, hoje), dados.contas);
   if (!itens.length) {
     const algum = filtrosMov.busca || filtrosMov.status !== 'todos' || filtrosMov.conta;
-    return html`<div class="vidro vazio"><div class="vazio__icone">${icone('movimentos', 26)}</div>
-      <h2>${algum ? 'Nada encontrado' : 'Nenhum movimento neste mês'}</h2>
-      <p class="suave">${algum ? 'Tente outra busca ou limpe os filtros.' : 'Os lançamentos do mês aparecem aqui.'}</p>
-      ${algum ? html`<button type="button" class="botao botao--vidro" data-limpar>Limpar filtros</button>` : ''}</div>`;
+    return algum
+      ? vazio({ ic: 'busca', titulo: 'Nada encontrado', texto: 'Tente outra busca ou limpe os filtros.', acao: { rotulo: 'Limpar filtros', atributo: seguro('data-limpar') } })
+      : vazio({ ic: 'movimentos', titulo: 'Mês em branco', texto: 'Nenhum movimento neste mês. O que entrar e sair aparece aqui, dia por dia.' });
   }
   const grupos = new Map();
   [...itens].sort((a, b) => (b._data || 0) - (a._data || 0) || String(b.id).localeCompare(String(a.id)))

@@ -2,6 +2,7 @@
 // ícone), hábitos que pesam (delivery, combustível…), maiores gastos, colunas do
 // ano e o andamento das metas. Toque numa categoria para ver os gastos dela.
 import { html, montar, seguro, avisar } from '../ui/dom.js';
+import { vazio as desenhoVazio } from '../ui/vazio.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -124,7 +125,7 @@ const navegar = (rotulo) => html`<div class="ext-mes" role="group" aria-label="P
   <span class="ext-mes__nome" aria-live="polite">${rotulo}</span>
   <button type="button" class="ext-mes__seta" data-passo="1" aria-label="Próximo">${icone('seta', 20)}</button></div>`;
 
-const vazio = (texto) => html`<div class="ana-vazio"><span class="ana-ic">${icone('pizza', 26)}</span><p>${texto}</p></div>`;
+const vazio = (periodo) => desenhoVazio({ ic: 'pizza', titulo: 'Ainda não há para onde olhar', texto: `Nenhum gasto lançado neste ${periodo}. Quando houver, cada categoria aparece aqui.` });
 
 function telaDoMes(dados, hoje, metas) {
   const r = resumoDoMes(dados, visao.ano, visao.mes, hoje);
@@ -138,7 +139,7 @@ function telaDoMes(dados, hoje, metas) {
   <div class="col"><div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto)}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}
     ${porVir > 0.005 ? html`<a class="ana-por-vir" href="#/ritmo"><span class="rot">${valor(porVir)} ainda a vencer</span>${icone('seta', 14)}</a>` : ''}</div>
   ${cats.length ? html`
-    <section class="ana-bloco ana-bloco--graf">${rosca(cats)}<div class="ana-lista">${listaCategorias(cats)}${semCategoria(dados, cats)}</div></section>` : vazio('Nenhum gasto lançado neste mês.')}</div>
+    <section class="ana-bloco ana-bloco--graf">${rosca(cats)}<div class="ana-lista">${listaCategorias(cats)}${semCategoria(dados, cats)}</div></section>` : vazio('mês')}</div>
   <div class="col col--b">${blocoLimites(dados)}${cats.length ? html`${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
     ${maiores(r.saidas)}` : ''}${metas}</div>`;
 }
@@ -175,7 +176,7 @@ function telaDoAno(dados, hoje, metas) {
         <small>${nomeMesCurto(i).charAt(0).toUpperCase()}</small></button>`)}</div>
     <p class="ana-col__info"><b>${maiuscula(nomeMes(sel))}${sel > atual ? ' (previsto)' : ''}</b><span class="entra">Entrou ${valor(m.entradas)}</span><span class="sai">Gastou ${valor(m.gasto)}</span></p>
   </section></div>
-  <div class="col col--b">  ${cats.length ? html`<section class="ana-bloco ana-bloco--graf"><h2>Onde foi no ano</h2>${listaCategorias(cats)}${semCategoria(dados, cats)}</section>${cartoesDeHabito(habitos(a.saidas), null, '')}` : vazio('Nenhum gasto lançado neste ano.')}${metas}</div>`;
+  <div class="col col--b">  ${cats.length ? html`<section class="ana-bloco ana-bloco--graf"><h2>Onde foi no ano</h2>${listaCategorias(cats)}${semCategoria(dados, cats)}</section>${cartoesDeHabito(habitos(a.saidas), null, '')}` : vazio('ano')}${metas}</div>`;
 }
 
 export function telaAnalise(dados, hoje = new Date()) {
