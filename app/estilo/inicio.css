@@ -103,6 +103,12 @@
 .ini-separar__total .valor { color: var(--texto); font-weight: 500; }
 .ini-conta-mes__sub dt { padding-left: 12px; font-size: 13.5px; }
 .ini-conta-mes__sub dd { font-size: 13.5px; color: var(--texto-2); }
+/* Meta ou cofrinho: o nome em destaque e, embaixo, a etiqueta que diz o que é */
+.ini-guardado { align-items: center; }
+.ini-guardado dt { display: grid; justify-items: start; gap: 6px; min-width: 0; }
+.ini-guardado dt b { font-size: 14.5px; font-weight: 500; color: var(--texto); overflow-wrap: anywhere; }
+.ini-guardado dt > small { display: inline-flex; align-items: center; gap: 5px; margin: 0; padding: 4px 9px 4px 7px; border-radius: var(--pilula); background: var(--sutil-forte); color: var(--texto-2); font-size: 12px; font-weight: 500; line-height: 1; }
+.ini-guardado dd { font-size: 14.5px; color: var(--texto); }
 .ini-mes__seta { grid-column: 2; grid-row: 2; justify-self: end; color: var(--texto-3); }
 
 /* Toque e passar o mouse: o fundo cinza ganha respiro (as linhas saem 12px

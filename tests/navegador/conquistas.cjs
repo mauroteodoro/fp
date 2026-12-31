@@ -18,6 +18,16 @@ const { preparar } = require('./comum.cjs');
     // de costas, quem recebe o toque é o verso
     t.conferir(await m.evaluate((e) => { const r = e.getBoundingClientRect(); return !!document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.med__face--verso'); }), `${nome}: o verso não aparece`);
     await t.print(pg, `medalhas-${tema}`);
+    // na troca de tema o Safari achata o 3D: só a face virada para a pessoa pode aparecer
+    const faces = () => pg.evaluate(() => { const r = document.documentElement; r.classList.add('trocando-tema'); const v = [...document.querySelectorAll('.med')].map((e) => { const ve = (l) => getComputedStyle(e.querySelector(`.med__face--${l}`)).visibility === 'visible'; return e.getAttribute('aria-pressed') === 'true' ? ve('verso') && !ve('frente') : ve('frente') && !ve('verso'); }); r.classList.remove('trocando-tema'); return v.length > 1 && v.every(Boolean); });
+    t.conferir(await faces(), `${nome}: na troca de tema aparece a face errada`);
+    await pg.addStyleTag({ content: '.trocando-tema .med__giro { transform-style: flat !important; }' });
+    await pg.evaluate(() => document.documentElement.classList.add('trocando-tema'));
+    await t.print(pg, `medalhas-trocando-${tema}`);
+    await pg.evaluate(() => { document.documentElement.classList.remove('trocando-tema'); scrollTo(0, 0); });
+    await pg.evaluate(() => document.documentElement.classList.add('trocando-tema'));
+    await t.print(pg, `nivel-trocando-${tema}`);
+    await pg.evaluate(() => document.documentElement.classList.remove('trocando-tema'));
     await m.click(); t.conferir(await m.getAttribute('aria-pressed') === 'false', `${nome}: não desvirou`);
     await pg.locator('.cq-desafios [data-novo-global]').first().click(); await pg.waitForSelector('.folha [name=descricao]'); await t.fecharFolha(pg);
     await pg.evaluate(() => { location.hash = '#/backup'; }); await pg.waitForSelector('[data-criar]');
