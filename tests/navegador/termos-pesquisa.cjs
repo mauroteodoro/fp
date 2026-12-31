@@ -33,6 +33,16 @@ const { preparar } = require('./comum.cjs');
       conferir(!await pg.$('[data-concordo]'), `${nome}: perguntou de novo a quem acabou de aceitar`);
       await ctx.close();
     }
+    { // sem marcar a caixa, não cria conta (nem pelo Google, nem com e-mail)
+      const { ctx, pg } = await abrir({ tema, largura, altura, entrar: false, marcarAceite: false });
+      await pg.click('[data-prov=google]'); await pg.waitForSelector('.login__erro:not([hidden])');
+      conferir(/marque que aceita/.test(await texto(pg, '.login')), `${nome}: entrou pelo Google sem aceitar`);
+      await pg.click('[data-criar]'); await pg.fill('[name=nome]', 'Ana Souza'); await pg.fill('[name=email]', 'ana@exemplo.com'); await pg.fill('[name=senha]', 'segredo-longo');
+      await pg.click('.login [type=submit]'); await pg.waitForTimeout(300);
+      conferir(!await pg.$('.barra-telas') && /marque que aceita/.test(await texto(pg, '.login')), `${nome}: criou a conta sem aceitar`);
+      await semVazar(pg, '.login__caixa', `sem aceite ${nome}`); await print(pg, `2b-sem-aceite-${tema}`, true);
+      await ctx.close();
+    }
     { // conta antiga: pergunta; fechar não trava o app; concordar guarda
       const { ctx, pg } = await abrir({ tema, largura, altura, dados: semAceite, entrar: false });
       await pg.click('[data-email]'); await pg.fill('[name=email]', 'mauro@exemplo.com'); await pg.fill('[name=senha]', 'certa'); await pg.click('.login [type=submit]');

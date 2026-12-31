@@ -233,7 +233,7 @@ function mostrarTela() {
   else if (atual === 'notificacoes') montarConfiguracoes(caixa, dadosAtuais, { sair }); // ler o aviso do banco é só do iPhone
   else if (atual === 'comunidade') montarComunidade(caixa);
   else if (atual === 'sobre') montarSobre(caixa);
-  else if (atual === 'termos' || atual === 'privacidade') montarLegal(caixa, atual);
+  else if (atual === 'termos' || atual === 'privacidade') montarLegal(caixa, atual, dadosAtuais);
   else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { sair });
   else if (atual === 'perfil') {
     const guia = location.hash === '#/perfil/guia';

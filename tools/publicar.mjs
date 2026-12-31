@@ -5,6 +5,7 @@ import { build, transform } from 'esbuild';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { politica } from './csp.mjs';
 import { RESPONSAVEL } from '../app/js/textos/legais.js';
 
 // na Cloudflare, não vai para o ar com os Termos sem dono: a versão anterior continua valendo
@@ -74,7 +75,10 @@ fs.writeFileSync(para('app/arquivos.json'), JSON.stringify({
   bibliotecas,
 }));
 
+const csp = politica(todos(saida).filter((f) => f.endsWith('.html')).map((f) => fs.readFileSync(f, 'utf8')));
 fs.writeFileSync(para('_headers'), `/*
+  Content-Security-Policy: ${csp}
+  Strict-Transport-Security: max-age=31536000
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin

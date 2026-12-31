@@ -9,14 +9,15 @@ const raiz = path.resolve(__dirname, '../..', process.env.RAIZ || '.'); // RAIZ=
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 
 /** `barras`: com a barra de rolagem à vista, como no Chrome do computador. */
-async function preparar(pasta, { barras = false } = {}) {
+async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {}) {
+  const base = servir || raiz;
   const saida = path.resolve(pasta || 'prints');
   fs.mkdirSync(saida, { recursive: true });
   const servidor = http.createServer((req, res) => {
-    let arq = path.join(raiz, decodeURIComponent(req.url.split('?')[0]));
-    if (arq.startsWith(raiz) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
-    if (!arq.startsWith(raiz) || !fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+    let arq = path.join(base, decodeURIComponent(req.url.split('?')[0]));
+    if (arq.startsWith(base) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
+    if (!arq.startsWith(base) || !fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream', ...cabecalhos });
     fs.createReadStream(arq).pipe(res);
   }).listen(0);
   const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');
@@ -25,7 +26,7 @@ async function preparar(pasta, { barras = false } = {}) {
   const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
 
   /** Abre o app. `agente` é o navegador de quem abre. `popup` escolhe o que a janela do Google faz; `entrar: false` para no login. */
-  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas, ignorar, agente } = {}) {
+  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas, ignorar, agente, marcarAceite = true, graficos = true } = {}) {
     const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 2, hasTouch: largura < 800, ...(agente && { userAgent: agente }), locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: dados }));
     await require('./taxas-falsas.cjs').taxasFalsas(ctx);
@@ -34,6 +35,9 @@ async function preparar(pasta, { barras = false } = {}) {
     await ctx.route('**/pessoas', (r) => r.fulfill({ json: { total: 12, novas: 3, lugar: 4, desde: Date.UTC(2026, 10, 3), dono: false } })); // quem usa (servidor/pessoas.js)
     await ctx.route('**/recados', (r) => r.fulfill({ json: { ok: true, recados: [] } })); // problemas e sugestões (servidor/recados.js)
     if (rotas) await rotas(ctx);
+    // a caixa do aceite no cadastro já vem marcada nos testes (termos-pesquisa.cjs confere sem ela)
+    if (marcarAceite) await ctx.addInitScript(() => new MutationObserver(() => { const c = document.querySelector('.login input[name=aceito]:not([data-visto])'); if (c) { c.dataset.visto = '1'; c.checked = true; } }).observe(document, { childList: true, subtree: true }));
+    if (graficos) await ctx.addInitScript(() => localStorage.setItem('norte:graficos', '1')); // o ok para a TradingView (bolsa.cjs confere sem ele)
     await ctx.addInitScript(([t, p]) => {
       localStorage.setItem('norte:tema', t);
       sessionStorage.setItem('norte:abertura-vista', '1');

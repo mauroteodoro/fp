@@ -97,6 +97,17 @@ const pedido = async (pg, sel) => { await pg.waitForSelector(`${sel} .grafico__t
     await ctx.close();
   }));
   // Se a TradingView não responde, entra o fundo que o acompanha, dito como fundo
+  { // sem o ok, nada é pedido à TradingView; com um toque, os gráficos chegam
+    let pedidos = 0;
+    const { ctx, pg } = await abrir({ tema: 'claro', largura: 390, graficos: false, ignorar: /404/ }); // sem os logos dos papéis
+    await ctx.route('https://s3.tradingview.com/**', (r) => { pedidos += 1; return r.fallback(); });
+    await pg.evaluate(() => { location.hash = '#/investimentos'; });
+    await pg.click('.inv-partes label:has(input[value=bolsa])'); await pg.waitForSelector('.grafico__ok button'); await pg.waitForTimeout(500);
+    conferir(pedidos === 0, `a TradingView foi chamada sem o ok (${pedidos})`);
+    await pg.click('.grafico__ok button'); await pg.waitForSelector('.grafico__tela iframe');
+    conferir(pedidos > 0 && !await pg.$('.grafico__ok'), 'o gráfico não veio depois do ok');
+    await ctx.close();
+  }
   const { ctx, pg } = await abrir({ tema: 'claro', largura: 320, ignorar: /ERR_FAILED/, rotas: async (c) => {
     await taxasFalsas(c);
     await graficosFalsos(c, () => 'erro');

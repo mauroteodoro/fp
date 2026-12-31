@@ -14,6 +14,7 @@ import { atenderPesquisa } from './pesquisa.js';
 import { cota, comMedidor } from './cota.js';
 import { atenderPessoas } from './pessoas.js';
 import { atenderRecados } from './recados.js';
+import { segurar, ipDe } from './limite.js';
 import { CATEGORIAS_PADRAO } from '../app/js/dados/categorias.js';
 
 export { Pesquisa } from './pesquisa.js';
@@ -25,9 +26,8 @@ const CHAVES = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@s
 const MODELOS = ['@cf/google/gemma-4-26b-a4b-it', '@cf/zai-org/glm-4.7-flash'];
 const MAX_CORPO = 60000;
 const MAX_FALA = 4.2e6; // 90 s de WAV a 16 kHz, em base64
-const POR_MINUTO = 20;
 
-const responder = (dados, status = 200) => Response.json(dados, { status, headers: { 'Cache-Control': 'no-store' } });
+const responder = (dados, status = 200) => Response.json(dados, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 
 // ---------- Quem está pedindo (o crachá do Firebase) ----------
 
@@ -62,14 +62,19 @@ export async function lerCracha(token, { agora = Date.now(), chave = chaveDoGoog
 export const quemE = async (token, opcoes) => (await lerCracha(token, opcoes))?.sub ?? null;
 const crachaDe = (pedido) => (pedido.headers.get('authorization') || '').replace(/^Bearer /, '');
 
-const pedidos = new Map();
-function rapidoDemais(uid) {
-  const agora = Date.now();
-  const recentes = (pedidos.get(uid) || []).filter((t) => agora - t < 60000);
-  recentes.push(agora);
-  if (pedidos.size > 500) pedidos.clear();
-  pedidos.set(uid, recentes);
-  return recentes.length > POR_MINUTO;
+/**
+ * O crachá de quem pede, depois dos limites: primeiro por IP (antes de conferir nada),
+ * depois por conta; quem chega sem crachá que valha tem um limite menor ainda.
+ * Devolve { cracha } ou { nao } (a resposta).
+ */
+async function entrada(pedido, env, tipo) {
+  const ip = `ip:${ipDe(pedido)}`;
+  const porIp = await segurar(env, tipo, ip);
+  if (porIp) return { nao: porIp };
+  const cracha = await lerCracha(crachaDe(pedido));
+  if (!cracha) return { nao: (await segurar(env, 'semCracha', ip)) || responder({ erro: 'entrar' }, 401) };
+  const porConta = await segurar(env, tipo, `uid:${cracha.sub}`);
+  return porConta ? { nao: porConta } : { cracha };
 }
 
 // ---------- O que a IA sabe ----------
@@ -251,11 +256,11 @@ export async function lancar(ai, dito) {
 }
 
 /** O que vale para as duas portas: quem é, o ritmo e o tamanho. Devolve { cru, uid } ou { nao } (a resposta). */
-async function receber(pedido, maximo) {
+async function receber(pedido, env, maximo, tipo = 'ia') {
   if (pedido.method !== 'POST') return { nao: responder({ erro: 'metodo' }, 405) };
-  const uid = await quemE(crachaDe(pedido));
-  if (!uid) return { nao: responder({ erro: 'entrar' }, 401) };
-  if (rapidoDemais(uid)) return { nao: responder({ erro: 'devagar' }, 429) };
+  const { nao, cracha } = await entrada(pedido, env, tipo);
+  if (nao) return { nao };
+  const uid = cracha.sub;
   if (Number(pedido.headers.get('content-length')) > maximo) return { nao: responder({ erro: 'grande' }, 413) };
   const cru = await pedido.text();
   return cru.length > maximo ? { nao: responder({ erro: 'grande' }, 413) } : { cru, uid };
@@ -284,7 +289,7 @@ function falhou(onde, e, agora) {
 }
 
 async function fala(pedido, env) {
-  const { nao, cru, uid } = await receber(pedido, MAX_FALA);
+  const { nao, cru, uid } = await receber(pedido, env, MAX_FALA);
   if (nao) return nao;
   if (!/^UklGR[A-Za-z0-9+/]+=*$/.test(cru)) return responder({ erro: 'formato' }, 400); // "RIFF": o começo de todo WAV
   const lancamento = new URL(pedido.url).searchParams.get('para') === 'lancamento';
@@ -296,7 +301,7 @@ async function fala(pedido, env) {
 }
 
 async function lancamento(pedido, env) {
-  const { nao, cru, uid } = await receber(pedido, 4000);
+  const { nao, cru, uid } = await receber(pedido, env, 4000);
   if (nao) return nao;
   let dito;
   try { dito = String(JSON.parse(cru).texto || '').slice(0, 600).trim(); } catch { dito = ''; }
@@ -305,7 +310,7 @@ async function lancamento(pedido, env) {
 }
 
 async function ia(pedido, env) {
-  const { nao, cru, uid } = await receber(pedido, MAX_CORPO);
+  const { nao, cru, uid } = await receber(pedido, env, MAX_CORPO);
   if (nao) return nao;
   let corpo;
   try { corpo = JSON.parse(cru); } catch { return responder({ erro: 'formato' }, 400); }
@@ -315,36 +320,30 @@ async function ia(pedido, env) {
 
 async function minhaCota(pedido, env) {
   if (!['GET', 'DELETE'].includes(pedido.method)) return responder({ erro: 'metodo' }, 405);
-  const uid = await quemE(crachaDe(pedido));
-  if (!uid) return responder({ erro: 'entrar' }, 401);
-  if (rapidoDemais(uid)) return responder({ erro: 'devagar' }, 429);
+  const { nao, cracha } = await entrada(pedido, env, 'geral');
+  if (nao) return nao;
+  const uid = cracha.sub;
   const r = await cota(env, uid, pedido.method === 'GET' ? 'ver' : 'esquecer');
   return r ? responder(r) : responder({ erro: 'cota-fora' }, 503);
 }
 
 async function pesquisa(pedido, env) {
-  const cracha = await lerCracha(crachaDe(pedido));
-  if (!cracha) return responder({ erro: 'entrar' }, 401);
-  if (rapidoDemais(cracha.sub)) return responder({ erro: 'devagar' }, 429);
-  return atenderPesquisa(pedido, env, cracha);
+  const { nao, cracha } = await entrada(pedido, env, 'geral');
+  return nao || atenderPesquisa(pedido, env, cracha);
 }
 
 async function pessoas(pedido, env) {
-  const cracha = await lerCracha(crachaDe(pedido));
-  if (!cracha) return responder({ erro: 'entrar' }, 401);
-  if (rapidoDemais(cracha.sub)) return responder({ erro: 'devagar' }, 429);
-  return atenderPessoas(pedido, env, cracha, PROJETO);
+  const { nao, cracha } = await entrada(pedido, env, 'geral');
+  return nao || atenderPessoas(pedido, env, cracha, PROJETO);
 }
 
 async function recados(pedido, env) {
-  const cracha = await lerCracha(crachaDe(pedido));
-  if (!cracha) return responder({ erro: 'entrar' }, 401);
-  if (rapidoDemais(cracha.sub)) return responder({ erro: 'devagar' }, 429);
-  return atenderRecados(pedido, env, cracha);
+  const { nao, cracha } = await entrada(pedido, env, 'geral');
+  return nao || atenderRecados(pedido, env, cracha);
 }
 
 async function bolsa(pedido, env) {
-  const { nao } = await receber(pedido, 100);
+  const { nao } = await receber(pedido, env, 100, 'geral');
   if (nao) return nao;
   try { return responder(await cotacoes(env.BRAPI_TOKEN)); } catch (e) {
     console.warn('bolsa', String(e?.name || 'erro'));
@@ -362,7 +361,11 @@ export default {
   fetch(pedido, env) {
     const papel = new URL(pedido.url).pathname.match(/^\/logo\/([A-Z0-9]{5,7})$/)?.[1];
     if (papel) return logoDoPapel(pedido, papel);
+    // CORS: a lista de quem pode chamar o servidor é só o endereço do próprio app
+    const origem = pedido.headers.get('Origin');
+    const daqui = new URL(pedido.url).origin;
     const porta = { '/ia': ia, '/ouvir': fala, '/lancar': lancamento, '/bolsa': bolsa, '/pesquisa': pesquisa, '/pesquisa/totais': pesquisa, '/cota': minhaCota, '/pessoas': pessoas, '/pessoas/lista': pessoas, '/pessoas/congelar': pessoas, '/pessoas/apagar': pessoas, '/recados': recados, '/recados/mudar': recados }[new URL(pedido.url).pathname];
+    if (porta && origem && origem !== daqui) return responder({ erro: 'origem' }, 403);
     return porta ? porta(pedido, env) : env.ASSETS.fetch(pedido);
   },
 };
