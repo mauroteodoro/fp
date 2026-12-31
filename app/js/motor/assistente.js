@@ -547,6 +547,9 @@ export function rascunho(dados, { natureza = 'Despesa', descricao, valor, catego
 
 const vezesAte = (f) => { const n = quantasVezes(lerDataBR(f.vencimento), lerDataBR(f.ate)); return `${n} ${n === 1 ? 'vez' : 'vezes'}`; };
 /** O que o rascunho diz, em linhas, para a pessoa conferir. */
+/** Débito e crédito só existem com cartão cadastrado: sem um, é gravado como Pix. */
+export const semCartao = (f) => (f.forma === 'debito' || f.forma === 'credito') && !f.cartaoId;
+
 export function descreverRascunho(dados, f) {
   const conta = dados.contas.find((c) => c.id === f.contaId);
   const cartao = f.cartaoId && (dados.cartoes || []).find((c) => c.id === f.cartaoId);
@@ -563,7 +566,7 @@ export function descreverRascunho(dados, f) {
     ['Valor', `${dinheiro(f.valor)}${f.parcelas > 1 ? (f.tipoValor === 'parcela' ? ` por parcela, em ${f.parcelas}x` : ` em ${f.parcelas}x`) : ''}${f.tipo === 'Recorrente' ? ' todo mês' : ''}`],
     ['Categoria', f.subcategoria ? `${f.categoria} · ${f.subcategoria}` : f.categoria],
     [f.natureza === 'Receita' ? 'Entra em' : 'Sai de', conta?.nome || 'Carteira'],
-    ...(f.forma ? [['Forma', FORMAS[f.forma]]] : []),
+    ...(f.forma ? [['Forma', semCartao(f) ? `Pix (nenhum cartão de ${f.forma === 'debito' ? 'débito' : 'crédito'} cadastrado nessa conta)` : FORMAS[f.forma]]] : []),
     ...(cartao ? [['Cartão', `${cartao.apelido || conta?.nome || 'Cartão'} •••• ${cartao.final}`]] : []),
     ...(parcelada ? [['Cada parcela', dinheiro(cada)]] : []),
     ...(f.tipo === 'Recorrente' ? [['Começa em', f.vencimento], ['Vai até', f.ate ? `${f.ate}, ${vezesAte(f)}` : 'Sem data para acabar']] : [['Data', f.dataLancamento]]),

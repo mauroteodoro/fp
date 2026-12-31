@@ -8,7 +8,7 @@ import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, botaoFechar } from '../ui/campos.js';
 import { valoresOcultos } from '../ui/valores.js';
-import { responder, rascunho, descreverRascunho, falar, dinheiro, SUGESTOES } from '../motor/assistente.js';
+import { responder, rascunho, descreverRascunho, semCartao, falar, dinheiro, SUGESTOES } from '../motor/assistente.js';
 import { arrumarFala } from '../motor/fala.js';
 import { corrigirNomes } from '../motor/vocabulario.js';
 import { perfilEm } from '../motor/fases.js';
@@ -205,7 +205,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     const fala = conversa.falas[i];
     if (ocupado || !(fala?.rascunho || fala?.proposta) || fala.estado) return;
     const acao = fala.rascunho ? 'criar' : fala.proposta.acao;
-    const r = fala.rascunho ? criarLancamento(fala.rascunho, { perfil: dados.perfil }) : resolverProposta(dados, fala.proposta);
+    const r = fala.rascunho ? criarLancamento(semCartao(fala.rascunho) ? { ...fala.rascunho, forma: 'pix' } : fala.rascunho, { perfil: dados.perfil }) : resolverProposta(dados, fala.proposta);
     if (r.erro) { avisar(r.erro, 'erro'); desenhar(); return; }
     ocupado = true; botao.disabled = true;
     try {
