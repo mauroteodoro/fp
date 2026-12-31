@@ -28,6 +28,7 @@ import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarAssinaturas } from './telas/assinaturas.js';
+import { montarDocumentos } from './telas/documentos.js';
 import { montarBackup } from './telas/backup.js';
 import { montarConquistas } from './telas/conquistas.js';
 import { montarImportar } from './telas/importar.js';
@@ -100,7 +101,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', assinaturas: 'Assinaturas', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', assinaturas: 'Assinaturas', documentos: 'Documentos', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -110,7 +111,7 @@ let dadosAtuais = null;
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais", direto ou pelos Ajustes. */
-const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
+const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'documentos', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
 
 /** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
 const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['importar', 'importar'], ['conquistas', 'medalha']];
@@ -230,6 +231,7 @@ function mostrarTela() {
   else if (atual === 'contas') montarContas(caixa, dadosAtuais);
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
   else if (atual === 'assinaturas') montarAssinaturas(caixa, dadosAtuais);
+  else if (atual === 'documentos') montarDocumentos(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
   else if (atual === 'importar') montarImportar(caixa, dadosAtuais);
   else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);
