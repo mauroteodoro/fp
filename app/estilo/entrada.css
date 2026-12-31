@@ -374,7 +374,7 @@
 .ent__instalar > div { width: 100%; padding: 4px 18px; border-radius: 24px; background: var(--folha); box-shadow: 0 0 0 1px var(--borda), 0 22px 44px -18px rgba(30, 20, 10, .5); }
 :root[data-tema="escuro"] .ent__instalar > div { background: #262422; }
 .ent__umtoque { padding: 14px 0; font-size: 16px; line-height: 1.4; text-align: center; }
-.inst__app { flex: none; width: 66px; height: 66px; display: grid; place-items: center; border-radius: 17px; background: #0A0A0A; color: #F1F3F0; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 14px 28px -12px rgba(0, 0, 0, .6); }
+.inst__app { flex: none; width: 66px; height: 66px; display: grid; place-items: center; border-radius: 17px; background: #2747E8; color: #FFF; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 14px 28px -12px rgba(0, 0, 0, .6); }
 [data-passo=instalar] .inst__app { animation: ent-assenta .6s .35s both; }
 .inst { display: flex; align-items: center; gap: 16px; margin: 12px 0 6px; }
 .inst p { flex: 1; font-size: 15px; line-height: 1.4; }

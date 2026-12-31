@@ -80,7 +80,7 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     </div></section>
     <section class="grp"><h2 class="conf__titulo">Segurança</h2>
     <div class="conf__seguranca" data-seguranca>${seguranca(true)}</div></section>
-    </div><div class="col col--b"><section class="grp"><h2 class="conf__titulo">Jeito do assistente falar</h2>
+    </div><div class="col col--b"><div class="conf__dir"><section class="grp"><h2 class="conf__titulo">Jeito do assistente falar</h2>
     <div class="conf__temas conf__temas--2" role="radiogroup" aria-label="Jeito do assistente falar">
       ${Object.entries(TONS).map(([v, nome]) => html`<button type="button" role="radio" data-tom="${v}" aria-checked="${tomAtual() === v}">${nome}</button>`)}
     </div>
@@ -95,7 +95,7 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
       ${[[0, 'No dia'], [3, '3 dias antes'], [7, '7 dias antes']].map(([v, nome]) => html`<button type="button" role="radio" data-avisar="${v}" aria-checked="${String(diasDeAviso() === v)}">${nome}</button>`)}
     </div>
     <p class="suave pequeno conf__dica">O aviso fica no alto da Carteira.</p>
-    ${navigator.setAppBadge && globalThis.Notification?.permission === 'default' ? html`<button type="button" class="conf__linha" data-numero-contas>${icone('sino', 20)}<span>Mostrar o número no ícone</span>${icone('seta', 16)}</button>` : ''}</section>
+    ${navigator.setAppBadge && globalThis.Notification?.permission === 'default' ? html`<button type="button" class="conf__linha" data-numero-contas>${icone('sino', 20)}<span>Mostrar o número no ícone</span>${icone('seta', 16)}</button>` : ''}</section></div>
     <div class="conf__grupo">
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
       <button type="button" class="conf__linha conf__sair" data-apagar-conta>${icone('lixeira', 20)}<span>Apagar a conta</span></button>
