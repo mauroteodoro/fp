@@ -2,6 +2,7 @@
 // Opcional: só aparece dividido depois de ativar. Regras em motor/potes.js.
 import { html, montar, avisar } from '../ui/dom.js';
 import { valor } from '../ui/valores.js';
+import { poteDeMoedas } from '../ui/pote.js';
 import { abrirFolha } from '../ui/folha.js';
 import { folhaForm, campoNumero } from '../ui/campos.js';
 import { POTES, potesPadrao, validarPotes, dividir } from '../motor/potes.js';
@@ -10,8 +11,8 @@ import { paraNumero } from '../motor/dinheiro.js';
 import { nomeMes } from '../motor/datas.js';
 import { gravarRaiz } from '../dados/gravacao.js';
 
-const pote = (p, i) => html`<li class="pote pote--${p.id}" style="--nivel:${Math.min(100, p.pct)}%;--atraso:${i}">
-  <span class="pote__vidro" aria-hidden="true"><i class="pote__tampa"></i><i class="pote__corpo"><i class="pote__liquido"></i><i class="pote__luz"></i></i></span>
+const pote = (p, i) => html`<li class="pote pote--${p.id}" style="--atraso:${i}">
+  ${poteDeMoedas(p.pct)}
   <b>${p.nome}</b><span class="pote__valor">${p.valor === null ? '' : valor(p.valor)}</span><small>${p.pct}% · ${p.o}</small></li>`;
 
 export function montarPotes(alvo, dados) {

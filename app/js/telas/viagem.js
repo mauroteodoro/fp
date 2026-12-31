@@ -1,6 +1,7 @@
 // Modo viagem: orçamento separado, conversão de moeda, quanto dá por dia e os
 // gastos por tipo. Regras em motor/viagem.js.
-import { html, montar, avisar } from '../ui/dom.js';
+import { html, montar, avisar, seguro } from '../ui/dom.js';
+import { vazio } from '../ui/vazio.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
@@ -19,8 +20,7 @@ const linha = (l) => html`<li><span><b>${l.descricao}</b><small>${l.dataLancamen
 
 function tela(dados, v, hoje) {
   if (!v) {
-    return html`<div class="viagem__vazio"><p class="suave">Separe um orçamento para a viagem, informe a moeda de lá e veja quanto ainda dá para gastar por dia.</p>
-      <button type="button" class="botao botao--branco" data-nova-viagem>Criar viagem</button></div>`;
+    return vazio({ ic: 'mala', titulo: 'Quanto dá para gastar por dia?', texto: 'Separe um orçamento para a viagem e informe a moeda de lá. O Vard mostra o que sobra para cada dia.', acao: { rotulo: 'Criar viagem', atributo: seguro('data-nova-viagem') } });
   }
   const r = resumoDaViagem(v, dados.lancamentos, hoje);
   const quando = r.fase === 'antes' ? `${r.total} dias de viagem` : r.fase === 'depois' ? 'Viagem encerrada' : `${r.restam} ${r.restam === 1 ? 'dia' : 'dias'} pela frente`;

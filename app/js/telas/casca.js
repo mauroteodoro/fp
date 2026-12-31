@@ -3,7 +3,7 @@
 import { html, montar, $, $$, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { logo } from '../ui/marca.js';
-import { alternarOcultos, valoresOcultos, animarContagens } from '../ui/valores.js';
+import { alternarOcultos, valoresOcultos } from '../ui/valores.js';
 import { mudarMes, voltarParaHoje, filtrosMov, estado, focoMov } from '../ui/estado.js';
 import { entrarTela } from '../ui/movimento.js';
 import { telaInicio } from './inicio.js';
@@ -112,7 +112,6 @@ export function montarCasca(raiz, dados, usuario) {
     $$('[data-rota]', raiz).forEach((a) => a.classList.toggle('ativo', a.dataset.rota === id));
     reposicionar(rotaAnterior !== null);
     rotaAnterior = id;
-    animarContagens(tela);
     if (id === 'movimentos') ligarMovimentos(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (id === 'carteira') ligarCarteira(tela, dados, () => render({ rolar: false }), ligacao.signal);
     if (id === 'ajustes') ligarAjustes(tela, dados, () => render({ rolar: false }), ligacao.signal);

@@ -60,7 +60,7 @@ function hero({ total, contas, previsto, ehMesAtual, passado, resumo, renda }) {
   return html`
   <div class="hero">
     <div class="hero__topo"><span>${titulo}</span></div>
-    <div class="hero__valor">${valorGrande(ehMesAtual ? total : previsto, { contar: true })}</div>
+    <div class="hero__valor">${valorGrande(ehMesAtual ? total : previsto)}</div>
     <div class="hero__previsao">${rodape}</div>
     <div class="hero__pilulas">
       <span class="pilula pilula--clara">${icone('bussola', 16)}<span class="rot">Sobra do mês</span> <b>${valor(resumo.total)}</b></span>

@@ -3,7 +3,7 @@
 // gravação via dados/gravacao.js, com backup antes.
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { valor, valorGrande, animarContagens } from '../ui/valores.js';
+import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { estado } from '../ui/estado.js';
 import { seletorMes } from '../ui/seletor-mes.js';
@@ -70,7 +70,7 @@ function anel(calc) {
   return html`
   <div class="anel">
     <svg viewBox="0 0 200 200" aria-hidden="true"><circle class="anel__trilho" r="${r}" cx="100" cy="100"></circle><g transform="rotate(-90 100 100)">${arcos}</g></svg>
-    <div class="anel__centro"><small class="suave">${calc.clt ? 'Líquido do mês' : 'Sobra do mês'}</small><b class="${calc.liquido < 0 ? 'perigo' : ''}">${valorGrande(calc.liquido, { contar: true })}</b><small class="suave">de ${valor(calc.proventos)} brutos</small></div>
+    <div class="anel__centro"><small class="suave">${calc.clt ? 'Líquido do mês' : 'Sobra do mês'}</small><b class="${calc.liquido < 0 ? 'perigo' : ''}">${valorGrande(calc.liquido)}</b><small class="suave">de ${valor(calc.proventos)} brutos</small></div>
   </div>
   <ul class="anel__legenda">${fatias.map(([id, nome, v]) => html`<li><i class="anel__cor anel__cor--${id}"></i><span>${nome}</span><b>${valor(v)}</b><small class="suave">${Math.round((v / total) * 100)}%</small></li>`)}</ul>`;
 }
@@ -239,7 +239,7 @@ function abaOrcamentos(dados) {
       <article class="vidro cartao">
         <header class="cartao__topo"><span class="cartao__titulo">${icone('alvo', 18)}<span class="rot">${maiuscula(nomeMes(estado.mes))}</span></span>${orc._total > 0 ? html`<span class="suave pequeno">Teto geral ${valor(orc._total)}</span>` : ''}</header>
         ${comTeto.length ? html`
-        <div class="orc-resumo"><div><small class="suave">Gasto nas categorias com teto</small><div class="orc-resumo__valor">${valorGrande(gastoComTeto, { contar: true })}</div></div><div class="orc-resumo__de"><small class="suave">de</small><b>${valor(somaTetos)}</b></div></div>
+        <div class="orc-resumo"><div><small class="suave">Gasto nas categorias com teto</small><div class="orc-resumo__valor">${valorGrande(gastoComTeto)}</div></div><div class="orc-resumo__de"><small class="suave">de</small><b>${valor(somaTetos)}</b></div></div>
         <div class="barra-fina barra-fina--grossa barra-fina--${nivel(pctGeral)}"><i style="width:${limitar(pctGeral)}%"></i></div>
         <p class="suave pequeno orc-resumo__frase">${comTeto.filter((l) => l.pct >= 100).length ? `${comTeto.filter((l) => l.pct >= 100).length} ${comTeto.filter((l) => l.pct >= 100).length === 1 ? 'categoria passou' : 'categorias passaram'} do teto.` : comTeto.filter((l) => l.pct >= 80).length ? 'Alguma categoria já passou de 80% do teto.' : 'Tudo dentro do planejado até aqui.'}</p>`
         : html`<p class="suave vazio-curto">Nenhum teto definido. Digite um valor ao lado de uma categoria para criar.</p>`}
@@ -278,7 +278,7 @@ function abaFixas(dados, hoje) {
     <div class="planejar-col">
       <article class="vidro cartao">
         <header class="cartao__topo"><span class="cartao__titulo">${icone('repetir', 18)} Fixas de ${nomeMes(estado.mes)}</span><span class="suave pequeno">${f.pagas} de ${f.qtdDespesas} pagas</span></header>
-        <div class="orc-resumo"><div><small class="suave">Total das despesas fixas</small><div class="orc-resumo__valor">${valorGrande(f.totalDespesas, { contar: true })}</div></div><div class="orc-resumo__de"><small class="suave">falta pagar</small><b>${valor(f.faltaPagar)}</b></div></div>
+        <div class="orc-resumo"><div><small class="suave">Total das despesas fixas</small><div class="orc-resumo__valor">${valorGrande(f.totalDespesas)}</div></div><div class="orc-resumo__de"><small class="suave">falta pagar</small><b>${valor(f.faltaPagar)}</b></div></div>
         <div class="barra-fina barra-fina--grossa"><i style="width:${f.totalDespesas ? limitar(((f.totalDespesas - f.faltaPagar) / f.totalDespesas) * 100) : 0}%"></i></div>
         ${f.totalReceitas ? html`<p class="suave pequeno orc-resumo__frase">Entradas fixas: <span class="entra">${valor(f.totalReceitas)}</span></p>` : ''}
       </article>
@@ -338,7 +338,6 @@ export function ligarPlanejar(tela, dados, renderizar, signal) {
     const conteudo = tela.querySelector('[data-aba-conteudo]');
     if (!conteudo) return;
     montar(conteudo, aba === 'holerite' ? abaHolerite(dados) : aba === 'orcamentos' ? abaOrcamentos(dados) : abaFixas(dados, new Date()));
-    animarContagens(conteudo);
   };
 
   async function gravar(acao, mensagem) {

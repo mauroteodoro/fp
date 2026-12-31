@@ -17,7 +17,9 @@
   34% { opacity: .85; }
   48%, 100% { transform: translate(32%, 20%); opacity: 0; }
 }
-.cc-agua { inset: 0; width: 100%; height: 100%; }
+.cc-agua { right: 4%; } /* o desenho em verniz cabe inteiro no cartão deitado (o do banco é em pé) */
+.cc--mp .cc-agua { top: 20%; width: 38%; height: 50%; }
+.cc--pagbank .cc-agua { top: 8%; width: 40%; height: 66%; -webkit-mask-image: radial-gradient(closest-side at 62% 52%, #000 74%, transparent 108%); mask-image: radial-gradient(closest-side at 62% 52%, #000 74%, transparent 108%); }
 .cc-visa { fill: currentColor; height: auto; }
 .cc-master { height: auto; }
 .cc-onda { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
