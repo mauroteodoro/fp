@@ -148,7 +148,7 @@ const { preparar } = require('./comum.cjs');
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.barra-telas__novo');
     await pg.click('.barra-telas__novo'); await folha(pg);
     await pg.fill('.folha [name=descricao]', 'Mercado');
-    await pg.fill('.folha [name=valor]', '35000');
+    await pg.fill('.folha [name=valor]', '350,00');
     await pg.selectOption('.folha [name=categoria]', { index: 1 });
     await pg.click('.folha label:has([name=forma][value=credito])');
     await pg.waitForTimeout(200);

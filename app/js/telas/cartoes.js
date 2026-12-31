@@ -220,10 +220,10 @@ function mioloCartao(dados, c, ref, confirmando) {
   if (credito) {
     const f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes);
     const usado = limiteUsado(dados.lancamentos, c);
-    const disponivel = Math.max(0, c.limite - usado);
+    const disponivel = Math.round((c.limite - usado) * 100) / 100; // negativo aparece: a fatura passou do limite
     miolo = html`
       ${c.limite > 0 ? html`<div class="cc-limite">
-        <div class="cc-limite__linha"><span>Disponível <b>${valor(disponivel)}</b></span><span>Usado <b>${valor(usado)}</b></span></div>
+        <div class="cc-limite__linha"><span>Disponível <b class="${disponivel < 0 ? 'cc-limite--passou' : ''}">${valor(disponivel)}</b></span><span>Usado <b>${valor(usado)}</b></span></div>
         <span class="ini-meta__barra" aria-hidden="true"><i style="width:${Math.min(100, (usado / c.limite) * 100).toFixed(1)}%"></i></span>
         <small class="suave">Limite de ${valor(c.limite)}</small></div>` : ''}
       <div class="ext-mes" role="group" aria-label="Fatura">

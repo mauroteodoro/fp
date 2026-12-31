@@ -143,6 +143,7 @@
 .cc-limite { display: grid; gap: 8px; margin-bottom: 16px; }
 .cc-limite__linha { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--texto-2); }
 .cc-limite__linha b { display: block; font-size: 16px; font-weight: 500; color: var(--texto); }
+.cc-limite__linha b.cc-limite--passou { color: var(--perda); }
 .cc-limite__linha span:last-child { text-align: right; }
 .cc-fatura { text-align: center; padding: 10px 0 6px; }
 .cc-pagar { display: grid; gap: 10px; }

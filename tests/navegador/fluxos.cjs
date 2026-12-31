@@ -251,7 +251,7 @@ const { preparar } = require('./comum.cjs');
 
     // Gasto que sai das férias.
     await ir(pg, 'extrato'); await pg.click('.barra-telas__novo'); await pg.waitForSelector('.form-lanc');
-    await pg.fill('.folha [name=descricao]', 'Passagem'); await pg.fill('.folha [name=valor]', '80000');
+    await pg.fill('.folha [name=descricao]', 'Passagem'); await pg.fill('.folha [name=valor]', '800,00');
     await pg.selectOption('.folha [name=categoria]', { index: 1 });
     for (const n of ['dataLancamento', 'vencimento']) await pg.fill(`.folha [name=${n}]`, '2027-05-20');
     await pg.waitForTimeout(150);

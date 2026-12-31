@@ -44,7 +44,7 @@ const { preparar } = require('./comum.cjs');
 
     await ir(pg, 'salario', '.salario');
     await print(pg, `${n}-5-ganhos-vazio`, true);
-    for (const [nome, v, dia, pago] of [['Cliente Ana', '18000', '2026-12-10', true], ['Pacote do Theo', '35000', '2026-12-29', false]]) {
+    for (const [nome, v, dia, pago] of [['Cliente Ana', '180,00', '2026-12-10', true], ['Pacote do Theo', '350,00', '2026-12-29', false]]) {
       await pg.click('.salario [data-entrada]'); await pg.waitForSelector('.folha [name=descricao]'); await espera(pg);
       conferir(!(await pg.isVisible('.folha :has(> [name=compoeResumo])')) || !/Conta no resumo/.test(await texto(pg, '.folha')), `${n}: ainda pergunta do resumo`);
       await pg.fill('.folha [name=descricao]', nome); await pg.fill('.folha [name=valor]', v);

@@ -127,7 +127,7 @@ for (let i = 0; i < 30; i++) docs.set(`userData/teste/despesas/${1000 + i}`, des
   }
 
   // 3. lança, muda uma meta do documento principal, fecha o app e abre de novo, ainda sem internet
-  await lancar('Padaria offline', '1250');
+  await lancar('Padaria offline', '12,50');
   conferir((await texto()).includes('Padaria offline'), 'o lançamento aparece na hora');
   await pg.waitForTimeout(1800);
   conferir((await texto('#avisos')).includes('Ficou guardado aqui'), 'avisa que ficou guardado');
@@ -136,7 +136,7 @@ for (let i = 0; i < 30; i++) docs.set(`userData/teste/despesas/${1000 + i}`, des
   await pg.screenshot({ path: `${saida}/2-explicacao.png` });
   await pg.keyboard.press('Escape'); await pg.waitForSelector('.folha', { state: 'detached' });
   await novaPagina();
-  await lancar('Mercado offline', '8000');
+  await lancar('Mercado offline', '80,00');
   conferir((await texto()).includes('Padaria offline'), 'fechou e abriu sem internet: o lançamento continua');
   conferir(!noServidor('Padaria offline'), 'nada chegou ao Firebase ainda');
 
@@ -154,7 +154,7 @@ for (let i = 0; i < 30; i++) docs.set(`userData/teste/despesas/${1000 + i}`, des
   conferir(await pg.evaluate(() => !localStorage.getItem('norte:a-enviar:teste')), 'nada ficou para enviar');
 
   // 5. o que foi enviado está na cópia, mesmo sem reler do Firebase
-  await lancar('Com internet', '500');
+  await lancar('Com internet', '5,00');
   await pg.waitForFunction(() => !localStorage.getItem('norte:a-enviar:teste'));
   await ctx.setOffline(true);
   await novaPagina(); await ir('extrato');

@@ -103,7 +103,7 @@ const servidor = http.createServer((req, res) => {
   await cel.click('.barra__mais'); await cel.waitForTimeout(500);
   await cel.screenshot({ path: `${saida}/celular-novo.png` });
   let n0 = (await cel.evaluate(() => window.__gravacoes.length));
-  await cel.fill('.folha [name=valor]', '4590');
+  await cel.fill('.folha [name=valor]', '45,90');
   conferir((await cel.inputValue('.folha [name=valor]')) === '45,90', 'máscara de valor (4590 → 45,90)');
   await cel.fill('.folha [name=descricao]', 'Farmácia');
   await cel.selectOption('.folha [name=categoria]', 'Saúde');
@@ -117,7 +117,7 @@ const servidor = http.createServer((req, res) => {
 
   n0 = (await cel.evaluate(() => window.__gravacoes.length));
   await cel.click('.barra__mais'); await cel.waitForTimeout(500);
-  await cel.fill('.folha [name=valor]', '30000');
+  await cel.fill('.folha [name=valor]', '300,00');
   await cel.fill('.folha [name=descricao]', 'Cadeira');
   await cel.selectOption('.folha [name=categoria]', 'Moradia');
   await cel.click('.folha .segmento__op:has(input[value="A Prazo"])');
@@ -131,7 +131,7 @@ const servidor = http.createServer((req, res) => {
   n0 = (await cel.evaluate(() => window.__gravacoes.length));
   await cel.click('.barra__mais'); await cel.waitForTimeout(500);
   await cel.click('.folha [data-aba=transferencia]'); await cel.waitForTimeout(300);
-  await cel.fill('.folha [name=valor]', '10000');
+  await cel.fill('.folha [name=valor]', '100,00');
   await cel.screenshot({ path: `${saida}/celular-transferencia.png` });
   await cel.click('.folha [type=submit]'); await esperar(cel);
   novas = await novasDesde(n0);
@@ -139,7 +139,7 @@ const servidor = http.createServer((req, res) => {
 
   await cel.click('[data-abrir="4"]'); await cel.waitForTimeout(400);
   await cel.click('.folha [data-editar]'); await cel.waitForTimeout(500);
-  await cel.fill('.folha [name=valor]', '3000');
+  await cel.fill('.folha [name=valor]', '30,00');
   await cel.screenshot({ path: `${saida}/celular-editar.png` });
   await cel.click('.folha [type=submit]'); await esperar(cel);
   const padaria = (await ultima('userData/teste/despesas/4'))?.[2];
@@ -182,7 +182,7 @@ const servidor = http.createServer((req, res) => {
   await cel.click('.folha button[data-fechar]'); await cel.waitForTimeout(400);
   n0 = (await cel.evaluate(() => window.__gravacoes.length));
   await cel.click('.barra__mais'); await cel.waitForTimeout(500);
-  await cel.fill('.folha [name=valor]', '1200');
+  await cel.fill('.folha [name=valor]', '12,00');
   await cel.fill('.folha [name=descricao]', 'Estacionamento');
   await cel.selectOption('.folha [name=categoria]', 'Transporte');
   await cel.setInputFiles('.folha [data-enviar-anexo]', [{ name: 'ticket.png', mimeType: 'image/png', buffer: foto }]);

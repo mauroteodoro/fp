@@ -1,7 +1,9 @@
 // Folha: painel que sobe de baixo no celular e abre no meio da tela no computador.
 // Uma folha à vista por vez. Quem abre um passo a mais (`avancar`, ou outra folha
 // com `sobre`) ganha a seta de voltar no alto; o X fecha tudo. Fecha pelo X, tocando fora,
-// com Esc ou, no celular, arrastando a folha para baixo quando ela está no topo. Com a folha aberta, a tela de trás não rola.
+// com Esc ou, no celular, arrastando a folha para baixo quando ela está no topo. A folha
+// com formulário só fecha pelo X ou Esc: um toque fora não pode apagar o que foi digitado.
+// Com a folha aberta, a tela de trás não rola.
 import { montar } from './dom.js';
 import { icone } from './icones.js';
 
@@ -71,13 +73,14 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe', s
   };
   let rolagem = 0;
   desenhar(conteudo);
+  const temForm = () => !!corpo.querySelector('form') || pilha.some((p) => p.nos.some((n) => n.nodeName === 'FORM' || n.querySelector?.('form')));
   fundo.addEventListener('click', (e) => {
     if (e.target.closest('[data-folha-voltar]')) { folha.voltar(); return; }
-    if (e.target === fundo || e.target.closest('button[data-fechar]')) { fecharFolha(); return; }
+    if ((e.target === fundo && !temForm()) || e.target.closest('button[data-fechar]')) { fecharFolha(); return; }
     aoClicar?.(e, folha);
   });
   document.addEventListener('keydown', aoTeclar);
-  ligarArraste(fundo, fundo.querySelector('.folha'));
+  ligarArraste(fundo, fundo.querySelector('.folha'), temForm);
   if (anterior) { anterior._guardar(); anterior.el.replaceWith(fundo); } else document.body.append(fundo);
   // a faixa da barra de rolagem some com a janela aberta: no computador a tela guarda o lugar dela (estilo/computador.css)
   if (!document.body.classList.contains('com-folha')) document.documentElement.style.setProperty('--rolagem', `${innerWidth - document.documentElement.getBoundingClientRect().width}px`);
@@ -109,7 +112,7 @@ const CAMPOS = 'input, textarea, select, [contenteditable]';
  * de trás. Usa eventos de toque (e não de ponteiro) para poder cancelar a
  * rolagem nativa assim que o gesto vira arraste.
  */
-function ligarArraste(fundo, folha) {
+function ligarArraste(fundo, folha, firme) {
   let ini = null; // { x, y, t, modo: null | 'arraste' | 'livre' }
   let dy = 0;
 
@@ -154,7 +157,7 @@ function ligarArraste(fundo, folha) {
       if (!mx && !my) return;
       const vertical = Math.abs(my) >= Math.abs(mx);
       const noTopo = folha.scrollTop <= 0;
-      if (vertical && my > 0 && dentro && noTopo && !e.target.closest(CAMPOS)) ini.modo = 'arraste';
+      if (vertical && my > 0 && dentro && noTopo && !e.target.closest(CAMPOS) && !firme()) ini.modo = 'arraste';
       else ini.modo = 'livre';
     }
     if (ini.modo === 'arraste') {

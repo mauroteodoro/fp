@@ -3,7 +3,7 @@
 import { html } from './dom.js';
 import { icone } from './icones.js';
 import { valor } from './valores.js';
-import { formatarNumero, arredondar } from '../motor/dinheiro.js';
+import { formatarNumero, paraNumero, arredondar } from '../motor/dinheiro.js';
 
 export const nHoras = (n) => String(arredondar(n)).replace('.', ',');
 
@@ -53,6 +53,17 @@ export const mascara = (input) => {
   input.value = d ? formatarNumero(parseInt(d, 10) / 100) : '';
 };
 /** Aplica as máscaras no que foi digitado. */
+export function ligarMascara(raiz = document) {
+  raiz.addEventListener('input', (e) => { if (e.target.matches?.('input[data-moeda]:not([data-calculadora])')) mascara(e.target); }, true);
+  // o valor da calculadora, se escrito direto no campo, mostra ao sair o que foi entendido
+  raiz.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el.matches?.('input[data-calculadora]') || !el.value) return;
+    const n = paraNumero(el.value);
+    el.value = n > 0 ? formatarNumero(n) : '';
+  }, true);
+}
+
 export function formatarDigitacao(el) {
   if (el.matches('[data-moeda]')) mascara(el);
   if (el.matches('[data-numero]')) el.value = el.value.replace(/[^\d.,]/g, '').replace('.', ',').slice(0, 6);
