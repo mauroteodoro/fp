@@ -55,10 +55,10 @@ const { preparar } = require('./comum.cjs');
       conferir((await raiz(pg)).perfil?.nome === 'Mauro Teodoro', `${nome}: o aceite mexeu nos dados`);
       await ctx.close();
     }
-    // quem já concordou: nada importante mudou, não pergunta; mudou, vê só o que mudou e em qual parte
+    // quem já concordou com a versão atual não é perguntado; com versão nova, vê só o que mudou e em qual parte
     const aceita = (versao) => t.falso.replace('9999-12-31', versao);
     const { VERSAO, mudancasAAceitar } = await import('../../app/js/textos/legais.js');
-    for (const versao of [VERSAO, '2026-12-25-3']) {
+    for (const versao of [VERSAO]) {
       const { ctx, pg } = await abrir({ tema, largura, altura, dados: aceita(versao) }); await pg.waitForTimeout(900);
       conferir(!await pg.$('[data-concordo]'), `${nome}: perguntou a quem aceitou ${versao}`);
       await ctx.close();

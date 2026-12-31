@@ -94,6 +94,13 @@ body.com-folha .barra-telas { visibility: hidden; }
 [data-tema="claro"] .mais__item[data-ir=conquistas] { --c: 112,106,24; }
 [data-tema="claro"] .mais__item[data-ir=ajustes] { --c: 98,92,84; }
 @media (max-width: 350px) { .mais { gap: 4px; } .mais__item { font-size: 10.5px; letter-spacing: -.03em; padding-inline: 0; } }
+@media (min-width: 1024px) {
+  .mais__item--no-lado, .mais__grupo--no-lado, .mais .mais__ia, .mais--fim { display: none; }
+  .mais { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 12px; }
+  .mais__item { min-height: 104px; align-content: center; font-size: 13.5px; }
+}
+.mais__item[data-ir=comunidade] { --c: 176,150,214; }
+[data-tema="claro"] .mais__item[data-ir=comunidade] { --c: 104,76,156; }
 .mais__item:active { transform: scale(.97); background: var(--sutil-forte); }
 .mais__item .avatar--g { width: 30px; height: 30px; font-size: 12px; }
 

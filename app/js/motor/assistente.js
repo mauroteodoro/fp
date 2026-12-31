@@ -334,6 +334,22 @@ function respostaPodeGastar(dados, hoje, tom) {
   return juntar(`Agora não há folga: ${nomeMes(p.mesMaisApertado.mes)} fecha em ${dinheiro(p.podeGastar)}.`, falar(tom, 'negativo'));
 }
 
+/** O limite de cada cartão, com a mesma conta da tela Cartões (limite menos o que está ocupado). */
+function respostaLimites(dados, t, hoje) {
+  const todos = (dados.cartoes || []).filter((c) => c.tipo === 'credito');
+  if (!todos.length) return 'Você ainda não cadastrou cartão de crédito. Dá para cadastrar em Mais, Cartões.';
+  const nomeDe = (c) => dados.contas.find((x) => x.id === c.contaId)?.nome || 'Cartão';
+  const citados = todos.filter((c) => [c.apelido, nomeDe(c), BANCOS[dados.contas.find((x) => x.id === c.contaId)?.banco]?.nome, c.final]
+    .some((n) => n && new RegExp(`(^|\\W)${semAcento(String(n)).replace(/[^a-z0-9 ]/g, '.')}(\\W|$)`).test(t)));
+  return juntar(...(citados.length ? citados : todos).map((c) => {
+    const nome = `${nomeDe(c)}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}`;
+    const limite = Number(c.limite) || 0, usado = limiteUsado(dados.lancamentos, c, hoje);
+    if (!(limite > 0)) return `• ${nome}: sem limite informado. Ocupado: ${dinheiro(usado)}.`;
+    const livre = centavos(limite - usado);
+    return `• ${nome}: ${livre < 0 ? `passou ${dinheiro(-livre)} do limite` : `disponível ${dinheiro(livre)}`} (limite ${dinheiro(limite)}, usado ${dinheiro(usado)}).`;
+  }));
+}
+
 function respostaFaturas(dados, hoje) {
   const cartoes = (dados.cartoes || []).filter((c) => c.tipo === 'credito');
   if (!cartoes.length) return 'Você ainda não cadastrou cartão de crédito. Dá para cadastrar em Mais, Cartões.';
@@ -868,6 +884,10 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   if (papo) return feito(conversar(tom, papo, ctx.papo), { certo: true, papo, ctx: { ...ctx, papo } });
   if (/o que (voce |vc )?(faz|sabe|consegue)\b|como (voce |vc )?funciona|\bajuda\b$/.test(t)) return feito(AJUDA, { certo: true });
   if (/obrigad|\bvaleu\b(?! a pena)|\bshow\b$/.test(t) && t.length < 40 && !/\b(quant[oa]s?|qual|quais|onde|quando|posso)\b/.test(t)) return feito(falar(tom, 'obrigado'), { certo: true });
+
+  // "quanto de limite tem o Itaú?": sai da conta dos cartões, nunca da IA
+  if (/\blimite\b/.test(t) && !/categoria|teto|orcamento|por mes|aument|definir|como |gast|\bdia|diari/.test(t)
+    && (/cart|disponivel|livre|sobr|resta|quanto|qual/.test(t))) return feito(respostaLimites(dados, t, hoje), { certo: true, assunto: 'fatura' });
 
   const periodo = lerPeriodo(t, hoje);
   const filtro = lerFiltro(t, dados);
