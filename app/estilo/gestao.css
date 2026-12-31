@@ -165,3 +165,23 @@
 .cat-nada[hidden], .cat-lista li[hidden], .cat-sugestoes[hidden] { display: none; }
 .cat-icones label[data-nome] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .cat-icones label.cat-nome::after { content: attr(data-nome); position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 4px); transform: translateX(-50%); padding: 5px 10px; border-radius: 10px; background: var(--tinta); color: var(--sobre-tinta); font-size: 12px; white-space: nowrap; pointer-events: none; }
+
+/* ---------- Análise: dia a dia à frente ---------- */
+.frente__alerta, .frente__ok { display: grid; gap: 4px; margin-bottom: 14px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--borda-forte); font-size: 14px; }
+.frente__alerta { border-color: var(--perda); }
+.frente__alerta b { color: var(--perda); }
+.frente__dica { font-size: 13px; color: var(--texto-2); margin-bottom: 6px; }
+.frente__graf { display: block; width: 100%; height: auto; touch-action: pan-y; overflow: visible; }
+.frente__linha { fill: none; stroke: var(--texto); stroke-width: 2; stroke-linejoin: round; }
+.frente__zero { stroke: var(--borda-forte); stroke-width: 1; stroke-dasharray: 3 3; }
+.frente__mira { stroke: var(--texto-3); stroke-width: 1; }
+.frente__mira[hidden] { display: none; }
+.frente__ponto { fill: var(--perda); stroke: var(--campo); stroke-width: 2; }
+.frente__graf text { font-size: 10px; fill: var(--texto-2); }
+
+.assin__total { display: grid; justify-items: start; gap: 2px; margin-bottom: 18px; }
+.assin__lista small { display: block; }
+.ana-modo[aria-label="Período"] { grid-template-columns: repeat(3, 1fr); }
+.frente__itens li > span.frente__v { display: block; flex: none; white-space: nowrap; }
+.frente__itens .frente__v span { display: inline; }
+.frente__graf { max-width: 640px; }

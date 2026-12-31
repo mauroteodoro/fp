@@ -533,3 +533,12 @@
   .cabecalho:has(~ #tela .login) { position: absolute; inset: 0 0 auto; }
   .norte .login { min-height: 100dvh; padding-block: 8px; }
 }
+
+/* Carteira: o aviso de contas fica no alto. Análise: o prazo do "À frente" não disputa o lugar do período. */
+@media (min-width: 1024px) {
+  .com-barra .inicio .ini-aviso { grid-row: 2; }
+  .com-barra .inicio:has(.ini-aviso):not(.contas) .ini-hoje { grid-row: 3; }
+  .com-barra .inicio:has(.ini-aviso) .col > .ini-secao:has(#ini-saldos-titulo, > .per-guia),
+  .com-barra .inicio:has(.ini-aviso) .col > .ini-secao:has(.ini-adiante) { grid-row: 4; }
+  .com-barra .analise > .ana-modo.ana-modo--prazo { grid-column: 1 / span 4; grid-row: auto; }
+}

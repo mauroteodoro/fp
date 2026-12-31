@@ -32,6 +32,7 @@ import { ligarFala } from '../ui/falar.js';
 import { semInternet } from '../ui/rede.js';
 import { transcrever, lapidar, iaLigada, voltaDaIA, motivoDaCota, quantoResta, aoMudarCota, verCota } from '../dados/ia.js';
 import { jaUsadas, quintoPerto } from '../motor/repetir.js';
+import { mesQueQuebra } from '../motor/caixa.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
 
@@ -640,8 +641,18 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     folha.corpo.querySelector('[data-lancar]').addEventListener('click', (e) => salvar(form, folha, e.currentTarget, true));
   }
 
+  /** A compra deixa um mês no vermelho: a pessoa vê antes de salvar. */
+  function avisarMes(form, folha, q) {
+    folha.avancar(html`${topoFolha('Aperta um mês')}
+      <p class="suave">Com este lançamento, <b>${nomeMes(q.mes)}${q.ano === new Date().getFullYear() ? '' : ` de ${q.ano}`}</b> passa a faltar ${formatarMoeda(q.falta)}. Sem ele, sobrariam ${formatarMoeda(Math.max(0, q.sobrava))}.</p>
+      <div class="folha__acoes"><button type="button" class="botao botao--branco" data-lancar>Salvar assim mesmo</button>
+        <button type="button" class="botao botao--vidro" data-corrigir>Corrigir</button></div>`);
+    folha.corpo.querySelector('[data-corrigir]').addEventListener('click', () => folha.voltar());
+    folha.corpo.querySelector('[data-lancar]').addEventListener('click', (e) => salvar(form, folha, e.currentTarget, true));
+  }
+
   /** O que foi falado só é gravado depois deste passo, com tudo o que vai entrar à vista. */
-  function conferir(form, folha, docs, passa) {
+  function conferir(form, folha, docs, passa, quebra) {
     const el = form.elements, escolhido = (nome) => el[nome]?.selectedOptions?.[0]?.textContent.trim() || '';
     const transferencia = form.dataset.form === 'transferencia', n = docs.length;
     const lado = (nome) => (el[nome].value === TERCEIRO && el.terceiroNome.value.trim()) || escolhido(nome);
@@ -657,6 +668,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       ...(docs[0].encerradoEm ? [['Até', ultimoMes(docs[0])]] : []),
       ...(docs.some((d) => d.pago) ? [['Já pagas', docs.filter((d) => d.pago).map((d) => d.parcelaAtual || 1).join(', ')]] : []),
       ...(passa ? [['Atenção', `Passa do limite do cartão: o disponível fica em ${formatarMoeda(passa.depois)}`]] : []),
+      ...(quebra ? [['Atenção', `Em ${nomeMes(quebra.mes)} passam a faltar ${formatarMoeda(quebra.falta)}`]] : []),
     ];
     if (el.observacao.value.trim()) linhas.push(['Observação', el.observacao.value.trim()]);
     folha.avancar(html`${topoFolha('Confirmar?')}
@@ -694,8 +706,10 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     const cartao = !item && f.forma === 'credito' ? (dados.cartoes || []).find((c) => c.id === f.cartaoId) : null;
     const livre = disponivelDe(dados, cartao);
     const passa = livre !== null && valorNoLimite(form) > livre ? { livre, depois: Math.round((livre - valorNoLimite(form)) * 100) / 100 } : null;
-    if (falado && !confirmado) { calar(); conferir(form, folha, r.docs, passa); return; }
+    const quebra = !item && form.dataset.form !== 'transferencia' && form.dataset.natureza !== 'Receita' && !semLimite ? mesQueQuebra(dados, r.docs) : null;
+    if (falado && !confirmado) { calar(); conferir(form, folha, r.docs, passa, quebra); return; }
     if (passa && !semLimite && !falado) { avisarLimite(form, folha, passa); return; }
+    if (quebra && !falado) { avisarMes(form, folha, quebra); return; }
     salvando = true;
     const botao = confirmado || form.querySelector('[type=submit]');
     botao.disabled = true; botao.textContent = 'Salvando…';

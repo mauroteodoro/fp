@@ -29,6 +29,8 @@ import { selo, bancoValido } from '../ui/selo.js';
 import { mascara, topoFolha } from '../ui/campos.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { abrirRecebimento } from './recebimento.js';
+import { possoGastar, folegoEmMeses } from '../motor/caixa.js';
+import { avisoContas, abrirVencendo } from './vencendo.js';
 import { blocoGastos, blocoCartoes, verGastos, parcelasEmAberto } from './painel-resumo.js';
 import { revelar } from '../ui/revelar.js';
 
@@ -42,6 +44,27 @@ const arredondarTela = (n) => Math.round(n * 100) / 100;
 const frase = (partes) => partes.map((p) => (typeof p === 'string' ? p : valor(p.v)));
 
 // ---------- Blocos da tela ----------
+
+const numeroBR = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+const emMeses = (n) => (n < 1.05 && n >= 0.95 ? '1 mês' : `${numeroBR(n)} ${n < 2 ? 'mês' : 'meses'}`);
+
+/** "Sem renda, você aguenta 3,2 meses" (reserva em meses de vida). */
+function blocoFolego(dados) {
+  const f = folegoEmMeses(dados);
+  if (!f || f.total <= 0) return '';
+  return html`<button type="button" class="ini-folego" data-folego>${icone('l-piggy-bank', 16)}<span>Sem renda, você aguenta <b>${valoresOcultos() ? '••' : emMeses(f.meses)}</b></span>${icone('seta', 14)}</button>`;
+}
+
+function detalheFolego(f) {
+  return html`${topoFolha('Sem renda, você aguenta')}
+  <div class="folha__valor">${valoresOcultos() ? '••' : emMeses(f.meses)}</div>
+  <p class="ini-explica">É todo o dinheiro nas suas contas dividido pelo que um mês costuma custar.${f.guardado > 0.005 ? html` Só com o guardado, ${valoresOcultos() ? '••' : emMeses(f.mesesGuardado)}.` : ''}</p>
+  <dl class="ini-conta-mes">
+    <div><dt>Dinheiro nas contas</dt><dd>${valor(f.total)}</dd></div>
+    <div><dt>Um mês custa</dt><dd>${valor(f.custo.valor)}</dd></div>
+  </dl>
+  <p class="suave pequeno">${f.custo.previsto ? 'Média do que está lançado para os próximos meses.' : `Média do que você pagou ${f.custo.meses === 1 ? 'no último mês' : `nos últimos ${f.custo.meses} meses`}.`}</p>`;
+}
 
 function blocoHoje(dados, p) {
   const h = p.hoje;
@@ -58,6 +81,7 @@ function blocoHoje(dados, p) {
       ${guardado > 0.005 ? html`<button type="button" class="ini-partes" data-partes aria-label="Ver o que está livre e o que está guardado">
         <span><small>Livre</small><b class="${h.livre < 0 ? 'sai' : ''}">${valor(h.livre)}</b></span>
         <span><small>Guardado</small><b>${valor(guardado)}</b></span>${icone('seta', 16)}</button>` : ''}
+      ${blocoFolego(dados)}
     </div>
     <ul class="ini-tiles">
       ${grupos.map((g) => {
@@ -211,31 +235,39 @@ function formGuardar(s, mes, sugerido) {
 
 const ateQuando = (p) => `${nomeMes(p.ultimoComEntrada.mes)}${p.ultimoComEntrada.ano !== p.meses[0].ano ? ` de ${p.ultimoComEntrada.ano}` : ''}`;
 
-function blocoPodeGastar(p) {
-  const ok = p.podeGastar >= 0.005;
+const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+
+/** "Posso gastar hoje?": nunca mais do que o pior dia e o pior mês deixam. */
+function blocoPodeGastar(p, g) {
+  const ok = g.valor >= 0.005;
+  const semMes = p.podeGastar < 0.005;
+  const porque = !semMes && g.previsao.negativo ? `Falta dinheiro em ${diaMes(g.previsao.negativo.data)}`
+    : p.mesMaisApertado.fim < 0 ? `${nomeDoMes(p.mesMaisApertado)} não fecha` : `${nomeDoMes(p.mesMaisApertado)} fecha no zero`;
   return html`
-  <button type="button" class="ini-gastar ${ok ? '' : p.podeGastar < -0.005 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
-    <span class="ini-gastar__texto"><b>${ok ? 'Pode gastar' : p.mesMaisApertado.fim < 0 ? 'No vermelho' : 'Sem folga'}</b>
-      <small>${ok ? 'Sem faltar em nenhum mês' : p.mesMaisApertado.fim < 0 ? `${nomeDoMes(p.mesMaisApertado)} não fecha` : `${nomeDoMes(p.mesMaisApertado)} fecha no zero`}</small></span>
-    <span class="ini-gastar__valor">${valor(ok ? p.podeGastar : Math.min(0, p.podeGastar))}</span>
+  <button type="button" class="ini-gastar ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
+    <span class="ini-gastar__texto"><b>${ok ? 'Pode gastar hoje' : g.falta > 0 ? 'No vermelho' : 'Sem folga'}</b>
+      <small>${ok ? (valoresOcultos() ? 'Sem faltar em nenhum dia' : html`Cerca de ${valor(g.porDia)} por dia`) : porque}</small></span>
+    <span class="ini-gastar__valor">${valor(ok ? g.valor : -g.falta)}</span>
   </button>`;
 }
 
-function blocoAdiante(p) {
+function blocoAdiante(dados, p, hoje) {
   return html`
   <section class="ini-secao">
     <header class="ini-secao__topo ini-secao__topo--mes"><h2>Daqui para frente</h2></header>
-    <div class="ini-adiante">${blocoPodeGastar(p)}${blocoMeses()}</div>
+    <div class="ini-adiante">${blocoPodeGastar(p, possoGastar(dados, hoje))}${blocoMeses()}</div>
   </section>`;
 }
 
-function detalheGastar(p) {
+function detalheGastar(p, g) {
   const m = p.mesMaisApertado;
   const ok = p.podeGastar >= 0.005;
   const metas = arredondarTela(p.metas.reduce((s, x) => s + x.falta, 0) + p.hoje.paraMetas);
   return html`
-  ${topoFolha(ok ? 'Pode gastar' : 'Sem folga')}
-  <div class="folha__valor ${ok ? 'entra' : p.podeGastar < -0.005 ? 'sai' : ''}">${valorGrande(ok ? p.podeGastar : Math.min(0, p.podeGastar))}</div>
+  ${topoFolha(g.valor >= 0.005 ? 'Pode gastar hoje' : 'Sem folga')}
+  <div class="folha__valor ${g.valor >= 0.005 ? 'entra' : g.falta > 0 ? 'sai' : ''}">${valorGrande(g.valor >= 0.005 ? g.valor : -g.falta)}</div>
+  ${g.valor >= 0.005 ? html`<p class="ini-explica">Dá ${valor(g.porDia)} por dia ${g.ate ? html`até ${diaMes(g.ate)}, quando entra dinheiro` : 'até o fim do mês'}.</p>` : ''}
+  ${ok && g.previsao.negativo ? html`<p class="ini-explica">Os meses fecham, mas em ${diaMes(g.previsao.negativo.data)} falta dinheiro na conta antes de o próximo entrar. <a href="#/analise/frente">Ver dia a dia</a></p>` : ''}
   <p class="ini-explica">${ok
     ? m.atual
       ? html`O mês mais apertado até ${ateQuando(p)} é este: ${nomeMes(m.mes)} termina com ${valor(m.fim)} se nada mudar.`
@@ -312,11 +344,12 @@ export function telaInicio(dados, hoje = new Date()) {
   return html`
   <section class="inicio">
     <header class="extrato__topo"><h1 class="extrato__titulo">Carteira</h1></header>
+    ${avisoContas(dados, hoje)}
     <div class="col">${blocoHoje(dados, p)}
     ${blocoGastos(dados, hoje)}
     ${blocoCartoes(dados, hoje)}</div>
     <div class="col col--b">${blocoSaldos(dados, hoje)}
-    ${blocoAdiante(p)}
+    ${blocoAdiante(dados, p, hoje)}
     <button type="button" class="ini-perguntar" data-assistente>${icone('conversa', 18)}<span class="rot">Pergunte ao assistente</span></button></div>
   </section>`;
 }
@@ -636,7 +669,9 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     } else if (d.recebeu) receber(d.recebeu);
     else if (d.guardar) abrirGuardar(d.guardar);
     else if (b.hasAttribute('data-partes')) abrir(detalheHoje(dados, proj()), 'Você tem hoje');
-    else if (b.hasAttribute('data-gastar')) abrir(detalheGastar(proj()), 'Pode gastar');
+    else if (b.hasAttribute('data-folego')) abrir(detalheFolego(folegoEmMeses(dados, hoje())), 'Sem renda');
+    else if (b.hasAttribute('data-vencendo')) abrirVencendo(dados, { aoMudar: renderizar });
+    else if (b.hasAttribute('data-gastar')) abrir(detalheGastar(proj(), possoGastar(dados, hoje())), 'Pode gastar');
     else if (b.hasAttribute('data-meses')) { todosOsMeses = false; abrir(folhaMeses(proj()), 'Meses'); }
     else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }
   });

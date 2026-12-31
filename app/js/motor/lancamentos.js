@@ -221,6 +221,8 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
       if (f.dataEfetivacao && d.pagamentos?.[chave]) d.pagamentos = { ...d.pagamentos, [chave]: f.dataEfetivacao };
       d.dataEfetivacao = f.dataEfetivacao ?? d.dataEfetivacao ?? '';
     } else pagouEm(d);
+    // fixa que ficou mais cara: guarda o preço de antes (radar de assinaturas)
+    if (d.isRecorrente && !receita(d) && nv > paraNumero(item.valor) + 0.005) d.reajuste = { de: item.valor, em: `${dois(mes + 1)}/${ano}` };
     if (receita(d)) d.compoeResumo = !!f.compoeResumo;
     else if (f.forma) Object.assign(d, { forma: f.forma, cartaoId: f.cartaoId || '' });
     if (f.anexos) Object.assign(d, { anexos: f.anexos, anexo: f.anexos[0]?.url ?? null });

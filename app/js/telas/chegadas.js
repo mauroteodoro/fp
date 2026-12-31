@@ -16,6 +16,7 @@ import { gravarMudancas } from '../dados/gravacao.js';
 import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa, enderecoDoAtalho, ultimoEnvio } from '../dados/caixa.js';
 import { temNumero, podeNumero, numeroLigado, numeroNegado, atalhoAtualizado, marcarAtualizado, ligarNumero, desligarNumero, acertarNumero } from '../dados/numero.js';
 import { abrirLancamento } from './lancamento.js';
+import { contasDaVez, numeroNoIcone } from './vencendo.js';
 import { abrirGuia, guiaEmUso } from './guia-atalhos.js';
 import { ehIOS } from '../ui/aparelho.js';
 
@@ -62,7 +63,8 @@ export async function buscarChegadas(dados, { agora = false } = {}) {
     const { descartar } = prepararChegadas(novos, dados);
     itens = novos.filter((i) => !descartar.includes(i.id));
     descartar.forEach((id) => { resolvidas.add(id); tirarDaCaixa(dados, id).catch(() => {}); });
-    acertarNumero(dados, daVez(dados).length);
+    acertarNumero(dados, daVez(dados).length, contasDaVez(dados).length);
+    numeroNoIcone(dados, daVez(dados).length);
     return itens.map((i) => i.id).join() !== antes;
   } catch (e) {
     console.warn('Norte: caixa de notificações', e?.status || e);
@@ -74,6 +76,8 @@ const daVez = (dados) => (dono === dados ? prepararChegadas(itens, dados).lista 
 const barradas = (dados) => (dono === dados ? prepararChegadas(itens, dados).barradas : []);
 
 /** O aviso no alto da Carteira, ou vazio. */
+export const quantasChegaram = (dados) => daVez(dados).length;
+
 export function avisoChegadas(dados) {
   const n = daVez(dados).length;
   return n ? html`<div class="cheg-aviso"><button type="button" data-chegadas><span class="cheg-aviso__ic">${icone('sino', 20)}<i class="cheg-aviso__n" aria-hidden="true">${n > 99 ? '99+' : n}</i></span>
@@ -110,7 +114,8 @@ const linkBarradas = (n) => (n ? html`<button type="button" class="cheg-barradas
 function resolver(dados, id, doc) {
   resolvidas.add(id);
   itens = itens.filter((i) => i.id !== id);
-  acertarNumero(dados, daVez(dados).length);
+  acertarNumero(dados, daVez(dados).length, contasDaVez(dados).length);
+  numeroNoIcone(dados, daVez(dados).length);
   entregue().then(() => (!doc || dados.brutos.despesas.has(String(doc.id)) ? tirarDaCaixa(dados, id) : null)).catch((e) => console.warn('Norte: caixa', e?.code || e));
 }
 const editar = (dados, x, depois) => abrirLancamento(dados, { modo: x.f.natureza === 'Receita' ? 'entrada' : 'saida', inicial: x.f, sobre: true, aoSalvar: () => { resolver(dados, x.id); depois?.(); } });

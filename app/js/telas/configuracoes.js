@@ -1,5 +1,7 @@
 // Ajustes (abre por "Mais"; no computador, pelo menu do lado): o que é do app e da
 // conta. O que é da pessoa (nome, foto, trabalho) fica no Perfil, no alto da tela.
+import { escolheu } from '../ui/escolha.js';
+import { diasDeAviso, numeroNoIcone, ANTECEDENCIA } from './vencendo.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
@@ -85,6 +87,12 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     <label class="interruptor conf__ia"><span><b>IA no assistente</b><small>Entra sozinha quando o app não sabe responder. Vão a pergunta (e o áudio, se você falar) e um resumo das suas contas para a Cloudflare, sem seu nome nem e-mail. Ela não guarda nem treina com isso.</small></span><input type="checkbox" data-ia ${iaLigada() ? 'checked' : ''}><i></i></label>
     <div class="conf__cota" data-cota aria-live="polite" hidden></div>
     <div data-aprendidas>${aprendidas()}</div></section>
+    <section class="grp"><h2 class="conf__titulo">Avisar contas a pagar</h2>
+    <div class="conf__temas" role="radiogroup" aria-label="Com quanta antecedência avisar">
+      ${[[0, 'No dia'], [3, '3 dias antes'], [7, '7 dias antes']].map(([v, nome]) => html`<button type="button" role="radio" data-avisar="${v}" aria-checked="${String(diasDeAviso() === v)}">${nome}</button>`)}
+    </div>
+    <p class="suave pequeno conf__dica">O aviso fica no alto da Carteira.</p>
+    ${navigator.setAppBadge && globalThis.Notification?.permission === 'default' ? html`<button type="button" class="conf__linha" data-numero-contas>${icone('sino', 20)}<span>Mostrar o número no ícone</span>${icone('seta', 16)}</button>` : ''}</section>
     <div class="conf__grupo">
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
       <button type="button" class="conf__linha conf__sair" data-apagar-conta>${icone('lixeira', 20)}<span>Apagar a conta</span></button>
@@ -115,6 +123,21 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
   const marcarTema = (p) => raiz.querySelectorAll('[data-tema-pref]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.temaPref === p)));
   const aoTrocarTema = (e) => (raiz.isConnected ? marcarTema(e.detail) : removeEventListener('vard:tema', aoTrocarTema));
   addEventListener('vard:tema', aoTrocarTema);
+  raiz.addEventListener('click', async (e) => {
+    const av = e.target.closest('[data-avisar]');
+    if (av) {
+      localStorage.setItem(ANTECEDENCIA, av.dataset.avisar);
+      for (const b of raiz.querySelectorAll('[data-avisar]')) b.setAttribute('aria-checked', String(b === av));
+      escolheu('avisar');
+      numeroNoIcone(dados);
+      return;
+    }
+    const n = e.target.closest('[data-numero-contas]');
+    if (n) {
+      if (await Notification.requestPermission() === 'granted') { numeroNoIcone(dados); avisar('Pronto. O número aparece quando houver conta para pagar.', 'sucesso'); } else avisar('O aparelho não deixou. Libere as notificações do Vard nos ajustes dele.');
+      n.remove();
+    }
+  });
   raiz.addEventListener('change', async (e) => {
     const chave = e.target;
     if (chave.hasAttribute('data-ia')) { ligarIA(chave.checked); buscarCota(); }

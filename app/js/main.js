@@ -27,6 +27,7 @@ import { ligarTaxas } from './dados/taxas.js';
 import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
+import { montarAssinaturas } from './telas/assinaturas.js';
 import { montarBackup } from './telas/backup.js';
 import { montarConquistas } from './telas/conquistas.js';
 import { montarImportar } from './telas/importar.js';
@@ -38,7 +39,8 @@ import { abrirPesquisa, convitePesquisa } from './telas/pesquisa.js';
 import { abrirRecado } from './telas/recados.js';
 import { recusarPesquisa } from './dados/pesquisa.js';
 import { pausarNumero } from './dados/numero.js';
-import { montarNotificacoes, buscarChegadas, avisoChegadas, abrirChegadas } from './telas/chegadas.js';
+import { montarNotificacoes, buscarChegadas, avisoChegadas, abrirChegadas, quantasChegaram } from './telas/chegadas.js';
+import { numeroNoIcone } from './telas/vencendo.js';
 import { montarConfiguracoes } from './telas/configuracoes.js';
 import { abrirLancamento } from './telas/lancamento.js';
 import { ligarDeslizar } from './ui/deslizar.js';
@@ -98,7 +100,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', assinaturas: 'Assinaturas', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -108,7 +110,7 @@ let dadosAtuais = null;
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais", direto ou pelos Ajustes. */
-const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
+const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
 
 /** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
 const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['importar', 'importar'], ['conquistas', 'medalha']];
@@ -159,6 +161,7 @@ function abrirMais() {
     ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
     ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
     ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
+    ${tile('data-ir="assinaturas"', icone('repetir', 22), 'Assinaturas')}
     ${tile('data-ir="importar"', icone('importar', 22), 'Importar')}
     ${tile('data-ir="conquistas"', icone('medalha', 22), 'Conquistas')}
     ${tile('data-ir="ajustes"', icone('ajustes', 22), 'Ajustes')}
@@ -219,13 +222,14 @@ function mostrarTela() {
   else if (atual === 'investimentos') montarInvestimentos(caixa, dadosAtuais);
   else if (atual === 'ritmo') montarRitmo(caixa, dadosAtuais);
   else if (atual === 'analise') {
-    const mesAtual = location.hash === '#/analise/mes';
-    if (mesAtual) history.replaceState(history.state, '', '#/analise');
-    montarAnalise(caixa, dadosAtuais, { mesAtual });
+    const mesAtual = location.hash === '#/analise/mes', frente = location.hash === '#/analise/frente';
+    if (mesAtual || frente) history.replaceState(history.state, '', '#/analise');
+    montarAnalise(caixa, dadosAtuais, { mesAtual, frente });
   }
   else if (atual === 'cartoes') montarCartoes(caixa, dadosAtuais);
   else if (atual === 'contas') montarContas(caixa, dadosAtuais);
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
+  else if (atual === 'assinaturas') montarAssinaturas(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
   else if (atual === 'importar') montarImportar(caixa, dadosAtuais);
   else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);
@@ -242,6 +246,7 @@ function mostrarTela() {
   } else {
     montarInicio(caixa, dadosAtuais, { irParaExtrato: () => { location.hash = '#/extrato'; } });
     porAviso(caixa);
+    numeroNoIcone(dadosAtuais, quantasChegaram(dadosAtuais));
     // um aviso por vez: as notificações do banco, depois pôr na tela inicial, depois a pesquisa
     const convite = !caixa.querySelector(':scope > .cheg-aviso') && (conviteInstalar(dadosAtuais) || convitePesquisa(dadosAtuais));
     if (convite) caixa.insertAdjacentHTML('afterbegin', convite.__html);
