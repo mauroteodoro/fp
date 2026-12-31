@@ -2,6 +2,7 @@
 // mesmos motores das telas e responde no tom escolhido. Tudo aqui roda no
 // aparelho, sem DOM e sem gravar nada (o lançamento volta como rascunho para a
 // pessoa confirmar).
+import { desgrudar } from './fala.js';
 import { extratoDoMes } from './extrato.js';
 import { previstasDoMes } from './recebimentos.js';
 import { porCategoria, habitos, habitoDe } from './analise.js';
@@ -633,7 +634,7 @@ export const separar = (fala, dados) => separarObservacao(fala, {
  * vale quando a fala não diz se é gasto ou entrada.
  */
 export function entenderFala(fala, dados, hoje = new Date(), { parcial = false, natureza = 'Despesa' } = {}) {
-  const { observacao, original } = lerPedido(fala, dados);
+  const { observacao, original } = lerPedido(desgrudar(fala), dados);
   const t = semAcento(original);
   const v = lerValor(t);
   if (!v && !parcial) return null;
@@ -756,6 +757,7 @@ function conhece(t, filtro, dados) {
  * chamada quando não é, e a cota grátis do dia rende muito mais.
  */
 export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor', ctx = {} } = {}) {
+  original = desgrudar(original);
   const t = semAcento(original).trim();
   const feito = (texto, mais_ = {}) => ({ texto, entendeu: true, ctx, conversa: true, ...mais_ }); // `conversa`: não é resposta sobre números
   const triste = cuidado(t);

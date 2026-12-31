@@ -72,3 +72,15 @@ export function arrumarFala(texto) {
     .replace(/\s+([,.!?…])/g, '$1').replace(/,(?=[.!?])/g, '').replace(/^[\s,.…]+/, '').replace(/ {2,}/g, ' ').trim();
   return t.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
 }
+
+/** Espaços que não se veem (colados de outro app) viram espaço comum; a quebra de linha fica. */
+export const espacosComuns = (texto) => String(texto ?? '').replace(/[\u00a0\u200b\u2060\ufeff\t]/g, ' ');
+
+/** "gastei50reaisnomercado", escrito tudo junto: devolve os espaços. Só mexe em frase sem nenhum espaço que começa por um verbo de gasto ou entrada. */
+export function desgrudar(texto) {
+  const t = espacosComuns(texto).trim();
+  if (/\s/.test(t) || !/\d/.test(t) || !/^(gastei|paguei|comprei|recebi|ganhei|deu|foi)/i.test(t)) return t;
+  return t.replace(/(\p{L})(\d)/gu, '$1 $2').replace(/(\d)(\p{L})/gu, '$1 $2')
+    .replace(/\b(reais|real|contos?|pila)(?=\p{L})/giu, '$1 ')
+    .replace(/\b(reais|real|contos?|pila) (no|na|em|de|do|da|com|pra|para)(?=\p{L}{3})/giu, '$1 $2 ');
+}

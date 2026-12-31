@@ -42,7 +42,7 @@ import { montarConfiguracoes } from './telas/configuracoes.js';
 import { abrirLancamento } from './telas/lancamento.js';
 import { ligarDeslizar } from './ui/deslizar.js';
 import { ligarCalculadora } from './ui/calculadora.js';
-import { ligarMascara } from './ui/campos.js';
+import { ligarMascara, ligarTexto } from './ui/campos.js';
 import { ligarOpcoes } from './ui/opcoes.js';
 import { abrirAssistente } from './telas/assistente.js';
 import { enderecoAntigo, telaMudou } from './telas/mudou.js';
@@ -76,6 +76,7 @@ if (!enderecoAntigo()) ligarBloqueio({ sair });
 ligarBarras();
 ligarCalculadora();
 ligarMascara();
+ligarTexto();
 // sem dados na tela a pessoa está entrando na conta: não recarrega no meio
 ligarAtualizacao(() => gravando() || temPendentes() || !dadosAtuais);
 ligarOpcoes();

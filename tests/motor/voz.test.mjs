@@ -1,3 +1,4 @@
+import { desgrudar } from '../../app/js/motor/fala.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -193,4 +194,10 @@ test('a frase de exemplo da apresentação é entendida', () => {
   const r = entenderFala(frase, { ...dados, contas, cartoes: [{ id: 'x', tipo: 'credito', contaId: 'i', final: '1234', fechamento: 5, vencimento: 12 }] }, new Date(2026, 2, 13));
   assert.deepEqual([r.descricao, r.valor, r.parcelas, r.forma, r.cartaoId, r.subcategoria], ['Geladeira Brastemp', 4000, 10, 'credito', 'x', 'Eletrodomésticos']);
   assert.match(r.observacao, /casa nova/i);
+});
+
+test('frase escrita tudo junto ou com espaço invisível volta a ter espaços', () => {
+  assert.equal(desgrudar('gastei50reaisnomercado'), 'gastei 50 reais no mercado');
+  assert.equal(desgrudar('Cartão\u200bTeste'), 'Cartão Teste');
+  assert.equal(desgrudar('PlayStation5'), 'PlayStation5');
 });

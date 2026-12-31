@@ -4,6 +4,7 @@ import { html } from './dom.js';
 import { icone } from './icones.js';
 import { valor } from './valores.js';
 import { formatarNumero, paraNumero, arredondar } from '../motor/dinheiro.js';
+import { espacosComuns } from '../motor/fala.js';
 
 export const nHoras = (n) => String(arredondar(n)).replace('.', ',');
 
@@ -61,6 +62,19 @@ export function ligarMascara(raiz = document) {
     if (!el.matches?.('input[data-calculadora]') || !el.value) return;
     const n = paraNumero(el.value);
     el.value = n > 0 ? formatarNumero(n) : '';
+  }, true);
+}
+
+/** Nos campos de texto, o que foi colado com espaço invisível volta a ter espaço que se vê. */
+export function ligarTexto(raiz = document) {
+  raiz.addEventListener('input', (e) => {
+    const el = e.target;
+    if (e.isComposing || !el.matches?.('textarea, input:not([type]), input[type=text], input[type=search]')) return;
+    const limpo = espacosComuns(el.value);
+    if (limpo === el.value) return;
+    const { selectionStart: a, selectionEnd: b } = el;
+    el.value = limpo; // mesma quantidade de letras: o cursor não anda
+    el.setSelectionRange(a, b);
   }, true);
 }
 
