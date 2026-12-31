@@ -6,6 +6,7 @@
 // js/features/transferencias.js (salvarTransferencia). Os testes em
 // tests/motor/lancamentos.test.mjs rodam o código antigo e comparam.
 
+import { paraNumero } from './dinheiro.js';
 import { origemDoLancamento } from './calendario.js';
 import { lerDataBR, dataBR } from './datas.js';
 import { carimboAgora, diaDoPagamento } from './acoes.js';
@@ -76,9 +77,27 @@ export function periodicidadeDoGrupo(item, todos) {
  * foi pago: números das parcelas ou, na fixa, os meses (AAAAMM).
  * Devolve { erro } ou { docs }.
  */
-/** A conta que o lançamento novo já traz: a última usada, ou a que foi criada depois disso. */
-export function contaPadrao({ contas = [], lancamentos = [] }) {
+/**
+ * A conta que o lançamento novo já traz. Com `natureza` ('Despesa' ou 'Receita'),
+ * é aquela por onde passou mais dinheiro desse lado nos últimos 90 dias (a fixa
+ * conta sempre). Sem histórico: a última usada, ou a que foi criada depois disso.
+ */
+export function contaPadrao({ contas = [], lancamentos = [] }, natureza = '', hoje = new Date()) {
   const existe = (id) => contas.some((c) => c.id === id);
+  if (natureza) {
+    const desde = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 90);
+    const somas = new Map();
+    for (const l of lancamentos) {
+      const id = l.contaId || 'c_padrao';
+      if (l.isAjuste || l.isTransferencia || !existe(id)) continue;
+      if ((l.tipo === 'Receita' || l.natureza === 'Receita') !== (natureza === 'Receita')) continue;
+      const d = lerDataBR(l.dataLancamento);
+      if (!l.isRecorrente && !(d && d >= desde && d <= hoje)) continue;
+      somas.set(id, (somas.get(id) || 0) + paraNumero(l.valor));
+    }
+    const [maior] = [...somas].sort((a, b) => b[1] - a[1]);
+    if (maior) return maior[0];
+  }
   let conta = '', quando = 0;
   for (const l of lancamentos) {
     if (l.isAjuste || l.isTransferencia || !(Number(l.id) > quando) || !existe(l.contaId || 'c_padrao')) continue;

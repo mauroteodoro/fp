@@ -8,7 +8,7 @@ import { definirTeto } from '../motor/mes.js';
 import { formatarMoeda, paraNumero } from '../motor/dinheiro.js';
 import { salvarCategoria } from '../motor/ajustes.js';
 import { listaDeCategorias, iconeDaCategoria, iconeDaSubcategoria, CATEGORIAS_PADRAO } from '../dados/categorias.js';
-import { GRUPOS_DE_ICONES } from '../ui/icones-categorias.js';
+import { GRUPOS_DE_ICONES, nomeDoIcone } from '../ui/icones-categorias.js';
 import { gravarCategorias, gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
 
 const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -24,7 +24,10 @@ function tela(dados) {
   <section class="extrato categorias">
     <header class="extrato__topo"><h1 class="extrato__titulo">Categorias</h1>
       <button type="button" class="ini-mais" data-nova>${icone('mais', 16)}<span class="rot">Categoria</span></button></header>
-    <ul class="cat-lista">${cats.map((c) => html`<li><button type="button" class="cat-item" data-categoria="${c.id}">
+    <input type="search" class="cat-busca--tela" data-busca-cat placeholder="Buscar categoria ou subcategoria" aria-label="Buscar categoria ou subcategoria" autocomplete="off" enterkeyhint="search">
+    <div class="cat-nada" data-nada-cat hidden><p class="suave pequeno">Nada com esse nome.</p>
+      <button type="button" class="botao botao--vidro" data-criar-busca><span class="rot">Criar categoria</span></button></div>
+    <ul class="cat-lista">${cats.map((c) => html`<li data-nomes="${[c.nome, ...(c.subcategorias || [])].join(' | ')}"><button type="button" class="cat-item" data-categoria="${c.id}">
       <span class="cat-ic">${icone(iconeDaCategoria(c), 20)}</span>
       <span class="cat-item__texto"><b>${c.nome}</b><small>${dados.orcamentos?.[c.nome] > 0 ? `Limite de ${formatarMoeda(dados.orcamentos[c.nome])} por mês · ` : ''}${c.subcategorias?.length ? c.subcategorias.join(', ') : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
     </ul>
@@ -57,17 +60,17 @@ const seletor = (atual) => html`
   <input type="search" class="cat-busca" placeholder="Buscar ícone" aria-label="Buscar ícone" autocomplete="off" enterkeyhint="search">
   <div class="cat-icones" role="radiogroup" aria-label="Ícone">${ICONES_SEM_REPETIR.map(([assunto, itens]) => html`
     <section data-grupo="${assunto}"><h3>${assunto}</h3><div>${itens.map(([i, palavras]) => html`
-      <label data-palavras="${palavras}"><input type="radio" name="icone" value="${i}" ${i === atual ? 'checked' : ''} aria-label="${palavras}"><span>${icone(i, 22)}</span></label>`)}</div></section>`)}
+      <label data-palavras="${palavras}" data-nome="${nomeDoIcone(palavras)}" title="${nomeDoIcone(palavras)}"><input type="radio" name="icone" value="${i}" ${i === atual ? 'checked' : ''} aria-label="${nomeDoIcone(palavras)}"><span>${icone(i, 22)}</span></label>`)}</div></section>`)}
     <p class="suave pequeno" data-nada hidden>Nenhum ícone com essa palavra.</p>
   </div></div>`;
 
-function formulario(dados, c) {
-  const atual = c ? iconeDaCategoria(c) : 'l-tag';
+function formulario(dados, c, nomeNovo = '') {
+  const atual = c ? iconeDaCategoria(c) : nomeNovo ? iconeDaCategoria({ nome: nomeNovo }) : 'l-tag';
   const usados = c ? dados.lancamentos.filter((l) => l.categoria === c.nome).length : 0;
   return html`
   <form class="form-lanc" data-form="${c?.id || ''}" novalidate>
     ${topoFolha(c ? 'Editar categoria' : 'Nova categoria')}
-    <label class="campo"><span>Nome</span><input name="nome" value="${c?.nome || ''}" autocomplete="off" maxlength="40"></label>
+    <label class="campo"><span>Nome</span><input name="nome" value="${c?.nome || nomeNovo}" autocomplete="off" maxlength="40"></label>
     ${campoMoeda('limite', 'Limite por mês (opcional)', dados.orcamentos?.[c?.nome], { dica: 'A Análise mostra quanto do limite já foi usado em cada mês.', exemplo: 'Sem limite' })}
     <div class="campo"><span>Subcategorias</span>
       <div class="cat-pilhas" data-subs>${(c?.subcategorias || []).map((x) => pilha(c, x))}</div>
@@ -79,6 +82,23 @@ function formulario(dados, c) {
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${c ? 'Salvar' : 'Criar categoria'}</button>
       ${c ? html`<button type="button" class="botao botao--fantasma botao--perigo" data-apagar>${icone('lixeira', 16)}<span class="rot">Apagar categoria</span></button>` : ''}</div>
   </form>`;
+}
+
+/** No celular não há mouse: segurar o dedo num ícone mostra o nome, sem escolher. */
+function nomesAoSegurar(raiz) {
+  let espera = 0, aberto = null, segurou = false;
+  const soltar = () => clearTimeout(espera);
+  const esconder = () => { aberto?.classList.remove('cat-nome'); aberto = null; };
+  raiz.addEventListener('pointerdown', (e) => {
+    const el = e.target.closest('label[data-nome]');
+    segurou = false; esconder();
+    if (!el || e.pointerType === 'mouse') return;
+    espera = setTimeout(() => { segurou = true; aberto = el; el.classList.add('cat-nome'); setTimeout(esconder, 1800); }, 450);
+  });
+  for (const tipo of ['pointerup', 'pointercancel', 'pointerleave']) raiz.addEventListener(tipo, soltar);
+  raiz.addEventListener('scroll', soltar, true);
+  raiz.addEventListener('contextmenu', (e) => { if (e.target.closest('label[data-nome]')) e.preventDefault(); });
+  raiz.addEventListener('click', (e) => { if (segurou && e.target.closest('label[data-nome]')) { e.preventDefault(); e.stopPropagation(); segurou = false; } }, true);
 }
 
 export function montarCategorias(alvo, dados) {
@@ -97,10 +117,19 @@ export function montarCategorias(alvo, dados) {
   }
   const adicionar = (novas) => gravar(() => gravarCategorias(dados, { docs: novas.map((c) => structuredClone(c)) }, CATEGORIAS_PADRAO), novas.length > 1 ? 'Categorias adicionadas.' : 'Categoria adicionada.').then(desenhar);
 
-  function abrir(c) {
+  raiz.addEventListener('input', (e) => {
+    if (!e.target.matches('[data-busca-cat]')) return;
+    const q = semAcento(e.target.value).trim();
+    let achou = 0;
+    for (const li of raiz.querySelectorAll('.cat-lista li')) { li.hidden = !!q && !semAcento(li.dataset.nomes).includes(q); if (!li.hidden) achou += 1; }
+    raiz.querySelector('[data-nada-cat]').hidden = !!achou || !q;
+    for (const el of raiz.querySelectorAll('.cat-sub, .cat-sugestoes, [data-todas]')) el.hidden = !!q;
+  });
+
+  function abrir(c, nomeNovo = '') {
     let apagando = false;
     let alvoIcone = null; // a subcategoria que está escolhendo ícone (null: a categoria)
-    let daCategoria = c ? iconeDaCategoria(c) : 'l-tag';
+    let daCategoria = c ? iconeDaCategoria(c) : nomeNovo ? iconeDaCategoria({ nome: nomeNovo }) : 'l-tag';
     let escolheu = !!c?.icone;
     const marcar = (i) => {
       folha.corpo.querySelectorAll('[name=icone]').forEach((r) => { r.checked = r.value === i; });
@@ -116,7 +145,7 @@ export function montarCategorias(alvo, dados) {
       folha.corpo.querySelector('[data-alvo-icone]').textContent = p ? `Ícone de ${p.dataset.sub}` : 'Ícone da categoria';
       marcar(p ? p.dataset.icone || iconeDaSubcategoria(c, p.dataset.sub) : daCategoria);
     };
-    const folha = abrirFolha(formulario(dados, c), {
+    const folha = abrirFolha(formulario(dados, c, nomeNovo), {
       rotulo: c ? 'Editar categoria' : 'Nova categoria',
       aoClicar: async (e) => {
         const b = e.target.closest('button');
@@ -137,6 +166,7 @@ export function montarCategorias(alvo, dados) {
       },
     });
     const form = folha.corpo.querySelector('form');
+    nomesAoSegurar(form);
     const escolherPara = (p) => { mirar(p); grade(true); form.querySelector('[data-seletor]').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
     const porSub = () => {
       const v = form.elements.novaSub.value.trim();
@@ -208,6 +238,7 @@ export function montarCategorias(alvo, dados) {
     const b = e.target.closest('button');
     if (!b) return;
     if (b.hasAttribute('data-nova')) abrir(null);
+    else if (b.hasAttribute('data-criar-busca')) abrir(null, raiz.querySelector('[data-busca-cat]').value.trim().slice(0, 40));
     else if (b.dataset.categoria) abrir(listaDeCategorias(dados).find((c) => String(c.id) === b.dataset.categoria));
     else if (b.dataset.sugestao) adicionar(faltando(dados).filter((c) => c.id === b.dataset.sugestao));
     else if (b.hasAttribute('data-todas')) adicionar(faltando(dados));

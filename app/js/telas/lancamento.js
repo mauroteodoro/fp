@@ -30,7 +30,8 @@ import { precisaLapidar, juntarLapidado } from '../motor/lapidar.js';
 import { ouvir, EXEMPLO } from '../ui/voz.js';
 import { ligarFala } from '../ui/falar.js';
 import { semInternet } from '../ui/rede.js';
-import { transcrever, lapidar, iaLigada, voltaDaIA, motivoDaCota } from '../dados/ia.js';
+import { transcrever, lapidar, iaLigada, voltaDaIA, motivoDaCota, quantoResta, aoMudarCota, verCota } from '../dados/ia.js';
+import { jaUsadas, quintoPerto } from '../motor/repetir.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
 
@@ -39,6 +40,9 @@ const brParaISO = (br) => { const d = lerDataBR(br); return d ? dataISO(d) : '';
 
 /** O lançamento novo nasce hoje: não herda o mês que está sendo visto. Quem escolhe um dia no Calendário passa `dia`. */
 const diaPadrao = () => new Date();
+
+/** Campo de texto corrido: corretor em português e maiúscula no começo. */
+const ORTOGRAFIA = html`lang="pt-BR" spellcheck="true" autocorrect="on" autocapitalize="sentences"`;
 
 const campoValor = (valor) => html`
   <label class="valor-campo">
@@ -190,7 +194,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   const venc = item ? (item.vencimento || item.vencimentoOriginal) : dataBR(dia);
   const quando = lerDataBR(venc) || dia;
   const trabalho = perfilEm(dados.perfil, quando.getFullYear(), quando.getMonth()); // o regime do mês do lançamento
-  const contaId = item?.contaId || contaPadrao(dados);
+  const contaId = item?.contaId || contaPadrao(dados, natureza);
   const pagamento = item ? { forma: item.forma || '', cartaoId: item.cartaoId || '' } : ultimaForma(dados.lancamentos, contaId);
   const chave = `${estado.ano}${String(estado.mes + 1).padStart(2, '0')}`;
   // novo com a data de hoje já nasce como pago; a pessoa pode desligar
@@ -207,8 +211,9 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
         .map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="escopo" value="${v}" ${v === 'unica' ? 'checked' : ''}><span>${t}</span></label>`)}
     </div>`)}</div>` : ''}
     ${editando && item.isRecorrente ? html`<p class="dica suave pequeno" data-escopo>Esta conta é fixa: o que mudar vale para todos os meses.</p>` : ''}
+    ${campo('Descrição', html`<span class="desc-marca"><input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required ${ORTOGRAFIA}><span class="desc-marca__logo" data-logo-desc></span></span>`)}
+    ${editando ? '' : html`<div class="desc-sug" data-sug hidden></div>`}
     ${campoValor(item ? paraNumero(item.valor) : 0)}
-    ${campo('Descrição', html`<span class="desc-marca"><input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required><span class="desc-marca__logo" data-logo-desc></span></span>`)}
     ${receita ? '' : campo('Loja (opcional)', html`<input name="loja" value="${item?.loja || ''}" placeholder="Ex.: Amazon, Magazine Luiza" autocomplete="off" maxlength="60">`)}
     <div class="duas">
       ${campo('Categoria', html`<select name="categoria" required>${opcoesCategoria(dados, item?.categoria)}</select>`)}
@@ -231,15 +236,17 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
       <div class="pagas" data-pagas></div>
     </div>
     <div class="duas">
-      ${campo(receita ? 'Data' : 'Data da compra', html`<input name="dataLancamento" type="date" value="${brParaISO(item?.dataLancamento || dataBR(dia))}" required>`)}
-      ${campo(rotuloDoVencimento(tipo, receita), html`<input name="vencimento" type="date" value="${brParaISO(venc)}">`)}
+      <div>${campo(receita ? 'Data' : 'Data da compra', html`<input name="dataLancamento" type="date" value="${brParaISO(item?.dataLancamento || dataBR(dia))}" required>`)}
+        <button type="button" class="quinto" data-quinto="dataLancamento">5º dia útil</button></div>
+      <div>${campo(rotuloDoVencimento(tipo, receita), html`<input name="vencimento" type="date" value="${brParaISO(venc)}">`)}
+        <button type="button" class="quinto" data-quinto="vencimento">5º dia útil</button></div>
     </div>
     ${!editando || item.isRecorrente || tipo !== TIPOS.fixa ? html`<div data-ate ${tipo === TIPOS.fixa ? '' : 'hidden'}>${campo('Repete até (opcional)', html`<input name="ate" type="date" value="${brParaISO(item ? ultimoMes(item) : '')}">`)}</div>` : ''}
     <div data-pago ${editando ? 'hidden' : ''}>${interruptor('pago', receita ? 'Já recebi' : 'Já paguei', pago)}
       <p class="dica suave pequeno" data-dica-pago></p></div>
     ${pago && editando ? html`<div data-quando>${campo(receita ? 'Data do recebimento' : 'Data do pagamento', html`<input name="dataEfetivacao" type="date" value="${brParaISO(dataDoPagamento(item, chave))}">`)}</div>` : ''}
     ${receita && recebeVariado(trabalho) ? html`<input type="checkbox" name="compoeResumo" checked hidden>` : receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, trabalho?.regime === 'PJ' ? 'Soma no faturamento do mês' : 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem, venc)}
-    ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional">${item?.observacao || ''}</textarea>`)}
+    ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional" ${ORTOGRAFIA}>${item?.observacao || ''}</textarea>`)}
     <div class="campo"><span>Comprovantes</span><div data-galeria>${galeria(anexos)}</div></div>
     ${editando && tipo !== TIPOS.avista ? html`<p class="dica suave pequeno" data-mes-fixo>${icone('calendario', 14)} O vencimento fica em ${nomeMes(estado.mes)} de ${estado.ano}, o mês que você está vendo.</p>` : ''}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${editando ? 'Salvar alterações' : 'Salvar'}</button></div>
@@ -288,7 +295,7 @@ function mostrarPagas(form) {
 
 /** Lançar falando: o mesmo botão em Gasto, Entrada e Transferência. */
 const botaoFalar = (exemplo) => html`<button type="button" class="lanc-voz" data-voz><span class="lanc-voz__mic">${icone('microfone', 24)}</span>
-      <span class="lanc-voz__txt"><b>Lançar falando</b><small>${exemplo}</small></span></button>
+      <span class="lanc-voz__txt"><b>Lançar falando</b><small>${exemplo}</small><em class="lanc-voz__resta" data-resta></em></span></button>
     <div data-voz-caixa></div>`;
 
 /** Com as contas da própria pessoa; quem só tem uma manda para alguém. */
@@ -326,7 +333,7 @@ function formTransferencia(dados, pedido) {
     ${campo('Data', html`<input name="data" type="date" value="${dataISO(dia)}">`)}
     ${interruptor('pago', 'Já foi feita', true)}
     ${blocoOrigem(dados, 'Auto', dataBR(dia))}
-    ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional"></textarea>`)}
+    ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional" ${ORTOGRAFIA}></textarea>`)}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">Transferir</button></div>
   </form>`;
 }
@@ -424,6 +431,7 @@ function atualizarVisiveis(form, dados) {
     if (sub.dataset.iniciado) sub.innerHTML = opcoesSub(dados, form.categoria.value, '').__html;
     sub.dataset.iniciado = '1';
   }
+  for (const b of form.querySelectorAll('[data-quinto]')) b.hidden = !!b.previousElementSibling?.hidden;
   mostrarMarca(form, dados);
 }
 
@@ -476,6 +484,12 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   const rascunho = novo && !inicial && !dia && !escolherArquivo && rascunhoNovo?.uid === dados.uid ? rascunhoNovo : null;
   if (rascunho) modo = rascunho.modo;
 
+  /** Quanto da IA ainda resta hoje, discreto, no botão de falar. */
+  const mostrarResto = (form) => {
+    const el = form.querySelector('[data-resta]'), c = iaLigada() && quantoResta();
+    if (el) el.textContent = c ? (c.resta ? `IA de hoje: restam ${c.resta}%` : `IA volta às ${voltaDaIA()}`) : '';
+  };
+
   const preparar = (folha) => {
     const form = folha.corpo.querySelector('form');
     mexeu = false;
@@ -497,7 +511,53 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       sub.innerHTML = opcoesSub(dados, s?.categoria, s?.subcategoria).__html;
       sub.dataset.cat = s?.categoria || '';
     };
+    /** O que já foi lançado com um nome parecido: um toque preenche tudo, menos as datas. */
+    const sug = form.querySelector('[data-sug]');
+    let achadas = [];
+    const mostrarJaUsadas = () => {
+      if (!sug) return;
+      achadas = jaUsadas(dados.lancamentos, form.elements.descricao.value, { receita: form.dataset.natureza === 'Receita' });
+      sug.hidden = !achadas.length;
+      montar(sug, html`${achadas.map((a, i) => html`<button type="button" data-repetir="${i}"><b>${a.nome}</b><small>${formatarMoeda(paraNumero(a.item.valor))} · ${a.item.categoria}</small></button>`)}`);
+    };
+    const repetir = ({ nome, item }) => {
+      const el = form.elements;
+      const avisarCampo = (campoDoForm) => campoDoForm.dispatchEvent(new Event('change', { bubbles: true }));
+      const marcar = (grupo, v) => { const r = form.querySelector(`[name="${grupo}"][value="${v}"]`); if (r && !r.disabled) { r.checked = true; avisarCampo(r); } };
+      sug.hidden = true;
+      el.descricao.value = nome;
+      el.valor.value = formatarNumero(paraNumero(item.valor));
+      if (el.loja) el.loja.value = item.loja || '';
+      if ([...el.categoria.options].some((o) => o.value === item.categoria)) {
+        escolheu = true;
+        el.categoria.value = item.categoria;
+        el.subcategoria.innerHTML = opcoesSub(dados, item.categoria, item.subcategoria).__html;
+        el.subcategoria.dataset.cat = item.categoria;
+      }
+      marcar('tipo', item.isRecorrente ? TIPOS.fixa : item.totalParcelas > 1 ? TIPOS.parcelado : TIPOS.avista);
+      if (item.totalParcelas > 1) { el.parcelas.value = item.totalParcelas; el.tipoValor.value = 'parcela'; }
+      const conta = item.contaId || 'c_padrao';
+      if (dados.contas.some((c) => c.id === conta)) { el.contaId.value = conta; avisarCampo(el.contaId); }
+      if (item.forma) marcar('forma', item.forma);
+      if (item.cartaoId && [...(el.cartaoId?.options || [])].some((o) => o.value === item.cartaoId)) { el.cartaoId.value = item.cartaoId; avisarCampo(el.cartaoId); }
+      el.valor.dispatchEvent(new Event('input', { bubbles: true }));
+      sug.hidden = true;
+    };
+    form.addEventListener('focusin', (e) => { if (sug && e.target.name !== 'descricao' && !e.target.closest('[data-sug]')) sug.hidden = true; });
+    form.addEventListener('click', (e) => {
+      const r = e.target.closest('[data-repetir]');
+      if (r) { repetir(achadas[Number(r.dataset.repetir)]); return; }
+      const q = e.target.closest('[data-quinto]');
+      if (!q) return;
+      const el = form.elements[q.dataset.quinto];
+      const compra = lerDataBR(isoParaBR(form.elements.dataLancamento.value));
+      const base = lerDataBR(isoParaBR(el.value)) || compra || diaPadrao();
+      el.value = dataISO(quintoPerto(base, q.dataset.quinto === 'vencimento' ? compra : null, dados.perfil?.cidade));
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
     form.addEventListener('input', (e) => {
+      if (e.target.name === 'descricao' && !preenchendo && e.isTrusted) mostrarJaUsadas();
       if (e.target.name === 'descricao' || e.target.name === 'loja') sugerir();
       marcarVencimento(e);
       atualizarVisiveis(form, dados);
@@ -566,7 +626,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     });
     atualizarVisiveis(form, dados);
     // no celular o foco sozinho não ajuda (o valor abre no toque) e atrapalha os outros campos
-    if (modo !== 'editar' && !escolherArquivo && matchMedia('(pointer: fine)').matches) setTimeout(() => { if (!form.querySelector('.voz')) form.querySelector('[data-moeda]')?.focus({ preventScroll: true }); }, 320);
+    if (modo !== 'editar' && !escolherArquivo && matchMedia('(pointer: fine)').matches) setTimeout(() => { if (!form.querySelector('.voz')) (form.elements.descricao || form.querySelector('[data-moeda]'))?.focus({ preventScroll: true }); }, 320);
+    mostrarResto(form);
   };
 
   /** A compra passa do limite do cartão: salvar assim mesmo ou voltar e corrigir. */
@@ -855,6 +916,10 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     },
   });
   preparar(folha);
+  if (novo && iaLigada() && !semInternet()) {
+    aoMudarCota(folha.corpo, () => { const form = folha.corpo.querySelector('form'); if (form) mostrarResto(form); });
+    verCota().catch(() => {});
+  }
   const desenharGaleria = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });
   if (inicial) preencher(folha, inicial); // rascunho pronto para conferir
   if (rascunho) {

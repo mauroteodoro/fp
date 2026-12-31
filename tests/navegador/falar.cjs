@@ -60,7 +60,7 @@ const ROTAS = async (ctx) => {
 
     await falar(2300);
     t.conferir(await pg.evaluate(() => window.__tela) === 1, 'a tela pode apagar enquanto a pessoa fala');
-    t.conferir(/não fica guardado/.test(await t.texto(pg, '.as-voz')), 'não diz para onde vai a voz');
+    t.conferir(!/não fica guardado/.test(await t.texto(pg, '.as-voz')), 'o aviso saiu da tela do microfone (fica nos Termos e em Ajustes)');
     t.conferir(/0:0[12]/.test(await t.texto(pg, '.as-voz__tempo')), 'o tempo não anda');
     t.conferir(await pg.$eval('.as-voz__barras i:last-child', (e) => Number(e.style.transform.match(/[\d.]+/)?.[0]) > 0.3), 'as barras não seguem a voz');
     await t.semVazar(pg, '.as', `falando ${largura}`); await t.print(pg, `falando-${tema}-${largura}`);
