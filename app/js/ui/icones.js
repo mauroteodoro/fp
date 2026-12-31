@@ -49,6 +49,7 @@ const P = {
   carta: '<rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
   pessoa: '<circle cx="12" cy="8" r="4.5"/><path d="M3.5 21a8.5 7.5 0 0 1 17 0"/>',
   tesoura: '<circle cx="6" cy="7" r="2.6"/><circle cx="6" cy="17" r="2.6"/><path d="M8.2 8.500 20 17M8.2 15.500 20 7"/>',
+  potes: '<path d="M7 3h10M8 6h8M7.5 6C6 7 5 8.5 5 10.5V18a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-7.500C19 8.500 18 7 16.500 6"/><path d="M5 14c2.500-1.500 4.500 1.500 7 0s4.500-1.500 7 0"/>',
   mala: '<rect x="5" y="7" width="14" height="13" rx="3"/><path d="M9 7V5.500a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 5.500V7M9.500 10.500v6M14.500 10.500v6"/>',
   maleta: '<rect x="3.500" y="7.500" width="17" height="12" rx="3"/><path d="M9 7.500V6a1.500 1.500 0 0 1 1.500-1.500h3A1.500 1.500 0 0 1 15 6v1.500M3.500 12.500h17"/>',
   // a estrela fica no centro exato do círculo do balão (12; 11,3)

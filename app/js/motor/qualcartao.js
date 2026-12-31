@@ -32,7 +32,7 @@ export function melhorCartao(dados, valor, hoje = new Date(), nomeDe = (c) => c.
     const q = cabe ? quebra({ ...compra, vencimento: dataBR(vence), contaId: c.contaId, forma: 'credito', cartaoId: c.id }) : null;
     const dias = Math.round((vence - zero) / 864e5);
     const limiteTxt = livre === null ? 'Limite não informado.' : `Limite livre de ${formatarMoeda(Math.max(0, livre))}.`;
-    const porque = !cabe ? `Não cabe: ${limiteTxt.toLowerCase()}` : q ? `A fatura deixaria ${nomeMes(q.mes)} no vermelho.` : `Paga só em ${dataBR(vence)}, daqui a ${dias} dias. ${limiteTxt}`;
+    const porque = !cabe ? `Não cabe: ${limiteTxt.charAt(0).toLowerCase()}${limiteTxt.slice(1)}` : q ? `A fatura deixaria ${nomeMes(q.mes)} no vermelho.` : `Paga só em ${dataBR(vence)}, daqui a ${dias} dias. ${limiteTxt}`;
     return { tipo: 'cartao', id: c.id, nome: nomeDe(c), ok: cabe && !q, dias, porque };
   });
   const teto = possoGastar(dados, hoje).valor;

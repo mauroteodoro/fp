@@ -15,7 +15,7 @@ import { paraNumero } from './dinheiro.js';
 
 const DO_PERFIL = ['regime', 'salario', 'horas', 'dependentes', 'temVale', 'cidade'];
 /** O que é da pessoa, e não do trabalho: acompanha todas as fases. */
-const DA_PESSOA = ['foto', 'guia'];
+const DA_PESSOA = ['foto', 'guia', 'potes', 'separaPJ'];
 const POR_MES = ['configHolerite', 'saldoBaseMensal'];
 
 const copia = (v) => structuredClone(v);

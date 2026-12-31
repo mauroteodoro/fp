@@ -29,6 +29,8 @@ import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarAssinaturas } from './telas/assinaturas.js';
 import { montarDocumentos } from './telas/documentos.js';
+import { montarPotes } from './telas/potes.js';
+import { montarViagem } from './telas/viagem.js';
 import { montarBackup } from './telas/backup.js';
 import { montarConquistas } from './telas/conquistas.js';
 import { montarImportar } from './telas/importar.js';
@@ -101,7 +103,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', assinaturas: 'Assinaturas', documentos: 'Documentos', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', assinaturas: 'Assinaturas', documentos: 'Documentos', potes: 'Potes', viagem: 'Modo viagem', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -111,12 +113,14 @@ let dadosAtuais = null;
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais", direto ou pelos Ajustes. */
-const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'documentos', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
+const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'documentos', 'potes', 'viagem', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
 
 /** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
 const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['metas', 'alvo'], ['importar', 'importar'], ['conquistas', 'medalha']];
 /** Telas com lugar no menu do computador: abertas por ele, dispensam a seta de voltar. */
 const TEM_NO_LADO = [...NO_LADO.map(([id]) => id), 'ajustes'];
+/** "Mais" fica marcado nas telas que só se abrem por ele; no computador, as que têm lugar no menu marcam o próprio lugar. */
+const marcaMais = (atual) => DE_MAIS.includes(atual) && !(matchMedia('(min-width: 1024px)').matches && TEM_NO_LADO.includes(atual));
 
 /** O menu do computador fica inteiro ou só com os ícones; a escolha é deste aparelho (index.html a aplica antes de pintar). */
 const fino = () => document.documentElement.classList.contains('lado-fino');
@@ -144,7 +148,7 @@ function barra(atual) {
     <button type="button" class="barra-telas__novo" data-novo-global aria-label="Novo lançamento">${icone('mais', 26)}</button>
     ${NA_BARRA.slice(2).map(item)}
     ${doLado(NO_LADO[0])}
-    <button type="button" class="barra-telas__item" data-mais aria-haspopup="dialog" ${DE_MAIS.includes(atual) ? html`aria-current="page"` : ''}>${aba(desenho('grade'), 'Mais')}</button>
+    <button type="button" class="barra-telas__item" data-mais data-dica="Mais" aria-haspopup="dialog" ${marcaMais(atual) ? html`aria-current="page"` : ''}>${aba(desenho('grade'), 'Mais')}</button>
     <i class="lado__fio so-pc" aria-hidden="true"></i>
     ${NO_LADO.slice(1).map(doLado)}
     <i class="lado__fio lado__fio--fim so-pc" aria-hidden="true"></i>
@@ -154,20 +158,13 @@ function barra(atual) {
 
 /** O que não cabe na barra. O que é do app fica em Ajustes; o que é da pessoa, no Perfil. */
 function abrirMais() {
-  const tile = (attr, ic, nome) => html`<button type="button" class="mais__item" ${seguro(attr)}><span class="mais__ic" aria-hidden="true">${ic}</span><span>${nome}</span></button>`;
-  const folha = abrirFolha(html`${topoFolha('Mais')}<div class="mais">
-    ${tile('data-ir="analise"', icone('pizza', 22), 'Análise')}
-    ${tile('data-ir="calendario"', icone('calendario', 22), 'Calendário')}
-    ${tile('data-ir="investimentos"', icone('investir', 22), 'Mercado financeiro')}
-    ${tile('data-ir="contas"', icone('dinheiro', 22), 'Contas')}
-    ${tile('data-ir="cartoes"', icone('cartao', 22), 'Cartões')}
-    ${tile('data-ir="metas"', icone('alvo', 22), 'Metas')}
-    ${tile('data-ir="assinaturas"', icone('repetir', 22), 'Assinaturas')}
-    ${tile('data-ir="importar"', icone('importar', 22), 'Importar')}
-    ${tile('data-ir="conquistas"', icone('medalha', 22), 'Conquistas')}
-    ${tile('data-ir="ajustes"', icone('ajustes', 22), 'Ajustes')}
-    <button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 24)}</span><span>Assistente</span></button>
-  </div>`, {
+  const tile = (ir, ic, nome) => html`<button type="button" class="mais__item" data-ir="${ir}"><span class="mais__ic" aria-hidden="true">${icone(ic, 20)}</span><span>${nome}</span></button>`;
+  const grupo = (nome, itens) => html`<section class="mais__grupo"><h3>${nome}</h3><div class="mais">${itens.map((x) => tile(...x))}</div></section>`;
+  const folha = abrirFolha(html`${topoFolha('Mais')}
+    ${grupo('Ver', [['analise', 'pizza', 'Análise'], ['calendario', 'calendario', 'Calendário'], ['investimentos', 'investir', 'Mercado financeiro'], ['conquistas', 'medalha', 'Conquistas']])}
+    ${grupo('Seu dinheiro', [['contas', 'dinheiro', 'Contas'], ['cartoes', 'cartao', 'Cartões'], ['metas', 'alvo', 'Metas'], ['potes', 'potes', 'Potes']])}
+    ${grupo('Organizar', [['assinaturas', 'repetir', 'Assinaturas'], ['documentos', 'documento', 'Documentos'], ['viagem', 'mala', 'Modo viagem'], ['importar', 'importar', 'Importar']])}
+    <div class="mais mais--fim">${tile('ajustes', 'ajustes', 'Ajustes')}<button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 22)}</span><span>Assistente</span></button></div>`, {
     rotulo: 'Mais',
     aoClicar: (e) => {
       const b = e.target.closest('.mais__item');
@@ -232,6 +229,8 @@ function mostrarTela() {
   else if (atual === 'categorias') montarCategorias(caixa, dadosAtuais);
   else if (atual === 'assinaturas') montarAssinaturas(caixa, dadosAtuais);
   else if (atual === 'documentos') montarDocumentos(caixa, dadosAtuais);
+  else if (atual === 'potes') montarPotes(caixa, dadosAtuais);
+  else if (atual === 'viagem') montarViagem(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
   else if (atual === 'importar') montarImportar(caixa, dadosAtuais);
   else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);
@@ -324,7 +323,7 @@ const tirarPrevia = ligarDeslizar(norte, {
 /** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
 function marcarAba(nav, atual) {
   for (const el of nav.querySelectorAll('.barra-telas__item:not([data-assistente])')) {
-    if (el.hasAttribute('data-mais') ? DE_MAIS.includes(atual) : el.getAttribute('href').slice(2) === atual) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+    if (el.hasAttribute('data-mais') ? marcaMais(atual) : el.getAttribute('href').slice(2) === atual) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
   }
 }
 /** A saudação e a foto da barra acompanham a troca feita no Perfil. */

@@ -38,7 +38,8 @@ async function cantosVazando(pg) {
     const { pg } = await abrir({ tema, largura, altura });
     const menu = await pg.$eval('.barra-telas', (e) => ({ l: e.getBoundingClientRect().width, sobra: e.scrollHeight - e.clientHeight }));
     conferir(menu.l < 260 && menu.sobra <= 0, `${n}: o menu cabe inteiro do lado (${JSON.stringify(menu)})`);
-    conferir(!(await pg.isVisible('.barra-telas [data-mais]')) && !(await pg.isVisible('.barra-telas__novo')), `${n}: "Mais" e a bolinha do + são só do celular`);
+    // "Mais" também aparece no computador: é por ele que se chega a assinaturas, potes, documentos e viagem
+    conferir(await pg.isVisible('.barra-telas [data-mais]') && !(await pg.isVisible('.barra-telas__novo')), `${n}: "Mais" no menu e sem a bolinha do +`);
 
     for (const tela of [...MENU, ...OUTRAS]) {
       if (MENU.includes(tela)) await pg.click(`.barra-telas a.barra-telas__item[href="#/${tela}"]`);
