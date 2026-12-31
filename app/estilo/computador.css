@@ -561,3 +561,11 @@
   html.lado-fino .com-barra .barra-telas > :is([data-assistente], a[href="#/ajustes"]) { position: sticky; z-index: 1; bottom: 31px; background-color: var(--noite); }
   html.lado-fino .com-barra .barra-telas > a[href="#/ajustes"] { bottom: 0; }
 }
+
+/* Carteira no computador: o anel à esquerda, "você tem hoje" e as contas à direita */
+@media (min-width: 1024px) {
+  .com-barra .inicio:not(.contas) .ini-hoje { grid-template-columns: minmax(220px, 300px) minmax(0, 1fr); grid-template-rows: auto auto; gap: 20px 28px; }
+  .com-barra .inicio:not(.contas) .ini-hoje > .ini-anel { grid-column: 1; grid-row: 1 / span 2; align-self: center; padding: 0; }
+  .com-barra .inicio:not(.contas) .ini-anel .ini-anel__roda { width: 100%; }
+  .com-barra .inicio:not(.contas) .ini-hoje > :is(.ini-heroi, .ini-tiles) { grid-column: 2; }
+}

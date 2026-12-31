@@ -12,7 +12,7 @@ const { preparar } = require('./comum.cjs');
     const k = document.createElement('canvas'); k.width = im.width; k.height = im.height;
     const g = k.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     const d = g.getImageData(0, 0, k.width, fim).data; let x0 = 1e9, x1 = -1, y0 = 1e9, y1 = -1;
-    for (let y = 0; y < fim; y++) for (let x = 0; x < k.width; x++) { const v = d[(y * k.width + x) * 4]; if (c ? v < 110 : v > 150) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+    for (let y = 0; y < fim; y++) for (let x = 0; x < k.width; x++) { const i = (y * k.width + x) * 4, v = d[i], laranja = d[i] > 200 && d[i + 1] > 70 && d[i + 1] < 150 && d[i + 2] < 70; if (laranja || (c ? v < 110 : v > 150)) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
     return x1 < 0 ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
   }, [b64, claro, ate]);
   await Promise.all([['claro', 'pin'], ['escuro', 'pin'], ['escuro', 'rosto']].map(async ([tema, tipo]) => {
@@ -42,10 +42,10 @@ const { preparar } = require('./comum.cjs');
     const fim = caixas.at(-1), perto = (a, b, d = 2) => a && b && ['x', 'y', 'w', 'h'].every((k) => Math.abs(a[k] - b[k]) <= d);
     t.conferir(perto(fim, lugar, 3), `${nome}: a palavra parou em ${JSON.stringify(fim)}, e o lugar é ${JSON.stringify(lugar)}`);
     // de quando ela entra na faixa em diante: sempre inteira, só subindo, e sem pulo no fim
-    const inteira = caixas.findIndex((c, i) => i > 0 && c && c.w > 60 && c.h > 10 && Math.abs(c.w / c.h - 3.1) < 0.35);
+    const inteira = caixas.findIndex((c, i) => i > 0 && c && c.w > 60 && c.h > 10 && Math.abs(c.w / c.h - 4.07) < 0.4);
     const daqui = caixas.slice(inteira);
     t.conferir(inteira > 0 && daqui.length > 6, `${nome}: não vi a palavra subir (${caixas.length} quadros)`);
-    const some = daqui.findIndex((c) => !c || Math.abs(c.w / c.h - 3.1) > 0.4);
+    const some = daqui.findIndex((c) => !c || Math.abs(c.w / c.h - 4.07) > 0.5);
     t.conferir(some < 0, `${nome}: a palavra sumiu ou se desfez no quadro ${inteira + some}: ${JSON.stringify(daqui[some])}`);
     const pulo = daqui.findIndex((c, i) => i && c && daqui[i - 1] && c.y > daqui[i - 1].y + 2);
     t.conferir(pulo < 0, `${nome}: a palavra voltou para baixo no quadro ${inteira + pulo}`);

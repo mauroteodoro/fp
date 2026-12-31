@@ -17,7 +17,7 @@ import { logoDaEmpresa } from '../ui/logo-marca.js';
 import { calcularFolha, entradaDoMes } from '../motor/holerite.js';
 import { CORES } from '../ui/cores-categorias.js';
 import { nomeMes } from '../motor/datas.js';
-import { logo, logotipo, PEDRAS } from '../ui/marca.js';
+import { logo, logotipo } from '../ui/marca.js';
 import { instalado, ehCelular, ehAndroid, instalaComToque, aoPoderInstalar, navegador } from '../ui/aparelho.js';
 import { botaoTema, ligarBotaoTema } from '../ui/botao-tema.js';
 import { fimDaAbertura } from '../ui/abertura.js';
@@ -42,7 +42,7 @@ const SERRAS = [
 ];
 const serra = ([id, d]) => seguro(`<svg class="ent__serra ent__serra--${id}" viewBox="0 0 1600 500" preserveAspectRatio="none"><path d="${d}"/></svg>`);
 const FRENTE = seguro('<svg class="ent__serra ent__serra--frente" viewBox="0 0 1600 500" preserveAspectRatio="none"><path d="M0 60C150 28 300 22 470 46S800 98 1030 76s400-50 570-26V500H0Z"/></svg>');
-const marco = () => html`<div class="ent__marco">${Object.values(PEDRAS).map((d, i) => seguro(`<svg style="--i:${i}" viewBox="0 0 680 647"><path d="${d}"/></svg>`))}</div>`;
+const marco = () => html`<div class="ent__marco">${logo(120)}</div>`;
 
 // ---------- O que o celular mostra em cada passo ----------
 

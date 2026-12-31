@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { numerosFalados, entenderFala } from '../../app/js/motor/assistente.js';
-import { PEDRAS } from '../../app/js/ui/marca.js';
+import { V } from '../../app/js/ui/marca.js';
 
 const dados = {
   lancamentos: [], perfil: {},
@@ -31,7 +31,7 @@ test('o que foi falado vira um rascunho para confirmar', () => {
 
 test('o V do primeiro quadro (index.html) é o mesmo do logo', () => {
   const html = readFileSync(new URL('../../app/index.html', import.meta.url), 'utf8');
-  for (const pedra of Object.values(PEDRAS)) assert.ok(html.includes(pedra));
+  assert.ok(html.includes(`M${V.certo.map((p) => p.join(' ')).join('L')}`));
 });
 
 test('conta, forma, data e parcelas não entram na descrição', () => {
