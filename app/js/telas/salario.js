@@ -125,7 +125,7 @@ function abaMes(dados) {
   const pj = !calc.clt;
   return html`
   <div class="col">${resumoMes(calc)}
-  ${blocoProjecao(dados, estado.ano, estado.mes)}
+  ${blocoProjecao(dados, estado.ano, estado.mes, { noMes: true })}
   ${acrescentar(calc, e, dados)}
   ${avisoDaMedia(calc, dados)}</div>
   <div class="col col--b">${bloco('salario', pj ? 'Faturamento' : 'Ganhos', [...de('salario', 'extras', 'bonus')], { editar: 'salario', nota: pj ? '' : html`Pelo trabalho de ${nomeMes(ap.mes)}, com ${nHoras(e.horas)} h no mês. A empresa ainda deposita ${valor(calc.fgts)} no seu FGTS.` })}

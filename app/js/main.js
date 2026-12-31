@@ -2,6 +2,7 @@
 // Extrato, Simulador, Metas e Perfil, trocadas pela barra de baixo e pelo endereço #/inicio…),
 // conforme a sessão do Firebase (a mesma do app antigo: quem entrou num já
 // está dentro no outro). Gravações só por js/dados/gravacao.js (backup antes).
+import { estado } from './ui/estado.js';
 import { aoMudarSessao, sair, dadosDaConta, acessoUsado, gravando } from './firebase.js';
 import { carregarDados, carregarDoAparelho } from './dados/repositorio.js';
 import { montarCabecalho, definirNome, definirAvatar } from './telas/cabecalho.js';
@@ -197,9 +198,17 @@ function porAviso(caixa, { aVista = false } = {}) {
   for (const el of caixa.children) if (!el.matches('.cheg-aviso')) el.animate([{ transform: `translateY(${-andou}px)` }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2, .7, .3, 1)' });
 }
 
+// o mês folheado no Calendário é só dele: ao sair, as outras telas voltam ao que mostravam
+let mesAntesDoCalendario = null;
+function guardarMes(tela) {
+  if (tela === 'calendario') mesAntesDoCalendario ||= { ano: estado.ano, mes: estado.mes };
+  else if (mesAntesDoCalendario) { Object.assign(estado, mesAntesDoCalendario); mesAntesDoCalendario = null; }
+}
+
 function mostrarTela() {
   if (!dadosAtuais) return;
   const atual = telaDoEndereco();
+  guardarMes(atual);
   const caixa = document.createElement('div');
   const antiga = norte.querySelector(':scope > .barra-telas');
   if (antiga) { [...norte.children].forEach((el) => { if (el !== antiga) el.remove(); }); antiga.before(caixa); } else norte.replaceChildren(caixa);
@@ -337,6 +346,8 @@ norte.addEventListener('click', (e) => {
   }
 });
 addEventListener('hashchange', () => {
+  // o aviso é da tela onde apareceu; o que acabou de nascer (salvou e saiu) fica
+  for (const a of document.querySelectorAll('#avisos .aviso')) if (Date.now() - Number(a.dataset.em) > 700) a.remove();
   fotografar();
   const jaAberta = registrar();
   mostrarTela();

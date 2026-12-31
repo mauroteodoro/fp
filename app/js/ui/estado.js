@@ -25,7 +25,7 @@ export const focoExtrato = { id: null, aba: null };
 export const filtrosMov = { busca: '', status: 'todos', conta: '' };
 
 /** Banco que o cadastro de cartão pediu para virar conta: Contas abre o formulário nele. */
-export const pedidoDeConta = { banco: null };
+export const pedidoDeConta = { banco: null, cartao: null };
 
 /** Aba aberta no Simulador ('mes', 'decimo' ou 'ano'): continua a mesma ao passar de um regime para o outro. */
 export const simulador = { aba: 'mes' };

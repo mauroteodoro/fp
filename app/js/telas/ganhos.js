@@ -45,7 +45,7 @@ function abaMes(dados, hoje) {
   <div class="col">${topo(`Seus ganhos em ${nomeMes(estado.mes)}`, total(lista))}
   ${lista.length ? html`<div class="sal-por"><button type="button" class="ini-mais" data-novo-global data-entrada>${icone('mais', 14)}<span class="rot">Recebimento</span></button><button type="button" class="ini-mais" data-novo-global>${icone('mais', 14)}<span class="rot">Custo</span></button></div>` : conviteRecebimento()}
   </div><div class="col col--b"><div class="ext-listas">${grupo('A receber', lista.filter((r) => !r.recebido), dados, hoje)}${grupo('Já recebido', lista.filter((r) => r.recebido), dados, hoje)}</div>
-  ${blocoProjecao(dados, estado.ano, estado.mes)}
+  ${blocoProjecao(dados, estado.ano, estado.mes, { noMes: true })}
   <p class="ini-nota">${media > 0
     ? html`${futuro && total(lista) < media ? html`A previsão completa ${nomeMes(estado.mes)} até a sua média de ${valor(media)}.` : html`Sua média de ${valor(media)} por mês entra só na previsão dos próximos meses.`} Dá para mudar no Perfil.`
     : 'Se quiser prever os próximos meses, informe uma média no Perfil.'}</p></div>`;

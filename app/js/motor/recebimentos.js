@@ -14,8 +14,8 @@ import { lancamentosDoMes, contaComoDespesa } from './mes.js';
 import { ehReceita, estaPagoNoMes } from './saldos.js';
 import { recebimentosCalculados } from './holerite.js';
 import { origemDoLancamento } from './calendario.js';
-import { percentualDoVale, recebeVariado } from './trabalho.js';
-import { dadosEm } from './fases.js';
+import { percentualDoVale, recebeVariado, mediaDoPJ } from './trabalho.js';
+import { dadosEm, perfilEm } from './fases.js';
 
 /** Nome de cada saldo; é o que fica no campo `origem` dos gastos. */
 export const SALDOS = { salario: 'Salário', vale: 'Vale', ferias: 'Férias', decimo: '13º', bonus: 'Bônus' };
@@ -92,8 +92,13 @@ export function recebimentosLancados(dados, ano, mes) {
 }
 
 /** As que ainda não têm lançamento, no formato do extrato. */
-export function previstasDoMes(dados, ano, mes) {
-  return entradasDoTrabalho(dados, ano, mes).lista.filter((r) => !r.lancados.length);
+export function previstasDoMes(dados, ano, mes, hoje = new Date()) {
+  const lista = entradasDoTrabalho(dados, ano, mes).lista.filter((r) => !r.lancados.length);
+  // PJ de ganho variado: nos meses à frente, o que falta para a média entra como previsão
+  const media = ano * 12 + mes > hoje.getFullYear() * 12 + hoje.getMonth() ? mediaDoPJ(perfilEm(dados.perfil || {}, ano, mes)) : 0;
+  const falta = media > 0 ? arredondar(media - recebimentosLancados(dados, ano, mes).reduce((s, r) => s + r.valor, 0)) : 0;
+  if (falta > 0.005) lista.push({ tipo: 'media', nome: 'Previsão pela sua média', valor: falta, data: new Date(ano, mes + 1, 0), recebido: false, lancados: [] });
+  return lista;
 }
 
 /** Marca (ou desmarca) que caiu, sem criar lançamento. Devolve o campo inteiro. */

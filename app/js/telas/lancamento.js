@@ -10,7 +10,7 @@ import { topoFolha } from '../ui/campos.js';
 import { estado } from '../ui/estado.js';
 import { lerDataBR, dataBR, dataISO, diasNoMes, nomeMes } from '../motor/datas.js';
 import { formatarNumero, formatarMoeda, paraNumero } from '../motor/dinheiro.js';
-import { criarLancamento, editarLancamento, converterLancamento, criarTransferencia, dataDaParcela, TIPOS, PERIODICIDADES, TERCEIRO, ultimoMes } from '../motor/lancamentos.js';
+import { criarLancamento, editarLancamento, converterLancamento, criarTransferencia, dataDaParcela, TIPOS, PERIODICIDADES, TERCEIRO, ultimoMes, contaPadrao } from '../motor/lancamentos.js';
 import { dataDoPagamento } from '../motor/acoes.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { faturaDaCompra, ultimaForma, limiteUsado, FORMAS } from '../motor/cartoes.js';
@@ -179,6 +179,9 @@ function aplicarForma(form, dados, editando) {
 
 // ---------- Formulário de lançamento (novo ou edição) ----------
 
+const rotuloDoVencimento = (tipo, receita) => (tipo === TIPOS.fixa ? (receita ? 'Cai todo dia' : 'Vence todo dia')
+  : tipo === TIPOS.parcelado ? (receita ? '1º recebimento' : '1º vencimento') : receita ? 'Cai em' : 'Vencimento');
+
 function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   const editando = !!item;
   const receita = natureza === 'Receita';
@@ -187,10 +190,11 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   const venc = item ? (item.vencimento || item.vencimentoOriginal) : dataBR(dia);
   const quando = lerDataBR(venc) || dia;
   const trabalho = perfilEm(dados.perfil, quando.getFullYear(), quando.getMonth()); // o regime do mês do lançamento
-  const contaId = item?.contaId || 'c_padrao';
-  const pagamento = item ? { forma: item.forma || '', cartaoId: item.cartaoId || '' } : ultimaForma(dados.lancamentos, null);
+  const contaId = item?.contaId || contaPadrao(dados);
+  const pagamento = item ? { forma: item.forma || '', cartaoId: item.cartaoId || '' } : ultimaForma(dados.lancamentos, contaId);
   const chave = `${estado.ano}${String(estado.mes + 1).padStart(2, '0')}`;
-  const pago = !!item && (item.isRecorrente ? !!item.pagamentos?.[chave] : !!item.pago);
+  // novo com a data de hoje já nasce como pago; a pessoa pode desligar
+  const pago = item ? (item.isRecorrente ? !!item.pagamentos?.[chave] : !!item.pago) : venc === dataBR(new Date()) && pagamento.forma !== 'credito';
   // o vencimento acompanha a data da compra enquanto ninguém o muda de propósito
   const manual = item && (tipo !== TIPOS.avista || venc !== item.dataLancamento);
   return html`
@@ -227,13 +231,13 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
       <div class="pagas" data-pagas></div>
     </div>
     <div class="duas">
-      ${campo('Data da compra', html`<input name="dataLancamento" type="date" value="${brParaISO(item?.dataLancamento || dataBR(dia))}" required>`)}
-      ${campo(tipo === TIPOS.fixa ? 'Vence todo dia' : 'Vencimento', html`<input name="vencimento" type="date" value="${brParaISO(venc)}">`)}
+      ${campo(receita ? 'Data' : 'Data da compra', html`<input name="dataLancamento" type="date" value="${brParaISO(item?.dataLancamento || dataBR(dia))}" required>`)}
+      ${campo(rotuloDoVencimento(tipo, receita), html`<input name="vencimento" type="date" value="${brParaISO(venc)}">`)}
     </div>
     ${!editando || item.isRecorrente || tipo !== TIPOS.fixa ? html`<div data-ate ${tipo === TIPOS.fixa ? '' : 'hidden'}>${campo('Repete até (opcional)', html`<input name="ate" type="date" value="${brParaISO(item ? ultimoMes(item) : '')}">`)}</div>` : ''}
     <div data-pago ${editando ? 'hidden' : ''}>${interruptor('pago', receita ? 'Já recebi' : 'Já paguei', pago)}
       <p class="dica suave pequeno" data-dica-pago></p></div>
-    ${pago ? html`<div data-quando>${campo(receita ? 'Data do recebimento' : 'Data do pagamento', html`<input name="dataEfetivacao" type="date" value="${brParaISO(dataDoPagamento(item, chave))}">`)}</div>` : ''}
+    ${pago && editando ? html`<div data-quando>${campo(receita ? 'Data do recebimento' : 'Data do pagamento', html`<input name="dataEfetivacao" type="date" value="${brParaISO(dataDoPagamento(item, chave))}">`)}</div>` : ''}
     ${receita && recebeVariado(trabalho) ? html`<input type="checkbox" name="compoeResumo" checked hidden>` : receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, trabalho?.regime === 'PJ' ? 'Soma no faturamento do mês' : 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem, venc)}
     ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional">${item?.observacao || ''}</textarea>`)}
     <div class="campo"><span>Comprovantes</span><div data-galeria>${galeria(anexos)}</div></div>
@@ -288,7 +292,11 @@ const botaoFalar = (exemplo) => html`<button type="button" class="lanc-voz" data
     <div data-voz-caixa></div>`;
 
 /** Com as contas da própria pessoa; quem só tem uma manda para alguém. */
-function exemploTransferencia(dados) {
+function exemploTransferencia(dados, origemId, destinoId) {
+  const porId = (id) => dados.contas.find((c) => c.id === id);
+  const escolhidas = [porId(origemId), porId(destinoId)];
+  if (escolhidas[0] && escolhidas[1] && origemId !== destinoId) return `“200 reais do ${escolhidas[0].nome} para o ${escolhidas[1].nome}”`;
+  if (escolhidas[0] && destinoId === TERCEIRO) return `“200 reais do ${escolhidas[0].nome} para a Ana”`;
   const [a, b] = dados.contas.filter((c) => c.id !== 'c_padrao' && c.banco !== 'carteira');
   return b ? `“200 reais do ${a.nome} para o ${b.nome}”` : `“200 reais ${a ? `do ${a.nome} ` : ''}para a Ana”`;
 }
@@ -377,7 +385,7 @@ function atualizarVisiveis(form, dados) {
   const ate = form.querySelector('[data-ate]');
   if (ate && tipo) ate.hidden = tipo !== TIPOS.fixa;
   const rotuloVenc = form.querySelector('[name="vencimento"]')?.closest('.campo')?.querySelector('span');
-  if (rotuloVenc && tipo) rotuloVenc.textContent = tipo === TIPOS.fixa ? 'Vence todo dia' : tipo === TIPOS.parcelado ? '1º vencimento' : 'Vencimento';
+  if (rotuloVenc && tipo) rotuloVenc.textContent = rotuloDoVencimento(tipo, form.dataset.natureza === 'Receita');
   const dica = form.querySelector('[data-dica-parcela]');
   if (dica && tipo === TIPOS.parcelado) {
     const f = lerForm(form);
@@ -392,12 +400,19 @@ function atualizarVisiveis(form, dados) {
   const blocoPago = form.querySelector('[data-pago]');
   if (blocoPago) {
     const credito = form.querySelector('[name=forma]:checked')?.value === 'credito';
+    // "Já paguei" acompanha a data (hoje: ligado) até a pessoa mexer nele
+    const marca = form.elements.pago;
+    if (marca && !editando && !form.dataset.pagoManual && venc) marca.checked = !credito && tipo !== TIPOS.parcelado && venc.value === dataISO(new Date());
     blocoPago.hidden = (editando && !mudou) || tipo === TIPOS.parcelado || (credito && !editando);
     const f = lerForm(form);
     const meses = tipo === TIPOS.fixa && f.pago ? mesesVencidos(f.vencimento, f.ate).length : 0;
     blocoPago.querySelector('[data-dica-pago]').textContent = meses > 1 ? `Marca como ${form.dataset.natureza === 'Receita' ? 'recebidos' : 'pagos'} os ${meses} meses que já venceram.` : '';
   }
   if (tipo === TIPOS.parcelado && parcelas && !parcelas.hidden) mostrarPagas(form);
+  if (form.dataset.form === 'transferencia') {
+    const exemplo = form.querySelector('[data-voz] small');
+    if (exemplo) exemplo.textContent = exemploTransferencia(dados, form.origemId.value, form.destinoId.value);
+  }
   const terceiro = form.querySelector('.campo-terceiro');
   if (terceiro) {
     const t = form.origemId.value === TERCEIRO || form.destinoId.value === TERCEIRO;
@@ -417,7 +432,7 @@ let rascunhoNovo = null;
 
 const guardarRascunho = (dados, form) => ({
   uid: dados.uid, modo: form.dataset.form === 'transferencia' ? 'transferencia' : form.dataset.natureza === 'Receita' ? 'entrada' : 'saida',
-  vencManual: form.dataset.vencManual || '', pagas: [...(form._pagas || [])],
+  vencManual: form.dataset.vencManual || '', pagoManual: form.dataset.pagoManual || '', pagas: [...(form._pagas || [])],
   campos: [...form.elements].filter((e) => e.name).map((e) => ({ nome: e.name, valor: e.value, tipo: e.type, marcado: e.checked })),
 });
 
@@ -441,6 +456,7 @@ function restaurarRascunho(dados, form, r) {
   }
   for (const c of r.campos) if (!primeiro.includes(c.nome) && c.nome !== 'subcategoria') por(c);
   form.dataset.vencManual = r.vencManual;
+  form.dataset.pagoManual = r.pagoManual || '';
   form._pagas = new Set(r.pagas);
 }
 
@@ -465,6 +481,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     mexeu = false;
     form.addEventListener('input', () => { if (!preenchendo) mexeu = true; });
     form.addEventListener('change', () => { if (!preenchendo) mexeu = true; });
+    // na captura: a marca precisa existir antes de o formulário se redesenhar
+    form.addEventListener('input', (e) => { if (e.target.name === 'pago') form.dataset.pagoManual = '1'; }, true);
     // a categoria acompanha a descrição até a pessoa escolher uma à mão
     let escolheu = !!form.dataset.editando;
     let sugerida = false;
@@ -697,7 +715,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     el().vencimento.value = brParaISO(f.vencimento);
     form.dataset.vencManual = f.vencimento && f.vencimento !== f.dataLancamento ? '1' : '';
     form._pagas = new Set(f.tipo === 'A Prazo' ? f.pagas || (f.pago ? [1] : []) : []);
-    if (el().pago) el().pago.checked = f.pago;
+    if (el().pago) { el().pago.checked = f.pago; form.dataset.pagoManual = '1'; }
     if (el().loja) el().loja.value = f.loja || '';
     if (f.tipo === 'A Prazo' && el().parcelaAtual) el().parcelaAtual.value = f.parcelaAtual || 1;
     avisar_('vencimento');
@@ -778,7 +796,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     else ditar(fl, pergunta);
   }
 
-  const exemploDe = (fl) => (fl.corpo.querySelector('form').dataset.form === 'transferencia' ? exemploTransferencia(dados) : EXEMPLO);
+  const exemploDe = (fl) => { const f = fl.corpo.querySelector('form'); return f.dataset.form === 'transferencia' ? exemploTransferencia(dados, f.origemId.value, f.destinoId.value) : EXEMPLO; };
 
   function ditar(fl, pergunta, motivo) {
     calar();

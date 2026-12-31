@@ -76,6 +76,21 @@ export function periodicidadeDoGrupo(item, todos) {
  * foi pago: números das parcelas ou, na fixa, os meses (AAAAMM).
  * Devolve { erro } ou { docs }.
  */
+/** A conta que o lançamento novo já traz: a última usada, ou a que foi criada depois disso. */
+export function contaPadrao({ contas = [], lancamentos = [] }) {
+  const existe = (id) => contas.some((c) => c.id === id);
+  let conta = '', quando = 0;
+  for (const l of lancamentos) {
+    if (l.isAjuste || l.isTransferencia || !(Number(l.id) > quando) || !existe(l.contaId || 'c_padrao')) continue;
+    quando = Number(l.id); conta = l.contaId || 'c_padrao';
+  }
+  for (const c of contas) {
+    const criada = Number(String(c.id).match(/^conta_(\d+)$/)?.[1] || 0);
+    if (criada > quando) { quando = criada; conta = c.id; }
+  }
+  return conta || (existe('c_padrao') ? 'c_padrao' : contas[0]?.id || 'c_padrao');
+}
+
 export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo = carimboAgora(), hoje = new Date() } = {}) {
   const valorBase = Number(f.valor) || 0;
   if (!f.descricao || valorBase <= 0) return { erro: 'Preencha a descrição e um valor válido.' };

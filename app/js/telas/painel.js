@@ -475,6 +475,8 @@ export function telaContas(dados, hoje = new Date()) {
 // ---------- Interação ----------
 
 /** Monta o Início em `alvo`. `irParaExtrato()` troca para o extrato (no mês de `estado`). */
+let rascunhoDoCartao = null;
+
 export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } = {}) {
   deslocamento = 0;
   const raiz = document.createElement('div');
@@ -556,7 +558,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
       if (await salvar(() => gravarContas(dados, { docs: [limpar(r.doc)] }), msg)) {
         folha?.fechar(); renderizar();
         // veio do cadastro de cartão: volta a ele, já na conta nova
-        if (!id && form.dataset.paraCartao) abrirFormCartao(dados, { contaId: r.doc.id, aoMudar: renderizar });
+        if (!id && form.dataset.paraCartao) abrirFormCartao(dados, { contaId: r.doc.id, aoMudar: renderizar, rascunho: rascunhoDoCartao });
       } else botao.disabled = false;
     } else if (form.dataset.formAtualizar) {
       const c = contaComSaldo(form.dataset.formAtualizar);
@@ -645,6 +647,8 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     pedidoDeConta.banco = null;
     abrir(formConta(null, { banco: pedido }), 'Nova conta');
     folha.corpo.querySelector('[data-form-conta]').dataset.paraCartao = '1';
+    rascunhoDoCartao = pedidoDeConta.cartao;
+    pedidoDeConta.cartao = null;
   }
 }
 

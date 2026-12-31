@@ -167,7 +167,7 @@ p.recuperado { display: flex; justify-content: space-between; gap: 12px; }
 .interruptor i { flex: none; width: 48px; height: 28px; border-radius: 28px; background: var(--chave-off); position: relative; transition: background .2s; }
 .interruptor i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .25s var(--mola); }
 .interruptor input:checked + i { background: var(--chave-on); }
-.interruptor input:checked + i::after { transform: translateX(20px); }
+.interruptor input:checked + i::after { transform: translateX(20px); background: var(--chave-botao); }
 .interruptor input:focus-visible + i { outline: 2px solid var(--gelo); outline-offset: 2px; }
 .acoes-linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; }
 .botao--perigo { color: var(--perda); }

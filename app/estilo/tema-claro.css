@@ -39,7 +39,8 @@
   --realce: rgba(255,255,255,.9);
 
   --destaque: #2A2622;
-  --chave-on: #34C759;
+  --chave-on: #2A2622;
+  --chave-botao: #fff;
   --chave-off: #DEDAD2;
   --sobre-destaque: #F4F4F0;
   --sobre-destaque-2: rgba(244,244,240,.6);
