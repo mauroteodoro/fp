@@ -127,7 +127,12 @@ export function montarCategorias(alvo, dados) {
         else if (b.hasAttribute('data-trocar')) escolherPara(b.closest('[data-sub]'));
         else if (b.hasAttribute('data-apagar')) {
           if (!apagando) { apagando = true; b.querySelector('.rot').textContent = 'Tocar de novo para apagar'; return; }
-          if (await gravar(() => gravarCategorias(dados, { apagar: [c.id] }, CATEGORIAS_PADRAO), 'Categoria apagada. Os lançamentos continuam com o nome dela.')) { folha.fechar(); desenhar(); }
+          const apagarTudo = async () => {
+            await gravarCategorias(dados, { apagar: [c.id] }, CATEGORIAS_PADRAO);
+            // o limite dela sai junto
+            if (dados.orcamentos?.[c.nome] > 0) await gravarRaiz(dados, { orcamentos: definirTeto(dados.orcamentos, c.nome, 0) });
+          };
+          if (await gravar(apagarTudo, 'Categoria apagada. Os lançamentos continuam com o nome dela.')) { folha.fechar(); desenhar(); }
         }
       },
     });
