@@ -110,7 +110,7 @@ const doMes = ({ nome, sobra, soma, antes }) => html`<b>${sobra < 0 ? `Em ${NOME
 const PASSOS = [
   { id: 'oi', titulo: ['Seu dinheiro', 'com rumo'], texto: 'Veja para que serve cada parte do app. É rapidinho.' },
   { id: 'saldo', titulo: ['Quanto dá', 'para gastar?'], texto: html`A <b>Carteira</b> soma os seus bancos e diz quanto você pode gastar.`, como: ['grade', html`Para começar: <b>Mais → Contas</b>`],
-    tela: () => comoNoApp('Carteira', 'carteira', html`<div class="app-hoje"><small>Você tem hoje</small><strong>R$ <span data-conta="6710.30">6.710<small>,30</small></span></strong>
+    tela: () => comoNoApp('Carteira', 'carteira', html`<div class="app-hoje"><small>Você tem hoje</small><strong>R$ 6.710<small>,30</small></strong>
       <div><span><small>Livre</small><b>R$ 4.010,30</b></span><span><small>Guardado</small><b>R$ 2.700,00</b></span>${icone('seta', 16)}</div></div>
       <ul class="app-bancos">${bancoNoApp('itau', 'Itaú', '2.830,30')}${bancoNoApp('nubank', 'Nubank', '1.180,00')}${bancoNoApp('mp', 'Mercado Pago', '2.700,00')}${bancoNoApp('inter', 'Inter', '0,00')}</ul>`),
     solto: () => html`<div class="ent-cartao ent-gastar"><i>${icone('pagar', 20)}</i><span><small>Pode gastar</small><b>R$ 640,00</b></span></div>` },
@@ -118,9 +118,9 @@ const PASSOS = [
     tela: () => comoNoApp('Extrato', 'extrato', html`<div class="app-rolo"><ul class="app-extrato" data-rolo>${MOVIMENTOS.map(noExtrato)}</ul></div>`),
     solto: () => html`<div class="ent-cartao ent-logos" aria-hidden="true"><p><span><b>${QUANTOS_BANCOS}</b> bancos</span><span><b>${COM_LOGO.size}</b> lojas e serviços</span></p><div>${[...LOGOS, ...LOGOS].map((id) => selo(id))}</div></div>` },
   { id: 'cartoes', titulo: ['Seus cartões,', 'como são'], texto: `Adicione o seu e ele aparece igual ao de verdade. São ${QUANTOS_CARTOES} modelos desenhados.`, como: ['cartao', html`Toque em <b>Mais → Cartões</b>`],
-    tela: () => comoNoApp('Cartões', 'mais', html`<span class="app-novo">${icone('mais', 16)}Adicionar cartão</span><div class="app-cartoes">${CARTOES.map(plastico)}</div>`),
-    solto: () => html`<div class="ent-cartao ent-plasticos"><div class="ent-plasticos__vez" aria-hidden="true">${CARTOES.map((c, i) => html`<span data-plastico="${i}">${plastico(c, i)}</span>`)}</div>
-      <div class="ent-plasticos__bancos">${CARTOES.map(([, , nome], i) => html`<button type="button" data-cartao-demo="${i}" aria-pressed="false">${nome}</button>`)}</div></div>` },
+    tela: () => comoNoApp('Cartões', 'mais', html`<span class="app-novo">${icone('mais', 16)}Adicionar cartão</span><div class="app-cartoes">${CARTOES.map((c, i) => html`<span data-plastico="${i}">${plastico(c, i)}</span>`)}</div>
+      <div class="app-bloco app-fatura"><small>Fatura de março</small><b>R$ 842,30</b><small>Vence dia 10 · Sobram R$ 3.157,70 de limite</small></div>`),
+    solto: () => html`<div class="ent-cartao ent-plasticos"><div class="ent-plasticos__bancos">${CARTOES.map(([, , nome], i) => html`<button type="button" data-cartao-demo="${i}" aria-pressed="false">${nome}</button>`)}</div></div>` },
   { id: 'voz', titulo: ['Falou,', 'anotou'], texto: 'Comprou, pagou ou recebeu? Diga em voz alta e o Vard preenche para você.', como: ['microfone', html`Toque no <b>+</b> do menu de baixo e no <b>microfone</b>`],
     tela: () => janelaNoApp('Novo gasto', html`<div class="ent-voz"><p data-frase><span class="ent-voz__dica">Toque e fale o que você comprou</span></p>
       <div class="ent-voz__onda" aria-hidden="true">${Array.from({ length: 17 }, (_, i) => html`<i style="--i:${i};--h:${(0.35 + 0.65 * Math.abs(Math.sin(i * 1.7))).toFixed(2)}"></i>`)}</div></div>`),
@@ -205,17 +205,6 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
   const q = (s) => el.querySelector(s);
 
   // ---------- Cada cena ----------
-  const contar = (alvo) => {
-    const fim = Number(alvo.dataset.conta), minha = vez, comeco = performance.now();
-    if (calmo()) return;
-    const passar = (agora) => {
-      if (minha !== vez) { alvo.innerHTML = grande(fim); return; }
-      const t = Math.min(1, (agora - comeco) / 1100);
-      alvo.innerHTML = grande(fim * (1 - (1 - t) ** 4));
-      if (t < 1) requestAnimationFrame(passar);
-    };
-    requestAnimationFrame(passar);
-  };
   const falar = () => {
     const frase = q('[data-frase]'), palavras = FRASE.split(' ');
     vez += 1; // um toque recomeça a cena
@@ -229,6 +218,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     montar(q('[data-mes-diz]'), doMes(MESES[i]));
     el.querySelectorAll('[data-mes]').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
     el.querySelectorAll('[data-linha-mes]').forEach((l, k) => l.classList.toggle('agora', k === i));
+    if (passos[n].id === 'meses') caber();
   };
   let salario = SALARIOS[0], extra = 'nada';
   const verSalario = (v, e = extra) => {
@@ -240,6 +230,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     montar(q('[data-cai-dias]'), html`${c.entradas.map((r) => html`<li><i><b>${r.data.getDate()}</b>${nomeMes(r.data.getMonth()).slice(0, 3)}</i><span><b>${r.nome}</b><small>${r.tipo === 'salario' ? (e === 'hora' ? DETALHE.hora : 'Já com os descontos') : DETALHE[r.tipo]}</small></span><b class="entra">R$ ${real(r.valor)}</b></li>`)}`);
     el.querySelectorAll('[data-salario]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.salario) === v)));
     el.querySelectorAll('[data-extra]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.extra === e)));
+    if (passos[n].id === 'salario') caber();
   };
   const marcar = (dado, qual) => el.querySelectorAll(`[data-${dado}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.getAttribute(`data-${dado}`) === String(qual))));
   const verSobra = (i) => {
@@ -247,6 +238,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     montar(q('[data-sobra-diz]'), html`<span class="ent-soma"><span><small>Entrou</small>R$ ${inteiro(x.entrou)}</span><span class="sai"><small>Gastos</small>− R$ ${inteiro(x.gasto)}</span><span class="entra"><small>Sobra</small>= R$ ${inteiro(x.sobra)}</span></span>`);
     marcar('sobra', i);
     el.querySelectorAll('[data-sobra-cartao]').forEach((c, k) => c.classList.toggle('agora', k === i));
+    if (passos[n].id === 'sobra') caber();
   };
   const verFatia = (i) => {
     const [nome, v, ic] = FATIAS[i];
@@ -270,10 +262,31 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     const em = (y, offset) => ({ transform: `translateY(${-y}px)`, offset, easing: 'ease-in-out' });
     rolagem = lista.animate([em(0, 0), em(0, .12), em(falta, .48), em(falta, .62), em(0, 1)], { duration: 9000, iterations: Infinity });
   };
+  /** Nada cortado: se a tela do passo não cabe acima do cartão que salta, o app dentro do
+   *  celular encolhe um pouco; o item de lista que ainda assim não couber sai inteiro. */
+  const caber = () => {
+    const p = passos[n], tela = p.tela && q(`[data-tela=${p.id}]`);
+    if (!tela) return;
+    const itens = [...tela.querySelectorAll('.app-bancos li, .app-datas li, .app-meses li, .app-sobras li')];
+    tela.style.removeProperty('--p');
+    itens.forEach((li) => li.style.removeProperty('visibility'));
+    const solto = q(`[data-solto=${p.id}]`), fone = q('.ent__fone');
+    if (!solto.firstElementChild || p.id === 'logos' || p.id === 'banco' || p.id === 'avisos') return;
+    const vidro = q('.ent__vidro');
+    const limite = solto.offsetTop + solto.firstElementChild.offsetTop - (fone.offsetTop + vidro.offsetTop + fone.clientTop) - 8;
+    const fundo = (e) => { let y = e.offsetHeight; for (let x = e; x && x !== tela; x = x.offsetParent) y += x.offsetTop; return y; };
+    const blocos = [...tela.querySelectorAll('.app > :not(.app__abas), .app-janela > *')];
+    for (let escala = 1; escala >= .66; escala -= .04) {
+      tela.style.setProperty('--p', `calc(var(--l) * ${(0.9086 * escala / 360).toFixed(6)})`);
+      if (Math.max(...blocos.map(fundo)) <= limite) break;
+    }
+    itens.forEach((li) => { if (fundo(li) > limite) li.style.visibility = 'hidden'; });
+  };
   /** O celular começa logo abaixo da fala, do tamanho que ela tiver neste aparelho. */
   const medir = () => {
     const fala = q(`[data-fala="${n}"]`);
     if (n) el.style.setProperty('--topo-fone', `${fala.offsetTop + fala.offsetHeight + 10}px`);
+    caber();
   };
   const AO_CHEGAR = {
     logos: () => depois(1000, rolar),
@@ -281,7 +294,6 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     sobra: () => { verSobra(0); depois(1900, () => verSobra(1)); depois(3800, () => verSobra(2)); },
     analise: () => { verFatia(0); depois(1700, () => verFatia(1)); depois(3400, () => verFatia(2)); },
     mais: () => { verPainel('renda'); depois(2800, () => verPainel('bolsa')); depois(5600, () => verPainel('conquistas')); },
-    saldo: () => contar(q('[data-conta]')),
     voz: () => { montar(q('[data-frase]'), html`<span class="ent-voz__dica">Toque e fale o que você comprou</span>`); },
     salario: () => { verSalario(SALARIOS[0], 'nada'); depois(1500, () => verSalario(SALARIOS[1])); depois(3000, () => verSalario(SALARIOS[1], 'hora')); depois(4700, () => verSalario(SALARIOS[1], 'ferias')); },
     meses: () => { verMes(0); depois(1500, () => verMes(1)); depois(3200, () => verMes(2)); depois(6400, () => verMes(3)); },
@@ -339,6 +351,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     medir();
     rotular();
     AO_CHEGAR[p.id]?.();
+    caber(); // de novo: a cena pode ter mudado a altura do cartão que salta
     if (foco) q(`[data-fala="${n}"] h1`).focus({ preventScroll: true });
   }
 
