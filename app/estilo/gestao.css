@@ -250,3 +250,9 @@
 .ini-conta-titulo { margin: 16px 0 0; font-size: 14px; font-weight: 500; }
 .ini-conta-mes__total { border-top: 1px solid var(--borda); font-weight: 600; }
 .dica__link { padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; color: var(--texto); font: inherit; }
+
+/* divisão do grupo (viagem ou evento) */
+.viagem__rateio { display: grid; gap: 10px; padding: 16px; border-radius: 22px; background: var(--cartao); }
+.viagem__rateio h3 { font-size: 16px; font-weight: 600; }
+.viagem__rateio ul { list-style: none; display: grid; gap: 6px; }
+.viagem__dividir { justify-self: start; }

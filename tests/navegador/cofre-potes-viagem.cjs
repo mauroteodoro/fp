@@ -64,8 +64,8 @@ const { preparar } = require('./comum.cjs');
 
     await ir('#/inicio', '.inicio');
     await pg.locator('[data-buscar]').locator('visible=true').first().click();
-    await pg.waitForSelector('.folha input'); await pg.fill('.folha input', 'mod'); await pg.waitForTimeout(400);
-    conferir(/^Modo viagem/.test((await texto(pg, '.busca__telas li:first-child')).trim()), `${n}: a lupa não pôs Modo viagem em cima`);
+    await pg.waitForSelector('.folha input'); await pg.fill('.folha input', 'viag'); await pg.waitForTimeout(400);
+    conferir(/^Viagem e rateio/.test((await texto(pg, '.busca__telas li:first-child')).trim()), `${n}: a lupa não pôs Viagem e rateio em cima`);
     await print(pg, `${n}-6-lupa`);
     await pg.close();
   }

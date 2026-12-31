@@ -3,6 +3,7 @@
 // aparelho; o que faltar, a IA pede por ferramentas, que também rodam aqui.
 // Nunca saem o nome, o e-mail nem o banco de dados inteiro, e gravar continua
 // exigindo a confirmação da pessoa na tela.
+import { possoGastar } from '../motor/caixa.js';
 import { escolheu } from '../ui/escolha.js';
 import { usuarioAtual } from '../firebase.js';
 import { ferramentas } from '../motor/ferramentas-ia.js';
@@ -107,7 +108,7 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
     pj ? `Trabalha como PJ ou autônomo${profissao ? ` (${profissao})` : ''}: não tem salário CLT, vale, férias nem 13º${recebeVariado(trabalho) ? '; recebe em dias e valores variados' : ''}.` : '',
     ...fasesDe(dados.perfil).map((f, i, l) => `Até ${nomeMes(Number(f.ate.slice(5)) - 1)} de ${f.ate.slice(0, 4)} ${f.perfil.regime === 'PJ' ? 'era PJ ou autônomo' : 'era CLT'}; depois passou a ${(l[i + 1]?.perfil || dados.perfil).regime === 'PJ' ? 'PJ ou autônomo' : 'CLT'}.`),
     `Saldo total: ${dinheiro(p.hoje.total)}. Guardado em cofrinhos: ${dinheiro(p.hoje.guardado)}. Separado para metas: ${dinheiro(p.hoje.paraMetas)}.`,
-    `Pode gastar agora sem nenhum mês ficar no vermelho: ${dinheiro(p.podeGastar)} (mês mais apertado: ${nomeMes(p.mesMaisApertado.mes)}).`,
+    ((g) => `Pode gastar agora: ${dinheiro(g.valor)}${g.falta > 0 ? ` (faltam ${dinheiro(g.falta)} em ${dataBR(g.quando)})` : `, ${dinheiro(g.porDia)} por dia até ${dataBR(g.ate)}`}. É o número da Carteira, já sem cofrinhos, metas, contas e faturas futuras: use este, nunca recalcule nem autorize mais que isso.`)(possoGastar(dados, hoje)),
     `Por banco: ${lista(contasPorBanco(dados.contas, p.hoje.saldos).map((g) => `${BANCOS[g.banco]?.nome || 'Outras'} ${dinheiro(g.total)}`))}.`,
     `Este mês (${nomeMes(mes)}), contando o que ainda vai cair: entradas ${dinheiro(atual.entradas)}, saídas ${dinheiro(atual.gasto)}. Por categoria: ${categorias(atual, 8)}.`,
     `Mês passado (${nomeMes(passado.getMonth())}): entradas ${dinheiro(antes.entradas)}, saídas ${dinheiro(antes.gasto)}. Por categoria: ${categorias(antes, 6)}.`,

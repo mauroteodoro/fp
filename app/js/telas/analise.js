@@ -141,7 +141,15 @@ function telaDoMes(dados, hoje, metas) {
   ${cats.length ? html`
     <section class="ana-bloco ana-bloco--graf">${rosca(cats)}<div class="ana-lista">${listaCategorias(cats)}${semCategoria(dados, cats)}</div></section>` : vazio('mês')}</div>
   <div class="col col--b">${blocoLimites(dados)}${cats.length ? html`${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
-    ${maiores(r.saidas)}` : ''}${metas}</div>`;
+    ${porPessoa(r.saidas)}${maiores(r.saidas)}` : ''}${metas}</div>`;
+}
+
+/** Quanto foi para cada pessoa, pet ou a casa: só aparece para quem usa o "Para quem". */
+function porPessoa(saidas) {
+  const somas = new Map();
+  for (const l of saidas) if (l.para) somas.set(l.para, (somas.get(l.para) || 0) + paraNumero(l.valor));
+  if (!somas.size) return '';
+  return html`<section class="ana-bloco"><h2>Para quem foi</h2><dl class="ini-conta-mes">${[...somas].sort((a, b) => b[1] - a[1]).map(([nome, v]) => html`<div><dt>${nome}</dt><dd>${valor(Math.round(v * 100) / 100)}</dd></div>`)}</dl></section>`;
 }
 
 /** Entrou contra gastou, na mesma régua, e a diferença dita por escrito: não são três parcelas de uma soma. */

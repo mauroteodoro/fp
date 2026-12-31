@@ -134,3 +134,9 @@
 /* o logo leva a cor da marca */
 .lado__marca, .login__marca, .ent__marca, .bloqueio .logotipo, .com-barra .lado__marca { color: var(--marca) !important; }
 .vazio__arte b { background: var(--marca); color: var(--sobre-tinta); }
+
+/* "Para quem": os nomes já usados */
+.para-nomes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -4px; }
+.para-nomes button { min-height: 36px; padding: 0 14px; border-radius: 99px; background: var(--sutil-forte); font-size: 14px; }
+
+.ini-conta-mes dd { white-space: nowrap; }

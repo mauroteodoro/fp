@@ -73,7 +73,7 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
       await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
 
       await pg.click('[data-gastar]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
-      conferir(/Metas, já fora da conta/.test(await texto(pg, '.folha')), 'pode gastar não diz o que foi descontado');
+      conferir(/ficam de fora/.test(await texto(pg, '.folha')), 'pode gastar não diz o que foi descontado');
       await pg.keyboard.press('Escape'); await pg.waitForTimeout(350);
 
       // Metas em tela própria: a viagem (cofrinho Reserva) e a reserva pessoal de 400.

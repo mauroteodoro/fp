@@ -6,7 +6,7 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { folhaForm, campoMoeda, campoTexto, campoNumero, campoLista, topoFolha } from '../ui/campos.js';
-import { MOEDAS, TIPOS_DE_GASTO, validarViagem, emReais, resumoDaViagem, gastosDaViagem } from '../motor/viagem.js';
+import { MOEDAS, TIPOS_DE_GASTO, validarViagem, emReais, resumoDaViagem, gastosDaViagem, rateio, EU } from '../motor/viagem.js';
 import { criarLancamento, contaPadrao } from '../motor/lancamentos.js';
 import { paraNumero, formatarMoeda } from '../motor/dinheiro.js';
 import { dataBR, lerDataBR } from '../motor/datas.js';
@@ -17,6 +17,18 @@ const br = (s) => String(s).split('-').reverse().join('/');
 const campoData = (nome, rotulo, v) => html`<label class="campo"><span>${rotulo}</span><input type="date" name="${nome}" value="${v || ''}"></label>`;
 
 const linha = (l) => html`<li><span><b>${l.descricao}</b><small>${l.dataLancamento} · ${l.subcategoria || l.categoria}${l.naMoeda ? ` · ${l.naMoeda}` : ''}</small></span><span>${valor(paraNumero(l.valor))}</span><button type="button" class="botao-ic botao-ic--p" data-tirar="${l.id}" aria-label="Tirar ${l.descricao} da viagem">${icone('fechar', 14)}</button></li>`;
+
+/** Dividir com o grupo: quem pagou quanto e quem passa dinheiro para quem. */
+function blocoRateio(v, dados) {
+  const r = rateio(v, dados.lancamentos);
+  if (!r) return html`<button type="button" class="ini-mais viagem__dividir" data-editar-viagem>Dividir com mais gente</button>`;
+  return html`<section class="viagem__rateio"><h3>Divisão do grupo</h3>
+    <p class="suave pequeno">${valor(r.total)} no total, em partes iguais: ${valor(r.pessoas[0].parte)} para cada um.</p>
+    <dl class="ini-conta-mes">${r.pessoas.map((p) => html`<div><dt>${p.nome} pagou</dt><dd>${valor(p.pagou)}</dd></div>`)}</dl>
+    <ul>${r.acertos.length ? r.acertos.map((a) => html`<li><b>${a.de}</b> passa ${valor(a.valor)} para <b>${a.para === EU ? 'você' : a.para}</b></li>`) : html`<li>Ninguém deve nada.</li>`}</ul>
+    ${(v.doGrupo || []).length ? html`<ul class="viagem__itens">${v.doGrupo.map((x) => html`<li><span><b>${x.descricao}</b><small>${x.quem} pagou</small></span><span>${valor(x.valor)}</span><button type="button" class="botao-ic botao-ic--p" data-tirar-grupo="${x.id}" aria-label="Tirar ${x.descricao}">${icone('fechar', 14)}</button></li>`)}</ul>` : ''}
+    <button type="button" class="botao botao--sutil" data-gasto-grupo>Outra pessoa pagou</button></section>`;
+}
 
 function tela(dados, v, hoje) {
   if (!v) {
@@ -31,6 +43,7 @@ function tela(dados, v, hoje) {
     <div class="viagem__barra" aria-hidden="true"><i style="width:${Math.min(100, r.orcamento ? (r.gasto / r.orcamento) * 100 : 0)}%"></i></div>
     <p class="suave pequeno">Gasto ${valor(r.gasto)} de ${valor(r.orcamento)}${r.porDia ? html` · <b>${valor(r.porDia)} por dia</b>` : ''}</p>
     <div class="viagem__acoes"><button type="button" class="botao botao--branco" data-gasto-viagem>Anotar gasto</button><button type="button" class="botao botao--sutil" data-juntar>Juntar já lançado</button></div>
+    ${blocoRateio(v, dados)}
     ${r.porTipo.length ? html`<ul class="viagem__tipos">${r.porTipo.map((t) => html`<li><span>${t.tipo}</span><span>${valor(t.valor)}</span></li>`)}</ul>` : ''}
     ${r.itens.length ? html`<ul class="viagem__itens">${[...r.itens].sort((a, b) => lerDataBR(b.dataLancamento) - lerDataBR(a.dataLancamento)).map(linha)}</ul>` : ''}`;
 }
@@ -44,7 +57,7 @@ export function montarViagem(alvo, dados) {
     const v = atual();
     const outras = (dados.viagens || []).filter((x) => x.id !== v?.id);
     montar(raiz, html`<section class="extrato viagem">
-      <header class="extrato__topo"><h1 class="extrato__titulo">Modo viagem</h1></header>
+      <header class="extrato__topo"><h1 class="extrato__titulo">Viagem e rateio</h1></header>
       ${tela(dados, v, new Date())}
       ${v ? html`<div class="viagem__outras">${[...outras].reverse().map((x) => html`<button type="button" class="ini-mais" data-ver="${x.id}">${x.nome}</button>`)}<button type="button" class="ini-mais" data-nova-viagem>Nova viagem</button></div>` : ''}
     </section>`);
@@ -70,6 +83,7 @@ export function montarViagem(alvo, dados) {
       ${campoTexto('nome', 'Para onde', v?.nome, 'Viagem')}
       <div class="viagem__datas">${campoData('inicio', 'Ida', v?.inicio || iso(new Date()))}${campoData('fim', 'Volta', v?.fim)}</div>
       ${campoMoeda('orcamento', 'Quanto pretende gastar', v?.orcamento, { direto: true })}
+      <label class="campo"><span>Dividir com (opcional)</span><input name="pessoas" value="${(v?.pessoas || []).join(', ')}" placeholder="Ex.: Ana, Bruno" autocomplete="off" maxlength="200"></label>
       ${campoLista('moeda', 'Moeda de lá', MOEDAS, v?.moeda || 'BRL')}
       ${campoNumero('cotacao', 'Cotação: 1 da moeda vale', v?.cotacao, 'reais', { exemplo: '5,40', dica: 'Só se a moeda não for o real. O app não busca cotação; use a que você pagou.' })}`,
     { rodape: v ? html`<button type="button" class="botao botao--sutil" data-apagar-viagem>Apagar viagem</button>` : '' }), { rotulo: 'Viagem' });
@@ -84,7 +98,8 @@ export function montarViagem(alvo, dados) {
     folha.corpo.addEventListener('submit', async (e) => {
       e.preventDefault();
       const el = e.target.elements;
-      const novo = { id: v?.id || `v${Date.now()}`, nome: el.nome.value.trim(), inicio: el.inicio.value, fim: el.fim.value, orcamento: paraNumero(el.orcamento.value), moeda: el.moeda.value, cotacao: el.moeda.value === 'BRL' ? 1 : paraNumero(el.cotacao.value) };
+      const novo = { id: v?.id || `v${Date.now()}`, nome: el.nome.value.trim(), inicio: el.inicio.value, fim: el.fim.value, orcamento: paraNumero(el.orcamento.value), moeda: el.moeda.value, cotacao: el.moeda.value === 'BRL' ? 1 : paraNumero(el.cotacao.value),
+        pessoas: [...new Set(el.pessoas.value.split(/,|;/).map((n) => n.trim().slice(0, 30)).filter((n) => n && n !== EU))].slice(0, 20), ...(v?.doGrupo ? { doGrupo: v.doGrupo } : {}) };
       const erro = validarViagem(novo);
       if (erro) { avisar(erro, 'erro'); return; }
       aberta = novo.id;
@@ -116,6 +131,23 @@ export function montarViagem(alvo, dados) {
     });
   }
 
+  const trocar = (v, muda, msg) => gravar(dados.viagens.map((x) => (x.id === v.id ? { ...v, ...muda } : x)), msg);
+  function formGrupo(v) {
+    const folha = abrirFolha(folhaForm('gasto-grupo', 'Outra pessoa pagou', html`
+      ${campoLista('quem', 'Quem pagou', v.pessoas.map((n) => [n, n]), v.pessoas[0])}
+      ${campoTexto('descricao', 'O que foi', '', 'Hotel, jantar…')}
+      ${campoNumero('valor', 'Valor', '', v.moeda === 'BRL' ? 'reais' : v.moeda, { exemplo: '0,00' })}`,
+    { intro: 'Só entra na divisão do grupo. Não sai das suas contas.' }), { rotulo: 'Outra pessoa pagou' });
+    folha.corpo.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const el = e.target.elements;
+      const quanto = emReais(el.valor.value, v);
+      if (!(quanto > 0)) { avisar('Informe o valor.', 'erro'); return; }
+      const item = { id: `g${Date.now()}`, quem: el.quem.value, descricao: el.descricao.value.trim() || 'Gasto do grupo', valor: quanto };
+      if (await trocar(v, { doGrupo: [...(v.doGrupo || []), item] }, 'Anotado na divisão.')) folha.fechar();
+    });
+  }
+
   // o que já foi lançado perto das datas e ainda não é de viagem nenhuma (passagem comprada antes entra)
   function formJuntar(v) {
     const de = new Date(`${v.inicio}T00:00`); de.setDate(de.getDate() - 60);
@@ -139,6 +171,8 @@ export function montarViagem(alvo, dados) {
     else if (b.hasAttribute('data-editar-viagem')) formViagem(v);
     else if (b.hasAttribute('data-gasto-viagem')) formGasto(v);
     else if (b.hasAttribute('data-juntar')) formJuntar(v);
+    else if (b.hasAttribute('data-gasto-grupo')) formGrupo(v);
+    else if (b.dataset.tirarGrupo) trocar(v, { doGrupo: v.doGrupo.filter((x) => x.id !== b.dataset.tirarGrupo) }, 'Tirado da divisão.');
     else if (b.dataset.ver) { aberta = b.dataset.ver; renderizar(); }
     else if (b.dataset.tirar && gastosDaViagem(dados.lancamentos, v.id).some((l) => String(l.id) === b.dataset.tirar)) {
       const { viagem, naMoeda, ...doc } = cru(b.dataset.tirar);

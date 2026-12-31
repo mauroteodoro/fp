@@ -35,3 +35,33 @@ export function resumoDaViagem(viagem, lancamentos, hoje = new Date()) {
   const porTipo = TIPOS_DE_GASTO.map((tipo) => ({ tipo, valor: arredondar(itens.filter((l) => (TIPOS_DE_GASTO.includes(l.subcategoria) ? l.subcategoria : 'Outros') === tipo).reduce((s, l) => s + paraNumero(l.valor), 0)) })).filter((x) => x.valor > 0);
   return { itens, gasto, orcamento, resta, total, restam, fase, porDia: restam && resta > 0 ? arredondar(resta / restam) : 0, porTipo };
 }
+
+/**
+ * Rateio em partes iguais entre quem está no grupo ("Você" e os nomes em `pessoas`).
+ * O que você pagou são os lançamentos da viagem; o que os outros pagaram fica só em
+ * `doGrupo`, sem mexer no seu dinheiro. Devolve null sem grupo.
+ */
+export const EU = 'Você';
+export function rateio(viagem, lancamentos) {
+  const outros = (viagem.pessoas || []).filter(Boolean);
+  if (!outros.length) return null;
+  const nomes = [EU, ...outros];
+  const centavos = (v) => Math.round(paraNumero(v) * 100);
+  const pagou = new Map(nomes.map((n) => [n, 0]));
+  pagou.set(EU, gastosDaViagem(lancamentos, viagem.id).reduce((s, l) => s + centavos(l.valor), 0));
+  for (const x of viagem.doGrupo || []) if (pagou.has(x.quem)) pagou.set(x.quem, pagou.get(x.quem) + centavos(x.valor));
+  const total = [...pagou.values()].reduce((s, v) => s + v, 0);
+  // os centavos que não dividem vão para os primeiros da lista
+  const parte = nomes.map((_, i) => Math.floor(total / nomes.length) + (i < total % nomes.length ? 1 : 0));
+  const saldo = nomes.map((n, i) => ({ nome: n, v: pagou.get(n) - parte[i] }));
+  const devem = saldo.filter((x) => x.v < 0).sort((a, b) => a.v - b.v), recebem = saldo.filter((x) => x.v > 0).sort((a, b) => b.v - a.v);
+  const acertos = [];
+  for (let i = 0, j = 0; i < devem.length && j < recebem.length;) {
+    const v = Math.min(-devem[i].v, recebem[j].v);
+    acertos.push({ de: devem[i].nome, para: recebem[j].nome, valor: v / 100 });
+    devem[i].v += v; recebem[j].v -= v;
+    if (!devem[i].v) i += 1;
+    if (!recebem[j].v) j += 1;
+  }
+  return { total: total / 100, pessoas: nomes.map((n, i) => ({ nome: n, pagou: pagou.get(n) / 100, parte: parte[i] / 100 })), acertos };
+}

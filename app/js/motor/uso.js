@@ -5,7 +5,7 @@ export const TELAS = {
   inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', calendario: 'Calendário',
   investimentos: 'Mercado financeiro', contas: 'Contas', cartoes: 'Cartões', metas: 'Metas', importar: 'Importar',
   conquistas: 'Conquistas', ajustes: 'Ajustes', comunidade: 'Comunidade', potes: 'Potes', assinaturas: 'Assinaturas',
-  documentos: 'Documentos', viagem: 'Modo viagem', categorias: 'Categorias', backup: 'Backup', notificacoes: 'Notificações',
+  documentos: 'Documentos', viagem: 'Viagem e rateio', categorias: 'Categorias', backup: 'Backup', notificacoes: 'Notificações',
   ritmo: 'Dia a dia', perfil: 'Perfil', mais: 'Mais', assistente: 'Assistente', busca: 'Lupa',
 };
 export const PASSOS_DO_TOUR = 16;

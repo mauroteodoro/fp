@@ -234,20 +234,17 @@ function formGuardar(s, mes, sugerido) {
 
 // ---------- Pode gastar ----------
 
-const ateQuando = (p) => `${nomeMes(p.ultimoComEntrada.mes)}${p.ultimoComEntrada.ano !== p.meses[0].ano ? ` de ${p.ultimoComEntrada.ano}` : ''}`;
 
 const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
 
-/** "Posso gastar hoje?": nunca mais do que o pior dia e o pior mês deixam. */
-function blocoPodeGastar(p, g) {
+/** O número é o de motor/caixa.js, o mesmo que o assistente diz. */
+function blocoPodeGastar(g) {
   const ok = g.valor >= 0.005;
-  const semMes = p.podeGastar < 0.005;
-  const porque = !semMes && g.previsao.negativo ? `Falta dinheiro em ${diaMes(g.previsao.negativo.data)}`
-    : p.mesMaisApertado.fim < 0 ? `${nomeDoMes(p.mesMaisApertado)} não fecha` : `${nomeDoMes(p.mesMaisApertado)} fecha no zero`;
+  const porque = g.falta > 0 ? `Falta dinheiro em ${diaMes(g.quando)}` : 'Tudo o que há já está comprometido';
   return html`
   <button type="button" class="ini-gastar ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
     <span class="ini-gastar__texto"><b>${ok ? 'Pode gastar hoje' : g.falta > 0 ? 'No vermelho' : 'Sem folga'}</b>
-      <small>${ok ? (valoresOcultos() ? 'Sem faltar em nenhum dia' : html`Cerca de ${valor(g.porDia)} por dia`) : porque}</small></span>
+      <small>${ok ? (valoresOcultos() ? 'Sem faltar em nenhum dia' : html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}`) : porque}</small></span>
     <span class="ini-gastar__valor">${valor(ok ? g.valor : -g.falta)}</span>
   </button>`;
 }
@@ -256,47 +253,34 @@ function blocoAdiante(dados, p, hoje) {
   return html`
   <section class="ini-secao">
     <header class="ini-secao__topo ini-secao__topo--mes"><h2>Daqui para frente</h2></header>
-    <div class="ini-adiante">${blocoPodeGastar(p, possoGastar(dados, hoje))}${blocoMeses()}</div>
+    <div class="ini-adiante">${blocoPodeGastar(possoGastar(dados, hoje))}${blocoMeses()}</div>
   </section>`;
 }
 
-/** Livre hoje, mais o que entra, menos o que sai até o ponto mais apertado: dá o número do alto. */
-function contaDoPodeGastar(p, g) {
-  const dias = g.previsao.dias.filter((d) => d.considerado);
-  const pior = (dias.length ? dias : g.previsao.dias).reduce((a, d) => (d.saldo < a.saldo ? d : a));
-  const porDia = pior.saldo < p.podeGastar - 0.005;
-  const ate = porDia ? g.previsao.dias.slice(0, g.previsao.dias.indexOf(pior) + 1) : p.meses.slice(0, p.meses.indexOf(p.mesMaisApertado) + 1);
-  const soma = (xs) => arredondarTela(xs.reduce((s, x) => s + x, 0));
-  const entra = porDia ? soma(ate.flatMap((d) => d.entradas.map((x) => x.valor))) : soma(ate.map((m) => m.entradas));
-  const sai = porDia ? soma(ate.flatMap((d) => d.saidas.map((x) => x.valor))) : soma(ate.map((m) => m.saidas));
-  const quando = porDia ? diaMes(pior.data) : `o fim de ${nomeMes(p.mesMaisApertado.mes)}`;
-  return html`<div><dt>Entra até ${quando}</dt><dd>+ ${valor(entra)}</dd></div>
-    <div><dt>Sai até ${quando}</dt><dd>− ${valor(sai)}</dd></div>
-    <div class="ini-conta-mes__total"><dt>Sobra no ponto mais apertado</dt><dd>${valor(porDia ? pior.saldo : p.mesMaisApertado.fim)}</dd></div>`;
-}
-
+/** Um horizonte só: livre hoje, mais o que deve entrar, menos o que vence até lá. */
 function detalheGastar(p, g) {
-  const m = p.mesMaisApertado;
-  const ok = p.podeGastar >= 0.005;
+  const ok = g.valor >= 0.005;
+  const ate = diaMes(g.ate);
+  const contas = [...g.saidas].sort((a, b) => a.data - b.data);
   const metas = arredondarTela(p.metas.reduce((s, x) => s + x.falta, 0) + p.hoje.paraMetas);
   return html`
-  ${topoFolha(g.valor >= 0.005 ? 'Pode gastar hoje' : 'Sem folga')}
-  <div class="folha__valor ${g.valor >= 0.005 ? 'entra' : g.falta > 0 ? 'sai' : ''}">${valorGrande(g.valor >= 0.005 ? g.valor : -g.falta)}</div>
-  ${g.valor >= 0.005 ? html`<p class="ini-explica">Dá ${valor(g.porDia)} por dia ${g.ate ? html`até ${diaMes(g.ate)}, quando entra dinheiro` : 'até o fim do mês'}.</p>` : ''}
-  ${ok && g.previsao.negativo ? html`<p class="ini-explica">Os meses fecham, mas em ${diaMes(g.previsao.negativo.data)} falta dinheiro na conta antes de o próximo entrar. <a href="#/analise/frente">Ver dia a dia</a></p>` : ''}
+  ${topoFolha(ok ? 'Pode gastar hoje' : 'Sem folga')}
+  <div class="folha__valor ${ok ? 'entra' : g.falta > 0 ? 'sai' : ''}">${valorGrande(ok ? g.valor : -g.falta)}</div>
   <p class="ini-explica">${ok
-    ? m.atual
-      ? html`O mês mais apertado até ${ateQuando(p)} é este: ${nomeMes(m.mes)} termina com ${valor(m.fim)} se nada mudar.`
-      : html`${nomeDoMes(m)} é o mês mais apertado até ${ateQuando(p)}: termina com ${valor(m.fim)}. Gastar mais que isso agora deixa ${nomeMes(m.mes)} no vermelho.`
-    : m.fim < 0
-      ? html`${nomeDoMes(m)} fecha em ${valor(m.fim)}. Para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
-      : html`${nomeDoMes(m)} fecha no zero: o que você tem já está comprometido.`}</p>
+    ? html`Dá ${valor(g.porDia)} por dia até ${ate}${g.entraDinheiro ? ', quando deve entrar dinheiro' : ''}. Gastando até esse total, nenhuma conta fica sem pagar.`
+    : g.falta > 0 ? html`Em ${diaMes(g.quando)} faltam ${valor(g.falta)}. Para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
+      : html`O que você tem hoje já está comprometido com o que vence.`}</p>
   <h3 class="ini-conta-titulo">De onde vem esse número</h3>
   <dl class="ini-conta-mes">
-    <div><dt>Livre hoje</dt><dd>${valor(p.hoje.livre)}</dd></div>
-    ${contaDoPodeGastar(p, g)}
+    <div><dt>Livre hoje</dt><dd>${valor(g.livre)}</dd></div>
+    ${g.totalEntradas > 0 ? html`<div><dt>Deve entrar antes de ${ate} (previsão)</dt><dd>+ ${valor(g.totalEntradas)}</dd></div>` : ''}
+    <div><dt>Contas e faturas até ${ate}</dt><dd>− ${valor(g.totalSaidas)}</dd></div>
+    <div class="ini-conta-mes__total"><dt>${g.falta > 0 ? 'Falta' : 'Pode gastar'}</dt><dd>${valor(g.falta > 0 ? -g.falta : g.valor)}</dd></div>
   </dl>
-  ${metas > 0 || p.reserva > 0 ? html`<p class="suave pequeno">${metas > 0 ? html`As metas (${valor(metas)}) ` : ''}${metas > 0 && p.reserva > 0 ? 'e ' : ''}${p.reserva > 0 ? html`a reserva pessoal (${valor(p.reserva)} por mês) ` : ''}já estão descontadas nessa conta.</p>` : ''}`;
+  ${contas.length ? html`<h3 class="ini-conta-titulo">O que já foi descontado</h3>
+  <dl class="ini-conta-mes">${contas.slice(0, 8).map((x) => html`<div><dt>${x.nome}${x.reserva ? '' : `, ${diaMes(x.data)}`}</dt><dd>− ${valor(x.valor)}</dd></div>`)}
+    ${contas.length > 8 ? html`<div><dt>Mais ${contas.length - 8}</dt><dd>− ${valor(arredondarTela(contas.slice(8).reduce((s, x) => s + x.valor, 0)))}</dd></div>` : ''}</dl>` : ''}
+  <p class="suave pequeno">Cofrinhos${metas > 0 ? ' e o separado para metas' : ''} ficam de fora.${g.totalEntradas > 0 || g.entraDinheiro ? ' O que ainda vai entrar é previsão, pelo que está lançado e pelo Simulador, não é certeza.' : ''}</p>`;
 }
 
 /** Dinheiro na mão não é conta corrente. */

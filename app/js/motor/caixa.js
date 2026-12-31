@@ -61,18 +61,51 @@ function sugerirAjuste(lista, negativo, minimo) {
 }
 
 /**
- * "Posso gastar hoje?": o que dá para gastar agora sem nenhum dia nem nenhum mês
- * ficar no vermelho, e quanto isso dá por dia até o próximo dinheiro.
+ * "Pode gastar": o ÚNICO cálculo desse número (Carteira, assistente, IA e "qual cartão").
+ * É o que dá para gastar agora sem nenhum dia nem nenhum mês ficar no vermelho, já
+ * sem cofrinhos e o separado para metas, e com contas e faturas futuras descontadas.
+ * A explicação tem um horizonte só (`ate`): o próximo dinheiro depois do ponto mais
+ * apertado (`quando`). `livre + entradas − saídas` dá exatamente o resultado.
  */
 export function possoGastar(dados, hoje = new Date()) {
   const f = previsaoDiaria(dados, hoje, { dias: 90 });
-  const vale = f.dias.filter((d) => d.considerado);
-  const menorDia = Math.min(...(vale.length ? vale : f.dias).map((d) => d.saldo));
-  const menor = arredondar(Math.min(menorDia, f.projecao.podeGastar));
+  const considerados = f.dias.filter((d) => d.considerado);
+  const vale = considerados.length ? considerados : f.dias;
+  const pior = vale.reduce((a, d) => (d.saldo < a.saldo ? d : a));
+  const p = f.projecao;
+  // um mês além dos 90 dias ainda mais apertado: vale o fim dele
+  const porMes = p.podeGastar < pior.saldo - 0.005;
+  const m = p.mesMaisApertado;
+  const menor = arredondar(porMes ? p.podeGastar : pior.saldo);
+  const quando = porMes ? new Date(m.ano, m.mes + 1, 0) : pior.data;
+
+  const entradas = [], saidas = [];
+  if (porMes) {
+    for (const x of p.meses.slice(0, p.meses.indexOf(m) + 1)) {
+      entradas.push(...x.holerite.map((r) => ({ nome: r.nome, valor: r.valor, data: r.data })), ...x.receitas.map((l) => ({ nome: l.descricao, valor: l.valor, data: lerDataBR(l.vencimento) || hoje })));
+      saidas.push(...x.despesas.map((l) => ({ nome: l.descricao, valor: l.valor, reserva: l.reserva, data: lerDataBR(l.vencimento) || new Date(x.ano, x.mes + 1, 0) })));
+    }
+  } else {
+    for (const d of f.dias.slice(0, f.dias.indexOf(pior) + 1)) {
+      entradas.push(...d.entradas.map((x) => ({ ...x, data: d.data })));
+      saidas.push(...d.saidas.map((x) => ({ ...x, data: d.data })));
+    }
+  }
+  // a reserva pessoal, fatiada por dia, volta a ser uma linha só
+  const reserva = saidas.filter((s) => s.reserva).reduce((t, s) => t + s.valor, 0);
+  const contas = saidas.filter((s) => !s.reserva);
+  if (reserva > 0.005) contas.push({ nome: 'Reserva pessoal', valor: arredondar(reserva), data: quando, reserva: true });
+  const soma = (xs) => arredondar(xs.reduce((t, x) => t + x.valor, 0));
+
   const valor = Math.max(0, menor);
-  const ate = f.proximaEntrada?.data || null;
-  const quantos = ate ? Math.max(1, diasEntre(hoje, ate)) : diasNoMes(hoje.getFullYear(), hoje.getMonth()) - hoje.getDate() + 1;
-  return { valor, falta: menor < -0.005 ? -menor : 0, porDia: arredondar(valor / quantos), dias: quantos, ate, previsao: f };
+  const proxima = f.dias.find((d) => d.data > quando && d.entradas.length)?.data || null;
+  const fimDoMes = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0);
+  const ate = proxima || (quando > fimDoMes ? quando : fimDoMes);
+  const dias = Math.max(1, diasEntre(hoje, ate) + (proxima ? 0 : 1));
+  return {
+    valor, falta: menor < -0.005 ? -menor : 0, porDia: arredondar(valor / dias), dias, ate, quando, entraDinheiro: !!proxima,
+    livre: p.hoje.livre, entradas, saidas: contas, totalEntradas: soma(entradas), totalSaidas: soma(contas), previsao: f,
+  };
 }
 
 /**

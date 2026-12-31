@@ -127,6 +127,8 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
     categoria: f.categoria, subcategoria: f.subcategoria || '', contaId: f.contaId || 'c_padrao',
     tipo, natureza: nat, compoeResumo: nat === 'Receita' ? !!f.compoeResumo : false,
     observacao: f.observacao || '', anexo: f.anexo ?? null, ...(f.loja ? { loja: String(f.loja).trim() } : {}),
+    // de quem foi o gasto: uma pessoa, um pet ou a casa (rodada 3)
+    ...(f.para?.trim() ? { para: f.para.trim() } : {}),
   };
   // Como foi pago (campos só do Norte).
   if (nat !== 'Receita' && f.forma) Object.assign(comum, { forma: f.forma, cartaoId: f.cartaoId || '' });
@@ -212,7 +214,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
     Object.assign(d, {
       descricaoOriginal: f.descricao, descricao: f.descricao, valor: nv.toFixed(2), dataLancamento: compra,
       vencimento: normalizarData(venc), categoria: f.categoria ?? d.categoria, subcategoria: f.subcategoria ?? d.subcategoria,
-      origem: origemDoLancamento(venc, perfil, d.natureza, origemManual), observacao: f.observacao ?? '', ...(f.loja !== undefined && (f.loja || d.loja) ? { loja: String(f.loja).trim() } : {}),
+      origem: origemDoLancamento(venc, perfil, d.natureza, origemManual), observacao: f.observacao ?? '', ...(f.loja !== undefined && (f.loja || d.loja) ? { loja: String(f.loja).trim() } : {}), ...(f.para !== undefined && (f.para || d.para) ? { para: String(f.para).trim() } : {}),
       contaId, anexo: d.anexo ?? null,
     });
     if (d.isRecorrente) {
@@ -245,7 +247,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
     const d = structuredClone(orig);
     Object.assign(d, {
       descricaoOriginal: f.descricao, descricao: f.descricao, dataLancamento: compra, categoria: f.categoria ?? d.categoria,
-      subcategoria: f.subcategoria ?? d.subcategoria, observacao: f.observacao ?? '', ...(f.loja !== undefined && (f.loja || d.loja) ? { loja: String(f.loja).trim() } : {}), contaId,
+      subcategoria: f.subcategoria ?? d.subcategoria, observacao: f.observacao ?? '', ...(f.loja !== undefined && (f.loja || d.loja) ? { loja: String(f.loja).trim() } : {}), ...(f.para !== undefined && (f.para || d.para) ? { para: String(f.para).trim() } : {}), contaId,
       anexo: item.anexo ?? null,
     });
     if (String(d.id) === String(item.id)) pagouEm(d);

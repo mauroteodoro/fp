@@ -8,7 +8,7 @@ export const TELAS = [
   { hash: '#/assinaturas', nome: 'Assinaturas', caminho: 'Mais, Assinaturas', re: /assinatura/, acha: /Assinaturas/, diz: 'o que cobra todo mês e quanto dá no ano' },
   { hash: '#/documentos', nome: 'Documentos', caminho: 'Mais, Documentos', re: /documento|garantia|contrato|nota fiscal|comprovante/, acha: /Documentos/, diz: 'os arquivos anexados aos lançamentos' },
   { hash: '#/potes', nome: 'Potes', caminho: 'Mais, Potes', re: /\bpotes?\b/, acha: /Potes/, diz: 'a entrada do mês dividida em essenciais, lazer, reserva e independência' },
-  { hash: '#/viagem', nome: 'Modo viagem', caminho: 'Mais, Modo viagem', re: /viagem|viajar|cambio/, acha: /Modo viagem/, diz: 'orçamento da viagem, moeda e quanto dá por dia' },
+  { hash: '#/viagem', nome: 'Viagem e rateio', caminho: 'Mais, Viagem e rateio', re: /viagem|viajar|cambio|ratei|rachar o|dividir com/, acha: /Viagem e rateio|Modo viagem/, diz: 'orçamento da viagem ou evento, quanto dá por dia e a divisão com o grupo' },
   { hash: '#/contas', nome: 'Contas', caminho: 'Mais, Contas', re: /\bcontas\b|cofrinho|\bbancos?\b/, acha: /Contas\b/, diz: 'as contas e os cofrinhos' },
   { hash: '#/metas', nome: 'Metas', caminho: 'Mais, Metas', re: /\bmetas?\b|reserva pessoal/, acha: /Metas/, diz: 'as metas e a reserva pessoal' },
   { hash: '#/calendario', nome: 'Calendário', caminho: 'Mais, Calendário', re: /calendario/, acha: /Calendário/, diz: 'o que entra e sai em cada dia' },

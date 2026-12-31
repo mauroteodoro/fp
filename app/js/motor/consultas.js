@@ -2,6 +2,7 @@
 // quanto sobra de cada dinheiro (salário, vale, férias, 13º), como fica cada mês,
 // contas a pagar, metas, parcelas, "posso comprar?", médias e onde fica cada coisa
 // no app. As contas são as mesmas das telas. Sem DOM, sem gravar e sem internet.
+import { possoGastar } from './caixa.js';
 import { telaPedida } from './mapa.js';
 import { saldosDoMes, SALDOS } from './recebimentos.js';
 import { projecaoMensal } from './projecao.js';
@@ -223,11 +224,15 @@ function respostaComprar(t, dados, hoje, tom) {
     const fim = arredondar(m.fim - gasto);
     if (!pior || fim < pior.fim) pior = { m, fim };
   });
-  const cabe = pior.fim >= -0.005;
+  // à vista, vale o mesmo "pode gastar" da Carteira: os meses podem fechar e faltar no meio
+  const g = possoGastar(dados, hoje);
+  const semFolga = n === 1 && total > g.valor + 0.005;
+  const cabe = pior.fim >= -0.005 && !semFolga;
   const trabalho = emTrabalho(dados, total, hoje);
   const como = n > 1 ? `${n} vezes de ${dinheiro(parcela)}` : dinheiro(total);
   return juntar(
-    cabe ? `Cabe: ${como}, e nenhum mês fica no vermelho. O mais apertado (${nomeMes(pior.m.mes)}) terminaria com ${dinheiro(pior.fim)}.`
+    semFolga ? `Não cabe agora: ${como} passa do que dá para gastar hoje, ${dinheiro(g.valor)}.`
+      : cabe ? `Cabe: ${como}, e nenhum mês fica no vermelho. O mais apertado (${nomeMes(pior.m.mes)}) terminaria com ${dinheiro(pior.fim)}.`
       : `Não cabe: com ${como}, ${nomeMes(pior.m.mes)} terminaria em ${dinheiro(pior.fim)}.`,
     n > 1 ? `No total são ${dinheiro(total)}.` : '',
     trabalho ? `Custa ${trabalho} seu${/dias|horas/.test(trabalho) ? 's' : ''}.` : '',
@@ -329,10 +334,10 @@ function respostaComparar(dados, hoje, tom) {
 }
 
 function respostaPorDia(dados, hoje, tom) {
-  const p = projecaoMensal(dados, hoje, { meses: 12 });
-  const dias = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate() - hoje.getDate() + 1;
-  if (p.podeGastar < 0.005) return juntar(`Hoje, nada: ${nomeMes(p.mesMaisApertado.mes)} já termina em ${dinheiro(p.podeGastar)}.`, falar(tom, 'negativo'));
-  return juntar(`Até ${dinheiro(arredondar(p.podeGastar / dias))} por dia até o fim do mês (${plural(dias, 'dia', 'dias')}), usando toda a folga de ${dinheiro(p.podeGastar)}.`, falar(tom, 'folga'));
+  const g = possoGastar(dados, hoje);
+  const ate = `${String(g.ate.getDate()).padStart(2, '0')}/${String(g.ate.getMonth() + 1).padStart(2, '0')}`;
+  if (g.valor < 0.005) return juntar('Hoje, nada: o que você tem já está comprometido com o que está lançado.', falar(tom, 'negativo'));
+  return juntar(`Até ${dinheiro(g.porDia)} por dia até ${ate} (${plural(g.dias, 'dia', 'dias')}), usando toda a folga de ${dinheiro(g.valor)}, o mesmo número da Carteira.`, falar(tom, 'folga'));
 }
 
 function respostaGuardado(dados, hoje) {
