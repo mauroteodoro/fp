@@ -48,7 +48,7 @@ const semConta = (id) => String(id).startsWith('novo:');
 const bancoDe = (dados, c) => bancoValido(contaDe(dados, c) || {});
 const donoDe = (dados) => dados.perfil?.nome || dados.conta?.nome || '';
 const finalNoCartao = (v) => String(v).padStart(4, '•').slice(-4);
-const nomeDoBanco = (conta) => (conta ? BANCOS[bancoValido(conta)]?.nome || conta.nome : 'Conta');
+const nomeDoBanco = (conta) => (conta ? (bancoValido(conta) !== 'outros' && BANCOS[bancoValido(conta)]?.nome) || conta.nome : 'Conta');
 
 /** Cartões das contas dadas, para a folha do banco no Painel. */
 export function cartoesDasContas(dados, ids) {

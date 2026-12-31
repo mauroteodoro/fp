@@ -34,6 +34,8 @@
 html.com-folha, html.com-folha body { overflow: hidden; overscroll-behavior: none; }
 html { scrollbar-gutter: stable; }
 .folha { overscroll-behavior: contain; overflow-x: hidden; touch-action: pan-y; padding-top: 18px; }
+/* na escolha do vale a folha cresce depois do toque: a largura não pula quando a barra aparece */
+.folha:has([data-form-folha=vale] [type=radio][name=temVale]) { scrollbar-gutter: stable; }
 /* O X e o que fica ao lado dele (etiqueta, logo do banco) nunca se cortam. */
 .folha__topo { gap: 12px; min-height: 40px; }
 .folha__topo > :first-child { min-width: 0; }

@@ -9,9 +9,10 @@ import { espacosComuns } from '../motor/fala.js';
 export const nHoras = (n) => String(arredondar(n)).replace('.', ',');
 
 const ajuda = (dica) => (dica ? html`<small class="suave">${dica}</small>` : '');
+const DICA_CENTAVOS = 'Os dois últimos números são os centavos: 500000 vira 5.000,00.';
 /** `direto`: digita-se no próprio campo, sem abrir a calculadora. */
 export const campoMoeda = (nome, rotulo, v, { dica, exemplo = '0,00', direto = false } = {}) => html`
-  <label class="campo"><span>${rotulo}</span><div class="campo__caixa ${direto ? 'campo__caixa--direto' : ''}"><small>R$</small><input name="${nome}" inputmode="numeric" data-moeda ${direto ? 'data-direto' : ''} value="${v ? formatarNumero(v) : ''}" placeholder="${exemplo}" autocomplete="off"></div>${ajuda(dica)}</label>`;
+  <label class="campo"><span>${rotulo}</span><div class="campo__caixa ${direto ? 'campo__caixa--direto' : ''}"><small>R$</small><input name="${nome}" inputmode="numeric" data-moeda ${direto ? 'data-direto' : ''} value="${v ? formatarNumero(v) : ''}" placeholder="${exemplo}" autocomplete="off"></div>${ajuda(direto ? [dica, DICA_CENTAVOS].filter(Boolean).join(' ') : dica)}</label>`;
 export const campoNumero = (nome, rotulo, v, sufixo, { dica, exemplo = '0' } = {}) => html`
   <label class="campo"><span>${rotulo}</span><div class="campo__caixa"><input name="${nome}" inputmode="decimal" data-numero value="${v ? nHoras(v) : ''}" placeholder="${exemplo}" autocomplete="off"><small>${sufixo}</small></div>${ajuda(dica)}</label>`;
 export const campoTexto = (nome, rotulo, v, exemplo) => html`

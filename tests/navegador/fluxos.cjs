@@ -148,7 +148,10 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.inputValue('.folha [name=salario]') === '4.000,00', 'salário digitado: ' + await pg.inputValue('.folha [name=salario]'));
     const continuar = async (id) => { await pg.click('.folha [type=submit]'); await pg.waitForSelector(`[data-form-folha=${id}]`); await pg.waitForTimeout(150); };
     await continuar('contrato'); await continuar('pagamento'); await continuar('vale');
-    await print(pg, 'guia-4');
+    conferir(!(await pg.$('.folha [name=temVale]:checked')), 'o vale veio marcado antes da escolha');
+    await pg.click('.folha [type=submit]'); await pg.waitForTimeout(200);
+    conferir(await pg.$('[data-form-folha=vale]'), 'passou sem dizer se tem vale');
+    await pg.click('.folha .per-regime:has([name=temVale][value=Sim])'); await print(pg, 'guia-4');
     await continuar('adicionais'); await conferirAdicionais(pg, 'guia'); await continuar('dependentes'); await continuar('tom'); await continuar('pin');
     // o PIN é o último passo: cancelar volta para ele, fechar deixa o lembrete no Perfil
     await pg.waitForTimeout(300); await print(pg, 'guia-pin'); await semVazar(pg, '.folha', 'passo do PIN');

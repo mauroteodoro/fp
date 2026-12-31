@@ -237,9 +237,12 @@ const FOLHAS = {
     ${campoLista('diaSalario', 'Cai na conta', [[0, '5º dia útil'], ...DIAS], d.perfil.norte?.diaSalario || 0, 'Se cair em domingo ou feriado, conta o dia útil anterior.')}`, op),
   vale: (d, _h, op) => {
     const p = d.perfil, n = p.norte || {}, sim = p.temVale !== 'Não', fixo = n.tipoVale === 'valor';
+    // no passo a passo nada vem marcado: quem escolhe se tem vale é a pessoa
+    const perguntar = op.guia && !n.tipoVale && !n.guia;
     return folhaForm('vale', 'Vale (adiantamento)', html`
-      ${interruptor('temVale', 'Recebo vale', sim, 'Parte do salário que cai antes, sem descontos')}
-      <div class="sal-grupo" data-se-vale ${sim ? '' : 'hidden'}>
+      ${perguntar ? escolhas('temVale', 'Recebe vale', [['Sim', 'Recebo vale', 'Parte do salário cai antes, sem descontos.'], ['Não', 'Não recebo', 'O salário cai todo de uma vez.']], null)
+    : interruptor('temVale', 'Recebo vale', sim, 'Parte do salário que cai antes, sem descontos')}
+      <div class="sal-grupo" data-se-vale ${sim && !perguntar ? '' : 'hidden'}>
         ${campoSegmento('Quanto', 'tipoVale', [['pct', '% do salário'], ['valor', 'Valor fixo']], fixo ? 'valor' : 'pct')}
         <div data-vale-pct ${fixo ? 'hidden' : ''}>${campoNumero('pctVale', 'Percentual', n.pctVale || PCT_VALE_PADRAO, '% do bruto')}</div>
         <div data-vale-valor ${fixo ? '' : 'hidden'}>${campoMoeda('valorVale', 'Valor por mês', paraNumero(n.valorVale), { direto: op.guia })}</div>
@@ -356,6 +359,8 @@ function acertarInsalubridade(lista, comPericulosidade) {
   lista.closest('.campo').querySelector('small').textContent = comPericulosidade ? 'Não acumula com a periculosidade.' : DICA_INSALUBRIDADE;
 }
 
+const respostaDoVale = (form) => (form.querySelector('[type=radio][name=temVale]') ? form.querySelector('[name=temVale]:checked')?.value || null : form.elements.temVale.checked ? 'Sim' : 'Não');
+
 /** Lê a folha e devolve só os campos que ela tem, no formato de salvarTrabalho. */
 function lerFolha(id, form, perfil = {}) {
   const el = form.elements;
@@ -375,7 +380,7 @@ function lerFolha(id, form, perfil = {}) {
     case 'contrato': return { horas: v('horas'), admissao: v('admissao'), cidade: v('cidade') };
     case 'pagamento': return { diaSalario: Number(v('diaSalario')) };
     case 'vale': return {
-      temVale: el.temVale.checked ? 'Sim' : 'Não', tipoVale: marcado('tipoVale'), pctVale: Math.min(100, paraNumero(v('pctVale'))) || PCT_VALE_PADRAO,
+      temVale: respostaDoVale(form), tipoVale: marcado('tipoVale'), pctVale: Math.min(100, paraNumero(v('pctVale'))) || PCT_VALE_PADRAO,
       valorVale: paraNumero(v('valorVale')), diaVale: Number(v('diaVale')), valeFerias: v('valeFerias'),
     };
     case 'regras': return {
@@ -444,7 +449,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
       troca.querySelector('[data-nota-troca]').textContent = notaDaTroca(troca.dataset.era, el.desdeRegime.value, dados.lancamentos);
     }
     if (el.temVale) {
-      mostrar('[data-se-vale]', el.temVale.checked);
+      mostrar('[data-se-vale]', respostaDoVale(form) === 'Sim');
       const fixo = form.querySelector('[name=tipoVale]:checked').value === 'valor';
       mostrar('[data-vale-pct]', !fixo); mostrar('[data-vale-valor]', fixo);
     }
@@ -574,6 +579,7 @@ export function montarPerfil(alvo, dados, { aoMudar, abrirGuia = false } = {}) {
   async function salvarFolha(id, form) {
     const f = lerFolha(id, form, atual().perfil);
     if (id === 'regime' && !f.regime) { avisar('Escolha como você trabalha.', 'erro'); return false; }
+    if (id === 'vale' && !f.temVale) { avisar('Escolha se você recebe vale.', 'erro'); return false; }
     const troca = id === 'regime' ? form.querySelector('[data-se-troca]') : null;
     const mes = troca && troca.dataset.era !== f.regime ? form.elements.desdeRegime.value : 'sempre';
     if (mes !== 'sempre') {

@@ -317,7 +317,10 @@ export function dicas(dados, hoje = new Date(), tom = 'acolhedor') {
 function respostaSaldo(dados, hoje, banco) {
   const p = projecaoMensal(dados, hoje, { meses: 1 });
   const grupos = contasPorBanco(dados.contas, p.hoje.saldos).filter((g) => !banco || g.banco === banco);
-  const nome = (g) => BANCOS[g.banco]?.nome || 'Outras contas';
+  const nome = (g) => {
+    const todas = [...(g.contas || []), ...(g.cofrinhos || [])];
+    return todas.length === 1 ? todas[0].nome : g.banco !== 'outros' && BANCOS[g.banco]?.nome || 'Outras contas';
+  };
   return juntar(
     banco ? `No ${nome(grupos[0] || { banco })} você tem ${dinheiro(grupos[0]?.total || 0)}.` : `Você tem ${dinheiro(p.hoje.total)} hoje.`,
     ...(banco ? [] : grupos.map((g) => `• ${nome(g)}: ${dinheiro(g.total)}`)),
@@ -339,7 +342,7 @@ function respostaFaturas(dados, hoje) {
     const ant = new Date(ref.ano, ref.mes - 1, 1);
     const a = faturaDoMes(dados.lancamentos, c, ant.getFullYear(), ant.getMonth(), hoje);
     const f = a.aberto > 0 ? a : faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes, hoje);
-    const banco = BANCOS[dados.contas.find((x) => x.id === c.contaId)?.banco]?.nome || 'Cartão';
+    const banco = dados.contas.find((x) => x.id === c.contaId)?.nome || 'Cartão';
     return `• ${banco}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}: ${dinheiro(f.aberto)}, vence ${curta(f.vencimento)}`;
   }));
 }
