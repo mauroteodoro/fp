@@ -7,8 +7,9 @@ import { BANCOS, naFrente } from '../dados/bancos.js';
 import { bancoAchado } from '../motor/achar-banco.js';
 
 /** `opcoes`: [[valor do campo, id do banco, texto pequeno opcional]]. */
-export function escolherBanco({ nome, opcoes, atual, classe = 'ini-bancos-op' }) {
-  return html`<div class="campo" data-escolher-banco><span>Banco</span>
+export function escolherBanco({ nome, opcoes, atual, classe = 'ini-bancos-op', fixo = false }) {
+  // `fixo`: o banco já veio de onde a pessoa estava; a escolha nem aparece
+  return html`<div class="campo" data-escolher-banco ${fixo ? 'hidden' : ''}><span>Banco</span>
     <label class="busca__campo banco-busca">${icone('busca', 18)}<input type="search" data-busca-banco placeholder="Buscar banco" aria-label="Buscar banco" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search"></label>
     <div class="${classe}" role="radiogroup" aria-label="Banco">${opcoes.map(([valor, id, extra]) => html`
       <label class="ini-banco-op" data-banco="${id}" ${naFrente(id) || valor === atual || extra === 'meu' ? '' : html`data-escondido hidden`}><input type="radio" name="${nome}" value="${valor}" ${valor === atual ? 'checked' : ''}>${selo(id)}<small>${BANCOS[id].nome}</small>${extra && extra !== 'meu' ? html`<em>${extra}</em>` : ''}</label>`)}

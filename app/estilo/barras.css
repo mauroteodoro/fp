@@ -55,10 +55,10 @@ body.com-folha .barra-telas { visibility: hidden; }
 .mais .mais__ia { grid-column: 1 / -1; min-height: 72px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px; font-size: 16px; font-weight: 500;
   background: radial-gradient(120% 170% at 50% 125%, rgba(var(--c), .34), rgba(var(--c), .08) 62%), var(--cartao); }
 .mais__ia-ic { display: grid; color: rgb(var(--c)); }
-.mais__ia::after { content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-100%); background: linear-gradient(105deg, transparent 10%, rgba(var(--c), .13) 50%, transparent 90%); animation: ia-brilho 2.2s .3s cubic-bezier(.4, 0, .2, 1) 1 both; }
+.mais__ia::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; background: linear-gradient(105deg, transparent 35%, rgba(var(--c), .13) 50%, transparent 65%) no-repeat 180% 0 / 300% 100%; animation: ia-brilho 2.2s .3s cubic-bezier(.4, 0, .2, 1) 1 both; }
 /* no claro ele continua escuro, como os botões principais: a mesma luz sobre fundo claro sumia */
 [data-tema="claro"] .mais .mais__ia { --c: 110,188,190; color: #F4F1EA; background: radial-gradient(120% 170% at 50% 125%, rgba(var(--c), .42), rgba(var(--c), .1) 62%), #222; }
-@keyframes ia-brilho { to { transform: translateX(100%); } }
+@keyframes ia-brilho { from { background-position: 180% 0; } to { background-position: -80% 0; } }
 @media (prefers-reduced-motion: reduce) { .mais__ia::after { display: none; } }
 /* uma cor discreta por opção, só no ícone, para achar sem ler (os tons são da paleta quente do app) */
 .mais__ic { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 14px; color: rgb(var(--c)); background: rgba(var(--c), .14); }

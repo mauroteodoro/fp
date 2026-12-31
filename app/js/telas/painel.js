@@ -20,7 +20,7 @@ import { projecaoMensal, explicarMes } from '../motor/projecao.js';
 import { salvarConta, podeApagarConta, ajusteDeConta, contasPorBanco, ehCofrinho, tipoDaConta, TIPOS_CONTA } from '../motor/contas.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
 import { nomeMes, nomeMesCurto, lerDataBR } from '../motor/datas.js';
-import { BANCOS, BANCOS_ORDEM, logoDoBanco } from '../dados/bancos.js';
+import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { gravarContas, gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
 import { perfilEm } from '../motor/fases.js';
 import { saldosDoMes, marcarGuardado, SALDOS, EXTRAS } from '../motor/recebimentos.js';
@@ -377,7 +377,7 @@ function detalheConta(c, p) {
       <button type="button" class="botao botao--vidro" data-editar="${c.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>
       <button type="button" class="botao botao--vidro botao--perigo" data-apagar="${c.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
     </div>
-    ${logoDoBanco(bancoValido(c)) ? html`<button type="button" class="botao botao--fantasma" data-novo-cofre="${bancoValido(c)}">${icone('mais', 16)}<span class="rot">Criar cofrinho no ${banco}</span></button>` : ''}
+    ${!['carteira', 'outros'].includes(bancoValido(c)) ? html`<button type="button" class="botao botao--fantasma" data-novo-cofre="${bancoValido(c)}">${icone('mais', 16)}<span class="rot">Criar cofrinho no ${banco}</span></button>` : ''}
   </div>`;
 }
 
@@ -409,11 +409,13 @@ function formConta(c, { banco, cofrinho } = {}) {
   const bancoAtual = c ? bancoValido(c) : banco || BANCOS_ORDEM[0];
   const cofre = c ? ehCofrinho(c) : !!cofrinho;
   const tipo = c ? tipoDaConta(c) : cofre ? 'cofrinho' : 'corrente';
+  // "Criar cofrinho no banco": banco e tipo já decididos, só faltam o nome e o saldo
+  const fixo = !c && cofre && !!banco;
   return html`
   <form class="form-lanc" data-form-conta="${c?.id || ''}" novalidate>
-    <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${c ? 'Editar' : cofre ? 'Novo cofrinho' : 'Nova conta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
-    ${escolherBanco({ nome: 'banco', opcoes: BANCOS_ORDEM.map((id) => [id, id]), atual: bancoAtual })}
-    <div class="campo"><span>Tipo</span>
+    <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${c ? 'Editar' : fixo ? `Novo cofrinho no ${BANCOS[banco]?.nome || 'banco'}` : cofre ? 'Novo cofrinho' : 'Nova conta'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
+    ${escolherBanco({ nome: 'banco', opcoes: BANCOS_ORDEM.map((id) => [id, id]), atual: bancoAtual, fixo })}
+    <div class="campo" ${fixo ? 'data-tipo-fixo hidden' : ''}><span>Tipo</span>
       <div class="segmento" role="radiogroup" aria-label="Tipo">${Object.entries(TIPOS_CONTA).map(([id, rot]) => html`
         <label class="segmento__op"><input type="radio" name="tipo" value="${id}" ${id === tipo ? 'checked' : ''}><span>${rot}</span></label>`)}
       </div>

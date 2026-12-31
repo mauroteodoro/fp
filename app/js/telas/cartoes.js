@@ -72,8 +72,11 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   const c = cartao || { tipo: 'credito', contaId: inicial, final: '', nome: '', bandeira: '', fechamento: '', vencimento: '', limite: 0 };
   if (!c.bandeira) c.bandeira = bandeiraPadrao(bancoDe(dados, c), c.tipo);
   const dias = [['', 'Escolha'], ...Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`])];
-  const folha = abrirFolha(folhaForm('cartao', cartao ? 'Editar cartão' : 'Novo cartão', html`
-    ${escolherBanco({ nome: 'contaId', opcoes: bancos.map(([id, b]) => [id, b, semConta(id) ? 'criar conta' : 'meu']), atual: c.contaId, classe: 'cc-bancos' })}
+  // "+ Cartão" de dentro de uma conta: o banco é o dela, vai direto aos cartões dele
+  const fixo = !cartao && !!contaId && inicial === contaId;
+  const titulo = cartao ? 'Editar cartão' : fixo ? `Novo cartão ${BANCOS[bancoDe(dados, c)].nome}` : 'Novo cartão';
+  const folha = abrirFolha(folhaForm('cartao', titulo, html`
+    ${escolherBanco({ nome: 'contaId', opcoes: bancos.map(([id, b]) => [id, b, semConta(id) ? 'criar conta' : 'meu']), atual: c.contaId, classe: 'cc-bancos', fixo })}
     <div class="cc-resto" data-resto ${c.contaId ? '' : 'hidden'}>
     <div class="cc-escolha">
       <div class="cc-carrossel" data-carrossel></div>

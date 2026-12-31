@@ -208,3 +208,5 @@ p.recuperado { display: flex; justify-content: space-between; gap: 12px; }
 .visor__abrir { position: absolute; bottom: calc(22px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); white-space: nowrap; background: #fff; border-color: transparent; color: #1B1A18; }
 .visor__abrir:hover { background: #fff; transform: translateX(-50%); }
 .visor.saindo { opacity: 0; transition: opacity .2s; }
+[data-escolher-banco][hidden] { display: none; }
+[data-tipo-fixo][hidden] { display: none; }
