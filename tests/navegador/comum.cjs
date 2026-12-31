@@ -9,14 +9,15 @@ const raiz = path.resolve(__dirname, '../..', process.env.RAIZ || '.'); // RAIZ=
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json' };
 
 /** `barras`: com a barra de rolagem à vista, como no Chrome do computador. */
-async function preparar(pasta, { barras = false } = {}) {
+async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {}) {
+  const base = servir || raiz;
   const saida = path.resolve(pasta || 'prints');
   fs.mkdirSync(saida, { recursive: true });
   const servidor = http.createServer((req, res) => {
-    let arq = path.join(raiz, decodeURIComponent(req.url.split('?')[0]));
-    if (arq.startsWith(raiz) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
-    if (!arq.startsWith(raiz) || !fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
-    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream' });
+    let arq = path.join(base, decodeURIComponent(req.url.split('?')[0]));
+    if (arq.startsWith(base) && fs.existsSync(arq) && fs.statSync(arq).isDirectory()) arq = path.join(arq, 'index.html');
+    if (!arq.startsWith(base) || !fs.existsSync(arq)) { res.writeHead(404); return res.end(); }
+    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(arq)] || 'application/octet-stream', ...cabecalhos });
     fs.createReadStream(arq).pipe(res);
   }).listen(0);
   const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8');

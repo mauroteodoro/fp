@@ -28,7 +28,8 @@ const ERROS = {
   'auth/credential-already-in-use': 'Essa conta já está ligada a outro acesso do Vard.',
   'auth/weak-password': 'Essa senha é fraca. Use uma mais longa.',
   'auth/password-does-not-meet-requirements': 'Essa senha é fraca. Misture letras, números e símbolos.',
-  'auth/email-already-in-use': 'Este e-mail já tem conta. Digite a senha para entrar ou, se você criou com o Google, entre com ele.',
+  // sem dizer se o e-mail tem conta: a mesma frase serve a quem tem e a quem não tem
+  'auth/email-already-in-use': 'Não deu para criar a conta com esses dados. Se você já tem conta, entre ou toque em "Esqueci minha senha".',
   'vard/tocar-de-novo': 'Quase lá. Toque em Conectar mais uma vez.',
   'auth/provider-already-linked': 'Essa conta já está conectada.',
   'auth/user-mismatch': 'Essa é outra conta. Escolha a mesma que está aberta no Vard.',
@@ -42,6 +43,14 @@ export function mensagemDeLogin(e, provedor) {
 }
 
 const SENHA_MINIMA = 8;
+
+// A cada erro de senha seguido, a espera na tela dobra (2, 4, 8… até 5 minutos). É só
+// um freio para quem usa a tela: quem segura robô é o próprio Firebase (too-many-requests).
+const ERROU = ['auth/invalid-credential', 'auth/wrong-password', 'auth/user-not-found', 'auth/too-many-requests'];
+let erros = 0, liberaEm = 0;
+const errou = () => { erros += 1; if (erros >= 3) liberaEm = Date.now() + Math.min(300, 2 ** (erros - 2)) * 1000; };
+const faltaEsperar = () => Math.max(0, Math.ceil((liberaEm - Date.now()) / 1000));
+let pedidoDeSenha = 0; // o link de senha nova: um por minuto
 
 /** Cada jeito da mesma tela. A senha nova pede `new-password` para o celular sugerir uma forte. */
 const MODOS = {
@@ -121,7 +130,9 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
   async function esqueci(form) {
     const email = form.email.value.trim();
     if (!email) { mostrarErro('Digite seu e-mail acima para receber o link.'); form.email.focus(); return; }
+    if (Date.now() - pedidoDeSenha < 60000) { mostrarErro('Já pedimos há pouco. Espere um minuto antes de pedir outro link.'); return; }
     try {
+      pedidoDeSenha = Date.now();
       await recuperarSenha(email);
       mostrarErro('Se esse e-mail tiver conta, o link para criar outra senha chega em instantes. Veja também o spam.', true);
     } catch (err) { mostrarErro(mensagemDeLogin(err)); }
@@ -165,6 +176,8 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
     mostrarErro('');
     const f = falta(form);
     if (f) { mostrarErro(f[1]); form[f[0]].focus(); return; }
+    const espera = modo === 'entrar' ? faltaEsperar() : 0;
+    if (espera) { mostrarErro(`Muitas tentativas. Espere ${espera} segundos e tente de novo.`); return; }
     const botao = form.querySelector('[type=submit]');
     const este = modo;
     const outros = [...area.querySelectorAll('button')];
@@ -178,10 +191,12 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
         return;
       }
       const { conectou } = await entrar(email, form.senha.value);
+      erros = 0;
       if (conectou) avisar(`Conta ${NOME_PROVEDOR[conectou]} conectada. Da próxima vez, é só tocar nela.`, 'sucesso');
       else if (conectou === false) avisar('Você entrou, mas a conta não foi conectada. Tente pelo Perfil.', 'erro');
     } catch (err) {
       console.info('Vard: login', err?.code);
+      if (este === 'entrar' && ERROU.includes(err?.code)) errou();
       outros.forEach((x) => { x.disabled = false; });
       botao.textContent = MODOS[este].botao;
       if (err?.code === 'auth/email-already-in-use') mudar('entrar');
