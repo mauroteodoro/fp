@@ -11,6 +11,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2026-12-31', texto: 'privacidade', secao: 'Que dados o Vard guarda',
+    oQue: 'Dá para mandar problemas e sugestões sem se identificar. Fica o texto, o tipo do aparelho e a semana, sem nada que diga quem mandou.',
+    porque: 'Para saber o que melhorar no app.' },
   { versao: '2026-12-26', texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'Dá para importar o extrato ou a fatura do banco. O arquivo é lido no seu aparelho, sem ser enviado nem guardado.',
     porque: 'Para você lançar os gastos do mês de uma vez.' },
@@ -154,6 +157,7 @@ export const PRIVACIDADE = {
         'Comprovantes: as fotos e os PDFs que você anexa.',
         'Extratos importados, só se você usar essa função: o arquivo é lido no seu aparelho e não é enviado nem guardado. De cada lançamento que você confirma ficam o valor, a data, o nome do arquivo e o texto que o banco escreveu, sem CPF nem número de conta, para não lançar duas vezes e poder desfazer.',
         'Uso da IA: um código embaralhado da sua conta, o último dia em que você abriu o app e quanto da IA usou nesse dia. Fica na Cloudflare, sem nome, e-mail nem conversa, e é apagado depois de 30 dias sem uso ou quando você apaga a conta.',
+        'Problemas e sugestões, só se você mandar: o texto, o tipo do aparelho (iPhone, Android ou computador) e a semana. Fica na Cloudflare, sem nome, e-mail nem código da sua conta. O servidor confere o login só para limitar os envios. Só o responsável lê.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
       ],
       'Nunca pedimos senha de banco, número completo de cartão ou código de segurança. Não coloque esses dados em descrições nem em comprovantes.',
@@ -180,7 +184,7 @@ export const PRIVACIDADE = {
       'Não vendemos nem alugamos dados. Eles passam pelas empresas abaixo, que prestam serviço para o app funcionar:',
       [
         'Google (Firebase): login, banco de dados e comprovantes.',
-        'Cloudflare: entrega do app, inteligência artificial do assistente, avisos do banco e pesquisa de público.',
+        'Cloudflare: entrega do app, inteligência artificial do assistente, avisos do banco, pesquisa de público e os problemas e sugestões que você mandar.',
         'Apple, Google, Mozilla ou Microsoft: entrega do número no ícone do app, se você ligar essa função.',
       ],
       'O app também consulta taxas no Banco Central, sem enviar nenhum dado seu.',
@@ -209,6 +213,7 @@ export const PRIVACIDADE = {
     ['Por quanto tempo', [
       'Guardamos os seus dados enquanto a conta existir. Ao apagar um lançamento, ele sai da tela, mas pode continuar nas cópias de segurança da sua conta até elas serem trocadas por outras. Um comprovante tirado de um lançamento também continua guardado na conta.',
       'Quando você apaga a conta, registros, cópias, comprovantes, respostas da pesquisa e o acesso são apagados do Vard. Se você usava os avisos do banco, podem restar um código técnico, a contagem e a hora do último envio, sem o texto das notificações. Cópias técnicas do Google e da Cloudflare podem levar mais algum tempo para sair, pelas regras deles.',
+      'Os problemas e sugestões ficam até o responsável apagar. Como não guardamos quem mandou, não dá para achar os seus depois nem apagar junto com a conta.',
       'Só guardaremos algo além disso se a lei obrigar.',
     ]],
     ['Seus direitos', [

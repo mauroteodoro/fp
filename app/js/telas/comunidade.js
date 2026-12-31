@@ -9,6 +9,7 @@ import { avatar } from '../ui/avatar.js';
 import { confirmarComPin } from '../ui/bloqueio.js';
 import { semInternet } from '../ui/rede.js';
 import { nomeMes, dataBR } from '../motor/datas.js';
+import { montarRecados } from './recados.js';
 import { contarPessoas, listarPessoas, congelarPessoa, apagarPessoa } from '../dados/pessoas.js';
 
 const DIA = 864e5;
@@ -194,11 +195,20 @@ export function montarComunidade(alvo) {
   montar(raiz, html`<section class="extrato com">
     <header class="extrato__topo"><h1 class="extrato__titulo">Comunidade</h1></header>
     <div class="com-todos" data-todos></div>
+    <button type="button" class="com-recado" data-recado><span><b>Teve um problema ou uma ideia?</b><small>Conte sem se identificar</small></span>${icone('seta', 16)}</button>
+    <section class="com-controle" data-recados hidden></section>
     <section class="com-controle" data-controle hidden></section>
   </section>`);
   const todos = raiz.querySelector('[data-todos]');
   const area = raiz.querySelector('[data-controle]');
   let pessoas = [], espera = 0;
+
+  function carregarRecados() {
+    const lugar = raiz.querySelector('[data-recados]');
+    if (!lugar.hidden) return; // já abertos: eles se atualizam sozinhos
+    lugar.hidden = false;
+    montarRecados(lugar);
+  }
 
   async function carregarControle() {
     area.hidden = false;
@@ -220,12 +230,13 @@ export function montarComunidade(alvo) {
     try { c = await contarPessoas(); } catch (erro) {
       console.warn('Vard: comunidade', erro?.message);
       montar(todos, erro.codigo === 'chave' ? semContagem('A contagem chega em breve.', false) : semContagem(semInternet() ? 'Sem internet, não dá para contar agora.' : 'Não deu para contar agora.'));
+      if (erro.dono) carregarRecados();
       if (erro.dono && erro.codigo === 'chave') { area.hidden = false; montar(area, FALTA_CHAVE); }
       return;
     }
     montar(todos, contagem(c));
     if (animar) { todos.classList.add('com-todos--chega'); subir(todos.querySelector('[data-total]'), c.total); } else todos.classList.remove('com-todos--chega');
-    if (c.dono) carregarControle();
+    if (c.dono) { carregarRecados(); carregarControle(); }
   }
 
   raiz.addEventListener('click', (e) => {

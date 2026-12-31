@@ -63,6 +63,7 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
       ${ehAndroid() ? '' : linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
       ${linha('#/backup', icone('documento', 20), 'Backup')}
       ${linha('#/comunidade', icone('pessoa', 20), 'Comunidade')}
+      <button type="button" class="conf__linha" data-recado>${icone('alerta', 20)}<span>Problema ou sugestão</span>${icone('seta', 16)}</button>
       ${linha('#/sobre', logo(18), 'Sobre o Vard')}
       <button type="button" class="conf__linha" data-apresentar>${icone('bussola', 20)}<span>Rever a apresentação</span>${icone('seta', 16)}</button>
       ${faltaInstalar() ? html`<button type="button" class="conf__linha" data-instalar>${icone('aparelho', 20)}<span>Pôr na tela inicial</span>${icone('seta', 16)}</button>` : ''}

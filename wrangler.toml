@@ -12,7 +12,7 @@ command = "npm run publicar"
 [assets]
 directory = "./publicado"
 binding = "ASSETS"
-run_worker_first = ["/ia", "/ouvir", "/lancar", "/bolsa", "/logo/*", "/pesquisa", "/pesquisa/totais", "/cota", "/pessoas", "/pessoas/*", "/avisos/*"] # o resto sai direto, sem passar pelo servidor
+run_worker_first = ["/ia", "/ouvir", "/lancar", "/bolsa", "/logo/*", "/pesquisa", "/pesquisa/totais", "/cota", "/pessoas", "/pessoas/*", "/recados", "/recados/*", "/avisos/*"] # o resto sai direto, sem passar pelo servidor
 
 # a IA do assistente (servidor/app.js), no plano grátis
 [ai]
@@ -43,3 +43,12 @@ class_name = "Cota"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["Cota"]
+
+# os problemas e sugestões que as pessoas mandam, sem dizer quem são (servidor/recados.js)
+[[durable_objects.bindings]]
+name = "RECADOS"
+class_name = "Recados"
+
+[[migrations]]
+tag = "v3"
+new_sqlite_classes = ["Recados"]

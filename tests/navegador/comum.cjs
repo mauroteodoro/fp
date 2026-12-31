@@ -32,6 +32,7 @@ async function preparar(pasta, { barras = false } = {}) {
     await require('./graficos-falsos.cjs').graficosFalsos(ctx);
     await ctx.route('**/cota', (r) => r.fulfill({ json: { resta: 82, geral: 90 } })); // o medidor da IA (servidor/cota.js)
     await ctx.route('**/pessoas', (r) => r.fulfill({ json: { total: 12, novas: 3, lugar: 4, desde: Date.UTC(2026, 10, 3), dono: false } })); // quem usa (servidor/pessoas.js)
+    await ctx.route('**/recados', (r) => r.fulfill({ json: { ok: true, recados: [] } })); // problemas e sugestões (servidor/recados.js)
     if (rotas) await rotas(ctx);
     await ctx.addInitScript(([t, p]) => {
       localStorage.setItem('norte:tema', t);

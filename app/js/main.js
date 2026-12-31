@@ -34,6 +34,7 @@ import { montarComunidade } from './telas/comunidade.js';
 import { montarLegal, pedirAceite } from './telas/legais.js';
 import { aceitou, guardarAceite, reenviarAceite } from './dados/aceite.js';
 import { abrirPesquisa, convitePesquisa } from './telas/pesquisa.js';
+import { abrirRecado } from './telas/recados.js';
 import { recusarPesquisa } from './dados/pesquisa.js';
 import { pausarNumero } from './dados/numero.js';
 import { montarNotificacoes, buscarChegadas, avisoChegadas, abrirChegadas } from './telas/chegadas.js';
@@ -323,6 +324,7 @@ norte.addEventListener('click', (e) => {
   if (e.target.closest('[data-instalar-nao]')) { dispensarInstalar(); refazerTela(); return; }
   if (e.target.closest('[data-instalar]')) { abrirInstalar({ aoInstalar: () => { dispensarInstalar(true); refazerTela(); } }); return; }
   if (e.target.closest('[data-pesquisa-nao]')) { recusarPesquisa(dadosAtuais); refazerTela(); return; }
+  if (e.target.closest('[data-recado]')) { abrirRecado(); return; }
   if (e.target.closest('[data-pesquisa]')) { abrirPesquisa(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('.barra-telas [data-mais]')) abrirMais();
   if (e.target.closest('[data-voltar-tela]')) voltar();
