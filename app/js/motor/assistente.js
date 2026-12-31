@@ -2,6 +2,7 @@
 // mesmos motores das telas e responde no tom escolhido. Tudo aqui roda no
 // aparelho, sem DOM e sem gravar nada (o lançamento volta como rascunho para a
 // pessoa confirmar).
+import { possoGastar } from './caixa.js';
 import { desgrudar } from './fala.js';
 import { extratoDoMes } from './extrato.js';
 import { previstasDoMes } from './recebimentos.js';
@@ -298,8 +299,8 @@ export function dicas(dados, hoje = new Date(), tom = 'acolhedor') {
   const lista = [];
   const atrasadas = t.saidas.filter((l) => !l._pago && l._data < h);
   if (atrasadas.length) lista.push(`Pague primeiro o que está atrasado: ${vezes(atrasadas.length)}, ${dinheiro(soma(atrasadas))}. Atraso vira juros.`);
-  const p = projecaoMensal(dados, hoje, { meses: 12 });
-  if (p.podeGastar < -0.005) lista.push(`${maiuscula(nomeMes(p.mesMaisApertado.mes))} não fecha (${dinheiro(p.podeGastar)}). Segure compras que podem esperar.`);
+  const g = possoGastar(dados, hoje);
+  if (g.falta > 0) lista.push(`Em ${dataCurta(g.quando)} faltariam ${dinheiro(g.falta)}. Segure compras que podem esperar.`);
   const todos = [...t.jaSaiu, ...t.aSair];
   const total = soma(todos);
   for (const x of habitos(todos).filter((x) => ['delivery', 'aplicativo', 'assinaturas'].includes(x.id)).slice(0, 2)) {
@@ -309,7 +310,7 @@ export function dicas(dados, hoje = new Date(), tom = 'acolhedor') {
   if (maior && maior.parte > 0.3) lista.push(`${maior.nome} leva ${Math.round(maior.parte * 100)}% dos seus gastos (${dinheiro(maior.valor)}). Um teto para essa categoria ajuda.`);
   const parcelas = todos.filter((l) => l.totalParcelas > 1);
   if (total > 0 && soma(parcelas) / total > 0.25) lista.push('As parcelas passam de um quarto do mês. Evite parcelar coisas novas até algumas terminarem.');
-  if (p.podeGastar > 0.005) lista.push(`Você tem folga de ${dinheiro(p.podeGastar)}. Separar uma parte assim que o salário cai é o jeito mais fácil de guardar.`);
+  if (g.valor > 0.005) lista.push(`Você tem folga de ${dinheiro(g.valor)}. Separar uma parte assim que o salário cai é o jeito mais fácil de guardar.`);
   if (!lista.length) lista.push('Anote tudo por um mês inteiro. Com o quadro completo, eu acho onde dá para economizar.');
   return juntar(reacao(tom, comparar(dados, periodo, hoje)), ...lista.slice(0, 4).map((d) => `• ${d}`));
 }
@@ -328,10 +329,13 @@ function respostaSaldo(dados, hoje, banco) {
   );
 }
 
+const dataCurta = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+
 function respostaPodeGastar(dados, hoje, tom) {
-  const p = projecaoMensal(dados, hoje, { meses: 12 });
-  if (p.podeGastar >= 0.005) return juntar(`Dá para gastar até ${dinheiro(p.podeGastar)} sem deixar nenhum mês no vermelho.`, falar(tom, 'folga'));
-  return juntar(`Agora não há folga: ${nomeMes(p.mesMaisApertado.mes)} fecha em ${dinheiro(p.podeGastar)}.`, falar(tom, 'negativo'));
+  const g = possoGastar(dados, hoje);
+  if (g.valor >= 0.005) return juntar(`Dá para gastar até ${dinheiro(g.valor)}, o mesmo número da Carteira. Dá ${dinheiro(g.porDia)} por dia até ${dataCurta(g.ate)}${g.entraDinheiro ? ', quando deve entrar dinheiro (é uma previsão)' : ''}.`,
+    `Já descontei ${g.totalSaidas > 0 ? `${dinheiro(g.totalSaidas)} de contas e faturas até lá` : 'o que está lançado'}; cofrinhos e metas ficam de fora.`, falar(tom, 'folga'));
+  return juntar(g.falta > 0 ? `Agora não há folga: em ${dataCurta(g.quando)} faltariam ${dinheiro(g.falta)}.` : `Agora não há folga: o que você tem já está comprometido até ${dataCurta(g.quando)}.`, falar(tom, 'negativo'));
 }
 
 /** O limite de cada cartão, com a mesma conta da tela Cartões (limite menos o que está ocupado). */

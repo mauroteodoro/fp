@@ -224,6 +224,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
       ${campo('Subcategoria', html`<select name="subcategoria">${opcoesSub(dados, item?.categoria, item?.subcategoria)}</select>`)}
     </div>
     <div class="marcas-sug" data-marcas hidden></div>
+    ${receita ? '' : blocoPara(dados, item?.para)}
     ${campo(receita ? 'Entra na conta' : 'Sai da conta', html`<select name="contaId">${opcoesConta(dados, contaId)}</select>`)}
     ${receita ? '' : blocoForma(dados, pagamento.forma, pagamento.cartaoId, contaId, item?.forma || '')}
     ${campo('Como é', segmento('tipo', [[TIPOS.avista, 'Única'], [TIPOS.parcelado, 'Parcelada'], [TIPOS.fixa, 'Fixa mensal']], tipo))}
@@ -255,6 +256,13 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
     ${editando && tipo !== TIPOS.avista ? html`<p class="dica suave pequeno" data-mes-fixo>${icone('calendario', 14)} O vencimento fica em ${nomeMes(estado.mes)} de ${estado.ano}, o mês que você está vendo.</p>` : ''}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${editando ? 'Salvar alterações' : 'Salvar'}</button></div>
   </form>`;
+}
+
+/** "Para quem": pessoa, pet ou a casa. Os nomes já usados viram atalhos. */
+function blocoPara(dados, atual = '') {
+  const nomes = [...new Set([...(dados.lancamentos || [])].reverse().map((l) => l.para).filter(Boolean))].slice(0, 6);
+  return html`${campo('Para quem (opcional)', html`<input name="para" value="${atual}" placeholder="Ex.: Ana, Rex, a casa" autocomplete="off" maxlength="30">`)}
+    ${nomes.length ? html`<div class="para-nomes">${nomes.map((n) => html`<button type="button" data-para="${n}">${n}</button>`)}</div>` : ''}`;
 }
 
 /** Os meses de uma fixa que já venceram até hoje (AAAAMM), do primeiro em diante. */
@@ -585,6 +593,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
         } });
         return;
       }
+      const para = e.target.closest('[data-para]')?.dataset.para;
+      if (para) form.elements.para.value = para;
       const marca = e.target.closest('[data-marca]')?.dataset.marca;
       if (marca) { form.elements.descricao.value = marca; atualizarVisiveis(form, dados); }
       const paga = e.target.closest('[data-paga]');
@@ -680,6 +690,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     const linhas = transferencia ? [['De', lado('origemId')], ['Para', lado('destinoId')], ['Data', isoParaBR(el.data.value)]] : [
       ['Descrição', el.descricao.value.trim()],
       ...(el.loja?.value.trim() ? [['Loja', el.loja.value.trim()]] : []),
+      ...(el.para?.value.trim() ? [['Para quem', el.para.value.trim()]] : []),
       ['Categoria', [el.categoria.value, el.subcategoria.value].filter(Boolean).join(' · ')],
       ...(forma ? [['Forma', FORMAS[forma]]] : []),
       ['Conta', el.cartaoId?.value ? escolhido('cartaoId') : escolhido('contaId')],
