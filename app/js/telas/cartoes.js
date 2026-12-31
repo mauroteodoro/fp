@@ -20,9 +20,10 @@ import { nomeMes, dataBR } from '../motor/datas.js';
 import { ehCofrinho } from '../motor/contas.js';
 import { semAcento } from '../motor/busca.js';
 import { gravarRaiz, gravarMudancas } from '../dados/gravacao.js';
+import { abrirQualCartao } from './qualcartao.js';
 
 /** "Nubank Ultravioleta", o nome do cartão. */
-const nomeDoCartao = (dados, c) => [nomeDoBanco(contaDe(dados, c)), nomeDoModelo(bancoDe(dados, c), c.estilo, c.tipo)].filter(Boolean).join(' ');
+export const nomeDoCartao = (dados, c) => [nomeDoBanco(contaDe(dados, c)), nomeDoModelo(bancoDe(dados, c), c.estilo, c.tipo)].filter(Boolean).join(' ');
 
 const SITUACAO = { vazia: 'Sem compras', aberta: 'Aberta', fechada: 'Fechada', atrasada: 'Atrasada', paga: 'Paga' };
 
@@ -379,6 +380,7 @@ export function telaCartoes(dados) {
       <span class="cc-ordem__acoes">${cartoes.length > 1 ? html`<button type="button" class="ini-mais" data-ordem="iniciar">${icone('ordenar', 16)}<span class="rot">Ordenar</span></button>` : ''}
       <button type="button" class="ini-mais" data-novo-cartao="">${icone('mais', 16)}<span class="rot">Cartão</span></button></span></header>
     ${cartoes.length ? html`
+      <button type="button" class="botao botao--vidro qc__abrir" data-qual>${icone('cartao', 18)}<span class="rot">Qual cartão usar?</span></button>
       <div class="col"><div class="lq" data-leque>${cartoes.map((c) => html`<div class="lq-c" role="button" tabindex="0" aria-expanded="false" aria-label="${`Cartão ${c.apelido || nomeDoCartao(dados, c)}, final ${c.final}`}">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}</div>
       <p class="lq-legenda" data-legenda aria-live="polite"></p></div>
       <div class="col col--b"><div data-abaixo></div></div>`
@@ -427,6 +429,7 @@ export function montarCartoes(alvo, dados) {
     else { abaixo(false); legenda(null); }
   }
   raiz.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-qual]')) { abrirQualCartao(dados, (c) => c.apelido || nomeDoCartao(dados, c)); return; }
     const o = e.target.closest('[data-ordem],[data-mover-cartao]');
     if (o) {
       const acao = o.dataset.ordem;
