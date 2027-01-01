@@ -122,7 +122,8 @@ const detalhesDe = (banco, estilo, tipo) => {
   return tipo === 'debito' && d.debito ? { ...d, ...d.debito } : d;
 };
 /** O cartão de verdade é lido em pé? */
-export const emPe = (banco, estilo, tipo) => !!VAGAS[`${banco}-${detalhesDe(banco, estilo, tipo).arte}`]?.[0];
+/** O desenho de verdade é em pé? O que não é aparece girado. */
+const desenhadoEmPe = (banco, estilo, tipo) => !!VAGAS[`${banco}-${detalhesDe(banco, estilo, tipo).arte}`]?.[0];
 
 /** Nome do modelo escolhido ("Prime", "Gold"); '' se o banco só tem um. No débito, sem o nível do crédito. */
 export const nomeDoModelo = (banco, estilo, tipo) => {
@@ -243,7 +244,10 @@ export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = 
   const banco = bancoDoCartao(c, conta);
   const d = detalhesDe(banco, c.estilo, c.tipo);
   if (d.arte) {
-    return html`<span class="cc cc--${emPe(banco, c.estilo, c.tipo) ? 'pe' : 'deitado'} cc--${banco} cc--arte ${d.claro ? 'cc--claro' : ''} ${classe}" style="--atraso:${atraso}ms"><span class="cc__face" style="background:${BASES[`${banco}-${d.arte}`]}">${desenhoDoCartao(banco, c, d, dono)}</span></span>`;
+    const pe = desenhadoEmPe(banco, c.estilo, c.tipo);
+    const peca = (extra) => html`<span class="cc cc--${pe ? 'pe' : 'deitado'} cc--${banco} cc--arte ${d.claro ? 'cc--claro' : ''} ${extra}" style="--atraso:${atraso}ms"><span class="cc__face" style="background:${BASES[`${banco}-${d.arte}`]}">${desenhoDoCartao(banco, c, d, dono)}</span></span>`;
+    // todos aparecem em pé (pedido de 01/jan/2027): o que é deitado só gira, com tudo escrito como no de verdade
+    return pe ? peca(classe) : html`<span class="cc cc--em-pe cc--virado ${classe}" style="--atraso:${atraso}ms">${peca('')}</span>`;
   }
   const marca = COR_MARCA[banco];
   return html`<span class="cc cc--deitado cc--generico cc--${marca ? 'marca' : c.cor || 'grafite'} ${classe}" style="--atraso:${atraso}ms"><span class="cc__face" ${marca ? html`style="${naCorDaMarca(banco)}"` : ''}>

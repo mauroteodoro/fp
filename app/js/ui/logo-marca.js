@@ -5,7 +5,7 @@ import { icone } from './icones.js';
 import { bancoValido } from './selo.js';
 import { BANCOS, logoDoBanco } from '../dados/bancos.js';
 import { iconeDaCategoria, iconeDaSubcategoria } from '../dados/categorias.js';
-import { COM_LOGO, CHEIAS_DE_COR, REDONDAS_DE_MARCA, COR_DA_MARCA, MARCAS_DE_UMA_COR, MARCAS_ESCURAS } from '../dados/logos.js';
+import { COM_LOGO, CHEIAS_DE_COR, REDONDAS_DE_MARCA, COR_DA_MARCA, MARCAS_DE_UMA_COR, MARCAS_ESCURAS, SOMEM_NO_CLARO, SOMEM_NO_ESCURO } from '../dados/logos.js';
 import { marcaDoLancamento } from '../motor/marcas-lancamento.js';
 
 export const logoDaMarca = (id) => (COM_LOGO.has(id) ? `../assets/marcas/${id}.webp` : null);
@@ -21,7 +21,7 @@ const banco = (conta) => {
   return html`<span class="logo-par__um">${src ? html`<img src="${src}" alt="" decoding="async">` : icone(id ? BANCOS[id]?.icone || 'carteira' : 'pessoa', 13)}</span>`;
 };
 
-const classeDaMarca = (id) => `${REDONDAS_DE_MARCA.has(id) ? 'logo-item--redondo' : ''} ${MARCAS_DE_UMA_COR.has(id) ? 'logo-item--uma' : ''} ${MARCAS_ESCURAS.has(id) ? 'logo-item--escuro' : ''}`;
+const classeDaMarca = (id) => `${REDONDAS_DE_MARCA.has(id) ? 'logo-item--redondo' : ''} ${MARCAS_DE_UMA_COR.has(id) ? 'logo-item--uma' : ''} ${MARCAS_ESCURAS.has(id) ? 'logo-item--escuro' : ''} ${SOMEM_NO_CLARO.has(id) ? 'logo-item--some-claro' : ''} ${SOMEM_NO_ESCURO.has(id) ? 'logo-item--some-escuro' : ''}`;
 /** O fundo da capa na cor de quem cobra; sem marca ou sem cor própria, nada (fica o cinza). */
 export function fundoDaMarca(l) {
   const id = marcaDoLancamento(l)?.id, cor = COR_DA_MARCA[id] || (MARCAS_ESCURAS.has(id) ? '3a3d44' : '');
@@ -30,7 +30,7 @@ export function fundoDaMarca(l) {
 }
 
 /** O logo de uma empresa que com certeza tem um (COM_LOGO). */
-export const logoDaEmpresa = (id) => comImagem(logoDaMarca(id), '', CHEIAS_DE_COR.has(id));
+export const logoDaEmpresa = (id) => comImagem(logoDaMarca(id), '', CHEIAS_DE_COR.has(id), classeDaMarca(id));
 
 /** De onde sai e para onde vai: o par da transferência ou, se ele não existir, o nome guardado na subcategoria. */
 function contasDaTransferencia(l, { contas, lancamentos = [] }) {
@@ -54,5 +54,5 @@ export function logoDoLancamento(l, dados, categorias) {
 /** O logo de um papel da Bolsa. Sem logo, as duas primeiras letras do código. */
 export function logoDoPapel(src, codigo) {
   const letras = html`<b>${codigo.slice(0, 2)}</b>`;
-  return src ? comImagem(src, letras, src.startsWith('../logo/')) : html`<span class="logo-item logo-item--sem" aria-hidden="true"><span class="logo-item__reserva">${letras}</span></span>`;
+  return src ? comImagem(src, letras, src.startsWith('../logo/'), 'logo-item--caixa') : html`<span class="logo-item logo-item--sem" aria-hidden="true"><span class="logo-item__reserva">${letras}</span></span>`;
 }

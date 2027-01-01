@@ -14,7 +14,7 @@ import { ligarPaginas } from '../ui/paginar.js';
 import { topoFolha, folhaForm, campoTexto, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido, selo } from '../ui/selo.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
-import { cartaoVisual, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo, preCarregarCartoes, emPe, legendaDoCartao, soDebito, semCartao } from '../ui/cartao-visual.js';
+import { cartaoVisual, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo, preCarregarCartoes, legendaDoCartao, soDebito, semCartao } from '../ui/cartao-visual.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, quebraDoUsado, contaDoCartao, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero, formatarMoeda } from '../motor/dinheiro.js';
@@ -443,7 +443,7 @@ export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
     sair: () => folha.fechar(),
   });
   const corpo = () => html`${topoFolha(cartao.apelido || nomeDoCartao(dados, cartao))}
-    <div class="cc-topo">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados), classe: `cc--parado${ehEmPe(dados, cartao) ? '' : ' cc-topo__deitado'}` })}<div><span class="cc-tag">${cartao.tipo === 'credito' ? 'Crédito' : 'Débito'}</span><p class="cc-legenda">${legendaDoCartao(cartao).split(' · ')[0]}</p></div></div>
+    <div class="cc-topo">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados), classe: 'cc--parado' })}<div><span class="cc-tag">${cartao.tipo === 'credito' ? 'Crédito' : 'Débito'}</span><p class="cc-legenda">${legendaDoCartao(cartao).split(' · ')[0]}</p></div></div>
     <div class="cc-aberto">${controle.miolo()}</div>`;
   folha = abrirFolha(corpo(), { rotulo: `Cartão final ${cartao.final}`, sobre, aoClicar: (e, fl) => controle.clicar(e, fl.corpo) });
   passarFaturas(folha.corpo);
@@ -466,13 +466,12 @@ function fatosDoCartao(dados, c) {
 
 /** A conta que paga de verdade: num cartão sem conta no banco dele, é outra. */
 const deOndeSai = (dados, c) => { const nome = dados.contas.find((x) => x.id === c.contaId)?.nome; return nome ? `da conta ${nome}` : 'da conta'; };
-const ehEmPe = (dados, c) => emPe(bancoDe(dados, c), c.estilo, c.tipo);
-/** Um cartão como o de verdade: o deitado com os números embaixo, o em pé com os números ao lado. */
+/** Um cartão em pé, com os números ao lado. */
 function fichaDoCartao(dados, c, { solto = false } = {}) {
   const nome = nomeDoCartao(dados, c);
   const corpo = html`<span class="cc-ficha__arte">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</span>
     <span class="cc-item__nome"><b>${c.apelido || nome}</b><small>${c.apelido ? `${nome} ` : ''}${legendaDoCartao(c)}</small></span>`;
-  const forma = ehEmPe(dados, c) ? 'cc-ficha--pe' : 'cc-ficha--deitado';
+  const forma = 'cc-ficha--pe';
   if (solto) return html`<div class="cc-ficha ${forma}">${corpo}</div>`;
   return html`<li><div class="cc-ficha ${forma} cc-item" role="button" tabindex="0" data-cartao="${c.id}" aria-label="${`Abrir o cartão ${c.apelido || nome}, final ${c.final}`}">${corpo}<div class="cc-ficha__fatos">${fatosDoCartao(dados, c)}</div></div></li>`;
 }
@@ -489,13 +488,20 @@ function telaOrdem(dados, ordem) {
   </section>`;
 }
 
+/** Os cartões abertos na mão, em leque: entram fechados e se abrem. Tocar num deles abre o cartão. */
+function leque(dados, cartoes) {
+  const mao = cartoes.slice(0, 5), meio = (mao.length - 1) / 2;
+  // o primeiro da ordem fica na frente, à direita, como o de cima de um baralho aberto
+  return html`<div class="cc-leque" style="--abre:${mao.length > 3 ? 13 : 16}deg" aria-hidden="true">${[...mao].reverse().map((c, i) => html`<button type="button" tabindex="-1" class="cc-leque__um" data-cartao="${c.id}" style="--p:${i - meio};--i:${i}">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</button>`)}</div>`;
+}
+
 export function telaCartoes(dados) {
   const cartoes = dados.cartoes || [];
   return html`<section class="extrato cartoes">
     <header class="extrato__topo"><h1 class="extrato__titulo">Cartões</h1>
       <span class="cc-ordem__acoes">${cartoes.length > 1 ? html`<button type="button" class="ini-mais" data-ordem="iniciar">${icone('ordenar', 16)}<span class="rot">Ordenar</span></button>` : ''}
       <button type="button" class="ini-mais" data-novo-cartao="">${icone('mais', 16)}<span class="rot">Cartão</span></button></span></header>
-    ${cartoes.length ? html`
+    ${cartoes.length ? html`${cartoes.length > 1 ? leque(dados, cartoes) : ''}
       <button type="button" class="botao botao--vidro qc__abrir" data-qual>${icone('cartao', 18)}<span class="rot">Qual cartão usar?</span></button>
       ${cartoes.length === 1 ? html`<div class="cc-um">${fichaDoCartao(dados, cartoes[0], { solto: true })}<div data-abaixo></div></div>`
       : html`<ul class="cc-mesa">${cartoes.map((c) => fichaDoCartao(dados, c))}</ul>`}`

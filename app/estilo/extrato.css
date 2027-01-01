@@ -164,5 +164,3 @@
 .ext-porque > .ic { flex: none; color: var(--texto-2); }
 
 /* O logo com folga dentro do círculo */
-.ext-linha .logo-item:not(.logo-item--sem) img { width: 54%; height: 54%; }
-.ext-linha .logo-item--cheio:not(.logo-item--sem) img { width: 64%; height: 64%; border-radius: 22%; }

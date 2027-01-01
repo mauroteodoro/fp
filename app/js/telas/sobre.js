@@ -1,5 +1,7 @@
 // Sobre o Vard: para que serve o app e de onde vem o nome (texto do Mauro).
-import { html, montar } from '../ui/dom.js';
+import { html, montar, avisar, seguro } from '../ui/dom.js';
+import { participa } from '../dados/pesquisa.js';
+import { usoAceito, responderUso } from '../dados/uso.js';
 import { icone } from '../ui/icones.js';
 import { dobra } from '../ui/dobra.js';
 import { conjunto } from '../ui/marca.js';
@@ -31,12 +33,31 @@ export const conteudoSobre = () => html`
     <p>O símbolo do app junta as duas coisas: três pedras empilhadas que formam o V de Vard e, no mesmo desenho, o alfinete que marca o lugar no mapa.</p></div>
   </div>`;
 
-export function montarSobre(alvo) {
+const linha = (abre, ic, nome, lado = '') => html`<button type="button" class="conf__linha" ${abre}>${icone(ic, 20)}<span>${nome}</span>${lado}${icone('seta', 16)}</button>`;
+const ir = (href, ic, nome) => html`<a class="conf__linha" href="${href}">${icone(ic, 20)}<span>${nome}</span>${icone('seta', 16)}</a>`;
+
+/** O que é do app, e não uma escolha da pessoa, sai dos Ajustes e fica aqui. */
+const ajuda = (dados) => html`<section class="conf sobre__ajuda">
+    <h2 class="conf__titulo">Ajuda</h2>
+    <div class="conf__grupo">${linha(seguro('data-recado'), 'alerta', 'Problema ou sugestão')}${linha(seguro('data-apresentar'), 'bussola', 'Rever a apresentação')}</div>
+    <h2 class="conf__titulo">Ajudar a melhorar o Vard</h2>
+    <label class="interruptor conf__ia"><span><b>Contar quais telas são usadas</b><small>Mostra a quem faz o Vard quais telas ajudam mais. Não vai seu nome, nenhum valor nem o que você escreve.</small></span><input type="checkbox" data-contagem ${usoAceito(dados) ? 'checked' : ''}><i></i></label>
+    <div class="conf__grupo">${linha(seguro('data-pesquisa'), 'enquete', 'Pesquisa de público', html`<small class="conf__lado">${participa(dados) ? 'Participando' : 'Opcional'}</small>`)}</div>
+    <h2 class="conf__titulo">Regras</h2>
+    <div class="conf__grupo">${ir('#/termos', 'documento', 'Termos de Uso')}${ir('#/privacidade', 'escudo', 'Política de Privacidade')}</div>
+  </section>`;
+
+export function montarSobre(alvo, dados) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
   montar(raiz, html`<section class="extrato">
     <header class="extrato__topo"><h1 class="extrato__titulo">Sobre</h1></header>
     <div class="sobre__marca" aria-hidden="true">${conjunto(240)}</div>
     ${conteudoSobre()}
+    ${ajuda(dados)}
   </section>`);
+  raiz.addEventListener('change', async ({ target: chave }) => {
+    if (!chave.hasAttribute('data-contagem')) return;
+    try { await responderUso(dados, chave.checked); avisar(chave.checked ? 'Pronto, obrigado.' : 'Contagem desligada.', 'sucesso'); } catch (erro) { console.error('Vard: uso', erro); chave.checked = !chave.checked; avisar('Não foi possível salvar. Nada foi alterado.', 'erro'); }
+  });
 }

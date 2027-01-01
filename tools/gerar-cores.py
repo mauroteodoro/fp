@@ -5,7 +5,7 @@ from collections import Counter
 from PIL import Image
 raiz = os.path.join(os.path.dirname(__file__), '..')
 pts_de = lambda im: im.get_flattened_data() if hasattr(im, 'get_flattened_data') else im.getdata()
-cores, redondas, uma_cor, escuras = [], [], [], []
+cores, redondas, uma_cor, escuras, some_claro, some_escuro = [], [], [], [], [], []
 for arq in sorted(glob.glob(f'{raiz}/assets/marcas/*.webp')):
     nome, im = os.path.basename(arq)[:-5], Image.open(arq).convert('RGBA')
     L, A = im.size
@@ -31,6 +31,14 @@ for arq in sorted(glob.glob(f'{raiz}/assets/marcas/*.webp')):
     cantos = all(vazio(x, y) for x in (4, L - 5) for y in (4, A - 5))
     meios = not any(vazio(x, y) for x, y in ((L // 2, 4), (L // 2, A - 5), (4, A // 2), (L - 5, A // 2), (18, 18), (L - 19, 18), (18, A - 19), (L - 19, A - 19)))
     if cantos and meios: redondas.append(nome)
+    # o contorno do desenho: claro demais some no fundo branco, escuro demais some no preto
+    from PIL import ImageFilter
+    alfa = im.getchannel('A').point(lambda a: 255 if a > 150 else 0)
+    from PIL import ImageOps
+    dentro = ImageOps.expand(alfa, 2, 0).filter(ImageFilter.MinFilter(5)).crop((2, 2, L + 2, A + 2))
+    beira = [p[:3] for p, a, d in zip(pts_de(im), pts_de(alfa), pts_de(dentro)) if a and not d]
+    if sum(min(p) > 215 for p in beira) > len(beira) * .3: some_claro.append(nome)
+    if sum(max(p) < 75 for p in beira) > len(beira) * .3: some_escuro.append(nome)
 with open(f'{raiz}/app/js/dados/logos-cores.js', 'w') as f:
     f.write("// Gerado por tools/gerar-cores.py: a cor principal de cada logo de assets/marcas e os logos redondos.\n")
-    f.write(f"export const CORES = '{' '.join(cores)}';\nexport const REDONDAS = '{' '.join(redondas)}';\nexport const UMA_COR = '{' '.join(uma_cor)}';\nexport const ESCURAS = '{' '.join(escuras)}';\n")
+    f.write(f"export const CORES = '{' '.join(cores)}';\nexport const REDONDAS = '{' '.join(redondas)}';\nexport const UMA_COR = '{' '.join(uma_cor)}';\nexport const ESCURAS = '{' '.join(escuras)}';\nexport const SOME_NO_CLARO = '{' '.join(some_claro)}';\nexport const SOME_NO_ESCURO = '{' '.join(some_escuro)}';\n")
