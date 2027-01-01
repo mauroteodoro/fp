@@ -3,20 +3,17 @@
 // últimas compras. Desenho inspirado no app da PlayStation (aprovado em 01/jan/2027).
 import { html } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { valor, valoresOcultos } from '../ui/valores.js';
-import { selo, bancoValido } from '../ui/selo.js';
+import { valor } from '../ui/valores.js';
 import { cartaoVisual, fundoDoCartao } from '../ui/cartao-visual.js';
-import { logoDoLancamento } from '../ui/logo-marca.js';
-import { listaDeCategorias, iconeDaCategoria } from '../dados/categorias.js';
+import { logoDoLancamento, fundoDaMarca } from '../ui/logo-marca.js';
+import { listaDeCategorias } from '../dados/categorias.js';
 import { faturaDoMes, faturaAtual, contaDoCartao } from '../motor/cartoes.js';
-import { ehAssinatura } from '../motor/assinaturas.js';
 import { aVencer, quandoVence } from '../motor/vencimentos.js';
 import { extratoDoMes } from '../motor/extrato.js';
-import { resumoDoMes, porCategoria } from '../motor/analise.js';
 import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { parcelasEmAberto } from './painel-resumo.js';
-import { contasDaVez, avisosIgnorados } from './vencendo.js';
+import { avisosIgnorados } from './vencendo.js';
 
 const centavos = (n) => Math.round(n * 100) / 100;
 const dia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -35,9 +32,9 @@ function faturaEmFoco(dados, cartao, hoje) {
 }
 
 /** Um aviso: a capa com duas etiquetas e a frase embaixo. */
-const aviso = ({ toque, fundo = '', capa, tipo, quando, atrasado, lado, texto }) => html`<li><button type="button" class="olho" ${toque}>
-    <span class="olho__capa" ${fundo ? html`style="background:${fundo}"` : ''}>${capa}<span class="olho__etq">${tipo}</span>${quando ? html`<span class="olho__etq olho__etq--dir ${atrasado ? 'olho__etq--atraso' : ''}">${quando}</span>` : ''}</span>
-    <span class="olho__pe">${lado}<span class="olho__texto">${texto}</span></span></button></li>`;
+const aviso = ({ toque, fundo = '', capa, quando, atrasado, nome, quanto }) => html`<li><button type="button" class="olho" ${toque}>
+    <span class="olho__capa ${fundo ? '' : 'olho__capa--lisa'}" ${fundo ? html`style="background:${fundo}"` : ''}>${capa}${quando ? html`<span class="olho__etq ${atrasado ? 'olho__etq--atraso' : ''}">${quando}</span>` : ''}</span>
+    <span class="olho__pe"><span class="olho__nome">${nome}</span><b>${valor(quanto)}</b></span></button></li>`;
 
 export function blocoOlho(dados, livre, hoje) {
   const categorias = listaDeCategorias(dados);
@@ -48,44 +45,35 @@ export function blocoOlho(dados, livre, hoje) {
   const todos = [...faturas, ...contas].sort((a, b) => a.data - b.data);
   const parcelas = parcelasEmAberto(dados);
   if (!todos.length && !parcelas.length) return '';
-  let soma = 0;
   const avisos = todos.map((x) => {
-    soma += x.valor;
     const dias = diasAte(x.data, hoje), atrasado = dias < 0;
     const quando = atrasado ? Maiuscula(quandoVence(dias)) : dias === 0 ? 'Hoje' : dias === 1 ? 'Amanhã' : `Vence em ${dias} dias`;
     // a conta atrasada vem antes de tudo; depois, a fatura dos próximos 15 dias passa na frente das contas
     const lugar = atrasado ? dias - 1000 : x.c && dias <= ADIANTE_FATURA ? dias - ADIANTE_FATURA - 1 : dias;
-    // só diz que cobre quando cobre esta e todas as que vencem antes dela
-    const cobre = !valoresOcultos() && soma <= livre + 0.005 ? ' Seu dinheiro cobre.' : '';
     if (x.c) {
       const conta = contaDoCartao(dados, x.c);
       return { lugar, peca: aviso({
         toque: html`data-cartao="${x.c.id}"`, fundo: fundoDoCartao(x.c, conta), capa: cartaoVisual(x.c, conta, { classe: 'cc--parado olho__cartao' }),
-        tipo: 'Fatura', quando, atrasado, lado: selo(conta ? bancoValido(conta) : 'outros'),
-        texto: html`A fatura ${x.c.apelido ? html`do ${x.c.apelido} ` : ''}é de <b>${valor(x.valor)}</b>.${cobre}`,
+        quando, atrasado, nome: `Fatura ${x.c.apelido || conta?.nome || ''}`.trim(), quanto: x.valor,
       }) };
     }
     const l = dados.lancamentos.find((y) => String(y.id) === String(x.id)) || {};
     const logo = logoDoLancamento(l, dados, categorias);
     return { lugar, peca: aviso({
-      toque: html`data-aviso-de="${x.id}" data-mes-de="${x.data.getFullYear() * 12 + x.data.getMonth()}"`, capa: html`<span class="capa capa--g">${logo}</span>`,
-      tipo: ehAssinatura(l) ? 'Assinatura' : 'Conta', quando, atrasado, lado: logo,
-      texto: html`<b>${x.nome}</b>: ${valor(x.valor)}.${cobre}`,
+      toque: html`data-aviso-de="${x.id}" data-mes-de="${x.data.getFullYear() * 12 + x.data.getMonth()}"`, fundo: fundoDaMarca(l), capa: html`<span class="capa capa--g">${logo}</span>`,
+      quando, atrasado, nome: x.nome, quanto: x.valor,
     }) };
   });
   const itens = avisos.sort((a, b) => a.lugar - b.lugar).map((a) => a.peca);
   if (parcelas.length) {
     itens.push(aviso({
       toque: html`data-parcelas`, capa: html`<span class="capa capa--g"><span class="logo-item logo-item--sem"><span class="logo-item__reserva">${icone('repetir', 30)}</span></span></span>`,
-      tipo: 'Parcelas', quando: `${parcelas.length} a pagar`, lado: html`<span class="logo-item logo-item--sem"><span class="logo-item__reserva">${icone('repetir', 18)}</span></span>`,
-      texto: html`Ainda faltam <b>${valor(centavos(parcelas.reduce((s, l) => s + paraNumero(l.valor), 0)))}</b> em parcelas.`,
+      quando: `${parcelas.length} a pagar`, nome: 'Parcelas', quanto: centavos(parcelas.reduce((s, l) => s + paraNumero(l.valor), 0)),
     }));
   }
-  const aPagar = contasDaVez(dados, hoje).length;
   return html`
   <section class="ini-secao ini-olho">
-    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Fique de olho</h2>
-      ${aPagar ? html`<button type="button" class="ini-olho__contas" data-vencendo><b>${aPagar} ${aPagar === 1 ? 'conta' : 'contas'}</b> para pagar${icone('seta', 14)}</button>` : ''}</header>
+    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Fique de olho</h2></header>
     <ul class="olho-fila" ${itens.length === 1 ? html`data-um` : ''}>${itens}</ul>
   </section>`;
 }
@@ -113,19 +101,12 @@ export function blocoRecentes(dados, hoje, quantas = 3) {
     .sort((a, b) => b.d - a.d).slice(0, quantas);
   if (!lista.length) return '';
   const categorias = listaDeCategorias(dados);
-  const doMes = porCategoria(resumoDoMes(dados, hoje.getFullYear(), hoje.getMonth(), hoje).saidas);
-  const jaDita = new Set();
   return html`
   <section class="ini-secao ini-recentes">
     <header class="ini-secao__topo ini-secao__topo--mes"><h2>Gastos recentes</h2></header>
     <ul class="recentes">${lista.map(({ l, d }) => {
-      const g = doMes.find((x) => x.nome === (l.categoria || 'Outros'));
-      const mostra = g && !jaDita.has(g.nome) && jaDita.add(g.nome);
-      return html`<li class="jogo">
-        <button type="button" class="jogo__alto" data-aviso-de="${l.id}" data-mes-de="${l._data.getFullYear() * 12 + l._data.getMonth()}"><span class="capa">${logoDoLancamento(l, dados, categorias)}</span>
-          <span class="jogo__nome"><b>${l.descricao || 'Sem descrição'}</b><small>${quandoFoi(d, hoje)}</small></span><b class="jogo__valor">${valor(Math.abs(l._valor))}</b></button>
-        ${mostra ? html`<a class="jogo__pe" href="#/analise/mes">${icone(iconeDaCategoria(categorias.find((c) => c.nome === g.nome) || g.nome), 24)}<span><b>${g.nome}</b><small>${valor(g.valor)} no mês</small></span>${icone('seta', 18)}</a>` : ''}
-      </li>`;
+      return html`<li><button type="button" class="recente" data-aviso-de="${l.id}" data-mes-de="${l._data.getFullYear() * 12 + l._data.getMonth()}"><span class="capa">${logoDoLancamento(l, dados, categorias)}</span>
+          <span class="recente__nome">${l.descricao || 'Sem descrição'}<small>${quandoFoi(d, hoje)}</small></span><b>${valor(Math.abs(l._valor))}</b></button></li>`;
     })}</ul>
   </section>`;
 }

@@ -46,3 +46,7 @@
 .botao-tema span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--texto-3); transition: background-color .3s, color .3s; }
 .botao-tema svg { display: block; }
 [data-tema="claro"] .botao-tema__sol, [data-tema="escuro"] .botao-tema__lua { background: var(--sutil-forte); color: var(--texto); }
+
+/* No celular, o alto só tem a busca e o olho; o tema fica em Ajustes */
+@media (max-width: 1023px) { .cabecalho .botao-tema { display: none; } }
+.cabecalho .botao-redondo { color: var(--texto-2); }

@@ -28,6 +28,7 @@ import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarAssinaturas } from './telas/assinaturas.js';
 import { montarDocumentos } from './telas/documentos.js';
+import { abrirMais as janelaMais } from './telas/mais.js';
 import { montarPotes } from './telas/potes.js';
 import { montarViagem } from './telas/viagem.js';
 import { montarRateio } from './telas/rateio.js';
@@ -70,7 +71,7 @@ import { ligarBloqueio, esquecerBloqueio, recriarPin } from './ui/bloqueio.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { ligarVoltarDoAndroid } from './ui/voltar-android.js';
 import { abrirEntrada, marcarApresentar, faltaApresentar } from './telas/entrada.js';
-import { conviteInstalar, dispensarInstalar, abrirInstalar } from './telas/instalar.js';
+import { conviteInstalar, dispensarInstalar, abrirInstalar, conviteIcone, dispensarIcone, abrirIconeNovo } from './telas/instalar.js';
 import { paginaPronta, fimDaAbertura, surgir } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
@@ -161,29 +162,10 @@ function barra(atual) {
     ${doLado(['ajustes', 'ajustes'])}</nav>`;
 }
 
-/** O que não cabe na barra. O que é do app fica em Ajustes; o que é da pessoa, no Perfil. */
+/** O que não cabe na barra (telas/mais.js). */
 function abrirMais() {
   contar('tela.mais');
-  // no computador, o que já está no menu do lado não se repete aqui (estilo/barras.css)
-  const noLado = (ir) => (NO_LADO.some(([x]) => x === ir) || ir === 'ajustes' ? ' mais__item--no-lado' : '');
-  const tile = (ir, ic, nome) => html`<button type="button" class="mais__item${noLado(ir)}" data-ir="${ir}"><span class="mais__ic" aria-hidden="true">${icone(ic, 20)}</span><span>${nome}</span></button>`;
-  const grupo = (nome, itens) => html`<section class="mais__grupo${itens.every(([ir]) => noLado(ir)) ? ' mais__grupo--no-lado' : ''}"><h3>${nome}</h3><div class="mais">${itens.map((x) => tile(...x))}</div></section>`;
-  const folha = abrirFolha(html`${topoFolha('Mais')}
-    ${grupo('Planejar', [['calendario', 'calendario', 'Calendário'], ['metas', 'alvo', 'Metas'], ['potes', 'potes', 'Potes']])}
-    ${grupo('Acompanhar', [['analise', 'pizza', 'Análise'], ['investimentos', 'investir', 'Mercado financeiro'], ['importar', 'importar', 'Importar']])}
-    ${grupo('Organizar', [['contas', 'l-landmark', 'Contas'], ['cartoes', 'cartao', 'Cartões'], ['assinaturas', 'repetir', 'Assinaturas'], ['documentos', 'documento', 'Documentos']])}
-    ${grupo('Com outras pessoas', [['casa', 'casa', 'Casa'], ['rateio', 'l-hand-coins', 'Rateio'], ['viagem', 'mala', 'Viagem']])}
-    ${grupo('Extras', [['conquistas', 'medalha', 'Conquistas'], ['comunidade', 'pessoas', 'Comunidade']])}
-    <div class="mais mais--fim">${tile('ajustes', 'ajustes', 'Ajustes')}<button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 22)}</span><span>Assistente</span></button></div>`, {
-    rotulo: 'Mais',
-    aoClicar: (e) => {
-      const b = e.target.closest('.mais__item');
-      if (!b) return;
-      if (b.hasAttribute('data-assistente-mais')) { contar('tela.assistente'); conversar({ sobre: true }); return; }
-      fecharFolha(true); // indo para outra tela, a janela sai na hora: esmaecendo, ficava por cima dela
-      location.hash = `#/${b.dataset.ir}`;
-    },
-  });
+  janelaMais(dadosAtuais, { assistente: () => conversar({ sobre: true }) });
 }
 
 /** Põe, atualiza ou tira só o aviso do banco: refazer a Carteira inteira por ele piscava a tela na abertura. */
@@ -252,7 +234,7 @@ function mostrarTela() {
   else if (atual === 'notificacoes' && !ehAndroid()) montarNotificacoes(caixa, dadosAtuais);
   else if (atual === 'notificacoes') montarConfiguracoes(caixa, dadosAtuais, { sair }); // ler o aviso do banco é só do iPhone
   else if (atual === 'comunidade') montarComunidade(caixa);
-  else if (atual === 'sobre') montarSobre(caixa);
+  else if (atual === 'sobre') montarSobre(caixa, dadosAtuais);
   else if (atual === 'termos' || atual === 'privacidade') montarLegal(caixa, atual, dadosAtuais);
   else if (atual === 'ajustes') montarConfiguracoes(caixa, dadosAtuais, { sair });
   else if (atual === 'perfil') {
@@ -264,7 +246,7 @@ function mostrarTela() {
     porAviso(caixa);
     numeroNoIcone(dadosAtuais, quantasChegaram(dadosAtuais));
     // um aviso por vez: as notificações do banco, depois pôr na tela inicial, depois a pesquisa
-    const convite = !caixa.querySelector(':scope > .cheg-aviso') && (conviteInstalar(dadosAtuais) || convitePesquisa(dadosAtuais) || conviteUso(dadosAtuais));
+    const convite = !caixa.querySelector(':scope > .cheg-aviso') && (conviteIcone() || conviteInstalar(dadosAtuais) || convitePesquisa(dadosAtuais) || conviteUso(dadosAtuais));
     if (convite) caixa.insertAdjacentHTML('afterbegin', convite.__html);
   }
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
@@ -359,6 +341,8 @@ norte.addEventListener('click', (e) => {
   if (e.target.closest('[data-assistente]')) { if (!document.querySelector('.folha--conversa')) { contar('tela.assistente'); conversar(); } return; }
   if (e.target.closest('[data-chegadas]')) { abrirChegadas(dadosAtuais, { aoMudar: refazerTela }); return; }
   if (e.target.closest('[data-apresentar]')) { abrirEntrada({ rever: true }); return; }
+  if (e.target.closest('[data-icone-como]')) { abrirIconeNovo(); return; }
+  if (e.target.closest('[data-icone-nao]')) { dispensarIcone(); refazerTela(); return; }
   if (e.target.closest('[data-instalar-nao]')) { dispensarInstalar(); refazerTela(); return; }
   if (e.target.closest('[data-instalar-nunca]')) { dispensarInstalar(true); refazerTela(); return; }
   if (e.target.closest('[data-instalar]')) { abrirInstalar({ aoInstalar: () => { dispensarInstalar(true); refazerTela(); } }); return; }

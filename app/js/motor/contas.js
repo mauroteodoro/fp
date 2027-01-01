@@ -69,6 +69,15 @@ export function contasPorBanco(contas, saldos) {
   return [...grupos.values()].map((g) => ({ ...g, total: r(g.total), livre: r(g.livre), guardado: r(g.guardado) }));
 }
 
+/** Os bancos na ordem da tela: do maior saldo para o menor, com os zerados no fim; ou na que a pessoa arrumou (`minha`, lista de bancos). */
+export function ordenarBancos(grupos, minha) {
+  const zerado = (g) => Math.abs(g.total) < 0.005;
+  const sozinha = [...grupos].sort((a, b) => zerado(a) - zerado(b) || b.total - a.total);
+  if (!minha?.length) return sozinha;
+  const lugar = (g) => { const i = minha.indexOf(g.banco); return i < 0 ? Infinity : i; };
+  return sozinha.sort((a, b) => (lugar(a) === lugar(b) ? 0 : lugar(a) - lugar(b)));
+}
+
 /** Apagar conta: os lançamentos dela continuam existindo. Precisa sobrar pelo menos uma. */
 export function podeApagarConta(contas) {
   return contas.length > 1 ? null : 'Você precisa ter pelo menos uma conta.';

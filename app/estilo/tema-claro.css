@@ -3,10 +3,10 @@
 :root[data-tema="claro"] {
   color-scheme: light;
   --noite: #FFFFFF;
-  --azul: #121314;
-  --azul-claro: #121314;
-  --azul-escuro: #121314;
-  --marca: #121314;
+  --azul: #2C2F36;
+  --azul-claro: #2C2F36;
+  --azul-escuro: #2C2F36;
+  --marca: #2C2F36;
   --gelo: #3A3D43;
   --acento-rgb: 18,19,20;
   --ganho: #14834F;
@@ -16,8 +16,8 @@
   --perda-rgb: 210,58,46;
   --atencao-rgb: 154,98,0;
 
-  --texto: #121314;
-  --texto-2: #63656C;
+  --texto: #2C2F36;
+  --texto-2: #6A6D75;
   --texto-3: #9A9CA3;
 
   --cartao: #F4F5F8;
@@ -33,7 +33,7 @@
   --campo: #FFFFFF;
   --folha: #FFFFFF;
   --forte: #000000;
-  --tinta: #121314;
+  --tinta: #2C2F36;
   --sobre-tinta: #FFFFFF;
   --sombra: rgba(18,19,20,.18);
   --sombra-cartao: 0 2px 12px rgba(0,0,0,.13);
@@ -42,8 +42,8 @@
   --aba: #DDDEE2;
   --fio-barra: #DCDDE2;
 
-  --destaque: #121314;
-  --chave-on: #121314;
+  --destaque: #2C2F36;
+  --chave-on: #2C2F36;
   --chave-botao: #FFFFFF;
   --chave-off: #D3D5DA;
   --sobre-destaque: #FFFFFF;

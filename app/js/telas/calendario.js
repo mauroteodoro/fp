@@ -7,13 +7,14 @@
 import { ligarPaginas } from '../ui/paginar.js';
 import { html, montar, $, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
+import { logoDoLancamento } from '../ui/logo-marca.js';
 import { valor, valoresOcultos } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
 import { agendaDoMes, agendaDoAno } from '../motor/agenda.js';
 import { prazo } from '../motor/extrato.js';
 import { feriados, CIDADE_PADRAO } from '../motor/calendario.js';
 import { dataISO, nomeMes, nomeMesCurto } from '../motor/datas.js';
-import { iconeDaCategoria, iconeDaSubcategoria, listaDeCategorias } from '../dados/categorias.js';
+import { listaDeCategorias } from '../dados/categorias.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirRecebimento } from './recebimento.js';
 import { abrirLancamento } from './lancamento.js';
@@ -96,11 +97,11 @@ function linha(l, dados, categorias) {
     conta,
     l.totalParcelas ? `${l.parcelaAtual}/${l.totalParcelas}` : null,
   ].filter(Boolean).join(' · ');
-  const desenho = l._transferencia ? 'transferir' : l._calculado ? 'dinheiro' : (l.subcategoria ? iconeDaSubcategoria : iconeDaCategoria)(categorias.find((c) => c.nome === l.categoria) || l.categoria, l.subcategoria);
+  const desenho = l._transferencia ? icone('transferir', 20) : l._calculado ? icone('dinheiro', 20) : logoDoLancamento(l, dados, categorias);
   const neutro = l._transferencia || l.isAjuste;
   return html`
   <li><button type="button" class="cal-linha" ${l._tipo === 'media' ? html`data-media` : l._calculado ? html`data-receber="${l._tipo}"` : html`data-abrir="${l.id}"`}>
-    <span class="cal-linha__ic">${icone(desenho, 20)}</span>
+    <span class="cal-linha__ic">${desenho}</span>
     <span class="cal-linha__texto"><b>${l.descricao || 'Sem descrição'}</b>${extras ? html`<small>${extras}</small>` : ''}</span>
     <span class="cal-linha__fim"><b class="${neutro ? '' : l._receita ? 'entra' : 'sai'}">${l._receita ? '+' : '−'}${valor(Math.abs(l._valor))}</b>${
       l._pago ? html`<small class="cal-linha__ok">${icone('pagar', 12)}<span class="rot">${l._receita ? 'Recebido' : 'Pago'}</span></small>`
