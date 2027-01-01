@@ -9,7 +9,7 @@ import { lerDataBR, dataBR, chaveMesCompacta } from '../datas.js';
 import { paraNumero } from '../dinheiro.js';
 import { lancamentosDoMes } from '../mes.js';
 import { ehReceita, estaPagoNoMes, saldoDaConta, valorEfetivado, CONTA_PADRAO } from '../saldos.js';
-import { faturaDoMes, faturaDaCompra } from '../cartoes.js';
+import { faturaDoMes, faturaDaCompra, contaDoCartao } from '../cartoes.js';
 import { ehCofrinho } from '../contas.js';
 import { recebimentosCalculados } from '../holerite.js';
 import { dadosEm } from '../fases.js';
@@ -48,7 +48,7 @@ function ocorrencias(dados, de, ate) {
 export function acharDestino(extrato, dados) {
   if (extrato.tipo === 'cartao') {
     const cs = (dados.cartoes || []).filter((c) => c.tipo === 'credito');
-    const banco = (c) => dados.contas.find((x) => x.id === c.contaId)?.banco;
+    const banco = (c) => contaDoCartao(dados, c)?.banco;
     const doFinal = cs.filter((c) => extrato.finais.includes(c.final));
     const doBanco = cs.filter((c) => extrato.banco && banco(c) === extrato.banco);
     if (doFinal.length) return doFinal.find((c) => doBanco.includes(c))?.id || doFinal[0].id;

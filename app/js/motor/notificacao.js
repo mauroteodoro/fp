@@ -77,6 +77,7 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
   const avisos = tipo === 'duvida' ? [motivo] : !receita && !GASTO.test(t) ? ['Não reconheci esta notificação'] : [];
   const banco = acharBanco(app, texto);
   const contas = dados.contas.filter((c) => c.banco === banco && !ehCofrinho(c));
+  const desteBanco = (c) => (c.banco ? c.banco === banco : contas.some((x) => x.id === c.contaId));
   const final = t.match(/(?:final|terminado em|\*{2,}|•+)\s*(\d{4})\b/)?.[1];
   const cartao = final && (dados.cartoes || []).find((c) => c.final === final);
   const parcelas = t.match(/\b(?:em )?(\d{1,2}) ?(?:x\b|vezes|parcelas)/)?.[1];
@@ -84,12 +85,12 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
   if (receita) forma = '';
   else if (!forma && /\bcompr|\bgastou|\bcartao\b|\bpagou\b/.test(t)) {
     // compra sem dizer como: o único cartão que o banco tem; com mais de um tipo, a pessoa diz
-    const tipos = new Set((dados.cartoes || []).filter((c) => contas.some((x) => x.id === c.contaId)).map((c) => c.tipo));
+    const tipos = new Set((dados.cartoes || []).filter(desteBanco).map((c) => c.tipo));
     forma = tipos.size === 1 ? [...tipos][0] : '';
   }
-  const contaId = cartao?.contaId || contas[0]?.id;
+  const contaId = cartao?.contaId || contas[0]?.id || (dados.cartoes || []).find(desteBanco)?.contaId;
   if (!contaId) avisos.push(banco ? `Você não tem conta ${BANCOS[banco].nome} no Vard` : 'Escolha a conta');
-  const doBanco = (dados.cartoes || []).filter((c) => c.tipo === forma && contas.some((x) => x.id === c.contaId));
+  const doBanco = (dados.cartoes || []).filter((c) => c.tipo === forma && desteBanco(c));
   const usado = cartao || (doBanco.length === 1 ? doBanco[0] : null);
   if (contaId && forma === 'credito' && !usado) avisos.push(doBanco.length ? 'Escolha o cartão' : 'Cadastre este cartão para cair na fatura');
 

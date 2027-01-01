@@ -36,6 +36,18 @@ export function salvarMeta({ id, nome, valor, mes, separacoes, guardado }, metas
   return { metas: lista.sort((a, b) => a.mes.localeCompare(b.mes)) };
 }
 
+/** "viagem em dezembro", "31 de dezembro", "até 03/2028": o mês que o nome já diz, como "2027-12", ou null. */
+export function mesDoNome(nome, hoje = new Date()) {
+  const t = (nome || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const numero = t.match(/\b(?:\d{1,2}\/)?(0?[1-9]|1[0-2])\/(20\d\d)\b/);
+  const m = numero ? numero[1] - 1 : MESES.findIndex((x) => new RegExp(`\\b${x}\\b`).test(t));
+  if (m < 0) return null;
+  const dito = Number(numero?.[2] || t.match(/\b20\d\d\b/)?.[0]);
+  const ano = dito || hoje.getFullYear() + (m < hoje.getMonth() ? 1 : 0);
+  return ano < hoje.getFullYear() || (ano === hoje.getFullYear() && m < hoje.getMonth()) ? null : `${ano}-${String(m + 1).padStart(2, '0')}`;
+}
+
 export const apagarMeta = (id, metas = []) => metas.filter((m) => m.id !== id);
 
 /** Reserva pessoal por mês (0 ou vazio desliga). */

@@ -16,7 +16,7 @@ import { formatarNumero, formatarMoeda, paraNumero } from '../motor/dinheiro.js'
 import { criarLancamento, editarLancamento, converterLancamento, criarTransferencia, dataDaParcela, TIPOS, PERIODICIDADES, TERCEIRO, ultimoMes } from '../motor/lancamentos.js';
 import { dataDoPagamento } from '../motor/acoes.js';
 import { gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
-import { faturaDaCompra, limiteUsado, FORMAS } from '../motor/cartoes.js';
+import { faturaDaCompra, limiteUsado, FORMAS, contaDoCartao } from '../motor/cartoes.js';
 import { pagamentoDeSempre, contasPorUso } from '../motor/pagamento.js';
 import { origensDoMes, SALDOS } from '../motor/recebimentos.js';
 import { recebeVariado } from '../motor/trabalho.js';
@@ -108,11 +108,11 @@ const ORIGENS = new Set(Object.values(SALDOS));
 // ---------- Como foi pago ----------
 
 const modelo = (dados, c) => {
-  const nome = nomeDoModelo(bancoValido(dados.contas.find((x) => x.id === c.contaId) || {}), c.estilo, c.tipo);
+  const nome = nomeDoModelo(bancoValido(contaDoCartao(dados, c) || {}), c.estilo, c.tipo);
   return nome ? ` ${nome}` : '';
 };
 // o final vem logo depois do nome: no celular, o que se corta é o modelo, nunca o número
-const rotuloCartao = (dados, c) => `${c.apelido || dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'} •••• ${c.final}${c.apelido ? ` · ${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}` : ''}${modelo(dados, c)}`;
+const rotuloCartao = (dados, c) => `${c.apelido || contaDoCartao(dados, c)?.nome || 'Conta'} •••• ${c.final}${c.apelido ? ` · ${contaDoCartao(dados, c)?.nome || 'Conta'}` : ''}${modelo(dados, c)}`;
 
 /**
  * Pix, débito, crédito ou dinheiro; nada vem marcado se a pessoa não disse. Débito e crédito só valem com um cartão cadastrado

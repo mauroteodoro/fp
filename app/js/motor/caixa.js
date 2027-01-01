@@ -8,7 +8,7 @@ import { lerDataBR, diasNoMes } from './datas.js';
 
 const meiaNoite = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const DIA = 864e5;
-const diasEntre = (a, b) => Math.round((meiaNoite(b) - meiaNoite(a)) / DIA);
+export const diasEntre = (a, b) => Math.round((meiaNoite(b) - meiaNoite(a)) / DIA);
 
 /**
  * Saldo livre no fim de cada dia, de hoje até `dias` à frente. Atrasados pesam
@@ -42,7 +42,16 @@ export function previsaoDiaria(dados, hoje = new Date(), { dias = 90 } = {}) {
     }
   }
   let saldo = p.hoje.livre;
-  for (const d of lista) { saldo = arredondar(saldo + d.muda); d.saldo = saldo; delete d.muda; }
+  for (const d of lista) {
+    // o saldo depois de cada movimento, na ordem em que a tela mostra: reserva, o que entra, o que sai
+    let corrido = saldo;
+    for (const e of [...d.saidas.filter((s) => s.reserva), ...d.entradas, ...d.saidas.filter((s) => !s.reserva)]) {
+      corrido += d.entradas.includes(e) ? e.valor : -e.valor;
+      e.depois = arredondar(corrido);
+    }
+    // arredonda só o que mostra: o centavo da reserva fatiada não se acumula
+    saldo += d.muda; d.saldo = arredondar(saldo); delete d.muda;
+  }
   const negativo = lista.find((d) => d.saldo < -0.005) || null;
   const minimo = lista.reduce((a, d) => (d.saldo < a.saldo ? d : a), lista[0]);
   const proximaEntrada = lista.slice(1).find((d) => d.entradas.length) || null;

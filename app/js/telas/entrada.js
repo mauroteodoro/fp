@@ -68,7 +68,7 @@ const MOVIMENTOS = [[null, 'Salário', 'Itaú', '2.663,32', 'entrada'], ['mercad
   ['spotify', 'Spotify', 'Assinaturas · Nubank', '23,90', 'saida', '10', 'ter'], ['amazon', 'Amazon', 'Compras · Itaú', '89,00', 'saida', '9', 'seg']];
 /** O tamanho do acervo, contado do que vem no app. */
 const QUANTOS_BANCOS = Object.values(BANCOS).filter((b) => !b.icone).length;
-const QUANTOS_CARTOES = Object.values(ESTILOS).reduce((t, l) => t + l.length, 0);
+const QUANTOS_CARTOES = Object.values(ESTILOS).reduce((t, l) => t + l.filter((e) => e[2]?.arte).length, 0);
 /** Os cartões do exemplo: desenhos de verdade do app, com final inventado. */
 const CARTOES = [['itau', '', 'Itaú'], ['nubank', '', 'Nubank'], ['bradesco', '', 'Bradesco'], ['inter', '', 'Inter']];
 const plastico = ([banco, estilo], i) => cartaoVisual({ estilo, tipo: 'credito', final: String(1234 + i * 1111) }, { banco }, { classe: 'cc--parado', dono: 'ISA MODESTO' });

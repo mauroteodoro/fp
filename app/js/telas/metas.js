@@ -9,7 +9,7 @@ import { abrirFolha } from '../ui/folha.js';
 import { mascara } from '../ui/campos.js';
 import { selo, bancoValido } from '../ui/selo.js';
 import { projecaoMensal, avaliarMetas } from '../motor/projecao.js';
-import { salvarMeta, apagarMeta, salvarReserva } from '../motor/metas.js';
+import { salvarMeta, apagarMeta, salvarReserva, mesDoNome } from '../motor/metas.js';
 import { tipoDaConta, TIPOS_CONTA } from '../motor/contas.js';
 import { paraNumero, formatarNumero, formatarMoeda } from '../motor/dinheiro.js';
 import { nomeMes } from '../motor/datas.js';
@@ -92,6 +92,7 @@ function formMeta(m, dados, p, hoje) {
     <label class="campo"><span>Para quê</span><input name="nome" value="${m?.nome || ''}" placeholder="Ex.: Viagem" autocomplete="off"></label>
     <label class="campo"><span>Quanto precisa juntar</span><div class="valor-campo valor-campo--p"><span>R$</span><input name="valor" inputmode="numeric" data-moeda value="${m ? formatarNumero(paraNumero(m.valor)) : ''}" placeholder="0,00"></div></label>
     <label class="campo"><span>Até quando</span><input type="month" name="mes" value="${m?.mes || mesPadrao}" min="${minimo}"></label>
+    <p class="suave pequeno" data-mes-do-nome role="status" hidden></p>
     <div class="campo"><span>Quanto já tem: separe do saldo das suas contas</span>
       <ul class="ini-separar">${contas.map((c) => html`
         <li>
@@ -164,6 +165,17 @@ function limitarSeparacao(input) {
   msg.textContent = passou ? `${input.dataset.nome} só tem ${formatarMoeda(max)} livre para separar.` : '';
 }
 
+/** O nome já diz o mês ("viagem em dezembro"): o prazo acompanha até a pessoa escolher outro; depois, só avisa se não baterem. */
+function conferirMes(form, escolheu) {
+  const campo = form.elements.mes, aviso = form.querySelector('[data-mes-do-nome]');
+  if (escolheu) campo.dataset.escolhido = '1';
+  const dito = mesDoNome(form.elements.nome.value);
+  const escrito = (m) => { const [a, mes] = m.split('-').map(Number); return `${nomeMes(mes - 1).toLowerCase()} de ${a}`; };
+  if (dito && !campo.dataset.escolhido) campo.value = dito;
+  aviso.hidden = !dito || (campo.dataset.escolhido && campo.value === dito);
+  aviso.textContent = aviso.hidden ? '' : campo.value === dito ? `Prazo tirado do nome: ${escrito(dito)}. Mude se for outro.` : `O nome fala em ${escrito(dito)}, mas o prazo está em ${campo.value ? escrito(campo.value) : 'branco'}.`;
+}
+
 /** Mostra quanto a meta já tem com o que foi digitado em cada conta. */
 function totalSeparado(corpo) {
   const alvo = corpo.querySelector('[data-total-separado]');
@@ -197,10 +209,13 @@ export function montarMetas(alvo, dados) {
         if (e.target.matches('[data-moeda]')) mascara(e.target);
         if (e.target.matches('[data-separar]')) limitarSeparacao(e.target);
         if (e.target.matches('[data-separar], [name=valor]')) totalSeparado(folha.corpo);
+        if (e.target.matches('[data-form-meta] [name=nome], [data-form-meta] [name=mes]')) conferirMes(e.target.form, e.target.name === 'mes');
       });
       folha.corpo.addEventListener('submit', aoEnviar);
     }
     totalSeparado(folha.corpo);
+    const meta = folha.corpo.querySelector('[data-form-meta]');
+    if (meta?.dataset.formMeta) conferirMes(meta, true);
   };
 
   async function aoEnviar(e) {

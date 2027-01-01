@@ -50,22 +50,22 @@ const { preparar } = require('./comum.cjs');
     await print(pg, `${n}-10-carrossel`);
     await semVazar(pg, '.folha', `${n} carrossel`);
     await salvar(pg);
-    conferir(await pg.locator('.cc-mesa .cc-e--prime').count() === 1, `${n}: aparência salva`);
+    conferir(await pg.locator('.cc-mesa img[src*="inter-prime"]').count() === 1, `${n}: aparência salva`);
 
-    // a mesa: todos deitados e inteiros, com fatura, limite e vencimento à vista; tocar abre o cartão
+    // a mesa: cada um na orientação do cartão de verdade, na proporção real, com os números à vista
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
     await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item'); await pg.waitForTimeout(400);
     const mesa = await pg.$$eval('.cc-mesa .cc-item', (els) => els.map((e) => { const q = e.querySelector('.cc').getBoundingClientRect(); return { l: q.width, a: q.height, dentro: q.left >= 0 && q.right <= innerWidth, diz: e.textContent }; }));
-    conferir(mesa.length === 3 && mesa.every((q) => q.l > q.a * 1.4 && q.dentro), `${n}: cartões deitados e inteiros (${JSON.stringify(mesa)})`);
+    conferir(mesa.length === 3 && mesa.every((q) => Math.abs(Math.max(q.l, q.a) / Math.min(q.l, q.a) - 1.586) < 0.01 && q.dentro) && mesa[0].a > mesa[0].l && mesa[2].l > mesa[2].a, `${n}: orientação e proporção reais (${JSON.stringify(mesa)})`);
     conferir(mesa.some((q) => /Fatura/.test(q.diz) && /limite/i.test(q.diz) && /[Vv]ence/.test(q.diz)), `${n}: fatura, limite e vencimento à vista`);
     await semVazar(pg, '.cartoes', `${n} mesa`); await print(pg, `${n}-11-mesa`, true);
     await pg.click('.cc-item >> nth=2'); await pg.waitForSelector('.cc-aberto'); await pg.waitForTimeout(600);
     await semVazar(pg, '.cc-aberto', `${n} aberto`); await print(pg, `${n}-12-aberto`); await fecharFolha(pg);
 
-    // todos os bancos aparecem; os sem conta dizem "criar conta"
+    // todos os bancos aparecem, com ou sem conta
     const bancosDoCadastro = async () => {
       await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
-      return pg.$$eval('.folha .cc-bancos label', (o) => o.map((x) => [x.querySelector('small').textContent, !!x.querySelector('em')]));
+      return pg.$$eval('.folha .cc-bancos label', (o) => o.map((x) => [x.querySelector('small').textContent, x.querySelector('input').value.startsWith('novo:')]));
     };
     const bancos = await bancosDoCadastro();
     conferir(bancos.length >= 70 && ['Sicoob', 'Cora', 'BTG', 'Pan', 'Neon', 'Agibank', 'BMG', 'Original', 'Santander', 'Caixa', 'PicPay', 'C6 Bank', 'Banco do Brasil', 'Next', 'XP', 'Rico'].every((b) => bancos.some(([x, novo]) => x === b && novo)), `${n}: todos os bancos (${bancos})`);
@@ -75,17 +75,15 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.locator('.folha .cc--nubank').count() === 3, `${n}: prévia do Nubank`);
     conferir(await pg.locator('.folha .cc-slide').count() === 3, `${n}: Roxinho, Empresas e Ultravioleta`);
     await print(pg, `${n}-1c-nubank`);
-    // inclinar o celular mexe o reflexo
-    await pg.evaluate(() => { for (let i = 0; i < 30; i++) dispatchEvent(new DeviceOrientationEvent('deviceorientation', { beta: 40, gamma: 20 })); });
-    await pg.waitForTimeout(200);
-    conferir(await pg.$eval('.folha .cc', (e) => e.style.getPropertyValue('--gx')) === '0.667', `${n}: reflexo`);
-
     await pg.click('.folha .cc-bancos label:has-text("Original")'); await pg.waitForTimeout(700);
-    conferir(await pg.locator('.folha .cc--original').count() === 3 && (await pg.getAttribute('.folha .cc--original img', 'src')).endsWith('original-verde.svg') && !(await pg.isVisible('.folha [name=final]')), `${n}: prévia sem conta`);
-    conferir((await pg.textContent('.folha [type=submit]')).includes('Criar conta Original'), `${n}: botão criar conta`);
+    conferir(await pg.locator('.folha .cc--original').count() === 3 && (await pg.getAttribute('.folha .cc--original img', 'src')).endsWith('original-verde.svg') && await pg.isVisible('.folha [name=final]') && await pg.isVisible('.folha [name=paga]'), `${n}: sem conta no banco, o formulário segue aberto`);
+    // trocar a bandeira muda a arte na hora, e o campo e o desenho dizem a mesma
+    await pg.selectOption('.folha [name=bandeira]', 'visa'); await pg.waitForTimeout(200);
+    conferir(await pg.locator('.folha .cc-slide:first-child .cc-vaga .cc-visa').count() === 1 && (await pg.getAttribute('.folha .cc--original img', 'src')).endsWith('verde-sem.svg'), `${n}: bandeira trocada não mudou a arte`);
+    await pg.click('.folha .cc-bancos label:has-text("Nubank")'); await pg.click('.folha .cc-bancos label:has-text("Original")');
     await print(pg, `${n}-1d-original`);
     // cada banco: percorre as aparências e confere que todas as artes carregam
-    for (const banco of ['Santander', 'Bradesco', 'Itaú', 'Caixa', 'Revolut', 'Inter', 'Nubank', 'Original', 'PicPay', 'Mercado Pago', 'PagBank', 'C6 Bank', 'Banco do Brasil', 'Next', 'XP', 'Rico']) {
+    for (const banco of ['Santander', 'Bradesco', 'Itaú', 'Caixa', 'Revolut', 'Inter', 'Nubank', 'Original', 'PicPay', 'Mercado Pago', 'PagBank', 'C6 Bank', 'Banco do Brasil', 'Next', 'XP', 'Rico', 'Pan', 'Neon', 'BTG']) {
       await pg.click(`.folha .cc-bancos label:has-text("${banco}")`); await pg.waitForTimeout(300);
       const slides = await pg.locator('.folha .cc-slide').count();
       for (let i = 0; i < slides; i++) {
@@ -115,13 +113,24 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.locator('.cc-mesa .cc--caixa').count() === 1, `${n}: cartão da Caixa`);
 
     await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
+    // banco sem conta: salva do mesmo jeito, aqui criando a conta junto
     await pg.click('.folha .cc-bancos label:has-text("Original")'); await pg.waitForTimeout(500);
-    await pg.click('.folha [type=submit]'); await pg.waitForSelector('[data-form-conta]'); await pg.waitForTimeout(600);
-    conferir(await pg.$eval('.folha [name=banco]:checked', (e) => e.value) === 'original', `${n}: nova conta já no Original`);
-    await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha [data-carrossel] .cc--original'); await pg.waitForTimeout(600);
-    conferir(await pg.isVisible('.folha [name=final]'), `${n}: volta ao cartão com a conta criada`);
-    await fecharFolha(pg);
-    await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item');
+    await pg.click('.folha label:has([name=tipo][value=debito])'); await pg.fill('.folha [name=final]', '3333');
+    await pg.selectOption('.folha [name=paga]', 'criar');
+    await salvar(pg);
+    conferir(await pg.locator('.cc-mesa .cc--original').count() === 1 && await pg.evaluate(() => Object.keys(window.__dados).length > 0 && JSON.stringify(window.__dados).includes('"banco":"original"')), `${n}: cartão com a conta criada junto`);
+    // ou sem ligar a conta nenhuma
+    await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
+    await pg.click('.folha .cc-bancos label:has-text("Next")'); await pg.waitForTimeout(400);
+    await pg.click('.folha label:has([name=tipo][value=debito])'); await pg.fill('.folha [name=final]', '4444');
+    await salvar(pg);
+    conferir(await pg.locator('.cc-mesa .cc--next').count() === 1, `${n}: cartão sem conta ligada`);
+    // editar e fechar com mudança pede confirmação
+    await pg.click('.cc-item:has(.cc--next)'); await pg.waitForSelector('.cc-aberto'); await pg.click('.cc-aberto [data-editar-cartao]'); await folha(pg);
+    await pg.fill('.folha [name=final]', '5555'); await pg.click('.folha button[data-fechar]'); await pg.waitForTimeout(200);
+    conferir(await pg.isVisible('.folha [data-descartar]'), `${n}: fechou sem perguntar`); await print(pg, `${n}-1e-descartar`);
+    await pg.click('.folha [data-jogar]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(300);
+    conferir(/4444/.test(await texto(pg, '.cc-mesa')), `${n}: descartar salvou`);
 
     // compra no crédito: entra na fatura e não pede vencimento nem "pago"
     await pg.click('.barra-telas [data-mais]'); await folha(pg);

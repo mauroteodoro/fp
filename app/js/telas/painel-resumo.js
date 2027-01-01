@@ -6,7 +6,7 @@ import { valor, valorGrande } from '../ui/valores.js';
 import { selo, bancoValido } from '../ui/selo.js';
 import { CORES } from '../ui/cores-categorias.js';
 import { resumoDoMes, porCategoria, ritmoDoMes } from '../motor/analise.js';
-import { faturaDoMes, faturaAtual } from '../motor/cartoes.js';
+import { faturaDoMes, faturaAtual, contaDoCartao } from '../motor/cartoes.js';
 import { lerDataBR, nomeMes, nomeMesCurto } from '../motor/datas.js';
 import { paraNumero } from '../motor/dinheiro.js';
 
@@ -75,7 +75,7 @@ function faturaEmFoco(dados, cartao, hoje) {
 }
 
 function linhaDaFatura(dados, c, f) {
-  const conta = dados.contas.find((x) => x.id === c.contaId);
+  const conta = contaDoCartao(dados, c);
   const atrasada = f.situacao === 'atrasada';
   return html`<li><button type="button" class="ini-fatura" data-cartao="${c.id}">
     ${selo(conta ? bancoValido(conta) : 'outros')}

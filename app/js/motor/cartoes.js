@@ -22,13 +22,15 @@ const diaValido = (v) => { const n = parseInt(v, 10); return n >= 1 && n <= 31 ?
 export function salvarCartao(f, cartoes = [], { agora = Date.now() } = {}) {
   const tipo = f.tipo === 'debito' ? 'debito' : 'credito';
   const final = String(f.final || '').replace(/\D/g, '');
-  if (!f.contaId) return { erro: 'Escolha a conta do cartão.' };
+  if (!f.contaId) return { erro: 'Escolha o banco do cartão.' };
   if (final.length !== 4) return { erro: 'Informe os 4 últimos números do cartão.' };
   const cartao = {
     id: f.id || `cartao_${agora}`, tipo, contaId: f.contaId, final,
     nome: String(f.nome || '').trim(), apelido: String(f.apelido || '').replace(/\s+/g, ' ').trim().slice(0, 24), bandeira: BANDEIRAS[f.bandeira] ? f.bandeira : 'outra', cor: CORES[f.cor] ? f.cor : 'grafite',
     estilo: /^[a-z]{0,20}$/.test(f.estilo || '') ? f.estilo || '' : '',
   };
+  // banco em que a pessoa não tem conta: o cartão guarda o banco, e `contaId` é só quem paga
+  if (f.banco === 'outros' || (BANCOS[f.banco] && !BANCOS[f.banco].icone)) cartao.banco = f.banco;
   if (tipo === 'credito') {
     cartao.fechamento = diaValido(f.fechamento);
     cartao.vencimento = diaValido(f.vencimento);
@@ -99,6 +101,25 @@ export function limiteUsado(lancamentos, cartao, hoje = new Date()) {
       .filter((l) => !estaPagoNoMes(l, m.getFullYear(), m.getMonth())).reduce((s, l) => s + paraNumero(l.valor), 0);
   }
   return arredondar(usado);
+}
+
+/**
+ * De onde vem o "usado" do limite: a fatura de `ref` ({ ano, mes }), o que ficou aberto
+ * antes dela e o que já está comprometido depois (parcelas e compras das próximas faturas).
+ * As três partes somam o usado.
+ */
+export function quebraDoUsado(lancamentos, cartao, ref, hoje = new Date()) {
+  const usado = limiteUsado(lancamentos, cartao, hoje);
+  const fatura = faturaDoMes(lancamentos, cartao, ref.ano, ref.mes, hoje).aberto;
+  const inicio = new Date(ref.ano, ref.mes, 1);
+  const antes = arredondar(lancamentos.filter((l) => doCartao(l, cartao) && !l.isRecorrente && !l.pago && l._vencimento && l._vencimento < inicio).reduce((s, l) => s + paraNumero(l.valor), 0));
+  return { usado, fatura, antes, depois: arredondar(usado - fatura - antes) };
+}
+
+/** A conta vista como a do banco do cartão: num cartão sem conta no banco, o nome e o banco são os dele. */
+export function contaDoCartao(dados, c) {
+  const conta = dados.contas.find((x) => x.id === c.contaId);
+  return BANCOS[c.banco] ? { ...conta, id: c.contaId, banco: c.banco, nome: c.banco === 'outros' ? c.apelido || 'Outro banco' : BANCOS[c.banco].nome, emprestada: conta } : conta;
 }
 
 /**

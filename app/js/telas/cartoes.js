@@ -11,15 +11,15 @@ import { ligarPaginas } from '../ui/paginar.js';
 import { topoFolha, folhaForm, campoTexto, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
 import { bancoValido, selo } from '../ui/selo.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
-import { pedidoDeConta } from '../ui/estado.js';
-import { cartaoVisual, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo, preCarregarCartoes } from '../ui/cartao-visual.js';
+import { cartaoVisual, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo, preCarregarCartoes, emPe, legendaDoCartao, soDebito, semCartao } from '../ui/cartao-visual.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
-import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
+import { salvarCartao, faturaDoMes, faturaAtual, quebraDoUsado, contaDoCartao, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { nomeMes, dataBR } from '../motor/datas.js';
-import { ehCofrinho } from '../motor/contas.js';
+import { ehCofrinho, salvarConta } from '../motor/contas.js';
+import { CONTA_PADRAO } from '../motor/saldos.js';
 import { semAcento } from '../motor/busca.js';
-import { gravarRaiz, gravarMudancas } from '../dados/gravacao.js';
+import { gravarRaiz, gravarMudancas, gravarContas } from '../dados/gravacao.js';
 import { abrirQualCartao } from './qualcartao.js';
 
 /** "Nubank Ultravioleta", o nome do cartão. */
@@ -30,15 +30,16 @@ const SITUACAO = { vazia: 'Sem compras', aberta: 'Aberta', fechada: 'Fechada', a
 // cartão é só de banco: cofrinho, carteira física e "outra conta" (dinheiro com
 // alguém, por exemplo) não têm cartão
 const ehDeBanco = (conta) => !!conta && !ehCofrinho(conta) && bancoValido(conta) !== 'carteira';
-const contaDe = (dados, c) => dados.contas.find((x) => x.id === c.contaId)
+const contaDe = (dados, c) => contaDoCartao(dados, c)
   || (String(c.contaId).startsWith('novo:') ? { id: c.contaId, banco: c.contaId.slice(5), nome: BANCOS[c.contaId.slice(5)]?.nome } : undefined);
 /**
  * Todos os bancos, os da pessoa primeiro. Com conta, a conta por trás é a do
  * cartão (`atual`), senão a que leva o nome do banco, senão a primeira. Sem
- * conta o valor é "novo:banco": dá para ver os cartões e criar a conta.
+ * conta o valor é "novo:banco": o cartão se cadastra do mesmo jeito, e ligar a
+ * uma conta é opcional. Banco que não tem cartão no Brasil só aparece a quem já cadastrou.
  */
 function opcoesDeBanco(dados, atual) {
-  const todas = [...BANCOS_ORDEM.filter((b) => !BANCOS[b].icone), 'outros'].map((b) => {
+  const todas = [...BANCOS_ORDEM.filter((b) => !BANCOS[b].icone), 'outros'].filter((b) => !semCartao(b) || b === atual?.slice?.(5) || dados.contas.some((c) => c.id === atual && bancoValido(c) === b)).map((b) => {
     const contas = dados.contas.filter((c) => ehDeBanco(c) && bancoValido(c) === b);
     const conta = contas.find((c) => c.id === atual) || contas.find((c) => semAcento(c.nome).includes(semAcento(BANCOS[b].nome))) || contas[0];
     return [conta ? conta.id : `novo:${b}`, b];
@@ -49,6 +50,7 @@ function opcoesDeBanco(dados, atual) {
 const semConta = (id) => String(id).startsWith('novo:');
 const bancoDe = (dados, c) => bancoValido(contaDe(dados, c) || {});
 const donoDe = (dados) => dados.perfil?.nome || dados.conta?.nome || '';
+const temCarteiraEm = (dados) => dados.contas.some((c) => c.id === CONTA_PADRAO);
 const finalNoCartao = (v) => String(v).padStart(4, '•').slice(-4);
 const nomeDoBanco = (conta) => (conta ? (bancoValido(conta) !== 'outros' && BANCOS[bancoValido(conta)]?.nome) || conta.nome : 'Conta');
 
@@ -56,30 +58,32 @@ const nomeDoBanco = (conta) => (conta ? (bancoValido(conta) !== 'outros' && BANC
 export function cartoesDasContas(dados, ids) {
   ids = ids.filter((id) => ehDeBanco(dados.contas.find((c) => c.id === id)));
   if (!ids.length) return '';
-  const meus = (dados.cartoes || []).filter((c) => ids.includes(c.contaId));
+  // o cartão de outro banco que só é pago por esta conta não é desta conta
+  const meus = (dados.cartoes || []).filter((c) => ids.includes(c.contaId) && !c.banco);
   return html`<section class="cc-da-conta"><header class="ini-secao__topo"><h3>Cartões</h3>
       <button type="button" class="ini-mais" data-novo-cartao="${ids[0]}">${icone('mais', 14)}<span class="rot">Cartão</span></button></header>
-    ${meus.length ? html`<div class="cc-fila">${meus.map((c, i) => html`<button type="button" class="cc-botao" data-cartao="${c.id}" aria-label="Cartão final ${c.final}">${cartaoVisual(c, contaDe(dados, c), { atraso: i * 90, dono: donoDe(dados) })}</button>`)}</div>`
+    ${meus.length ? html`<div class="cc-fila">${meus.map((c, i) => html`<button type="button" class="cc-botao" data-cartao="${c.id}" aria-label="Cartão final ${c.final}">${cartaoVisual(c, contaDe(dados, c), { atraso: i * 90, dono: donoDe(dados) })}<small class="cc-legenda">${legendaDoCartao(c)}</small></button>`)}</div>`
     : html`<p class="suave pequeno">Nenhum cartão nesta conta ainda.</p>`}</section>`;
 }
 
 // ---------- Cadastro ----------
 
-export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre = false, rascunho = null } = {}) {
+export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre = false } = {}) {
   preCarregarCartoes();
-  const bancos = opcoesDeBanco(dados, cartao?.contaId || contaId);
+  // cartão sem conta no banco dele: se a conta já existe agora, é ela; senão, segue "novo:banco"
+  const semLigacao = cartao?.banco ? `novo:${cartao.banco}` : '';
+  const bancos = opcoesDeBanco(dados, semLigacao || cartao?.contaId || contaId);
   // começa pelo banco: só vem escolhido se veio de dentro de um, ou se há um só
   const meus = bancos.filter(([id]) => !semConta(id));
   const inicial = meus.find(([id]) => id === contaId)?.[0] || (meus.length === 1 ? meus[0][0] : '');
-  // `rascunho`: o que já estava escolhido antes de sair para criar a conta
-  const c = cartao || { tipo: 'credito', final: '', nome: '', bandeira: '', fechamento: '', vencimento: '', limite: 0, ...rascunho, contaId: inicial };
+  const c = cartao ? { ...cartao, banco: undefined, contaId: semLigacao ? bancos.find(([, b]) => b === cartao.banco)?.[0] || semLigacao : cartao.contaId } : { tipo: 'credito', final: '', nome: '', bandeira: '', fechamento: '', vencimento: '', limite: 0, contaId: inicial };
   if (!c.bandeira) c.bandeira = bandeiraPadrao(bancoDe(dados, c), c.tipo);
   const dias = [['', 'Escolha'], ...Array.from({ length: 31 }, (_, i) => [i + 1, `Dia ${i + 1}`])];
   // "+ Cartão" de dentro de uma conta: o banco é o dela, vai direto aos cartões dele
   const fixo = !cartao && !!contaId && inicial === contaId;
   const titulo = cartao ? 'Editar cartão' : fixo && bancoDe(dados, c) !== 'outros' ? `Novo cartão ${BANCOS[bancoDe(dados, c)].nome}` : 'Novo cartão';
   const folha = abrirFolha(folhaForm('cartao', titulo, html`
-    ${escolherBanco({ nome: 'contaId', opcoes: bancos.map(([id, b]) => [id, b, semConta(id) ? 'criar conta' : 'meu']), atual: c.contaId, classe: 'cc-bancos', fixo, rotulos: { outros: 'Outro banco' } })}
+    ${escolherBanco({ nome: 'contaId', opcoes: bancos.map(([id, b]) => [id, b, semConta(id) ? '' : 'meu']), atual: c.contaId, classe: 'cc-bancos', fixo, rotulos: { outros: 'Outro banco' } })}
     <div class="cc-resto" data-resto ${c.contaId ? '' : 'hidden'}>
     <div class="cc-escolha">
       <div class="cc-carrossel" data-carrossel></div>
@@ -89,14 +93,17 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
         <p aria-live="polite"><b data-nome-estilo></b>Arraste o cartão para os lados</p>
         <button type="button" data-passo="1" aria-label="Próxima aparência">${icone('seta', 18)}</button>
       </div>
+      <p class="cc-legenda" data-legenda></p>
       <input type="hidden" name="estilo" value="${c.estilo || ''}">
     </div>
-    <div class="cc-sem-conta" data-sem-conta hidden><p class="suave pequeno">Para salvar um cartão deste banco, crie a conta primeiro.</p></div>
     <div class="cc-dados" data-dados>
-    ${campoSegmento('Tipo', 'tipo', [['credito', 'Crédito'], ['debito', 'Débito']], c.tipo)}
+    <div data-tipo>${campoSegmento('Tipo', 'tipo', [['credito', 'Crédito'], ['debito', 'Débito']], c.tipo)}</div>
+    <p class="suave pequeno" data-so-debito hidden>Este banco só tem cartão de débito.</p>
     ${campoNumero('final', '4 últimos números', '', '', { exemplo: '1234' })}
     ${campoTexto('apelido', 'Apelido (opcional)', c.apelido, 'Ex.: cartão da Ana, viagens')}
     ${campoLista('bandeira', 'Bandeira', Object.entries(BANDEIRAS), c.bandeira)}
+    <div data-sem-conta hidden><label class="campo"><span data-paga-rotulo>Conta que paga (opcional)</span><select name="paga"></select></label>
+      <p class="suave pequeno" data-paga-dica></p></div>
     <div data-so-credito>
       <div class="duas">
         ${campoLista('fechamento', 'Fatura fecha', dias, c.fechamento)}
@@ -106,7 +113,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
       ${interruptor('debitoAutomatico', 'Débito automático', c.debitoAutomatico, 'No vencimento, a fatura sai da conta sozinha')}
     </div>
     </div>
-    </div>`), { rotulo: 'Cartão', sobre });
+    </div>`), { rotulo: 'Cartão', sobre, antesDeSair: (sair) => segurar(sair) });
   const form = folha.corpo.querySelector('form');
   ligarEscolhaDeBanco(form, 'Nenhum banco com esse nome.');
   const final = form.elements.final;
@@ -114,13 +121,32 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   final.maxLength = 4;
   final.inputMode = 'numeric';
   form.elements.apelido.maxLength = 24;
+  const temCarteira = () => temCarteiraEm(dados);
   const ler = () => ({
-    ...Object.fromEntries(new FormData(form)), id: cartao?.id,
+    ...Object.fromEntries(new FormData(form)), id: cartao?.id, nome: cartao?.nome || '',
     limite: paraNumero(form.elements.limite.value || '0'), debitoAutomatico: form.elements.debitoAutomatico.checked,
   });
   const trilho = form.querySelector('[data-carrossel]');
   const botaoSalvar = form.querySelector('[type=submit]');
-  const textoSalvar = botaoSalvar.textContent.trim();
+  /** O que está no formulário, para saber se há mudança a perder. */
+  const retrato = () => JSON.stringify(Object.entries(ler()).filter(([k]) => k !== 'id'));
+  let deInicio = '';
+  /** Editando e com mudança: pergunta antes de jogar fora. */
+  function segurar(sair) {
+    if (!cartao || retrato() === deInicio) return true;
+    if (form.querySelector('[data-descartar]')) return false;
+    const aviso = document.createElement('div');
+    aviso.className = 'cc-descartar'; aviso.dataset.descartar = ''; aviso.setAttribute('role', 'alertdialog'); aviso.setAttribute('aria-label', 'Descartar as alterações?');
+    montar(aviso, html`<p><b>Descartar as alterações?</b><span class="suave pequeno">O que você mudou neste cartão ainda não foi salvo.</span></p>
+      <div class="acoes-linha"><button type="button" class="botao botao--vidro" data-seguir>Continuar</button><button type="button" class="botao botao--vidro botao--perigo" data-jogar>Descartar</button></div>`);
+    aviso.addEventListener('click', (e) => {
+      if (e.target.closest('[data-seguir]')) aviso.remove();
+      else if (e.target.closest('[data-jogar]')) sair();
+    });
+    form.append(aviso);
+    aviso.querySelector('[data-seguir]').focus();
+    return false;
+  }
   const estilos = () => estilosDoBanco(bancoDe(dados, ler()));
   const indice = () => Math.max(0, estilos().findIndex(([id]) => id === form.elements.estilo.value));
   /** Marca a aparência `i` como a escolhida (sem rolar). */
@@ -137,7 +163,8 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     form.querySelector('[data-nome-estilo]').textContent = `${nome} · ${i + 1} de ${estilos().length}`;
     form.querySelectorAll('[data-passo]').forEach((b) => { b.disabled = !estilos()[i + Number(b.dataset.passo)]; });
   };
-  let bandeiraMexida = !!cartao || !!rascunho?.bandeira;
+  // no cartão que já existe, a bandeira só fica presa se for diferente da que o modelo traz
+  let bandeiraMexida = !!cartao && cartao.bandeira !== bandeiraDoEstilo(bancoDe(dados, c), c.tipo, c.estilo || '');
   const centro = (el) => el.offsetLeft - (trilho.clientWidth - el.offsetWidth) / 2;
   /** Tamanho de cada cartão conforme a distância até o meio, a cada quadro da rolagem. */
   const inflar = () => {
@@ -150,16 +177,29 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     form.querySelector('[type=submit]').hidden = !f.contaId;
     if (!f.contaId) return;
     const banco = bancoDe(dados, f);
-    const falta = semConta(f.contaId);
-    form.querySelector('[data-dados]').hidden = falta;
-    form.querySelector('[data-sem-conta]').hidden = !falta;
-    form.querySelector('[type=submit] .rot, [type=submit]').textContent = falta ? (banco === 'outros' ? 'Criar a conta' : `Criar conta ${BANCOS[banco].nome}`) : textoSalvar;
+    if (soDebito(banco) && f.tipo !== 'debito') { form.querySelector('[name=tipo][value=debito]').checked = true; f.tipo = 'debito'; if (!bandeiraMexida) form.elements.bandeira.value = f.bandeira = bandeiraPadrao(banco, 'debito'); }
+    form.querySelector('[data-tipo]').hidden = soDebito(banco);
+    form.querySelector('[data-so-debito]').hidden = !soDebito(banco);
     form.querySelector('[data-so-credito]').hidden = f.tipo === 'debito';
+    // sem conta nesse banco: dá para salvar assim mesmo; ligar a uma conta é escolha da pessoa
+    const avulso = semConta(f.contaId);
+    form.querySelector('[data-sem-conta]').hidden = !avulso;
+    if (avulso) {
+      const paga = form.elements.paga, antes = paga.dataset.banco === banco ? paga.value : cartao?.banco === banco && cartao.contaId !== CONTA_PADRAO ? cartao.contaId : '';
+      if (paga.dataset.banco !== banco) {
+        montar(paga, html`<option value="">Escolher depois</option><option value="criar">Criar a conta ${banco === 'outros' ? 'deste banco' : BANCOS[banco].nome} agora</option>${dados.contas.filter((x) => !ehCofrinho(x)).map((x) => html`<option value="${x.id}">${x.nome}</option>`)}`);
+        paga.value = antes; paga.dataset.banco = banco;
+      }
+      form.querySelector('[data-paga-rotulo]').textContent = f.tipo === 'debito' ? 'Conta de onde sai (opcional)' : 'Conta que paga a fatura (opcional)';
+      form.querySelector('[data-paga-dica]').textContent = temCarteira() ? 'Sem escolher, o que sai deste cartão conta na Carteira até você ligar a uma conta.' : 'Sem escolher, a conta deste banco nasce junto, com saldo zero.';
+    }
+    form.querySelector('[data-legenda]').textContent = legendaDoCartao({ ...f, final: finalNoCartao(f.final) });
     if (!estilosDoBanco(banco).some(([id]) => id === f.estilo)) form.elements.estilo.value = '';
     const cor = cartao?.contaId === f.contaId ? cartao.cor : corDoBanco(banco);
     form.querySelector('.cc-escolha__dica').hidden = estilosDoBanco(banco).length < 2;
     montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide">${cartaoVisual(
       { ...f, cor, estilo, bandeira: bandeiraMexida ? f.bandeira : bandeiraDoEstilo(banco, f.tipo, estilo), final: finalNoCartao(f.final) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
+    trilho.classList.toggle('cc-carrossel--um', estilosDoBanco(banco).length < 2);
     const i = indice();
     marcar(i);
     trilho.scrollLeft = centro(trilho.children[i]);
@@ -186,12 +226,12 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   form.addEventListener('input', (e) => {
     if (e.target === final) final.value = final.value.replace(/\D/g, '').slice(0, 4);
     if (e.target.matches('[data-moeda]')) mascara(e.target);
-    // só os números mudam: refazer os cartões a cada tecla fazia a imagem piscar
-    if (e.target === final) trilho.querySelectorAll('.cc-final').forEach((x) => { x.textContent = `•••• ${finalNoCartao(final.value)}`; });
+    if (e.target === final) form.querySelector('[data-legenda]').textContent = legendaDoCartao({ ...ler(), final: finalNoCartao(final.value) });
   });
   form.addEventListener('change', (e) => {
     if (e.target.name === 'bandeira') bandeiraMexida = true;
     // outro banco começa pelo primeiro cartão dele, não pelo de nome parecido (há Platinum em vários)
+    if (e.target.name === 'contaId') bandeiraMexida = false; // outro banco, outro cartão: a bandeira volta a ser a dele
     if (e.target.name === 'contaId') form.elements.estilo.value = cartao?.contaId === e.target.value ? cartao.estilo || '' : '';
     // a bandeira acompanha o banco e o tipo, até a pessoa escolher outra
     if (['contaId', 'tipo'].includes(e.target.name) && !bandeiraMexida) form.elements.bandeira.value = bandeiraDoEstilo(bancoDe(dados, ler()), ler().tipo, ler().estilo);
@@ -201,22 +241,24 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (semConta(ler().contaId)) {
-      pedidoDeConta.banco = ler().contaId.slice(5);
-      pedidoDeConta.cartao = ler();
-      folha.fechar();
-      if (location.hash === '#/contas') dispatchEvent(new HashChangeEvent('hashchange')); else location.hash = '#/contas';
-      return;
+    const f = ler(), banco = bancoDe(dados, f);
+    let nova = null;
+    if (semConta(f.contaId)) {
+      if (f.paga === 'criar' || (!f.paga && !temCarteira())) {
+        nova = salvarConta({ banco, nome: banco === 'outros' ? f.apelido || 'Outro banco' : '', tipo: 'corrente', saldoInicial: 0 }, dados.brutos.contas.length ? dados.brutos.contas : dados.contas).doc;
+        f.contaId = nova.id;
+      } else { f.banco = banco; f.contaId = f.paga || CONTA_PADRAO; }
     }
-    const r = salvarCartao({ ...ler(), cor: cartao?.contaId === ler().contaId ? cartao.cor : corDoBanco(bancoDe(dados, ler())) }, dados.cartoes);
+    const r = salvarCartao({ ...f, cor: cartao?.contaId === f.contaId ? cartao.cor : corDoBanco(banco) }, dados.cartoes);
     if (r.erro) { avisar(r.erro, 'erro'); return; }
     const botao = form.querySelector('[type=submit]');
     botao.disabled = true;
     try {
       const novo = r.lista.length > (dados.cartoes || []).length;
+      if (nova) await gravarContas(dados, { docs: [nova] });
       await gravarRaiz(dados, { cartoes: r.lista });
       if (novo) contar('criar.cartao');
-      avisar('Cartão salvo.', 'sucesso');
+      avisar(nova ? `Cartão salvo. A conta ${nova.nome} foi criada com saldo zero.` : 'Cartão salvo.', 'sucesso');
       folha.fechar();
       aoMudar?.();
     } catch (erro) {
@@ -226,6 +268,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     }
   });
   previa();
+  deInicio = retrato();
 }
 
 // ---------- Um cartão: limite, fatura e pagamento ----------
@@ -243,19 +286,26 @@ function faturaDaVez(dados, c) {
   return faturaDoMes(dados.lancamentos, c, ant.getFullYear(), ant.getMonth()).aberto > 0 ? { ano: ant.getFullYear(), mes: ant.getMonth() } : ref;
 }
 
+/** Quanto do limite está usado e de onde vem: a conta fecha na tela (fatura + o que já está comprometido = usado). */
+function blocoDoLimite(dados, c, ref, { curto = false } = {}) {
+  const q = quebraDoUsado(dados.lancamentos, c, ref);
+  const livre = Math.round((c.limite - q.usado) * 100) / 100, passou = livre < -0.005;
+  const partes = [[`Fatura de ${nomeMes(ref.mes)} em aberto`, q.fatura], ['Parcelas e próximas faturas', q.depois], ['Faturas anteriores em aberto', q.antes]].filter(([, v], i) => i < 2 || v > 0.005);
+  return html`<div class="cc-limite ${passou ? 'cc-limite--estourado' : ''}">
+    ${curto ? '' : html`<div class="cc-limite__linha"><span>${passou ? 'Acima do limite' : 'Limite livre'} <b>${valor(Math.abs(livre))}</b></span><span>Limite total <b>${valor(c.limite)}</b></span></div>`}
+    <span class="ini-meta__barra" aria-hidden="true">${passou ? html`<i style="width:${((c.limite / q.usado) * 100).toFixed(1)}%"></i><i class="cc-limite__excesso"></i>` : html`<i style="width:${Math.min(100, (q.usado / c.limite) * 100).toFixed(1)}%"></i>`}</span>
+    ${passou && curto ? html`<p class="cc-limite__alerta"><b>${valor(-livre)}</b> acima do limite de ${valor(c.limite)}</p>` : ''}
+    <dl class="cc-usado">${partes.map(([nome, v]) => html`<div><dt>${nome}</dt><dd>${valor(v)}</dd></div>`)}<div class="cc-usado__total"><dt>Usado${curto && !passou ? html` de ${valor(c.limite)}` : ''}</dt><dd>${valor(q.usado)}</dd></div></dl>
+  </div>`;
+}
+
 function mioloCartao(dados, c, ref, confirmando) {
-  const conta = contaDe(dados, c);
   const credito = c.tipo === 'credito';
   let miolo;
   if (credito) {
     const f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes);
-    const usado = limiteUsado(dados.lancamentos, c);
-    const disponivel = Math.round((c.limite - usado) * 100) / 100; // negativo aparece: a fatura passou do limite
     miolo = html`
-      ${c.limite > 0 ? html`<div class="cc-limite">
-        <div class="cc-limite__linha"><span>Disponível <b class="${disponivel < 0 ? 'cc-limite--passou' : ''}">${valor(disponivel)}</b></span><span>Usado <b>${valor(usado)}</b></span></div>
-        <span class="ini-meta__barra" aria-hidden="true"><i style="width:${Math.min(100, (usado / c.limite) * 100).toFixed(1)}%"></i></span>
-        <small class="suave">Limite de ${valor(c.limite)}</small></div>` : ''}
+      ${c.limite > 0 ? blocoDoLimite(dados, c, faturaDaVez(dados, c)) : ''}
       <div class="cc-faturas" data-pagina>
       <div class="ext-mes" role="group" aria-label="Fatura">
         <button type="button" class="ext-mes__seta" data-fatura="-1" aria-label="Fatura anterior">${icone('voltar', 20)}</button>
@@ -276,14 +326,13 @@ function mioloCartao(dados, c, ref, confirmando) {
   } else {
     const meus = dados.lancamentos.filter((l) => l.cartaoId === c.id && l.forma === 'debito')
       .sort((a, b) => (b._vencimento || 0) - (a._vencimento || 0)).slice(0, 30);
-    miolo = html`<p class="suave pequeno cc-vazia">O débito sai da conta ${conta?.nome || ''} na hora. ${meus.length ? 'Últimas compras:' : 'Nenhuma compra ainda.'}</p>
+    miolo = html`<p class="suave pequeno cc-vazia">O débito sai ${deOndeSai(dados, c)} na hora. ${meus.length ? 'Últimas compras:' : 'Nenhuma compra ainda.'}</p>
       <ul class="ana-itens">${meus.map((l) => html`<li><span><b>${l.descricao}</b><small>${l.dataLancamento || ''}</small></span>${valor(paraNumero(l.valor))}</li>`)}</ul>`;
   }
   return html`${miolo}
-    <div class="folha__acoes"><div class="acoes-linha">
-      <button type="button" class="botao botao--vidro" data-editar-cartao>${icone('editar', 18)}<span class="rot">Editar</span></button>
-      <button type="button" class="botao botao--vidro botao--perigo" data-apagar-cartao>${icone('lixeira', 18)}<span class="rot">Apagar</span></button>
-    </div></div>`;
+    <div class="folha__acoes"><button type="button" class="botao botao--vidro" data-editar-cartao>${icone('editar', 18)}<span class="rot">Editar cartão</span></button></div>
+    <div class="cc-perigo"><p class="suave pequeno">Apagar tira o cartão do Vard. As compras continuam no Extrato.</p>
+      <button type="button" class="botao botao--vidro botao--perigo" data-apagar-cartao>${icone('lixeira', 18)}<span class="rot">Apagar cartão</span></button></div>`;
 }
 
 /**
@@ -341,7 +390,7 @@ export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
     sair: () => folha.fechar(),
   });
   const corpo = () => html`${topoFolha(cartao.apelido || nomeDoCartao(dados, cartao))}
-    <div class="cc-previa">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados) })}</div>
+    <div class="cc-previa cc-previa--${ehEmPe(dados, cartao) ? 'pe' : 'deitado'}">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados) })}<p class="cc-legenda">${legendaDoCartao(cartao)}</p></div>
     <div class="cc-aberto">${controle.miolo()}</div>`;
   folha = abrirFolha(corpo(), { rotulo: `Cartão final ${cartao.final}`, sobre, aoClicar: (e, fl) => controle.clicar(e, fl.corpo) });
   passarFaturas(folha.corpo);
@@ -352,23 +401,27 @@ export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
 
 /** O que importa de um cartão sem precisar abrir: a fatura, quando vence e quanto ainda cabe no limite. */
 function fatosDoCartao(dados, c) {
-  if (c.tipo !== 'credito') return html`<p class="cc-fatos__debito">Débito: a compra sai da conta ${contaDe(dados, c)?.nome || ''} na hora.</p>`;
+  if (c.tipo !== 'credito') return html`<p class="cc-fatos__debito">A compra sai ${deOndeSai(dados, c)} na hora.</p>`;
   const ref = faturaDaVez(dados, c), f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes);
-  const usado = limiteUsado(dados.lancamentos, c), livre = Math.round((c.limite - usado) * 100) / 100;
+  const livre = c.limite > 0 ? Math.round((c.limite - quebraDoUsado(dados.lancamentos, c, ref).usado) * 100) / 100 : 0;
   return html`<dl class="cc-fatos">
       <div><dt>Fatura de ${nomeMes(f.mes)}</dt><dd>${valor(f.total)}</dd></div>
       <div><dt>${f.situacao === 'paga' ? 'Paga, vencia' : f.situacao === 'atrasada' ? 'Atrasada, venceu' : 'Vence'}</dt><dd class="${f.situacao === 'atrasada' ? 'cc-limite--passou' : ''}">${dataBR(f.vencimento).slice(0, 5)}</dd></div>
-      <div><dt>Limite livre</dt><dd class="${c.limite > 0 && livre < 0 ? 'cc-limite--passou' : ''}">${c.limite > 0 ? valor(livre) : 'Não informado'}</dd></div></dl>
-    ${c.limite > 0 ? html`<span class="ini-meta__barra" aria-hidden="true"><i style="width:${Math.min(100, (usado / c.limite) * 100).toFixed(1)}%"></i></span><small class="cc-fatos__total">${valor(usado)} usados de ${valor(c.limite)}</small>` : ''}`;
+      <div><dt>Limite livre</dt><dd class="${livre < 0 ? 'cc-limite--passou' : ''}">${c.limite > 0 ? valor(Math.max(0, livre)) : 'Não informado'}</dd></div></dl>
+    ${c.limite > 0 ? blocoDoLimite(dados, c, ref, { curto: true }) : ''}`;
 }
 
-/** Um cartão deitado, como o de verdade, com os números dele embaixo. */
+/** A conta que paga de verdade: num cartão sem conta no banco dele, é outra. */
+const deOndeSai = (dados, c) => { const nome = dados.contas.find((x) => x.id === c.contaId)?.nome; return nome ? `da conta ${nome}` : 'da conta'; };
+const ehEmPe = (dados, c) => emPe(bancoDe(dados, c), c.estilo, c.tipo);
+/** Um cartão como o de verdade: o deitado com os números embaixo, o em pé com os números ao lado. */
 function fichaDoCartao(dados, c, { solto = false } = {}) {
   const nome = nomeDoCartao(dados, c);
   const corpo = html`<span class="cc-ficha__arte">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</span>
-    <span class="cc-item__nome"><b>${c.apelido || nome}</b><small>${c.apelido ? `${nome} ` : ''}•••• ${c.final}</small></span>`;
-  if (solto) return html`<div class="cc-ficha">${corpo}</div>`;
-  return html`<li><div class="cc-ficha cc-item" role="button" tabindex="0" data-cartao="${c.id}" aria-label="${`Abrir o cartão ${c.apelido || nome}, final ${c.final}`}">${corpo}${fatosDoCartao(dados, c)}</div></li>`;
+    <span class="cc-item__nome"><b>${c.apelido || nome}</b><small>${c.apelido ? `${nome} ` : ''}${legendaDoCartao(c)}</small></span>`;
+  const forma = ehEmPe(dados, c) ? 'cc-ficha--pe' : 'cc-ficha--deitado';
+  if (solto) return html`<div class="cc-ficha ${forma}">${corpo}</div>`;
+  return html`<li><div class="cc-ficha ${forma} cc-item" role="button" tabindex="0" data-cartao="${c.id}" aria-label="${`Abrir o cartão ${c.apelido || nome}, final ${c.final}`}">${corpo}<div class="cc-ficha__fatos">${fatosDoCartao(dados, c)}</div></div></li>`;
 }
 
 /** Arrumar a ordem: a mesma vale na tela e na escolha do lançamento. */

@@ -16,7 +16,7 @@ let atual = null;
  * O conteúdo pode ser uma função: aí ele é refeito com os dados de agora ao
  * voltar e em refazer().
  */
-export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe', sobre = false } = {}) {
+export function abrirFolha(conteudo, { aoClicar, aoFechar, antesDeSair, rotulo = 'Detalhe', sobre = false } = {}) {
   const anterior = sobre ? atual : null;
   if (!anterior) fecharFolha(true);
   const fundo = document.createElement('div');
@@ -34,7 +34,9 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe', s
     topo.insertAdjacentHTML('afterbegin', `<button type="button" class="botao-ic botao-ic--p" data-folha-voltar aria-label="Voltar">${icone('voltar', 18).__html}</button>`);
   };
   const desenhar = (novo) => { fazer = novo; montar(corpo, typeof novo === 'function' ? novo() : novo); porSeta(); };
-  const aoTeclar = (e) => { if (e.key === 'Escape') fecharFolha(); };
+  // `antesDeSair(sair)` devolve false para segurar a saída (há o que perder) e chama `sair` se a pessoa confirmar
+  const tentarSair = (sair) => { if (!antesDeSair || antesDeSair(sair) !== false) sair(); };
+  const aoTeclar = (e) => { if (e.key === 'Escape') tentarSair(() => fecharFolha()); };
   const folha = {
     el: fundo,
     corpo,
@@ -75,8 +77,8 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, rotulo = 'Detalhe', s
   desenhar(conteudo);
   const temForm = () => !!corpo.querySelector('form') || pilha.some((p) => p.nos.some((n) => n.nodeName === 'FORM' || n.querySelector?.('form')));
   fundo.addEventListener('click', (e) => {
-    if (e.target.closest('[data-folha-voltar]')) { folha.voltar(); return; }
-    if ((e.target === fundo && !temForm()) || e.target.closest('button[data-fechar]')) { fecharFolha(); return; }
+    if (e.target.closest('[data-folha-voltar]')) { if (pilha.length || voltarProprio) folha.voltar(); else tentarSair(() => folha.voltar()); return; }
+    if ((e.target === fundo && !temForm()) || e.target.closest('button[data-fechar]')) { tentarSair(() => fecharFolha()); return; }
     aoClicar?.(e, folha);
   });
   document.addEventListener('keydown', aoTeclar);
