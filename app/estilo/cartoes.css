@@ -7,12 +7,14 @@
   position: absolute; inset: 0; overflow: hidden; display: block; text-align: left; color: var(--cor-texto); border-radius: var(--canto); background: #3a3a3d;
 }
 .cc__face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1px rgba(127,127,127,.28) inset; pointer-events: none; }
+.cc--wise .cc__face::after { box-shadow: none; }
 .cc__face > * { position: absolute; margin: 0; line-height: 1; white-space: nowrap; }
 .cc__face > .cc-arte { left: 0; top: 0; width: 100%; height: 100%; }
 /* o nome, só onde o cartão de verdade o traz na frente */
 .cc-dono { left: 8%; bottom: 8%; max-width: 58%; overflow: hidden; text-overflow: ellipsis; font-size: 3.9cqw; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
 .cc--pe .cc-dono { left: 9%; bottom: 4.5%; max-width: 82%; font-size: 5cqw; }
 .cc--pe .cc-dono--meio { bottom: 23%; }
+.cc--pe .cc-dono--sobre { bottom: 33%; text-transform: none; letter-spacing: 0; }
 .cc--pe .cc-dono--alto { bottom: auto; top: 31%; }
 .cc--claro .cc__face { --cor-texto: #1d1f24; }
 /* a bandeira que a pessoa escolheu, no lugar da que veio na arte */
@@ -33,8 +35,8 @@
 .cc--dourado .cc__face { background: #c9a55c; --cor-texto: #2a1f08; }
 .cc--generico .cc-logo { left: 7cqw; top: 6.5cqw; width: 34cqw; height: 15cqw; object-fit: contain; object-position: left center; }
 .cc--generico .cc-banco { left: 7cqw; top: 8cqw; max-width: 80%; overflow: hidden; text-overflow: ellipsis; font-size: 6.4cqw; font-weight: 600; letter-spacing: -.01em; }
-.cc--generico .cc-chip { left: 10.3cqw; top: 38.5%; width: 15cqw; }
-.cc--generico .cc-onda { left: 27.5cqw; top: 42.5%; width: 7cqw; }
+.cc--generico .cc-chip { left: 10.3cqw; top: 39.5%; width: 13.6cqw; height: 10.4cqw; }
+.cc--generico .cc-onda { left: 26.5cqw; top: 42.5%; width: 7cqw; }
 .cc--generico :is(.cc-visa, .cc-master, .cc-elo, .cc-amex) { right: 7cqw; bottom: 9%; width: 18cqw; height: 10.5cqw; }
 
 /* a informação do cartão: uma regra só, sempre embaixo dele */
