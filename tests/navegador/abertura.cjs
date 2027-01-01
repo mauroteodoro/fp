@@ -1,5 +1,5 @@
 // Abertura do Vard: grava vídeo e quadros (celular e computador, claro e escuro) e confere
-// que a camada some e o símbolo e os botões do cabeçalho ficam visíveis no fim.
+// que a camada some e a saudação e os botões do cabeçalho ficam visíveis no fim.
 // Uso: node tests/navegador/abertura.cjs <pasta-de-saida>
 const { chromium } = require('playwright');
 const http = require('http');
@@ -41,8 +41,8 @@ const servidor = http.createServer((req, res) => {
       }
       await pg.waitForTimeout(1500);
       if (await pg.$('.abertura')) erros.push(`a abertura não terminou (${nome}, ${tema})`);
-      const visivel = await pg.$eval('.cabecalho .logo', (e) => getComputedStyle(e).visibility);
-      if (visivel !== 'visible') erros.push('símbolo do cabeçalho escondido no fim');
+      const visivel = await pg.$eval('.cabecalho__marca', (e) => getComputedStyle(e).visibility);
+      if (visivel !== 'visible') erros.push('cabeçalho escondido no fim');
       const opac = await pg.$eval('.cabecalho__acoes', (e) => getComputedStyle(e).opacity);
       if (opac !== '1') erros.push('botões do cabeçalho não apareceram no fim');
       await pg.screenshot({ path: `${saida}/abertura-${nome}-${tema}-fim.png` });

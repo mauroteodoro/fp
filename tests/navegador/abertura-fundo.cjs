@@ -13,7 +13,7 @@ const { preparar } = require('./comum.cjs');
     // a beirada esquerda, do alto até a barra de baixo, onde só há fundo
     return [0.02, 0.2, 0.4, 0.6, 0.8].map((y) => g.getImageData(3, Math.round(c.height * y), 1, 1).data.slice(0, 3).join());
   }, b64);
-  await Promise.all([['escuro', '0,0,0'], ['claro', '242,239,232']].map(async ([tema, fundo]) => {
+  await Promise.all([['escuro', '0,0,0'], ['claro', '255,255,255']].map(async ([tema, fundo]) => {
     const { pg, ctx } = await t.abrir({ tema });
     await ctx.addInitScript(() => { if (localStorage.getItem('teste:cena')) sessionStorage.removeItem('norte:abertura-vista'); });
     const cdp = await ctx.newCDPSession(pg);
@@ -29,7 +29,7 @@ const { preparar } = require('./comum.cjs');
       const cores = []; for (const q of quadros) cores.push(await ler(q));
       // antes da primeira pintura da página, a janela ainda é do navegador
       const de = cores.findIndex((c) => c.every((x) => x === fundo));
-      const tons = cores.slice(de), fora = tons.findIndex((c) => c.some((x) => x !== fundo));
+      const tons = cores.slice(de), fora = tons.findIndex((c) => c.some((x) => x.split(',').some((v, i) => Math.abs(v - fundo.split(',')[i]) > 2))) // a sombra leve dos cartões, no fim, encosta na margem;
       t.conferir(de >= 0 && tons.length > 8, `${tema} ${nome}: poucos quadros, ou o fundo não nasceu ${fundo} (${cores.length})`);
       t.conferir(fora < 0, `${tema} ${nome}: o fundo mudou no quadro ${de + fora} de ${cores.length}: ${tons[fora]}`);
       if (process.env.VER) console.log(tema, nome, tons.map((c) => c[0].split(',')[0]).join(' '));

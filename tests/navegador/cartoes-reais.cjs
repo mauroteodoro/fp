@@ -35,8 +35,10 @@ const { preparar } = require('./comum.cjs');
     conferir(!/acima do limite/.test(await texto(pg, '[data-cartao="ita"]')), `${n}: avisou limite de quem está dentro`);
     // a quebra fecha: as partes somam o usado
     for (const id of ['mp', 'ita']) {
-      const v = (await pg.$$eval(`[data-cartao="${id}"] .cc-usado dd`, (e) => e.map((x) => Number(x.textContent.replace(/[^\d,]/g, '').replace(',', '.')))));
+      await pg.click(`[data-cartao="${id}"]`); await pg.waitForSelector('.folha .cc-usado', { state: 'attached' }); // a conta fica na janela do cartão
+      const v = (await pg.$$eval('.folha .cc-usado dd', (e) => e.map((x) => Number(x.textContent.replace(/[^\d,]/g, '').replace(',', '.')))));
       conferir(Math.abs(v.slice(0, -1).reduce((a, b) => a + b, 0) - v.at(-1)) < 0.01 && v.at(-1) > 0, `${n}: usado de ${id} não fecha (${v})`);
+      await fecharFolha(pg);
     }
     await semVazar(pg, '.cartoes', `${n} tela`); await print(pg, `${n}-1-tela`, true);
     for (const id of ['rev', 'mp', 'ita', 'pag', 'pagd']) {

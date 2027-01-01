@@ -9,11 +9,13 @@ const { preparar } = require('./comum.cjs');
   const dados = t.falso.replace('reservaPessoal: { valor: 400 },', `reservaPessoal: { valor: 400 }, cartoes: ${JSON.stringify(cartoes)},`);
   await Promise.all([['claro', 1440, 900], ['escuro', 1280, 860]].map(async ([tema, largura, altura]) => {
     const { ctx, pg } = await t.abrir({ tema, largura, altura, dados });
+    await pg.click('[data-gastar]'); await pg.waitForSelector('.folha .ini-pode__parte'); // o anel fica na janela do "Pode gastar"
     const anel = await pg.evaluate(() => {
       const [a, resto] = document.querySelector('.ini-pode__arco').getAttribute('stroke-dasharray').split(' ').map(Number);
       return { arco: (a / (a + resto)) * 100, volta: a + resto, r: 2 * Math.PI * 18, diz: +document.querySelector('.ini-pode__parte b').textContent.match(/\d+/)[0] };
     });
     t.conferir(Math.abs(anel.arco - anel.diz) <= 0.6 && Math.abs(anel.volta - anel.r) < 0.1, `o anel mostra ${anel.arco}% e o texto diz ${anel.diz}%`);
+    await t.fecharFolha(pg);
     const rotas = await pg.$$eval('.barra-telas a.barra-telas__item[href^="#/"]:not([data-assistente])', (l) => l.filter((a) => a.offsetParent).map((a) => a.getAttribute('href')));
     for (const rota of rotas) {
       await pg.evaluate((r) => { location.hash = r; }, rota);

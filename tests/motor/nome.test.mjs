@@ -17,17 +17,17 @@ test('o nome com E não aparece nos textos', () => {
 });
 
 test('o logotipo escrito é o mesmo no app, no arquivo e na página de divulgação', () => {
-  assert.equal(Object.keys(marca.LETRAS).join(''), 'ard');
   for (const p of ['app/marca/vard-logotipo.svg', 'conheca/index.html']) {
     const texto = ler(p);
-    assert.ok(texto.includes(`0 0 ${marca.LOGOTIPO.largura} ${marca.LOGOTIPO.altura}`), p);
-    for (const [letra, d] of Object.entries(marca.LETRAS)) assert.ok(texto.includes(d), `${p}: ${letra}`);
+    assert.ok(texto.includes(`viewBox="${marca.NOME.caixa}"`), p);
+    assert.ok(texto.includes(marca.NOME.linha), p);
   }
 });
 
-test('o primeiro quadro (index.html) e a abertura usam as mesmas medidas da palavra', () => {
-  const [, vw, px] = ler('app/js/ui/abertura.js').match(/vw \* 0\.(\d+), (\d+)/);
-  const inicial = ler('app/index.html');
-  assert.ok(inicial.includes(`min(${vw}vw, ${px}px)`));
-  assert.ok(inicial.includes(`viewBox="0 0 ${marca.LOGOTIPO.largura} ${marca.LOGOTIPO.altura}"`));
+test('o símbolo é o mesmo no app, no arquivo, no primeiro quadro e na página de divulgação', () => {
+  for (const p of ['app/marca/vard-simbolo.svg', 'app/index.html', 'conheca/index.html']) {
+    const texto = ler(p);
+    assert.ok(texto.includes(`viewBox="${marca.SIMBOLO.caixa}"`), p);
+    marca.PEDRAS.forEach((d, i) => assert.ok(texto.includes(d), `${p}: pedra ${i + 1}`));
+  }
 });

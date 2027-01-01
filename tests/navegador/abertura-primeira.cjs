@@ -1,5 +1,5 @@
 // O primeiro quadro da abertura não espera nada: com os estilos e o código atrasados,
-// a tela já está no fundo certo e o V já se empilha. Enquanto a página não pinta, o
+// a tela já está no fundo certo e o símbolo já se monta. Enquanto a página não pinta, o
 // iPhone no escuro mostra um clarão, e quanto mais cedo ela pintar, melhor.
 // Uso: node tests/navegador/abertura-primeira.cjs
 const { chromium } = require('playwright');
@@ -16,7 +16,7 @@ const servidor = http.createServer((q, r) => {
 
 (async () => {
   const b = await chromium.launch(); const erros = [];
-  await Promise.all([['claro', 'light', '#F2EFE8'], ['escuro', 'dark', '#000000']].map(async ([tema, esquema, cor]) => {
+  await Promise.all([['claro', 'light', '#FFFFFF'], ['escuro', 'dark', '#000000']].map(async ([tema, esquema, cor]) => {
     for (const instalado of [true, false]) {
       const nome = `${tema}, ${instalado ? 'instalado' : 'no navegador'}`;
       // o modo do aparelho é o contrário do tema do app: o do app é que vale
@@ -26,9 +26,9 @@ const servidor = http.createServer((q, r) => {
       const pg = await ctx.newPage();
       await pg.goto(`http://localhost:${servidor.address().port}/app/`, { waitUntil: 'commit' });
       await pg.waitForTimeout(ATRASO * 0.6);
-      // no meio da tela, à esquerda, o V já montado
+      // no meio da tela, o símbolo já montado (opacidade 1, 92 px de largura)
       const desenho = await pg.evaluate(() => [...document.querySelectorAll('.abertura-inicial svg')].map((x) => getComputedStyle(x).opacity + x.getBoundingClientRect().width).join());
-      if (desenho !== ['1265.1875'].join()) erros.push(`${nome}: o V não está na tela (${desenho})`);
+      if (desenho !== '192') erros.push(`${nome}: o símbolo não está na tela (${desenho})`);
       const v = await pg.evaluate(() => ({
         pintou: performance.getEntriesByName('first-paint')[0]?.startTime,
         metas: Object.fromEntries([...document.querySelectorAll('meta[name=theme-color], meta[name=color-scheme]')].map((m) => [m.name, m.content])),

@@ -3,7 +3,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { numerosFalados, entenderFala } from '../../app/js/motor/assistente.js';
-import { V } from '../../app/js/ui/marca.js';
 
 const dados = {
   lancamentos: [], perfil: {},
@@ -27,11 +26,6 @@ test('o que foi falado vira um rascunho para confirmar', () => {
   const parcelado = falar('tênis trezentos reais em dez vezes no cartão Nubank');
   assert.deepEqual([parcelado.tipo, parcelado.parcelas, parcelado.forma, parcelado.contaId], ['A Prazo', 10, 'credito', 'n']);
   assert.equal(falar('um café'), null);
-});
-
-test('o V do primeiro quadro (index.html) é o mesmo do logo', () => {
-  const html = readFileSync(new URL('../../app/index.html', import.meta.url), 'utf8');
-  assert.ok(html.includes(`M${V.certo.map((p) => p.join(' ')).join('L')}`));
 });
 
 test('conta, forma, data e parcelas não entram na descrição', () => {
