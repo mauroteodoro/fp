@@ -726,7 +726,7 @@ def revolut_standard():
 def mp_preto():
     W, H = 360, 570
     d = grad('f', [(0, '#1d1e20'), (1, '#151617')], 0, 0, .6, 1)
-    c = R('url(#f)', W, H) + relevo('mp-relevo', ('#fff', .07), ('#000', .6), '#111213', 'translate(14 120) scale(.31)')
+    c = R('url(#f)', W, H) + relevo('mp-relevo', ('#fff', .07), ('#000', .6), '#111213', 'translate(0 114) scale(.3225)')
     c += chip(184, 62, 58, 78, 'prata', 'pads', True) + onda(300, 101, 40) + si('mercadopago', 32, 456, 96, 96, '#fff') + visa(222, 497, 108)
     salva('mp-preto', W, H, c, d)
 def itau_platinum():
