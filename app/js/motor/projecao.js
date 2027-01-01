@@ -266,7 +266,7 @@ export function porqueDiferente(m, saldoDoMes) {
   if (positivo) {
     if (m.inicio < -0.005) por('já faltam ', v(m.inicio), ` ${antes}`);
     if (m.metasMes > 0.005) por(v(m.metasMes), ' vão para metas');
-    if (m.eventosMes > 0.005) por(v(m.eventosMes), ' estão separados para rolês');
+    if (m.eventosMes > 0.005) por(v(m.eventosMes), ' estão separados para eventos');
     if (m.reservaMes > 0.005) por(v(m.reservaMes), ' ficam na reserva pessoal');
     return { titulo: `Mesmo assim, ${nome} não fecha na projeção`, partes: partes.length ? partes : ['parte do que entrou já foi usada'] };
   }
@@ -298,7 +298,7 @@ export function explicarMes(m) {
     } else partes.push(' Não há mais contas a pagar nem a receber neste mês.');
     if (m.reservaMes > 0) partes.push(' Ficam reservados ', v(m.reservaMes), ' para o dia a dia (estimativa).');
     if (m.metasMes > 0) partes.push(' Vão para metas ', v(m.metasMes), '.');
-    if (m.eventosMes > 0) partes.push(' Ficam separados ', v(m.eventosMes), ' para rolês marcados.');
+    if (m.eventosMes > 0) partes.push(' Ficam separados ', v(m.eventosMes), ' para eventos marcados.');
     partes.push(` ${m.fim >= 0 ? 'Sobram' : 'Faltam'} `, v(Math.abs(m.fim)), ` para ${prox}.`);
     return partes;
   }

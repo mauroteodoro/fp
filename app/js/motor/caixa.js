@@ -73,7 +73,7 @@ function sugerirAjuste(lista, negativo, minimo) {
 /** As duas palavras do dinheiro, ditas sempre do mesmo jeito onde aparecem. */
 export const O_QUE_E = {
   livre: 'Livre é o que está nas suas contas hoje, sem cofrinhos e sem o que você separou para metas.',
-  gastar: 'Pode gastar é o livre menos as contas, as faturas e os rolês marcados que vêm pela frente: gastando até ali, nada fica sem pagar.',
+  gastar: 'Pode gastar é o livre menos as contas, as faturas e os eventos marcados que vêm pela frente: gastando até ali, nada fica sem pagar.',
 };
 
 /**

@@ -337,7 +337,7 @@ const dataCurta = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.get
 function respostaPodeGastar(dados, hoje, tom) {
   const g = possoGastar(dados, hoje);
   if (g.valor >= 0.005) return juntar(`Você pode gastar ${dinheiro(g.valor)} até ${dataCurta(g.ate)}, o mesmo número da Carteira. São ${dinheiro(g.porDia)} por dia${g.entraDinheiro ? `; em ${dataCurta(g.ate)} deve entrar dinheiro (previsão)` : ''}.`,
-    `A conta: ${dinheiro(g.livre)} livres${g.totalEntradas > 0 ? `, mais ${dinheiro(g.totalEntradas)} que devem entrar (previsão)` : ''}${g.totalSaidas > 0 ? `, menos ${dinheiro(g.totalSaidas)} de ${g.saidas.some((x) => x.evento) ? 'contas, faturas e rolês marcados' : 'contas e faturas'}` : ''}. O dia mais apertado é ${dataCurta(g.quando)}.`,
+    `A conta: ${dinheiro(g.livre)} livres${g.totalEntradas > 0 ? `, mais ${dinheiro(g.totalEntradas)} que devem entrar (previsão)` : ''}${g.totalSaidas > 0 ? `, menos ${dinheiro(g.totalSaidas)} de ${g.saidas.some((x) => x.evento) ? 'contas, faturas e eventos marcados' : 'contas e faturas'}` : ''}. O dia mais apertado é ${dataCurta(g.quando)}.`,
     'Cofrinhos e metas ficam de fora.', falar(tom, 'folga'));
   return juntar(g.falta > 0 ? `Agora não há folga: em ${dataCurta(g.quando)} faltariam ${dinheiro(g.falta)}.` : `Agora não há folga: o que você tem já está comprometido até ${dataCurta(g.quando)}.`, falar(tom, 'negativo'));
 }

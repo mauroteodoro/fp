@@ -106,8 +106,8 @@ export function situacaoDoEvento(dados, ev, hoje = new Date()) {
   const gasto = gastoDe(dados.lancamentos, ev.id);
   const comum = { evento: ev, id: ev.id, titulo: ev.titulo, tipo: ev.tipo, nomeTipo: nomeDoTipo(dados, ev.tipo), data, gasto };
   if (ev.fechado) {
-    const previsto = arredondar(paraNumero(ev.fechado.previsto)), real = realDoEvento(ev, dados.lancamentos);
-    return { ...comum, fase: 'fechado', previsto, real, diferenca: arredondar(real - previsto), reserva: 0, passou: 0, previsao: null };
+    const previsto = ev.fechado.previsto === null ? null : arredondar(paraNumero(ev.fechado.previsto)), real = realDoEvento(ev, dados.lancamentos);
+    return { ...comum, fase: 'fechado', previsto, real, diferenca: previsto === null ? null : arredondar(real - previsto), reserva: 0, passou: 0, previsao: null };
   }
   const previsao = previsaoDoEvento(dados, ev);
   return {
@@ -166,7 +166,18 @@ export function fecharEvento(dados, id, { informado = null, hoje = new Date() } 
   const novo = { ...ev, fechado: { em: dataBR(hoje), previsto: p.valor, n: p.n, estimado: p.de === 'pessoa', informado: dito > 0 ? arredondar(dito) : null } };
   return { evento: novo, eventos: dados.eventos.map((e) => (e.id === id ? novo : e)) };
 }
-export const reabrirEvento = (dados, id) => (dados.eventos || []).map((e) => (e.id === id ? { ...e, fechado: null } : e));
+
+/** Um evento que já passou, com o que custou: entra direto no histórico, sem previsão para comparar. */
+export function registrarPassado(dados, f, { novoId, hoje = new Date() } = {}) {
+  if (!(paraNumero(f.estimativa) > 0)) return { erro: 'Diga quanto gastou.' };
+  const r = salvarEvento(dados, f, null, { ...(novoId ? { novoId } : {}), hoje });
+  if (r.erro) return r;
+  const { marcado: _marcado, ...ev } = r.evento;
+  const novo = { ...ev, estimativa: null, fechado: { em: dataBR(hoje), previsto: null, n: 0, estimado: false, informado: r.evento.estimativa } };
+  return { evento: novo, eventos: [...(dados.eventos || []), novo] };
+}
+/** Volta a aberto. Um anotado depois de passar fica com o valor dele como estimativa. */
+export const reabrirEvento = (dados, id) => (dados.eventos || []).map((e) => (e.id === id ? { ...e, estimativa: e.fechado?.previsto === null ? e.fechado.informado : e.estimativa, fechado: null } : e));
 
 /** Liga (ou desliga, com `eventoId` vazio) lançamentos a um evento. Recebe e devolve documentos crus. */
 export const ligarAoEvento = (docs, eventoId) => docs.map((d) => {

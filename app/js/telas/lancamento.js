@@ -38,6 +38,8 @@ import { semInternet } from '../ui/rede.js';
 import { transcrever, lapidar, iaLigada, voltaDaIA, motivoDaCota, quantoResta, aoMudarCota, verCota } from '../dados/ia.js';
 import { jaUsadas, quintoPerto } from '../motor/repetir.js';
 import { mesQueQuebra } from '../motor/caixa.js';
+import { avisoAntesDeGastar } from '../motor/cabe.js';
+import { ligarAoEvento, dataDoEvento } from '../motor/eventos.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
 
@@ -195,7 +197,15 @@ function aplicarForma(form, dados, editando) {
 const rotuloDoVencimento = (tipo, receita) => (tipo === TIPOS.fixa ? (receita ? 'Cai todo dia' : 'Vence todo dia')
   : tipo === TIPOS.parcelado ? (receita ? '1º recebimento' : '1º vencimento') : receita ? 'Cai em' : 'Vencimento');
 
-function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
+/** Ligar o gasto a um evento do Calendário. Só aparece se há evento aberto; nunca vem escolhido, a não ser ao abrir pelo próprio evento. */
+function blocoEvento(dados, atual = '') {
+  const quais = (dados.eventos || []).filter((e) => !e.fechado || e.id === atual).sort((a, b) => (a.data < b.data ? -1 : 1));
+  if (!quais.length) return '';
+  const dia = (e) => { const d = dataDoEvento(e); return d ? `, ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}` : ''; };
+  return campo('É de algum evento? (opcional)', html`<select name="eventoId"><option value="">Nenhum</option>${quais.map((e) => html`<option value="${e.id}" ${e.id === atual ? 'selected' : ''}>${e.titulo}${dia(e)}</option>`)}</select>`);
+}
+
+function formLancamento(dados, { natureza, item, anexos = [], dia: pedido, eventoId = '' }) {
   const editando = !!item;
   const receita = natureza === 'Receita';
   const dia = pedido || diaPadrao();
@@ -233,6 +243,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
     <p class="sug-cat suave pequeno" data-sug-cat hidden></p>
     <div class="marcas-sug" data-marcas hidden></div>
     ${receita ? '' : blocoPara(dados, item?.para)}
+    ${receita ? '' : blocoEvento(dados, item ? item.eventoId : eventoId)}
     ${campo(receita ? 'Entra na conta' : 'Sai da conta', html`<select name="contaId">${opcoesConta(dados, contaId)}</select>`)}
     ${editando ? '' : contasAUmToque(dados, natureza)}
     ${receita ? '' : blocoForma(dados, pagamento.forma, pagamento.cartaoId, contaId, item?.forma || '')}
@@ -503,17 +514,17 @@ function restaurarRascunho(dados, form, r) {
  * `sobre`: abre por cima da folha atual, com seta para voltar a ela.
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
-export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, inicial = null } = {}) {
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, inicial = null, eventoId = '' } = {}) {
   let anexos = item ? anexosDoDoc(item) : [];
   let anexosMudaram = false;
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
-    : formLancamento(dados, { dia, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos }));
+    : formLancamento(dados, { dia, eventoId, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos }));
   let salvando = false, falado = false, salvou = false, mexeu = false;
   let corrigiu = false; // mexeu à mão no que a fala preencheu
   const aberto = Date.now();
   const novo = modo !== 'editar';
   // voltou a abrir o que tinha fechado sem salvar
-  const rascunho = novo && !inicial && !dia && !escolherArquivo && rascunhoNovo?.uid === dados.uid ? rascunhoNovo : null;
+  const rascunho = novo && !inicial && !dia && !eventoId && !escolherArquivo && rascunhoNovo?.uid === dados.uid ? rascunhoNovo : null;
   if (rascunho) modo = rascunho.modo;
 
   /** Quanto da IA ainda resta hoje, discreto, no botão de falar. */
@@ -706,8 +717,19 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     folha.corpo.querySelector('[data-lancar]').addEventListener('click', (e) => salvar(form, folha, e.currentTarget, true));
   }
 
+  /** O gasto tira dinheiro de um evento marcado: a pessoa vê antes de salvar. */
+  function avisarEvento(form, folha, { evento, falta, podia }) {
+    const d = evento.data;
+    folha.avancar(html`${topoFolha('Aperta um evento')}
+      <p class="suave">Você podia gastar até ${formatarMoeda(podia)}. Com este gasto, faltam <b>${formatarMoeda(falta)}</b> para ${evento.titulo}, em ${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}. Se o gasto for do próprio evento, volte e escolha em “É de algum evento?”.</p>
+      <div class="folha__acoes"><button type="button" class="botao botao--branco" data-lancar>Salvar assim mesmo</button>
+        <button type="button" class="botao botao--vidro" data-corrigir>Corrigir</button></div>`);
+    folha.corpo.querySelector('[data-corrigir]').addEventListener('click', () => folha.voltar());
+    folha.corpo.querySelector('[data-lancar]').addEventListener('click', (e) => salvar(form, folha, e.currentTarget, true));
+  }
+
   /** O que foi falado só é gravado depois deste passo, com tudo o que vai entrar à vista. */
-  function conferir(form, folha, docs, passa, quebra) {
+  function conferir(form, folha, docs, passa, quebra, doEvento) {
     const el = form.elements, escolhido = (nome) => el[nome]?.selectedOptions?.[0]?.textContent.trim() || '';
     const transferencia = form.dataset.form === 'transferencia', n = docs.length;
     const lado = (nome) => (el[nome].value === TERCEIRO && el.terceiroNome.value.trim()) || escolhido(nome);
@@ -724,7 +746,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       ...(docs[0].encerradoEm ? [['Até', ultimoMes(docs[0])]] : []),
       ...(docs.some((d) => d.pago) ? [['Já pagas', docs.filter((d) => d.pago).map((d) => d.parcelaAtual || 1).join(', ')]] : []),
       ...(passa ? [['Atenção', `Passa do limite do cartão: o disponível fica em ${formatarMoeda(passa.depois)}`]] : []),
-      ...(quebra ? [['Atenção', `Em ${nomeMes(quebra.mes)} passam a faltar ${formatarMoeda(quebra.falta)}`]] : []),
+      ...(doEvento ? [['Atenção', `Tira ${formatarMoeda(doEvento.falta)} do que está separado para ${doEvento.evento.titulo}`]] : quebra ? [['Atenção', `Em ${nomeMes(quebra.mes)} passam a faltar ${formatarMoeda(quebra.falta)}`]] : []),
     ];
     if (el.observacao.value.trim()) linhas.push(['Observação', el.observacao.value.trim()]);
     folha.avancar(html`${topoFolha('Confirmar?')}
@@ -767,14 +789,18 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       r = criarLancamento({ ...f, natureza: form.dataset.natureza, anexos }, { perfil: dados.perfil });
     }
     if (r.erro) { avisar(r.erro, 'erro'); return; }
+    if (form.elements.eventoId) r = { ...r, docs: ligarAoEvento(r.docs, f.eventoId) };
     if (form.querySelector('.comp--enviando')) { avisar('Espere o comprovante terminar de enviar.'); return; }
     // crédito que não cabe no limite: a pessoa vê antes de salvar
     const cartao = !item && f.forma === 'credito' ? (dados.cartoes || []).find((c) => c.id === f.cartaoId) : null;
     const livre = disponivelDe(dados, cartao);
     const passa = livre !== null && valorNoLimite(form) > livre ? { livre, depois: Math.round((livre - valorNoLimite(form)) * 100) / 100 } : null;
     const quebra = !item && form.dataset.form !== 'transferencia' && form.dataset.natureza !== 'Receita' && !semLimite ? mesQueQuebra(dados, r.docs) : null;
-    if (falado && !confirmado) { calar(); conferir(form, folha, r.docs, passa, quebra); return; }
+    // o gasto come o que está separado para um evento: avisa antes, não depois
+    const doEvento = !item && form.dataset.form !== 'transferencia' && form.dataset.natureza !== 'Receita' && !semLimite ? avisoAntesDeGastar(dados, r.docs) : null;
+    if (falado && !confirmado) { calar(); conferir(form, folha, r.docs, passa, quebra, doEvento); return; }
     if (passa && !semLimite && !falado) { avisarLimite(form, folha, passa); return; }
+    if (doEvento && !falado) { avisarEvento(form, folha, doEvento); return; }
     if (quebra && !falado) { avisarMes(form, folha, quebra); return; }
     salvando = true;
     const botao = confirmado || form.querySelector('[type=submit]');

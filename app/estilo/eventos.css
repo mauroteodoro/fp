@@ -1,0 +1,42 @@
+/* Eventos do Calendário (telas/evento.js) */
+.ev-tipos { border: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.ev-tipos legend { padding: 0; margin-bottom: 8px; font-size: 13.5px; color: var(--texto-2); }
+.ev-tipos label { position: relative; }
+.ev-tipos input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.ev-tipos span { display: inline-flex; align-items: center; gap: 5px; min-height: 42px; padding: 0 14px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); font-size: 14.5px; color: var(--texto); }
+.ev-tipos input:checked + span { background: var(--tinta); border-color: var(--tinta); color: var(--sobre-tinta); }
+.ev-tipos input:focus-visible + span { outline: 2px solid var(--texto); outline-offset: 2px; }
+.ev-previa { display: grid; gap: 12px; }
+.ev-previa:empty { display: none; }
+.ev-previa p { display: grid; gap: 2px; font-size: 13.5px; color: var(--texto-2); }
+.ev-previa p b { font-size: 16px; font-weight: 500; color: var(--texto); }
+.ev-previa__falta b { color: var(--perda) !important; }
+.ev-gerir { justify-self: start; padding-left: 12px; }
+.ev-teto { display: grid; gap: 2px; margin: 18px 0 4px; padding: 16px; border-radius: 14px; background: var(--sutil); }
+.ev-teto span { font-size: 14px; color: var(--texto-2); }
+.ev-teto > b { font-size: 28px; font-weight: 400; letter-spacing: -.02em; }
+.ev-teto small { font-size: 13px; color: var(--texto-2); }
+.ev-teto--falta > b { color: var(--perda); }
+.ev-teto .valor { font-size: inherit; color: inherit; }
+.ev-se { margin-top: 20px; display: grid; gap: 8px; }
+.ev-se p { min-height: 1.4em; font-size: 14px; color: var(--texto-2); }
+.ev-lista { list-style: none; margin-bottom: 8px; }
+.ev-lista li, .ev-lista li > button { display: flex; align-items: center; gap: 12px; }
+.ev-lista li { min-height: 52px; padding: 8px 0; border-bottom: 1px solid var(--borda); font-size: 14.5px; }
+.ev-lista li > button:not(.ini-mais) { width: 100%; min-height: 44px; text-align: left; color: var(--texto); }
+.ev-lista li > span:first-child, .ev-lista li > button > span:first-child { flex: 1; min-width: 0; }
+.ev-lista li span > b { display: block; font-weight: 500; overflow-wrap: anywhere; }
+.ev-lista li span > small { display: block; font-size: 12.5px; color: var(--texto-2); }
+.ev-lista li > button > span:last-child { text-align: right; white-space: nowrap; }
+.ev-lista li small.sai { color: var(--perda); }
+.ev-lista form { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.ev-lista form input { flex: 1; min-width: 0; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--borda); background: var(--campo); font-size: 16px; color: var(--texto); }
+.cal-eventos { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 48px; margin-top: var(--vao); padding: 0 14px; border-radius: 14px; background: var(--cartao); font-size: 14px; text-align: left; color: var(--texto); }
+.cal-eventos > span:first-child { flex: 1; }
+.cal-eventos b { font-weight: 500; }
+.cal-eventos small { font-size: 13px; color: var(--texto-2); }
+.cal-dia__marcas .evento { width: 4px; background: var(--texto-2); }
+.cal-acoes { display: grid; grid-template-columns: 1fr 1fr; }
+.cal-acoes .cal-lancar + .cal-lancar { box-shadow: 0 -1px 0 var(--borda), -1px 0 0 var(--borda); }
+.cal-secao__cartao ul + ul { box-shadow: 0 -1px 0 var(--borda); }
+.ev-prazo { margin: 10px 0 14px; }

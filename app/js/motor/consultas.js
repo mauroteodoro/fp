@@ -152,7 +152,7 @@ function respostaMes(o, dados, hoje, tom) {
   const saldos = saldosDoMes(dados, o.ano, o.mes);
   const resto = m.atual ? 'ainda ' : '';
   // o que a projeção desconta e o Extrato não mostra
-  const tira = [m.metasMes > 0.005 ? `${dinheiro(m.metasMes)} para metas` : '', m.reservaMes > 0.005 ? `${dinheiro(m.reservaMes)} de reserva pessoal` : '', m.eventosMes > 0.005 ? `${dinheiro(m.eventosMes)} para rolês marcados` : ''].filter(Boolean).join(' e ');
+  const tira = [m.metasMes > 0.005 ? `${dinheiro(m.metasMes)} para metas` : '', m.reservaMes > 0.005 ? `${dinheiro(m.reservaMes)} de reserva pessoal` : '', m.eventosMes > 0.005 ? `${dinheiro(m.eventosMes)} para eventos marcados` : ''].filter(Boolean).join(' e ');
   return juntar(
     m.atual ? `Este mês deve terminar com ${dinheiro(m.fim)}.` : `Em ${nome} ${m.resultado >= 0 ? 'sobram' : 'faltam'} ${dinheiro(Math.abs(m.resultado))}, olhando só o que entra e sai no mês.`,
     `• ${maiuscula(`${resto}entra`)}: ${dinheiro(m.entradas)}`, `• ${maiuscula(`${resto}sai`)}: ${dinheiro(m.saidas)}`,

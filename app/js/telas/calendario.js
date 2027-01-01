@@ -18,6 +18,7 @@ import { listaDeCategorias } from '../dados/categorias.js';
 import { criarDetalhe } from './detalhe.js';
 import { abrirRecebimento } from './recebimento.js';
 import { abrirLancamento } from './lancamento.js';
+import { abrirEvento, abrirMarcarEvento, abrirEventosDoPeriodo, linhaDoEvento, resumoDosEventos } from './evento.js';
 
 const CURTOS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 const LONGOS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
@@ -65,11 +66,11 @@ function botoesDosDias(agenda, marcado, hoje, nomesFeriado, comSemana) {
     const data = new Date(estado.ano, estado.mes, dia);
     const iso = dataISO(data);
     const semana = data.getDay();
-    const rotulo = [`${comSemana ? '' : `${LONGOS[semana]}, `}${dia} de ${nomeMes(estado.mes)}`, nomesFeriado.get(iso), d.itens.length ? `${d.itens.length} ${d.itens.length === 1 ? 'lançamento' : 'lançamentos'}` : 'sem lançamentos', d.atrasado && 'com conta atrasada'].filter(Boolean).join(', ');
+    const rotulo = [`${comSemana ? '' : `${LONGOS[semana]}, `}${dia} de ${nomeMes(estado.mes)}`, nomesFeriado.get(iso), d.itens.length ? `${d.itens.length} ${d.itens.length === 1 ? 'lançamento' : 'lançamentos'}` : 'sem lançamentos', d.eventos.length && `evento: ${d.eventos.map((s) => s.titulo).join(' e ')}`, d.atrasado && 'com conta atrasada'].filter(Boolean).join(', ');
     const classe = [iso === dataISO(hoje) && 'cal-dia--hoje', semana === 0 && 'cal-dia--domingo', nomesFeriado.has(iso) && 'cal-dia--feriado'].filter(Boolean).join(' ');
     return html`<button type="button" class="cal-dia ${classe}" data-dia="${dia}" aria-pressed="${dia === marcado}" aria-label="${rotulo}">
       ${comSemana ? html`<small>${CURTOS[semana]}</small>` : ''}<b>${dia}</b>
-      <span class="cal-dia__marcas">${temEntrada(d) ? html`<i class="entra"></i>` : ''}${temSaida(d) ? html`<i class="sai"></i>` : ''}</span>
+      <span class="cal-dia__marcas">${temEntrada(d) ? html`<i class="entra"></i>` : ''}${temSaida(d) ? html`<i class="sai"></i>` : ''}${d.eventos.length ? html`<i class="evento"></i>` : ''}</span>
     </button>`;
   });
   const vagas = (n) => Array.from({ length: n }, () => html`<span class="cal-vaga"></span>`);
@@ -114,7 +115,7 @@ function lista(agenda, ativo, hoje, dados, nomesFeriado) {
   const categorias = listaDeCategorias(dados);
   const noAtual = estado.ano === hoje.getFullYear() && estado.mes === hoje.getMonth();
   const diaHoje = noAtual ? hoje.getDate() : 0;
-  const secao = (dia, itens = agenda.dias[dia].itens) => {
+  const secao = (dia, itens = agenda.dias[dia].itens, eventos = agenda.dias[dia].eventos) => {
     const data = new Date(estado.ano, estado.mes, dia);
     const feriado = nomesFeriado.get(dataISO(data));
     return html`
@@ -122,23 +123,24 @@ function lista(agenda, ativo, hoje, dados, nomesFeriado) {
       <div class="cal-secao__data"><b>${dia}</b><small>${dia === diaHoje ? 'hoje' : CURTOS[data.getDay()]}</small></div>
       <div class="cal-secao__cartao">
         ${feriado ? html`<p class="cal-secao__feriado">${feriado}</p>` : ''}
-        ${itens.length ? html`<ul>${itens.map((l) => linha(l, dados, categorias))}</ul>` : html`<p class="cal-secao__vazio">Nada neste dia</p>`}
-        ${dia === ativo ? html`<button type="button" class="cal-lancar" data-lancar aria-label="Lançar neste dia">${icone('mais', 18)}<span class="rot">Lançar neste dia</span></button>` : ''}
+        ${eventos.length ? html`<ul>${eventos.map(linhaDoEvento)}</ul>` : ''}
+        ${itens.length ? html`<ul>${itens.map((l) => linha(l, dados, categorias))}</ul>` : eventos.length ? '' : html`<p class="cal-secao__vazio">Nada neste dia</p>`}
+        ${dia === ativo ? html`<div class="cal-acoes"><button type="button" class="cal-lancar" data-lancar aria-label="Lançar neste dia">${icone('mais', 18)}<span class="rot">Lançar</span></button><button type="button" class="cal-lancar" data-marcar aria-label="Marcar evento neste dia">${icone('calendario', 18)}<span class="rot">Marcar evento</span></button></div>` : ''}
       </div>
     </section>`;
   };
   const divisa = (t) => html`<h2 class="cal-divisa">${t}</h2>`;
-  const mostra = agenda.dias.map((d, dia) => dia).slice(1).filter((dia) => agenda.dias[dia].itens.length || dia === ativo || dia === diaHoje);
+  const mostra = agenda.dias.map((d, dia) => dia).slice(1).filter((dia) => agenda.dias[dia].itens.length || agenda.dias[dia].eventos.length || dia === ativo || dia === diaHoje);
   if (!mostra.length) return '';
   if (!noAtual) return html`<div class="cal-agenda">${mostra.map((dia) => secao(dia))}</div>`;
 
   const antes = mostra.filter((dia) => dia < diaHoje);
   const depois = mostra.filter((dia) => dia > diaHoje);
-  const pendentes = antes.map((dia) => [dia, agenda.dias[dia].itens.filter((l) => !l._pago)]).filter(([, itens]) => itens.length);
+  const pendentes = antes.map((dia) => [dia, agenda.dias[dia].itens.filter((l) => !l._pago), agenda.dias[dia].eventos.filter((s) => s.fase === 'fechar')]).filter(([, itens, eventos]) => itens.length || eventos.length);
   return html`
   <div class="cal-agenda">
-    ${antes.length ? html`<button type="button" class="cal-passado" data-passado aria-expanded="${comPassado}">${icone(comPassado ? 'baixo' : 'cima', 16)}<span class="rot">${comPassado ? 'Esconder dias anteriores' : 'Ver dias anteriores'}</span></button>` : ''}
-    ${comPassado ? antes.map((dia) => secao(dia)) : pendentes.length ? html`${divisa('Ficou pendente')}${pendentes.map(([dia, itens]) => secao(dia, itens))}${divisa('Hoje')}` : ''}
+    ${antes.length ? html`<button type="button" class="cal-passado" data-passado aria-expanded="${comPassado}">${icone(comPassado ? 'baixo' : 'cima', 16)}<span class="rot">${comPassado ? 'Esconder os dias que já passaram' : 'Ver os dias que já passaram'}</span></button>` : ''}
+    ${comPassado ? antes.map((dia) => secao(dia)) : pendentes.length ? html`${divisa('Ficou pendente')}${pendentes.map(([dia, itens, eventos]) => secao(dia, itens, eventos))}${divisa('Hoje')}` : ''}
     ${secao(diaHoje)}
     ${depois.length ? html`${divisa('Ainda vem neste mês')}${depois.map((dia) => secao(dia))}` : ''}
   </div>`;
@@ -185,8 +187,8 @@ export function montarCalendario(alvo, dados) {
       agenda = agendaDoMes(dados, estado.ano, estado.mes, h);
       ativo = diaAtivo(agenda, h);
       const n = nomes();
-      corpo = html`${resumo(agenda.totais)}
-      <label class="cal-chave interruptor"><span>Mês inteiro</span><input type="checkbox" role="switch" name="cal-mes-inteiro" ${mesInteiro ? 'checked' : ''}><i></i></label>
+      corpo = html`${resumo(agenda.totais)}${resumoDosEventos(agenda)}
+      <label class="cal-chave interruptor"><span>Ver o mês inteiro</span><input type="checkbox" role="switch" name="cal-mes-inteiro" ${mesInteiro ? 'checked' : ''}><i></i></label>
       ${diasDoMes(h, n)}${lista(agenda, ativo, h, dados, n)}`;
     }
     montar(raiz, html`
@@ -267,7 +269,7 @@ export function montarCalendario(alvo, dados) {
     if (e.target.name === 'cal-mes-inteiro') { mesInteiro = e.target.checked; acompanhar = false; trocarDias(); }
   });
   raiz.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-mes],[data-dia],[data-ver-mes],[data-abrir],[data-receber],[data-media],[data-lancar],[data-passado]');
+    const b = e.target.closest('[data-mes],[data-dia],[data-ver-mes],[data-abrir],[data-receber],[data-media],[data-lancar],[data-passado],[data-evento],[data-eventos],[data-marcar]');
     if (!b) return;
     const d = b.dataset;
     if (d.mes) {
@@ -276,6 +278,9 @@ export function montarCalendario(alvo, dados) {
       if (d.mes === 'hoje') { voltarParaHoje(); escolhido = null; } else mudarMes(Number(d.mes) * (vista === 'ano' ? 12 : 1));
       renderizar();
     } else if (d.dia) irAoDia(Number(d.dia));
+    else if (d.evento) abrirEvento(dados, d.evento, { aoMudar: renderizar });
+    else if (b.hasAttribute('data-eventos')) abrirEventosDoPeriodo(dados, { aoMudar: renderizar });
+    else if (b.hasAttribute('data-marcar')) abrirMarcarEvento(dados, { dia: new Date(estado.ano, estado.mes, ativo), aoMudar: renderizar });
     else if (b.hasAttribute('data-passado')) {
       comPassado = !comPassado;
       if (!comPassado) escolhido = null; // o dia aberto pode ter sido escondido

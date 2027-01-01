@@ -395,7 +395,7 @@ export function detalheMes(m, { noExtrato = false } = {}) {
   const ant = nomeMes((m.mes + 11) % 12);
   const holerite = m.holerite.map((h) => ({ descricao: h.nome, valor: h.valor }));
   const entradas = [...holerite, ...m.receitas];
-  const despesas = m.despesas.filter((x) => !x.reserva && !x.meta).sort((a, b) => (lerDataBR(a.vencimento || '') || 0) - (lerDataBR(b.vencimento || '') || 0));
+  const despesas = m.despesas.filter((x) => !x.reserva && !x.meta && !x.evento).sort((a, b) => (lerDataBR(a.vencimento || '') || 0) - (lerDataBR(b.vencimento || '') || 0));
   return html`
   <header class="folha__topo"><span class="etiqueta etiqueta--neutro">${m.atual ? 'Este mês' : 'Projeção'}</span><button type="button" class="botao-ic botao-ic--p" data-fechar aria-label="Fechar">${icone('fechar', 18)}</button></header>
   <h2 class="folha__titulo">${nomeDoMes(m)} de ${m.ano}</h2>
@@ -407,6 +407,7 @@ export function detalheMes(m, { noExtrato = false } = {}) {
     <div><dt>${m.atual ? 'Ainda entra' : 'Entradas do mês'}</dt><dd>${comSinal(m.entradas)}</dd></div>
     <div><dt>${m.atual ? 'Ainda sai (contas)' : 'Contas do mês'}</dt><dd>${comSinal(-m.saidasContas)}</dd></div>
     ${m.metasMes > 0 ? html`<div><dt>Para metas</dt><dd>${valor(m.metasMes)}</dd></div>` : ''}
+    ${m.eventosMes > 0 ? html`<div><dt>Eventos marcados</dt><dd>${comSinal(-m.eventosMes)}</dd></div>` : ''}
     ${m.reservaMes > 0 ? html`<div class="ini-conta-mes__estimativa"><dt>Reserva pessoal <em>estimativa</em><small>${m.reservaDias} ${m.reservaDias === 1 ? 'dia restante' : 'dias restantes'}${m.atual ? '' : ' (mês inteiro)'}</small></dt><dd>${valor(m.reservaMes)}</dd></div>` : ''}
     <div class="ini-conta-mes__total"><dt>${m.fim >= 0 ? `Fica para ${proximoMes(m)}` : 'Falta'}${m.reservaMes > 0 || m.metasMes > 0 ? html`<small>já descontad${m.reservaMes > 0 && m.metasMes > 0 ? 'as a reserva e as metas' : m.reservaMes > 0 ? 'a a reserva estimada' : 'as as metas'}</small>` : ''}</dt><dd class="${m.fim < 0 ? 'sai' : ''}">${valor(m.fim)}</dd></div>
   </dl>

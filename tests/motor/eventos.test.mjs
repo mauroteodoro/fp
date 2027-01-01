@@ -116,7 +116,7 @@ test('Calendário: o dia traz o evento e a reserva, sem mexer na sobra do mês',
   assert.equal(agendaDoMes(dados, 2026, 9, hoje).dias[10].eventos[0].real, 70);
   const m = projecaoMensal(dados, hoje).meses[0];
   assert.deepEqual([m.eventosMes, m.saidasContas, m.fim], [100, 0, 100]);
-  assert.ok(explicarMes(m).join('').includes('para rolês marcados'));
+  assert.ok(explicarMes(m).join('').includes('para eventos marcados'));
   assert.notEqual(marcaDosNumeros(dados, hoje), marcaDosNumeros({ ...dados, eventos: [] }, hoje));
 });
 
