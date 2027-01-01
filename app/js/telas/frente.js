@@ -12,7 +12,7 @@ const dia = (d) => `${d.getDate()} ${nomeMesCurto(d.getMonth())}`;
 const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
 const curto = (v) => `${v < 0 ? '−' : ''}R$ ${Math.abs(v) >= 1000 ? `${(Math.abs(v) / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : Math.round(Math.abs(v))}`;
 /** O dia com o ano, quando não é o deste ano. */
-const diaAno = (d, hoje) => `${dia(d)}${d.getFullYear() === hoje.getFullYear() ? '' : ` ${d.getFullYear()}`}`;
+const diaAno = (d, hoje) => `${dia(d)}${d.getFullYear() === hoje.getFullYear() ? '' : ` de ${d.getFullYear()}`}`;
 /** Linhas da escala em números redondos: de duas a cinco, sempre passando pelo zero. */
 function escala(piso, teto) {
   const bruto = (teto - piso || 1) / 4, base = 10 ** Math.floor(Math.log10(bruto));
@@ -26,8 +26,8 @@ let ultima = null;
 /** O mesmo "pode gastar" da Carteira (motor/caixa.js), com o mesmo prazo. Fora do À frente, uma linha que leva até ele. */
 export function faixaPodeGastar(dados, hoje, { curta = false } = {}) {
   const g = possoGastar(dados, hoje);
-  const rotulo = g.falta > 0 ? 'Falta' : 'Pode gastar', quanto = valor(g.falta > 0 ? g.falta : g.valor);
-  const prazo = g.falta > 0 ? html`em ${diaMes(g.quando)}` : html`até ${diaMes(g.ate)}, ${valor(g.porDia)} por dia`;
+  const rotulo = g.falta > 0 ? 'Vai faltar' : 'Pode gastar', quanto = valor(g.falta > 0 ? -g.falta : g.valor);
+  const prazo = g.falta > 0 ? html`para pagar tudo até ${diaMes(g.quando)}/${g.quando.getFullYear()}` : html`até ${diaMes(g.ate)}, ${valor(g.porDia)} por dia`;
   if (curta) return html`<button type="button" class="ana-gastar-linha" data-modo="frente" data-pode-gastar><span>${rotulo}</span><b class="${g.falta > 0 ? 'sai' : ''}">${quanto}</b><small>${prazo}</small>${icone('seta', 16)}</button>`;
   const mes = g.previsao.projecao.meses[0];
   return html`<section class="ana-bloco ana-gastar" data-pode-gastar>
@@ -61,14 +61,14 @@ export function telaFrente(dados, hoje, prazo) {
   const n = f.negativo, s = f.sugestao;
   // o dia apertado: o primeiro em que falta; sem falta, o mais baixo
   const aperto = n || f.minimo, px = x(f.dias.indexOf(aperto)), py = y(aperto.saldo);
-  const ancora = px > L - 64 ? 'end' : px < LADO + 60 ? 'start' : 'middle';
+  const ancora = px > L - 110 ? 'end' : 'start'; // ao lado da guia, nunca por cima dela
   const acima = py > A - PE - 26;
   const reserva = f.dias[1]?.saidas.find((e) => e.reserva);
   const eventos = f.dias.flatMap((d) => [...d.entradas.map((e) => ({ ...e, d, sinal: 1 })), ...d.saidas.filter((e) => !e.reserva).map((e) => ({ ...e, d, sinal: -1 }))]);
   return html`
   <div class="ana-modo ana-modo--prazo" role="group" aria-label="Até quando">${[90, 180].map((v) => html`<button type="button" data-prazo="${v}" aria-pressed="${String(prazo === v)}">${v} dias</button>`)}</div>
   <section class="ana-bloco frente"><h2>Seu dinheiro livre, dia a dia</h2>
-    ${n ? html`<p class="frente__alerta" role="status"><b>Falta dinheiro em ${diaAno(n.data, hoje)}</b><span>${s.adiar
+    ${n ? html`<p class="frente__alerta" role="status"><b>Falta dinheiro em ${dia(n.data)} de ${n.data.getFullYear()}</b><span>${s.adiar
       ? html`Faltam ${valor(s.falta)}. Adiar ${s.adiar.nome} (${valor(s.adiar.valor)}) para ${dia(s.adiar.para)}, quando entra dinheiro, resolve.`
       : html`Faltam ${valor(s.falta)}. Segure gastos ou antecipe uma entrada até lá.`}</span></p>`
     : html`<p class="frente__ok"><b>Não falta dinheiro até ${diaAno(f.dias.at(-1).data, hoje)}.</b><span>O ponto mais baixo é ${valor(f.minimo.saldo)}, em ${diaAno(f.minimo.data, hoje)}.</span></p>`}
@@ -79,7 +79,7 @@ export function telaFrente(dados, hoje, prazo) {
       <path class="frente__linha" d="${linha}"/>
       <g data-aperto><line class="frente__guia" x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${py.toFixed(1)}" y2="${A - PE}"/>
       <circle class="frente__ponto ${n ? 'frente__ponto--falta' : ''}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5"/>
-      <text class="frente__marca" x="${px.toFixed(1)}" y="${(acima ? py - 10 : py + 16).toFixed(1)}" text-anchor="${ancora}">${dia(aperto.data)}${valoresOcultos() ? '' : ` · ${curto(aperto.saldo)}`}</text></g>
+      <text class="frente__marca" x="${(px + (ancora === 'end' ? -8 : 8)).toFixed(1)}" y="${(acima ? py - 10 : py + 16).toFixed(1)}" text-anchor="${ancora}">${dia(aperto.data)}${valoresOcultos() ? '' : ` · ${curto(aperto.saldo)}`}</text></g>
       <line class="frente__mira" data-mira x1="0" x2="0" y1="${TOPO}" y2="${A - PE}" hidden/>
       ${meses.map(([d, i]) => html`<text x="${x(i).toFixed(1)}" y="${A - 4}">${nomeMesCurto(d.data.getMonth())}</text>`)}
     </svg><div class="frente__bolha" data-bolha role="status" hidden></div></div>

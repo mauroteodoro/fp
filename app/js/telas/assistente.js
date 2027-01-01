@@ -129,7 +129,7 @@ const atalho = (fala, pergunta) => {
 };
 const escrito = (fala, texto = fala.texto) => ocultar(fala.de === 'ele' ? caminhoCerto(texto, noComputador()) : texto);
 /** A resposta cujos números já não valem: apagada, com data, e a de agora logo abaixo. */
-const envelhecida = (fala, velha, pergunta) => html`<div class="as-velha"><small>Resposta antiga: os seus números mudaram</small><p>${escrito(fala)}</p></div>
+const envelhecida = (fala, velha, pergunta) => html`<div class="as-velha"><small>${velha.app ? 'Resposta antiga: o app mudou' : 'Resposta antiga: os seus números mudaram'}</small><p>${escrito(fala)}</p></div>
   ${velha.agora ? html`<p class="as-agora"><b>Agora</b>${escrito(fala, velha.agora)}</p>` : html`<button type="button" class="as-nao" data-de-novo="${pergunta}">Perguntar de novo</button>`}`;
 const balao = (dados, fala, i, velha, pergunta) => html`<li class="as-fala as-fala--${fala.de}">
   ${velha ? envelhecida(fala, velha, pergunta) : html`<p>${escrito(fala)}</p>`}${fala.cartoes ? listaDeOpcoes(dados, fala.cartoes) : ''}${atalho(velha?.agora ? { ...fala, texto: velha.agora } : fala, pergunta)}${fala.rascunho || fala.proposta || fala.escolher || fala.estado ? cartaoConfirmar(dados, fala, i) : ''}${naoEraIsso(fala, i)}</li>`;

@@ -110,8 +110,8 @@ function avisoProjecao(dados, hoje, saldo) {
     <span><b>${d.titulo}</b><small>${d.partes.map((p, i) => (typeof p === 'string' ? (i ? p : maiuscula(p)) : valor(p.v)))}. Termina em <span class="${m.fim < 0 ? 'sai' : 'entra'}">${valor(m.fim)}</span>.</small></span>${icone('seta', 16)}</button>`;
 }
 
-/** "Sobra de dezembro": a palavra saldo fica só para o que há nas contas. */
-const rotuloMes = (n, mes) => (valoresOcultos() ? `Resultado de ${nomeMes(mes)}` : n < -0.005 ? `Falta em ${nomeMes(mes)}` : `Sobra de ${nomeMes(mes)}`);
+/** "Sobra de dezembro" ou "Janeiro fecha negativo", que vem com o sinal de menos: a palavra saldo fica só para o que há nas contas. */
+const rotuloMes = (n, mes) => (valoresOcultos() ? `Resultado de ${nomeMes(mes)}` : n < -0.005 ? `${maiuscula(nomeMes(mes))} fecha negativo` : `Sobra de ${nomeMes(mes)}`);
 
 const ehMesAtual = (hoje) => estado.ano === hoje.getFullYear() && estado.mes === hoje.getMonth();
 
@@ -121,7 +121,7 @@ function avisoContas(dados, hoje) {
   const c = daSobraAoSaldo(dados, hoje);
   if (Math.abs(c.diferenca) < 0.005) return '';
   return html`<button type="button" class="ext-porque" data-contas-hoje>
-    <span><b>Nas suas contas hoje: ${valor(c.total)}</b><small>${valoresOcultos() ? 'Veja por que é diferente do mês' : html`${valor(Math.abs(c.diferenca))} a ${c.diferenca > 0 ? 'mais' : 'menos'} que o resultado do mês. Veja por quê`}</small></span>${icone('seta', 16)}</button>`;
+    <span><b>Nas suas contas hoje: ${valor(c.total)}</b><small>É outro número porque junta dinheiro de outros meses, não só o de ${nomeMes(c.mes)}. Toque para ver a conta.</small></span>${icone('seta', 16)}</button>`;
 }
 
 const PARTES = {
@@ -156,7 +156,7 @@ function resumo(dados, hoje) {
     <div class="ext-saldo__topo">
       <span>${rotuloMes(t.saldo, estado.mes)}</span>
     </div>
-    <div class="ext-saldo__valor ${t.saldo < 0 ? 'negativo' : ''}">${valorGrande(Math.abs(t.saldo))}</div>
+    <div class="ext-saldo__valor ${t.saldo < 0 ? 'negativo' : ''}">${valorGrande(valoresOcultos() ? Math.abs(t.saldo) : t.saldo)}</div>
     <p class="ext-saldo__nota">O que entra menos o que sai neste mês, pago ou não</p>
     <dl class="ext-saldo__partes">
       <div class="entra"><dt>${icone('entrada', 14)}<span class="rot">Entradas</span></dt><dd>${valor(t.entradas)}</dd></div>
@@ -173,7 +173,7 @@ function resumo(dados, hoje) {
 function linhaResumo(dados, hoje) {
   const { totais: t } = doMes(dados, hoje);
   return html`
-  <button type="button" class="ext-resumo" data-ver-resumo aria-haspopup="dialog"><span>${rotuloMes(t.saldo, estado.mes)}</span><b class="${valoresOcultos() ? '' : t.saldo < -0.005 ? 'sai' : 'entra'}">${valor(Math.abs(t.saldo))}</b>${icone('seta', 16)}</button>`;
+  <button type="button" class="ext-resumo" data-ver-resumo aria-haspopup="dialog"><span>${rotuloMes(t.saldo, estado.mes)}</span><b class="${valoresOcultos() ? '' : t.saldo < -0.005 ? 'sai' : 'entra'}">${valor(valoresOcultos() ? Math.abs(t.saldo) : t.saldo)}</b>${icone('seta', 16)}</button>`;
 }
 
 function abas(dados, hoje) {

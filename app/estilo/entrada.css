@@ -4,7 +4,7 @@
   --ceu: var(--noite);
   --lado-ent: max(22px, calc((100vw - 440px) / 2)); --chao: calc(env(safe-area-inset-bottom) + 172px);
   --l: min(77.4vw, 314px, 39.7svh); --p: calc(var(--l) * .9086 / 360); /* um pixel do app dentro do celular, que ali tem 360 de largura */ --cx: 50vw; --anda: .85s cubic-bezier(.3, .7, .2, 1);
-  position: fixed; inset: 0; z-index: 47; overflow: hidden; isolation: isolate; background: var(--ceu); color: var(--texto);
+  position: fixed; inset: 0; z-index: 47; overflow: hidden; overflow: clip; /* clip: nem um toque rola a tela para o lado */ isolation: isolate; background: var(--ceu); color: var(--texto);
   touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
 .entrada--sai { animation: ent-sai .42s cubic-bezier(.4, 0, .7, .2) forwards; pointer-events: none; }
@@ -29,14 +29,14 @@
 [data-passo=oi] .ent__trilho { opacity: 0; }
 .ent__marca { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 12svh - 14px); display: grid; justify-items: center; color: var(--tinta); transition: opacity .3s, transform .5s var(--suave); }
 .ent__marca svg { display: block; }
-.entrada:not([data-passo=oi]) .ent__marca { opacity: 0; transform: translateY(-16px); }
+.entrada:not([data-passo=oi]) .ent__marca { opacity: 0; transform: translateY(-16px); transition-duration: .13s, .4s; }
 
 /* as falas */
 .ent__fala { position: absolute; left: var(--lado-ent); right: var(--lado-ent); top: calc(env(safe-area-inset-top) + 62px); display: grid; justify-items: center; gap: 12px; text-align: center; transition: opacity .35s, transform .6s cubic-bezier(.3, .7, .2, 1); }
 .ent__fala[data-fala="0"] { top: calc(env(safe-area-inset-top) + 12svh + 54px); }
-.ent__fala[data-lugar=foi] { opacity: 0; transform: translateX(-56px); transition-duration: .22s, .4s; pointer-events: none; }
-.ent__fala[data-lugar=vem] { opacity: 0; transform: translateX(56px); transition-duration: .22s, .4s; pointer-events: none; }
-.ent__fala[data-lugar=agora] { transform: translateX(var(--dx, 0px)); transition-delay: .1s; }
+.ent__fala[data-lugar=foi] { opacity: 0; transform: translateX(-56px); transition-duration: .13s, .4s; pointer-events: none; }
+.ent__fala[data-lugar=vem] { opacity: 0; transform: translateX(56px); transition-duration: .13s, .4s; pointer-events: none; }
+.ent__fala[data-lugar=agora] { transform: translateX(var(--dx, 0px)); transition-delay: .13s; }
 .ent__fala h1 { font-size: clamp(31px, 9.4vw, 42px); font-weight: 600; line-height: 1.08; letter-spacing: -.04em; display: grid; justify-items: center; gap: .1em; }
 /* onde tocar para usar aquilo de verdade */
 .ent__fala .ent__como { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px 8px 11px; border-radius: 14px; background: var(--cartao); color: var(--texto); font-size: 14.5px; font-weight: 500; line-height: 1.25; }
@@ -47,7 +47,8 @@
 .ent__pedra::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: .26em; background: var(--tinta); transform: perspective(3em) rotateX(5deg); }
 .entrada:not(.ent--viva) .ent__pedra { opacity: 0; }
 .ent--viva [data-lugar=agora] .ent__pedra { animation: ent-assenta .55s .12s both; }
-@keyframes ent-assenta { 0% { transform: translateY(-26px); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 60% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 78% { transform: translateY(-3px); } 100% { transform: none; opacity: 1; } }
+/* desce pouco: de mais alto, passava por cima do botão de tema */
+@keyframes ent-assenta { 0% { transform: translateY(-8px); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 60% { transform: none; opacity: 1; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 78% { transform: translateY(-3px); } 100% { transform: none; opacity: 1; } }
 
 /* o celular: o corpo de um iPhone 16 branco, nas medidas do desenho técnico da Apple
    (71,63 x 147,64 x 7,81 mm; a tela começa a 3,27 mm da borda). --mm é um milímetro dele */
@@ -160,7 +161,7 @@
 .app-analise > strong small { font-size: calc(var(--p) * 19); opacity: .65; }
 .app-analise > div { position: relative; width: 100%; display: grid; place-items: center; margin-top: calc(var(--p) * 8); padding: calc(var(--p) * 10); border-radius: calc(var(--p) * 24); background: var(--cartao); }
 .app .app-rosca { width: calc(var(--p) * 188); height: calc(var(--p) * 188); transform: rotate(-90deg); }
-.app-rosca circle { fill: none; stroke-width: 12; opacity: .4; transition: opacity .3s, stroke-width .3s; }
+.app-rosca circle { fill: none; stroke-width: 12; transition: stroke-width .3s; }
 .app-rosca .agora { opacity: 1; stroke-width: 15; }
 .app-analise span { position: absolute; display: grid; justify-items: center; line-height: 1.2; }
 .app-analise span b { font-size: calc(var(--p) * 27); font-weight: 500; }
@@ -323,9 +324,9 @@
 .ent-logos p b { font-size: 22px; font-weight: 600; letter-spacing: -.03em; color: var(--texto); }
 .app-rolo { overflow: hidden; }
 .app-novo { display: flex; align-items: center; justify-content: center; gap: calc(var(--p) * 8); margin-bottom: calc(var(--p) * 12); padding: calc(var(--p) * 11); border-radius: 99px; background: var(--tinta); color: var(--sobre-tinta); font-size: calc(var(--p) * 15); font-weight: 600; }
-.app-cartoes { display: grid; justify-items: center; margin-bottom: calc(var(--p) * 12); padding: 0 calc(var(--p) * 20); }
-.app-cartoes > span { grid-area: 1 / 1; width: 100%; opacity: 0; transform: translate3d(0, calc(var(--p) * -14), 0) scale(1.04); transition: opacity 0s .5s, transform 0s .5s; }
-.app-cartoes > .agora { position: relative; z-index: 1; opacity: 1; transform: none; transition: opacity .2s, transform .55s cubic-bezier(.2, .8, .2, 1); }
+.app-cartoes { display: grid; place-items: center; margin-bottom: calc(var(--p) * 12); padding: 0 calc(var(--p) * 20); }
+.app-cartoes > span { grid-area: 1 / 1; width: 100%; opacity: 0; transform: scale(.97); transition: opacity .13s linear, transform 0s .13s; } /* o que sai some antes de o outro chegar: um é em pé, o outro deitado, e sobraria um pedaço atrás */
+.app-cartoes > .agora { position: relative; z-index: 1; opacity: 1; transform: none; transition: opacity .2s .12s, transform .45s .12s cubic-bezier(.2, .8, .2, 1); }
 .app-cartoes .cc { animation: none; }
 .app-cartoes .cc--pe { width: 62%; margin-inline: auto; }
 .app-fatura b { display: block; font-size: calc(var(--p) * 30); font-weight: 500; letter-spacing: -.03em; line-height: 1.3; }
@@ -463,9 +464,12 @@
   .entrada .ent__fala:not([data-fala="0"]) p { max-width: 26em; font-size: 14px; line-height: 1.3; }
   .entrada .ent__fala .ent__como { padding: 4px 11px 4px 9px; font-size: 12.5px; }
   /* com o botão baixo, o celular que desce não pode sobrar atrás dele */
-  .entrada[data-passo=instalar] :is(.ent__corpo, .ent__fone) { visibility: hidden; transition: visibility 0s .4s; }
-  .entrada .ent__instalar { top: var(--topo-fone, calc(env(safe-area-inset-top) + 190px)); }
-  .entrada .ent__instalar .inst__filme .filme { height: calc(100svh - var(--topo-fone, calc(env(safe-area-inset-top) + 190px)) - var(--chao) - 62px); }
+  .entrada :is(.ent__corpo, .ent__fone) { transition: opacity .25s .1s, transform .9s cubic-bezier(.3, .7, .2, 1), translate .7s cubic-bezier(.3, .7, .2, 1), visibility 0s; translate: 0 var(--desce, 0px); }
+  /* o aparelho sai inteiro, no lugar em que estava, antes de as instruções chegarem */
+  .entrada[data-passo=instalar] :is(.ent__corpo, .ent__fone) { visibility: hidden; opacity: 0; transition: opacity .16s linear, visibility 0s .16s, transform 0s .2s; }
+  .entrada[data-passo=instalar] .ent__instalar { transition-delay: .2s; }
+  .entrada .ent__instalar { top: var(--topo-instalar, calc(env(safe-area-inset-top) + 190px)); }
+  .entrada .ent__instalar .inst__filme .filme { height: calc(100svh - var(--topo-instalar, calc(env(safe-area-inset-top) + 190px)) - var(--chao) - 62px); }
 }
 /* tela larga: a fala de um lado, o celular do outro */
 @media (min-width: 900px) {

@@ -5,9 +5,11 @@
 /* Vidro do cabeçalho: ocupa a largura toda da tela (o cabeçalho é centrado) e só
    aparece quando há conteúdo passando por trás. */
 .cabecalho::before {
-  content: ''; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%);
+  content: ''; position: absolute; z-index: -1; top: 0; bottom: -20px; left: 50%; width: 100vw; transform: translateX(-50%);
   background: var(--vidro-fume);
   -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
+  /* a borda de baixo some aos poucos: cartão e bloco passam por trás sem um corte reto */
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
   opacity: 0; transition: opacity .25s var(--suave), background-color .25s;
   pointer-events: none;
 }

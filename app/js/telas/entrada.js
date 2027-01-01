@@ -271,13 +271,23 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
   /** O celular começa logo abaixo da fala e cabe inteiro até os botões; em tela baixa ele não
    *  encolhe a ponto de não se ler: o pé some atrás dos botões. No computador o tamanho é do CSS. */
   const medir = () => {
-    const fala = q(`[data-fala="${n}"]`), topo = fala.offsetTop + fala.offsetHeight + 12;
+    const pe = (i) => { const f = q(`[data-fala="${i}"]`); return f.offsetTop + f.offsetHeight + 12; };
+    const estreita = innerWidth < 900;
+    // um lugar só para o aparelho, abaixo da fala mais alta: de um passo para o outro ele não pula nem muda de tamanho
+    const topo = !estreita ? pe(n) : Math.max(...comTela.map((p) => pe(passos.indexOf(p))));
+    if (passos[n] === INSTALAR) el.style.setProperty('--topo-instalar', `${pe(n)}px`);
     el.style.setProperty('--topo-fone', `${topo}px`);
-    if (innerWidth < 900) {
+    if (estreita) {
+      // na primeira cena a fala é mais alta: o mesmo aparelho só desce um pouco, e sobe deslizando
+      el.style.setProperty('--desce', `${n === 0 ? Math.max(0, pe(0) - topo) : 0}px`);
+      // com um botão só embaixo, que é o caso da maioria dos passos
+      const outro = q('[data-ent-outro]'), comOutro = !outro.hidden;
+      el.classList.remove('ent--comoutro'); outro.hidden = true;
       const cabe = (q('.ent__acoes').offsetTop - 12 - topo) / 2.0612;
+      el.classList.toggle('ent--comoutro', comOutro); outro.hidden = !comOutro;
       el.style.setProperty('--l', `${Math.round(Math.min(innerWidth * .774, 314, Math.max(cabe, Math.min(innerWidth * .66, 236))))}px`);
     } else {
-      el.style.removeProperty('--l');
+      el.style.removeProperty('--l'); el.style.removeProperty('--desce');
       el.style.setProperty('--topo-acoes', `${topo + 16}px`); // o botão vem depois da fala, do tamanho que ela tiver
     }
     caber();
@@ -341,8 +351,8 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     q('[data-ent-voltar]').hidden = n === 0;
     const lancar = q('[data-lancar-demo]');
     if (lancar) { lancar.disabled = false; lancar.querySelector('.rot').textContent = 'Lançar'; }
-    medir();
     rotular();
+    medir();
     AO_CHEGAR[p.id]?.();
     caber(); // de novo: a cena pode ter mudado a altura do cartão que salta
     if (foco) q(`[data-fala="${n}"] h1`).focus({ preventScroll: true });

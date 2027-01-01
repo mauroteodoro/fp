@@ -7,7 +7,7 @@
 import { ligarPaginas } from '../ui/paginar.js';
 import { html, montar, $, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { valor } from '../ui/valores.js';
+import { valor, valoresOcultos } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje } from '../ui/estado.js';
 import { agendaDoMes, agendaDoAno } from '../motor/agenda.js';
 import { prazo } from '../motor/extrato.js';
@@ -44,7 +44,7 @@ function diaAtivo(agenda, hoje) {
 /** Entradas, saídas e o que sobra, numa linha só. */
 function resumo(t) {
   const parte = (classe, nome, total, falta, rotulo) => html`
-  <div class="${classe}"><dt>${nome}</dt><dd><b>${valor(total)}</b>${falta > 0 ? html`<small>${rotulo} ${valor(falta)}</small>` : ''}</dd></div>`;
+  <div class="${classe}"><dt>${nome}</dt><dd><b>${valor(nome === 'Falta' && !valoresOcultos() ? -total : total)}</b>${falta > 0 ? html`<small>${rotulo} ${valor(falta)}</small>` : ''}</dd></div>`;
   return html`
   <dl class="cal-resumo">
     ${parte('entra', 'Entradas', t.recebido + t.aReceber, t.aReceber, 'a receber')}

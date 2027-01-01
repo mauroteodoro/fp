@@ -184,7 +184,7 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
       }
       const p = papel(l, cofres, porId);
       if (!p) continue;
-      const item = { id: l.id, descricao: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), vencimento: l.vencimento || l.dataLancamento, categoria: l.categoria, fixa: !!l.isRecorrente, cofrinho: !!l.isTransferencia };
+      const item = { id: l.id, descricao: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), vencimento: l.vencimento || l.dataLancamento, categoria: l.categoria, fixa: !!l.isRecorrente, presa: !!l.cartaoId || l.forma === 'credito' || l.totalParcelas > 1 || /\bfatura\b/i.test(l.descricao || ''), cofrinho: !!l.isTransferencia };
       if (p === 'saida') despesas.push(item);
       else if (temTrabalho && !l.compoeResumo && !l.isTransferencia && !trabalho.ids.has(String(l.id))) receitasForaDoResumo += item.valor;
       else receitas.push(item);

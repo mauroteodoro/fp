@@ -2,6 +2,7 @@
 // mesmos motores das telas e responde no tom escolhido. Tudo aqui roda no
 // aparelho, sem DOM e sem gravar nada (o lançamento volta como rascunho para a
 // pessoa confirmar).
+import { lerDuvida, perguntaDaDuvida, responderDuvida } from './duvida.js';
 import { possoGastar, O_QUE_E } from './caixa.js';
 import { desgrudar } from './fala.js';
 import { extratoDoMes } from './extrato.js';
@@ -307,8 +308,9 @@ export function dicas(dados, hoje = new Date(), tom = 'acolhedor') {
   for (const x of habitos(todos).filter((x) => ['delivery', 'aplicativo', 'assinaturas'].includes(x.id)).slice(0, 2)) {
     lista.push(`${x.nome}: ${dinheiro(x.valor)} neste mês. Cortando 30%, sobram ${dinheiro(x.valor * 0.3)} por mês, ${dinheiro(x.valor * 0.3 * 12)} no ano.`);
   }
-  const [maior] = porCategoria(todos);
-  if (maior && maior.parte > 0.3) lista.push(`${maior.nome} leva ${Math.round(maior.parte * 100)}% dos seus gastos (${dinheiro(maior.valor)}). Um teto para essa categoria ajuda.`);
+  // teto só ajuda no que dá para mudar no dia a dia: conta fixa, parcela e fatura já feita não são escolha de agora
+  const [maior] = porCategoria(todos.filter((l) => l._isRecorrente !== true && !l.isRecorrente && !(l.totalParcelas > 1)));
+  if (maior && maior.valor / (total || 1) > 0.3) lista.push(`${maior.nome} leva ${Math.round((maior.valor / total) * 100)}% dos seus gastos (${dinheiro(maior.valor)}). Um teto para essa categoria ajuda.`);
   const parcelas = todos.filter((l) => l.totalParcelas > 1);
   if (total > 0 && soma(parcelas) / total > 0.25) lista.push('As parcelas passam de um quarto do mês. Evite parcelar coisas novas até algumas terminarem.');
   if (g.valor > 0.005) lista.push(`Você tem folga de ${dinheiro(g.valor)}. Separar uma parte assim que o salário cai é o jeito mais fácil de guardar.`);
@@ -859,6 +861,8 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
   const parc = t.match(/\b(\d{1,3}) ?(x\b|vezes|parcelas|prestacoes)/);
   const divida = !receita && falaDeDivida(t);
   let forma = /\bpix\b/.test(t) ? 'pix' : /\bdebito\b/.test(t) ? 'debito' : /\bcredito\b/.test(t) ? 'credito' : /\bem dinheiro\b|\bno dinheiro\b/.test(t) ? 'dinheiro' : /\bcartao\b|parcelad/.test(t) ? 'credito' : '';
+  // "no cartão", com cartão de crédito e de débito cadastrados: qual dos dois, quem diz é a pessoa
+  if (forma === 'credito' && !/\bcredito\b|parcelad/.test(t) && !(parc?.[1] > 1) && ['credito', 'debito'].every((x) => (dados.cartoes || []).some((c) => c.tipo === x)) && !/\bfinal \d{4}\b/.test(t)) forma = '';
   const cat = categoriaDita(t, dados);
   // "PS5" é o PlayStation 5: o nome inteiro traz a categoria e o logo certos
   const semCat = (cat ? `${original.slice(0, cat.de)} | ${original.slice(cat.ate)}` : original).replace(/(?<![\p{L}\p{N}])ps ?([45])(?![\p{L}\p{N}])/giu, 'PlayStation $1');
@@ -917,6 +921,20 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   const feito = (texto, mais_ = {}) => ({ texto, entendeu: true, ctx, conversa: true, ...mais_ }); // `conversa`: não é resposta sobre números
   const triste = cuidado(t);
   if (triste) return feito(triste, { certo: true });
+  // respondendo "foi 50 ou 60?": só agora o lançamento fica pronto
+  const outroGasto = ctx.duvida && ((f) => f && !f.semDescricao)(lerLancamento(original, dados, hoje));
+  if (ctx.duvida && outroGasto) ctx = {};
+  if (ctx.duvida && t.length < 80) {
+    if (/^(nao|deixa|cancela|esquece|nada)\b(?! foi)/.test(t) && !/\d/.test(t)) return feito('Tudo bem, não lancei nada.', { certo: true, ctx: {} });
+    const d = responderDuvida(ctx.duvida, original);
+    const outra = d && perguntaDaDuvida(d);
+    if (outra) return feito(outra, { certo: true, ctx: { espera: d.base, duvida: d } });
+    const f = d && entenderFala(d.base, dados, hoje, { parcial: true });
+    if (f && !f.falta) return feito(pedirConfirmacao(f), { rascunho: f, certo: true, ctx: {} });
+    if (f?.falta === 'descricao') return feito(PERGUNTA_NOME, { certo: true, ctx: { espera: d.base } });
+    if (!d && !/\?|\b(quanto|quais|qual|como|onde|quando)\b/.test(t) && t.split(/\s+/).length < 5) return feito(perguntaDaDuvida(ctx.duvida), { certo: true, ctx });
+    ctx = {};
+  }
   // respondendo "Qual é o valor?": junta com o pedido de antes
   if (ctx.espera && t.length < 80 && !/\?|\b(quanto|quais|qual|como|onde|quando)\b/.test(t)) {
     if (/^(nao|deixa|cancela|esquece|nada)\b/.test(t)) return feito('Tudo bem, não lancei nada.', { certo: true, ctx: {} });
@@ -931,7 +949,13 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
     if (f?.falta === 'valor' && f.categoria) return feito(pedirConfirmacao(f), { rascunho: f, certo: true, ctx: {} });
   }
   if (pedidoSemValor(t)) return feito('Qual é o valor? Me diga também do que é, se ainda não disse. Eu preparo e você só confirma.', { certo: true, ctx: { espera: original } });
-  const novo = lerLancamento(original, dados, hoje);
+  let novo = lerLancamento(original, dados, hoje);
+  const incerto = novo && lerDuvida(semRecomeco(original));
+  if (incerto) {
+    const pergunta = perguntaDaDuvida(incerto);
+    if (pergunta) return feito(pergunta, { certo: true, ctx: incerto.dois.length ? {} : { espera: original, duvida: incerto } });
+    novo = lerLancamento(incerto.base, dados, hoje) || entenderFala(incerto.base, dados, hoje) || novo;
+  }
   if (novo) return feito(pedirConfirmacao(novo), { rascunho: novo, certo: true });
   const papo = lerConversa(original.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ctx.papo);
   if (papo) return feito(conversar(tom, papo, ctx.papo), { certo: true, papo, ctx: { ...ctx, papo } });
@@ -970,7 +994,9 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   else if (periodo || (filtro && ctx.assunto && t.length < 25)) assunto = ctx.assunto || (filtro ? 'gastos' : 'resumo');
   if (!assunto && !/\?|\b(quanto|quantos|quantas|quais|qual|onde|quando|como|quem|posso|devo|por ?que)\b/.test(t) && t.length < 80) {
     // "gasolina 50": sem verbo, mas é um gasto
-    const f_ = entenderFala(original, dados, hoje);
+    const d = lerDuvida(semRecomeco(original)), pergunta = d && entenderFala(original, dados, hoje) && perguntaDaDuvida(d);
+    if (pergunta) return feito(pergunta, { certo: true, ctx: d.dois.length ? {} : { espera: original, duvida: d } });
+    const f_ = entenderFala(d ? d.base : original, dados, hoje);
     if (f_ && !f_.falta) return feito(pedirConfirmacao(f_), { rascunho: f_, certo: true });
   }
   if (!assunto) return { texto: `Essa eu não entendi.\n${AJUDA}`, entendeu: false, ctx };

@@ -121,8 +121,6 @@
 .vazio .botao { margin-top: 8px; }
 .vazio__arte { position: relative; display: grid; justify-items: center; gap: 4px; margin-bottom: 8px; }
 .vazio__arte b { order: -1; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 24px; background: #F7DFA6; color: #2A2622; transform: rotate(-4deg); }
-.vazio__arte i { width: 46px; height: 7px; border-radius: 6px; background: var(--borda); }
-.vazio__arte i:last-child { width: 30px; }
 
 /* painel de uso, só do dono (telas/uso.js) */
 .uso__titulo { margin: 22px 0 8px; font-size: 14px; font-weight: 600; }

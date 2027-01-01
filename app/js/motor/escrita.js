@@ -86,6 +86,8 @@ const DINHEIRO = '(?:R\\$ ?)?\\d[\\d.]*(?:,\\d{1,2})?(?: ?mil)?(?: (?:reais|real
 const DATA = '(?:dia )?\\d{1,2}(?: de \\p{L}+(?: de \\d{4})?|/\\d{1,2}(?:/\\d{2,4})?)';
 const TROCAS = [`((?:em )?\\d+ ?(?:x|vezes|parcelas))ERREI((?:em )?\\d+ ?(?:x|vezes|parcelas))`, `(dia \\d{1,2}|${DATA})ERREI(dia \\d{1,2}|${DATA})`, `(${DINHEIRO})ERREI(${DINHEIRO})`, '(\\p{L}+)ERREI(\\p{L}+)']
   .map((r) => new RegExp(`${I}${r.replace('ERREI', ERREI)}${F}`, 'giu'));
+// "50, não, 60": entre dois valores, o "não" sozinho também é correção
+TROCAS.push(new RegExp(`${I}(${DINHEIRO})\\s*[,.…]*\\s*n[ãa]o\\s*[,.…]\\s*(?:(?:[ée]|foi|foram) )?(${DINHEIRO})${F}`, 'giu'));
 const PEDACO = new RegExp(`${I}(\\p{L}{2,})(?:-|…|\\.{3})\\s*(?=\\1\\p{L})`, 'giu');       // "gela… geladeira"
 const MULETAS = new RegExp(`(?:^|(?<=[,.]\\s))(?:ent[ãa]o|tipo assim|tipo|assim|bom(?! dia)|olha|deixa eu ver|vamos l[áa]|como [ée] que [ée]|sei l[áa]|[ée](?=\\.{3}|…|,))(?![\\p{L}\\p{N}])[\\s,.…]+`, 'giu');
 

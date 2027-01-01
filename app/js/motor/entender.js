@@ -15,7 +15,7 @@ const FRASE_INTEIRA = /^(conceito|app|cuidado|quem|vard|privacidade|conta|juntan
 
 export function entender(texto, dados, { hoje = new Date(), tom = 'acolhedor', ctx = {}, memoria = new Map() } = {}) {
   const r = responder(texto, dados, { hoje, tom, ctx });
-  if (ctx.espera) return r;
+  if (ctx.espera || r.ctx?.duvida) return r;
   const pergunta = !r.papo && !r.rascunho && semConversa(texto);
   if (pergunta) return entender(pergunta, dados, { hoje, tom, ctx, memoria });
   if (!r.conversa && falaDele(semAcento(texto))) return { ...r, texto: 'Essa eu não entendi.', certo: false };

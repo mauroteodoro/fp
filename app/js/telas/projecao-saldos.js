@@ -11,12 +11,14 @@ import { saldosDoMes } from '../motor/recebimentos.js';
 import { nomeMes, nomeMesCurto, lerDataBR } from '../motor/datas.js';
 
 const falta = (s) => s.saldo < -0.005;
-const rotulo = (s) => (valoresOcultos() ? 'Saldo' : falta(s) ? 'Falta' : 'Sobra');
+const rotulo = (s) => (valoresOcultos() ? 'Saldo' : falta(s) ? 'Falta cobrir' : 'Sobra');
+/** Falta com sinal de menos, como a cor e o texto dizem. */
+const comSinal = (n) => valor(valoresOcultos() ? Math.abs(n) : n);
 const cor = (s) => (valoresOcultos() ? '' : falta(s) ? 'sai' : 'entra');
 /** As despesas do mês já foram todas pagas e o dinheiro já entrou: não é mais previsão. */
 const confirmado = (s) => s.aPagar < 0.005 && s.entradas.length > 0 && s.entradas.every((e) => e.recebido);
 
-const mesTodo = (saldo) => html`<p class="proj__mes"><span>O mês todo, como no Calendário</span><b>${!valoresOcultos() && saldo < -0.005 ? 'Falta ' : !valoresOcultos() ? 'Sobra ' : ''}${valor(Math.abs(saldo))}</b></p>`;
+const mesTodo = (saldo) => html`<p class="proj__mes"><span>O mês todo, como no Calendário</span><b>${!valoresOcultos() && saldo < -0.005 ? '' : !valoresOcultos() ? 'Sobra ' : ''}${comSinal(saldo)}</b></p>`;
 
 /** Os saldos do mês, um por linha. Tocar abre a conta (ver `abrirProjecao`). */
 // `noMes`: no Simulador, o mês inteiro (com o vale), o mesmo número do Calendário e do Extrato
@@ -28,8 +30,8 @@ export function blocoProjecao(dados, ano, mes, { noMes = false } = {}) {
     <header class="proj__topo"><h2>Quanto sobra em ${nomeMes(mes)}</h2></header>
     <ul>${saldos.map((s) => html`
       <li><button type="button" class="proj__linha" data-projecao="${s.tipo}">
-        <span class="proj__texto"><b>${s.nome}</b></span>
-        <span class="proj__fim">${falta(s) ? html`<small>${rotulo(s)}</small>` : ''}<b class="${cor(s)}">${valor(Math.abs(s.saldo))}</b></span>
+        <span class="proj__texto"><b>${falta(s) && !valoresOcultos() ? `Falta cobrir ${saldos.length > 1 ? `no ${s.nome.toLowerCase()}` : ''}` : s.nome}</b></span>
+        <span class="proj__fim"><b class="${cor(s)}">${comSinal(s.saldo)}</b></span>
       </button></li>`)}</ul>
     ${noMes && saldos.length > 1 ? mesTodo(agendaDoMes(dados, ano, mes).totais.saldo) : ''}
   </section>`;
@@ -43,7 +45,7 @@ export const contaDoSaldo = (s) => html`
     ${s.pago > 0.005 ? html`<div><dt>Despesas já pagas</dt><dd class="sai">−${valor(s.pago)}</dd></div>` : ''}
     <div><dt>Despesas a pagar</dt><dd class="sai">−${valor(s.aPagar)}</dd></div>
     ${s.guardado > 0.005 ? html`<div><dt>Guardado em metas e cofrinhos</dt><dd>−${valor(s.guardado)}</dd></div>` : ''}
-    <div class="ini-conta-mes__total"><dt>${rotulo(s)}${confirmado(s) ? '' : html`<small>projeção</small>`}</dt><dd class="${cor(s)}">${valor(Math.abs(s.saldo))}</dd></div>
+    <div class="ini-conta-mes__total"><dt>${rotulo(s)}${confirmado(s) ? '' : html`<small>projeção</small>`}</dt><dd class="${cor(s)}">${comSinal(s.saldo)}</dd></div>
   </dl>`;
 
 export function abrirProjecao(dados, { ano, mes, tipo, sobre = false }) {
@@ -52,7 +54,7 @@ export function abrirProjecao(dados, { ano, mes, tipo, sobre = false }) {
   abrirFolha(html`
     ${topoFolha(`${s.nome} de ${nomeMes(mes)}`)}
     <p class="suave pequeno">${rotulo(s)}${s.data ? ` · cai ${s.data.getDate()} ${nomeMesCurto(s.data.getMonth())}` : ''}</p>
-    <div class="folha__valor ${cor(s)}">${valorGrande(Math.abs(s.saldo))}</div>
+    <div class="folha__valor ${cor(s)}">${valorGrande(valoresOcultos() ? Math.abs(s.saldo) : s.saldo)}</div>
     ${contaDoSaldo(s)}
     ${s.itens.length ? html`<h3 class="ini-sub">O que sai daqui</h3><ul class="ini-itens">${s.itens.map((l) => {
       const d = lerDataBR(l.vencimento || '');
