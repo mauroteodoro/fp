@@ -27,12 +27,15 @@
 //   de novo como saída até o mês dela.
 // - PJ que recebe em dias variados: valem os recebimentos lançados; se ele informou
 //   uma média por mês, os meses seguintes são completados até ela.
+// - Evento marcado no Calendário: o que falta gastar nele (previsto menos o já lançado)
+//   sai no dia dele, como uma conta; o que passou do dia e não foi fechado pesa hoje.
 // - Reserva pessoal: o valor que a pessoa separa por mês para si (lanche,
 //   combustível) sai como uma linha própria de cada mês; no mês atual, só a parte
 //   dos dias que faltam.
 
 import { paraNumero, arredondar } from './dinheiro.js';
-import { nomeMes, diasNoMes } from './datas.js';
+import { nomeMes, diasNoMes, dataBR } from './datas.js';
+import { reservasDeEventos } from './eventos.js';
 import { lancamentosDoMes } from './mes.js';
 import { entradasDoTrabalho, recebimentosLancados } from './recebimentos.js';
 import { mediaDoPJ } from './trabalho.js';
@@ -156,7 +159,8 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
   const contaDeMeta = new Map();
   for (const m of metas) for (const x of m.partes) contaDeMeta.set(x.contaId, Math.max(contaDeMeta.get(x.contaId) ?? -1, m.alvoIdx));
   const reserva = paraNumero(dados.reservaPessoal?.valor);
-  meses = Math.min(36, Math.max(meses, ...metas.map((m) => m.alvoIdx + 1)));
+  const eventos = reservasDeEventos(dados, hoje).map((e) => ({ ...e, k: Math.max(0, (e.data.getFullYear() - hoje.getFullYear()) * 12 + e.data.getMonth() - hoje.getMonth()) })).filter((e) => e.k < 36);
+  meses = Math.min(36, Math.max(meses, ...metas.map((m) => m.alvoIdx + 1), ...eventos.map((e) => e.k + 1)));
   let saldo = agora.livre;
 
   for (let k = 0; k < meses; k++) {
@@ -197,6 +201,9 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     for (const m of metas) {
       if (m.alvoIdx === k && m.falta > 0.005) despesas.push({ id: `meta-${m.id}`, descricao: `Meta: ${m.nome}`, valor: m.falta, meta: true });
     }
+    for (const e of eventos) {
+      if (e.k === k) despesas.push({ id: `evento-${e.id}`, descricao: e.titulo, valor: e.reserva, vencimento: dataBR(e.data), evento: e.id });
+    }
     const soma = (xs) => arredondar(xs.reduce((s, x) => s + x.valor, 0));
     const entradas = arredondar(soma(holerite) + soma(receitas));
     const saidas = soma(despesas);
@@ -206,9 +213,10 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     // Separado das contas reais: a reserva pessoal é uma estimativa, e a meta é dinheiro guardado.
     const reservaMes = soma(despesas.filter((x) => x.reserva));
     const metasMes = soma(despesas.filter((x) => x.meta));
+    const eventosMes = soma(despesas.filter((x) => x.evento));
     lista.push({
       ano, mes, atual, inicio, entradas, saidas, resultado, fim: saldo,
-      saidasContas: arredondar(saidas - reservaMes - metasMes), reservaMes, metasMes,
+      saidasContas: arredondar(saidas - reservaMes - metasMes - eventosMes), reservaMes, metasMes, eventosMes,
       reservaDias: despesas.find((x) => x.reserva)?.dias ?? 0,
       holerite, receitas, despesas, receitasForaDoResumo: arredondar(receitasForaDoResumo),
       temEntrada: entradas > 0.005,
@@ -217,7 +225,7 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
 
   // Só conta para "pode gastar" até o último mês com alguma entrada lançada:
   // depois dele a projeção só tem saídas e não diz nada de útil.
-  let ultimo = Math.max(0, ...metas.map((m) => m.alvoIdx));
+  let ultimo = Math.max(0, ...metas.map((m) => m.alvoIdx), ...eventos.map((e) => e.k));
   lista.forEach((m, i) => { if (m.temEntrada && i > ultimo) ultimo = i; });
   lista.forEach((m, i) => { m.considerado = i <= ultimo; });
   let apertado = lista[0];
@@ -258,6 +266,7 @@ export function porqueDiferente(m, saldoDoMes) {
   if (positivo) {
     if (m.inicio < -0.005) por('já faltam ', v(m.inicio), ` ${antes}`);
     if (m.metasMes > 0.005) por(v(m.metasMes), ' vão para metas');
+    if (m.eventosMes > 0.005) por(v(m.eventosMes), ' estão separados para rolês');
     if (m.reservaMes > 0.005) por(v(m.reservaMes), ' ficam na reserva pessoal');
     return { titulo: `Mesmo assim, ${nome} não fecha na projeção`, partes: partes.length ? partes : ['parte do que entrou já foi usada'] };
   }
@@ -289,6 +298,7 @@ export function explicarMes(m) {
     } else partes.push(' Não há mais contas a pagar nem a receber neste mês.');
     if (m.reservaMes > 0) partes.push(' Ficam reservados ', v(m.reservaMes), ' para o dia a dia (estimativa).');
     if (m.metasMes > 0) partes.push(' Vão para metas ', v(m.metasMes), '.');
+    if (m.eventosMes > 0) partes.push(' Ficam separados ', v(m.eventosMes), ' para rolês marcados.');
     partes.push(` ${m.fim >= 0 ? 'Sobram' : 'Faltam'} `, v(Math.abs(m.fim)), ` para ${prox}.`);
     return partes;
   }

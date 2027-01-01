@@ -11,6 +11,8 @@ import { conferirFalas, falasEmDia, marcaDosNumeros, valoresDeAgora } from '../.
 import { extratoDoMes } from '../../app/js/motor/extrato.js';
 import { agendaDoMes } from '../../app/js/motor/agenda.js';
 import { formatarMoeda } from '../../app/js/motor/dinheiro.js';
+import { contaDoEvento } from '../../app/js/motor/cabe.js';
+import { reservasDeEventos } from '../../app/js/motor/eventos.js';
 import { telaDoAssunto, caminhoCerto } from '../../app/js/motor/mapa.js';
 
 const hoje = new Date(2026, 11, 31);
@@ -32,8 +34,12 @@ function confere(dados, onde) {
   for (let m = 0; m <= 3; m++) {
     const d = new Date(hoje.getFullYear(), hoje.getMonth() + m, 1), a = d.getFullYear(), mes = d.getMonth();
     extrato += extratoDoMes(dados.lancamentos, a, mes, hoje).saidas.pendentes.filter((l) => l._data <= g.quando).reduce((s, l) => s + l._valor, 0);
-    agendaDoMes(dados, a, mes, hoje).dias.forEach((x, dia) => { if (x && new Date(a, mes, dia) <= g.quando) calendario += x.vaiSair; });
+    agendaDoMes(dados, a, mes, hoje).dias.forEach((x, dia) => { if (x && new Date(a, mes, dia) <= g.quando) calendario += x.vaiSair + x.reservado; });
   }
+  // o Extrato só tem o que foi lançado: a reserva dos rolês é a diferença, e tem de ser exatamente ela
+  extrato += reservasDeEventos(dados, hoje).filter((e) => e.data <= g.quando).reduce((s, e) => s + e.reserva, 0);
+  // a tela de cada evento usa o mesmo número
+  for (const e of dados.eventos || []) { const c = contaDoEvento(dados, e.id, hoje); assert.deepEqual([c.podeGastar, c.falta, c.livre], [g.valor, g.falta, g.livre], `${onde}: tela do evento`); }
   assert.ok(Math.abs(extrato - g.totalSaidas) < 0.01, `${onde}: Extrato ${extrato}, Carteira ${g.totalSaidas}`);
   assert.ok(Math.abs(calendario - g.totalSaidas) < 0.01, `${onde}: Calendário ${calendario}, Carteira ${g.totalSaidas}`);
   // a sobra do mês e o que há nas contas: uma conta só em cada tela
@@ -71,6 +77,27 @@ test('com valores e datas diferentes, Carteira, Assistente, Extrato, Calendário
     });
     confere(base((n(400000)) / 100, itens), `sorteio ${k}`);
   }
+});
+
+test('com rolês marcados, as mesmas telas continuam batendo', () => {
+  let s = 11;
+  const n = (max) => { s = (s * 16807) % 2147483647; return s % max; };
+  const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let pesaram = 0;
+  for (let k = 0; k < 25; k++) {
+    const eventos = Array.from({ length: 1 + n(4) }, (_, i) => ({ id: `e${i}`, titulo: `Rolê ${i}`, tipo: 'churrasco', data: iso(new Date(2026, 11, 31 + n(60))), estimativa: (n(40000) + 100) / 100, fechado: null }));
+    const itens = Array.from({ length: 1 + n(6) }, (_, i) => {
+      const d = new Date(2026, 11, 31 + n(60)), quando = `${br(d)}/${d.getFullYear()}`;
+      const tipo = n(4);
+      if (tipo === 0) return conta(i + 1, `Entrada ${i}`, (n(90000) + 100) / 100, quando, { natureza: 'Receita', compoeResumo: true });
+      // parte dos gastos é de um rolê: consome a reserva, pago ou ainda não
+      return conta(i + 1, `Conta ${i}`, (n(50000) + 100) / 100, quando, tipo === 1 ? { eventoId: eventos[0].id, ...(n(2) ? { pago: true, dataEfetivacao: '31/12/2026' } : {}) } : {});
+    });
+    const dados = { ...base(n(400000) / 100, itens), eventos };
+    if (possoGastar(dados, hoje).valor !== possoGastar({ ...dados, eventos: [] }, hoje).valor) pesaram++;
+    confere(dados, `rolês ${k}`);
+  }
+  assert.ok(pesaram > 10, `a reserva mudou o número em ${pesaram} de 25`);
 });
 
 test('conversa antiga reaberta: o número velho é marcado e o novo é o da Carteira', () => {

@@ -285,7 +285,7 @@ export function converterLancamento(item, todos, f, { perfil = {}, ano, mes, idB
   const r = criarLancamento({ ...f, origemManual: f.origemManual || 'Auto' }, { perfil, idBase: reusar || idBase, carimbo, hoje });
   if (r.erro) return r;
   const novos = new Set(r.docs.map((d) => String(d.id)));
-  const docs = r.docs.map((d) => ({ ...d, ...(item.importado ? { importado: item.importado } : {}), ...(item.anexos?.length && !f.anexos?.length ? { anexos: item.anexos, anexo: item.anexo } : {}) }));
+  const docs = r.docs.map((d) => ({ ...d, ...(item.importado ? { importado: item.importado } : {}), ...(item.eventoId ? { eventoId: item.eventoId } : {}), ...(item.anexos?.length && !f.anexos?.length ? { anexos: item.anexos, anexo: item.anexo } : {}) }));
   return { docs: [...ficam, ...docs], apagar: saem.map((d) => d.id).filter((id) => !novos.has(String(id))) };
 }
 
