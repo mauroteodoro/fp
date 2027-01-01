@@ -7,7 +7,7 @@ import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { folhaForm, campoMoeda, campoTexto, campoNumero, campoLista, topoFolha } from '../ui/campos.js';
 import { MOEDAS, TIPOS_DE_GASTO, validarViagem, emReais, resumoDaViagem, gastosDaViagem, rateio, EU } from '../motor/viagem.js';
-import { criarLancamento, contaPadrao } from '../motor/lancamentos.js';
+import { criarLancamento } from '../motor/lancamentos.js';
 import { paraNumero, formatarMoeda } from '../motor/dinheiro.js';
 import { dataBR, lerDataBR } from '../motor/datas.js';
 import { gravarRaiz, gravarLancamentos } from '../dados/gravacao.js';
@@ -21,7 +21,7 @@ const linha = (l) => html`<li><span><b>${l.descricao}</b><small>${l.dataLancamen
 /** Dividir com o grupo: quem pagou quanto e quem passa dinheiro para quem. */
 function blocoRateio(v, dados) {
   const r = rateio(v, dados.lancamentos);
-  if (!r) return html`<button type="button" class="ini-mais viagem__dividir" data-editar-viagem>Dividir com mais gente</button>`;
+  if (!r) return html`<a class="ini-mais viagem__dividir" href="#/rateio">Dividir com mais gente em Rateio</a>`;
   return html`<section class="viagem__rateio"><h3>Divisão do grupo</h3>
     <p class="suave pequeno">${valor(r.total)} no total, em partes iguais: ${valor(r.pessoas[0].parte)} para cada um.</p>
     <dl class="ini-conta-mes">${r.pessoas.map((p) => html`<div><dt>${p.nome} pagou</dt><dd>${valor(p.pagou)}</dd></div>`)}</dl>
@@ -57,7 +57,7 @@ export function montarViagem(alvo, dados) {
     const v = atual();
     const outras = (dados.viagens || []).filter((x) => x.id !== v?.id);
     montar(raiz, html`<section class="extrato viagem">
-      <header class="extrato__topo"><h1 class="extrato__titulo">Viagem e rateio</h1></header>
+      <header class="extrato__topo"><h1 class="extrato__titulo">Viagem</h1></header>
       ${tela(dados, v, new Date())}
       ${v ? html`<div class="viagem__outras">${[...outras].reverse().map((x) => html`<button type="button" class="ini-mais" data-ver="${x.id}">${x.nome}</button>`)}<button type="button" class="ini-mais" data-nova-viagem>Nova viagem</button></div>` : ''}
     </section>`);
@@ -83,7 +83,7 @@ export function montarViagem(alvo, dados) {
       ${campoTexto('nome', 'Para onde', v?.nome, 'Viagem')}
       <div class="viagem__datas">${campoData('inicio', 'Ida', v?.inicio || iso(new Date()))}${campoData('fim', 'Volta', v?.fim)}</div>
       ${campoMoeda('orcamento', 'Quanto pretende gastar', v?.orcamento, { direto: true })}
-      <label class="campo"><span>Dividir com (opcional)</span><input name="pessoas" value="${(v?.pessoas || []).join(', ')}" placeholder="Ex.: Ana, Bruno" autocomplete="off" maxlength="200"></label>
+      ${v?.pessoas?.length ? html`<label class="campo"><span>Dividir com (opcional)</span><input name="pessoas" value="${v.pessoas.join(', ')}" autocomplete="off" maxlength="200"></label>` : ''}
       ${campoLista('moeda', 'Moeda de lá', MOEDAS, v?.moeda || 'BRL')}
       ${campoNumero('cotacao', 'Cotação: 1 da moeda vale', v?.cotacao, 'reais', { exemplo: '5,40', dica: 'Só se a moeda não for o real. O app não busca cotação; use a que você pagou.' })}`,
     { rodape: v ? html`<button type="button" class="botao botao--sutil" data-apagar-viagem>Apagar viagem</button>` : '' }), { rotulo: 'Viagem' });
@@ -99,7 +99,7 @@ export function montarViagem(alvo, dados) {
       e.preventDefault();
       const el = e.target.elements;
       const novo = { id: v?.id || `v${Date.now()}`, nome: el.nome.value.trim(), inicio: el.inicio.value, fim: el.fim.value, orcamento: paraNumero(el.orcamento.value), moeda: el.moeda.value, cotacao: el.moeda.value === 'BRL' ? 1 : paraNumero(el.cotacao.value),
-        pessoas: [...new Set(el.pessoas.value.split(/,|;/).map((n) => n.trim().slice(0, 30)).filter((n) => n && n !== EU))].slice(0, 20), ...(v?.doGrupo ? { doGrupo: v.doGrupo } : {}) };
+        pessoas: [...new Set((el.pessoas?.value || '').split(/,|;/).map((n) => n.trim().slice(0, 30)).filter((n) => n && n !== EU))].slice(0, 20), ...(v?.doGrupo ? { doGrupo: v.doGrupo } : {}) };
       const erro = validarViagem(novo);
       if (erro) { avisar(erro, 'erro'); return; }
       aberta = novo.id;
@@ -109,12 +109,12 @@ export function montarViagem(alvo, dados) {
   }
 
   function formGasto(v) {
-    const contas = dados.contas.map((c) => [c.id, c.nome]);
+    const contas = [['', 'Escolha a conta'], ...dados.contas.map((c) => [c.id, c.nome])];
     const folha = abrirFolha(folhaForm('gasto-viagem', 'Gasto da viagem', html`
       ${campoNumero('valor', 'Valor', '', v.moeda === 'BRL' ? 'reais' : v.moeda, { exemplo: '0,00' })}
       ${campoTexto('descricao', 'O que foi', '', 'Almoço, metrô…')}
-      ${campoLista('tipo', 'Tipo', TIPOS_DE_GASTO.map((t) => [t, t]), 'Alimentação')}
-      ${campoLista('conta', 'Saiu de qual conta', contas, contaPadrao(dados, 'Despesa', new Date()))}`,
+      ${campoLista('tipo', 'Tipo', [['', 'Escolha'], ...TIPOS_DE_GASTO.map((t) => [t, t])], '')}
+      ${campoLista('conta', 'Saiu de qual conta', contas, '')}`,
     { previa: v.moeda !== 'BRL', intro: 'Entra como despesa paga hoje. Compra no cartão: lance como sempre e depois use “Juntar já lançado”.' }), { rotulo: 'Gasto da viagem' });
     folha.corpo.addEventListener('input', (e) => {
       const p = folha.corpo.querySelector('[data-previa]');
@@ -123,6 +123,7 @@ export function montarViagem(alvo, dados) {
     folha.corpo.addEventListener('submit', async (e) => {
       e.preventDefault();
       const el = e.target.elements;
+      if (!el.tipo.value || !el.conta.value) { avisar(el.conta.value ? 'Escolha o tipo.' : 'Escolha a conta.', 'erro'); return; }
       const hoje = dataBR(new Date());
       const r = criarLancamento({ descricao: el.descricao.value.trim() || el.tipo.value, valor: emReais(el.valor.value, v), categoria: 'Viagem', subcategoria: el.tipo.value, contaId: el.conta.value, dataLancamento: hoje, vencimento: hoje, pago: true }, { perfil: dados.perfil });
       if (r.erro) { avisar(r.erro, 'erro'); return; }

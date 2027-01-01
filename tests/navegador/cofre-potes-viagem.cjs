@@ -45,7 +45,7 @@ const { preparar } = require('./comum.cjs');
     await pg.click('[data-gasto-viagem]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(400);
     await pg.fill('.folha [name="valor"]', '20'); await pg.fill('.folha [name="descricao"]', 'Almoço');
     conferir(/108,00/.test(await texto(pg, '.folha')), `${n}: conversão da moeda`);
-    await pg.click('.folha [type=submit]'); await pg.waitForTimeout(900);
+    await pg.selectOption('.folha [name=tipo]', { index: 1 }); await pg.selectOption('.folha [name=conta]', { index: 1 }); await pg.click('.folha [type=submit]'); await pg.waitForTimeout(900);
     conferir(/Almoço/.test(await texto(pg, '.viagem')) && /por dia/.test(await texto(pg, '.viagem')), `${n}: gasto da viagem não apareceu`);
     await semVazar(pg, '.viagem', `${n} viagem`);
     await print(pg, `${n}-4-viagem`, true);
@@ -65,7 +65,7 @@ const { preparar } = require('./comum.cjs');
     await ir('#/inicio', '.inicio');
     await pg.locator('[data-buscar]').locator('visible=true').first().click();
     await pg.waitForSelector('.folha input'); await pg.fill('.folha input', 'viag'); await pg.waitForTimeout(400);
-    conferir(/^Viagem e rateio/.test((await texto(pg, '.busca__telas li:first-child')).trim()), `${n}: a lupa não pôs Viagem e rateio em cima`);
+    conferir(/^Viagem/.test((await texto(pg, '.busca__telas li:first-child')).trim()), `${n}: a lupa não pôs Viagem e rateio em cima`);
     await print(pg, `${n}-6-lupa`);
     await pg.close();
   }

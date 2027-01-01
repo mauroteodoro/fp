@@ -471,15 +471,12 @@
 }
 
 /* Tela baixa de notebook: o menu inteiro continua cabendo sem rolar */
-@media (min-width: 1024px) and (max-height: 765px) {
+@media (min-width: 1024px) and (max-height: 880px) {
   .com-barra .barra-telas { padding-top: 18px; }
   .com-barra .lado__marca { margin-bottom: 14px; }
   .com-barra .lado__novo { margin-bottom: 10px; }
-  .com-barra .barra-telas__item { height: 35px; border-radius: 12px; }
+  .com-barra .barra-telas__item { height: 32px; border-radius: 12px; }
   .com-barra .lado__fio { margin-block: 6px; }
-}
-@media (min-width: 1024px) and (max-height: 675px) {
-  .com-barra .barra-telas__item { height: 32px; }
 }
 @media (min-width: 1024px) and (max-width: 1240px) {
   :root { --lado: 232px; }
@@ -569,3 +566,5 @@
   .com-barra .inicio:not(.contas) .ini-anel .ini-anel__roda { width: 100%; }
   .com-barra .inicio:not(.contas) .ini-hoje > :is(.ini-heroi, .ini-tiles) { grid-column: 2; }
 }
+/* conversa longa: a barra de rolagem não empurra o texto para o lado */
+@media (min-width: 1024px) { .folha.folha--conversa { scrollbar-gutter: stable both-edges; } }

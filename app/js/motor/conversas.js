@@ -45,7 +45,7 @@ export const tituloDaConversa = (falas) => {
 /** Só o que serve para reler e continuar: do que já foi decidido fica o resumo. */
 const enxugar = (f) => {
   const { de, texto, resumo, estado, acao, qual, id } = f;
-  return { de, texto, ...(resumo ? { resumo } : {}), ...(estado ? { estado, ...(acao ? { acao } : {}), ...(qual ? { qual } : {}) } : {}), ...(id ? { id } : {}), ...(!estado && f.rascunho ? { rascunho: f.rascunho } : {}), ...(!estado && f.proposta ? { proposta: f.proposta } : {}), ...(f.escolher ? { escolher: f.escolher } : {}) };
+  return { de, texto, ...(f.marca ? { marca: f.marca } : {}), ...(f.ia ? { ia: true } : {}), ...(resumo ? { resumo } : {}), ...(estado ? { estado, ...(acao ? { acao } : {}), ...(qual ? { qual } : {}) } : {}), ...(id ? { id } : {}), ...(!estado && f.rascunho ? { rascunho: f.rascunho } : {}), ...(!estado && f.proposta ? { proposta: f.proposta } : {}), ...(f.escolher ? { escolher: f.escolher } : {}) };
 };
 
 /** A lista guardada com esta conversa no alto; a que não teve nenhuma pergunta não entra. */

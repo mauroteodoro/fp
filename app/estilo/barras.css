@@ -71,6 +71,7 @@ body.com-folha .barra-telas { visibility: hidden; }
 .mais__item[data-ir=assinaturas] { --c: 214,156,112; }
 .mais__item[data-ir=documentos] { --c: 150,170,190; }
 .mais__item[data-ir=viagem] { --c: 110,176,214; }
+.mais__item:is([data-ir=casa], [data-ir=rateio]) { --c: 178,174,166; }
 .mais__item[data-ir=importar] { --c: 122,186,170; }
 .mais__item[data-ir=conquistas] { --c: 184,178,96; }
 .mais__item[data-ir=ajustes] { --c: 170,166,158; }
@@ -83,6 +84,7 @@ body.com-folha .barra-telas { visibility: hidden; }
 [data-tema="claro"] .mais__item[data-ir=potes] { --c: 82,120,50; }
 [data-tema="claro"] .mais__item[data-ir=assinaturas] { --c: 160,92,40; }
 [data-tema="claro"] .mais__item[data-ir=documentos] { --c: 70,96,120; }
+[data-tema="claro"] .mais__item:is([data-ir=casa], [data-ir=rateio]) { --c: 86,82,76; }
 [data-tema="claro"] .mais__item[data-ir=viagem] { --c: 36,112,156; }
 [data-tema="claro"] .mais__item[data-ir=importar] { --c: 34,120,104; }
 [data-tema="claro"] .mais__item[data-ir=conquistas] { --c: 112,106,24; }

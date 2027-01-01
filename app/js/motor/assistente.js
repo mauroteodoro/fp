@@ -2,14 +2,15 @@
 // mesmos motores das telas e responde no tom escolhido. Tudo aqui roda no
 // aparelho, sem DOM e sem gravar nada (o lançamento volta como rascunho para a
 // pessoa confirmar).
-import { possoGastar } from './caixa.js';
+import { possoGastar, O_QUE_E } from './caixa.js';
 import { desgrudar } from './fala.js';
 import { extratoDoMes } from './extrato.js';
 import { previstasDoMes } from './recebimentos.js';
 import { porCategoria, habitos, habitoDe } from './analise.js';
 import { projecaoMensal } from './projecao.js';
 import { contasPorBanco, ehCofrinho } from './contas.js';
-import { faturaDoMes, faturaAtual, faturaDaCompra, ultimaForma, FORMAS, limiteUsado } from './cartoes.js';
+import { faturaDoMes, faturaAtual, faturaDaCompra, FORMAS, limiteUsado } from './cartoes.js';
+import { pagamentoDeSempre, pendencias, oQueFalta } from './pagamento.js';
 import { lerDataBR, dataBR, nomeMes, diasNoMes } from './datas.js';
 import { formatarMoeda, paraNumero } from './dinheiro.js';
 import { sugerirCategoria, falaDeDivida } from './categorizar.js';
@@ -333,9 +334,16 @@ const dataCurta = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.get
 
 function respostaPodeGastar(dados, hoje, tom) {
   const g = possoGastar(dados, hoje);
-  if (g.valor >= 0.005) return juntar(`Dá para gastar até ${dinheiro(g.valor)}, o mesmo número da Carteira. Dá ${dinheiro(g.porDia)} por dia até ${dataCurta(g.ate)}${g.entraDinheiro ? ', quando deve entrar dinheiro (é uma previsão)' : ''}.`,
-    `Já descontei ${g.totalSaidas > 0 ? `${dinheiro(g.totalSaidas)} de contas e faturas até lá` : 'o que está lançado'}; cofrinhos e metas ficam de fora.`, falar(tom, 'folga'));
+  if (g.valor >= 0.005) return juntar(`Você pode gastar ${dinheiro(g.valor)} até ${dataCurta(g.ate)}, o mesmo número da Carteira. São ${dinheiro(g.porDia)} por dia${g.entraDinheiro ? `; em ${dataCurta(g.ate)} deve entrar dinheiro (previsão)` : ''}.`,
+    `A conta: ${dinheiro(g.livre)} livres${g.totalEntradas > 0 ? `, mais ${dinheiro(g.totalEntradas)} que devem entrar (previsão)` : ''}${g.totalSaidas > 0 ? `, menos ${dinheiro(g.totalSaidas)} de contas e faturas` : ''}. O dia mais apertado é ${dataCurta(g.quando)}.`,
+    'Cofrinhos e metas ficam de fora.', falar(tom, 'folga'));
   return juntar(g.falta > 0 ? `Agora não há folga: em ${dataCurta(g.quando)} faltariam ${dinheiro(g.falta)}.` : `Agora não há folga: o que você tem já está comprometido até ${dataCurta(g.quando)}.`, falar(tom, 'negativo'));
+}
+
+function respostaLivre(dados, hoje) {
+  const g = possoGastar(dados, hoje);
+  return juntar(`Livre hoje: ${dinheiro(g.livre)}. ${O_QUE_E.livre}`,
+    g.valor >= 0.005 ? `Desse dinheiro, você pode gastar ${dinheiro(g.valor)} até ${dataCurta(g.ate)}${g.totalSaidas > 0 ? `, porque ${dinheiro(g.totalSaidas)} já têm dono` : ''}${g.totalEntradas > 0 ? ` e ${dinheiro(g.totalEntradas)} devem entrar (previsão)` : ''}.` : 'Mas tudo já está comprometido com o que vence.');
 }
 
 /** O limite de cada cartão, com a mesma conta da tela Cartões (limite menos o que está ocupado). */
@@ -516,23 +524,27 @@ export function categoriaDita(t, dados) {
 /** Banco, cartão e parcela dizem como se pagou, nunca o que se comprou. */
 const semPagamento = (t) => t.replace(/\b(?:(?:n?o|com o|pelo|do) )?cart(?:ao|oes)(?: de (?:credito|debito))?\b(?! final)|\b(?:no |em )?(?:credito|debito|pix)\b|\bparcel\w+|\bfinal \d{4}\b/g, ' ');
 
+/** A categoria que parece combinar, ou null: sem pista, a pessoa escolhe. */
 function categoriaDe(dados, descricao, texto, receita) {
-  const categorias = listaDeCategorias(dados);
-  const opcoes = { categorias, lancamentos: dados.lancamentos, receita };
-  const s = sugerirCategoria(descricao, opcoes) || sugerirCategoria(semPagamento(texto), opcoes);
-  if (s) return s;
-  const acha = (nome) => categorias.find((c) => c.nome === nome);
-  return { categoria: (acha(receita ? 'Renda Extra' : 'Outros') || acha('Outros') || categorias[0])?.nome || 'Outros', subcategoria: '' };
+  const opcoes = { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita };
+  return sugerirCategoria(descricao, opcoes) || sugerirCategoria(semPagamento(texto), opcoes);
 }
 
-/** A subcategoria que combina, dentro da categoria que a pessoa escolheu. */
-const subDentro = (dados, categoria, descricao, receita) => sugerirCategoria(descricao, { categorias: listaDeCategorias(dados).filter((c) => c.nome === categoria), lancamentos: dados.lancamentos, receita })?.subcategoria || '';
+/** A subcategoria que combina, dentro da categoria que a pessoa escolheu: só para sugerir. */
+export const subDentro = (dados, categoria, descricao, receita) => sugerirCategoria(descricao, { categorias: listaDeCategorias(dados).filter((c) => c.nome === categoria), lancamentos: dados.lancamentos, receita })?.subcategoria || '';
 
-/** Monta o rascunho de um lançamento (os mesmos campos do formulário). */
-export function rascunho(dados, { natureza = 'Despesa', descricao, valor, categoria, subcategoria, contaId, data, vencimento, pago = null, observacao = '', forma, cartaoId, parcelas, fixa, ate = '', tipoValor = 'total', primeira = false, loja = '', parcelaAtual, pagas }, texto = '', hoje = new Date()) {
+/**
+ * Monta o rascunho de um lançamento (os mesmos campos do formulário). Só entra o que a
+ * pessoa disse ou deixou como padrão: conta, forma, cartão e subcategoria que faltam ficam
+ * vazios (motor/pagamento.js diz quais). Categoria deduzida vem com `sugestao`, e a
+ * subcategoria que combina, em `subSugerida`.
+ */
+export function rascunho(dados, { sugestao = false, natureza = 'Despesa', descricao, valor, categoria, subcategoria, contaId, data, vencimento, pago = null, pagoDito = pago, observacao = '', forma, cartaoId, parcelas, fixa, ate = '', tipoValor = 'total', primeira = false, loja = '', parcelaAtual, pagas }, texto = '', hoje = new Date()) {
   const receita = natureza === 'Receita';
   // o "mercado" de Mercado Pago é banco, não compra
-  const cat = categoria ? { categoria, subcategoria: subcategoria ?? (subDentro(dados, categoria, descricao, receita)) } : categoriaDe(dados, descricao, semAcento(`${texto} ${descricao}`).replace(/mercado pago/g, ' '), receita);
+  const achada = categoria ? null : categoriaDe(dados, descricao, semAcento(`${texto} ${descricao}`).replace(/mercado pago/g, ' '), receita);
+  const cat = categoria ? { categoria, subcategoria: subcategoria || '', sugestao: !!sugestao } : { categoria: achada?.categoria || '', subcategoria: '', sugestao: !!achada };
+  const subSugerida = cat.subcategoria || !cat.categoria ? '' : achada ? achada.subcategoria || '' : subDentro(dados, categoria, descricao, receita);
   const quando = data || dataBR(dia(hoje));
   const citado = lerBanco(semAcento(texto), dados)?.ids;
   let conta = contaId || citado?.find((id) => !ehCofrinho(dados.contas.find((c) => c.id === id))) || citado?.[0];
@@ -542,34 +554,35 @@ export function rascunho(dados, { natureza = 'Despesa', descricao, valor, catego
   if (f === 'credito' || f === 'debito') {
     const meus = (dados.cartoes || []).filter((c) => c.tipo === f);
     const final = semAcento(texto).match(/\bfinal (\d{4})\b/)?.[1];
-    cartao = meus.find((c) => c.id === cartaoId) || (final && meus.find((c) => c.final === final)) || (conta ? meus.find((c) => c.contaId === conta) : meus[0]) || null;
+    // com mais de um que sirva, quem diz qual é a pessoa
+    const servem = conta ? meus.filter((c) => c.contaId === conta) : meus;
+    cartao = meus.find((c) => c.id === cartaoId) || (final && meus.find((c) => c.final === final)) || (servem.length === 1 ? servem[0] : null);
     if (cartao) conta = cartao.contaId;
   }
-  if (!conta) {
-    const usada = [...dados.lancamentos].reverse().find((l) => l.categoria === cat.categoria && l.contaId && dados.contas.some((c) => c.id === l.contaId));
-    conta = usada?.contaId || dados.contas.find((c) => !ehCofrinho(c))?.id || 'c_padrao';
+  // o que a pessoa deixou marcado como o de sempre completa o que ela não disse
+  const sempre = pagamentoDeSempre(dados, natureza);
+  if (sempre && !f && (!conta || conta === sempre.contaId)) {
+    conta = sempre.contaId;
+    if (!receita && sempre.forma) { f = sempre.forma; cartao = (dados.cartoes || []).find((c) => c.id === sempre.cartaoId) || null; }
   }
-  if (!receita && !forma) { const u = ultimaForma(dados.lancamentos, conta); if (u.forma === 'pix' || u.forma === 'debito') { f = u.forma; cartao = (dados.cartoes || []).find((c) => c.id === u.cartaoId) || null; } }
   const credito = f === 'credito' && !!cartao;
   const n = parseInt(parcelas, 10) || 1;
   // a pessoa disse quando cai a 1ª parcela, ou a compra ainda vai acontecer: vale essa data, e não a fatura de hoje
   const marcada = n > 1 && !!(vencimento || quando) && (primeira || lerDataBR(quando) > dia(hoje));
   const venc = credito && !marcada ? dataBR(faturaDaCompra(cartao, lerDataBR(quando)).vencimento) : vencimento || quando;
   return {
-    natureza, descricao: descricao || cat.subcategoria || cat.categoria, valor: centavos(Number(valor) || 0),
-    ...cat, contaId: conta, dataLancamento: quando, vencimento: venc, forma: f, cartaoId: cartao?.id || '',
+    natureza, descricao: descricao || cat.subcategoria || subSugerida || cat.categoria, valor: centavos(Number(valor) || 0),
+    ...cat, ...(subSugerida ? { subSugerida } : {}), contaId: conta || '', dataLancamento: quando, vencimento: venc, forma: f, cartaoId: cartao?.id || '',
     ...(ate ? { ate } : {}), // a última vez de uma conta que se repete
     ...(loja ? { loja } : {}), ...(n > 1 && parcelaAtual ? { parcelaAtual } : {}), ...(n > 1 && pagas ? { pagas } : {}),
     tipo: fixa || ate ? 'Recorrente' : n > 1 ? 'A Prazo' : 'À Vista', parcelas: n, tipoValor: n > 1 ? tipoValor : 'total', periodicidade: 'Mensal', primeira: marcada,
     pago: !credito && n <= 1 && lerDataBR(quando) <= dia(hoje) && (pago ?? lerDataBR(venc) <= dia(hoje)), compoeResumo: receita, observacao,
+    ...(pagoDito === null || pagoDito === undefined ? {} : { pagoDito }),
   };
 }
 
 const vezesAte = (f) => { const n = quantasVezes(lerDataBR(f.vencimento), lerDataBR(f.ate)); return `${n} ${n === 1 ? 'vez' : 'vezes'}`; };
-/** O que o rascunho diz, em linhas, para a pessoa conferir. */
-/** Débito e crédito só existem com cartão cadastrado: sem um, é gravado como Pix. */
-export const semCartao = (f) => (f.forma === 'debito' || f.forma === 'credito') && !f.cartaoId;
-
+/** O que o rascunho diz, em linhas, para a pessoa conferir. O que falta aparece como pendente. */
 export function descreverRascunho(dados, f) {
   const conta = dados.contas.find((c) => c.id === f.contaId);
   const cartao = f.cartaoId && (dados.cartoes || []).find((c) => c.id === f.cartaoId);
@@ -584,9 +597,9 @@ export function descreverRascunho(dados, f) {
     ['Descrição', f.descricao],
     ...(f.loja ? [['Loja', f.loja]] : []),
     ['Valor', `${dinheiro(f.valor)}${f.parcelas > 1 ? (f.tipoValor === 'parcela' ? ` por parcela, em ${f.parcelas}x` : ` em ${f.parcelas}x`) : ''}${f.tipo === 'Recorrente' ? ' todo mês' : ''}`],
-    ['Categoria', f.subcategoria ? `${f.categoria} · ${f.subcategoria}` : f.categoria],
-    [f.natureza === 'Receita' ? 'Entra em' : 'Sai de', conta?.nome || 'Carteira'],
-    ...(f.forma ? [['Forma', semCartao(f) ? `Pix (nenhum cartão de ${f.forma === 'debito' ? 'débito' : 'crédito'} cadastrado nessa conta)` : FORMAS[f.forma]]] : []),
+    [f.sugestao ? 'Categoria (sugestão)' : 'Categoria', f.subcategoria ? `${f.categoria} · ${f.subcategoria}` : f.categoria || 'Falta escolher'],
+    [f.natureza === 'Receita' ? 'Entra em' : 'Sai de', conta?.nome || 'Falta escolher'],
+    ...(f.natureza === 'Receita' ? [] : f.forma ? [['Forma', FORMAS[f.forma]]] : f.pago ? [['Forma', 'Falta escolher']] : []),
     ...(cartao ? [['Cartão', `${cartao.apelido || conta?.nome || 'Cartão'} •••• ${cartao.final}`]] : []),
     ...(parcelada ? [['Cada parcela', dinheiro(cada)]] : []),
     ...(f.tipo === 'Recorrente' ? [['Começa em', f.vencimento], ['Vai até', f.ate ? `${f.ate}, ${vezesAte(f)}` : 'Sem data para acabar']] : [['Data', f.dataLancamento]]),
@@ -614,6 +627,10 @@ function lerPedido(fala, dados) {
   return { resto, observacao, original: juntarDatas(lerRotulos(semRecomeco(numerosFalados(resto)))) };
 }
 
+const PAGUEI = /^(?:eu )?(?:ja )?(?:paguei|comprei) /;
+/** O convite do cartão: pede o que falta em vez de completar por conta própria. */
+export const pedirConfirmacao = (f) => { const falta = pendencias(f); return falta.length ? `Anotei. Só falta ${oQueFalta(falta)}.` : 'Confere antes de eu salvar:'; };
+
 function lerLancamento(fala, dados, hoje) {
   const { resto, observacao, original } = lerPedido(fala, dados);
   const t = semAcento(original);
@@ -623,7 +640,21 @@ function lerLancamento(fala, dados, hoje) {
   if ((!pedido && (pergunta || /\?/.test(semConversaFiada(fala)))) || !(pedido || VERBO_SAIDA.test(t) || VERBO_ENTRADA.test(t) || VERBO_LANCA.test(t) || VEM_GASTO.test(t) || RE_INICIO.test(original) || lerIntervalo(t, hoje))) return null;
   const v = lerValor(t);
   if (!v) return null;
-  return montarFalado(t, original, v, entrada || /\b(entrada|receita)\b/.test(t), dados, hoje, observacao);
+  return semRepetir(montarFalado(t, original, v, entrada || /\b(entrada|receita)\b/.test(t), dados, hoje, observacao));
+}
+
+/** O valor e as parcelas têm campo próprio: ditos de novo na observação, saem dela. */
+function semRepetir(f) {
+  if (!f.observacao) return f;
+  const cada = f.parcelas > 1 ? centavos(f.valor / f.parcelas) : f.valor;
+  const observacao = f.observacao.split('\n').map((linha) => {
+    let x = linha.replace(/(?:(?:no|com|de|em) )?(?:valor (?:total )?(?:de )?)?r\$ ?(\d[\d.]*(?:,\d{1,2})?)(?: reais)?/gi, (tudo, n) => { const v = paraNumero(n); return Math.abs(v - f.valor) < 0.005 || Math.abs(v - cada) < 0.005 ? ' ' : tudo; });
+    if (f.parcelas > 1) x = x.replace(new RegExp(`(?:(?:dividid[oa] )?em )?\\b${f.parcelas} ?(?:x|vezes|parcelas)\\b(?: (?:de|sem juros))?`, 'gi'), ' ');
+    if (x === linha) return linha;
+    x = x.replace(/\s+/g, ' ').replace(/^[\s,.;:•-]+|[\s,;:-]+$/g, '').replace(/ ([,.;])/g, '$1');
+    return x && `${/^•/.test(linha) ? '• ' : ''}${maiuscula(x)}`;
+  }).filter(Boolean).join('\n');
+  return { ...f, observacao };
 }
 
 // ---------- Lançamento falado ----------
@@ -684,7 +715,7 @@ export function entenderFala(fala, dados, hoje = new Date(), { parcial = false, 
   if (!v && !parcial) return null;
   const saida = VERBO_SAIDA.test(t);
   const receita = !saida && (natureza === 'Receita' || VERBO_ENTRADA.test(t) || /\b(entrada(?! d[oa]s? )|receita|salario|freela)\b/.test(t));
-  const f = montarFalado(t, original, v, receita, dados, hoje, observacao);
+  const f = semRepetir(montarFalado(t, original, v, receita, dados, hoje, observacao));
   const falta = [...(v ? [] : ['valor']), ...(f.semDescricao ? ['descricao'] : [])];
   return falta.length > 1 ? null : { ...f, falta: falta[0] || '' };
 }
@@ -850,7 +881,7 @@ function montarFalado(t, original, v, receita, dados, hoje, observacao = '') {
   const principal = comeco !== descricao && sugerirCategoria(comeco, { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita });
   const f = rascunho(dados, {
     natureza: receita ? 'Receita' : 'Despesa', descricao, valor: v?.valor, forma, observacao: escreverObservacao(observacao),
-    ...(cat ? { categoria: cat.categoria, subcategoria: cat.subcategoria || undefined } : trabalho ? { categoria: 'Trabalho', subcategoria: '' } : principal || {}), loja: loja || (receita ? '' : lojaNaObservacao(observacao)),
+    ...(cat ? { categoria: cat.categoria, subcategoria: cat.subcategoria } : trabalho ? { categoria: 'Trabalho', subcategoria: '' } : principal ? { categoria: principal.categoria, sugestao: true } : {}), loja: loja || (receita ? '' : lojaNaObservacao(observacao)),
     data: quando ? dataBR(quando) : '', primeira: !!venc?.primeira, tipoValor: v?.parcela ? 'parcela' : 'total',
     vencimento: venc?.data, pago: naoPago ? false : /\bja (paguei|recebi|(foi |esta |ta )?pag[oa])\b/.test(t) ? true : null,
     parcelas: parc?.[1], fixa: /todo mes|por mes|mensal|\bfix[oa]\b/.test(t),
@@ -892,11 +923,16 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
     const inteiro = `${ctx.espera} ${original}`;
     const f = entenderFala(inteiro, dados, hoje, { parcial: true });
     if (f?.falta === 'descricao') return feito(PERGUNTA_NOME, { certo: true, ctx: { espera: inteiro } });
-    if (f && !f.falta) return feito('Confere antes de eu salvar:', { rascunho: f, certo: true, ctx: {} });
+    if (f && !f.falta) return feito(pedirConfirmacao(f), { rascunho: f, certo: true, ctx: {} });
+  }
+  // "paguei a luz": já é um gasto; o cartão pede o valor junto com o resto
+  if (!ctx.espera && PAGUEI.test(t) && t.split(/\s+/).length <= 7 && !/\?|\d|\b(quanto|quais|qual|quando|como|tudo|contas|caro|nada)\b/.test(t) && !lerValor(semAcento(numerosFalados(t)))) {
+    const f = entenderFala(original, dados, hoje, { parcial: true });
+    if (f?.falta === 'valor' && f.categoria) return feito(pedirConfirmacao(f), { rascunho: f, certo: true, ctx: {} });
   }
   if (pedidoSemValor(t)) return feito('Qual é o valor? Me diga também do que é, se ainda não disse. Eu preparo e você só confirma.', { certo: true, ctx: { espera: original } });
   const novo = lerLancamento(original, dados, hoje);
-  if (novo) return feito('Confere antes de eu salvar:', { rascunho: novo, certo: true });
+  if (novo) return feito(pedirConfirmacao(novo), { rascunho: novo, certo: true });
   const papo = lerConversa(original.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), ctx.papo);
   if (papo) return feito(conversar(tom, papo, ctx.papo), { certo: true, papo, ctx: { ...ctx, papo } });
   if (/o que (voce |vc )?(faz|sabe|consegue)\b|como (voce |vc )?funciona|\bajuda\b$/.test(t)) return feito(AJUDA, { certo: true });
@@ -905,6 +941,8 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   // "quanto de limite tem o Itaú?": sai da conta dos cartões, nunca da IA
   if (/\blimite\b/.test(t) && !/categoria|teto|orcamento|por mes|aument|definir|como |gast|\bdia|diari/.test(t)
     && (/cart|disponivel|livre|sobr|resta|quanto|qual/.test(t))) return feito(respostaLimites(dados, t, hoje), { certo: true, assunto: 'fatura' });
+
+  if (/\blivres?\b/.test(t) && /quanto|qual|meu|saldo|dinheiro/.test(t) && !RE_QUANDO.test(t)) return { texto: respostaLivre(dados, hoje), entendeu: true, certo: true, assunto: 'livre', ctx: {} };
 
   const periodo = lerPeriodo(t, hoje);
   const filtro = lerFiltro(t, dados);
@@ -933,7 +971,7 @@ export function responder(original, dados, { hoje = new Date(), tom = 'acolhedor
   if (!assunto && !/\?|\b(quanto|quantos|quantas|quais|qual|onde|quando|como|quem|posso|devo|por ?que)\b/.test(t) && t.length < 80) {
     // "gasolina 50": sem verbo, mas é um gasto
     const f_ = entenderFala(original, dados, hoje);
-    if (f_ && !f_.falta) return feito('Confere antes de eu salvar:', { rascunho: f_, certo: true });
+    if (f_ && !f_.falta) return feito(pedirConfirmacao(f_), { rascunho: f_, certo: true });
   }
   if (!assunto) return { texto: `Essa eu não entendi.\n${AJUDA}`, entendeu: false, ctx };
 

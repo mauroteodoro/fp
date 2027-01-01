@@ -91,6 +91,7 @@ const botaoAcao = (classe, atributo, texto) => html`<button type="button" class=
 const original = (x) => html`<p class="cheg__original">“${x.texto.replace(/ \| /g, ': ')}”</p>`;
 const mensagemDe = (x) => (x.banco ? `Mensagem: ${BANCOS[x.banco].nome}` : 'Mensagem do banco');
 
+const FALTA = { conta: 'Escolher a conta', forma: 'Escolher como pagou', categoria: 'Escolher a categoria' };
 /** Só o que é movimento com certeza ganha o Lançar; na dúvida, ou sem conta, passa pelo Editar. */
 function linha(dados, x) {
   const { f } = x;
@@ -104,7 +105,7 @@ function linha(dados, x) {
       ${duvida ? html`<b>${f.valor ? valor(f.valor) : ''}</b>` : html`<b class="${entra ? 'entra' : 'sai'}">${entra ? '+' : '−'}${valor(f.valor)}</b>`}</div>
     ${(duvida ? [x.motivo] : x.avisos).map((a) => html`<p class="cheg__alerta">${icone('alerta', 14)} ${a}</p>`)}
     ${original(x)}
-    ${duvida || x.semConta ? html`<div class="cheg__acoes cheg__acoes--duas">${duvida ? botaoAcao('vidro', html`data-editar`, 'Editar e lançar') : botaoAcao('branco', html`data-editar`, 'Escolher a conta')}${botaoAcao('vidro', html`data-ignorar`, 'Ignorar')}</div>`
+    ${duvida || x.falta ? html`<div class="cheg__acoes cheg__acoes--duas">${duvida ? botaoAcao('vidro', html`data-editar`, 'Editar e lançar') : botaoAcao('branco', html`data-editar`, FALTA[x.falta])}${botaoAcao('vidro', html`data-ignorar`, 'Ignorar')}</div>`
       : html`<div class="cheg__acoes">${botaoAcao('branco', html`data-lancar`, 'Lançar')}${botaoAcao('vidro', html`data-editar`, 'Editar')}${botaoAcao('fantasma', html`data-ignorar`, 'Ignorar')}</div>`}</li>`;
 }
 
@@ -175,7 +176,8 @@ export function abrirChegadas(dados, { aoMudar } = {}) {
       const lista = daVez(dados);
       const x = lista.find((y) => y.id === b.closest('.cheg')?.dataset.id);
       if (b.hasAttribute('data-editar')) {
-        editar(dados, x, aoMudar);
+        // salvou um, volta para os que ainda faltam conferir
+        editar(dados, x, () => { aoMudar?.(); if (daVez(dados).length) abrirChegadas(dados, { aoMudar }); });
         return;
       }
       if (b.hasAttribute('data-ignorar')) { resolver(dados, x.id); depois(); return; }

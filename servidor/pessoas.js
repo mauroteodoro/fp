@@ -11,6 +11,7 @@ import { administrador } from './firebase.js';
 import { cota } from './cota.js';
 import { esquecerRespostas } from './pesquisa.js';
 import { ehDono } from './dono.js';
+import { esquecerDaCasa } from './casa.js';
 
 export const ESPERA = 7; // dias entre congelar e poder apagar
 const DIA = 864e5;
@@ -69,6 +70,7 @@ async function apagar(admin, env, alvo, email) {
   for (const caminho of [`caixa/${uid}`, `userData/${uid}`]) if (!await admin.apagarTudo(caminho)) return responder({ falta: true });
   await esquecerRespostas(env, uid);
   await cota(env, uid, 'esquecer');
+  await esquecerDaCasa(env, uid);
   await admin.apagarAcesso(uid);
   return responder({ ok: true });
 }

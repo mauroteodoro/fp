@@ -50,6 +50,7 @@ const { preparar } = require('./comum.cjs');
       await pg.fill('.folha [name=descricao]', nome); await pg.fill('.folha [name=valor]', v);
       await pg.evaluate(([d]) => { const s = document.querySelector('.folha [name=categoria]'); if (s && !s.value) s.value = [...s.options].find((o) => o.value && !o.disabled).value; for (const x of ['dataLancamento', 'vencimento']) { const c = document.querySelector(`.folha [name=${x}]`); c.value = d; c.dispatchEvent(new Event('change', { bubbles: true })); } }, [dia]);
       if (pago) await pg.click('.folha .interruptor:has([name=pago])');
+      await t.comoPagou(pg);
       await enviar(pg);
     }
     const ganhos = await texto(pg, '.salario');

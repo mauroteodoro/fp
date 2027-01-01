@@ -337,7 +337,7 @@ function respostaPorDia(dados, hoje, tom) {
   const g = possoGastar(dados, hoje);
   const ate = `${String(g.ate.getDate()).padStart(2, '0')}/${String(g.ate.getMonth() + 1).padStart(2, '0')}`;
   if (g.valor < 0.005) return juntar('Hoje, nada: o que você tem já está comprometido com o que está lançado.', falar(tom, 'negativo'));
-  return juntar(`Até ${dinheiro(g.porDia)} por dia até ${ate} (${plural(g.dias, 'dia', 'dias')}), usando toda a folga de ${dinheiro(g.valor)}, o mesmo número da Carteira.`, falar(tom, 'folga'));
+  return juntar(`Você pode gastar ${dinheiro(g.porDia)} por dia até ${ate} (${plural(g.dias, 'dia', 'dias')}). No total são ${dinheiro(g.valor)}, o mesmo número da Carteira${g.entraDinheiro ? `. Em ${ate} deve entrar dinheiro (previsão)` : ''}.`, falar(tom, 'folga'));
 }
 
 function respostaGuardado(dados, hoje) {
@@ -369,8 +369,10 @@ function respostaMotivo(dados, hoje, tom) {
 // ---------- Onde fica no app ----------
 
 const APP = [
-  [/(limite|teto|orcamento).*(categoria|alimentac|mercado|transporte|lazer|por mes)|categoria.*(limite|teto)|limitar (um |o )?gasto/, 'Abra a Análise (no celular, ela fica em Mais), toque em Definir limite, escolha a categoria e o valor do mês. Ali mesmo aparece quanto já foi usado. Também dá para pôr o limite ao editar a categoria.'],
-  [/comunidade|convidar|quantas pessoas usam/, 'A Comunidade mostra quantas pessoas usam o Vard e tem o botão Convidar alguém. Fica em Mais, Conquistas, Comunidade.'],
+  [/casa compartilhada|(dividir|divido|dividimos|rachar) .*(casa|aluguel|marido|esposa|mulher|namorad|familia|quem mora)|despesas? (comuns?|da casa)|mora(m|r)? (junto|comigo)|moradores/, 'Em Mais, Casa, quem mora junto vê e anota as despesas comuns, com etiqueta por pessoa e por pet. Você cria a casa e manda um convite. Suas contas pessoais ninguém vê, e nada de lá mexe no seu “pode gastar”.'],
+  [/ratei|\brach(ar|o|amos)\b|(dividir|divido|dividimos|divisao) .*(amig|grupo|gente|galera|turma|viagem|churrasco|conta|gasto)|quem deve .*(grupo|quem)/, 'Em Mais, Rateio, você cria um grupo, anota quem pagou cada coisa e divide por igual ou com valores diferentes. No fim, ele diz quem passa quanto para quem. Nada entra no seu Extrato, a não ser que você mande a sua parte.'],
+  [/(limite|teto|orcamento).*(categoria|alimentac|mercado|transporte|lazer|por mes)|categoria.*(limite|teto)|limitar (um |o )?gasto/, 'Em Mais, Análise, toque em Definir limite, escolha a categoria e o valor do mês. Ali mesmo aparece quanto já foi usado. Também dá para pôr o limite ao editar a categoria.'],
+  [/comunidade|convidar|quantas pessoas usam/, 'A Comunidade mostra quantas pessoas usam o Vard e tem o botão Convidar alguém. Fica em Mais, Comunidade.'],
   [/import\w*|\bofx\b|\bcsv\b|(extrato|fatura) (do|da|de|no|em) (banco|cartao|itau|nubank|inter|bradesco|santander|caixa|pdf|excel)|(sub(ir|o)|mand(ar|o)|traz(er)?|carreg(ar|o)|puxar) .*(extrato|fatura|arquivo)/, 'Em Mais, Importar, você escolhe o extrato ou a fatura que baixou do banco (OFX, CSV, Excel ou PDF). Eu separo tudo nas categorias, você confere e lança.'],
   [/(apag|exclu|delet|remov)\w* .*(cartao)/, 'Em Mais, Cartões, toque no cartão: a opção Apagar aparece embaixo.'],
   [/cadastr\w* .*cartao|(adicion|coloc|cri|inclu)\w* .*cartao|cartao novo|novo cartao/, 'Em Mais, Cartões, toque em adicionar, escolha o banco e o modelo e diga o fechamento e o vencimento da fatura.'],
@@ -432,10 +434,10 @@ export function consultar(t, dados, { hoje, tom, filtro = null } = {}) {
   if (analise) return ok(...analise);
 
   const tela = telaPedida(t);
-  if ((PERGUNTA_APP.test(t) || tela || /comunidade|limite (de|por|da|na|numa?) ?categoria/.test(t)) && !/\bcomo (esta|estou|to|ta|vai|vou|fica|ficam|anda|foi|fui|sera)\b|\bquanto\b/.test(t)) {
+  if ((PERGUNTA_APP.test(t) || tela || /casa compartilhada|\bratei|(dividir|divido|rachar|racho) .*(casa|conta|aluguel|amig|grupo|gente|viagem|churrasco)|comunidade|limite (de|por|da|na|numa?) ?categoria/.test(t)) && !/\bcomo (esta|estou|to|ta|vai|vou|fica|ficam|anda|foi|fui|sera)\b|\bquanto\b/.test(t)) {
     const r = APP.find(([re]) => re.test(t));
     if (r) return ok('app', r[1]);
-    if (tela) return ok('app', `Fica em ${tela.caminho}: é lá que estão ${tela.diz}.`);
+    if (tela) return ok('app', `Fica em ${tela.caminho}: lá você vê ${tela.diz}.`);
   }
   const comprar = /(posso|consigo|devo|da (pra|para)|vale a pena|compensa|cabe|se eu) .*(compr|pagar|parcel|gastar|troc|fazer|assinar|viaj|um\b|uma\b)|\bcabe\b/.test(t);
   if (comprar && lerValor(t)) return ok('comprar', respostaComprar(t, dados, hoje, tom));

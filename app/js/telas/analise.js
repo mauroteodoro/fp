@@ -14,7 +14,7 @@ import { resumoDoMes, resumoDoAno, porCategoria, porTipo, habitos, variacao, rit
 import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
 import { CORES } from '../ui/cores-categorias.js';
 import { projecaoMensal } from '../motor/projecao.js';
-import { telaFrente, ligarFrente } from './frente.js';
+import { telaFrente, ligarFrente, faixaPodeGastar } from './frente.js';
 import { quantosSemCategoria } from '../motor/importar/pares.js';
 import { irArrumar } from './importar.js';
 import { nomeMes, nomeMesCurto } from '../motor/datas.js';
@@ -191,6 +191,7 @@ export function telaAnalise(dados, hoje = new Date()) {
   return html`<section class="extrato analise">
     <header class="extrato__topo"><h1 class="extrato__titulo">Análise</h1></header>
     <div class="ana-modo" role="group" aria-label="Período">${[['mes', 'Mês'], ['ano', 'Ano'], ['frente', 'À frente']].map(([v, n]) => html`<button type="button" data-modo="${v}" aria-pressed="${String(visao.modo === v)}">${n}</button>`)}</div>
+    ${faixaPodeGastar(dados, hoje, { curta: visao.modo !== 'frente' })}
     ${visao.modo === 'frente' ? telaFrente(dados, hoje, visao.prazo) : visao.modo === 'mes' ? telaDoMes(dados, hoje, blocoMetas(dados, hoje)) : telaDoAno(dados, hoje, blocoMetas(dados, hoje))}
   </section>`;
 }

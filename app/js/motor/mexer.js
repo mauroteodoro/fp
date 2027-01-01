@@ -288,10 +288,10 @@ export function mudarRascunho(dados, f, mud, hoje = new Date()) {
   const repete = mud.ate || mud.fixa === true || (f.tipo === 'Recorrente' && mud.fixa !== false);
   return rascunho(dados, {
     ...f, ...mud,
-    subcategoria: mud.subcategoria ?? (mud.categoria && mud.categoria !== f.categoria ? undefined : f.subcategoria),
+    subcategoria: mud.subcategoria ?? (mud.categoria && mud.categoria !== f.categoria ? '' : f.subcategoria), sugestao: f.sugestao && !mud.categoria,
     data: mud.de || mud.data || (repete && mud.vencimento) || f.dataLancamento, vencimento: mud.vencimento || mud.de || mud.data || f.vencimento,
     fixa: repete, ate: repete ? mud.ate ?? f.ate ?? '' : '', parcelas: mud.parcelas ?? (repete ? 1 : f.parcelas),
-    pago: mud.pago ?? (futuro ? false : f.pago), forma: mud.forma || f.forma, cartaoId: mud.forma || mud.contaId ? '' : f.cartaoId,
+    pago: mud.pago ?? (futuro ? false : f.pago), pagoDito: mud.pago ?? f.pagoDito ?? null, forma: mud.forma || f.forma, cartaoId: mud.forma || mud.contaId ? '' : f.cartaoId,
   }, '', hoje);
 }
 

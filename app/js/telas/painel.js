@@ -15,7 +15,7 @@ import { cartoesDasContas, abrirCartao, abrirFormCartao } from './cartoes.js';
 import { html, montar, avisar, seguro } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
-import { abrirFolha } from '../ui/folha.js';
+import { abrirFolha, fecharFolha } from '../ui/folha.js';
 import { estado, pedidoDeConta } from '../ui/estado.js';
 import { projecaoMensal, explicarMes } from '../motor/projecao.js';
 import { salvarConta, podeApagarConta, ajusteDeConta, contasPorBanco, ehCofrinho, tipoDaConta, TIPOS_CONTA } from '../motor/contas.js';
@@ -30,7 +30,7 @@ import { selo, bancoValido } from '../ui/selo.js';
 import { mascara, topoFolha } from '../ui/campos.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { abrirRecebimento } from './recebimento.js';
-import { possoGastar, folegoEmMeses } from '../motor/caixa.js';
+import { possoGastar, folegoEmMeses, O_QUE_E } from '../motor/caixa.js';
 import { avisoContas, abrirVencendo } from './vencendo.js';
 import { blocoGastos, blocoCartoes, verGastos, parcelasEmAberto } from './painel-resumo.js';
 import { revelar } from '../ui/revelar.js';
@@ -106,7 +106,7 @@ function detalheHoje(dados, p) {
   return html`
   ${topoFolha('Você tem hoje')}
   <div class="folha__valor ${h.total < 0 && !valoresOcultos() ? 'sai' : ''}">${valorGrande(h.total)}</div>
-  <p class="ini-explica">É a soma de todas as suas contas. Uma parte está livre e a outra você já guardou.</p>
+  <p class="ini-explica">É a soma de todas as suas contas. ${O_QUE_E.livre}</p>
   <dl class="ini-conta-mes">
     <div><dt>Livre</dt><dd class="${h.livre < 0 ? 'sai' : ''}">${valor(h.livre)}</dd></div>
     <div><dt>Guardado</dt><dd>${valor(arredondarTela(h.paraMetas + h.cofrinhosLivres))}</dd></div>
@@ -256,7 +256,7 @@ function blocoPodeGastar(g) {
         <small>${ok ? (valoresOcultos() ? 'Sem faltar em nenhum dia' : html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}`) : porque}</small>
       </span>
     </span>
-    ${ok && !valoresOcultos() ? html`<small class="ini-anel__legenda">O laranja é o que ainda está livre: ${Math.round(parte * 100) || 'menos de 1'}% do que você tem e vai receber até ${diaMes(g.ate)}.</small>` : ''}
+    ${ok && !valoresOcultos() ? html`<small class="ini-anel__legenda">O laranja é a parte sem dono: ${Math.round(parte * 100) || 'menos de 1'}% do que está livre hoje${g.totalEntradas > 0 ? ` e do que deve entrar até ${diaMes(g.quando)} (previsão)` : ''}.</small>${g.entraDinheiro ? html`<small class="ini-anel__legenda">Em ${diaMes(g.ate)} deve entrar dinheiro (previsão).</small>` : ''}` : ''}
   </button>`;
 }
 
@@ -281,17 +281,20 @@ function detalheGastar(p, g) {
     ? html`Dá ${valor(g.porDia)} por dia até ${ate}${g.entraDinheiro ? ', quando deve entrar dinheiro' : ''}. Gastando até esse total, nenhuma conta fica sem pagar.`
     : g.falta > 0 ? html`Em ${diaMes(g.quando)} faltam ${valor(g.falta)}. Para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
       : html`O que você tem hoje já está comprometido com o que vence.`}</p>
+  ${ok ? html`<p class="suave pequeno">O dia mais apertado é ${diaMes(g.quando)}: depois de pagar tudo até ali, sobram exatamente ${valor(g.valor)}.</p>` : ''}
   <h3 class="ini-conta-titulo">De onde vem esse número</h3>
   <dl class="ini-conta-mes">
     <div><dt>Livre hoje</dt><dd>${valor(g.livre)}</dd></div>
     ${g.totalEntradas > 0 ? html`<div><dt>Deve entrar antes de ${ate} (previsão)</dt><dd>+ ${valor(g.totalEntradas)}</dd></div>` : ''}
-    <div><dt>Contas e faturas até ${ate}</dt><dd>− ${valor(g.totalSaidas)}</dd></div>
+    <div><dt>Contas e faturas até ${diaMes(g.quando)}</dt><dd>− ${valor(g.totalSaidas)}</dd></div>
     <div class="ini-conta-mes__total"><dt>${g.falta > 0 ? 'Falta' : 'Pode gastar'}</dt><dd>${valor(g.falta > 0 ? -g.falta : g.valor)}</dd></div>
   </dl>
   ${contas.length ? html`<h3 class="ini-conta-titulo">O que já foi descontado</h3>
   <dl class="ini-conta-mes">${contas.slice(0, 8).map((x) => html`<div><dt>${x.nome}${x.reserva ? '' : `, ${diaMes(x.data)}`}</dt><dd>− ${valor(x.valor)}</dd></div>`)}
     ${contas.length > 8 ? html`<div><dt>Mais ${contas.length - 8}</dt><dd>− ${valor(arredondarTela(contas.slice(8).reduce((s, x) => s + x.valor, 0)))}</dd></div>` : ''}</dl>` : ''}
-  <p class="suave pequeno">Cofrinhos${metas > 0 ? ' e o separado para metas' : ''} ficam de fora.${g.totalEntradas > 0 || g.entraDinheiro ? ' O que ainda vai entrar é previsão, pelo que está lançado e pelo Simulador, não é certeza.' : ''}</p>`;
+  <p class="suave pequeno">${O_QUE_E.livre} ${O_QUE_E.gastar}</p>
+  <p class="suave pequeno">Cofrinhos${metas > 0 ? ' e o separado para metas' : ''} ficam de fora.${g.totalEntradas > 0 || g.entraDinheiro ? ' O que ainda vai entrar é previsão, pelo que está lançado e pelo Simulador, não é certeza.' : ''}</p>
+  <a class="botao botao--vidro ini-ir-frente" href="#/analise/frente" data-ir-frente><span class="rot">Ver dia a dia em À frente</span></a>`;
 }
 
 /** Dinheiro na mão não é conta corrente. */
@@ -340,7 +343,8 @@ function linhaMes(m, i, p) {
 let todosOsMeses = false;
 
 function blocoMeses() {
-  return html`<button type="button" class="ini-linha" data-meses>${icone('calendario', 18)}<span class="rot">Próximos meses</span>${icone('seta', 16)}</button>`;
+  return html`<button type="button" class="ini-linha" data-meses>${icone('calendario', 18)}<span class="rot">Próximos meses</span>${icone('seta', 16)}</button>
+    <a class="ini-linha" href="#/analise/frente">${icone('investir', 18)}<span class="rot">À frente: o dinheiro dia a dia</span>${icone('seta', 16)}</a>`;
 }
 
 function folhaMeses(p) {
@@ -623,6 +627,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
   const aoMudarPorCima = () => { renderizar(); folha?.refazer(); };
 
   async function aoClicarFolha(e, fl) {
+    if (e.target.closest('[data-ir-frente]')) { e.preventDefault(); fecharFolha(true); location.hash = '#/analise/frente'; return; }
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;

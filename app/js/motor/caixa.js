@@ -60,6 +60,12 @@ function sugerirAjuste(lista, negativo, minimo) {
   return { falta, ate: negativo.data, adiar: cobre && entra ? { nome: cobre.nome, valor: cobre.valor, para: entra.data } : null };
 }
 
+/** As duas palavras do dinheiro, ditas sempre do mesmo jeito onde aparecem. */
+export const O_QUE_E = {
+  livre: 'Livre é o que está nas suas contas hoje, sem cofrinhos e sem o que você separou para metas.',
+  gastar: 'Pode gastar é o livre menos as contas e faturas que vêm pela frente: gastando até ali, nada fica sem pagar.',
+};
+
 /**
  * "Pode gastar": o ÚNICO cálculo desse número (Carteira, assistente, IA e "qual cartão").
  * É o que dá para gastar agora sem nenhum dia nem nenhum mês ficar no vermelho, já

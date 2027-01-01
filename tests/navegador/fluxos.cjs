@@ -260,7 +260,7 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForTimeout(150);
     const ops = await textos(pg, '.folha [name=origemManual] option');
     conferir(ops.some((o) => /Férias/.test(o)) && ops.some((o) => /Bônus/.test(o)), 'Sai de sem férias/bônus: ' + ops);
-    await pg.selectOption('.folha [name=origemManual]', 'Férias'); await print(pg, 'lancar-das-ferias');
+    await pg.selectOption('.folha [name=origemManual]', 'Férias'); await t.comoPagou(pg); await print(pg, 'lancar-das-ferias');
     await salvar(pg);
     await ir(pg, 'inicio'); for (let i = 0; i < 5; i++) await pg.click('[data-saldos="1"]');
     await abrirFolha(pg, '[data-saldo=ferias]');

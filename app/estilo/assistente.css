@@ -77,3 +77,22 @@
 .as-uso { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; font-size: 13px; color: var(--texto-2); }
 .as-uso button { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--borda-forte); font-size: 12.5px; color: var(--texto); }
 .as-uso a { color: var(--texto); text-decoration: underline; }
+
+/* O que falta dizer no cartão: opções grandes, um toque, nada marcado antes */
+.as-pede { display: grid; gap: 8px; }
+.as-pede > b { font-size: 14.5px; font-weight: 600; }
+.as-pede__ops { display: flex; flex-wrap: wrap; gap: 8px; }
+.as-pede__ops button { min-height: 44px; max-width: 100%; padding: 0 16px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); background: var(--campo); color: var(--texto); font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: transform .1s, background .12s; }
+.as-pede__ops button:active { transform: scale(.96); }
+.as-pede__ops button[aria-pressed=true] { background: var(--tinta); border-color: var(--tinta); color: var(--sobre-tinta); font-weight: 600; }
+.as-pede--falta > b::after, .as-falta > span::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: 7px; border-radius: 50%; background: var(--marca); vertical-align: 2px; }
+.as-conf input[data-campo] { width: 9em; min-width: 0; font: inherit; font-size: 18px; font-weight: 600; text-align: right; color: inherit; background: var(--campo); border: 1px solid var(--borda-forte); border-radius: 12px; padding: 9px 12px; }
+.as-sugestao { margin-left: 6px; padding: 2px 8px; border-radius: var(--pilula); background: var(--sutil-forte); font-size: 11.5px; color: var(--texto-2); }
+.as-sub { justify-self: end; min-height: 36px; padding: 0 14px; border-radius: var(--pilula); border: 1px dashed var(--borda-forte); font-size: 13.5px; color: var(--texto); }
+.as-conf__acoes button:disabled { opacity: .45; }
+
+/* resposta cujos números mudaram: apagada, com a de agora embaixo */
+.as-velha { max-width: 88%; display: grid; gap: 4px; }
+.as-velha small { padding-left: 4px; font-size: 12.5px; color: var(--texto-2); }
+.as-fala .as-velha p { max-width: 100%; background: none; border-style: dashed; color: var(--texto-2); font-size: 14px; }
+.as-agora b { display: block; margin-bottom: 2px; font-size: 12.5px; }

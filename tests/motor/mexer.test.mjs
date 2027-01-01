@@ -34,7 +34,7 @@ const feito = (r) => resolverProposta(dados, r.proposta, hoje);
 
 test('período com começo e fim: repete e acaba, não é conta fixa eterna', () => {
   const { rascunho: f } = responder('Lança para mim um gasto de 500 reais, taxa de obra casa 289T, desde o dia 20 de março de 2027 até o dia 20 de outubro de 2027, na categoria Moradia', dados, { hoje });
-  assert.deepEqual([f.descricao, f.valor, f.categoria, f.subcategoria, f.tipo, f.vencimento, f.ate], ['Taxa de obra - Casa 289T', 500, 'Moradia', 'Compra do imóvel', 'Recorrente', '20/03/2027', '20/10/2027']);
+  assert.deepEqual([f.descricao, f.valor, f.categoria, f.subSugerida, f.tipo, f.vencimento, f.ate], ['Taxa de obra - Casa 289T', 500, 'Moradia', 'Compra do imóvel', 'Recorrente', '20/03/2027', '20/10/2027']);
   const [d] = criarLancamento(f).docs;
   assert.equal(d.encerradoEm, 202711);
   assert.deepEqual([ultimoMes(d), rotuloFixa(d)], ['20/10/2027', 'Até out/27']);
@@ -124,6 +124,6 @@ test('as ferramentas da IA só montam o cartão; nada é gravado', () => {
   fs.preparar_transferencia({ de: 'Itaú', para: 'Ana', valor: 50 });
   assert.equal(p.f.terceiroNome, 'Ana');
   fs.preparar_lancamento({ natureza: 'Despesa', descricao: 'taxa de obra, casa 289T', valor: 500, categoria: 'Moradia', data: '2027-03-20', ate: '2027-10-20' });
-  assert.deepEqual([r.descricao, r.subcategoria, r.ate, r.tipo], ['Taxa de obra - Casa 289T', 'Compra do imóvel', '20/10/2027', 'Recorrente']);
+  assert.deepEqual([r.descricao, r.subSugerida, r.ate, r.tipo], ['Taxa de obra - Casa 289T', 'Compra do imóvel', '20/10/2027', 'Recorrente']);
   assert.ok(fs.apagar_lancamento({ id: 'nada' }).erro && fs.mudar_lancamento({ id: 'nada', valor: 1 }).erro);
 });

@@ -3,14 +3,15 @@
 // que a pessoa a desligue em Ajustes. Nada é gravado sem o toque em Confirmar.
 import { contar } from '../dados/uso.js';
 import { comPonto } from '../motor/observacao.js';
-import { telaDaResposta } from '../motor/mapa.js';
+import { telaDoAssunto, caminhoCerto } from '../motor/mapa.js';
+import { conferirFalas, falasEmDia, marcaDosNumeros } from '../motor/emdia.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { semInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha, fecharFolha } from '../ui/folha.js';
 import { topoFolha, botaoFechar } from '../ui/campos.js';
 import { valoresOcultos } from '../ui/valores.js';
-import { responder, rascunho, descreverRascunho, semCartao, falar, dinheiro, SUGESTOES } from '../motor/assistente.js';
+import { responder, rascunho, descreverRascunho, pedirConfirmacao, falar, dinheiro, SUGESTOES } from '../motor/assistente.js';
 import { arrumarFala } from '../motor/fala.js';
 import { corrigirNomes } from '../motor/vocabulario.js';
 import { perfilEm } from '../motor/fases.js';
@@ -28,7 +29,9 @@ import { memoria, recusar } from '../dados/memoria.js';
 import { entender } from '../motor/entender.js';
 import { tomAtual } from '../ui/tom.js';
 import { ligarFala } from '../ui/falar.js';
-import { formatarMoeda } from '../motor/dinheiro.js';
+import { formatarMoeda, paraNumero } from '../motor/dinheiro.js';
+import { pendencias, oQueFalta, contasPorUso, cartoesPorUso, formasPorUso } from '../motor/pagamento.js';
+import { FORMAS } from '../motor/cartoes.js';
 import { assinaturas, perguntaDeUso } from '../motor/assinaturas.js';
 
 import { perguntaDeCartao, resumoDoCartao } from '../motor/qualcartao.js';
@@ -59,8 +62,8 @@ const ocultar = (t) => (valoresOcultos() ? t.replace(/R\$\s?-?[\d.]+(,\d{2})?/g,
 const ESTADOS = { salvo: 'Salvo no extrato', cancelado: 'Cancelado.', trocado: 'Trocado pelo de baixo.' };
 const estadoDe = (f) => (f.estado !== 'salvo' ? ESTADOS[f.estado] : `${{ apagar: 'Apagado do extrato', editar: 'Mudança salva no extrato' }[f.acao] || ESTADOS.salvo}${f.qual ? `: ${ocultar(f.qual)}` : ''}.`);
 const linhaConf = ([k, v]) => html`<div><dt>${k}</dt><dd class="${String(v).includes('\n') ? 'topicos' : ''}">${v}</dd></div>`;
-const acoes = (i, confirmar, classe = 'botao--branco') => html`<div class="as-conf__acoes">
-      <button type="button" class="botao ${classe} botao--p" data-confirmar="${i}"><span class="rot">${confirmar}</span></button>
+const acoes = (i, confirmar, classe = 'botao--branco', parado = false) => html`<div class="as-conf__acoes">
+      <button type="button" class="botao ${classe} botao--p" data-confirmar="${i}" ${parado ? 'disabled' : ''}><span class="rot">${confirmar}</span></button>
       <button type="button" class="botao botao--vidro botao--p" data-cancelar="${i}"><span class="rot">Cancelar</span></button>
     </div>`;
 
@@ -85,12 +88,24 @@ function cartaoConfirmar(dados, fala, i) {
   const f = fala.rascunho;
   const subs = listaDeCategorias(dados).find((c) => c.nome === f.categoria)?.subcategorias || [];
   const sub = subcategoriaDeHoje(dados, f.categoria, f.subcategoria);
+  const falta = pendencias(f), receita = f.natureza === 'Receita', tem = (k) => falta.includes(k);
+  // em um toque, na ordem de uso da pessoa; nada vem marcado se ela não disse
+  const opcoes = (campo, titulo, lista, atual) => html`<div class="as-pede ${tem(campo) ? 'as-pede--falta' : ''}"><b>${titulo}</b><div class="as-pede__ops">${lista.map(([v, t]) => html`<button type="button" data-por="${campo}" data-i="${i}" data-valor="${v}" aria-pressed="${String(v === atual)}">${t}</button>`)}</div></div>`;
+  const cartoes = f.forma === 'debito' || f.forma === 'credito' ? cartoesPorUso(dados, f.forma) : [];
+  const semEle = (x) => (x === 'debito' || x === 'credito') && !(dados.cartoes || []).some((c) => c.tipo === x);
+  const formas = formasPorUso(dados).filter((x) => !semEle(x) || x === f.forma).map((x) => [x, FORMAS[x]]);
+  const nomeCartao = (c) => `${c.apelido || dados.contas.find((x) => x.id === c.contaId)?.nome || 'Cartão'} •••• ${c.final}`;
   return html`<div class="as-conf">
-    <dl>${descreverRascunho(dados, f).filter(([k]) => !['Categoria', 'Sai de', 'Entra em'].includes(k)).map(linhaConf)}</dl>
-    <label><span>Categoria</span><select data-campo="categoria" data-i="${i}">${listaDeCategorias(dados).map((c) => html`<option ${c.nome === f.categoria ? 'selected' : ''}>${c.nome}</option>`)}</select></label>
+    <dl>${descreverRascunho(dados, f).filter(([k, v]) => !/^Categoria/.test(k) && !['Sai de', 'Entra em', 'Forma', 'Cartão'].includes(k) && !(k === 'Valor' && f.pedeValor)).map(linhaConf)}</dl>
+    ${f.pedeValor ? html`<label class="${tem('valor') ? 'as-falta' : ''}"><span>Valor (R$)</span><input data-campo="valor" data-i="${i}" data-moeda inputmode="numeric" placeholder="0,00" autocomplete="off" value="${f.valor ? formatarMoeda(f.valor).replace(/[^\d.,]/g, '') : ''}"></label>` : ''}
+    ${receita ? '' : opcoes('forma', 'Como pagou?', formas, f.forma)}
+    ${cartoes.length ? opcoes('cartao', 'Qual cartão?', cartoes.map((c) => [c.id, nomeCartao(c)]), f.cartaoId) : semEle(f.forma) ? html`<p class="as-conf__nota">Você ainda não cadastrou cartão de ${f.forma === 'debito' ? 'débito' : 'crédito'}. Cadastre em Cartões ou escolha outra forma.</p>` : ''}
+    ${!receita && (cartoes.length || semEle(f.forma)) ? '' : opcoes('conta', receita ? 'Entrou em qual conta?' : 'Saiu de qual conta?', contasPorUso(dados, f.natureza).map((c) => [c.id, c.nome]), f.contaId)}
+    <label class="${tem('categoria') ? 'as-falta' : ''}"><span>Categoria${f.sugestao ? html` <small class="as-sugestao">sugestão</small>` : ''}</span><select data-campo="categoria" data-i="${i}">${f.categoria ? '' : html`<option value="" selected disabled>Escolha</option>`}${listaDeCategorias(dados).map((c) => html`<option ${c.nome === f.categoria ? 'selected' : ''}>${c.nome}</option>`)}</select></label>
     ${subs.length ? html`<label><span>Subcategoria</span><select data-campo="subcategoria" data-i="${i}"><option value="">Nenhuma</option>${subs.map((x) => html`<option ${x === sub ? 'selected' : ''}>${x}</option>`)}</select></label>` : ''}
-    <label><span>${f.natureza === 'Receita' ? 'Entra em' : 'Sai de'}</span><select data-campo="contaId" data-i="${i}">${dados.contas.map((c) => html`<option value="${c.id}" ${c.id === f.contaId ? 'selected' : ''}>${c.nome}</option>`)}</select></label>
-    ${acoes(i, 'Confirmar')}
+    ${!sub && f.subSugerida ? html`<button type="button" class="as-sub" data-por="subcategoria" data-i="${i}" data-valor="${f.subSugerida}">Usar a subcategoria ${f.subSugerida}</button>` : ''}
+    ${falta.length ? html`<p class="as-conf__nota" role="status">Falta ${oQueFalta(falta)}.</p>` : ''}
+    ${acoes(i, 'Confirmar', 'botao--branco', falta.length > 0)}
   </div>`;
 }
 
@@ -107,12 +122,17 @@ function resumoDaFala(dados, f) {
 /** Só na última resposta do próprio app: se ele entendeu errado, a IA responde e ele aprende. */
 const naoEraIsso = (fala, i) => (fala.pergunta && i === conversa.falas.length - 1 && iaLigada() && !voltaDaIA() ? html`<button type="button" class="as-nao" data-nao-era="${i}">Não era isso</button>` : '');
 /** A resposta que cita uma tela ganha o link que leva lá. */
-const atalho = (fala) => {
-  const tela = fala.de === 'ele' && !fala.rascunho && !fala.proposta && /\b(Mais|fica|toque|Toque|aba|tela|Abra|Em )\b/.test(fala.texto) && telaDaResposta(fala.texto);
+const noComputador = () => matchMedia('(min-width: 1024px)').matches;
+const atalho = (fala, pergunta) => {
+  const tela = fala.de === 'ele' && !fala.rascunho && !fala.proposta && telaDoAssunto(fala.texto, pergunta);
   return tela ? html`<a class="as-atalho" href="${tela.hash}" data-atalho>Abrir ${tela.nome}${icone('seta', 14)}</a>` : '';
 };
-const balao = (dados, fala, i) => html`<li class="as-fala as-fala--${fala.de}">
-  <p>${ocultar(fala.texto)}</p>${fala.cartoes ? listaDeOpcoes(dados, fala.cartoes) : ''}${atalho(fala)}${fala.rascunho || fala.proposta || fala.escolher || fala.estado ? cartaoConfirmar(dados, fala, i) : ''}${naoEraIsso(fala, i)}</li>`;
+const escrito = (fala, texto = fala.texto) => ocultar(fala.de === 'ele' ? caminhoCerto(texto, noComputador()) : texto);
+/** A resposta cujos números já não valem: apagada, com data, e a de agora logo abaixo. */
+const envelhecida = (fala, velha, pergunta) => html`<div class="as-velha"><small>Resposta antiga: os seus números mudaram</small><p>${escrito(fala)}</p></div>
+  ${velha.agora ? html`<p class="as-agora"><b>Agora</b>${escrito(fala, velha.agora)}</p>` : html`<button type="button" class="as-nao" data-de-novo="${pergunta}">Perguntar de novo</button>`}`;
+const balao = (dados, fala, i, velha, pergunta) => html`<li class="as-fala as-fala--${fala.de}">
+  ${velha ? envelhecida(fala, velha, pergunta) : html`<p>${escrito(fala)}</p>`}${fala.cartoes ? listaDeOpcoes(dados, fala.cartoes) : ''}${atalho(velha?.agora ? { ...fala, texto: velha.agora } : fala, pergunta)}${fala.rascunho || fala.proposta || fala.escolher || fala.estado ? cartaoConfirmar(dados, fala, i) : ''}${naoEraIsso(fala, i)}</li>`;
 
 export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   // a conversa é da pessoa, não da tela: gravar ou atualizar os dados não a recomeça
@@ -154,16 +174,28 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     // já está assim, ou não dá: a explicação no lugar do cartão
     const erro = f.proposta && resolverProposta(dados, f.proposta).erro;
     if (erro) { conversa.falas.push({ de: 'ele', texto: erro }); return; }
-    conversa.falas.push({ de: 'ele', ...f, ...(f.rascunho || f.proposta ? { resumo: resumoDaFala(dados, f) } : {}) });
+    if (f.rascunho && !(f.rascunho.valor > 0)) f.rascunho.pedeValor = true;
+    conversa.falas.push({ de: 'ele', marca: marcaDosNumeros(dados), ...f, ...(f.rascunho || f.proposta ? { resumo: resumoDaFala(dados, f) } : {}) });
   };
   const guardarAgora = () => guardarConversa(dados.uid, conversa);
-  const desenhar = () => {
+  /** O que a pessoa escolheu no cartão. O resto continua como estava. */
+  const mudarNoCartao = (fala, qual, v) => {
+    const f = fala.rascunho;
+    const mud = { valor: () => ({ valor: paraNumero(v || '0') }), categoria: () => ({ categoria: v, subcategoria: '', sugestao: false }), subcategoria: () => ({ subcategoria: v, sugestao: false }),
+      // trocar a forma refaz conta, cartão, vencimento e "já paguei", que dependem dela
+      forma: () => ({ forma: v, cartaoId: '', pago: f.pagoDito ?? null, vencimento: f.forma === 'credito' ? '' : f.vencimento, contaId: f.cartaoId ? '' : f.contaId }),
+      cartao: () => ({ cartaoId: v, contaId: '', pago: f.pagoDito ?? null }), conta: () => ({ contaId: v }) }[qual]();
+    fala.rascunho = { ...rascunho(dados, { ...f, data: f.dataLancamento, fixa: f.tipo === 'Recorrente', pagoDito: f.pagoDito ?? null, ...mud }), ...(f.pedeValor ? { pedeValor: true } : {}) };
+    if (/^(?:Anotei\. Só falta|Confere antes)/.test(fala.texto)) fala.texto = pedirConfirmacao(fala.rascunho);
+  };
+  const desenhar = ({ rolar = true } = {}) => {
     if (!folha.corpo.querySelector('.as-falas')) return; // está no histórico
-    montar(folha.corpo.querySelector('.as-falas'), html`${conversa.falas.map((f, i) => balao(dados, f, i))}${ocupado ? html`<li class="as-fala as-fala--ele"><p class="as-pensando">${carregando()}</p></li>` : ''}`);
+    const velhas = conferirFalas(conversa.falas, dados);
+    montar(folha.corpo.querySelector('.as-falas'), html`${conversa.falas.map((f, i) => balao(dados, f, i, velhas[i], conversa.falas.slice(0, i).findLast((x) => x.de === 'voce')?.texto || ''))}${ocupado ? html`<li class="as-fala as-fala--ele"><p class="as-pensando">${carregando()}</p></li>` : ''}`);
     folha.corpo.querySelector('[data-nova-conversa]').hidden = !comecou();
     if (comecou()) folha.corpo.querySelector('.as-sobre-ia')?.remove();
     const rolagem = folha.el.querySelector('.folha');
-    rolagem.scrollTop = rolagem.scrollHeight;
+    if (rolar) rolagem.scrollTop = rolagem.scrollHeight;
   };
 
   async function enviar(texto, { querIA = false } = {}) {
@@ -216,7 +248,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     }
     if (iaLigada() && !voltaDaIA() && (querIA || mexer?.duvida || !doApp.certo || segueIA)) {
       if (semInternet()) avisar('Sem internet, a IA não responde. Respondi pelo próprio app.');
-      else try { r = await perguntarIA(texto, { dados, tom, antes: mensagensDe(querIA ? conversa.falas.slice(0, -2) : conversa.falas.slice(0, -1)) }); } catch (e) {
+      else try { r = await perguntarIA(texto, { dados, tom, antes: mensagensDe(falasEmDia(querIA ? conversa.falas.slice(0, -2) : conversa.falas.slice(0, -1), dados)) }); } catch (e) {
         console.warn('Norte: IA', e?.code || e?.message);
         avisar(e?.code === 'cota' ? `${motivoDaCota()} Até lá, respondo pelo próprio app.` : 'A IA não respondeu. Respondi pelo próprio app.');
       }
@@ -228,15 +260,15 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     // a IA refez o que estava esperando a confirmação, ou a pessoa disse o mesmo lançamento de novo, com outras palavras
     if (mesa && ((r.rascunho && mesa.rascunho && (!r.doApp || r.rascunho.valor === mesa.rascunho.valor)) || (r.proposta && r.proposta.id === mesa.pendente?.id))) trocar();
     if (r.rascunho?.observacao) r.rascunho.observacao = comPonto(r.rascunho.observacao);
-    dizer({ texto: r.texto, rascunho: r.rascunho, proposta: r.proposta, pergunta: r.doApp && !r.conversa ? texto : '' });
+    dizer({ texto: r.texto, rascunho: r.rascunho, proposta: r.proposta, pergunta: r.doApp && !r.conversa ? texto : '', ...(r.doApp ? {} : { ia: true }) });
     terminar();
   }
 
   async function confirmar(i, botao) {
     const fala = conversa.falas[i];
-    if (ocupado || !(fala?.rascunho || fala?.proposta) || fala.estado) return;
+    if (ocupado || !(fala?.rascunho || fala?.proposta) || fala.estado || (fala.rascunho && pendencias(fala.rascunho).length)) return;
     const acao = fala.rascunho ? 'criar' : fala.proposta.acao;
-    const r = fala.rascunho ? criarLancamento(semCartao(fala.rascunho) ? { ...fala.rascunho, forma: 'pix' } : fala.rascunho, { perfil: dados.perfil }) : resolverProposta(dados, fala.proposta);
+    const r = fala.rascunho ? criarLancamento(fala.rascunho, { perfil: dados.perfil }) : resolverProposta(dados, fala.proposta);
     if (r.erro) { avisar(r.erro, 'erro'); desenhar(); return; }
     ocupado = true; botao.disabled = true;
     try {
@@ -293,12 +325,21 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       if (atalhoTocado) { e.preventDefault(); fecharFolha(true); location.hash = atalhoTocado.getAttribute('href'); return; }
       const b = e.target.closest('button');
       if (!b) return;
+      if (b.dataset.por) {
+        const fala = conversa.falas[Number(b.dataset.i)];
+        mudarNoCartao(fala, b.dataset.por, b.dataset.valor);
+        fala.resumo = resumoDaFala(dados, fala);
+        desenhar({ rolar: false });
+        folha.corpo.querySelector(`[data-por="${b.dataset.por}"][data-i="${b.dataset.i}"][data-valor="${CSS.escape(b.dataset.valor)}"]`)?.focus({ preventScroll: true });
+        return;
+      }
       if (b.dataset.uso) {
         const memoria = lerUso();
         localStorage.setItem(USO, JSON.stringify({ ultima: Date.now(), de: { ...memoria.de, [b.dataset.id]: Date.now() } }));
         const caixa = b.closest('[data-uso-caixa]');
         montar(caixa, b.dataset.uso === 'sim' ? html`<span>Anotado.</span>` : html`<span>Vale cancelar no serviço. Depois, encerre a conta fixa no Extrato. <a data-atalho href="#/assinaturas">Ver assinaturas</a></span>`);
       } else if (b.dataset.sugestao) enviar(b.dataset.sugestao);
+      else if (b.dataset.deNovo) enviar(b.dataset.deNovo);
       else if (b.hasAttribute('data-falar-aqui')) falarAqui();
       else if (b.dataset.naoEra) {
         const { pergunta } = conversa.falas[Number(b.dataset.naoEra)];
@@ -375,13 +416,10 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     const { campo: qual, i } = e.target.dataset;
     const fala = conversa.falas[Number(i)];
     if (!fala) return;
-    if (qual) {
-      const f = fala.rascunho;
-      // trocou a categoria: vem a subcategoria que combina; "Nenhuma" fica sem
-      fala.rascunho = rascunho(dados, { ...f, data: f.dataLancamento, fixa: f.tipo === 'Recorrente', ...(qual === 'categoria' ? { subcategoria: undefined } : {}), [qual]: e.target.value });
-    } else fala.proposta = { ...fala.proposta, escopo: e.target.value };
+    if (qual) mudarNoCartao(fala, qual, e.target.value);
+    else fala.proposta = { ...fala.proposta, escopo: e.target.value };
     fala.resumo = resumoDaFala(dados, fala);
-    desenhar();
+    desenhar({ rolar: false });
   });
   ligar();
   desenhar();

@@ -33,7 +33,7 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     t.conferir(/você gastou R\$/.test(await t.texto(pg, '.as-falas')), `sem total (${largura})`);
     await enviar('gastei 25,90 no mercado ontem');
     t.conferir((await gravadas()) === 0, 'gravou antes de confirmar');
-    await pg.click('[data-confirmar]'); await pg.waitForTimeout(700);
+    await t.confirmarCartao(pg);
     t.conferir((await gravadas()) > 0, 'não gravou depois de confirmar');
     t.conferir(/Salvo no extrato/.test(await t.texto(pg, '.as-falas')), 'sem aviso de salvo');
     await t.semVazar(pg, '.as', `assistente ${largura}`);
@@ -50,16 +50,17 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     await p2.click('[data-assistente]'); await p2.waitForSelector('.as-caixa');
     await dizer('Lança um gasto de 500 reais, taxa de obra, casa 289T, desde o dia 20 de março de 2027 até o dia 20 de outubro de 2027, categoria Moradia');
     t.conferir(/Taxa de obra - Casa 289T/.test(await ultima()) && /20\/10\/2027, 8 vezes/.test(await ultima()), `período: ${await ultima()}`);
-    t.conferir(await p2.locator('[data-campo=subcategoria]').inputValue() === 'Compra do imóvel', 'sem subcategoria sugerida');
+    t.conferir(await p2.locator('[data-campo=subcategoria]').inputValue() === '' && /Compra do imóvel/.test(await t.texto(p2, '.as-sub')), 'a subcategoria é só sugestão');
+    t.conferir(await p2.locator('[data-por][aria-pressed=true]').count() === 0 && await p2.locator('[data-confirmar]').isDisabled(), 'nada pode vir marcado');
     await t.print(p2, 'periodo');
     await dizer('o valor é 600');
     t.conferir(/Trocado pelo de baixo/.test(await falas()) && /600,00/.test(await ultima()) && await p2.locator('[data-confirmar]').count() === 1, 'correção antes de confirmar');
-    await p2.click('[data-confirmar]'); await p2.waitForTimeout(700);
+    await t.confirmarCartao(p2);
     t.conferir(/202711/.test(await taxa()), `sem fim gravado: ${await taxa()}`);
     await dizer('o lançamento não está correto, de março era até setembro apenas e não era uma conta fixa eterna');
     t.conferir(/outubro de 2027/.test(await ultima()) && /setembro de 2027/.test(await ultima()), `perdeu o assunto: ${await ultima()}`);
     await t.semVazar(p2, '.as', 'mudança'); await t.print(p2, 'mudanca');
-    await p2.click('[data-confirmar]'); await p2.waitForTimeout(700);
+    await t.confirmarCartao(p2);
     t.conferir(/202710/.test(await taxa()), 'a correção não foi gravada');
     await dizer('transfere 300 do Itaú para o Nubank');
     t.conferir(await p2.locator('[data-confirmar]').count() === 1 && /De\s*Itaú/.test(await ultima()), `transferência: ${await ultima()}`);
@@ -70,7 +71,7 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     const antes = await p2.evaluate(() => window.__gravacoes.length);
     await p2.click('[data-cancelar]'); await p2.waitForTimeout(200);
     t.conferir(await p2.evaluate(() => window.__gravacoes.length) === antes, 'cancelar não pode gravar');
-    await dizer('apaga a padaria'); await p2.click('[data-confirmar]'); await p2.waitForTimeout(700);
+    await dizer('apaga a padaria'); await t.confirmarCartao(p2);
     t.conferir(/Apagado do extrato/.test(await falas()), 'não apagou');
     // nova conversa, e a de antes volta com o mesmo assunto
     await p2.click('[data-nova-conversa]');

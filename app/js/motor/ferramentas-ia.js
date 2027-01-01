@@ -2,6 +2,7 @@
 // leem devolvem números; as que mexem só montam o cartão que a pessoa confirma.
 import { responder, totais, rascunho, descreverRascunho, dinheiro, semAcento } from './assistente.js';
 import { acharLancamentos, resolverProposta, descreverTransferencia } from './mexer.js';
+import { pendencias, oQueFalta } from './pagamento.js';
 import { arrumarDescricao } from './escrita.js';
 import { escreverObservacao } from './observacao.js';
 import { TERCEIRO } from './lancamentos.js';
@@ -19,7 +20,11 @@ const diaDe = (s) => { const d = s && deISO(s); return d && !Number.isNaN(d.getT
 const FORMAS_DITAS = ['pix', 'debito', 'credito', 'dinheiro'];
 
 /** As ferramentas que o modelo pode pedir. Nenhuma grava: as que mexem só montam o cartão que a pessoa confirma. */
-export function ferramentas(dados, hoje, guardarRascunho, { tom, responderPeloApp = () => {}, guardarProposta = () => {} } = {}) {
+export function ferramentas(dados, hoje, guardarRascunho, { tom, responderPeloApp = () => {}, guardarProposta = () => {}, dito = null } = {}) {
+  // o que a pessoa disse nesta conversa: a IA não completa conta, forma nem subcategoria por ela
+  const falou = dito === null ? null : semAcento(dito);
+  const citou = (...nomes) => falou === null || nomes.some((n) => n && falou.includes(semAcento(n)));
+  const PALAVRAS = { pix: ['pix'], debito: ['debito'], credito: ['credito', 'cartao', 'vezes', 'parcel', 'x no '], dinheiro: ['dinheiro', 'especie'] };
   const contaDita = (nome) => (nome && (dados.contas.find((x) => semAcento(x.nome) === semAcento(nome)) || dados.contas.find((x) => semAcento(BANCOS[x.banco]?.nome) === semAcento(nome) && !x.cofrinho))) || null;
   const categoriaDita = (nome) => listaDeCategorias(dados).find((c) => semAcento(c.nome) === semAcento(nome));
   const subDita = (cat, nome) => cat?.subcategorias?.find((s) => semAcento(s) === semAcento(nome));
@@ -91,15 +96,17 @@ export function ferramentas(dados, hoje, guardarRascunho, { tom, responderPeloAp
     },
     preparar_lancamento({ natureza, descricao, valor, categoria, subcategoria, conta, data, ate, forma, parcelas, fixa, observacao }) {
       if (!(Number(valor) > 0)) return { erro: 'Falta o valor.' };
-      const cat = categoriaDita(categoria), fim = diaDe(ate);
+      const cat = categoriaDita(categoria), fim = diaDe(ate), sub = subDita(cat, subcategoria), c = contaDita(conta);
       const f = rascunho(dados, {
-        natureza: natureza === 'Receita' ? 'Receita' : 'Despesa', descricao: arrumarDescricao(String(descricao || '').slice(0, 80)), valor: Number(valor), categoria: cat?.nome, subcategoria: subDita(cat, subcategoria),
-        contaId: contaDita(conta)?.id, data: diaDe(data), forma: FORMAS_DITAS.includes(forma) ? forma : '', parcelas: fim ? 1 : parcelas, fixa: !!fixa || !!fim,
+        natureza: natureza === 'Receita' ? 'Receita' : 'Despesa', descricao: arrumarDescricao(String(descricao || '').slice(0, 80)), valor: Number(valor), categoria: cat?.nome, subcategoria: sub && citou(`subcategoria ${sub}`, `categoria ${sub}`, `${cat.nome} ${sub}`) ? sub : '',
+        sugestao: !!cat && !(falou && falou.includes(`categoria ${semAcento(cat.nome)}`)),
+        contaId: c && citou(c.nome, BANCOS[c.banco]?.nome) ? c.id : '', data: diaDe(data), forma: FORMAS_DITAS.includes(forma) && citou(...PALAVRAS[forma]) ? forma : '', parcelas: fim ? 1 : parcelas, fixa: !!fixa || !!fim,
         ...(fim ? { ate: fim } : {}), observacao: observacao ? escreverObservacao(String(observacao).slice(0, 400)) : '',
       }, descricao, hoje);
       if (fim && lerDataBR(fim) < lerDataBR(f.vencimento)) return { erro: 'A última vez não pode ser antes da primeira.' };
       guardarRascunho(f);
-      return { mostrado_para_confirmar: Object.fromEntries(descreverRascunho(dados, f)), ainda_nao_salvo: true };
+      const falta = pendencias(f);
+      return { mostrado_para_confirmar: Object.fromEntries(descreverRascunho(dados, f)), ...(falta.length ? { a_pessoa_escolhe_na_tela: oQueFalta(falta) } : {}), ainda_nao_salvo: true };
     },
   };
 }

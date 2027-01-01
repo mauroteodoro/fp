@@ -62,9 +62,9 @@ function acharBanco(app, texto) {
 }
 
 /**
- * Devolve { f, banco, texto, avisos, tipo, motivo, semConta } ou null quando não há o
+ * Devolve { f, banco, texto, avisos, tipo, motivo, falta } ou null quando não há o
  * que lançar. `f` é o rascunho; `avisos` diz o que conferir; `tipo` e `motivo` vêm da
- * peneira (motor/peneira.js); `semConta`: o banco não tem conta no Vard, a pessoa escolhe.
+ * peneira (motor/peneira.js); `falta`: 'conta', 'forma' ou 'categoria' que a mensagem não disse e a pessoa escolhe.
  */
 export function lerNotificacao(bruto, dados, quando = new Date()) {
   const { app, texto } = separarApp(bruto);
@@ -83,10 +83,9 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
   let forma = /\bpix\b/.test(t) ? 'pix' : cartao ? cartao.tipo : /\bcredito\b/.test(t) || parcelas > 1 ? 'credito' : /\bdebito\b/.test(t) ? 'debito' : '';
   if (receita) forma = '';
   else if (!forma && /\bcompr|\bgastou|\bcartao\b|\bpagou\b/.test(t)) {
-    // compra sem dizer como: o único cartão que o banco tem, ou débito, e avisa
+    // compra sem dizer como: o único cartão que o banco tem; com mais de um tipo, a pessoa diz
     const tipos = new Set((dados.cartoes || []).filter((c) => contas.some((x) => x.id === c.contaId)).map((c) => c.tipo));
-    forma = tipos.size === 1 ? [...tipos][0] : 'debito';
-    if (tipos.size !== 1) avisos.push('Confira se foi débito ou crédito');
+    forma = tipos.size === 1 ? [...tipos][0] : '';
   }
   const contaId = cartao?.contaId || contas[0]?.id;
   if (!contaId) avisos.push(banco ? `Você não tem conta ${BANCOS[banco].nome} no Vard` : 'Escolha a conta');
@@ -110,7 +109,11 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
   }, '', quando);
   // nunca chutar uma conta de outro banco
   if (!contaId) Object.assign(f, { contaId: '', cartaoId: '' });
-  return { f, banco, texto, avisos, tipo, motivo, semConta: !contaId };
+  // o que o banco não contou, a pessoa escolhe antes de lançar
+  const falta = !contaId ? 'conta' : !receita && !f.forma ? 'forma' : !f.categoria ? 'categoria' : '';
+  if (falta === 'forma') avisos.push('Foi débito ou crédito?');
+  if (contaId && !f.categoria) avisos.push('Falta a categoria');
+  return { f, banco, texto, avisos, tipo, motivo, falta };
 }
 
 const DIA = 24 * 60 * 60 * 1000;
