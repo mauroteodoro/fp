@@ -86,11 +86,12 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     ${escolherBanco({ nome: 'contaId', opcoes: bancos.map(([id, b]) => [id, b, semConta(id) ? '' : 'meu']), atual: c.contaId, classe: 'cc-bancos', fixo, rotulos: { outros: 'Outro banco' } })}
     <div class="cc-resto" data-resto ${c.contaId ? '' : 'hidden'}>
     <div class="cc-escolha">
+      <p class="cc-escolha__titulo"><b data-modelos-titulo></b><span data-modelos-conta></span></p>
+      <div class="cc-modelos" data-modelos role="group" aria-label="Modelos deste banco"></div>
       <div class="cc-carrossel" data-carrossel></div>
-      <div class="cc-pontos" data-pontos aria-hidden="true"></div>
       <div class="cc-escolha__dica">
         <button type="button" data-passo="-1" aria-label="Aparência anterior">${icone('voltar', 18)}</button>
-        <p aria-live="polite"><b data-nome-estilo></b>Arraste o cartão para os lados</p>
+        <p aria-live="polite"><b data-nome-estilo></b></p>
         <button type="button" data-passo="1" aria-label="Próxima aparência">${icone('seta', 18)}</button>
       </div>
       <p class="cc-legenda" data-legenda></p>
@@ -156,10 +157,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     // cada aparência é um cartão de verdade: a bandeira vem junto, até a pessoa escolher outra
     if (!bandeiraMexida) form.elements.bandeira.value = bandeiraDoEstilo(bancoDe(dados, ler()), ler().tipo, id);
     [...trilho.children].forEach((el, k) => el.classList.toggle('ativo', k === i));
-    const pontos = form.querySelector('[data-pontos]');
-    pontos.hidden = estilos().length < 2;
-    if (pontos.children.length !== estilos().length) pontos.replaceChildren(...estilos().map(() => document.createElement('i')));
-    [...pontos.children].forEach((el, k) => el.classList.toggle('ativo', k === i));
+    form.querySelectorAll('[data-modelo]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.modelo) === i)));
     form.querySelector('[data-nome-estilo]').textContent = `${nome} · ${i + 1} de ${estilos().length}`;
     form.querySelectorAll('[data-passo]').forEach((b) => { b.disabled = !estilos()[i + Number(b.dataset.passo)]; });
   };
@@ -170,6 +168,16 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
   const inflar = () => {
     const meio = trilho.scrollLeft + trilho.clientWidth / 2;
     for (const el of trilho.children) el.style.setProperty('--longe', Math.min(1, Math.abs(el.offsetLeft + el.offsetWidth / 2 - meio) / (el.offsetWidth || 1)).toFixed(3));
+  };
+  /** Os modelos do banco pelo nome, antes do formulário: escolher um leva o cartão para o meio. */
+  const mostrarModelos = (banco) => {
+    const lista = estilosDoBanco(banco), varios = lista.length > 1;
+    form.querySelector('.cc-escolha__dica').hidden = !varios;
+    form.querySelector('[data-modelos-titulo]').textContent = varios ? 'Qual é o seu?' : lista[0][2]?.arte ? 'Seu cartão' : 'Cartão na cor do banco';
+    form.querySelector('[data-modelos-conta]').textContent = varios ? `${lista.length} modelos` : lista[0][2]?.arte ? 'Um modelo deste banco' : 'Ainda sem o desenho real';
+    const caixa = form.querySelector('[data-modelos]');
+    caixa.hidden = !varios;
+    montar(caixa, varios ? html`${lista.map(([, nome], k) => html`<button type="button" data-modelo="${k}" aria-pressed="false">${nome}</button>`)}` : '');
   };
   const previa = () => {
     const f = ler();
@@ -196,7 +204,7 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     form.querySelector('[data-legenda]').textContent = legendaDoCartao({ ...f, final: finalNoCartao(f.final) });
     if (!estilosDoBanco(banco).some(([id]) => id === f.estilo)) form.elements.estilo.value = '';
     const cor = cartao?.contaId === f.contaId ? cartao.cor : corDoBanco(banco);
-    form.querySelector('.cc-escolha__dica').hidden = estilosDoBanco(banco).length < 2;
+    mostrarModelos(banco);
     montar(trilho, html`${estilosDoBanco(banco).map(([estilo]) => html`<div class="cc-slide">${cartaoVisual(
       { ...f, cor, estilo, bandeira: bandeiraMexida ? f.bandeira : bandeiraDoEstilo(banco, f.tipo, estilo), final: finalNoCartao(f.final) }, contaDe(dados, f), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}`);
     trilho.classList.toggle('cc-carrossel--um', estilosDoBanco(banco).length < 2);
@@ -218,9 +226,9 @@ export function abrirFormCartao(dados, { cartao = null, contaId, aoMudar, sobre 
     });
   }, { passive: true });
   form.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-passo]');
+    const b = e.target.closest('[data-passo], [data-modelo]');
     if (!b) return;
-    const el = trilho.children[indice() + Number(b.dataset.passo)];
+    const el = trilho.children[b.dataset.modelo ? Number(b.dataset.modelo) : indice() + Number(b.dataset.passo)];
     if (el) trilho.scrollTo({ left: centro(el), behavior: 'smooth' });
   });
   form.addEventListener('input', (e) => {

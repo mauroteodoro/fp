@@ -74,7 +74,7 @@ def master(cx, cy, r, modo='cor', empilhado=False):
     """O símbolo da Mastercard, sempre igual: colorido ou prata, sem o nome escrito
     (conferido em 25/dez/2026 nas fotos oficiais: nenhum destes cartões traz "mastercard").
     Dois círculos lado a lado; um sobre o outro só onde o cartão real é assim (PicPay)."""
-    r = 24 if RAIO[0] == 'deitado' else 31
+    r = 24 if RAIO[0] == 'deitado' else 26  # em pé: 24% da largura, como nas fotos
     d = r * .63; a, b = f2(cx - d), f2(cx + d)
     yi = math.sqrt(r*r - d*d)
     lente = f'M{f2(cx)} {f2(cy-yi)}A{r} {r} 0 0 1 {f2(cx)} {f2(cy+yi)}A{r} {r} 0 0 1 {f2(cx)} {f2(cy-yi)}Z'
@@ -285,14 +285,14 @@ def theone():
     salva('itau-theone', W, H, c)
 def uniclass():
     W, H = 360, 570
-    c = R('url(#f)', W, H) + nivel_master(88, 80, 34, 'cor', 'platinum', '#fff')
+    c = R('url(#f)', W, H) + nivel_master(80, 80, 34, 'cor', 'platinum', '#fff')
     c += chip(177, 66, 57, 74, 'prata', 'pads', True) + f'<g transform="rotate(-90 318 101)">{T("Uniclass", 318, 112, 33, "r", "#fff", .4, "middle")}</g>'
-    c += itau(91, 399, 80, '#fff', '#0433a8')
+    c += itau(66, 374, 130, '#fff', '#0433a8')
     salva('itau-uniclass', W, H, c, grad('f', [(0, '#063cb8'), (1, '#032a93')], 0, 0, 1, 1))
 def azul():
     W, H = 360, 570
     d = (grad('f', [(0, '#b5d0e0'), (.3, '#dde5e8'), (1, '#eef0ea')], 0, 0, 1, .12, False) + radial('l', [(0, '#fff'), (.2, '#cfe4ff', .8), (1, '#cfe4ff', 0)], 64, 50, 46, .4))
-    c = R('url(#f)', W, H) + nivel_master(88, 80, 34, 'cinza', 'skyline', '#86888c')
+    c = R('url(#f)', W, H) + nivel_master(80, 80, 34, 'cinza', 'skyline', '#86888c')
     c += chip(181, 61, 57, 74, 'prata', 'pads', True) + onda(266, 98, 32, '#9a9c9f')
     c += T('Azul', 25, 541, 55, 's', '#14224a', 0, larg=116)
     mapa = [(10,0,9,6),(20,2,10,7),(0,8,12,9),(13,9,13,10),(27,10,12,8),(6,18,9,7),(16,20,14,9),(31,19,8,8),(22,30,10,7),(17,37,8,6),(12,18,4,5),(33,1,5,5),(28,38,5,5)]
@@ -301,7 +301,7 @@ def azul():
     salva('itau-azul', W, H, c, d)
 def pda():
     W, H = 360, 570
-    c = R('#121213', W, H) + nivel_master(88, 80, 34, 'cinza', 'black', '#d2d3d5') + chip(180, 60, 57, 73, 'prata', 'pads', True) + onda(272, 96, 34)
+    c = R('#121213', W, H) + nivel_master(80, 80, 34, 'cinza', 'black', '#d2d3d5') + chip(180, 60, 57, 73, 'prata', 'pads', True) + onda(272, 96, 34)
     c += '<g fill="none" stroke="#fff" stroke-width="1.7"><path d="M31 509C29 476 50 438 71 439C90 440 101 474 97 489C91 512 50 517 31 509Z"/><path d="M65 509C62 494 79 466 100 468C118 470 133 494 130 508C118 518 79 517 65 509Z"/></g>'
     c += T('Pão de Açúcar', 24, 538, 17, 'wi', '#fff', 0, larg=112) + itau(290, 494, 52, '#f2f2f2', '#141415')
     salva('itau-pda', W, H, c)
@@ -319,7 +319,7 @@ def nu(x, y, w, fill):
 def roxinho():
     W, H = 360, 570
     d = (grad('f', [(0, '#7a22c4'), (.35, '#9a35ea'), (.7, '#a843f4'), (1, '#8a2bd6')], 0, 1, .7, 0) + radial('l', [(0, '#c46bff', .65), (1, '#c46bff', 0)], 200, 160, 290))
-    c = R('url(#f)', W, H) + R('url(#l)', W, H) + master(95, 80, 34, 'cor') + chip(188, 62, 57, 76, 'prata', 'curva', True)
+    c = R('url(#f)', W, H) + R('url(#l)', W, H) + master(87, 80, 34, 'cor') + chip(188, 62, 57, 76, 'prata', 'curva', True)
     c += nu(40, 448, 112, '#e9ddf6')
     salva('nubank-roxinho', W, H, c, d)
 def ultravioleta():
@@ -613,18 +613,18 @@ def inter_prime():
     salva('inter-prime', 428, 270, c, d)
 def itau_empresas():
     W, H = 360, 570
-    c = R('#16204b', W, H) + master(89, 80, 34) + chip(184, 60, 52, 71, 'prata', 'pads', True) + onda(266, 96, 30, '#8b90a8')
+    c = R('#16204b', W, H) + master(81, 80, 34) + chip(184, 60, 52, 71, 'prata', 'pads', True) + onda(266, 96, 30, '#8b90a8')
     c += f'<g transform="rotate(-90 331 185)">{T("Empresas", 331, 185, 31, "r", "#fff", .3, larg=143)}</g>' + itau(36, 370, 140, '#fff', '#16204b')
     salva('itau-empresas', W, H, c)
 def itau_black():
     W, H = 360, 570
-    c = R('#0c0c0d', W, H) + nivel_master(89, 80, 34, 'cinza', 'black', '#a5a6a9') + chip(183, 60, 52, 71, 'prata', 'pads', True) 
+    c = R('#0c0c0d', W, H) + nivel_master(81, 80, 34, 'cinza', 'black', '#a5a6a9') + chip(183, 60, 52, 71, 'prata', 'pads', True) 
     c += itau(79.5, 371, 85, '#fff', '#0c0c0d') + '<path stroke="#d9632c" stroke-width="2.4" d="M51 457h142"/>' + T('Personnalité', 122, 488, 24, 'r', '#fff', .3, 'middle', larg=142)
     salva('itau-black', W, H, c)
 def nu_empresas():
     W, H = 360, 570
     d = grad('f', [(0, '#efedf2'), (.5, '#e6e2ea'), (1, '#dcd6e2')], 0, 0, .7, 1)
-    c = R('url(#f)', W, H) + master(95, 80, 34, 'cor') + chip(188, 62, 57, 76, 'prata', 'curva', True)
+    c = R('url(#f)', W, H) + master(87, 80, 34, 'cor') + chip(188, 62, 57, 76, 'prata', 'curva', True)
     c += nu(40, 448, 108, '#6d2fb5') + T('business', 320, 479, 20, 's', '#7d47bd', .8, 'end', larg=112)
     salva('nubank-empresas', W, H, c, d)
 def pp_empresas():
@@ -732,7 +732,7 @@ def mp_preto():
 def itau_platinum():
     W, H = 360, 570
     c = R('#f97000', W, H) + junto(visa(34, 62, 92), T('platinum', 34, 116, 18, 'r', '#fff'))
-    c += chip(184, 60, 58, 78, 'prata', 'pads', True) + itau(88, 394, 100, '#14307f')
+    c += chip(184, 60, 58, 78, 'prata', 'pads', True) + itau(73, 379, 130, '#14307f')
     salva('itau-platinum', W, H, c)
 PAGBANK = arquivo(A + 'pagbank.svg')
 def pagbank(nome, fundo_, claro, escuro, corpo, tinta, metal, visa_w):
@@ -810,8 +810,8 @@ inter_empresas(); inter_prime(); bradesco_infinite()
 RAIO[0] = 'em-pe'; FREE and santander_free(); RAIO[0] = 'deitado'
 RAIO[0] = 'em-pe'
 mp_preto(); itau_platinum(); xp_infinite()
-pagbank('pagbank-credito', [(0, '#26272a'), (1, '#1a1b1d')], ('#fff', .06), ('#000', .5), '#1b1c1e', '#fff', 'ouro', 118)
-pagbank('pagbank-conta', [(0, '#ffe03a'), (1, '#fdd400')], ('#fff', .5), ('#a88700', .22), '#fbd91e', '#1d1d1b', 'prata', 104)
+pagbank('pagbank-credito', [(0, '#26272a'), (1, '#1a1b1d')], ('#fff', .06), ('#000', .5), '#1b1c1e', '#fff', 'ouro', 98)
+pagbank('pagbank-conta', [(0, '#ffe03a'), (1, '#fdd400')], ('#fff', .5), ('#a88700', .22), '#fbd91e', '#1d1d1b', 'prata', 98)
 c6_carbon(); next_visa(); rico_visa(); ourocards()
 signature(); uniclass()
 roxinho(); ultravioleta()

@@ -93,6 +93,7 @@ function blocoHoje(dados, p) {
         return html`<li class="${Math.abs(g.total) >= 1e6 ? 'ini-tiles__longo' : ''}"><button type="button" class="ini-tile" ${todas.length === 1 ? html`data-conta="${todas[0].id}"` : html`data-banco="${g.banco}"`}>
           ${selo(g.banco)}<small>${nome}</small><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></button></li>`;
       })}
+      ${grupos.length % 2 && grupos.every((g) => Math.abs(g.total) < 1e6) ? html`<li class="ini-tiles__par"><a class="ini-tile ini-tile--novo" href="#/contas">${icone('mais', 22)}<small>Outra conta</small></a></li>` : ''}
       ${grupos.length ? '' : html`<li class="ini-tiles__novo ini-tiles__longo"><a class="ini-tile ini-tile--novo" href="#/contas">${icone('mais', 22)}<small>Adicionar uma conta</small></a></li>`}
     </ul>
   </div>`;
@@ -135,18 +136,28 @@ const quando = (s, hoje, variado) => {
 
 /** "do salário", "das férias"… para dizer quanto passou de cada dinheiro. */
 const DE = { salario: 'do salário', vale: 'do vale', ferias: 'das férias', decimo: 'do 13º', bonus: 'do bônus' };
-const rotuloSaldo = (s) => (valoresOcultos() ? 'Saldo' : s.saldo < -0.005 ? `Gastou além ${s.nome === 'Faturamento' ? 'do faturamento' : DE[s.tipo]}` : 'Sobra');
+const DO = (s) => (s.nome === 'Faturamento' ? 'do faturamento' : DE[s.tipo]);
+const rotuloSaldo = (s) => (valoresOcultos() ? 'Saldo' : s.saldo < -0.005 ? 'Falta cobrir' : 'Sobra');
 
-function linhaSaldo(s) {
+/** Gasto sem dinheiro recebido: não é "Faturamento R$ 900", é o que falta cobrir. */
+function linhaDescoberta(s, mes) {
+  return html`
+  <li><button type="button" class="ini-saldo ini-saldo--falta" data-saldo="${s.tipo}">
+    <span class="ini-saldo__topo"><b>Falta cobrir em ${nomeMes(mes)}</b><small>${s.valor + s.extras > 0.005 ? html`Entrou ${valor(s.valor + s.extras)} ${DO(s)}, sai ${valor(s.gasto + s.guardado)}` : html`Nada recebido ${DO(s)} ainda, e ${valor(s.gasto + s.guardado)} de gastos`}</small></span>
+    <b class="ini-saldo__valor sai">−${valor(Math.abs(s.saldo))}</b>
+  </button></li>`;
+}
+
+function linhaSaldo(s, mes) {
+  if (s.saldo < -0.005 && !valoresOcultos()) return linhaDescoberta(s, mes);
   const total = arredondarTela(s.valor + s.extras);
   // a barra mostra o que resta, como uma bateria: a cor avisa quando está acabando
   const resta = total > 0 ? Math.max(0, Math.min(1, (total - s.gasto - s.guardado) / total)) : 0;
   const nivel = s.saldo < 0.005 ? 'fim' : resta > 0.6 ? 'cheio' : resta > 0.35 ? 'meio' : resta > 0.15 ? 'baixo' : 'fim';
-  const falta = s.saldo < -0.005 && !valoresOcultos();
   return html`
   <li><button type="button" class="ini-saldo" data-saldo="${s.tipo}">
-    <span class="ini-saldo__topo"><b>${s.nome}</b>${falta ? html`<small>${rotuloSaldo(s)}</small>` : ''}</span>
-    <b class="ini-saldo__valor ${falta ? 'sai' : ''}">${valor(Math.abs(s.saldo))}</b>
+    <span class="ini-saldo__topo"><b>${s.nome}</b></span>
+    <b class="ini-saldo__valor">${valor(Math.abs(s.saldo))}</b>
     <span class="ini-meta__barra ${valoresOcultos() ? '' : `ini-resta ini-resta--${nivel}`}" aria-hidden="true"><i style="width:${valoresOcultos() ? 0 : nivel === 'fim' && s.saldo < 0.005 ? 100 : (resta * 100).toFixed(1)}%"></i></span>
   </button></li>`;
 }
@@ -176,7 +187,7 @@ function blocoSaldos(dados, hoje) {
       <h2 id="ini-saldos-titulo">Sobra em ${nomeMes(mes)}${ano !== hoje.getFullYear() ? html` <small>${ano}</small>` : ''}</h2>
       <span class="ini-setas"><button type="button" class="ext-mes__seta" data-saldos="-1" aria-label="Mês anterior">${icone('voltar', 18)}</button><button type="button" class="ext-mes__seta" data-saldos="1" aria-label="Próximo mês">${icone('seta', 18)}</button></span>
     </header>
-    ${saldos.length ? html`<ul class="ini-saldos">${saldos.map(linhaSaldo)}</ul>` : variado ? '' : html`<p class="ini-nota">Nada a receber neste mês.</p>`}
+    ${saldos.length ? html`<ul class="ini-saldos">${saldos.map((s) => linhaSaldo(s, mes))}</ul>` : variado ? '' : html`<p class="ini-nota">Nada a receber neste mês.</p>`}
     ${variado && !saldos.some((s) => s.entradas.length) ? conviteRecebimento() : ''}
     ${pergunta ? html`<button type="button" class="ini-pergunta" data-recebeu="${pergunta.tipo}">${icone('ajuda', 18)}<span>${pergunta.nome} já caiu na conta?</span>${icone('seta', 16)}</button>` : ''}
     ${guardar && temGuardado(dados) ? html`<button type="button" class="ini-pergunta" data-guardar="${guardar.tipo}">${icone('alvo', 18)}<span>Já guardou parte ${DE[guardar.tipo]}?</span>${icone('seta', 16)}</button>` : ''}
@@ -190,14 +201,14 @@ function detalheSaldo(s, { ano, mes }, outros, quandoCai) {
   return html`
   ${topoFolha(`${s.nome} de ${nomeMes(mes)}`)}
   <p class="suave pequeno">${rotuloSaldo(s)} · ${quandoCai}</p>
-  <div class="folha__valor ${falta && !valoresOcultos() ? 'sai' : ''}">${valorGrande(Math.abs(s.saldo))}</div>
+  <div class="folha__valor ${falta && !valoresOcultos() ? 'sai' : ''}">${valorGrande(valoresOcultos() ? Math.abs(s.saldo) : s.saldo)}</div>
   <dl class="ini-conta-mes">
     ${s.entradas.map((e) => html`<div><dt>${e.nome}</dt><dd class="entra">+${valor(e.valor)}</dd></div>`)}
     ${Math.abs(s.extras) > 0.005 ? html`<div><dt>Outras entradas</dt><dd>${comSinal(s.extras)}</dd></div>` : ''}
     <div><dt>Já pago</dt><dd class="sai">−${valor(s.pago)}</dd></div>
     <div><dt>A pagar</dt><dd class="sai">−${valor(s.aPagar)}</dd></div>
     ${s.guardado > 0.005 ? html`<div><dt>Guardado em metas e cofrinhos</dt><dd>−${valor(s.guardado)}</dd></div>` : ''}
-    <div class="ini-conta-mes__total"><dt>${rotuloSaldo(s)}</dt><dd class="${falta ? 'sai' : ''}">${valor(Math.abs(s.saldo))}</dd></div>
+    <div class="ini-conta-mes__total"><dt>${rotuloSaldo(s)}</dt><dd class="${falta ? 'sai' : ''}">${valor(valoresOcultos() ? Math.abs(s.saldo) : s.saldo)}</dd></div>
   </dl>
   ${s.itens.length ? html`<h3 class="ini-sub">O que sai daqui</h3><ul class="ini-itens">${s.itens.map((l) => itemLista(l, l.receita ? 1 : -1))}</ul>` : html`<p class="ini-nota">Nenhum gasto sai deste dinheiro.</p>`}
   <div class="folha__acoes">
@@ -237,21 +248,26 @@ function formGuardar(s, mes, sugerido) {
 
 
 const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+/** "20 de janeiro de 2027": onde a data é o aviso, ela vem inteira. */
+const diaInteiro = (d) => `${d.getDate()} de ${nomeMes(d.getMonth())} de ${d.getFullYear()}`;
 
 /** O número é o de motor/caixa.js, o mesmo que o assistente diz. */
 function blocoPodeGastar(g) {
   const ok = g.valor >= 0.005;
-  const porque = g.falta > 0 ? `Falta dinheiro em ${diaMes(g.quando)}` : 'Tudo o que há já está comprometido';
+  const porque = g.falta > 0 ? `É o que falta para pagar tudo até ${diaInteiro(g.quando)}. Até lá, não há folga para gastar.` : 'Tudo o que há já está comprometido';
+  // quando falta, o anel mostra quanto das contas até lá já tem dinheiro
+  const coberto = g.falta > 0 && g.totalSaidas > 0 ? Math.max(0, Math.min(1, 1 - g.falta / g.totalSaidas)) : null;
   // o anel: quanto do que você tem livre e ainda vai receber até a data continua sem dono
   const base = g.livre + g.totalEntradas;
   const parte = ok && base > 0 ? Math.min(1, g.valor / base) : 0;
   const ve = ok && !valoresOcultos(), pct = Math.round(parte * 100);
   return html`
   <button type="button" class="ini-gastar ini-pode ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
-    <b class="ini-pode__titulo">${ok ? 'Pode gastar' : g.falta > 0 ? 'No vermelho' : 'Sem folga'}</b>
+    <b class="ini-pode__titulo">${ok ? 'Pode gastar' : g.falta > 0 ? 'Vai faltar dinheiro' : 'Pode gastar: sem folga'}</b>
     <span class="ini-gastar__valor" style="--letras:${String(Math.round(Math.abs(ok ? g.valor : g.falta))).length}">${valorGrande(ok ? g.valor : -g.falta)}</span>
     <span class="ini-pode__dia">${ok ? (ve ? html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}` : 'Sem faltar em nenhum dia') : porque}</span>
     ${ve ? html`<span class="ini-pode__parte">${seguro(anelDaParte(parte))}<small><b>${pct || 'Menos de 1'}% ${g.totalEntradas > 0 ? 'do dinheiro' : 'do que está livre'} ainda sem dono.</b>${g.totalEntradas > 0 ? ` Conta o que está livre hoje e o que deve entrar até ${diaMes(g.quando)} (previsão).` : ''}${g.entraDinheiro ? ` Em ${diaMes(g.ate)} deve entrar dinheiro (previsão).` : ''}</small></span>` : ''}
+    ${!ok && coberto !== null && !valoresOcultos() ? html`<span class="ini-pode__parte">${seguro(anelDaParte(coberto))}<small><b>${Math.floor(coberto * 100)}% das contas até ${diaMes(g.quando)} já têm dinheiro.</b> São ${valor(g.totalSaidas)} a pagar até lá.</small></span>` : ''}
   </button>`;
 }
 
@@ -276,11 +292,11 @@ function detalheGastar(p, g) {
   const contas = [...g.saidas].sort((a, b) => a.data - b.data);
   const metas = arredondarTela(p.metas.reduce((s, x) => s + x.falta, 0) + p.hoje.paraMetas);
   return html`
-  ${topoFolha(ok ? 'Pode gastar hoje' : 'Sem folga')}
+  ${topoFolha(ok ? 'Pode gastar hoje' : g.falta > 0 ? 'Vai faltar dinheiro' : 'Sem folga')}
   <div class="folha__valor ${ok ? 'entra' : g.falta > 0 ? 'sai' : ''}">${valorGrande(ok ? g.valor : -g.falta)}</div>
   <p class="ini-explica">${ok
     ? html`Dá ${valor(g.porDia)} por dia até ${ate}${g.entraDinheiro ? ', quando deve entrar dinheiro' : ''}. Gastando até esse total, nenhuma conta fica sem pagar.`
-    : g.falta > 0 ? html`Em ${diaMes(g.quando)} faltam ${valor(g.falta)}. Para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
+    : g.falta > 0 ? html`Em ${diaInteiro(g.quando)} faltam ${valor(g.falta)}. Para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
       : html`O que você tem hoje já está comprometido com o que vence.`}</p>
   ${ok ? html`<p class="suave pequeno">O dia mais apertado é ${diaMes(g.quando)}: depois de pagar tudo até ali, sobram exatamente ${valor(g.valor)}.</p>` : ''}
   <h3 class="ini-conta-titulo">De onde vem esse número</h3>

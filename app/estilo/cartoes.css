@@ -115,11 +115,15 @@
 .interruptor[hidden], [data-so-credito][hidden] { display: none; }
 
 /* Carrossel de aparências no cadastro: arrastar para o lado */
-.cc-pontos { display: flex; justify-content: center; gap: 6px; margin: -16px 0 10px; }
-.cc-pontos[hidden] { display: none; }
-.cc-pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--texto); opacity: .2; transition: opacity .2s; }
-.cc-pontos i.ativo { opacity: .85; }
-.cc-carrossel { position: relative; display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 50% 26px; }
+/* O modelo se escolhe pelo nome ou arrastando o cartão */
+.cc-escolha__titulo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; }
+.cc-escolha__titulo b { font-size: 17px; font-weight: 600; }
+.cc-escolha__titulo span { font-size: 13px; color: var(--texto-2); }
+.cc-modelos { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-modelos[hidden] { display: none; }
+.cc-modelos button { min-height: 40px; padding: 0 14px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); font-size: 14px; color: var(--texto); }
+.cc-modelos button[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--sobre-tinta); }
+.cc-carrossel { position: relative; display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 50% 14px; }
 .cc-carrossel::-webkit-scrollbar { display: none; }
 /* o cartão infla na medida em que chega ao meio (--longe: 0 no meio, 1 ao lado), sem troca brusca */
 .cc-slide { flex: 0 0 min(300px, 78vw); scroll-snap-align: center; transform: scale(calc(1 - var(--longe, 1) * .1)); opacity: calc(1 - var(--longe, 1) * .45); }
@@ -139,7 +143,7 @@
 .cc-bancos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .cc-bancos .ini-banco-op { padding: 16px 6px 12px; align-content: start; }
 .cc-bancos .selo { width: 52px; height: 52px; border-radius: 15px; }
-.cc-resto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.cc-resto { scroll-margin-top: 66px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .cc-resto[hidden], .cc-escolha__dica[hidden] { display: none; }
 
 

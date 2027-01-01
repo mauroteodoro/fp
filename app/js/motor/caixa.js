@@ -38,7 +38,7 @@ export function previsaoDiaria(dados, hoje = new Date(), { dias = 90 } = {}) {
         const quantos = diasEntre(de, ultimo) + 1;
         for (let k = 0; k < quantos; k++) por(new Date(m.ano, m.mes, de.getDate() + k), 'saidas', 'Reserva pessoal', l.valor / quantos, { reserva: true });
       } else if (l.meta) por(ultimo, 'saidas', l.descricao, l.valor, { meta: true });
-      else por(lerDataBR(l.vencimento) || inicio, 'saidas', l.descricao, l.valor, { fixa: l.fixa });
+      else por(lerDataBR(l.vencimento) || inicio, 'saidas', l.descricao, l.valor, { fixa: l.fixa, presa: l.presa });
     }
   }
   let saldo = p.hoje.livre;
@@ -58,13 +58,14 @@ export function previsaoDiaria(dados, hoje = new Date(), { dias = 90 } = {}) {
   return { dias: lista, negativo, minimo, proximaEntrada, sugestao: negativo ? sugerirAjuste(lista, negativo, minimo) : null, projecao: p };
 }
 
-/** Antes do dia em que falta: a maior conta avulsa que, adiada, cobre o buraco; senão, quanto falta. */
+/** Antes do dia em que falta: a conta avulsa que, adiada, cobre o buraco; senão, quanto falta.
+ *  Parcela, compra no cartão e fatura (`presa`) não dá para adiar: nunca são sugeridas. */
 function sugerirAjuste(lista, negativo, minimo) {
   const i = lista.indexOf(negativo);
   const seguintes = lista.slice(i + 1);
   const entra = seguintes.find((d) => d.entradas.length) || null;
   const falta = arredondar(-Math.min(...lista.slice(i, entra ? lista.indexOf(entra) : lista.length).map((d) => d.saldo), negativo.saldo));
-  const avulsas = lista.slice(0, i + 1).flatMap((d) => d.saidas.filter((s) => !s.reserva && !s.meta && !s.fixa).map((s) => ({ ...s, data: d.data })));
+  const avulsas = lista.slice(0, i + 1).flatMap((d) => d.saidas.filter((s) => !s.reserva && !s.meta && !s.fixa && !s.presa).map((s) => ({ ...s, data: d.data })));
   const cobre = avulsas.filter((s) => s.valor >= falta).sort((a, b) => a.valor - b.valor)[0];
   return { falta, ate: negativo.data, adiar: cobre && entra ? { nome: cobre.nome, valor: cobre.valor, para: entra.data } : null };
 }

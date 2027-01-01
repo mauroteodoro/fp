@@ -28,6 +28,7 @@ import { marcasSugeridas } from '../motor/marcas-sugeridas.js';
 import { logoDoLancamento, logoDaEmpresa } from '../ui/logo-marca.js';
 import { COM_LOGO } from '../dados/logos.js';
 import { entenderFala, lojaNaObservacao } from '../motor/assistente.js';
+import { lerDuvida, perguntaDaDuvida, responderDuvida } from '../motor/duvida.js';
 import { entenderTransferencia, pareceTransferencia } from '../motor/transferir.js';
 import { semPausas, comPonto } from '../motor/observacao.js';
 import { precisaLapidar, juntarLapidado } from '../motor/lapidar.js';
@@ -925,12 +926,19 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     return PERGUNTAS[f.falta];
   }
 
+  let emDuvida = null; // fala com "50 ou 60" à espera de resposta
   let incompleta = ''; // fala que ficou sem valor ou sem descrição
 
   /** Entende a fala; se faltou algo, preenche o que deu e pergunta o resto. */
   function receberFala(fl, texto) {
     const t = receberTransferencia(fl, texto);
     if (t) return t;
+    // valor ou dia ditos em dúvida ("50 ou 60"): pergunta antes de preencher
+    const d = emDuvida ? responderDuvida(emDuvida, texto) || lerDuvida(texto) : lerDuvida(texto);
+    const duvida = d && perguntaDaDuvida(d);
+    emDuvida = duvida && !d.dois.length ? d : null;
+    if (duvida) return duvida;
+    if (d) texto = d.base;
     const form = fl.corpo.querySelector('form');
     const ler = (t) => entenderFala(t, dados, new Date(), { parcial: true, natureza: form.dataset.natureza });
     let inteira = texto;

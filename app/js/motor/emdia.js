@@ -9,6 +9,24 @@ import { paraNumero } from './dinheiro.js';
 const TEM_VALOR = /R\$\s?-?\d/;
 const numeros = (t) => (String(t).replace(/\u00a0/g, ' ').match(/R\$ ?-?[\d.]+(?:,\d{2})?|\b\d{1,2}\/\d{1,2}(?:\/\d{4})?\b/g) || []).join('|');
 
+/** O que o app ganhou depois: a conversa de antes dizia que não existia. Só entra aqui o que já funciona. */
+const JA_EXISTE = [
+  [/\bcasa\b(?! \d)|quem mora junto|dividir (?:as )?(?:contas|despesas)/, 'Casa, para dividir as contas de quem mora junto: fica em Mais, Casa'],
+  [/\brateios?\b|dividir (?:com|entre) (?:os )?amigos|dividir a conta/, 'Rateio, para acertar quem deve para quem: fica em Mais, Rateio'],
+  [/\bviage(?:m|ns)\b/, 'Viagem: fica em Mais, Viagem'],
+  [/\bpotes?\b/, 'Potes: fica em Mais, Potes'],
+  [/\b(?:importar|ofx|csv)\b|importacao/, 'Importar, para extratos e faturas do banco: fica em Mais, Importar'],
+  [/\bcomunidade\b/, 'Comunidade: fica em Mais, Comunidade'],
+];
+const NEGA = /\bnao (?:existe|existem|tem|ha|oferece|possui|conta com|faz|permite|da para|consigo|esta disponivel|estao disponiveis|encontrei)\b|\bainda nao\b|\bsem (?:uma )?(?:funcao|tela|area|opcao)\b/;
+const FALA_DE_FUNCAO = /\b(?:app|aplicativo|vard|funcao|funcoes|funcionalidades?|recursos?|tela|area|aba|menu|existe|existem|disponivel|disponiveis)\b/;
+/** A fala que nega o que hoje existe: o que dizer no lugar, ou ''. */
+export function funcaoQueExiste(texto) {
+  const frases = semAcento(texto).split(/[.!?\n]+/).filter((f) => NEGA.test(f) && FALA_DE_FUNCAO.test(f));
+  const quais = JA_EXISTE.filter(([re]) => frases.some((f) => re.test(f))).map(([, t]) => t);
+  return quais.length ? `O Vard tem, sim. ${quais.join('. ')}.` : '';
+}
+
 /** Muda quando muda o dia ou qualquer coisa de que os números dependem. */
 export function marcaDosNumeros(dados, hoje = new Date()) {
   const { lancamentos, contas, cartoes, metas, reservaPessoal, perfil, configHolerite, saldoBaseMensal } = dados;
@@ -45,6 +63,8 @@ export function conferirFalas(falas, dados, hoje = new Date(), marca = marcaDosN
       try { r = responder(pergunta, dados, { hoje, ctx }); ctx = r.ctx || {}; } catch { r = null; }
       return null;
     }
+    const existe = !f.resumo && !f.estado && !f.rascunho && !f.proposta && funcaoQueExiste(f.texto || '');
+    if (existe) return { agora: existe, app: true };
     if (f.marca === marca || f.resumo || f.estado || f.rascunho || f.proposta || f.escolher || f.cartoes || !TEM_VALOR.test(f.texto || '')) return null;
     // a pergunta que o app sabe responder: a mesma conta, com os dados de agora
     if (r?.certo && !r.rascunho && TEM_VALOR.test(r.texto) && !f.ia) return numeros(r.texto) === numeros(f.texto) ? null : { agora: r.texto };
