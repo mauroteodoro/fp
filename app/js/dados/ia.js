@@ -14,7 +14,7 @@ import { projecaoPorDinheiro, ganhoPorHora, mesDaPergunta } from '../motor/consu
 import { saldosDoMes } from '../motor/recebimentos.js';
 import { recebeVariado } from '../motor/trabalho.js';
 import { perfilEm, fasesDe } from '../motor/fases.js';
-import { faturaAtual, faturaDoMes, limiteUsado } from '../motor/cartoes.js';
+import { faturaAtual, faturaDoMes, limiteUsado, contaDoCartao } from '../motor/cartoes.js';
 import { contasPorBanco } from '../motor/contas.js';
 import { listaDeCategorias } from './categorias.js';
 import { BANCOS } from './bancos.js';
@@ -97,7 +97,7 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
   const mesDe = (m) => `${rotuloMes(m, hoje)}: só o mês ${dinheiro(m.resultado)}, acumulado ${dinheiro(m.fim)}`;
   const faturas = (dados.cartoes || []).filter((c) => c.tipo === 'credito').map((c) => {
     const ref = faturaAtual(c, hoje), f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes, hoje);
-    const banco = BANCOS[dados.contas.find((x) => x.id === c.contaId)?.banco]?.nome || 'Cartão';
+    const banco = BANCOS[contaDoCartao(dados, c)?.banco]?.nome || 'Cartão';
     return `${banco}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}: em aberto ${dinheiro(f.aberto)}, vence ${dataBR(f.vencimento)}${c.limite > 0 ? `, limite ${dinheiro(c.limite)}, ${c.limite - limiteUsado(dados.lancamentos, c) < 0 ? `passou do limite em ${dinheiro(limiteUsado(dados.lancamentos, c) - c.limite)}` : `disponível ${dinheiro(c.limite - limiteUsado(dados.lancamentos, c))}`}` : ''}`;
   });
   const pagar = p.meses[0].despesas.filter((x) => !x.reserva && !x.meta);

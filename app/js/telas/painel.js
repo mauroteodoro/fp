@@ -16,7 +16,7 @@ import { html, montar, avisar, seguro } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande, alternarOcultos, valoresOcultos } from '../ui/valores.js';
 import { abrirFolha, fecharFolha } from '../ui/folha.js';
-import { estado, pedidoDeConta } from '../ui/estado.js';
+import { estado } from '../ui/estado.js';
 import { projecaoMensal, explicarMes } from '../motor/projecao.js';
 import { salvarConta, podeApagarConta, ajusteDeConta, contasPorBanco, ehCofrinho, tipoDaConta, TIPOS_CONTA } from '../motor/contas.js';
 import { paraNumero, formatarNumero } from '../motor/dinheiro.js';
@@ -525,7 +525,6 @@ export function telaContas(dados, hoje = new Date()) {
 // ---------- Interação ----------
 
 /** Monta o Início em `alvo`. `irParaExtrato()` troca para o extrato (no mês de `estado`). */
-let rascunhoDoCartao = null;
 
 export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } = {}) {
   deslocamento = 0;
@@ -609,7 +608,6 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
         if (!id) contar(cofrinho ? 'criar.cofrinho' : 'criar.conta');
         folha?.fechar(); renderizar();
         // veio do cadastro de cartão: volta a ele, já na conta nova
-        if (!id && form.dataset.paraCartao) abrirFormCartao(dados, { contaId: r.doc.id, aoMudar: renderizar, rascunho: rascunhoDoCartao });
       } else botao.disabled = false;
     } else if (form.dataset.formAtualizar) {
       const c = contaComSaldo(form.dataset.formAtualizar);
@@ -696,14 +694,6 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
   });
   renderizar();
   if (tela === telaInicio) revelar(raiz, '.ini-secao');
-  const pedido = pedidoDeConta.banco;
-  if (pedido && tela === telaContas) {
-    pedidoDeConta.banco = null;
-    abrir(formConta(null, { banco: pedido }), 'Nova conta');
-    folha.corpo.querySelector('[data-form-conta]').dataset.paraCartao = '1';
-    rascunhoDoCartao = pedidoDeConta.cartao;
-    pedidoDeConta.cartao = null;
-  }
 }
 
 /** A tela "Contas": mesmas folhas do Banco, para criar, editar e apagar. */

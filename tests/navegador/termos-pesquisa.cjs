@@ -50,6 +50,12 @@ const { preparar } = require('./comum.cjs');
       await semVazar(pg, '.folha', `aceite ${nome}`); await print(pg, `4-aceite-${tema}`);
       await pg.click('.folha [data-legal=termos]'); await pg.waitForSelector('.folha .legal'); await pg.click('[data-folha-voltar]'); await pg.waitForSelector('[data-concordo]');
       conferir(!(await raiz(pg)).termos, `${nome}: guardou o aceite antes do toque`);
+      // "Depois" fecha, guarda nada na conta e não pergunta de novo no mesmo dia
+      await pg.click('[data-depois]'); await pg.waitForSelector('.folha', { state: 'detached' });
+      await pg.reload(); await pg.waitForSelector('.barra-telas'); await pg.waitForTimeout(900);
+      conferir(!await pg.$('[data-concordo]') && !(await raiz(pg)).termos, `${nome}: Depois não valeu`);
+      await pg.evaluate(() => localStorage.removeItem('norte:aceite-depois:teste'));
+      await pg.reload(); await pg.waitForSelector('[data-concordo]');
       await pg.click('[data-concordo]'); await pg.waitForSelector('.folha', { state: 'detached' });
       await pg.waitForFunction(() => window.__dados['userData/teste'].termos);
       conferir((await raiz(pg)).perfil?.nome === 'Mauro Teodoro', `${nome}: o aceite mexeu nos dados`);
@@ -81,7 +87,7 @@ const { preparar } = require('./comum.cjs');
       await pg.evaluate(() => sessionStorage.removeItem('falso:falhar'));
       await pg.reload(); await pg.waitForSelector('.barra-telas'); await pg.waitForTimeout(900);
       conferir(!await pg.$('[data-concordo]'), `${nome}: concordou, fechou o app e foi perguntado de novo`);
-      conferir((await raiz(pg)).termos.versao === VERSAO && !await pg.evaluate(() => localStorage.getItem('norte:aceite:teste')), `${nome}: o aceite guardado no aparelho não foi enviado`);
+      conferir((await raiz(pg)).termos.versao === VERSAO && (await pg.evaluate(() => JSON.parse(localStorage.getItem('norte:aceite:teste'))))?.enviado, `${nome}: o aceite guardado no aparelho não foi enviado`);
       await ctx.close();
     }
     { // pesquisa

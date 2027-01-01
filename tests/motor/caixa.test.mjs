@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { previsaoDiaria, possoGastar, folegoEmMeses, mesQueQuebra } from '../../app/js/motor/caixa.js';
+import { mesDoNome } from '../../app/js/motor/metas.js';
 import { aVencer, chaveDoAviso, quandoVence } from '../../app/js/motor/vencimentos.js';
 import { assinaturas, perguntaDeUso } from '../../app/js/motor/assinaturas.js';
 
@@ -16,6 +17,27 @@ test('previsão diária acha o dia em que o saldo fica negativo e sugere adiar',
   assert.equal(p.sugestao.falta, 300);
   assert.equal(p.sugestao.adiar.nome, 'l1');
   assert.equal(p.sugestao.adiar.para.getDate(), 5);
+});
+
+test('à frente: o saldo de cada movimento já desconta aquele movimento, mesmo com dois no dia', () => {
+  const dia31 = [r(1, 500, '31/12/2026'), d(2, 95, '31/12/2026'), d(3, 30, '31/12/2026')];
+  const p = previsaoDiaria({ ...dados(dia31), reservaPessoal: { valor: 310 } }, hoje);
+  const dia = p.dias.find((x) => x.data.getDate() === 31 && x.data.getMonth() === 11);
+  const antes = p.dias[p.dias.indexOf(dia) - 1].saldo;
+  const reserva = dia.saidas.find((e) => e.reserva).valor, [, a, b] = [0, ...dia.saidas.filter((e) => !e.reserva)];
+  const perto = (x, y) => assert.ok(Math.abs(x - y) < 0.011, `${x} ${y}`);
+  perto(dia.entradas[0].depois, antes - reserva + 500);
+  perto(a.depois, dia.entradas[0].depois - a.valor);
+  perto(b.depois, a.depois - b.valor);
+  perto(b.depois, dia.saldo);
+});
+
+test('o prazo da meta sai do nome quando ele diz o mês', () => {
+  assert.equal(mesDoNome('31 de dezembro', hoje), '2026-12');
+  assert.equal(mesDoNome('31 de dezembro', new Date(2027, 0, 1)), '2027-12');
+  assert.equal(mesDoNome('Viagem em março', hoje), '2027-03');
+  assert.equal(mesDoNome('Carro até 05/2028', hoje), '2028-05');
+  assert.equal(mesDoNome('Viagem', hoje), null);
 });
 
 test('posso gastar: o que sobra no pior dia, e por dia até entrar dinheiro', () => {

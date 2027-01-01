@@ -176,8 +176,17 @@
 .frente__zero { stroke: var(--borda-forte); stroke-width: 1; stroke-dasharray: 3 3; }
 .frente__mira { stroke: var(--texto-3); stroke-width: 1; }
 .frente__mira[hidden] { display: none; }
-.frente__ponto { fill: var(--perda); stroke: var(--campo); stroke-width: 2; }
-.frente__graf text { font-size: 10px; fill: var(--texto-2); }
+.frente__grade { stroke: var(--borda); stroke-width: 1; }
+.frente__guia { stroke: var(--texto-3); stroke-width: 1; stroke-dasharray: 2 3; }
+.frente__ponto { fill: var(--texto); stroke: var(--campo); stroke-width: 2; }
+.frente__ponto--falta { fill: var(--perda); }
+.frente__graf text { font-size: 10px; fill: var(--texto-2); font-variant-numeric: tabular-nums; }
+.frente__graf .frente__marca { font-weight: 600; fill: var(--texto); paint-order: stroke; stroke: var(--campo); stroke-width: 4px; stroke-linejoin: round; }
+.frente__caixa { position: relative; max-width: 640px; }
+.frente__bolha { position: absolute; z-index: 2; top: 0; display: grid; gap: 2px; max-width: 190px; padding: 9px 12px; border-radius: 12px; background: var(--tinta); color: var(--sobre-tinta); font-size: 13px; pointer-events: none; }
+.frente__bolha[hidden] { display: none; }
+.frente__bolha small { font-size: 11.5px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (min-width: 900px) { .frente__graf text { font-size: 7px; } }
 
 .assin__total { display: grid; justify-items: start; gap: 2px; margin-bottom: 18px; }
 .assin__lista small { display: block; }

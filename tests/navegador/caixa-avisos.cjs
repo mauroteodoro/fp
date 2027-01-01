@@ -27,11 +27,13 @@ const { preparar } = require('./comum.cjs');
     await fecharFolha(pg);
 
     await pg.evaluate(() => { location.hash = '#/analise/frente'; }); await pg.waitForSelector('[data-graf]'); await pg.waitForTimeout(500);
+    await pg.locator('[data-graf]').scrollIntoViewIfNeeded(); await pg.evaluate(() => scrollBy(0, 150));
     const caixa = await pg.locator('[data-graf]').boundingBox();
     await pg.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
-    conferir(/livres/.test(await texto(pg, '[data-dica]')), `${n}: gráfico sem leitura`);
+    conferir(/livres/.test(await texto(pg, '[data-bolha]')) && await pg.locator('[data-aperto] text').count() === 1, `${n}: gráfico sem leitura`);
     await print(pg, `${n}-4-frente`, true);
     await semVazar(pg, '.analise', `${n} à frente`);
+    await pg.locator('.frente').screenshot({ path: `${process.argv[2]}/${n}-4b-bolha.png` });
     await pg.click('[data-prazo="180"]'); await pg.waitForTimeout(300);
 
     await pg.evaluate(() => { location.hash = '#/assinaturas'; }); await pg.waitForSelector('.assinaturas'); await pg.waitForTimeout(500);

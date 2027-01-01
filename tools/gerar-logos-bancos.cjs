@@ -6,7 +6,11 @@
 // Depois, rodar tools/igualar-logos.cjs (precisa do playwright).
 const { chromium } = require('playwright');
 const fs = require('fs');
-const [PACOTES, ...SO] = process.argv.slice(2);
+// Com --cartao sai a versão do cartão neutro (assets/cartoes/neutro/): maior, rente à marca, sem
+// círculo atrás (o cartão já é da cor dele) e, nas marcas de uma cor só, toda branca.
+const CARTAO = process.argv.includes('--cartao');
+const [PACOTES, ...SO] = process.argv.slice(2).filter((a) => a !== '--cartao');
+const BRANCAS = 'agora atacadao banese banestes bnb brb bv carrefour credsystem crefisa digimais genial magalupay mercantil midway omni pagueveloz realize sisprime sofisa unicred efi safra'.split(' ');
 const L = `${PACOTES}/logos-bancos-br/package/logos`;
 // `corte`: só o símbolo, sem o nome ao lado [x0, y0, x1, y1] (de 0 a 1 da marca já sem fundo);
 // `circulo`: a cor do fundo da própria arte, e quanto do círculo a marca ocupa.
@@ -27,7 +31,7 @@ const BANCOS = {
   stone: ['16501555'], infinitepay: ['18189547'], sumup: ['37241230'], cora: ['37880206', { circulo: 0.62 }],
   efi: ['09089356'], asaas: ['19540550', { circulo: 0.62 }], pagueveloz: ['03816413', { corte: [0, 0, 1, .68] }],
   atacadao: ['08357240'], midway: ['09464032'], realize: ['27351731'], pefisa: ['43180355', { circulo: 0.7 }],
-  credsystem: ['39664698'], warren: ['62287735', { recorte: true }], agora: ['74014747', SEM_BRANCO],
+  credsystem: ['39664698'], warren: ['62287735', { recorte: true, ...(CARTAO && { letra: true, corte: [.2, .2, .8, .8] }) }], agora: ['74014747', SEM_BRANCO],
   // só o símbolo, nas cores que as próprias marcas usam
   wise: ['si:wise', { cor: '#163300', fundo: '#9fe870', circulo: 0.56 }],
   carrefour: ['si:carrefour', { cor: '#1e5bc6' }], shopee: ['38372267'],
@@ -41,7 +45,7 @@ const BANCOS = {
     if (origem.startsWith('si:')) dados = Buffer.from(fs.readFileSync(`${PACOTES}/simple-icons/package/icons/${origem.slice(3)}.svg`, 'utf8').replace('<svg ', `<svg fill="${op.cor}" width="1024" height="1024" `));
     else { arq = `${L}/svg/${origem}.svg`; if (!fs.existsSync(arq)) arq = `${L}/png/${origem}.png`; dados = fs.readFileSync(arq); }
     const tipo = arq?.endsWith('.png') ? 'png' : 'svg+xml';
-    const url = await p.evaluate(async ([src, op]) => {
+    const [url, cor] = await p.evaluate(async ([src, op]) => {
       const img = new Image(); img.src = src; await img.decode();
       const k = 1024 / Math.max(img.naturalWidth, img.naturalHeight), W = Math.round(img.naturalWidth * k), H = Math.round(img.naturalHeight * k);
       const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -83,14 +87,23 @@ const BANCOS = {
       if (op.corte) { const [p0, q0, p1, q1] = op.corte; const m = document.createElement('canvas'); m.width = W; m.height = H;
         m.getContext('2d').drawImage(c, x + w * p0, y + h * q0, w * (p1 - p0), h * (q1 - q0), x + w * p0, y + h * q0, w * (p1 - p0), h * (q1 - q0));
         g.clearRect(0, 0, W, H); g.drawImage(m, 0, 0); [x, y, w, h] = caixa(); }
+      if (op.cartao) {
+        const k2 = Math.min(640 / w, 400 / h), s = document.createElement('canvas'); s.width = Math.round(w * k2); s.height = Math.round(h * k2);
+        const t = s.getContext('2d'); t.imageSmoothingQuality = 'high'; t.drawImage(c, x, y, w, h, 0, 0, s.width, s.height);
+        if (op.letra) { const q = t.getImageData(0, 0, s.width, s.height); for (let j = 0; j < q.data.length; j += 4) { q.data[j + 3] = Math.max(0, Math.min(255, (q.data[j + 2] - 175) * 4)); q.data[j] = q.data[j + 1] = q.data[j + 2] = 255; } t.putImageData(q, 0, 0); }
+        if (op.branca) { t.globalCompositeOperation = 'source-in'; t.fillStyle = '#fff'; t.fillRect(0, 0, s.width, s.height); }
+        const meio = t.getImageData(s.width >> 1, 6, 1, 1).data;
+        return [s.toDataURL('image/png'), `fundo ${fundo || `rgb(${r},${v},${z})`} alto ${[...meio]} ${s.width}x${s.height}`];
+      }
       const s = document.createElement('canvas'); s.width = s.height = 256; const t = s.getContext('2d'); t.imageSmoothingQuality = 'high';
       let lado = 250;
       if (op.recorte) { t.beginPath(); t.arc(128, 128, 128, 0, 7); t.clip(); lado = 262; }
       if (fundo) { t.fillStyle = fundo; t.beginPath(); t.arc(128, 128, 128, 0, 7); t.fill(); lado = 256 * op.circulo; }
       const e = lado / Math.max(w, h); t.drawImage(c, x, y, w, h, 128 - w * e / 2, 128 - h * e / 2, w * e, h * e);
-      return s.toDataURL('image/png');
-    }, [`data:image/${tipo};base64,${dados.toString('base64')}`, op]);
-    fs.writeFileSync(`assets/bancos/logos/${id}.png`, Buffer.from(url.split(',')[1], 'base64'));
+      return [s.toDataURL('image/png')];
+    }, [`data:image/${tipo};base64,${dados.toString('base64')}`, { ...op, cartao: CARTAO, branca: CARTAO && BRANCAS.includes(id) }]);
+    if (CARTAO) { fs.mkdirSync('assets/cartoes/neutro', { recursive: true }); console.log(id, cor); }
+    fs.writeFileSync(`assets/${CARTAO ? 'cartoes/neutro' : 'bancos/logos'}/${id}.png`, Buffer.from(url.split(',')[1], 'base64'));
   }
   await b.close();
 })();

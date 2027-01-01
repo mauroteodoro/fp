@@ -7,12 +7,12 @@ import { topoFolha } from '../ui/campos.js';
 import { faltaInternet } from '../ui/rede.js';
 import { abrirApagarConta } from './apagar-conta.js';
 import { TERMOS, PRIVACIDADE, VERSAO, MUDANCAS, mudancasAAceitar } from '../textos/legais.js';
-import { guardarAceite, versaoAceita } from '../dados/aceite.js';
+import { guardarAceite, versaoAceita, deixarParaDepois } from '../dados/aceite.js';
 import { nomeMes } from '../motor/datas.js';
 
 const TEXTOS = { termos: TERMOS, privacidade: PRIVACIDADE };
-/** "25 de dezembro de 2026" */
-const dataDa = (versao) => { const [ano, mes, dia] = versao.split('-').map(Number); return `${dia} de ${nomeMes(mes - 1).toLowerCase()} de ${ano}`; };
+/** "25 de dezembro de 2026"; a segunda mudança do mesmo dia diz que é a segunda. */
+const dataDa = (versao) => { const [ano, mes, dia, vez] = versao.split('-').map(Number); return `${dia} de ${nomeMes(mes - 1).toLowerCase()} de ${ano}${vez > 1 ? ` (${vez}ª do dia)` : ''}`; };
 const numeroDa = (m) => TEXTOS[m.texto].secoes.findIndex(([titulo]) => titulo === m.secao) + 1;
 
 /** O histórico daquele texto, fechado até a pessoa tocar. */
@@ -70,14 +70,15 @@ const mudanca = (m) => html`<li><p><b>${m.oQue}</b></p><p class="suave">${m.porq
 
 /**
  * Para quem já tinha conta: a primeira vez, ou só o que mudou desde o último aceite.
- * Fechar sem concordar não trava o app: volta a perguntar na próxima vez.
+ * "Depois" ou fechar não trava o app: a mesma versão volta a ser perguntada daí a uma semana.
  */
 export function pedirAceite(dados) {
   const antes = versaoAceita(dados);
   const mudancas = antes ? mudancasAAceitar(antes) : [];
+  let concordou = false;
   const folha = abrirFolha(html`${topoFolha('Termos do Vard')}
     ${antes ? html`<p class="folha__titulo">${mudancas.length === 1 ? 'Uma parte dos termos mudou' : 'Algumas partes dos termos mudaram'}</p>
-    <p class="suave legal__pedido">Você concordou com a versão de ${dataDa(antes)}. O que mudou e precisa do seu aceite:</p>
+    <p class="suave legal__pedido">Você concordou com a versão de ${dataDa(antes)}. A de agora é a de ${dataDa(VERSAO)}. Veja o que mudou:</p>
     <ul class="legal__mudancas">${mudancas.map(mudanca)}</ul>`
     : html`<p class="folha__titulo">O Vard agora tem Termos de Uso e Política de Privacidade</p>
     <p class="suave legal__pedido">Eles explicam o que o app faz, onde ficam os seus dados e como apagar tudo quando quiser. Ao tocar em Concordo, você confirma que tem 18 anos ou mais, concorda com os Termos e leu a Política.</p>`}
@@ -85,13 +86,18 @@ export function pedirAceite(dados) {
       ${antes ? '' : html`<button type="button" class="botao botao--vidro" data-legal="termos">Ler os Termos de Uso</button>
       <button type="button" class="botao botao--vidro" data-legal="privacidade">Ler a Política de Privacidade</button>`}
       <button type="button" class="botao botao--branco" data-concordo>Concordo</button>
+      <button type="button" class="botao botao--vidro" data-depois>Depois</button>
+      <p class="suave pequeno">Concordando, esta versão não é perguntada de novo. Em Depois, o app funciona igual e pergunta daqui a uma semana.</p>
     </div>`, {
     rotulo: 'Termos do Vard',
     aoClicar: (e) => {
       if (abrirLegal(e.target, { sobre: true })) return;
+      if (e.target.closest('[data-depois]')) { folha.fechar(); return; }
       if (!e.target.closest('[data-concordo]')) return;
+      concordou = true;
       guardarAceite(dados);
       folha.fechar();
     },
+    aoFechar: () => { if (!concordou) deixarParaDepois(dados.uid); },
   });
 }

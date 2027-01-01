@@ -9,7 +9,7 @@ import { previstasDoMes } from './recebimentos.js';
 import { porCategoria, habitos, habitoDe } from './analise.js';
 import { projecaoMensal } from './projecao.js';
 import { contasPorBanco, ehCofrinho } from './contas.js';
-import { faturaDoMes, faturaAtual, faturaDaCompra, FORMAS, limiteUsado } from './cartoes.js';
+import { faturaDoMes, faturaAtual, faturaDaCompra, FORMAS, limiteUsado, contaDoCartao } from './cartoes.js';
 import { pagamentoDeSempre, pendencias, oQueFalta } from './pagamento.js';
 import { lerDataBR, dataBR, nomeMes, diasNoMes } from './datas.js';
 import { formatarMoeda, paraNumero } from './dinheiro.js';
@@ -350,8 +350,8 @@ function respostaLivre(dados, hoje) {
 function respostaLimites(dados, t, hoje) {
   const todos = (dados.cartoes || []).filter((c) => c.tipo === 'credito');
   if (!todos.length) return 'Você ainda não cadastrou cartão de crédito. Dá para cadastrar em Mais, Cartões.';
-  const nomeDe = (c) => dados.contas.find((x) => x.id === c.contaId)?.nome || 'Cartão';
-  const citados = todos.filter((c) => [c.apelido, nomeDe(c), BANCOS[dados.contas.find((x) => x.id === c.contaId)?.banco]?.nome, c.final]
+  const nomeDe = (c) => contaDoCartao(dados, c)?.nome || 'Cartão';
+  const citados = todos.filter((c) => [c.apelido, nomeDe(c), BANCOS[contaDoCartao(dados, c)?.banco]?.nome, c.final]
     .some((n) => n && new RegExp(`(^|\\W)${semAcento(String(n)).replace(/[^a-z0-9 ]/g, '.')}(\\W|$)`).test(t)));
   return juntar(...(citados.length ? citados : todos).map((c) => {
     const nome = `${nomeDe(c)}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}`;
@@ -370,7 +370,7 @@ function respostaFaturas(dados, hoje) {
     const ant = new Date(ref.ano, ref.mes - 1, 1);
     const a = faturaDoMes(dados.lancamentos, c, ant.getFullYear(), ant.getMonth(), hoje);
     const f = a.aberto > 0 ? a : faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes, hoje);
-    const banco = dados.contas.find((x) => x.id === c.contaId)?.nome || 'Cartão';
+    const banco = contaDoCartao(dados, c)?.nome || 'Cartão';
     return `• ${banco}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}: ${dinheiro(f.aberto)}, vence ${curta(f.vencimento)}`;
   }));
 }

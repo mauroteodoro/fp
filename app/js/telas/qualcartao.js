@@ -6,6 +6,7 @@ import { topoFolha, campoMoeda, mascara } from '../ui/campos.js';
 import { cartaoVisual } from '../ui/cartao-visual.js';
 import { selo } from '../ui/selo.js';
 import { melhorCartao, resumoDoCartao } from '../motor/qualcartao.js';
+import { contaDoCartao } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
 
 export const opcoesDeCartao = (dados, valor, nomeDe) => melhorCartao(dados, valor, new Date(), nomeDe);
@@ -14,7 +15,7 @@ export function listaDeOpcoes(dados, opcoes, { so = 4 } = {}) {
   const miniatura = (o) => {
     if (o.tipo === 'conta') return selo(dados.contas.find((c) => c.id === o.id) || {});
     const c = (dados.cartoes || []).find((x) => x.id === o.id);
-    return c ? html`<span class="qc__mini">${cartaoVisual(c, dados.contas.find((x) => x.id === c.contaId), { classe: 'cc--parado' })}</span>` : '';
+    return c ? html`<span class="qc__mini">${cartaoVisual(c, contaDoCartao(dados, c), { classe: 'cc--parado' })}</span>` : '';
   };
   return html`<ul class="qc">${opcoes.slice(0, so).map((o) => html`<li class="${o.ok ? '' : 'qc--nao'}">${miniatura(o)}<span><b>${o.nome}</b><small>${o.porque}</small></span></li>`)}</ul>`;
 }

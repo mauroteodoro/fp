@@ -24,7 +24,6 @@ import { iaLigada, verCota } from './dados/ia.js';
 import { limparCopias } from './dados/copia.js';
 import { esquecerConversas } from './dados/conversas.js';
 import { ligarTaxas } from './dados/taxas.js';
-import { ligarReflexo } from './ui/reflexo.js';
 import { abrirBusca } from './telas/busca.js';
 import { montarCategorias } from './telas/categorias.js';
 import { montarAssinaturas } from './telas/assinaturas.js';
@@ -39,7 +38,7 @@ import { montarImportar } from './telas/importar.js';
 import { montarSobre } from './telas/sobre.js';
 import { montarComunidade } from './telas/comunidade.js';
 import { montarLegal, pedirAceite } from './telas/legais.js';
-import { aceitou, guardarAceite, reenviarAceite } from './dados/aceite.js';
+import { aceitou, guardarAceite, reenviarAceite, ficouParaDepois } from './dados/aceite.js';
 import { abrirPesquisa, convitePesquisa } from './telas/pesquisa.js';
 import { conviteUso } from './telas/uso.js';
 import { contar, sintonizarUso, responderUso } from './dados/uso.js';
@@ -408,7 +407,6 @@ async function debitar(dados) {
 }
 
 addEventListener('vard:preferencia', (e) => { if (dadosAtuais) lembrar(dadosAtuais, e.detail); });
-ligarReflexo();
 app.addEventListener('click', (e) => {
   if (!e.target.closest('[data-buscar]') || !dadosAtuais) return;
   contar('tela.busca');
@@ -451,7 +449,7 @@ function mostrarDados(dados) {
   if (instalado()) navigator.storage?.persist?.().catch(() => {});
 }
 
-const perguntarAceite = (dados) => { reenviarAceite(dados); if (dadosAtuais === dados && !aceitou(dados) && !folhaAberta()) pedirAceite(dados); };
+const perguntarAceite = (dados) => { reenviarAceite(dados); if (dadosAtuais === dados && !aceitou(dados) && !ficouParaDepois(dados.uid) && !folhaAberta()) pedirAceite(dados); };
 
 /** O que pode redesenhar a tela espera a abertura terminar. */
 async function depoisDeAbrir(dados) {

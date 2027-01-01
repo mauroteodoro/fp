@@ -315,6 +315,7 @@
   .com-barra .cartoes > :is(.cc-mesa, .cc-um, .sal-comece, .cc-lista) { grid-column: 1 / -1; }
   .com-barra .cartoes:has(.cc-mesa, .cc-um) > .qc__abrir { grid-column: 1 / -1; justify-self: start; margin-bottom: 4px; }
   .com-barra .cc-ficha.cc-item { padding: 20px; }
+  .com-barra .cc-ficha--pe.cc-item { grid-template-columns: 156px minmax(0, 1fr); column-gap: 20px; }
   .com-barra .cc-um { grid-template-columns: minmax(300px, 420px) minmax(0, 1fr); align-items: start; }
   .com-barra .cc-um > .cc-ficha { padding: 20px; border-radius: 24px; background: var(--cartao); }
   .com-barra .cc-item { min-height: 76px; padding-inline: 20px; border-color: transparent; border-radius: 24px; background: var(--cartao); }

@@ -1,130 +1,87 @@
-/* Cartões (js/telas/cartoes.js). O desenho usa a largura do próprio cartão (cqw). */
-.cc { display: block; position: relative; width: 100%; aspect-ratio: 1.586; container-type: inline-size; animation: cc-entra .7s var(--suave) var(--atraso) both; transform-origin: 50% 100%; }
+/* Cartões (js/telas/cartoes.js). O desenho usa a largura do próprio cartão (cqw).
+   Proporção ID-1 (85,6 x 54 mm) e cantos de 3,2 mm, em pé ou deitado como o de verdade. */
+.cc { display: block; position: relative; width: 100%; aspect-ratio: 1.586; --canto: 3.7cqw; container-type: inline-size; animation: cc-entra .7s var(--suave) var(--atraso) both; transform-origin: 50% 100%; }
+.cc--pe { aspect-ratio: 1 / 1.586; --canto: 5.9cqw; }
 .cc__face {
-  --c1: #3a3a3d; --c2: #141416; --cor-texto: #f4f4f2;
-  position: absolute; inset: 0; overflow: hidden; display: block; text-align: left; color: var(--cor-texto); border-radius: 5cqw;
-  background: linear-gradient(160deg, var(--c1), var(--c2));
-  box-shadow: 0 18px 34px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.1) inset;
+  --cor-texto: #f4f4f2;
+  position: absolute; inset: 0; overflow: hidden; display: block; text-align: left; color: var(--cor-texto); border-radius: var(--canto); background: #3a3a3d;
 }
+.cc__face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 1px rgba(127,127,127,.28) inset; pointer-events: none; }
 .cc__face > * { position: absolute; margin: 0; line-height: 1; white-space: nowrap; }
-.cc__face small { font-weight: 400; }
-.cc__brilho { z-index: 2; pointer-events: none; left: -60%; top: -60%; width: 220%; height: 220%; opacity: 0;
-  background: radial-gradient(closest-side, rgba(255,255,255,.2), rgba(255,255,255,.09) 32%, rgba(255,255,255,.03) 60%, transparent);
-  animation: cc-luz 6.5s cubic-bezier(.45,0,.35,1) calc(1.2s + var(--atraso, 0ms) * 4) infinite; }
-@keyframes cc-luz {
-  0% { transform: translate(-32%, -20%); opacity: 0; }
-  14% { opacity: 1; }
-  34% { opacity: .85; }
-  48%, 100% { transform: translate(32%, 20%); opacity: 0; }
-}
-.cc-agua { right: 4%; } /* o desenho em verniz cabe inteiro no cartão deitado (o do banco é em pé) */
-.cc--mp .cc-agua { top: 20%; width: 38%; height: 50%; }
-.cc--pagbank .cc-agua { top: 8%; width: 40%; height: 66%; -webkit-mask-image: radial-gradient(closest-side at 62% 52%, #000 74%, transparent 108%); mask-image: radial-gradient(closest-side at 62% 52%, #000 74%, transparent 108%); }
-.cc-visa { fill: currentColor; height: auto; }
-.cc-master { height: auto; }
+.cc__face > .cc-arte { left: 0; top: 0; width: 100%; height: 100%; }
+/* o nome, só onde o cartão de verdade o traz na frente */
+.cc-dono { left: 8%; bottom: 8%; max-width: 58%; overflow: hidden; text-overflow: ellipsis; font-size: 3.9cqw; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+.cc--pe .cc-dono { left: 9%; bottom: 4.5%; max-width: 82%; font-size: 5cqw; }
+.cc--pe .cc-dono--meio { bottom: 23%; }
+.cc--pe .cc-dono--alto { bottom: auto; top: 31%; }
+.cc--claro .cc__face { --cor-texto: #1d1f24; }
+/* a bandeira que a pessoa escolheu, no lugar da que veio na arte */
+.cc-vaga { display: block; }
+.cc-vaga svg { display: block; width: 100%; height: 100%; }
+.cc-vaga small { position: absolute; left: 0; top: 100%; font-size: 5cqw; }
+.cc-visa, .cc-elo, .cc-amex { fill: currentColor; }
 .cc-onda { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.cc-chip { height: auto; }
-.cc-final { font-size: 4.6cqw; letter-spacing: .08em; opacity: .9; }
-.cc-tipo { font-size: 3.8cqw; opacity: .8; }
-.cc-elo, .cc-amex { fill: currentColor; height: auto; }
 
-/* Itaú: o laranja vivo da marca, logo no alto, chip à esquerda, bandeira embaixo */
-.cc--itau .cc__face { --c1: #ff7a00; --c2: #ec6500; }
-.cc--itau .cc-itau { right: 7cqw; top: 9%; width: 17cqw; }
-.cc--itau .cc-chip { left: 10%; top: 34%; width: 13cqw; }
-.cc--itau .cc-marca { right: 6cqw; bottom: 8%; display: grid; justify-items: end; gap: 1.4cqw; }
-.cc--itau .cc-visa { width: 22cqw; }
-.cc--itau :is(.cc-master, .cc-elo) { width: 17cqw; }
-.cc--itau .cc-amex { width: 13cqw; }
-.cc--itau .cc-marca small { font-size: 4.2cqw; }
-.cc--itau .cc-final { left: 8%; bottom: 10%; }
+/* O neutro: a cor da marca e o logo, sem caixa em volta e sem nada inventado */
+.cc--preto .cc__face, .cc--grafite .cc__face { background: #1c1c1e; }
+.cc--laranja .cc__face { background: #e8680c; }
+.cc--azul .cc__face { background: #1763ad; }
+.cc--roxo .cc__face { background: #7326a8; }
+.cc--verde .cc__face { background: #1c6b4c; }
+.cc--vinho .cc__face { background: #8a1526; }
+.cc--prata .cc__face { background: #d3d4d6; --cor-texto: #1d1d1f; }
+.cc--dourado .cc__face { background: #c9a55c; --cor-texto: #2a1f08; }
+.cc--generico .cc-logo { left: 7cqw; top: 6.5cqw; width: 34cqw; height: 15cqw; object-fit: contain; object-position: left center; }
+.cc--generico .cc-banco { left: 7cqw; top: 8cqw; max-width: 80%; overflow: hidden; text-overflow: ellipsis; font-size: 6.4cqw; font-weight: 600; letter-spacing: -.01em; }
+.cc--generico .cc-chip { left: 10.3cqw; top: 38.5%; width: 15cqw; }
+.cc--generico .cc-onda { left: 27.5cqw; top: 42.5%; width: 7cqw; }
+.cc--generico :is(.cc-visa, .cc-master, .cc-elo, .cc-amex) { right: 7cqw; bottom: 9%; width: 18cqw; height: 10.5cqw; }
 
-/* Mercado Pago: preto, o nome em verniz do lado direito */
-.cc--mp .cc__face { --c1: #232426; --c2: #111113; }
-.cc--mp .cc-mao { left: 6.5%; top: 9%; width: 17cqw; }
-.cc--mp .cc-chip { left: 10%; top: 39%; width: 13cqw; }
-.cc--mp .cc-onda { left: 25%; top: 41%; width: 8cqw; }
-.cc--mp :is(.cc-visa, .cc-master, .cc-elo, .cc-amex) { right: 5cqw; bottom: 8%; width: 17cqw; }
-.cc--mp .cc-visa { width: 21cqw; }
-.cc--mp .cc-amex { width: 13cqw; }
-.cc--mp .cc-final { left: 8%; bottom: 10%; }
-.cc--mp .cc-tipo { right: 6cqw; top: 9%; }
-
-/* PagBank: preto, círculos à direita, logo no alto */
-.cc--pagbank .cc__face { --c1: #2a2b2e; --c2: #18191b; }
-.cc--pagbank .cc-pagbank { left: 6.5%; top: 9%; width: 36cqw; height: auto; }
-.cc--pagbank .cc-chip { left: 10%; top: 39%; width: 13cqw; }
-.cc--pagbank .cc-onda { left: 25%; top: 41%; width: 8cqw; }
-.cc--pagbank :is(.cc-visa, .cc-master, .cc-elo, .cc-amex) { right: 5cqw; bottom: 8%; width: 17cqw; }
-.cc--pagbank .cc-visa { width: 21cqw; }
-.cc--pagbank .cc-amex { width: 13cqw; }
-.cc--pagbank .cc-final { left: 8%; bottom: 10%; }
-.cc--pagbank .cc-dono { left: 8%; bottom: 22%; max-width: 60%; overflow: hidden; text-overflow: ellipsis; font-size: 4.2cqw; text-transform: uppercase; letter-spacing: .08em; }
-
-/* Revolut (deitado): roxo para azul */
-.cc--revolut .cc__face { background: radial-gradient(90% 120% at 0 100%, rgba(92,20,62,.9), transparent 60%), radial-gradient(60% 70% at 50% 85%, rgba(38,12,70,.9), transparent 70%), linear-gradient(100deg, #8c2c88 0, #4b2780 38%, #2a2474 68%, #1f2260); }
-.cc--revolut .cc-revolut { left: 6.5%; top: 9%; width: 35cqw; height: auto; filter: brightness(0) invert(1); }
-.cc--revolut .cc-chip { right: 12%; top: 49%; width: 12.5cqw; }
-.cc--revolut .cc-visa { right: 5cqw; bottom: 8%; width: 21cqw; }
-.cc--revolut :is(.cc-master, .cc-elo, .cc-amex) { right: 5cqw; bottom: 8%; width: 17cqw; }
-.cc--revolut .cc-amex { width: 13cqw; }
-.cc--revolut .cc-final { left: 7cqw; bottom: 10%; }
-.cc--revolut .cc-tipo { right: 6cqw; top: 11%; }
-
-/* Caixa (deitado): azul, X no alto, chip dourado à esquerda */
-.cc--caixa .cc__face { --c1: #1555ad; --c2: #0c3f8e; }
-.cc--caixa .cc-rotulo { left: 7%; top: 10%; font-size: 4.6cqw; text-transform: uppercase; }
-.cc--caixa .cc-x { right: 8%; top: 9%; width: 19cqw; }
-.cc--caixa .cc-chip { left: 13%; top: 37%; width: 13.5cqw; }
-.cc--caixa .cc-marca { right: 5cqw; bottom: 8%; display: grid; justify-items: end; gap: 1.4cqw; }
-.cc--caixa .cc-visa { width: 22cqw; }
-.cc--caixa :is(.cc-master, .cc-elo) { width: 17cqw; }
-.cc--caixa .cc-amex { width: 13cqw; }
-.cc--caixa .cc-marca small { font-size: 4.2cqw; }
-.cc--caixa .cc-final { left: 7%; bottom: 10%; }
-
-/* Demais bancos */
-.cc--generico .cc__face { background: radial-gradient(120% 90% at 0 0, rgba(255,255,255,.16), transparent 55%), linear-gradient(135deg, var(--c1), var(--c2)); }
-.cc--generico.cc--marca .cc-logo { box-sizing: border-box; width: auto; max-width: 40cqw; height: 13cqw; padding: 2.4cqw 3cqw; border-radius: 3cqw; background: #fff; }
-.cc--preto .cc__face { --c1: #232325; --c2: #050506; }
-.cc--laranja .cc__face { --c1: #ff8a1f; --c2: #e45a00; --cor-texto: #fff; }
-.cc--azul .cc__face { --c1: #27b5ee; --c2: #0f6fbf; --cor-texto: #fff; }
-.cc--roxo .cc__face { --c1: #9b3fd1; --c2: #5a1789; --cor-texto: #fff; }
-.cc--verde .cc__face { --c1: #2f9e6e; --c2: #12503a; }
-.cc--prata .cc__face { --c1: #e9e9ea; --c2: #a9abae; --cor-texto: #1d1d1f; }
-.cc--dourado .cc__face { --c1: #f0d79a; --c2: #a67c35; --cor-texto: #2a1f08; }
-.cc--generico .cc-logo { left: 5cqw; top: 4cqw; width: 34cqw; height: 14cqw; object-fit: contain; object-position: left; }
-/* no cartão claro o logo fica nas cores dele, também no tema escuro */
-:root[data-tema] .cc--prata img.cc-logo { filter: none; }
-.cc--generico .cc-banco { left: 6cqw; top: 8cqw; font-size: 5.5cqw; }
-.cc--generico .cc-tipo { right: 6cqw; top: 9cqw; font-size: 4.2cqw; }
-.cc--generico .cc-chip { left: 6cqw; top: 36%; width: 13cqw; }
-.cc--generico .cc-onda { left: 22cqw; top: 39%; width: 8cqw; }
-.cc--generico .cc-final { left: 6cqw; bottom: 25%; font-size: 5.6cqw; }
-.cc--generico .cc-dono { left: 6cqw; bottom: 9%; max-width: 60%; overflow: hidden; text-overflow: ellipsis; font-size: 4.4cqw; text-transform: uppercase; letter-spacing: .1em; }
-.cc--generico .cc-visa { right: 6cqw; bottom: 9%; width: 20cqw; }
-.cc--generico .cc-master { right: 6cqw; bottom: 8%; width: 17cqw; }
-.cc--generico .cc-elo { right: 6cqw; bottom: 9%; width: 18cqw; }
-.cc--generico .cc-amex { right: 6cqw; bottom: 8%; width: 13cqw; }
+/* a informação do cartão: uma regra só, sempre embaixo dele */
+.cc-legenda { margin: 10px 0 0; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--texto-2); }
 
 @keyframes cc-entra { from { opacity: 0; transform: perspective(900px) rotateX(-22deg) translateY(18px) scale(.96); } }
 .cc--parado, .cc-parada .cc { animation: none; }
 
-/* A tela: os cartões deitados, lado a lado, cada um com a fatura, o vencimento e o limite à vista */
-.cc-mesa { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--vao); }
+/* A tela: cada cartão na orientação dele. Deitado, os números vão embaixo; em pé, ao lado */
+.cc-mesa { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--vao); align-items: start; }
 .cc-mesa > li { min-width: 0; }
 .cc-ficha { display: grid; gap: 14px; align-content: start; }
-.cc-ficha.cc-item { grid-template-columns: minmax(0, 1fr); height: 100%; padding: 16px; border-radius: 24px; cursor: pointer; }
-.cc-ficha__arte { display: block; width: 100%; max-width: 400px; margin-inline: auto; }
-.cc-ficha .cc__face { box-shadow: 0 0 0 1px rgba(255,255,255,.1) inset, 0 10px 22px -14px rgba(0,0,0,.55); }
-.cc-fatos { display: grid; grid-template-columns: 1.15fr .85fr 1fr; gap: 10px; margin: 0; }
+.cc-ficha.cc-item { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 16px; border-radius: 24px; cursor: pointer; }
+.cc-ficha__arte { display: block; width: 100%; max-width: 320px; }
+.cc-ficha--deitado .cc-ficha__arte { margin-inline: auto; }
+.cc-ficha__fatos { display: grid; gap: 12px; min-width: 0; }
+.cc-ficha--pe.cc-item { grid-template: auto 1fr / 136px minmax(0, 1fr); gap: 12px 16px; }
+.cc-ficha--pe.cc-item .cc-ficha__arte { grid-row: 1 / 3; }
+.cc-ficha--pe:not(.cc-item) .cc-ficha__arte { max-width: 210px; margin-inline: auto; }
+.cc-ficha:not(.cc-item) .cc-item__nome { text-align: center; }
+.cc-ficha .cc-item__nome :is(b, small) { white-space: normal; }
+.cc-fatos { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px 18px; margin: 0; }
 .cc-fatos div { display: grid; gap: 2px; align-content: start; min-width: 0; }
-.cc-fatos div:last-child { justify-items: end; text-align: right; }
 .cc-fatos dt { font-size: 12.5px; line-height: 1.3; color: var(--texto-2); }
 .cc-fatos dd { margin: 0; font-size: 16px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.cc-fatos__total, .cc-fatos__debito { font-size: 12.5px; line-height: 1.4; color: var(--texto-2); }
-.cc-fatos__total { margin-top: -6px; }
+.cc-ficha--deitado .cc-fatos div:last-child { justify-items: end; text-align: right; }
+.cc-ficha--pe .cc-fatos { grid-template-columns: 1fr; gap: 8px; }
+.cc-ficha--pe .cc-fatos div { grid-template-columns: 1fr; gap: 0; }
+.cc-ficha--pe.cc-item .cc-ficha__fatos { display: contents; }
+.cc-ficha--pe.cc-item :is(.cc-fatos, .cc-fatos__debito) { grid-column: 2; }
+.cc-ficha--pe.cc-item .cc-limite { grid-column: 1 / -1; margin-top: 2px; }
+.cc-fatos__debito { font-size: 13px; line-height: 1.45; color: var(--texto-2); margin: 0; }
 .cc-limite--passou { color: var(--perda); }
+.cc-usado { display: grid; gap: 4px; margin: 0; font-size: 12.5px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+.cc-usado div { display: flex; justify-content: space-between; gap: 12px; }
+.cc-usado dd { margin: 0; white-space: nowrap; }
+.cc-usado__total { padding-top: 4px; border-top: 1px solid var(--borda); font-weight: 600; color: var(--texto); }
+.cc-limite .ini-meta__barra { display: flex; }
+.cc-limite--estourado .ini-meta__barra i { background: var(--texto-3); border-radius: 0; }
+.cc-limite--estourado .ini-meta__barra .cc-limite__excesso { flex: 1; background: var(--perda); }
+.cc-limite--estourado .cc-limite__linha span:first-child, .cc-limite--estourado .cc-limite__linha span:first-child b { color: var(--perda); }
+.cc-limite__alerta { margin: 0; font-size: 13.5px; font-weight: 500; color: var(--perda); }
+.cc-ficha .cc-limite { margin: 0; }
+.cc-perigo { display: grid; gap: 10px; justify-items: start; margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--borda); }
+.cc-perigo p { margin: 0; }
+.cc-descartar { position: sticky; bottom: 0; z-index: 3; display: grid; gap: 12px; padding: 16px; border: 1px solid var(--borda-forte); border-radius: 20px; background: var(--cartao); box-shadow: 0 -12px 30px -18px rgba(0,0,0,.5); }
+.cc-descartar p { display: grid; gap: 2px; margin: 0; }
 .cc-um { display: grid; gap: var(--vao); }
 .cc-lista, .cc-fila { list-style: none; margin: 0; padding: 0; }
 .cc-lista { display: grid; gap: var(--vao); }
@@ -138,9 +95,12 @@
 .cc-da-conta h3 { font-size: 15px; font-weight: 500; }
 .cc-da-conta .ini-secao__topo { margin-bottom: 10px; }
 .cc-fila { display: flex; align-items: center; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 22px; }
-.cc-botao { flex: 0 0 80%; scroll-snap-align: start; transition: transform .2s var(--suave); }
-.cc-fila .cc-botao:only-child { flex-basis: 100%; }
+.cc-fila { align-items: end; }
+.cc-botao { flex: 0 0 min(76%, 290px); scroll-snap-align: start; transition: transform .2s var(--suave); }
+.cc-botao:has(.cc--pe) { flex-basis: min(44%, 170px); }
+.cc-botao .cc-legenda { display: block; }
 .cc-previa { max-width: 340px; width: 100%; margin: 14px auto 18px; }
+.cc-previa--pe { max-width: 204px; }
 .cc-limite { display: grid; gap: 8px; margin-bottom: 16px; }
 .cc-limite__linha { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--texto-2); }
 .cc-limite__linha b { display: block; font-size: 16px; font-weight: 500; color: var(--texto); }
@@ -151,42 +111,35 @@
 .cc-pagar .botao, .cc-fatura + .botao { width: 100%; }
 .cc-vazia { text-align: center; padding: 14px 0; }
 [data-forma] { display: grid; gap: 14px; }
-@media (prefers-reduced-motion: reduce) { .cc, .cc__brilho { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .cc { animation: none !important; } }
 .interruptor[hidden], [data-so-credito][hidden] { display: none; }
-
-/* Cartões com arte própria: só o nome e os dígitos por cima */
-.cc__face > .cc-arte { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
-.cc--arte { --cor-impresso: #f4f4f2; --sombra-impresso: 0 1px 2px rgba(0,0,0,.55); }
-.cc--claro { --cor-impresso: #20232b; --sombra-impresso: 0 1px 1px rgba(255,255,255,.4); }
-.cc__face > .cc-impresso { display: grid; gap: 1.8cqw; max-width: 62%; color: var(--cor-impresso); text-shadow: var(--sombra-impresso); }
-.cc-impresso b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4.2cqw; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.cc__face > .cc-impresso--canto { left: 8%; bottom: 9%; }
-.cc__face > .cc-impresso--recuo { left: 15%; bottom: 8%; }
 
 /* Carrossel de aparências no cadastro: arrastar para o lado */
 .cc-pontos { display: flex; justify-content: center; gap: 6px; margin: -16px 0 10px; }
 .cc-pontos[hidden] { display: none; }
 .cc-pontos i { width: 6px; height: 6px; border-radius: 50%; background: var(--texto); opacity: .2; transition: opacity .2s; }
 .cc-pontos i.ativo { opacity: .85; }
-.cc-carrossel { position: relative; display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 11% 26px; scroll-padding-inline: 11%; }
+.cc-carrossel { position: relative; display: flex; align-items: center; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; touch-action: pan-x pan-y; overscroll-behavior-x: contain; scrollbar-width: none; padding: 14px 50% 26px; }
 .cc-carrossel::-webkit-scrollbar { display: none; }
 /* o cartão infla na medida em que chega ao meio (--longe: 0 no meio, 1 ao lado), sem troca brusca */
-.cc-slide { flex: 0 0 100%; scroll-snap-align: center; transform: scale(calc(1 - var(--longe, 1) * .1)); opacity: calc(1 - var(--longe, 1) * .45); }
-.cc-escolha { margin: 0 0 6px; }
+.cc-slide { flex: 0 0 min(300px, 78vw); scroll-snap-align: center; transform: scale(calc(1 - var(--longe, 1) * .1)); opacity: calc(1 - var(--longe, 1) * .45); }
+.cc-slide:has(.cc--pe) { flex-basis: min(190px, 52vw); }
+.cc-carrossel--um { overflow: hidden; justify-content: center; padding-inline: 0; }
+.cc-escolha { min-width: 0; margin: 0 0 6px; }
+.cc-escolha > .cc-legenda { margin: 2px 0 6px; }
 .cc-escolha__dica { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .cc-escolha__dica button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--borda); }
 .cc-escolha__dica button:disabled { opacity: .3; }
 .cc-escolha__dica p { margin: 0; text-align: center; font-size: 12.5px; color: var(--texto-2); }
 .cc-escolha__dica b { display: block; font-size: 15px; font-weight: 500; color: var(--texto); }
 
-@media (prefers-reduced-motion: reduce) { .cc-slide { transform: none; } .cc__brilho { display: none; } }
-.cc-carrossel { position: relative; }
+@media (prefers-reduced-motion: reduce) { .cc-slide { transform: none; } }
 
 /* Cadastro: primeiro o banco, em logos grandes (só os que já têm conta) */
 .cc-bancos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .cc-bancos .ini-banco-op { padding: 16px 6px 12px; align-content: start; }
 .cc-bancos .selo { width: 52px; height: 52px; border-radius: 15px; }
-.cc-resto { display: grid; gap: 14px; }
+.cc-resto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .cc-resto[hidden], .cc-escolha__dica[hidden] { display: none; }
 
 
@@ -198,14 +151,12 @@
 .banco-busca input, .banco-busca input:focus { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
 [data-escolher-banco] [hidden] { display: none; }
 [data-escolher-banco] > .botao { margin-top: 10px; }
-/* a folha não encolhe enquanto se digita */
-[data-escolher-banco]:has([data-busca-banco]:not(:placeholder-shown)) { min-height: 55dvh; align-content: start; }
 [data-sem-banco] { margin: 6px 4px; }
 
-/* todos os bancos no cadastro; os sem conta dizem "criar conta" */
-.cc-bancos .ini-banco-op em { font-size: 11px; font-style: normal; color: var(--texto-2); opacity: .75; margin-top: -4px; }
 .cc-dados { display: grid; gap: 14px; }
-.cc-dados[hidden], .cc-sem-conta[hidden] { display: none; }
+.cc-dados [hidden] { display: none; }
+[data-sem-conta]:not([hidden]) { display: grid; gap: 6px; }
+[data-sem-conta] p { margin: 0; }
 
 .cc-ordem__acoes { display: flex; align-items: center; gap: 8px; }
 .cc-ordem li { display: flex; align-items: center; gap: 10px; }
@@ -221,7 +172,7 @@
 .qc b { font-size: 14.5px; font-weight: 500; }
 .qc small { font-size: 12.5px; color: var(--texto-2); line-height: 1.35; }
 .qc__mini { flex: none; width: 72px; }
-.qc__mini .cc { width: 100%; }
+.qc__mini .cc--pe { width: 46px; margin-inline: auto; }
 .qc li > .selo { flex: none; margin-inline: 16px; }
 .qc--nao { opacity: .55; }
 .qc__resumo { margin-top: 12px; font-size: 15px; font-weight: 500; }

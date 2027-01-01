@@ -31,7 +31,7 @@ import { tomAtual } from '../ui/tom.js';
 import { ligarFala } from '../ui/falar.js';
 import { formatarMoeda, paraNumero } from '../motor/dinheiro.js';
 import { pendencias, oQueFalta, contasPorUso, cartoesPorUso, formasPorUso } from '../motor/pagamento.js';
-import { FORMAS } from '../motor/cartoes.js';
+import { FORMAS, contaDoCartao } from '../motor/cartoes.js';
 import { assinaturas, perguntaDeUso } from '../motor/assinaturas.js';
 
 import { perguntaDeCartao, resumoDoCartao } from '../motor/qualcartao.js';
@@ -94,7 +94,7 @@ function cartaoConfirmar(dados, fala, i) {
   const cartoes = f.forma === 'debito' || f.forma === 'credito' ? cartoesPorUso(dados, f.forma) : [];
   const semEle = (x) => (x === 'debito' || x === 'credito') && !(dados.cartoes || []).some((c) => c.tipo === x);
   const formas = formasPorUso(dados).filter((x) => !semEle(x) || x === f.forma).map((x) => [x, FORMAS[x]]);
-  const nomeCartao = (c) => `${c.apelido || dados.contas.find((x) => x.id === c.contaId)?.nome || 'Cartão'} •••• ${c.final}`;
+  const nomeCartao = (c) => `${c.apelido || contaDoCartao(dados, c)?.nome || 'Cartão'} •••• ${c.final}`;
   return html`<div class="as-conf">
     <dl>${descreverRascunho(dados, f).filter(([k, v]) => !/^Categoria/.test(k) && !['Sai de', 'Entra em', 'Forma', 'Cartão'].includes(k) && !(k === 'Valor' && f.pedeValor)).map(linhaConf)}</dl>
     ${f.pedeValor ? html`<label class="${tem('valor') ? 'as-falta' : ''}"><span>Valor (R$)</span><input data-campo="valor" data-i="${i}" data-moeda inputmode="numeric" placeholder="0,00" autocomplete="off" value="${f.valor ? formatarMoeda(f.valor).replace(/[^\d.,]/g, '') : ''}"></label>` : ''}
