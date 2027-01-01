@@ -21,16 +21,18 @@ import { VAGAS } from './cartoes-vagas.js';
  */
 const arte = (desenho, bandeira, extra) => ({ arte: desenho, bandeira, ...extra });
 export const ESTILOS = {
-  itau: [['', 'Platinum', arte('platinum', 'visa', { nivel: 'platinum' })],
+  itau: [['', 'Platinum', arte('platinum', 'visa', { nivel: 'Platinum', debito: { arte: 'debito', bandeira: 'master' } })],
     ['uniclass', 'Uniclass Platinum', arte('uniclass', 'master')],
     ['empresas', 'Empresas', arte('empresas', 'master')],
     ['personnalite', 'Personnalité Signature', arte('signature', 'visa', { dono: 'alto' })],
     ['black', 'Personnalité Black', arte('black', 'master')]],
-  mp: [['', 'Mercado Pago', arte('preto', 'visa')]],
+  mp: [['', 'Preto', arte('preto', 'visa')],
+    ['novo', 'Novo', arte('novo', 'visa')]],
   // crédito preto e conta amarela são cartões diferentes: o tipo escolhe a arte
   pagbank: [['', 'PagBank', arte('credito', 'visa', { dono: 'meio', debito: { arte: 'conta', claro: true } })]],
   revolut: [['', 'Standard', arte('standard', 'visa')]],
-  caixa: [['', 'Azul', arte('azul', 'visa')]],
+  caixa: [['', 'Azul', arte('azul', 'visa', { debito: { arte: 'debito' } })],
+    ['infinite', 'Visa Infinite', arte('infinite', 'visa')]],
   inter: [['', 'Gold', arte('gold', 'master')],
     ['platinum', 'Platinum', arte('platinum', 'master')],
     ['empresas', 'Empresas', arte('empresas', 'master', { claro: true })],
@@ -43,10 +45,11 @@ export const ESTILOS = {
     ['amexgold', 'Amex Gold', arte('amexgold', 'amex', { claro: true })],
     ['signature', 'Visa Signature', arte('signature', 'visa', { dono: 'base' })],
     ['infinite', 'Visa Infinite', arte('infinite', 'visa', { dono: 'base' })]],
-  nubank: [['', 'Roxinho', arte('roxinho', 'master', { dono: 'base' })],
-    ['empresas', 'Empresas', arte('empresas', 'master', { claro: true, dono: 'base' })],
-    ['ultravioleta', 'Ultravioleta', arte('ultravioleta', 'master', { dono: 'base' })]],
-  picpay: [['', 'Card', arte('card', 'master')],
+  nubank: [['', 'Roxinho', arte('roxinho', 'master', { dono: 'sobre' })],
+    ['croma', 'Croma', arte('croma', 'master', { claro: true })],
+    ['empresas', 'Empresas', arte('empresas', 'master', { claro: true, dono: 'sobre' })],
+    ['ultravioleta', 'Ultravioleta', arte('ultravioleta', 'master', { dono: 'sobre' })]],
+  picpay: [['', 'Gold', arte('card', 'master')],
     ['platinum', 'Platinum', arte('platinum', 'master', { claro: true })],
     ['empresas', 'Empresas', arte('empresas', 'master')],
     ['black', 'Black', arte('black', 'master')]],
@@ -54,6 +57,7 @@ export const ESTILOS = {
     ['gold', 'Gold', arte('gold', 'master', { dono: 'base', claro: true })],
     ['platinum', 'Platinum', arte('platinum', 'master', { dono: 'base' })]],
   c6: [['', 'Carbon', arte('carbon', 'master')],
+    ['branco', 'Branco', arte('branco', 'master', { claro: true })],
     ['black', 'Black', arte('black', 'master')]],
   next: [['', 'Visa', arte('visa', 'visa')]],
   btg: [['', 'Platinum', arte('platinum', 'master')],
@@ -80,7 +84,7 @@ export const ESTILOS = {
   santander: [['', 'Free', arte('free', 'visa')],
     ['sx', 'SX', arte('sx', 'visa')],
     ['elite', 'Elite', arte('elite', 'master', { dono: 'base' })],
-    ['unique', 'Unique Black', arte('unique', 'master', { dono: 'base' })]],
+    ['unique', 'Unique Infinite', arte('unique', 'visa', { dono: 'base' })]],
   sicoob: [['', 'Clássico', arte('classico', 'master', {})],
     ['debito', 'Débito', arte('debito', 'master', {})],
     ['gold', 'Gold', arte('gold', 'master', {})],
@@ -89,14 +93,26 @@ export const ESTILOS = {
   sicredi: [['', 'Internacional', arte('internacional', 'master', { dono: 'base' })],
     ['gold', 'Gold', arte('gold', 'master', { dono: 'base' })],
     ['platinum', 'Platinum', arte('platinum', 'visa', { dono: 'base' })],
-    ['black', 'Black', arte('black', 'master', { dono: 'base' })]],
+    ['black', 'Black', arte('black', 'master')]],
   banrisul: [['', 'Gold', arte('gold', 'master', { claro: true })],
     ['platinum', 'Platinum', arte('platinum', 'master', { claro: true })],
     ['black', 'Black', arte('black', 'master')]],
   digio: [['', 'Azul', arte('azul', 'visa')]],
   // só o modelo conferido tem arte; os outros do banco ficam no neutro
   safra: [['', 'Cor do banco'], ['infinite', 'Infinite', arte('infinite', 'visa')]],
-  carrefour: [['', 'Cor do banco'], ['gold', 'Gold', arte('gold', 'master')]],
+  carrefour: [['', 'Gold', arte('gold', 'master')]],
+  brb: [['', 'Connect', arte('connect', 'visa')],
+    ['gold', 'Gold', arte('gold', 'visa')]],
+  // a frente do BV não traz bandeira
+  bv: [['', 'Azul Índigo', arte('indigo', 'master')],
+    ['mercurio', 'Cinza Mercúrio', arte('mercurio', 'master')],
+    ['onix', 'Preto Ônix', arte('onix', 'master')]],
+  cresol: [['', 'Clássico', arte('classico', 'master', { dono: 'sobre' })],
+    ['platinum', 'Platinum', arte('platinum', 'master', { dono: 'sobre' })],
+    ['black', 'Black', arte('black', 'master', { dono: 'sobre' })]],
+  recargapay: [['', 'Platinum', arte('platinum', 'master')]],
+  magalupay: [['', 'Platinum', arte('platinum', 'visa')]],
+  wise: [['', 'Débito', arte('debito', 'visa', { claro: true })]],
 };
 export const estilosDoBanco = (banco) => ESTILOS[banco] || [['', 'Cor do banco']];
 /** Bandeira de uma aparência: a do cartão real que ela copia, ou a do banco. */
@@ -117,7 +133,7 @@ export const nomeDoModelo = (banco, estilo, tipo) => {
 };
 
 // quem usa Visa (ou outra) por padrão aparece nas aparências; estes são os de Mastercard
-const DE_MASTER = ['agibank', 'banrisul', 'btg', 'c6', 'inter', 'nubank', 'original', 'pan', 'picpay', 'sicoob', 'sicredi', 'carrefour'];
+const DE_MASTER = ['agibank', 'banrisul', 'btg', 'c6', 'inter', 'nubank', 'original', 'pan', 'picpay', 'sicoob', 'sicredi', 'carrefour', 'bv', 'cresol', 'recargapay'];
 export const bandeiraPadrao = (banco, tipo) => (banco === 'wise' ? 'visa' : DE_MASTER.includes(banco) || !ESTILOS[banco] || (banco === 'itau' && tipo === 'debito') ? 'master' : 'visa');
 /** A Wise só tem cartão de débito no Brasil; a Shopee não tem cartão nenhum (conferido em 01/jan/2027). */
 export const soDebito = (banco) => banco === 'wise';
@@ -134,22 +150,30 @@ const AMEX = '<svg class="cc-amex" viewBox="0 0 24 24" role="img" aria-label="Am
 const MARCAS = { master: MASTER, visa: VISA, elo: ELO, amex: AMEX };
 const ONDA = '<svg class="cc-onda" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.500a5 5 0 0 1 0 7M8.500 6a9 9 0 0 1 0 12M13 3.500a13 13 0 0 1 0 17"/></svg>';
 
-// o mesmo chip das artes: 12,8 x 10,9 mm no tamanho do cartão
-const CHIP = '<svg class="cc-chip" viewBox="0 0 40 34" aria-hidden="true"><defs><linearGradient id="chip-neutro" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1f1ee"/><stop offset=".6" stop-color="#abacaa"/><stop offset="1" stop-color="#f1f1ee"/></linearGradient></defs><rect x=".3" y=".3" width="39.4" height="33.4" rx="5.4" fill="url(#chip-neutro)" stroke="#000" stroke-opacity=".38" stroke-width=".6"/><path d="M0 11.3H13V22.7H0M13 11.3V0M13 4.500H27V0M14 34V29.500H27M27 4.500V29.500M27 11.3H40M27 22.7H40" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".8"/></svg>';
+// o mesmo chip das artes: 11,6 x 8,9 mm no tamanho do cartão
+const CHIP = '<svg class="cc-chip" viewBox="0 0 40 34" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="chip-neutro" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1f1ee"/><stop offset=".6" stop-color="#abacaa"/><stop offset="1" stop-color="#f1f1ee"/></linearGradient></defs><rect x=".3" y=".3" width="39.4" height="33.4" rx="5.4" fill="url(#chip-neutro)" stroke="#000" stroke-opacity=".38" stroke-width=".6"/><path d="M0 11.3H13V22.7H0M13 11.3V0M13 4.500H27V0M14 34V29.500H27M27 4.500V29.500M27 11.3H40M27 22.7H40" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".8"/></svg>';
 
-/** A cor que mais aparece em cada arte: é o fundo enquanto a imagem não chega (nunca preto). */
+/** A cor que mais aparece em cada arte: é o fundo enquanto a imagem não chega (nunca preto). A Wise tem o recorte da borda furado. */
 const BASES = {
-  'agibank-azul': '#0360ee', 'agibank-consignado': '#12b052', 'bb-gold': '#f6e2c1', 'bb-infinite': '#222221', 'bb-ourocard': '#fcfc30', 'bb-platinum': '#ced0d3',
-  'bmg-consignado': '#3d4553', 'bmg-mais': '#f46f33', 'bradesco-amexgold': '#b2a15e', 'bradesco-amexgreen': '#93c6b5', 'bradesco-elografite': '#585857', 'bradesco-elomais': '#a48d61',
-  'bradesco-infinite': '#08080a', 'bradesco-neo': '#93336b', 'bradesco-platinum': '#6f7072', 'bradesco-signature': '#56585a', 'btg-black': '#061c2d', 'btg-gold': '#09258a', 'btg-platinum': '#455767', 'btg-ultrablue': '#1b4078', 'c6-carbon': '#19191b', 'c6-black': '#161617', 'caixa-azul': '#1257a8', 'carrefour-gold': '#1293ac',
-  'inter-empresas': '#efeada', 'inter-prime': '#1c1c1d', 'inter-gold': '#f5841f', 'inter-platinum': '#97989b', 'itau-platinum': '#f97000', 'mp-preto': '#191a1c', 'pagbank-credito': '#202123', 'pagbank-conta': '#fedb1e', 'revolut-standard': '#6a3aa6', 'safra-infinite': '#0d0d0e', 'itau-black': '#0c0c0d', 'itau-empresas': '#16204b', 'itau-signature': '#112050', 'itau-uniclass': '#0534a6',
-  'neon-gold': '#00a5d0', 'neon-virtual': '#1a96e6', 'next-visa': '#01ed5e', 'nubank-empresas': '#e6e2ea', 'nubank-roxinho': '#aa49f1', 'nubank-ultravioleta': '#3e2279', 'original-gold': '#8c6e3c',
-  'original-platinum': '#535558', 'original-verde': '#057639', 'pan-azul': '#00b0ff', 'pan-estelar': '#063a60', 'pan-grafite': '#3b404b', 'picpay-black': '#151516', 'picpay-empresas': '#203226', 'picpay-card': '#037338', 'picpay-platinum': '#00e185',
-  'banrisul-black': '#161915', 'banrisul-gold': '#d3b052', 'banrisul-platinum': '#cfcfce', 'digio-azul': '#2a5fce',
-  'sicoob-classico': '#00b09b', 'sicoob-debito': '#7fbc03', 'sicoob-gold': '#bb9a38', 'sicoob-merith': '#050506', 'sicoob-platinum': '#707173',
-  'sicredi-black': '#080808', 'sicredi-gold': '#cdb575', 'sicredi-internacional': '#42b03f', 'sicredi-platinum': '#a0a69e',
-  'rico-virtual': '#5f1b32', 'rico-visa': '#485696', 'santander-elite': '#3b3a3c', 'santander-free': '#1b1a1b',
-  'santander-unique': '#29241f', 'santander-sx': '#e8333a', 'xp-one': '#d5d5d6', 'xp-infinite': '#19191a',
+  'agibank-azul': '#065eed', 'agibank-consignado': '#12af51', 'banrisul-black': '#1b1f1b', 'banrisul-gold': '#dcb85b', 'banrisul-platinum': '#dad8d7',
+  'bb-gold': '#f8e4c3', 'bb-infinite': '#20201f', 'bb-ourocard': '#fcfc30', 'bb-platinum': '#cbcfd3', 'bmg-consignado': '#404856',
+  'bmg-mais': '#f37339', 'bradesco-amexgold': '#b4a360', 'bradesco-amexgreen': '#97c9b8', 'bradesco-elografite': '#595958',
+  'bradesco-elomais': '#a48c60', 'bradesco-infinite': '#050507', 'bradesco-neo': '#953369', 'bradesco-platinum': '#747577',
+  'bradesco-signature': '#56585a', 'brb-connect': '#027dc1', 'brb-gold': '#a38840', 'btg-black': '#061c2d', 'btg-gold': '#0a278a',
+  'btg-platinum': '#455767', 'btg-ultrablue': '#1e4074', 'bv-indigo': '#5872bd', 'bv-mercurio': '#989c9a', 'bv-onix': '#0f0f0f',
+  'c6-black': '#161617', 'c6-branco': '#f7f7f6', 'c6-carbon': '#18181a', 'caixa-azul': '#1b3f93', 'caixa-debito': '#1b3f93',
+  'caixa-infinite': '#1e1e20', 'carrefour-gold': '#29bacc', 'cresol-black': '#33332f', 'cresol-classico': '#e0790b', 'cresol-platinum': '#6b6f71',
+  'digio-azul': '#0a66c4', 'inter-empresas': '#eee8d5', 'inter-gold': '#f4922a', 'inter-platinum': '#a3a2a2', 'inter-prime': '#1f1f1e',
+  'itau-black': '#0c0c0d', 'itau-debito': '#f97000', 'itau-empresas': '#16204b', 'itau-platinum': '#f97000', 'itau-signature': '#152251',
+  'itau-uniclass': '#0532a2', 'magalupay-platinum': '#008cff', 'mp-novo': '#222326', 'mp-preto': '#171819', 'neon-gold': '#00b1cd',
+  'neon-virtual': '#1899e6', 'next-visa': '#12ff63', 'nubank-croma': '#ad9e90', 'nubank-empresas': '#e4dfe8', 'nubank-roxinho': '#783cb3',
+  'nubank-ultravioleta': '#43177c', 'original-gold': '#a48953', 'original-platinum': '#7f7f81', 'original-verde': '#0f8544',
+  'pagbank-conta': '#dee151', 'pagbank-credito': '#1e1f22', 'pan-azul': '#00b0ff', 'pan-estelar': '#034f77', 'pan-grafite': '#3b404b',
+  'picpay-black': '#1a1a1b', 'picpay-card': '#2eb37a', 'picpay-empresas': '#203226', 'picpay-platinum': '#0ed37f', 'recargapay-platinum': '#516a81',
+  'revolut-standard': '#411f6b', 'rico-virtual': '#5f1a32', 'rico-visa': '#303f87', 'safra-infinite': '#0e0e0f', 'santander-elite': '#403f41',
+  'santander-free': '#000000', 'santander-sx': '#e2231a', 'santander-unique': '#2d2824', 'sicoob-classico': '#00b09b', 'sicoob-debito': '#7fbc03',
+  'sicoob-gold': '#bb9a3c', 'sicoob-merith': '#050506', 'sicoob-platinum': '#747475', 'sicredi-black': '#060606', 'sicredi-gold': '#cab06f',
+  'sicredi-internacional': '#41ad3e', 'sicredi-platinum': '#989e95', 'wise-debito': 'transparent', 'xp-infinite': '#1a1a19', 'xp-one': '#d5d5d6',
 };
 
 let artes = null;
@@ -185,12 +209,12 @@ function desenhoDoCartao(banco, c, d, dono) {
 
 /** A cor de cada marca, a mesma do fundo do logo oficial: assim ele entra no cartão sem caixa em volta. */
 const COR_MARCA = {
-  '99pay': '#ffdd00', infinitepay: '#171527', bv: '#2139d1', safra: '#00003c', daycoval: '#001c55', sofisa: '#01a88f', mercantil: '#1425ff',
+  '99pay': '#ffdd00', infinitepay: '#171527', safra: '#00003c', daycoval: '#001c55', sofisa: '#01a88f', mercantil: '#1425ff',
   crefisa: '#00537e', bs2: '#1226aa', parana: '#2b62ff', bari: '#101010', senff: '#2c356e', tribanco: '#054375', digimais: '#161a3d',
-  semear: '#ffffff', omni: '#f2741a', brb: '#000000', banestes: '#004b8d', banese: '#256236', banpara: '#ea1c24', basa: '#ffffff', bnb: '#a71a3c',
-  unicred: '#958146', cresol: '#ffffff', ailos: '#ffffff', sisprime: '#0a3371', recargapay: '#ffffff', magalupay: '#0187ff', ifood: '#b5004c',
-  shopee: '#ee4d2d', ngcash: '#000000', wise: '#9fe870', mb: '#e8550c', stone: '#ffffff', cora: '#fe3e6d', sumup: '#000000', efi: '#f37020',
-  asaas: '#0038e5', pagueveloz: '#e8006f', carrefour: '#1d5bc6', atacadao: '#f87501', casasbahia: '#ffffff', midway: '#00595b', realize: '#000000',
+  semear: '#ffffff', omni: '#f2741a', banestes: '#004b8d', banese: '#256236', banpara: '#ea1c24', basa: '#ffffff', bnb: '#a71a3c',
+  unicred: '#958146', ailos: '#ffffff', sisprime: '#0a3371', ifood: '#b5004c',
+  shopee: '#ee4d2d', ngcash: '#000000', mb: '#e8550c', stone: '#ffffff', cora: '#fe3e6d', sumup: '#000000', efi: '#f37020',
+  asaas: '#0038e5', pagueveloz: '#e8006f', atacadao: '#f87501', casasbahia: '#ffffff', midway: '#00595b', realize: '#000000',
   pefisa: '#010035', credsystem: '#00b2de', genial: '#00209e', agora: '#01464d', warren: '#d9835d',
 };
 /** Fundo liso na cor da marca, com a letra que se lê nela. Casas Bahia: branco com a faixa azul no terço de baixo. */
