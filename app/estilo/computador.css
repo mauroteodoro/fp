@@ -251,7 +251,7 @@
   .com-barra .analise:has(.ana-balanco) .ana-bloco--graf { grid-row: 5 / span 2; }
   .com-barra .analise .ana-bloco:is(:has(.ana-maiores), :has(> .ana-bloco__topo)) { grid-column: 8 / -1; }
   .com-barra .analise:not(:has(.ana-bloco--graf)) .ana-bloco:has(> .ana-bloco__topo) { grid-column: 1 / -1; }
-  .com-barra .ana-bloco--graf:has(.ana-rosca) { display: grid; grid-template-columns: 240px minmax(0, 1fr); align-items: center; align-content: start; gap: 32px; }
+  .com-barra .ana-bloco--graf:has(.ana-rosca) { display: grid; grid-template-columns: clamp(180px, 16vw, 240px) minmax(0, 1fr); align-items: center; align-content: start; gap: 28px; }
   .com-barra .ana-rosca { margin: 0; }
   .com-barra .ana-colunas { height: 240px; }
   .com-barra .ana-col__barras i { width: 12px; }

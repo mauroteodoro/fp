@@ -54,7 +54,7 @@ let pedidoDeSenha = 0; // o link de senha nova: um por minuto
 
 /** Cada jeito da mesma tela. A senha nova pede `new-password` para o celular sugerir uma forte. */
 const MODOS = {
-  inicio: { titulo: 'Crie sua conta', recado: 'Suas finanças, no rumo certo.' },
+  inicio: { titulo: 'Crie sua conta', recado: '' },
   criar: { titulo: 'Crie sua conta', recado: 'Leva menos de um minuto.', botao: 'Criar conta', andando: 'Criando…' },
   entrar: { titulo: 'Entrar', recado: 'Bom ter você de volta.', botao: 'Entrar', andando: 'Entrando…' },
 };

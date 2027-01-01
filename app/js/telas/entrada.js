@@ -49,16 +49,15 @@ const DETALHE = { hora: 'Com 10 horas extras', ferias: '20 dias, com 1/3', decim
 // O app dentro do celular copia o de verdade (cabecalho.js, painel.js, extrato.js,
 // barra-telas em main.js), com pessoa e valores inventados: mudou lá, muda aqui.
 const ROSTO = seguro('<svg class="app-rosto" viewBox="0 0 40 40"><rect width="40" height="40" fill="#CFE0D6"/><path d="M11 20c-1-10 3-14 9-14s10 4 9 14l1 8H10z" fill="#4A3228"/><path d="M5 42c0-9 6-12 15-12s15 3 15 12z" fill="#2F7D5B"/><path d="M16.500 25h7v7a3.500 3.500 0 0 1-7 0z" fill="#D9A07C"/><ellipse cx="20" cy="19" rx="6.600" ry="8" fill="#E8B793"/><path d="M13 19c0-6 3-8 6-8 2 3 6 4 8 4v4c1-8-2-11-7-11s-8 3-7 11z" fill="#4A3228"/><path d="M17.300 22.300q2.700 2.300 5.400 0" fill="none" stroke="#9A5B45" stroke-width=".9" stroke-linecap="round"/></svg>');
-const ABAS = [['carteira', 'banco', 'Carteira'], ['extrato', 'movimentos', 'Extrato'], ['novo'], ['simulador', 'dinheiro', 'Simulador'], ['mais', 'grade', 'Mais']];
+const ABAS = [['carteira', 'carteira', 'Carteira'], ['extrato', 'movimentos', 'Extrato'], ['novo'], ['simulador', 'calculadora', 'Simulador'], ['mais', 'grade', 'Mais']];
 /** O que se abre por Mais tem a seta de voltar ao lado do título. */
 const tituloNoApp = (titulo, aba) => html`<h2>${aba === 'mais' ? html`<i>${icone('voltar', 18)}</i>` : ''}${titulo}</h2>`;
 const comoNoApp = (titulo, aba, corpo) => html`<div class="app">
   <div class="app__topo">${ROSTO}<b>Olá, Isa!</b><i>${icone('busca', 18)}</i><i>${icone('olho', 18)}</i><span><em>${icone('sol', 16)}</em><em>${icone('lua', 16)}</em></span></div>
   ${titulo ? tituloNoApp(titulo, aba) : ''}${corpo}
-  <div class="app__abas">${ABAS.map(([id, ic, nome]) => (id === 'novo' ? html`<em>${icone('mais', 26)}</em>` : html`<span class="${id === aba ? 'agora' : ''}">${icone(id === aba && ['banco', 'movimentos', 'dinheiro'].includes(ic) ? `${ic}Cheio` : ic, 22)}${nome}</span>`))}</div></div>`;
+  <div class="app__abas">${ABAS.map(([id, ic, nome]) => (id === 'novo' ? html`<em>${icone('mais', 26)}</em>` : html`<span class="${id === aba ? 'agora' : ''}">${icone(ic, 22)}${nome}</span>`))}</div></div>`;
 /** A janela que sobe por cima da Carteira, com o X, como no app. */
 const janelaNoApp = (titulo, corpo) => html`${comoNoApp('Carteira', 'carteira', '')}<div class="app-janela"><header><b>${titulo}</b><i>${icone('fechar', 18)}</i></header>${corpo}</div>`;
-const bancoNoApp = (id, nome, v) => html`<li>${selo(id)}<small>${nome}</small><b>R$ ${v}</b></li>`;
 
 // sem `id` é uma loja sem logo: fica o ícone da categoria, como no app. Entrada e transferência entre contas também
 const noExtrato = ([id, nome, onde, v, tipo = 'saida', dia = '13', semana = 'sex']) => html`<li class="${tipo === 'entrada' ? 'entrou' : tipo === 'nova' ? 'ent-nova' : tipo === 'apagar' ? 'a-pagar' : tipo}"><i>${tipo === 'entrada' ? icone('entrada', 18) : id ? logoDaEmpresa(id) : icone(tipo === 'transf' ? 'repetir' : 'l-utensils', 18)}<small><b>${dia}</b> ${semana}</small></i><span><b>${nome}</b><small>${onde}</small></span><span><b>${tipo === 'entrada' ? '+' : tipo === 'transf' ? '' : '−'}R$ ${v}</b><em>${tipo === 'apagar' ? '' : icone('pagar', 12)}${tipo === 'entrada' ? 'Recebido' : tipo === 'transf' ? 'Feita' : tipo === 'apagar' ? 'A pagar' : 'Pago'}</em></span></li>`;
@@ -99,10 +98,10 @@ const doMes = ({ nome, sobra, soma, antes }) => html`<b>${sobra < 0 ? `Em ${NOME
 const PASSOS = [
   { id: 'oi', titulo: ['Seu dinheiro', 'com rumo'], texto: 'Veja para que serve cada parte do app. É rapidinho.' },
   { id: 'saldo', titulo: ['Quanto dá', 'para gastar?'], texto: html`A <b>Carteira</b> soma os seus bancos e diz quanto você pode gastar.`, como: ['grade', html`Para começar: <b>Mais → Contas</b>`],
-    tela: () => comoNoApp('Carteira', 'carteira', html`<div class="app-hoje"><small>Você tem hoje</small><strong>R$ 6.710<small>,30</small></strong>
-      <div><span><small>Livre</small><b>R$ 4.010,30</b></span><span><small>Guardado</small><b>R$ 2.700,00</b></span>${icone('seta', 16)}</div></div>
-      <ul class="app-bancos">${bancoNoApp('itau', 'Itaú', '2.830,30')}${bancoNoApp('nubank', 'Nubank', '1.180,00')}${bancoNoApp('mp', 'Mercado Pago', '2.700,00')}${bancoNoApp('inter', 'Inter', '0,00')}</ul>`),
-    solto: () => html`<div class="ent-cartao ent-gastar"><i>${icone('pagar', 20)}</i><span><small>Pode gastar</small><b>R$ 640,00</b></span></div>` },
+    tela: () => comoNoApp('', 'carteira', html`<div class="app-pode"><span>Pode gastar</span><strong>R$ 640<small>,00</small></strong><small>R$ 26,66 por dia até 06/04</small></div>
+      <h3>Fique de olho</h3><ul class="app-olho">${[['Fatura', '9 dias', 1, 'Nubank', '318,40'], ['Fatura', '12 dias', 0, 'Itaú', '842,30']].map(([tipo, quando, i, nome, v]) => html`<li><div><em>${tipo}</em><em>${quando}</em>${plastico(CARTOES[i], i)}</div><p><b>${nome}</b>: R$ ${v}. Seu dinheiro cobre.</p></li>`)}</ul>
+      <h3>Gastos recentes</h3><ul class="app-recentes"><li>${logoDaEmpresa('ifood')}<span>iFood<small>Ontem</small></span><b>R$ 32,90</b></li></ul>`),
+    solto: () => html`<div class="ent-cartao ent-gastar"><i>${icone('pagar', 20)}</i><span><small>Todas as contas têm dinheiro</small><b>Pode gastar R$ 640</b></span></div>` },
   { id: 'logos', titulo: ['Seus bancos', 'e suas lojas'], texto: `Suas contas e compras aparecem com o logo certo. O Vard já conhece ${QUANTOS_BANCOS} bancos e ${COM_LOGO.size} lojas e serviços.`, como: ['movimentos', html`Na aba <b>Extrato</b>`],
     tela: () => comoNoApp('Extrato', 'extrato', html`<div class="app-rolo"><ul class="app-extrato" data-rolo>${MOVIMENTOS.map(noExtrato)}</ul></div>`),
     solto: () => html`<div class="ent-cartao ent-logos" aria-hidden="true"><p><span><b>${QUANTOS_BANCOS}</b> bancos</span><span><b>${COM_LOGO.size}</b> lojas e serviços</span></p><div>${[...LOGOS, ...LOGOS].map((id) => selo(id))}</div></div>` },
@@ -116,7 +115,7 @@ const PASSOS = [
     solto: () => html`<div class="ent-falar"><button type="button" class="ent-mic" data-falar-demo aria-label="Ouvir um exemplo">${icone('microfone', 30)}</button>${TOQUE}</div>
       <dl class="ent-cartao ent-recibo">${[['Descrição', 'Geladeira Brastemp'], ['Valor', 'R$ 4.000,00'], ['Pagamento', '10x de R$ 400,00'], ['Cartão', 'Crédito Itaú'], ['Categoria', 'Casa'], ['Subcategoria', 'Eletrodomésticos'], ['Observação', 'É pra casa nova']].map(([t, v], i) => html`<div style="--i:${i}"><dt>${t}</dt><dd>${v}</dd></div>`)}</dl>` },
   { id: 'banco', titulo: ['O banco avisou?', 'É só confirmar'], texto: 'No iPhone, a compra chega preenchida. O Vard não pede a senha do banco.', como: ['sino', html`Só no iPhone: <b>Mais → Ajustes → Notificações do banco</b>`],
-    tela: () => html`<div class="ent-trava"><small>sexta-feira, 13 de março</small><strong>9:41</strong></div>
+    tela: () => html`<div class="ent-trava"><small>sexta-feira, 13 de março</small><strong>10:26</strong></div>
       <div class="ent-extrato">${comoNoApp('Extrato', 'extrato', html`<ul class="app-extrato">${[['ifood', 'iFood', 'Alimentação · Nubank', '32,90', 'nova'], ['uber', 'Uber', 'Transporte · Nubank', '18,40'], MOVIMENTOS[0]].map(noExtrato)}</ul>`)}</div>`,
     solto: () => html`<div class="ent-cartao ent-aviso">${selo('nubank')}<span><b>Compra de R$ 32,90</b><small>iFood, no débito</small></span>
       <button type="button" class="botao botao--p" data-lancar-demo><span class="rot">Lançar</span></button>${TOQUE}</div>` },
@@ -253,7 +252,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
   const caber = () => {
     const p = passos[n], tela = p.tela && q(`[data-tela=${p.id}]`);
     if (!tela) return;
-    const itens = [...tela.querySelectorAll('.app-bancos li, .app-datas li, .app-meses li, .app-sobras li')];
+    const itens = [...tela.querySelectorAll('.app-olho li, .app-recentes li, .app-datas li, .app-meses li, .app-sobras li')];
     tela.style.removeProperty('--p');
     itens.forEach((li) => li.style.removeProperty('visibility'));
     const solto = q(`[data-solto=${p.id}]`), fone = q('.ent__fone');
