@@ -5,9 +5,9 @@
 .avatar--g { width: 60px; height: 60px; font-size: 21px; }
 .avatar--gg { width: 96px; height: 96px; font-size: 32px; }
 
-.per-pessoa { width: calc(100% + 24px); margin: 0 -12px; padding: 10px 12px; display: flex; align-items: center; gap: 16px; text-align: left; border-radius: 16px; -webkit-tap-highlight-color: transparent; }
+.per-pessoa { width: calc(100% + 24px); margin: 0 -12px; padding: 10px 12px; display: flex; align-items: center; gap: 16px; text-align: left; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
 .per-pessoa > span:nth-child(2) { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.per-pessoa b { font-size: 19px; font-weight: 500; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.per-pessoa b { font-size: 19px; font-weight: 400; letter-spacing: 0; overflow-wrap: anywhere; }
 .per-pessoa small { font-size: 13.5px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; }
 .per-pessoa small.per-editar { color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
 .per-pessoa > .ic, .per-linha > .ic:last-child { flex: none; color: var(--texto-3); }
@@ -19,7 +19,7 @@
 .per-bloco { margin-top: var(--vao-secao); }
 .per-lista { list-style: none; }
 .per-lista li { border-bottom: 1px solid var(--borda); }
-.per-linha { width: calc(100% + 24px); margin: 0 -12px; min-height: 54px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15.5px; border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.per-linha { width: calc(100% + 24px); margin: 0 -12px; min-height: 54px; padding: 10px 12px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 15.5px; border-radius: 10px; -webkit-tap-highlight-color: transparent; }
 .per-lista li.per-linha { border-radius: 0; width: 100%; margin: 0; padding: 10px 0; }
 .per-linha > svg:first-child { flex: none; }
 .per-linha > span { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
@@ -39,11 +39,11 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 
 /* Primeira vez: tudo escurece e só o convite fica em destaque */
 .per-foco { position: fixed; inset: 0; z-index: 38; display: grid; place-items: center; padding: 24px; background: rgba(0,0,0,.8); animation: aparecer-fundo .25s ease; }
-.per-foco__cartao { width: min(100%, 360px); display: grid; gap: var(--vao); padding: 24px 20px 16px; text-align: center; border-radius: 24px; background: var(--folha); color: var(--texto); }
-.per-foco__cartao p { font-size: 18px; line-height: 1.4; font-weight: 500; }
+.per-foco__cartao { width: min(100%, 360px); display: grid; gap: var(--vao); padding: 24px 20px 16px; text-align: center; border-radius: 14px; background: var(--folha); color: var(--texto); }
+.per-foco__cartao p { font-size: 18px; line-height: 1.4; font-weight: 400; }
 
 /* Fim da configuração inicial: o resto escurece e os descontos pulsam duas vezes */
-.per-luz { position: fixed; z-index: 38; border-radius: 24px; pointer-events: none; box-shadow: 0 0 0 200vmax rgba(0,0,0,.72); animation: per-luz 3s ease both; }
+.per-luz { position: fixed; z-index: 38; border-radius: 14px; pointer-events: none; box-shadow: 0 0 0 200vmax rgba(0,0,0,.72); animation: per-luz 3s ease both; }
 .per-luz::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 2px solid var(--texto); animation: per-pulsa .95s .4s ease-in-out 2 both; }
 @keyframes per-luz { 0%, 100% { opacity: 0; } 13%, 82% { opacity: 1; } }
 @keyframes per-pulsa { 0%, 100% { opacity: 0; transform: scale(1); } 50% { opacity: 1; transform: scale(1.015); } }
@@ -54,10 +54,10 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 .folha-fundo--passos .folha { --folha: #1B1B1B; --campo: #2A2A2A; }
 [data-tema="claro"] .folha-fundo--passos .folha { --folha: #E9E6DF; --campo: #FFFFFF; background: var(--folha); }
 .folha-fundo--passos .campo > :is(select, input), .folha-fundo--passos .campo__caixa, .folha-fundo--passos .valor-campo, .folha-fundo--passos .interruptor { background-color: var(--campo); border: 1px solid var(--borda-forte); }
-.folha-fundo--passos .valor-campo, .folha-fundo--passos .interruptor { border-radius: 16px; padding: 12px 14px; }
+.folha-fundo--passos .valor-campo, .folha-fundo--passos .interruptor { border-radius: 10px; padding: 12px 14px; }
 .folha-fundo--passos .campo__caixa--direto { height: 60px; gap: 10px; }
 .folha-fundo--passos .campo__caixa--direto small { font-size: 16px; }
-.folha-fundo--passos .campo__caixa--direto input { font-size: 24px; line-height: 32px; font-weight: 500; caret-color: var(--texto); }
+.folha-fundo--passos .campo__caixa--direto input { font-size: 24px; line-height: 32px; font-weight: 400; caret-color: var(--texto); }
 .campo__caixa--direto input:focus::placeholder { color: transparent; } /* o cursor não encosta no 0,00 */
 .folha-fundo--passos .campo > span:first-child { font-weight: 600; color: var(--texto); }
 
@@ -65,7 +65,7 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 .per-foto { display: grid; justify-items: center; gap: 12px; padding: 6px 0; }
 .per-foto__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .per-foto__ver { display: grid; border-radius: 50%; }
-.visor--foto img { width: min(100vw - 32px, 100dvh - 154px, 440px); aspect-ratio: 1; object-fit: cover; border-radius: 24px; }
+.visor--foto img { width: min(100vw - 32px, 100dvh - 154px, 440px); aspect-ratio: 1; object-fit: cover; border-radius: 14px; }
 .per-sub { padding-left: 14px; border-left: 2px solid var(--borda-forte); }
 .per-historia { list-style: none; font-size: 13.5px; color: var(--texto-2); }
 .per-historia li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; }
@@ -93,7 +93,7 @@ button.per-linha:active, .per-pessoa:active { background: var(--sutil-forte); }
 
 /* Como a pessoa trabalha: duas opções grandes */
 .per-regimes { display: grid; gap: 10px; }
-.per-regime { position: relative; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 14px 16px; border-radius: 18px; background: var(--campo); border: 1px solid var(--borda-forte); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.per-regime { position: relative; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 14px 16px; border-radius: 12px; background: var(--campo); border: 1px solid var(--borda-forte); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .per-regime input { position: absolute; opacity: 0; pointer-events: none; }
 .per-regime > span { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .per-regime b { font-size: 16px; font-weight: 500; }

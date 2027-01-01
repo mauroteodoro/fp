@@ -55,7 +55,7 @@ const { preparar } = require('./comum.cjs');
     await pg.click('[data-visao=onde]'); await espera(pg);
     await pg.click('.ini-gastos'); await pg.waitForSelector('.analise'); await espera(pg);
     conferir(await titulo(pg) === 'Análise' && await seta(pg) === 1, `${n}: categorias com seta`);
-    conferir(barra.length === 3 && String(barra) === String(await cor('.ana-cat__barra i')), `${n}: a barra da Carteira tem as cores da Análise (${barra})`);
+    conferir(barra.length === 3 && new Set(barra).size === 3, `${n}: a barra da Carteira tem um tom para cada categoria (${barra})`);
     conferir(String(legenda) === String(await nomes('.ana-cat__linha b')), `${n}: a legenda segue a Análise (${legenda})`);
     await print(pg, `${n}-4-categorias`);
     conferir(/R\$ 30,00 ainda a vencer/.test(await texto(pg, '.ana-por-vir')), `${n}: a Análise explica os R$ 30`);

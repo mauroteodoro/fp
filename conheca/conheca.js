@@ -42,8 +42,8 @@ const mostrar = (n) => {
 mostrar(0);
 passos.forEach((p, i) => aoVer(p, (dentro) => dentro && mostrar(i), { margem: '-49% 0px -49% 0px', parte: 0, sempre: true }));
 
-// ---------- rolagem: o celular do começo se endireita e as serras andam em ritmos diferentes ----------
-const heroi = $('.heroi'), giro = $('[data-giro]'), fundos = $$('[data-fundo]'), escuros = $$('[data-escuro]');
+// ---------- rolagem: o celular do começo sobe um pouco mais devagar que a página ----------
+const heroi = $('.heroi'), giro = $('[data-giro]'), escuros = $$('[data-escuro]');
 let pedido = 0;
 function aoRolar() {
   pedido = 0;
@@ -51,9 +51,7 @@ function aoRolar() {
   raiz.classList.toggle('rolou', y > 24);
   raiz.classList.toggle('no-escuro', escuros.some((s) => { const r = s.getBoundingClientRect(); return r.top < 34 && r.bottom > 34; }));
   if (parado || y > heroi.offsetHeight) return;
-  const p = Math.min(1, y / (heroi.offsetHeight * 0.5));
-  giro.style.transform = `translate3d(0,${-y * 0.12}px,0) rotateX(${(1 - p) * 16}deg)`;
-  for (const f of fundos) f.style.transform = `translate3d(0,${y * f.dataset.fundo}px,0)`;
+  giro.style.transform = `translate3d(0,${y * 0.1}px,0)`;
 }
 addEventListener('scroll', () => { pedido ||= requestAnimationFrame(aoRolar); }, { passive: true });
 aoRolar();

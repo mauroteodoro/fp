@@ -83,7 +83,7 @@ const { preparar } = require('./comum.cjs');
     t.conferir(await barra() === antes, `${tema}: a barra mudou sozinha depois da cena`);
     t.conferir(await pg.evaluate(() => [...document.querySelectorAll('#norte *')].every((e) => e.style.opacity !== '0')), `${tema}: sobrou algo escondido`);
     await pg.mouse.wheel(0, 300); await pg.waitForTimeout(500);
-    t.conferir(/blur/.test(await barra()), `${tema}: o vidro da barra não voltou ao mexer`);
+    t.conferir(await barra() === antes, `${tema}: a barra mudou de cor ao mexer`);
     await ctx.close();
   }
   await t.terminar();

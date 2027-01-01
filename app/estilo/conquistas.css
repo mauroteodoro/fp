@@ -4,38 +4,38 @@
 .cq-bloco { display: grid; gap: var(--vao); }
 .cq-bloco .cat-sub { margin: 0; }
 .cq-bloco .cat-sub small { margin-left: 6px; font-size: 14px; font-weight: 400; color: var(--texto-2); }
-.cq-dobra { padding: 0 16px; border-radius: 24px; background: var(--cartao); }
+.cq-dobra { padding: 0 16px; border-radius: 14px; background: var(--cartao); }
 .cq-dobra > .dobra { border-bottom: 0; }
 .cq-dobra :is(.cq-origem, .cq-degraus) { padding-inline: 0; }
 .cq-nota { font-size: 13.5px; line-height: 1.45; color: var(--texto-2); }
 .cq-barra { display: block; height: 6px; border-radius: 6px; overflow: hidden; background: var(--sutil-forte); }
 .cq-barra i { display: block; height: 100%; border-radius: inherit; background: var(--ganho); }
 
-.cq-nivel { display: flex; align-items: center; gap: 20px; padding: 20px 18px; border-radius: 28px; background: #24211D; color: #F6F3EC; }
+.cq-nivel { display: flex; align-items: center; gap: 20px; padding: 20px 18px; border-radius: 16px; background: #121314; color: #FFFFFF; }
 [data-tema="escuro"] .cq-nivel { background: var(--cartao); }
 .cq-nivel > div { flex: 1; min-width: 0; display: grid; gap: 6px; }
-.cq-nivel h2 { font-size: 20px; font-weight: 600; line-height: 1.2; }
+.cq-nivel h2 { font-size: 20px; font-weight: 400; line-height: 1.2; }
 .cq-nivel p { font-size: 15px; }
 .cq-nivel .cq-barra { height: 8px; margin: 4px 0; background: rgba(255,255,255,.16); }
 .cq-nivel .cq-barra i { background: #63DCA2; }
 .cq-nivel small { font-size: 13px; line-height: 1.4; }
 .cq-nivel > div small { color: rgba(246,243,236,.74); }
 
-.cq-origem, .cq-desafios, .cq-degraus { list-style: none; display: grid; padding: 4px 16px; border-radius: 24px; background: var(--cartao); }
+.cq-origem, .cq-desafios, .cq-degraus { list-style: none; display: grid; padding: 4px 16px; border-radius: 14px; background: var(--cartao); }
 .cq-origem li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 12px; padding: 14px 0; }
 .cq-origem li + li, .cq-desafios li + li { border-top: 1px solid var(--borda); }
 .cq-origem li > span:first-child, .cq-desafios li > span:nth-child(2) { display: grid; gap: 2px; min-width: 0; }
 .cq-origem b, .cq-desafios b { font-size: 15px; font-weight: 500; }
 .cq-origem small, .cq-desafios small { font-size: 13px; color: var(--texto-2); }
-.cq-origem strong { font-size: 18px; font-weight: 600; }
+.cq-origem strong { font-size: 18px; font-weight: 400; }
 .cq-origem .cq-barra { grid-column: 1 / -1; }
 .cq-origem .cq-barra i { background: #D9A23C; }
 
 .cq-desafios li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 14px 0; }
-.cq-desafios__ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; background: var(--sutil-forte); }
+.cq-desafios__ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--sutil-forte); }
 .cq-desafios__anda { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 
-.cq-medalhas { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 8px; padding: 22px 8px; border-radius: 24px; background: var(--cartao); }
+.cq-medalhas { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 8px; padding: 22px 8px; border-radius: 14px; background: var(--cartao); }
 .cq-medalhas li { display: grid; justify-items: center; align-content: start; gap: 3px; min-width: 0; text-align: center; }
 .cq-medalhas .med { margin-bottom: 9px; }
 .cq-medalhas li > b { font-size: 13.5px; font-weight: 500; line-height: 1.25; }
@@ -57,9 +57,9 @@
 .med--g { --lado: 104px; }
 .med--bronze { --m1: #FFE0C6; --m2: #D08A56; --m3: #7D421D; --m4: #EBB185; --traco: #4A2009; --claro: rgba(255,228,206,.7); }
 .med--prata { --m1: #FFFFFF; --m2: #C3C7CC; --m3: #7C8289; --m4: #E9ECEF; --traco: #3B4046; --claro: rgba(255,255,255,.85); }
-.med--onix { --m1: #CFC6B4; --m2: #575047; --m3: #1D1A16; --m4: #7D7466; --traco: #F6E9CB; --claro: rgba(0,0,0,.45); }
-.med--fosca { --m1: #E4E0D8; --m2: #D3CEC4; --m3: #BBB5A9; --m4: #DDD8CF; --traco: #6B665C; --claro: rgba(255,255,255,.6); }
-[data-tema="escuro"] .med--fosca { --m1: #45423E; --m2: #393632; --m3: #2A2825; --m4: #403D38; --traco: #A7A198; --claro: rgba(0,0,0,.35); }
+.med--onix { --m1: #CFC6B4; --m2: #575047; --m3: #121314; --m4: #7D7466; --traco: #F6E9CB; --claro: rgba(0,0,0,.45); }
+.med--fosca { --m1: #E3E4E8; --m2: #D2D3D8; --m3: #B7B9C0; --m4: #DBDCE1; --traco: #686A71; --claro: rgba(255,255,255,.6); }
+[data-tema="escuro"] .med--fosca { --m1: #414348; --m2: #35373B; --m3: #27282B; --m4: #3C3E43; --traco: #A1A3AA; --claro: rgba(0,0,0,.35); }
 .med__giro { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; transform: none; transition: transform .95s cubic-bezier(.3, 1.35, .45, 1); animation: med-balanco 5.6s calc(var(--atraso) * -2.3) ease-in-out infinite alternate; }
 /* parada, fica de frente e redonda, e só balança de leve: mais que isso, numa olhada rápida ela parece oval (`rotate` soma com a virada do toque, que é `transform`) */
 @keyframes med-balanco { from { rotate: y -8deg; } to { rotate: y 8deg; } }
@@ -73,7 +73,7 @@
 .med__face::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: repeating-conic-gradient(rgba(0,0,0,.2) 0 2.5deg, transparent 2.5deg 6deg); -webkit-mask: radial-gradient(closest-side, transparent 91%, #000 92%); mask: radial-gradient(closest-side, transparent 91%, #000 92%); }
 .med__campo { position: relative; width: 78%; height: 78%; display: grid; place-content: center; justify-items: center; gap: 1px; border-radius: 50%; color: var(--traco); background: linear-gradient(150deg, var(--m3) -20%, var(--m2) 35%, var(--m4) 75%, var(--m1) 115%); box-shadow: inset 0 2px 4px rgba(0,0,0,.34), inset 0 -1px 2px var(--claro), 0 1px 0 var(--claro); line-height: 1.1; }
 .med__campo .ic { filter: drop-shadow(0 1px 0 var(--claro)); stroke-width: 1.9; }
-.med--g .med__campo b { font-size: 34px; font-weight: 700; line-height: 1; }
+.med--g .med__campo b { font-size: 34px; font-weight: 300; line-height: 1; }
 .med__campo b { font-size: 14.5px; font-weight: 700; text-shadow: 0 1px 0 var(--claro); }
 .med__campo small { font-size: 12px; font-weight: 600; text-shadow: 0 1px 0 var(--claro); }
 .med--g .med__face--verso b { font-size: 22px; }

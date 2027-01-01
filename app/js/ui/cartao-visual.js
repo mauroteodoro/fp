@@ -231,6 +231,13 @@ const nomeEscrito = (banco, c, conta) => (banco !== 'outros' ? BANCOS[banco]?.no
 /** O banco do cartão: o da conta ligada a ele ou, sem conta, o que ficou gravado no cartão. */
 export const bancoDoCartao = (c, conta) => (conta ? bancoValido(conta) : BANCOS[c.banco] ? c.banco : 'outros');
 
+/** O fundo da capa de um cartão (telas/painel-olho.js): a cor dele, mais escura embaixo. */
+export function fundoDoCartao(c, conta) {
+  const banco = bancoDoCartao(c, conta), d = detalhesDe(banco, c.estilo, c.tipo);
+  const cor = (d.arte && BASES[`${banco}-${d.arte}`]) || (COR_MARCA[banco] && naCorDaMarca(banco).match(/#[0-9a-f]{6}/i)?.[0]) || '#3b404b';
+  return `radial-gradient(circle at 30% 15%,rgba(255,255,255,.16),transparent 55%),linear-gradient(160deg,rgba(0,0,0,.28),rgba(0,0,0,.66)),${cor === 'transparent' ? '#9fe870' : cor}`;
+}
+
 /** O cartão desenhado, em pé ou deitado como o de verdade. */
 export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = {}) {
   const banco = bancoDoCartao(c, conta);

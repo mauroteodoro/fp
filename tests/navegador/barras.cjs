@@ -66,11 +66,11 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
         const b = document.querySelector('.barra-telas').getBoundingClientRect();
         const c = document.querySelector('.barra-telas__novo').getBoundingClientRect();
         return { folga: Math.round(innerHeight - b.bottom), lados: Math.round(b.left), inteira: b.bottom <= innerHeight && b.top > 0, meio: Math.round(c.left + c.width / 2 - (b.left + b.right) / 2), rolou: document.body.classList.contains('rolou'),
-          vidro: getComputedStyle(document.querySelector('.cabecalho'), '::before').opacity, filtro: getComputedStyle(document.querySelector('.barra-telas')).backdropFilter };
+          vidro: getComputedStyle(document.querySelector('.cabecalho'), '::before').opacity, fundo: getComputedStyle(document.querySelector('.barra-telas')).backgroundColor };
       });
       let b = await barra();
       conferir(b.inteira && b.folga === 0 && b.lados === 0 && Math.abs(b.meio) <= 1 && !b.rolou, `${tag}: barra errada ${JSON.stringify(b)}`);
-      conferir(/blur/.test(b.filtro), `${tag}: barra sem vidro`);
+      conferir(/^rgb\(/.test(b.fundo), `${tag}: o fundo da barra deixa ver a lista (${b.fundo})`);
       await pg.screenshot({ path: `${saida}/celular-${tag}-inicio.png` });
 
       // Rola para baixo com o dedo: a barra fica; o cabeçalho ganha o vidro.

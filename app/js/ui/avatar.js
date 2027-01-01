@@ -2,6 +2,7 @@
 // Se a imagem não abrir, sobram as iniciais.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
+import { fecharDeLado } from './lado.js';
 
 const iniciais = (nome) => {
   const p = String(nome || '').trim().split(/\s+/).filter(Boolean);
@@ -37,6 +38,7 @@ export function verFoto(dados) {
   };
   const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } else if (e.key === 'Tab') e.preventDefault(); };
   el.addEventListener('click', fechar);
+  fecharDeLado(el, el.querySelector('.visor__meio'), fechar);
   document.addEventListener('keydown', tecla, true);
   document.body.append(el);
   el.querySelector('button').focus({ preventScroll: true });

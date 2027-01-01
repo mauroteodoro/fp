@@ -3,6 +3,7 @@
 import { html, montar, avisar } from './dom.js';
 import { semInternet, faltaInternet } from './rede.js';
 import { icone } from './icones.js';
+import { fecharDeLado } from './lado.js';
 import { aoTocar } from './toque.js';
 import { escolherArquivos } from './arquivos.js';
 import { enviarComprovante, guardadoAqui, miniaturaPronta, lerMiniatura, lerComprovante } from '../dados/anexos.js';
@@ -59,6 +60,7 @@ export function verComprovante(a) {
   const fechar = () => { caixa.classList.add('saindo'); setTimeout(() => { caixa.remove(); if (endereco) URL.revokeObjectURL(endereco); }, 200); document.removeEventListener('keydown', tecla, true); };
   const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } };
   caixa.addEventListener('click', (e) => { if (!e.target.closest('a')) fechar(); });
+  fecharDeLado(caixa, caixa.querySelector('.visor__meio'), fechar);
   document.addEventListener('keydown', tecla, true);
   document.body.append(caixa);
 }

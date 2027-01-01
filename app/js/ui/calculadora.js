@@ -3,6 +3,7 @@
 // Os outros campos de dinheiro usam a máscara de centavos (ui/campos.js).
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
+import { fecharDeLado } from './lado.js';
 import { aoTocar } from './toque.js';
 import { formatarNumero, paraNumero } from '../motor/dinheiro.js';
 import { nova, tecla, resultado, SINAIS } from '../motor/calculadora.js';
@@ -92,6 +93,7 @@ export function abrirCalculadora(campo) {
     if (b) apertar(b.dataset.calc);
   });
   for (const ev of ['touchmove', 'wheel']) el.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+  fecharDeLado(el, el.firstElementChild, fechar);
   addEventListener('keydown', aoTeclar, true);
   document.body.append(el);
   aberta = { el, campo, aoTeclar };

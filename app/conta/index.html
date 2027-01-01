@@ -12,15 +12,15 @@
       var p; try { p = localStorage.getItem('norte:tema'); } catch (e) {}
       if (p !== 'claro' && p !== 'escuro') p = matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
       document.documentElement.dataset.tema = p;
-      var m = document.createElement('meta'); m.name = 'theme-color'; m.content = p === 'claro' ? '#F2EFE8' : '#000000'; document.head.appendChild(m);
+      var m = document.createElement('meta'); m.name = 'theme-color'; m.content = p === 'claro' ? '#FFFFFF' : '#000000'; document.head.appendChild(m);
     })();
   </script>
   <style>
-    html, body { background-color: #F2EFE8; }
+    html, body { background-color: #FFFFFF; }
     html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #000000; }
   </style>
   <title>Vard</title>
-  <link rel="icon" href="../marca/vard.svg?v=12" type="image/svg+xml">
+  <link rel="icon" href="../marca/vard.svg?v=13" type="image/svg+xml">
   <link rel="stylesheet" href="../estilo/tokens.css">
   <link rel="stylesheet" href="../estilo/base.css">
   <link rel="stylesheet" href="../estilo/tema-claro.css">

@@ -7,7 +7,7 @@ const path = require('path');
 const { preparar } = require('../tests/navegador/comum.cjs');
 
 const saida = path.resolve(process.env.SAIDA || path.join(__dirname, '../conheca/telas'));
-const AGORA = new Date('2026-10-16T09:41:00-03:00');
+const AGORA = new Date('2026-10-16T10:26:00-03:00');
 
 const fixas = (dia, meses) => Object.fromEntries(meses.map((m) => [m, `${dia}/${m.slice(4)}/2026`]));
 const ANTES = ['202605', '202606', '202607', '202608', '202609'];
@@ -47,7 +47,7 @@ gasto('Padaria', 18.6, 'Alimentação', 'conta_2', '16/10/2026');
 const noCartao = (descricao, valor, categoria, cartao, compra, vencimento, mais) => gasto(descricao, valor, categoria, cartao === 'cartao_1' ? 'conta_1' : 'conta_2', vencimento, { pago: false, forma: 'credito', cartaoId: cartao, dataLancamento: compra, ...mais });
 noCartao('Tênis', 149.9, 'Compras', 'cartao_1', '08/10/2026', '10/11/2026');
 noCartao('Farmácia', 46.8, 'Saúde', 'cartao_1', '13/10/2026', '10/11/2026');
-noCartao('Presente', 89, 'Compras', 'cartao_2', '03/10/2026', '02/11/2026');
+noCartao('Presente', 89, 'Compras', 'cartao_2', '03/10/2026', '20/10/2026');
 gasto('Geladeira', 219.9, 'Compras', 'conta_1', '28/10/2026', { pago: false, parcelaAtual: 4, totalParcelas: 10 });
 
 const DADOS = {
@@ -61,7 +61,7 @@ const DADOS = {
     ],
     cartoes: [
       { id: 'cartao_1', tipo: 'credito', contaId: 'conta_1', final: '4821', bandeira: 'outra', cor: 'verde', nome: '', apelido: '', estilo: '', fechamento: 3, vencimento: 10, limite: 2500, debitoAutomatico: false },
-      { id: 'cartao_2', tipo: 'credito', contaId: 'conta_2', final: '0937', bandeira: 'outra', cor: 'laranja', nome: '', apelido: '', estilo: '', fechamento: 25, vencimento: 2, limite: 1200, debitoAutomatico: false },
+      { id: 'cartao_2', tipo: 'credito', contaId: 'conta_2', final: '0937', bandeira: 'outra', cor: 'laranja', nome: '', apelido: '', estilo: '', fechamento: 10, vencimento: 20, limite: 1200, debitoAutomatico: false },
     ],
     caixaNotificacoes: 'a'.repeat(32),
     reservaPessoal: { valor: 200 },
@@ -131,7 +131,7 @@ const DADOS = {
   if (!process.env.SO || process.env.SO.split(',').includes('capa')) { // a imagem que aparece quando alguém manda o link
     const { ctx, pg } = await t.abrir({ largura: 1200, altura: 630, entrar: false });
     await pg.goto(pg.url().replace(/app\/.*/, 'conheca/'));
-    await pg.addStyleTag({ content: '.topo nav, .topo .botao, .acoes, .heroi p { display: none } .heroi { height: 630px; min-height: 0 } .heroi__texto { padding-top: 118px } .heroi__fone { top: 262px } .paisagem .marco { bottom: 12.4% }' });
+    await pg.addStyleTag({ content: '.topo nav, .topo .botao, .acoes, .heroi p { display: none } .heroi { height: 630px; min-height: 0 } .heroi__texto { padding-top: 118px } .heroi__fone { top: 300px }' });
     await pg.waitForTimeout(2600);
     await pg.screenshot({ path: path.join(saida, '../capa.jpg'), type: 'jpeg', quality: 84, scale: 'css' });
     await ctx.close();

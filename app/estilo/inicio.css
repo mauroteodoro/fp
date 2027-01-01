@@ -11,11 +11,10 @@
 .revela--sim { opacity: 1; transform: none; transition: opacity .5s var(--suave), transform .5s var(--suave); }
 
 /* Você tem hoje: o primeiro cartão, com o número grande */
-.ini-hoje { padding: 4px 0 0; }
-.ini-heroi { position: relative; overflow: hidden; border-radius: 24px; padding: 18px 20px 22px; background: var(--cartao); color: var(--texto); margin-bottom: var(--vao); }
+.ini-heroi { position: relative; border-radius: 14px; padding: 18px 20px 20px; background: var(--cartao-alto); box-shadow: var(--sombra-cartao); color: var(--texto); margin-bottom: var(--vao); }
 .ini-hoje__topo { display: flex; align-items: center; gap: 6px; font-size: 14px; opacity: .75; }
 .ini-hoje__topo .ext-olho { color: inherit; }
-.ini-hoje__valor { font-size: 42px; font-weight: 500; letter-spacing: -.045em; line-height: 1.1; margin-top: 4px; }
+.ini-hoje__valor { font-size: 36px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin-top: 4px; }
 .ini-hoje__valor .centavos { font-size: 20px; opacity: .65; margin-left: 1px; }
 .ini-hoje__valor.negativo { color: var(--perda); }
 .ini-partes { width: 100%; margin-top: 14px; padding: 12px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 28px; text-align: left; color: inherit; border-top: 1px solid var(--borda-forte); }
@@ -26,13 +25,13 @@
 
 /* Bancos: um quadro por banco; tocar abre as contas e os cofrinhos dele */
 .ini-tiles { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
-.ini-tile { width: 100%; height: 100%; min-height: 112px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 34px auto auto; row-gap: 6px; justify-items: start; align-content: start; text-align: left; border-radius: 22px; background: var(--cartao); border: 0; transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.ini-tile { width: 100%; height: 100%; min-height: 112px; padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 34px auto auto; row-gap: 6px; justify-items: start; align-content: start; text-align: left; border-radius: 14px; background: var(--cartao); border: 0; transition: background .2s; -webkit-tap-highlight-color: transparent; }
 .ini-tile .selo { width: 34px; height: 34px; margin-bottom: 4px; }
 .ini-tile .selo--icone { width: 30px; height: 30px; margin: 2px 2px 6px 0; border-radius: 9px; } /* mesmo tamanho visual dos logos */
 .ini-tiles__longo { grid-column: 1 / -1; }
 .ini-tile small { font-size: 12.5px; color: var(--texto-2); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ini-tile b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-.ini-tile--novo { place-content: center; justify-items: center; grid-template-rows: auto auto; color: var(--texto-2); background: none; border: 1px dashed; border-color: var(--borda-forte); }
+.ini-tile b { font-size: 19px; font-weight: 400; letter-spacing: -.01em; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.ini-tile--novo { place-content: center; justify-items: center; grid-template-rows: auto auto; color: var(--texto-2); background: none; box-shadow: none; border: 1px dashed; border-color: var(--borda-forte); }
 @media (max-width: 385px) { .ini-tile { padding: 14px; } .ini-tile b { font-size: 17px; } }
 @media (max-width: 345px) { .ini-tile { padding: 12px; } .ini-tile b { font-size: 15.5px; } }
 
@@ -41,16 +40,16 @@
 .ini-secao__topo h2 small { font-size: 14px; font-weight: 400; color: var(--texto-2); }
 .ini-setas { display: flex; margin-right: -10px; }
 .ini-setas .ext-mes__seta { width: 40px; height: 40px; }
-.ini-saldos, .ini-faturas, .ini-adiante { list-style: none; padding: 6px 0; border-radius: 24px; background: var(--cartao); }
+.ini-saldos, .ini-faturas, .ini-adiante { list-style: none; padding: 4px 0; border-radius: 14px; background: var(--cartao-alto); box-shadow: var(--sombra-cartao); }
 .ini-saldos li + li, .ini-faturas li + li, .ini-adiante > * + * { border-top: 1px solid var(--borda); }
 .ini-saldo { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 12px; padding: 18px 20px; text-align: left; -webkit-tap-highlight-color: transparent; }
 .ini-saldo__topo { display: grid; gap: 2px; min-width: 0; }
 .ini-saldo__topo b { font-size: 16px; font-weight: 500; }
 .ini-saldo__topo small { font-size: 12.5px; color: var(--texto-2); }
-.ini-saldo__valor { font-size: 18px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+.ini-saldo__valor { font-size: 18px; font-weight: 400; letter-spacing: -.01em; white-space: nowrap; }
 .ini-saldo .ini-meta__barra { grid-column: 1 / -1; }
 .ini-meta__barra--falta i { background: var(--perda); }
-.ini-pergunta { width: 100%; min-height: 56px; margin-top: var(--vao); padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14.5px; border-radius: 24px; background: rgba(var(--atencao-rgb), .1); }
+.ini-pergunta { width: 100%; min-height: 56px; margin-top: var(--vao); padding: 14px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 14.5px; border-radius: 14px; background: rgba(var(--atencao-rgb), .1); }
 .ini-pergunta span { flex: 1; min-width: 0; }
 .ini-pergunta .ic { flex: none; }
 
@@ -59,7 +58,7 @@
 .ini-gastar__texto { flex: 1 1 150px; min-width: 0; display: grid; gap: 3px; }
 .ini-gastar__texto b { font-size: 16px; font-weight: 500; }
 .ini-gastar__texto small { font-size: 12.5px; line-height: 1.35; color: var(--texto-2); }
-.ini-gastar__valor { font-size: 21px; font-weight: 500; letter-spacing: -.03em; white-space: nowrap; color: var(--ganho); }
+.ini-gastar__valor { font-size: 21px; font-weight: 400; letter-spacing: -.02em; white-space: nowrap; color: var(--ganho); }
 .ini-gastar--zero .ini-gastar__valor { color: var(--texto); }
 .ini-gastar--falta .ini-gastar__valor { color: var(--perda); }
 @media (hover: hover) { .ini-tile:hover { background: var(--sutil-forte); } }
@@ -117,7 +116,7 @@
   .ini-conta:hover, .ini-meta:hover, .ini-mes:hover { background: var(--sutil); }
 }
 .ini-conta:active, .ini-meta:active, .ini-mes:active { background: var(--sutil-forte); }
-.ini-conta, .ini-meta, .ini-mes { border-radius: 14px; -webkit-tap-highlight-color: transparent; }
+.ini-conta, .ini-meta, .ini-mes { border-radius: 10px; -webkit-tap-highlight-color: transparent; }
 .ini-conta__texto small { overflow-wrap: anywhere; }
 
 /* Separar mais do que a conta tem: corta e avisa na linha */
@@ -139,7 +138,7 @@
 /* Seções */
 .ini-secao { margin-top: var(--vao-secao); scroll-margin-top: 16px; }
 .ini-secao__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
-.ini-secao__topo h2 { font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.ini-secao__topo h2 { font-size: 18px; font-weight: 400; letter-spacing: 0; }
 .ini-mais { display: inline-flex; align-items: center; gap: 5px; height: 32px; padding: 0 12px 0 9px; border-radius: var(--pilula); font-size: 13.5px; border: 1px solid var(--borda-forte); transition: background .2s; }
 .ini-mais:hover { background: var(--sutil); }
 .ini-nota { margin-top: 12px; font-size: 13px; line-height: 1.45; color: var(--texto-2); }
@@ -192,7 +191,7 @@
 
 /* Escolha do banco no formulário */
 .ini-bancos-op { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.ini-banco-op { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 16px; border: 1px solid var(--borda); background: var(--campo); cursor: pointer; transition: border-color .2s, background .2s; }
+.ini-banco-op { position: relative; display: grid; justify-items: center; gap: 6px; padding: 12px 6px 10px; border-radius: 10px; border: 1px solid var(--borda); background: var(--campo); cursor: pointer; transition: border-color .2s, background .2s; }
 .ini-banco-op input { position: absolute; opacity: 0; pointer-events: none; }
 .ini-banco-op small { font-size: 12px; color: var(--texto-2); text-align: center; }
 .ini-banco-op:has(input:checked) { border-color: var(--tinta); background: var(--sutil-forte); }
@@ -224,7 +223,7 @@
 .ini-escolher__texto small { font-size: 12px; color: var(--texto-2); }
 
 /* Tela Contas */
-.contas__banco { display: grid; gap: 10px; margin-top: var(--vao); padding: 16px; border-radius: 22px; background: var(--cartao); border: 0; }
+.contas__banco { display: grid; gap: 10px; margin-top: var(--vao); padding: 16px; border-radius: 14px; background: var(--cartao); border: 0; }
 .contas__topo { display: flex; align-items: center; gap: 12px; }
 .contas__topo h2 { flex: 1; font-size: 16px; font-weight: 500; }
 .contas__topo b { font-weight: 500; white-space: nowrap; }
@@ -235,16 +234,16 @@
 
 /* Cartões do Painel: lisos e sóbrios. Uma superfície só, sem borda, brilho ou
    sombra; o que separa é o tom do fundo e o respiro. */
-.ini-tile, .ini-vidro { position: relative; border: 0; border-radius: 24px; background: var(--cartao); transition: transform .2s var(--suave), background-color .2s; }
-.ini-tile:active, .ini-vidro:active { transform: scale(.98); }
+.ini-tile, .ini-vidro { position: relative; border: 0; border-radius: 14px; background: var(--cartao-alto); box-shadow: var(--sombra-cartao); }
+.ini-tile:active, .ini-vidro:active { opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .ini-tile, .ini-vidro { transition: none; } }
 /* o convite ao assistente fecha a tela, sem disputar com os números */
 .ini-perguntar { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; margin-top: var(--vao-secao); font-size: 15px; color: var(--texto-2); -webkit-tap-highlight-color: transparent; }
 .ini-resumo { display: grid; gap: var(--vao); }
 /* Gastos: um cartão por vez no celular (no computador, os dois: computador.css) */
-.ini-visoes { display: flex; padding: 3px; border-radius: var(--pilula); background: var(--sutil-forte); }
+.ini-visoes { display: flex; padding: 0; border-radius: var(--pilula); background: var(--sutil-forte); }
 .ini-visoes button { height: 34px; padding: 0 14px; border-radius: var(--pilula); font-size: 13.5px; color: var(--texto-2); transition: background-color .2s, color .2s; -webkit-tap-highlight-color: transparent; }
-.ini-visoes button[aria-pressed=true] { background: var(--tinta); color: var(--sobre-tinta); font-weight: 500; }
+.ini-visoes button[aria-pressed=true] { background: var(--aba); color: var(--forte); font-weight: 600; }
 @media (max-width: 1023px) {
   [data-visao-atual=onde] .ini-linha-mes, [data-visao-atual=ritmo] .ini-gastos { display: none; }
   [data-visao-atual] .ini-vidro { animation: ini-troca .32s var(--suave); }
@@ -254,12 +253,12 @@
 .ini-vidro { width: 100%; min-width: 0; display: grid; align-content: start; gap: 6px; padding: 20px; text-align: left; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .ini-vidro__rotulo { font-size: 14px; color: var(--texto-2); padding-right: 20px; }
 .ini-vidro__seta { position: absolute; top: 16px; right: 16px; color: var(--texto-2); }
-.ini-vidro__total { font-size: 36px; font-weight: 500; letter-spacing: -.04em; line-height: 1.15; white-space: nowrap; }
+.ini-vidro__total { font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
 .ini-vidro__total--p { font-size: 30px; }
 .ini-vidro__total .centavos { font-size: .6em; opacity: .65; }
-.ini-gastos { --fatia-resto: color-mix(in srgb, var(--texto-2) 45%, transparent); }
-.ini-fatias { display: flex; gap: 6px; height: 24px; margin-top: 12px; }
-.ini-fatias i { flex-basis: 0; min-width: 6px; border-radius: 8px; background: var(--cor); }
+.ini-gastos { --tom-1: var(--texto); --tom-2: color-mix(in srgb, var(--texto) 62%, var(--noite)); --tom-3: color-mix(in srgb, var(--texto) 40%, var(--noite)); --tom-4: color-mix(in srgb, var(--texto) 26%, var(--noite)); --fatia-resto: color-mix(in srgb, var(--texto) 18%, var(--noite)); }
+.ini-fatias { display: flex; gap: 4px; height: 24px; margin-top: 12px; }
+.ini-fatias i { flex-basis: 0; min-width: 6px; border-radius: 4px; background: var(--cor); }
 .ini-legenda { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 10px; font-size: 14px; }
 .ini-legenda > span { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .ini-legenda i { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--cor); }
@@ -273,7 +272,7 @@
 .ini-fatura__texto b { font-size: 16px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-fatura__texto small { font-size: 13px; color: var(--texto-2); }
 .ini-fatura__texto small.sai { color: var(--perda); }
-.ini-fatura__valor { flex: none; font-size: 18px; font-weight: 500; letter-spacing: -.02em; white-space: nowrap; }
+.ini-fatura__valor { flex: none; font-size: 18px; font-weight: 400; letter-spacing: -.01em; white-space: nowrap; }
 @media (max-width: 370px) { .ini-vidro__total { font-size: 30px; } .ini-saldo, .ini-fatura, .ini-gastar { padding-inline: 16px; } .ini-fatura { gap: 10px; } .ini-visoes button { padding: 0 11px; } }
 /* Pé do cartão de categorias e o ritmo contra o mês passado */
 .ini-gastos__pe { margin-top: 6px; font-size: 14px; color: var(--texto-2); }
@@ -285,16 +284,16 @@
 .ini-ritmo__legenda i.antes { border: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--texto-2) 0 3px, transparent 3px 6px); }
 .ritmo > .ini-vidro:active { transform: none; }
 .ritmo__nota { padding: 10px 0 4px; }
-@media (max-width: 350px) { .ini-vidro .ini-ritmo__selo { font-size: 11.5px; padding-inline: 6px; white-space: nowrap; letter-spacing: -.01em; } }
+@media (max-width: 350px) { .ini-vidro .ini-ritmo__selo { font-size: 11.5px; padding-inline: 6px; white-space: nowrap; letter-spacing: 0; } }
 
 /* ---------- contas vencendo e fôlego em meses ---------- */
-.ini-aviso { grid-column: 1 / -1; width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; margin-bottom: 12px; border-radius: 20px; text-align: left; border: 1px solid var(--borda-forte); background: var(--campo); }
+.ini-aviso { grid-column: 1 / -1; width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; margin-bottom: 12px; border-radius: 12px; text-align: left; border: 1px solid var(--borda-forte); background: var(--campo); }
 .ini-aviso__ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--tinta); color: var(--sobre-tinta); }
 .ini-aviso--atraso .ini-aviso__ic { background: var(--perda); color: #fff; }
 .ini-aviso__texto { flex: 1; min-width: 0; display: grid; gap: 2px; }
 .ini-aviso__texto b { font-size: 15px; font-weight: 600; color: var(--texto); }
 .ini-aviso__texto small { font-size: 13px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ini-folego { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--borda); font-size: 13.5px; text-align: left; max-width: 100%; }
+.ini-folego { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--borda); font-size: 13.5px; text-align: left; max-width: 100%; }
 .ini-folego b { font-weight: 600; }
 .venc { display: grid; gap: 16px; padding: 0; list-style: none; }
 .venc li { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--borda); }
@@ -304,14 +303,14 @@
 .venc__linha small.sai { color: var(--perda); }
 .venc__acoes { display: flex; gap: 8px; }
 
-/* O "pode gastar" é o herói da Carteira: número grande dentro do anel (31/dez) */
-.ini-gastar.ini-pode { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 4px 4px 20px; text-align: left; container-type: inline-size; }
-.ini-pode__titulo { font-size: 15px; font-weight: 600; color: var(--texto-2); }
-.ini-pode .ini-gastar__valor { margin-top: 2px; font-size: min(64px, 17.5cqw, calc(150cqw / (var(--letras) + 4.5))); font-weight: 600; letter-spacing: -.055em; line-height: 1.1; color: var(--texto); }
-.ini-pode .ini-gastar__valor .centavos { font-size: .45em; }
+/* O "pode gastar" abre a Carteira: um número grande e leve, direto no fundo (01/jan/2027) */
+.ini-gastar.ini-pode { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 6px 0 0; text-align: left; container-type: inline-size; }
+.ini-pode__titulo { font-size: 18px; font-weight: 400; color: var(--texto); }
+.ini-pode .ini-gastar__valor { margin-top: 2px; font-size: min(50px, 15cqw, calc(160cqw / (var(--letras) + 5))); font-weight: 300; letter-spacing: -.01em; line-height: 1.12; color: var(--texto); }
+.ini-pode .ini-gastar__valor .centavos { font-size: .5em; }
 .ini-pode.ini-gastar--falta .ini-gastar__valor { color: var(--perda); }
-.ini-pode__dia { margin-top: 4px; font-size: 16px; line-height: 1.35; color: var(--texto); }
-.ini-pode__parte { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.ini-pode__dia { margin-top: 2px; font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--texto-2); }
+.ini-pode__parte { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; }
 .ini-pode__parte svg { flex: none; width: 40px; height: 40px; fill: none; stroke-width: 3; }
 .ini-pode__parte svg circle { stroke: color-mix(in srgb, var(--texto) 14%, transparent); }
 .ini-pode__parte svg .ini-pode__arco { stroke: var(--marca); }
@@ -320,3 +319,49 @@
 
 .ini-ir-frente { width: 100%; margin-top: 14px; }
 .ini-conta-mes + .suave { margin-top: 12px; line-height: 1.5; }
+
+/* ---------- Fique de olho: a capa com a arte no meio, duas etiquetas e a frase embaixo ---------- */
+.ini-olho + .ini-secao { margin-top: 14px; }
+@media (max-width: 1023px) { .ini-carteira > .extrato__topo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.ini-olho__contas { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--texto-2); -webkit-tap-highlight-color: transparent; }
+.ini-olho__contas b { font-weight: 600; color: var(--texto); }
+.olho-fila { list-style: none; display: flex; gap: 12px; margin: 0 -16px; padding: 2px 16px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
+.olho-fila::-webkit-scrollbar { display: none; }
+.olho-fila > li { flex: 0 0 min(262px, 74vw); scroll-snap-align: start; }
+.olho-fila[data-um] > li { flex-basis: 100%; }
+.olho { width: 100%; height: 100%; display: flex; flex-direction: column; text-align: left; border-radius: 10px; overflow: hidden; background: var(--folha); box-shadow: var(--sombra-cartao); -webkit-tap-highlight-color: transparent; }
+[data-tema="escuro"] .olho { background: var(--cartao); }
+.olho:active, .jogo > :active { opacity: .7; }
+.olho__capa { position: relative; flex: none; height: 136px; display: grid; place-items: center; padding-top: 18px; background: radial-gradient(circle at 30% 15%, #4a4d55, transparent 60%), linear-gradient(160deg, #2b2d33, #131417); }
+.olho__capa .cc { width: 126px; box-shadow: 0 8px 18px rgba(0,0,0,.4); border-radius: var(--canto); }
+.olho__capa .cc--pe { width: 57px; }
+.olho__etq { position: absolute; left: 8px; top: 8px; padding: 4px 8px; border-radius: 5px; background: rgba(0,0,0,.66); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.3; }
+.olho__etq--dir { left: auto; right: 8px; }
+.olho__etq--atraso { background: #D23A2E; }
+.olho__pe { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; }
+.olho__pe :is(.logo-item, .selo) { width: 34px; height: 34px; flex: none; }
+.olho__texto { min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.32; overflow-wrap: anywhere; }
+.olho__texto b { font-weight: 700; }
+
+/* A capa de um lançamento: o logo da loja num quadro, sem tomar conta do cartão */
+.capa { flex: none; display: block; width: 56px; height: 56px; }
+.capa .logo-item { width: 100%; height: 100%; border-radius: 9px; }
+.capa .logo-item img { width: 60%; height: 60%; }
+.capa .logo-item--cheio img { width: 100%; height: 100%; }
+.capa .logo-item .ic { width: 26px; height: 26px; }
+.capa .logo-par { display: block; margin: 10px 8px; }
+.capa--g { width: 60px; height: 60px; }
+.olho__capa .logo-item--sem { background: rgba(255,255,255,.14); }
+.olho__capa .logo-item--sem .logo-item__reserva { color: #fff; }
+
+/* Gastos recentes: o cartão do jogo, com a loja em cima e a categoria embaixo */
+.recentes { list-style: none; display: grid; gap: 12px; }
+.jogo { padding: 0 16px; border-radius: 14px; background: var(--cartao-alto); box-shadow: var(--sombra-cartao); }
+.jogo__alto { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 0; text-align: left; -webkit-tap-highlight-color: transparent; }
+.jogo__nome { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.jogo__nome b { font-size: 18px; font-weight: 400; line-height: 1.25; overflow-wrap: anywhere; }
+.jogo small { font-size: 13px; font-weight: 500; color: var(--texto-2); }
+.jogo__valor { flex: none; font-size: 17px; font-weight: 700; white-space: nowrap; }
+.jogo__pe { display: flex; align-items: center; gap: 14px; padding: 11px 4px 12px; border-top: 1px solid var(--borda); -webkit-tap-highlight-color: transparent; }
+.jogo__pe > span { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.jogo__pe b { font-size: 15.5px; font-weight: 500; }

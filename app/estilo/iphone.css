@@ -144,8 +144,8 @@
 .ip-banner b { font-size: 48px; font-weight: 600; line-height: 60px; }
 .ip-banner small { font-size: 42px; line-height: 60px; opacity: .55; }
 .ip-banner p { grid-column: 2 / 4; font-size: 48px; line-height: 62px; }
-.ip-vard-app { --ip-pagina: #000000; --ip-texto: #F4F1EA; --ip-vlinha: #222; --ip-vfio: #333; --ip-vsub: #55534D; --ip-vganho: #63DCA2; --ip-vverde: rgba(99,220,162,.16); font-family: var(--fonte, inherit); }
-[data-tema="claro"] .ip-vard-app { --ip-pagina: #F1EEE7; --ip-texto: #26231F; --ip-vlinha: #FBFAF7; --ip-vfio: #E6E2D9; --ip-vsub: #BDB8AD; --ip-vganho: #137A4C; --ip-vverde: rgba(19,122,76,.12); }
+.ip-vard-app { --ip-pagina: #000000; --ip-texto: #FFFFFF; --ip-vlinha: #222; --ip-vfio: #333; --ip-vsub: #54565C; --ip-vganho: #63DCA2; --ip-vverde: rgba(99,220,162,.16); font-family: var(--fonte, inherit); }
+[data-tema="claro"] .ip-vard-app { --ip-pagina: #FFFFFF; --ip-texto: #121314; --ip-vlinha: #F4F5F8; --ip-vfio: #DFE0E5; --ip-vsub: #B7B9C0; --ip-vganho: #137A4C; --ip-vverde: rgba(19,122,76,.12); }
 .ip-vbanco { display: block; line-height: 0; zoom: 1.85; }
 .ip-veu { position: absolute; inset: 0; background: rgba(0,0,0,.42); }
 .ip-folha { position: absolute; inset: 0; }
@@ -190,7 +190,7 @@
 /* ---------- O Safari (telas/iphone-safari.js) ---------- */
 .ip-tela { --ip-folhaios: #1F1F21; --ip-bolha: #363639; --ip-grupo: #1C1C1E; --ip-folhaalta: #1F1F21; }
 [data-tema="claro"] .ip-safari { --ip-texto: #0B0B0B; }
-[data-tema="claro"] .ip-tela { --ip-folhaios: #FBFAF7; --ip-bolha: #EBEAE8; --ip-grupo: #F1F1F6; --ip-folhaalta: #fff; }
+[data-tema="claro"] .ip-tela { --ip-folhaios: #F4F5F8; --ip-bolha: #EBEAE8; --ip-grupo: #F1F1F6; --ip-folhaalta: #fff; }
 .ip-safari { font-family: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; }
 .ip-janela { background: var(--ip-folhaios); overflow: hidden; }
 .ip-corta { overflow: hidden; }
@@ -203,7 +203,7 @@
 .ip-veu--leve { background: rgba(0,0,0,.24); }
 .ip-cabeca { border-radius: 130px 130px 0 0 !important; border-bottom: 2px solid var(--ip-fio); }
 .ip-cartaz { box-shadow: 0 8px 30px rgba(0,0,0,.12); }
-.ip-marcav { display: grid; place-items: center; color: #F1F3F0; background: #0A0A0A; border-radius: 6px; }
+.ip-marcav { display: grid; place-items: center; color: #fff; background: #111; border-radius: 6px; }
 .ip-marcav--app { border-radius: 23%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.16); }
 .ip-appicone { display: block; }
 .ip-outroapp { border-radius: 46px; background: rgba(255,255,255,.17); }

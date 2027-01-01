@@ -2,7 +2,7 @@
 import { html, montar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { dobra } from '../ui/dobra.js';
-import { logotipo } from '../ui/marca.js';
+import { conjunto } from '../ui/marca.js';
 
 const FAZ = [
   ['carteira', 'Saber quanto você tem', 'Contas, cofrinhos e cartões de todos os bancos num lugar só.'],
@@ -28,7 +28,7 @@ export const conteudoSobre = () => html`
     <p>Na tradição nórdica e escandinava, as pedras empilhadas, conhecidas como <em>varder</em> (ou <em>cairns</em>), funcionavam como marcos de orientação em terra e no litoral, guiando viajantes e navegadores em meio à neblina densa e à neve.</p>
     <p>Na Era Viking, essas estruturas cumpriam papéis vitais de sobrevivência e navegação, muitas vezes complementando outras técnicas marítimas:</p>
     <div class="sobre__varder">${VARDER.map(([t, d], i) => dobra(`sobre-${i}`, t, '', html`<p>${d}</p>`))}</div>
-    <p>O símbolo do app é um desses marcos: três camadas de pedra que formam o V de Vard.</p></div>
+    <p>O símbolo do app junta as duas coisas: três pedras empilhadas que formam o V de Vard e, no mesmo desenho, o alfinete que marca o lugar no mapa.</p></div>
   </div>`;
 
 export function montarSobre(alvo) {
@@ -36,7 +36,7 @@ export function montarSobre(alvo) {
   alvo.replaceChildren(raiz);
   montar(raiz, html`<section class="extrato">
     <header class="extrato__topo"><h1 class="extrato__titulo">Sobre</h1></header>
-    <div class="sobre__marca" aria-hidden="true">${logotipo(44)}</div>
+    <div class="sobre__marca" aria-hidden="true">${conjunto(240)}</div>
     ${conteudoSobre()}
   </section>`);
 }

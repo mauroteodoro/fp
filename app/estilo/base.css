@@ -12,7 +12,8 @@ button { background: none; border: 0; cursor: pointer; }
 img { display: block; max-width: 100%; }
 .ic { fill: currentColor; stroke: none; flex: none; }
 .ic--traco { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.num { font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+.num { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.num--solto { font-variant-numeric: normal; } /* número grande sozinho: cada algarismo na largura dele */
 .suave { color: var(--texto-2); }
 .pequeno { font-size: 13px; }
 :focus-visible { outline: 2px solid var(--gelo); outline-offset: 2px; border-radius: 8px; }

@@ -17,6 +17,6 @@ body:not(.com-barra) .botao-busca, body:not(.com-barra) [data-olho-topo] { displ
 .busca__fim { display: grid; justify-items: end; gap: 3px; white-space: nowrap; }
 .busca__fim b { font-weight: 500; }
 .busca__telas { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
-.busca__telas a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; min-height: 52px; padding: 8px 14px; border-radius: 16px; background: var(--sutil); color: inherit; text-decoration: none; }
+.busca__telas a { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; min-height: 52px; padding: 8px 14px; border-radius: 10px; background: var(--sutil); color: inherit; text-decoration: none; }
 .busca__telas small { grid-column: 1; font-size: 12.5px; color: var(--texto-2); }
 .busca__telas svg { grid-column: 2; grid-row: 1 / span 2; color: var(--texto-2); }

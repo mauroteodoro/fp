@@ -18,7 +18,7 @@ const servidor = http.createServer((q, r) => {
   fs.createReadStream(a).pipe(r);
 }).listen(0);
 
-const FUNDO = { claro: [242, 239, 232], escuro: [0, 0, 0] };
+const FUNDO = { claro: [255, 255, 255], escuro: [0, 0, 0] };
 const perto = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 3);
 /** PNG → { cor(x, y), alto(limite) } lido no próprio navegador. */
 const LER = async (b64) => {

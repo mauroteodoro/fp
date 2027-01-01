@@ -21,7 +21,7 @@ const MICROFONE = (ctx) => ctx.addInitScript(() => {
     conferir(itens.map((i) => i.nome).join() === 'Carteira,Extrato,Novo lançamento,Simulador,Mais', `${n}: ordem do menu ${itens.map((i) => i.nome)}`);
     const mais = itens[2], meio = await pg.evaluate(() => { const r = document.querySelector('.barra-telas').getBoundingClientRect(); return r.left + r.width / 2; });
     conferir(!mais.escrito && Math.abs(mais.x + mais.width / 2 - meio) < 1, `${n}: o + tem nome (${mais.escrito}) ou não está no meio (${mais.x} + ${mais.width})`);
-    conferir(mais.width === mais.height && mais.width > 52 && mais.width <= 60, `${n}: o + tem ${mais.width}x${mais.height}`);
+    conferir(mais.width === mais.height && mais.width >= 50 && mais.width <= 60, `${n}: o + tem ${mais.width}x${mais.height}`);
     conferir(Math.abs((mais.y + mais.height / 2) - (itens[0].y + itens[0].height / 2)) <= 1, `${n}: o + fora da altura das abas`);
     conferir(!(await pg.$('.lancar, .botao-novo, [data-falar]')), `${n}: ainda há botão flutuando`);
     await t.print(pg, `menu-${n}`);

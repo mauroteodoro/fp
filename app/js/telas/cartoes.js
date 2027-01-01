@@ -3,9 +3,12 @@
 // mesmos cartões aparecem dentro de cada conta, no Painel. Regras em
 // motor/cartoes.js; gravação só por dados/gravacao.js.
 import { contar } from '../dados/uso.js';
-import { html, montar, avisar } from '../ui/dom.js';
+import { html, montar, avisar, seguro } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { valor, valorGrande } from '../ui/valores.js';
+import { valor } from '../ui/valores.js';
+import { logoDoLancamento } from '../ui/logo-marca.js';
+import { listaDeCategorias, iconeDaCategoria } from '../dados/categorias.js';
+import { porCategoria } from '../motor/analise.js';
 import { abrirFolha } from '../ui/folha.js';
 import { ligarPaginas } from '../ui/paginar.js';
 import { topoFolha, folhaForm, campoTexto, campoMoeda, campoNumero, campoLista, campoSegmento, interruptor, mascara } from '../ui/campos.js';
@@ -14,7 +17,7 @@ import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { cartaoVisual, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo, preCarregarCartoes, emPe, legendaDoCartao, soDebito, semCartao } from '../ui/cartao-visual.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, quebraDoUsado, contaDoCartao, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
-import { paraNumero } from '../motor/dinheiro.js';
+import { paraNumero, formatarMoeda } from '../motor/dinheiro.js';
 import { nomeMes, dataBR } from '../motor/datas.js';
 import { ehCofrinho, salvarConta } from '../motor/contas.js';
 import { CONTA_PADRAO } from '../motor/saldos.js';
@@ -294,17 +297,62 @@ function faturaDaVez(dados, c) {
   return faturaDoMes(dados.lancamentos, c, ant.getFullYear(), ant.getMonth()).aberto > 0 ? { ano: ant.getFullYear(), mes: ant.getMonth() } : ref;
 }
 
-/** Quanto do limite está usado e de onde vem: a conta fecha na tela (fatura + o que já está comprometido = usado). */
-function blocoDoLimite(dados, c, ref, { curto = false } = {}) {
+/** De onde vem o usado do limite: a conta fecha na tela (fatura + o que já está comprometido = usado). */
+function contaDoLimite(dados, c, ref) {
   const q = quebraDoUsado(dados.lancamentos, c, ref);
-  const livre = Math.round((c.limite - q.usado) * 100) / 100, passou = livre < -0.005;
   const partes = [[`Fatura de ${nomeMes(ref.mes)} em aberto`, q.fatura], ['Parcelas e próximas faturas', q.depois], ['Faturas anteriores em aberto', q.antes]].filter(([, v], i) => i < 2 || v > 0.005);
+  return html`<details class="cc-conta"><summary>De onde vem o limite usado${icone('baixo', 16)}</summary>
+    <dl class="cc-usado">${partes.map(([nome, v]) => html`<div><dt>${nome}</dt><dd>${valor(v)}</dd></div>`)}<div class="cc-usado__total"><dt>Usado de ${valor(c.limite)}</dt><dd>${valor(q.usado)}</dd></div></dl></details>`;
+}
+
+/** A barra do limite, na lista de cartões. */
+function barraDoLimite(dados, c, ref) {
+  const { usado } = quebraDoUsado(dados.lancamentos, c, ref);
+  const passou = usado > c.limite + 0.005;
   return html`<div class="cc-limite ${passou ? 'cc-limite--estourado' : ''}">
-    ${curto ? '' : html`<div class="cc-limite__linha"><span>${passou ? 'Acima do limite' : 'Limite livre'} <b>${valor(Math.abs(livre))}</b></span><span>Limite total <b>${valor(c.limite)}</b></span></div>`}
-    <span class="ini-meta__barra" aria-hidden="true">${passou ? html`<i style="width:${((c.limite / q.usado) * 100).toFixed(1)}%"></i><i class="cc-limite__excesso"></i>` : html`<i style="width:${Math.min(100, (q.usado / c.limite) * 100).toFixed(1)}%"></i>`}</span>
-    ${passou && curto ? html`<p class="cc-limite__alerta"><b>${valor(-livre)}</b> acima do limite de ${valor(c.limite)}</p>` : ''}
-    <dl class="cc-usado">${partes.map(([nome, v]) => html`<div><dt>${nome}</dt><dd>${valor(v)}</dd></div>`)}<div class="cc-usado__total"><dt>Usado${curto && !passou ? html` de ${valor(c.limite)}` : ''}</dt><dd>${valor(q.usado)}</dd></div></dl>
+    <span class="ini-meta__barra" aria-hidden="true">${passou ? html`<i style="width:${((c.limite / usado) * 100).toFixed(1)}%"></i><i class="cc-limite__excesso"></i>` : html`<i style="width:${Math.min(100, (usado / c.limite) * 100).toFixed(1)}%"></i>`}</span>
+    ${passou ? html`<p class="cc-limite__alerta"><b>${valor(usado - c.limite)}</b> acima do limite de ${valor(c.limite)}</p>` : ''}</div>`;
+}
+
+/** O anel: quanto do limite está usado. Já nasce no lugar certo, sem animação. */
+function anelDoLimite(parte) {
+  const volta = 2 * Math.PI * 41, tam = Math.min(1, parte) * volta;
+  return seguro(`<svg class="painel__anel ${parte > 1 ? 'painel__anel--passou' : ''}" viewBox="0 0 92 92" role="img" aria-label="${Math.round(parte * 100)}% do limite usado"><circle cx="46" cy="46" r="41"/><circle class="painel__arco" cx="46" cy="46" r="41" stroke-dasharray="${tam.toFixed(1)} ${(volta - tam).toFixed(1)}" transform="rotate(-90 46 46)"/><text x="46" y="48" text-anchor="middle" font-size="21" font-weight="500">${Math.round(parte * 100)}%</text><text x="46" y="62" text-anchor="middle" font-size="10.5">do limite</text></svg>`);
+}
+
+/** O painel cinza: a fatura, o anel do limite, o livre e onde ela mais pesou. */
+function painelDaFatura(dados, c, f) {
+  const categorias = listaDeCategorias(dados);
+  const usado = c.limite > 0 ? quebraDoUsado(dados.lancamentos, c, faturaDaVez(dados, c)).usado : 0;
+  const livre = Math.round((c.limite - usado) * 100) / 100;
+  const maiores = porCategoria(f.itens.filter((l) => l._valor > 0)).slice(0, 4);
+  return html`<div class="painel">
+    <div class="painel__alto ${c.limite > 0 ? '' : 'painel__alto--so'}" style="--letras:${Math.max(formatarMoeda(f.total).length, formatarMoeda(Math.abs(livre)).length)}">
+      <div><strong class="cc-total">${valor(f.total)}</strong><small>Fatura</small></div>
+      ${c.limite > 0 ? html`${anelDoLimite(usado / c.limite)}<div><strong class="${livre < -0.005 ? 'sai' : ''}">${valor(Math.abs(livre))}</strong><small>${livre < -0.005 ? 'Acima do limite' : 'Limite livre'}</small></div>` : ''}
+    </div>
+    ${maiores.length > 1 ? html`<ul class="painel__cats">${maiores.map((g) => html`<li>${icone(iconeDaCategoria(categorias.find((x) => x.nome === g.nome) || g.nome), 26)}<b>${inteiro(g.valor)}</b><small>${g.nome}</small></li>`)}</ul>` : ''}
   </div>`;
+}
+/** Sem centavos: nas quatro categorias o que importa é o tamanho. */
+const inteiro = (n) => html`<span class="valor num">${Math.round(n).toLocaleString('pt-BR')}</span>`;
+
+/** Uma compra da fatura, com a linha na base mostrando quanto dela é esta compra. */
+function compraDaFatura(l, f, dados, categorias) {
+  const parte = f.total > 0 ? Math.max(0, Math.min(1, l._valor / f.total)) : 0;
+  return html`<li class="compra"><span class="capa">${logoDoLancamento(l, dados, categorias)}</span>
+    <span class="compra__nome"><b>${l.descricao || 'Sem descrição'}</b><small>${[l._compra ? dataBR(l._compra).slice(0, 5) : '', l.totalParcelas ? `parcela ${l.parcelaAtual} de ${l.totalParcelas}` : l.isRecorrente ? 'todo mês' : ''].filter(Boolean).join(' · ')}</small></span>
+    <span class="compra__fim"><b>${valor(l._valor)}</b><small>${parte < 0.01 ? 'menos de 1' : Math.round(parte * 100)}% da fatura</small></span>
+    <i style="width:${(parte * 100).toFixed(1)}%" aria-hidden="true"></i></li>`;
+}
+
+function comprasDaFatura(f, dados) {
+  if (!f.itens.length) return html`<p class="suave pequeno cc-vazia">Nenhuma compra nesta fatura.</p>`;
+  const categorias = listaDeCategorias(dados);
+  const maior = f.itens.length > 2 ? f.itens.reduce((a, b) => (b._valor > a._valor ? b : a)) : null;
+  const lista = (itens) => html`<ul class="ana-itens compras">${itens.map((l) => compraDaFatura(l, f, dados, categorias))}</ul>`;
+  return html`${maior ? html`<h3 class="cc-titulo">Maior gasto</h3>${lista([maior])}` : ''}
+    <h3 class="cc-titulo">${maior ? 'Os outros gastos' : 'Gastos'}</h3>${lista(f.itens.filter((l) => l !== maior))}`;
 }
 
 function mioloCartao(dados, c, ref, confirmando) {
@@ -313,24 +361,21 @@ function mioloCartao(dados, c, ref, confirmando) {
   if (credito) {
     const f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes);
     miolo = html`
-      ${c.limite > 0 ? blocoDoLimite(dados, c, faturaDaVez(dados, c)) : ''}
       <div class="cc-faturas" data-pagina>
       <div class="ext-mes" role="group" aria-label="Fatura">
         <button type="button" class="ext-mes__seta" data-fatura="-1" aria-label="Fatura anterior">${icone('voltar', 20)}</button>
         <span class="ext-mes__nome" aria-live="polite">Fatura de ${nomeMes(f.mes)} <span class="suave">${f.ano}</span></span>
         <button type="button" class="ext-mes__seta" data-fatura="1" aria-label="Próxima fatura">${icone('seta', 20)}</button></div>
-      <div class="cc-fatura">
-        <span class="etiqueta etiqueta--${f.situacao === 'paga' ? 'ok' : f.situacao === 'atrasada' ? 'perigo' : f.situacao === 'fechada' ? 'atencao' : 'neutro'}">${SITUACAO[f.situacao]}</span>
-        <div class="folha__valor">${valorGrande(f.total)}</div>
-        <p class="suave pequeno">Fecha em ${dataBR(f.fechamento)} · vence em ${dataBR(f.vencimento)}${c.debitoAutomatico ? ' · débito automático' : ''}</p>
-      </div>
+      ${painelDaFatura(dados, c, f)}
+      <p class="cc-situacao"><span class="etiqueta etiqueta--${f.situacao === 'paga' ? 'ok' : f.situacao === 'atrasada' ? 'perigo' : f.situacao === 'fechada' ? 'atencao' : 'neutro'}">${SITUACAO[f.situacao]}</span>
+        <span>Fecha em ${dataBR(f.fechamento).slice(0, 5)} · vence em ${dataBR(f.vencimento).slice(0, 5)}${c.debitoAutomatico ? ' · débito automático' : ''}</span></p>
       ${f.aberto > 0 ? (confirmando ? html`<div class="cc-pagar">
           <label class="campo"><span>Pagar ${valor(f.aberto)} com a conta</span><select name="contaPagar">${dados.contas.filter((x) => !ehCofrinho(x)).map((x) => html`<option value="${x.id}" ${x.id === c.contaId ? 'selected' : ''}>${x.nome}</option>`)}</select></label>
           <button type="button" class="botao botao--branco" data-confirmar-fatura>Confirmar pagamento</button></div>`
       : html`<button type="button" class="botao botao--branco" data-pagar-fatura>${icone('pagar', 18)}<span class="rot">Pagar fatura</span></button>`) : ''}
-      ${f.itens.length ? html`<ul class="ana-itens">${f.itens.map((l) => html`<li><span><b>${l.descricao || 'Sem descrição'}</b><small>${l._compra ? dataBR(l._compra).slice(0, 5) : ''}${l.totalParcelas ? ` · parcela ${l.parcelaAtual} de ${l.totalParcelas}` : l.isRecorrente ? ' · todo mês' : ''}</small></span>${valor(l._valor)}</li>`)}</ul>`
-      : html`<p class="suave pequeno cc-vazia">Nenhuma compra nesta fatura.</p>`}
-      </div>`;
+      ${comprasDaFatura(f, dados)}
+      </div>
+      ${c.limite > 0 ? contaDoLimite(dados, c, faturaDaVez(dados, c)) : ''}`;
   } else {
     const meus = dados.lancamentos.filter((l) => l.cartaoId === c.id && l.forma === 'debito')
       .sort((a, b) => (b._vencimento || 0) - (a._vencimento || 0)).slice(0, 30);
@@ -398,7 +443,7 @@ export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
     sair: () => folha.fechar(),
   });
   const corpo = () => html`${topoFolha(cartao.apelido || nomeDoCartao(dados, cartao))}
-    <div class="cc-previa cc-previa--${ehEmPe(dados, cartao) ? 'pe' : 'deitado'}">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados) })}<p class="cc-legenda">${legendaDoCartao(cartao)}</p></div>
+    <div class="cc-topo">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados), classe: `cc--parado${ehEmPe(dados, cartao) ? '' : ' cc-topo__deitado'}` })}<div><span class="cc-tag">${cartao.tipo === 'credito' ? 'Crédito' : 'Débito'}</span><p class="cc-legenda">${legendaDoCartao(cartao).split(' · ')[0]}</p></div></div>
     <div class="cc-aberto">${controle.miolo()}</div>`;
   folha = abrirFolha(corpo(), { rotulo: `Cartão final ${cartao.final}`, sobre, aoClicar: (e, fl) => controle.clicar(e, fl.corpo) });
   passarFaturas(folha.corpo);
@@ -416,7 +461,7 @@ function fatosDoCartao(dados, c) {
       <div><dt>Fatura de ${nomeMes(f.mes)}</dt><dd>${valor(f.total)}</dd></div>
       <div><dt>${f.situacao === 'paga' ? 'Paga, vencia' : f.situacao === 'atrasada' ? 'Atrasada, venceu' : 'Vence'}</dt><dd class="${f.situacao === 'atrasada' ? 'cc-limite--passou' : ''}">${dataBR(f.vencimento).slice(0, 5)}</dd></div>
       <div><dt>Limite livre</dt><dd class="${livre < 0 ? 'cc-limite--passou' : ''}">${c.limite > 0 ? valor(Math.max(0, livre)) : 'Não informado'}</dd></div></dl>
-    ${c.limite > 0 ? blocoDoLimite(dados, c, ref, { curto: true }) : ''}`;
+    ${c.limite > 0 ? barraDoLimite(dados, c, ref) : ''}`;
 }
 
 /** A conta que paga de verdade: num cartão sem conta no banco dele, é outra. */
