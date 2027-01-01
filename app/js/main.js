@@ -63,6 +63,7 @@ import { abrirFolha, fecharFolha, folhaAberta } from './ui/folha.js';
 import { topoFolha } from './ui/campos.js';
 import { aplicarOcultos } from './ui/valores.js';
 import { html, montar, avisar, seguro } from './ui/dom.js';
+import { esqueleto } from './ui/esqueleto.js';
 import { aplicarTema } from './ui/tema.js';
 import { ligarBarras } from './ui/barras.js';
 import { ligarBloqueio, esquecerBloqueio, recriarPin } from './ui/bloqueio.js';
@@ -95,7 +96,7 @@ montarCabecalho(app);
 app.addEventListener('valores-ocultos', () => mostrarTela());
 const norte = document.getElementById('norte');
 
-const carregando = () => montar(norte, html`<div class="norte-carregando" role="status"><span class="giro"></span><span class="suave">Carregando seus lançamentos…</span></div>`);
+const carregando = () => montar(norte, html`<div class="extrato">${esqueleto('Carregando seus lançamentos', 5)}</div>`);
 
 function falha(erro) {
   console.error('Norte: falha ao carregar dados', erro);

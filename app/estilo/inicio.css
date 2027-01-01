@@ -305,22 +305,18 @@
 .venc__acoes { display: flex; gap: 8px; }
 
 /* O "pode gastar" é o herói da Carteira: número grande dentro do anel (31/dez) */
-.ini-gastar.ini-anel { flex-direction: column; flex-wrap: nowrap; align-items: center; gap: 12px; padding: 4px 0 20px; text-align: center; }
-.ini-anel__roda { position: relative; display: grid; width: min(300px, 80vw); aspect-ratio: 1; container-type: inline-size; }
-.ini-anel__roda > * { grid-area: 1 / 1; }
-.ini-anel svg { width: 100%; height: 100%; fill: none; stroke-width: 9; stroke-linecap: round; }
-.ini-anel svg circle { stroke: color-mix(in srgb, var(--marca) 20%, transparent); }
-.ini-anel svg .ini-anel__cheio { stroke: var(--marca); animation: anel-enche .7s var(--suave) both; }
-@keyframes anel-enche { from { stroke-dasharray: 0 100; } }
-.ini-anel.ini-gastar--falta svg circle { stroke: color-mix(in srgb, var(--perda) 35%, transparent); }
-.ini-anel__meio { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 0 11%; min-width: 0; }
-.ini-anel__titulo { font-size: 15px; font-weight: 600; color: var(--texto-2); }
-.ini-anel .ini-gastar__valor { font-size: min(18cqw, calc(100cqw / (var(--letras) + 2.6))); font-weight: 700; letter-spacing: -.055em; line-height: 1; color: var(--texto); }
-.ini-anel .ini-gastar__valor .centavos { font-size: .45em; }
-.ini-anel.ini-gastar--falta .ini-gastar__valor { color: var(--perda); }
-.ini-anel small { font-size: 13px; line-height: 1.35; color: var(--texto-2); }
-.ini-anel__legenda { max-width: 300px; }
-@media (prefers-reduced-motion: reduce) { .ini-anel svg .ini-anel__cheio { animation: none; } }
+.ini-gastar.ini-pode { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 4px 4px 20px; text-align: left; container-type: inline-size; }
+.ini-pode__titulo { font-size: 15px; font-weight: 600; color: var(--texto-2); }
+.ini-pode .ini-gastar__valor { margin-top: 2px; font-size: min(64px, 17.5cqw, calc(150cqw / (var(--letras) + 4.5))); font-weight: 600; letter-spacing: -.055em; line-height: 1.1; color: var(--texto); }
+.ini-pode .ini-gastar__valor .centavos { font-size: .45em; }
+.ini-pode.ini-gastar--falta .ini-gastar__valor { color: var(--perda); }
+.ini-pode__dia { margin-top: 4px; font-size: 16px; line-height: 1.35; color: var(--texto); }
+.ini-pode__parte { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.ini-pode__parte svg { flex: none; width: 40px; height: 40px; fill: none; stroke-width: 3; }
+.ini-pode__parte svg circle { stroke: color-mix(in srgb, var(--texto) 14%, transparent); }
+.ini-pode__parte svg .ini-pode__arco { stroke: var(--marca); }
+.ini-pode__parte small { font-size: 13px; line-height: 1.4; color: var(--texto-2); }
+.ini-pode__parte small b { font-weight: 600; color: var(--texto); }
 
 .ini-ir-frente { width: 100%; margin-top: 14px; }
 .ini-conta-mes + .suave { margin-top: 12px; line-height: 1.5; }

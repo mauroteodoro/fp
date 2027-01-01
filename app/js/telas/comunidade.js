@@ -3,6 +3,7 @@
 // o controle: quem são, congelar e apagar. Quem decide se é o dono é o servidor.
 import { montarUso } from './uso.js';
 import { html, montar, avisar } from '../ui/dom.js';
+import { esqueleto } from '../ui/esqueleto.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
@@ -213,7 +214,7 @@ export function montarComunidade(alvo) {
 
   async function carregarControle() {
     area.hidden = false;
-    if (!area.childElementCount) montar(area, html`<div class="norte-carregando" role="status"><span class="giro"></span></div>`);
+    if (!area.childElementCount) montar(area, esqueleto('Abrindo o controle', 4));
     const busca = area.querySelector('[data-busca]')?.value || '';
     try { ({ pessoas, espera } = await listarPessoas()); } catch (erro) {
       console.warn('Vard: controle', erro?.message);
@@ -226,7 +227,7 @@ export function montarComunidade(alvo) {
   }
 
   async function carregar({ animar = true } = {}) {
-    if (animar) montar(todos, html`<div class="com-conta com-conta--sem" role="status" aria-label="Contando"><span class="giro"></span></div>`);
+    if (animar) montar(todos, esqueleto('Contando', 2));
     let c;
     try { c = await contarPessoas(); } catch (erro) {
       console.warn('Vard: comunidade', erro?.message);

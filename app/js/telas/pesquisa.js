@@ -2,6 +2,7 @@
 // dono do app, os totais. O aceite é uma chave à parte, desligada de início; mudar e
 // retirar ficam no mesmo lugar. Perguntas e regras em motor/pesquisa.js.
 import { html, avisar } from '../ui/dom.js';
+import { esqueleto } from '../ui/esqueleto.js';
 import { icone } from '../ui/icones.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha, campoLista, interruptor } from '../ui/campos.js';
@@ -45,7 +46,7 @@ const telaTotais = (t) => html`${topoFolha('Público do Vard')}
     ${p.outras ? html`<p class="suave pequeno">${p.outras === 'poucas' ? `Há também respostas com menos de ${t.minimo} pessoas.` : `Mais ${p.outras} pessoas em respostas com menos de ${t.minimo} cada.`}</p>` : p.grupos.length ? '' : html`<p class="suave pequeno">Ninguém respondeu ainda.</p>`}</section>`)}`;
 
 export async function abrirPesquisa(dados, { aoMudar } = {}) {
-  const folha = abrirFolha(html`${topoFolha('Pesquisa de público')}<div class="norte-carregando" role="status"><span class="giro"></span></div>`, {
+  const folha = abrirFolha(html`${topoFolha('Pesquisa de público')}${esqueleto('Abrindo a pesquisa')}`, {
     rotulo: 'Pesquisa de público',
     aoClicar: async (e) => {
       if (abrirLegal(e.target, { sobre: true })) return;

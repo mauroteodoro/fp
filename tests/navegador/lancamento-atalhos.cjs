@@ -58,7 +58,7 @@ const { preparar } = require('./comum.cjs');
       await t.semVazar(car, '.cartoes', `ordem ${largura}`);
       await t.print(car, `ordem-${tema}-${largura}`);
       await car.click('[data-ordem="salvar"]');
-      await car.waitForSelector('[data-leque]');
+      await car.waitForSelector('.cc-mesa');
     } else t.conferir(false, 'dados de teste sem dois cartões');
     await car.close();
   }

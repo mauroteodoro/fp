@@ -3,12 +3,11 @@
 .com > .extrato__topo { margin-bottom: calc(var(--vao) - var(--vao-secao)); }
 .com-todos { display: grid; gap: var(--vao); }
 
-.com-conta { display: grid; justify-items: center; gap: 24px; padding: 32px 20px 28px; border-radius: 28px; text-align: center; background: #24211D; color: #F6F3EC; }
-[data-tema="escuro"] .com-conta { background: var(--cartao); }
+.com-conta { display: grid; justify-items: center; gap: 24px; padding: 32px 20px 28px; border-radius: 28px; text-align: center; background: var(--cartao); color: var(--texto); }
 .com-conta--sem { align-content: center; min-height: 240px; gap: 16px; font-size: 16px; }
-.com-conta--sem .botao { color: inherit; background: rgba(255,255,255,.12); }
-.com-conta__n { display: grid; justify-items: center; gap: 4px; font-size: 16px; color: rgba(246,243,236,.74); }
-.com-conta__n b { font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: #F6F3EC; }
+.com-conta--sem .botao { color: inherit; background: var(--realce, rgba(128,128,128,.16)); }
+.com-conta__n { display: grid; justify-items: center; gap: 4px; font-size: 16px; color: var(--texto-2); }
+.com-conta__n b { font-size: 64px; font-weight: 600; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--texto); }
 
 /* as pedras empilham de baixo para cima */
 .com-marco { display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 4px 5px; width: 100%; max-width: 250px; }

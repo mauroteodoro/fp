@@ -1,45 +1,21 @@
 /* A apresentação de quem chega (telas/entrada.js) e o passo a passo de instalar
-   (telas/instalar.js). --n é o passo, com fração enquanto o dedo arrasta: a
-   paisagem inteira anda por ele, cada camada no seu ritmo. */
+   (telas/instalar.js). */
 .entrada {
-  --ceu: #F2EFE8; --sol: #F7DDA9; --s-a: #EBD3B2; --s-b: #D3AE86; --s-c: #94694A; --frente: #2A2622; --creme: #F4F1EA;
+  --ceu: var(--noite);
   --lado-ent: max(22px, calc((100vw - 440px) / 2)); --chao: calc(env(safe-area-inset-bottom) + 172px);
   --l: min(77.4vw, 314px, 39.7svh); --p: calc(var(--l) * .9086 / 360); /* um pixel do app dentro do celular, que ali tem 360 de largura */ --cx: 50vw; --anda: .85s cubic-bezier(.3, .7, .2, 1);
   position: fixed; inset: 0; z-index: 47; overflow: hidden; isolation: isolate; background: var(--ceu); color: var(--texto);
   touch-action: pan-y; user-select: none; -webkit-user-select: none;
 }
-:root[data-tema="escuro"] .entrada { --ceu: #000; --sol: #F4F1EA; --s-a: #151413; --s-b: #1C1A18; --s-c: #282420; --frente: #393229; }
 .entrada--sai { animation: ent-sai .42s cubic-bezier(.4, 0, .7, .2) forwards; pointer-events: none; }
 @keyframes ent-sai { to { opacity: 0; transform: scale(1.04); } }
 .entrada button { -webkit-tap-highlight-color: transparent; }
 .entrada h1:focus { outline: none; }
 
-/* a paisagem */
-.ent__cena, .ent__palco, .ent__chao, .ent__soltos { position: absolute; inset: 0; pointer-events: none; }
-.ent__serra { position: absolute; left: 0; bottom: 0; width: 260vw; height: 56svh; transition: transform var(--anda); }
-.ent__serra--a { fill: var(--s-a); transform: translate(calc(var(--n) * -9vw), 12svh); } /* na primeira cena fica atrás do chão: só o marco e o sol no horizonte */
-.ent__serra--b { fill: var(--s-b); transform: translate(calc(var(--n) * -16vw), 6svh); }
-.ent__serra--c { fill: var(--s-c); transform: translate(calc(var(--n) * -23vw), 7svh); }
-.ent__sol, .ent__lua { position: absolute; left: 50vw; top: 41svh; aspect-ratio: 1; border-radius: 50%; transition: transform 1.1s cubic-bezier(.3, .7, .2, 1), translate 1.3s cubic-bezier(.55, .05, .25, 1); transform: translate(calc(var(--n) * 5vw), calc(var(--n) * -3svh)); }
-.ent__sol { width: min(58vw, 30svh); margin-left: calc(min(58vw, 30svh) / -2); background: #F7DDA9; }
-.ent__lua { width: min(34vw, 18svh); margin-left: 4vw; top: 40svh; background: radial-gradient(circle at 32% 36%, #DFDACD 0 9%, transparent 10%), radial-gradient(circle at 63% 61%, #E3DED2 0 13%, transparent 14%), radial-gradient(circle at 61% 27%, #E3DED2 0 5%, transparent 6%), #F4F1EA; }
-/* trocar o tema: o sol se põe de um lado e a lua nasce do outro, atrás das serras */
-.ent__lua { translate: -30vw 75svh; }
-:root[data-tema="escuro"] .ent__sol { translate: 30vw 75svh; }
-:root[data-tema="escuro"] .ent__lua { translate: 0 0; }
-/* a troca de tema desliga as transições (barras.css); o sol e a lua seguem andando */
-.trocando-tema .ent__sol, .trocando-tema .ent__lua { transition: translate 1.3s cubic-bezier(.55, .05, .25, 1) !important; }
-.entrada:not([data-passo=oi]) .ent__serra--a { transform: translate(calc(var(--n) * -9vw), 18svh); }
-.entrada:not([data-passo=oi]) .ent__serra--b { transform: translate(calc(var(--n) * -16vw), 19svh); }
-.entrada:not([data-passo=oi]) .ent__serra--c { transform: translate(calc(var(--n) * -23vw), 20svh); }
-.ent__chao { width: 360vw; top: auto; height: 34svh; transition: transform var(--anda); transform: translateX(calc(var(--n) * -30vw)); }
-.entrada:not([data-passo=oi]) .ent__chao { transform: translate(calc(var(--n) * -30vw - 48vw), calc(34svh - var(--chao))); }
-.ent__serra--frente { width: 100%; height: 100%; fill: var(--frente); }
-.ent__marco { position: absolute; left: 50vw; bottom: 89%; width: min(38vw, 21svh); aspect-ratio: 1; transform: translateX(-50%); }
-.ent__marco svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.ent--viva .ent__marco svg { animation: ent-pedra .62s .1s both; }
-@keyframes ent-pedra { 0% { transform: translateY(-90px); opacity: 0; animation-timing-function: cubic-bezier(.45, 0, .9, .55); } 35% { opacity: 1; } 62% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 78% { transform: translateY(-5px); animation-timing-function: cubic-bezier(.5, 0, .8, .4); } 100% { transform: none; opacity: 1; } }
-.ent--dedo :is(.ent__serra, .ent__sol, .ent__lua, .ent__chao, .ent__corpo, .ent__fone, .ent__fala, .ent__solto) { transition: none !important; }
+.ent__palco, .ent__soltos { position: absolute; inset: 0; pointer-events: none; }
+/* em tela baixa o pé do celular some aos poucos atrás dos botões, sem faixa */
+.ent__base { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--chao) + 26px); pointer-events: none; background: linear-gradient(transparent, var(--ceu) 26px); }
+.ent--dedo :is(.ent__corpo, .ent__fone, .ent__fala, .ent__solto) { transition: none !important; }
 
 /* o alto */
 .ent__topo { position: absolute; z-index: 2; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 6px); display: flex; align-items: center; gap: 12px; padding: 0 12px 0 14px; max-width: 560px; margin: 0 auto; }
@@ -63,7 +39,7 @@
 .ent__fala[data-lugar=agora] { transform: translateX(var(--dx, 0px)); transition-delay: .1s; }
 .ent__fala h1 { font-size: clamp(31px, 9.4vw, 42px); font-weight: 600; line-height: 1.08; letter-spacing: -.04em; display: grid; justify-items: center; gap: .1em; }
 /* onde tocar para usar aquilo de verdade */
-.ent__fala .ent__como { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px 8px 11px; border-radius: 14px; background: color-mix(in srgb, #E9B45C 26%, var(--ceu)); color: var(--texto); font-size: 14.5px; font-weight: 500; line-height: 1.25; }
+.ent__fala .ent__como { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 8px 14px 8px 11px; border-radius: 14px; background: var(--cartao); color: var(--texto); font-size: 14.5px; font-weight: 500; line-height: 1.25; }
 .ent__como svg { flex: none; }
 .ent__fala p { max-width: 21em; font-size: 16.5px; line-height: 1.4; color: var(--texto-2); text-wrap: balance; }
 /* a palavra que importa vai em cima de uma pedra do marco */
@@ -76,7 +52,7 @@
 /* o celular: o corpo de um iPhone 16 branco, nas medidas do desenho técnico da Apple
    (71,63 x 147,64 x 7,81 mm; a tela começa a 3,27 mm da borda). --mm é um milímetro dele */
 .ent__palco { perspective: 1200px; }
-.ent__corpo, .ent__fone { --mm: calc(var(--l) / 71.63); box-sizing: border-box; position: absolute; left: var(--cx); top: var(--topo-fone, calc(env(safe-area-inset-top) + 262px)); width: var(--l); height: calc(var(--mm) * 147.64); margin-left: calc(var(--l) / -2); font-size: calc(var(--l) / 31.36); border-radius: calc(var(--mm) * 12.2); transition: transform .9s cubic-bezier(.3, .7, .2, 1); transform: translateY(78svh) rotate(6deg); }
+.ent__corpo, .ent__fone { --mm: calc(var(--l) / 71.63); box-sizing: border-box; position: absolute; left: var(--cx); top: var(--topo-fone, calc(env(safe-area-inset-top) + 262px)); width: var(--l); height: calc(var(--mm) * 147.64); margin-left: calc(var(--l) / -2); font-size: calc(var(--l) / 31.36); border-radius: calc(var(--mm) * 12.2); transition: transform .9s cubic-bezier(.3, .7, .2, 1); transform: translateX(var(--dx, 0px)) rotateY(-11deg) rotateX(4deg) rotate(1deg); }
 .ent__fone { padding: calc(var(--mm) * 2.27); border: calc(var(--mm) * 1) solid transparent; background: linear-gradient(#0B0A0A, #0B0A0A) padding-box, linear-gradient(115deg, #F4F4F1, #A3A39E 12%, #D9D9D5 30%, #B4B4AF 55%, #E9E9E6 72%, #8F8F8A) border-box; }
 /* à parte da frente, para o texto da tela não perder nitidez no 3D */
 .ent__corpo { transform-style: preserve-3d; }
@@ -361,10 +337,10 @@
 @keyframes ent-fila { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .ent-logos > div { animation: none; } }
 
-/* os botões, no chão da paisagem */
+/* os botões */
 .ent__acoes { position: absolute; z-index: 2; left: var(--lado-ent); right: var(--lado-ent); bottom: calc(env(safe-area-inset-bottom) + 14px); height: 108px; display: grid; align-content: center; gap: 2px; }
-.ent__seguir { width: 100%; height: 54px; background: var(--creme); color: #2A2622; font-size: 17px; font-weight: 600; }
-.ent__outro { min-height: 44px; font-size: 15px; font-weight: 500; color: var(--creme); }
+.ent__seguir { width: 100%; height: 54px; background: var(--tinta); color: var(--sobre-tinta); font-size: 17px; font-weight: 600; }
+.ent__outro { min-height: 44px; font-size: 15px; font-weight: 500; color: var(--texto); }
 .ent__outro[hidden] { display: none; }
 
 /* instalar */
@@ -414,9 +390,6 @@
   .ent__fala p { max-width: none; font-size: 14.5px; }
   .ent__fala[data-fala="0"] { top: calc(env(safe-area-inset-top) + 12svh + 32px); }
   .ent__marca { top: calc(env(safe-area-inset-top) + 12svh - 12px); }
-  .ent__sol { width: 25svh; margin-left: -12.5svh; top: 45svh; }
-  .ent__lua { top: 45svh; }
-  .ent__marco { width: 17svh; }
   .ent__fala .ent__como { padding: 6px 11px 6px 9px; font-size: 13.5px; }
   .ent__corpo, .ent__fone { top: var(--topo-fone, calc(env(safe-area-inset-top) + 202px)); }
   .ent-salario { gap: 7px; padding-block: 10px; }
@@ -495,32 +468,21 @@
 }
 /* tela larga: a fala de um lado, o celular do outro */
 @media (min-width: 900px) {
-  .entrada { --l: min(345px, 41.8svh); --cx: 70vw; --lado-ent: 9vw; --chao: 16svh; }
+  .entrada { --l: min(345px, 38svh); --cx: 70vw; --lado-ent: 9vw; --chao: 12svh; }
   .ent__topo { max-width: none; padding: 14px 9vw 0; }
   .ent__trilho { max-width: 340px; margin-right: auto; }
   .ent__marca { left: 9vw; right: auto; top: 15svh; }
   .ent__fala, .ent__fala[data-fala="0"] { right: auto; width: 40vw; max-width: 560px; top: 26svh; justify-items: start; text-align: left; gap: 20px; }
   .ent__fala h1 { font-size: clamp(42px, 4.6vw, 70px); justify-items: start; }
   .ent__fala p { font-size: 20px; }
-  .ent__acoes { right: auto; width: 300px; height: auto; bottom: auto; top: calc(26svh + clamp(42px, 4.6vw, 70px) * 2.5 + 176px); }
+  .ent__acoes { right: auto; width: 300px; height: auto; bottom: auto; top: max(calc(26svh + clamp(42px, 4.6vw, 70px) * 2.5 + 176px), var(--topo-acoes, 0px)); }
   .ent__seguir { background: var(--tinta); color: var(--sobre-tinta); }
   .ent__outro { color: var(--texto); }
-  .ent__corpo, .ent__fone { top: 13svh; }
-  .ent__marco, .ent__sol, .ent__lua { left: 70vw; }
-  .ent__sol, .ent__lua { transform: translate(calc(var(--n) * 2vw), calc(var(--n) * -3svh)); }
-  .ent__marco { width: 24svh; bottom: 86%; }
-  .ent__serra { width: 170vw; }
-  .ent__serra--frente { width: 100%; }
-  .ent__chao { width: 300vw; }
-  .ent__serra--a { transform: translate(calc(var(--n) * -4vw), 14svh) !important; }
-  .ent__serra--b { transform: translate(calc(var(--n) * -7vw), 17svh) !important; }
-  .ent__serra--c { transform: translate(calc(var(--n) * -10vw), 20svh) !important; }
-  .ent__chao { height: 15svh; transform: translateX(calc(var(--n) * -14vw)); }
-  .entrada:not([data-passo=oi]) .ent__chao { transform: translate(calc(var(--n) * -14vw - 90vw), 0svh); }
+  .ent__base { display: none; }
+  .ent__corpo, .ent__fone { top: 11svh; }
 }
 /* tela bem baixa: depois do toque o microfone sai da frente da frase */
 @media (max-height: 600px) { .ent-falar { translate: 0 7px; } :is(.ent--fala, .ent--anotou) .ent-mic { opacity: 0; pointer-events: none; } }
-@media (prefers-reduced-motion: reduce) { .ent__marco svg { opacity: 1; } .ent-mic::before { display: none; } .ent-toque { animation: none; } }
 
 /* no computador, o passo de instalar fala do celular: a pessoa escolhe o dela */
 .ent__qual { display: flex; gap: 4px; margin: 0 auto 8px; width: max-content; padding: 4px; border-radius: 99px; background: var(--folha); box-shadow: 0 0 0 1px var(--borda); }
@@ -542,6 +504,7 @@
 .ent-onde dt { font-weight: 600; white-space: nowrap; }
 .ent-onde dd { text-align: right; color: var(--texto-2); }
 @media (min-width: 900px) {
+  .entrada[data-passo=instalar] :is(.ent__corpo, .ent__fone) { visibility: hidden; }
   .ent__instalar, .ent__instalar--filme { left: 52vw; right: 6vw; top: 11svh; max-width: 460px; margin-inline: auto; }
   .ent__instalar .inst__app { display: none; }
   .ent__instalar .inst__filme .filme { height: calc(100svh - 11svh - 190px); }

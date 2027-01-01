@@ -50,35 +50,17 @@ const { preparar } = require('./comum.cjs');
     await print(pg, `${n}-10-carrossel`);
     await semVazar(pg, '.folha', `${n} carrossel`);
     await salvar(pg);
-    conferir(await pg.locator('.lq .cc-e--prime').count() === 1, `${n}: aparência salva`);
+    conferir(await pg.locator('.cc-mesa .cc-e--prime').count() === 1, `${n}: aparência salva`);
 
-    // o leque: passar o dedo levanta o que está embaixo dele; tocar deita o cartão na frente
+    // a mesa: todos deitados e inteiros, com fatura, limite e vencimento à vista; tocar abre o cartão
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
-    await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item'); await pg.waitForTimeout(1500);
-    const medidas = () => pg.$$eval('.lq-c', (els) => els.map((e) => { const q = e.getBoundingClientRect(); return { x: q.x, y: q.y, l: q.width, a: q.height, z: +e.style.zIndex }; }));
-    const palco = await (await pg.$('.lq')).boundingBox();
-    let m = await medidas();
-    conferir(m.every((q) => q.a > q.l), `${n}: todos em pé`);
-    conferir(m[0].z > m[1].z && m[1].z > m[2].z, `${n}: um por cima do outro`);
-    const ultimo = m[2].x + m[2].l - 15, meio = palco.y + palco.height / 2;
-    await pg.mouse.move(palco.x + 20, meio); await pg.mouse.down();
-    for (let i = 1; i <= 10; i++) { await pg.mouse.move(palco.x + 20 + ((ultimo - palco.x - 20) * i) / 10, meio); await pg.waitForTimeout(16); }
-    await pg.waitForTimeout(700);
-    const levantado = await medidas();
-    conferir(levantado[2].y < levantado[0].y - 20 && levantado[2].a > levantado[0].a, `${n}: o do dedo se levanta (${JSON.stringify(levantado)})`);
-    conferir((await texto(pg, '[data-legenda]')).includes('1111'), `${n}: legenda do cartão levantado`);
-    await print(pg, `${n}-11-leque`);
-    await pg.mouse.up();
-    conferir(await pg.locator('.cc-aberto').count() === 0, `${n}: passear com o dedo não abre`);
-    await pg.mouse.click(ultimo, meio); await pg.waitForTimeout(1100);
-    m = await medidas();
-    conferir(m[2].l > m[2].a && m[2].z > m[0].z && m[2].z > m[1].z, `${n}: o tocado deita na frente`);
-    conferir(await pg.locator('.cc-aberto').count() === 1, `${n}: informações do cartão`);
-    await semVazar(pg, '.cc-aberto', `${n} aberto`);
-    await print(pg, `${n}-12-aberto`, true);
-    await pg.mouse.click(palco.x + palco.width / 2, palco.y + palco.height - 60); await pg.waitForTimeout(1100);
-    m = await medidas();
-    conferir(m.every((q) => q.a > q.l) && await pg.locator('.cc-item').count() === 3, `${n}: tocar de novo volta ao leque`);
+    await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item'); await pg.waitForTimeout(400);
+    const mesa = await pg.$$eval('.cc-mesa .cc-item', (els) => els.map((e) => { const q = e.querySelector('.cc').getBoundingClientRect(); return { l: q.width, a: q.height, dentro: q.left >= 0 && q.right <= innerWidth, diz: e.textContent }; }));
+    conferir(mesa.length === 3 && mesa.every((q) => q.l > q.a * 1.4 && q.dentro), `${n}: cartões deitados e inteiros (${JSON.stringify(mesa)})`);
+    conferir(mesa.some((q) => /Fatura/.test(q.diz) && /limite/i.test(q.diz) && /[Vv]ence/.test(q.diz)), `${n}: fatura, limite e vencimento à vista`);
+    await semVazar(pg, '.cartoes', `${n} mesa`); await print(pg, `${n}-11-mesa`, true);
+    await pg.click('.cc-item >> nth=2'); await pg.waitForSelector('.cc-aberto'); await pg.waitForTimeout(600);
+    await semVazar(pg, '.cc-aberto', `${n} aberto`); await print(pg, `${n}-12-aberto`); await fecharFolha(pg);
 
     // todos os bancos aparecem; os sem conta dizem "criar conta"
     const bancosDoCadastro = async () => {
@@ -130,7 +112,7 @@ const { preparar } = require('./comum.cjs');
     await pg.click('.folha label:has([name=tipo][value=debito])');
     await pg.fill('.folha [name=final]', '2222');
     await salvar(pg);
-    conferir(await pg.locator('.lq .cc--caixa').count() === 1, `${n}: cartão da Caixa`);
+    conferir(await pg.locator('.cc-mesa .cc--caixa').count() === 1, `${n}: cartão da Caixa`);
 
     await pg.click('.cartoes [data-novo-cartao]'); await folha(pg);
     await pg.click('.folha .cc-bancos label:has-text("Original")'); await pg.waitForTimeout(500);
@@ -177,6 +159,7 @@ const { preparar } = require('./comum.cjs');
     tx = await texto(pg, '.cc-aberto');
     conferir(tx.includes('Paga') && tx.includes('8.000,00'), `${n}: fatura paga (${tx.slice(0, 200)})`);
     await print(pg, `${n}-6-paga`);
+    await fecharFolha(pg);
 
     // dentro da conta, no Painel
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio [data-banco="itau"]');

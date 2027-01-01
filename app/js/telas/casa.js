@@ -5,7 +5,7 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
 import { abrirFolha } from '../ui/folha.js';
 import { semInternet } from '../ui/rede.js';
-import { carregando } from '../ui/marca.js';
+import { esqueleto } from '../ui/esqueleto.js';
 import { folhaForm, campoMoeda, campoTexto, campoSegmento, topoFolha } from '../ui/campos.js';
 import { acertos } from '../motor/rateio.js';
 import { rascunho } from '../motor/assistente.js';
@@ -65,7 +65,7 @@ export function montarCasa(alvo, dados) {
 
   const renderizar = () => montar(raiz, html`<section class="extrato casa">
     <header class="extrato__topo"><h1 class="extrato__titulo">Casa</h1></header>
-    ${casa ? comCasa() : casa === null ? semCasa() : erro ? html`<section class="grp-bloco"><h2>${semInternet() ? 'A casa precisa de internet' : 'A casa não respondeu'}</h2><p class="suave">Ela fica no servidor, para todos verem a mesma coisa. Nada foi perdido.</p><button type="button" class="botao botao--vidro" data-de-novo><span class="rot">Tentar de novo</span></button></section>` : html`<p class="grp-espera" role="status" aria-label="Carregando">${carregando()}</p>`}
+    ${casa ? comCasa() : casa === null ? semCasa() : erro ? html`<section class="grp-bloco"><h2>${semInternet() ? 'A casa precisa de internet' : 'A casa não respondeu'}</h2><p class="suave">Ela fica no servidor, para todos verem a mesma coisa. Nada foi perdido.</p><button type="button" class="botao botao--vidro" data-de-novo><span class="rot">Tentar de novo</span></button></section>` : esqueleto('Abrindo a casa')}
   </section>`);
 
   async function carregar() {

@@ -39,12 +39,12 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   await pg.click('.folha label:has([name=contaId][value=conta_2])');
   await pg.fill('.folha [name=final]', '4321'); await pg.fill('.folha [name=apelido]', 'Viagens');
   await pg.selectOption('.folha [name=fechamento]', '15'); await pg.selectOption('.folha [name=vencimento]', '22');
-  await cronometro('cartão', () => pg.click('.folha [type=submit]'), async () => { await semFolha(); await pg.waitForSelector('.lq-c'); });
-  conferir((await texto(pg, '[data-legenda]')).includes('Viagens'), 'apelido embaixo do cartão');
+  await cronometro('cartão', () => pg.click('.folha [type=submit]'), async () => { await semFolha(); await pg.waitForSelector('.cartoes .cc-ficha'); });
+  conferir((await texto(pg, '.cartoes .cc-ficha')).includes('Viagens'), 'apelido embaixo do cartão');
 
   // o app fecha antes de tudo chegar: na volta, os dois continuam lá e seguem para o Firebase
-  await pg.reload(); await pg.waitForSelector('.lq-c');
-  conferir((await texto(pg, '[data-legenda]')).includes('Viagens'), 'cartão continua depois de reabrir');
+  await pg.reload(); await pg.waitForSelector('.cartoes .cc-ficha');
+  conferir((await texto(pg, '.cartoes .cc-ficha')).includes('Viagens'), 'cartão continua depois de reabrir');
   await pg.waitForFunction(() => !localStorage.getItem('norte:a-enviar:teste'), null, { timeout: 30000 });
   const g = await pg.evaluate(() => window.__gravacoes);
   const ordem = g.map(([, c]) => c);
@@ -55,6 +55,6 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   await pg.evaluate(() => { window.__lento = () => Promise.resolve(); sessionStorage.setItem('falso:falhar', '1'); });
   await pg.click('[data-apagar-cartao]'); await pg.click('[data-apagar-cartao]');
   await pg.waitForSelector('.aviso--erro');
-  conferir(await pg.locator('.lq-c').count() === 1, 'cartão volta quando o Firebase recusa');
+  conferir(await pg.locator('.cartoes .cc-ficha').count() === 1, 'cartão volta quando o Firebase recusa');
   await terminar();
 })();
