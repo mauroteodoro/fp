@@ -24,6 +24,7 @@ const diasAte = (d, hoje) => Math.round((dia(d) - dia(hoje)) / 864e5);
 const Maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 /** Até quantos dias à frente uma conta aparece aqui. */
 const ADIANTE = 15;
+const ADIANTE_FATURA = 15;
 
 /** A fatura que pede atenção: a anterior ainda não paga, senão a que está aberta. */
 function faturaEmFoco(dados, cartao, hoje) {
@@ -48,28 +49,31 @@ export function blocoOlho(dados, livre, hoje) {
   const parcelas = parcelasEmAberto(dados);
   if (!todos.length && !parcelas.length) return '';
   let soma = 0;
-  const itens = todos.map((x) => {
+  const avisos = todos.map((x) => {
     soma += x.valor;
     const dias = diasAte(x.data, hoje), atrasado = dias < 0;
     const quando = atrasado ? Maiuscula(quandoVence(dias)) : dias === 0 ? 'Hoje' : dias === 1 ? 'Amanhã' : `Vence em ${dias} dias`;
+    // a conta atrasada vem antes de tudo; depois, a fatura dos próximos 15 dias passa na frente das contas
+    const lugar = atrasado ? dias - 1000 : x.c && dias <= ADIANTE_FATURA ? dias - ADIANTE_FATURA - 1 : dias;
     // só diz que cobre quando cobre esta e todas as que vencem antes dela
     const cobre = !valoresOcultos() && soma <= livre + 0.005 ? ' Seu dinheiro cobre.' : '';
     if (x.c) {
       const conta = contaDoCartao(dados, x.c);
-      return aviso({
+      return { lugar, peca: aviso({
         toque: html`data-cartao="${x.c.id}"`, fundo: fundoDoCartao(x.c, conta), capa: cartaoVisual(x.c, conta, { classe: 'cc--parado olho__cartao' }),
         tipo: 'Fatura', quando, atrasado, lado: selo(conta ? bancoValido(conta) : 'outros'),
         texto: html`A fatura ${x.c.apelido ? html`do ${x.c.apelido} ` : ''}é de <b>${valor(x.valor)}</b>.${cobre}`,
-      });
+      }) };
     }
     const l = dados.lancamentos.find((y) => String(y.id) === String(x.id)) || {};
     const logo = logoDoLancamento(l, dados, categorias);
-    return aviso({
+    return { lugar, peca: aviso({
       toque: html`data-aviso-de="${x.id}" data-mes-de="${x.data.getFullYear() * 12 + x.data.getMonth()}"`, capa: html`<span class="capa capa--g">${logo}</span>`,
       tipo: ehAssinatura(l) ? 'Assinatura' : 'Conta', quando, atrasado, lado: logo,
       texto: html`<b>${x.nome}</b>: ${valor(x.valor)}.${cobre}`,
-    });
+    }) };
   });
+  const itens = avisos.sort((a, b) => a.lugar - b.lugar).map((a) => a.peca);
   if (parcelas.length) {
     itens.push(aviso({
       toque: html`data-parcelas`, capa: html`<span class="capa capa--g"><span class="logo-item logo-item--sem"><span class="logo-item__reserva">${icone('repetir', 30)}</span></span></span>`,
