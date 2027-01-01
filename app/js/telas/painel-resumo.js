@@ -3,29 +3,27 @@
 import { html } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { valor, valorGrande } from '../ui/valores.js';
-/** Na Carteira a barra é só de cinzas, do mais forte ao mais claro; as cores ficam na Análise. */
-const TONS = [1, 2, 3, 4].map((n) => `var(--tom-${n})`);
+import { CORES } from '../ui/cores-categorias.js';
+import { listaDeCategorias, iconeDaCategoria } from '../dados/categorias.js';
 import { resumoDoMes, porCategoria, ritmoDoMes } from '../motor/analise.js';
 import { lerDataBR, nomeMes } from '../motor/datas.js';
 
 const centavos = (n) => Math.round(n * 100) / 100;
 const seta = () => html`<span class="ini-vidro__seta" aria-hidden="true">${icone('seta', 16)}</span>`;
 
-function porCategoriaDoMes(saidas, total, porVir) {
-  const grupos = porCategoria(saidas);
+/** Os gastos do mês em cartões coloridos: as três maiores categorias e o resto. */
+export function blocoCategorias(dados, hoje) {
+  const mes = resumoDoMes(dados, hoje.getFullYear(), hoje.getMonth(), hoje);
+  const grupos = porCategoria(mes.saidas), categorias = listaDeCategorias(dados);
   if (!grupos.length) return '';
-  // as três maiores com nome; o resto junto, em cor neutra. Os valores estão na Análise, a um toque
-  const resto = grupos.slice(3);
-  const fatias = grupos.slice(0, 3).map((g, i) => ({ ...g, cor: TONS[i] }));
-  if (resto.length === 1) fatias.push({ ...resto[0], cor: TONS[3] });
-  else if (resto.length) fatias.push({ nome: 'Outras', valor: centavos(resto.reduce((t, g) => t + g.valor, 0)), parte: resto.reduce((t, g) => t + g.parte, 0), cor: 'var(--fatia-resto)' });
-  return html`<a class="ini-vidro ini-gastos" href="#/analise/mes">
-    <span class="ini-vidro__rotulo">Por categoria · mês inteiro</span>${seta()}
-    <b class="ini-vidro__total">${valorGrande(total)}</b>
-    <span class="ini-fatias" aria-hidden="true">${fatias.map((f) => html`<i style="flex-grow:${f.parte.toFixed(4)};--cor:${f.cor}"></i>`)}</span>
-    <span class="ini-legenda">${fatias.map((f) => html`<span style="--cor:${f.cor}"><i aria-hidden="true"></i><span>${f.nome}</span></span>`)}</span>
-    ${porVir > 0.005 ? html`<small class="ini-gastos__pe">${valor(porVir)} ainda a vencer</small>` : ''}
-  </a>`;
+  const quantas = grupos.length > 4 ? 3 : 4, resto = grupos.slice(quantas);
+  const pecas = grupos.slice(0, quantas).map((g, i) => ({ nome: g.nome, valor: g.valor, cor: CORES[i], ic: iconeDaCategoria(categorias.find((c) => c.nome === g.nome) || g.nome) }));
+  if (resto.length) pecas.push({ nome: 'Outras', valor: centavos(resto.reduce((t, g) => t + g.valor, 0)), cor: '#5B6270', ic: 'l-tag' });
+  return html`
+  <section class="ini-secao ini-cats">
+    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Gastos de ${nomeMes(hoje.getMonth())}</h2><b class="ini-cats__total">${valor(mes.gasto)}</b></header>
+    <ul class="cats">${pecas.map((p) => html`<li><a class="cat" href="#/analise/mes" style="--cor:${p.cor}">${icone(p.ic, 30)}<span>${p.nome}</span><b>${valor(p.valor)}</b></a></li>`)}</ul>
+  </section>`;
 }
 
 /** "R$ 120,00 a menos que em novembro": verde para menos, vermelho para mais. */
@@ -69,31 +67,4 @@ export function parcelasEmAberto(dados) {
   return dados.lancamentos
     .filter((l) => l.totalParcelas > 1 && !l.pago && !l.isRecorrente && l.natureza !== 'Receita' && l.tipo !== 'Receita')
     .sort((a, b) => (lerDataBR(a.vencimento || '') || 0) - (lerDataBR(b.vencimento || '') || 0));
-}
-
-const VISOES = [['onde', 'Categorias'], ['ritmo', 'Ritmo']];
-let visao = 'onde';
-
-/** Troca o que o cartão de gastos mostra, sem redesenhar o resto da tela. */
-export function verGastos(raiz, qual) {
-  visao = qual;
-  const secao = raiz.querySelector('[data-visao-atual]');
-  secao.dataset.visaoAtual = qual;
-  secao.querySelectorAll('[data-visao]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.visao === qual)));
-}
-
-/** Os gastos do mês num lugar só: onde foram ou o ritmo contra o mês passado. No computador cabem os dois. */
-export function blocoGastos(dados, hoje) {
-  const mes = resumoDoMes(dados, hoje.getFullYear(), hoje.getMonth(), hoje);
-  const r = ritmoDoMes(dados, hoje);
-  const onde = porCategoriaDoMes(mes.saidas, mes.gasto, r.porVir.valor);
-  const cartaoRitmo = ritmo(r, hoje);
-  if (!onde && !cartaoRitmo) return '';
-  const atual = !onde ? 'ritmo' : !cartaoRitmo ? 'onde' : visao;
-  return html`
-  <section class="ini-secao" data-visao-atual="${atual}">
-    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Gastos</h2>
-      ${onde && cartaoRitmo ? html`<div class="ini-visoes" role="group" aria-label="Ver gastos por">${VISOES.map(([id, nome]) => html`<button type="button" data-visao="${id}" aria-pressed="${String(id === atual)}">${nome}</button>`)}</div>` : ''}</header>
-    <div class="ini-resumo">${onde}${cartaoRitmo}</div>
-  </section>`;
 }

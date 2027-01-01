@@ -35,7 +35,7 @@ import { possoGastar, folegoEmMeses, O_QUE_E } from '../motor/caixa.js';
 import { abrirVencendo } from './vencendo.js';
 import { blocoOlho, blocoRecentes, itemNoMes } from './painel-olho.js';
 import { criarDetalhe } from './detalhe.js';
-import { blocoGastos, verGastos, parcelasEmAberto } from './painel-resumo.js';
+import { blocoCategorias, parcelasEmAberto } from './painel-resumo.js';
 import { revelar } from '../ui/revelar.js';
 
 const Maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -72,32 +72,19 @@ function detalheFolego(f) {
 
 function blocoHoje(dados, p) {
   const h = p.hoje;
-  const oculto = valoresOcultos();
-  const guardado = arredondarTela(h.paraMetas + h.cofrinhosLivres);
   const grupos = contasPorBanco(dados.contas, h.saldos);
   return html`
   <section class="ini-secao ini-hoje">
-    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Suas contas</h2></header>
-    <div class="ini-heroi">
-      <div class="ini-hoje__topo">
-        <span>Você tem hoje</span>
-      </div>
-      <div class="ini-hoje__valor ${h.total < 0 && !oculto ? 'negativo' : ''}">${valorGrande(h.total)}</div>
-      ${guardado > 0.005 ? html`<button type="button" class="ini-partes" data-partes aria-label="Ver o que está livre e o que está guardado">
-        <span><small>Livre</small><b class="${h.livre < 0 ? 'sai' : ''}">${valor(h.livre)}</b></span>
-        <span><small>Guardado</small><b>${valor(guardado)}</b></span>${icone('seta', 16)}</button>` : ''}
-      ${blocoFolego(dados)}
-    </div>
-    <ul class="ini-tiles">
+    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Suas contas</h2><button type="button" class="ini-total" data-partes aria-label="Ver o que está livre e o que está guardado"><b class="${h.total < 0 ? 'sai' : ''}">${valor(h.total)}</b>${icone('seta', 14)}</button></header>
+    <ul class="contas-fila">
       ${grupos.map((g) => {
         const todas = [...g.contas, ...g.cofrinhos];
         // uma conta (fora os cofrinhos): o nome que a pessoa deu; várias: o banco
         const nome = g.contas.length === 1 || todas.length === 1 ? todas[0].nome : BANCOS[g.banco]?.nome && g.banco !== 'outros' ? BANCOS[g.banco].nome : 'Outras contas';
-        return html`<li class="${Math.abs(g.total) >= 1e6 ? 'ini-tiles__longo' : ''}"><button type="button" class="ini-tile" ${todas.length === 1 ? html`data-conta="${todas[0].id}"` : html`data-banco="${g.banco}"`}>
-          ${selo(g.banco)}<small>${nome}</small><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></button></li>`;
+        return html`<li><button type="button" class="recente" ${todas.length === 1 ? html`data-conta="${todas[0].id}"` : html`data-banco="${g.banco}"`}>
+          ${selo(g.banco)}<span class="recente__nome">${nome}</span><b class="${g.total < 0 ? 'sai' : ''}">${valor(g.total)}</b></button></li>`;
       })}
-      ${grupos.length % 2 && grupos.every((g) => Math.abs(g.total) < 1e6) ? html`<li class="ini-tiles__par"><a class="ini-tile ini-tile--novo" href="#/contas">${icone('mais', 22)}<small>Outra conta</small></a></li>` : ''}
-      ${grupos.length ? '' : html`<li class="ini-tiles__novo ini-tiles__longo"><a class="ini-tile ini-tile--novo" href="#/contas">${icone('mais', 22)}<small>Adicionar uma conta</small></a></li>`}
+      ${grupos.length ? '' : html`<li><a class="recente" href="#/contas">${icone('mais', 22)}<span class="recente__nome">Adicionar uma conta</span></a></li>`}
     </ul>
   </section>`;
 }
@@ -258,12 +245,11 @@ const diaInteiro = (d) => `${d.getDate()} de ${nomeMes(d.getMonth())} de ${d.get
 function blocoPodeGastar(g) {
   const ok = g.valor >= 0.005;
   const porque = g.falta > 0 ? `É o que falta para pagar tudo até ${diaInteiro(g.quando)}. Até lá, não há folga para gastar.` : 'Tudo o que há já está comprometido';
-  const ve = ok && !valoresOcultos();
   return html`
   <button type="button" class="ini-gastar ini-pode ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
     <b class="ini-pode__titulo">${ok ? 'Pode gastar' : g.falta > 0 ? 'Vai faltar dinheiro' : 'Pode gastar: sem folga'}</b>
     <span class="ini-gastar__valor" style="--letras:${String(Math.round(Math.abs(ok ? g.valor : g.falta))).length}">${valorGrande(ok ? g.valor : -g.falta)}</span>
-    <span class="ini-pode__dia">${ok ? (ve ? html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}` : 'Sem faltar em nenhum dia') : porque}</span>
+    <span class="ini-pode__dia">${ok ? `Até ${diaInteiro(g.ate)}` : porque}</span>
   </button>`;
 }
 
@@ -389,11 +375,9 @@ export function telaInicio(dados, hoje = new Date()) {
     ${blocoPodeGastar(possoGastar(dados, hoje))}
     <div class="col">${blocoOlho(dados, p.hoje.livre, hoje)}
     ${blocoRecentes(dados, hoje)}
-    ${blocoHoje(dados, p)}
-    ${blocoGastos(dados, hoje)}</div>
-    <div class="col col--b">${blocoSaldos(dados, hoje)}
-    ${blocoAdiante(dados, p, hoje)}
-    <button type="button" class="ini-perguntar" data-assistente>${icone('conversa', 18)}<span class="rot">Pergunte ao assistente</span></button></div>
+    ${blocoCategorias(dados, hoje)}
+    ${blocoHoje(dados, p)}</div>
+    <div class="col col--b"><section class="ini-secao"><div class="ini-adiante">${blocoMeses()}</div></section></div>
   </section>`;
 }
 
@@ -700,8 +684,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
-    if (d.visao) verGastos(raiz, d.visao);
-    else if (d.avisoDe) { mesDoItem = Number(d.mesDe); detalheDoItem.abrir(d.avisoDe); }
+    if (d.avisoDe) { mesDoItem = Number(d.mesDe); detalheDoItem.abrir(d.avisoDe); }
     else if (d.conta) abrir(folhaDaConta(d.conta), 'Conta');
     else if (d.banco) abrir(() => detalheBanco(d.banco, dados, proj()), 'Banco');
     else if (d.cartao) abrirCartao(dados, d.cartao, { aoMudar: renderizar });

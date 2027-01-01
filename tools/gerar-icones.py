@@ -65,12 +65,14 @@ l-target=target l-tree-pine=tree-evergreen l-hand-helping=hand-arrow-up l-triang
 """
 
 def desenho(alvo):
-    peso, nome = ('bold', alvo[2:]) if alvo.startswith('b:') else ('fill', alvo)
+    # "f:" é o traço fino das categorias; "b:" o grosso, das setas e sinais; o resto é cheio
+    peso, nome = {'b:': ('bold', alvo[2:]), 'f:': ('light', alvo[2:])}.get(alvo[:2], ('fill', alvo))
     svg = (PH / peso / f'{nome}-{peso}.svg').read_text()
     return re.search(r'<svg[^>]*>(.*)</svg>', svg, re.S).group(1)
 
 pares = dict(p.split('=') for p in PARES.split())
-faltam = [a for a in pares.values() if not (PH / ('bold' if a.startswith('b:') else 'fill') / (f'{a[2:]}-bold.svg' if a.startswith('b:') else f'{a}-fill.svg')).exists()]
+pares = {n: 'f:' + a.removeprefix('b:') if n.startswith('l-') else a for n, a in pares.items()}
+faltam = [a for a in pares.values() if not any((PH / w / f"{a.split(':')[-1]}-{w}.svg").exists() for w in ('fill', 'bold'))]
 if faltam:
     sys.exit('não existe no Phosphor: ' + ' '.join(faltam))
 # o mesmo desenho usado por dois nomes entra uma vez só

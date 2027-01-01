@@ -331,17 +331,16 @@
 .olho-fila[data-um] > li { flex-basis: 100%; }
 .olho { width: 100%; height: 100%; display: flex; flex-direction: column; text-align: left; border-radius: 10px; overflow: hidden; background: var(--folha); box-shadow: var(--sombra-cartao); -webkit-tap-highlight-color: transparent; }
 [data-tema="escuro"] .olho { background: var(--cartao); }
-.olho:active, .jogo > :active { opacity: .7; }
-.olho__capa { position: relative; flex: none; height: 136px; display: grid; place-items: center; padding-top: 18px; background: radial-gradient(circle at 30% 15%, #4a4d55, transparent 60%), linear-gradient(160deg, #2b2d33, #131417); }
+.olho:active, .recente:active { opacity: .7; }
+.olho__capa { position: relative; flex: none; height: 168px; display: grid; place-items: center; padding-top: 14px; background: radial-gradient(circle at 30% 15%, #4a4d55, transparent 60%), linear-gradient(160deg, #2b2d33, #131417); }
 .olho__capa .cc { width: 126px; box-shadow: 0 8px 18px rgba(0,0,0,.4); border-radius: var(--canto); }
-.olho__capa .cc--pe { width: 57px; }
-.olho__etq { position: absolute; left: 8px; top: 8px; padding: 4px 8px; border-radius: 5px; background: rgba(0,0,0,.66); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.3; }
+.olho__capa .cc--pe { width: 68px; }
+.olho__etq { position: absolute; left: 10px; top: 10px; padding: 4px 8px; border-radius: 5px; background: rgba(0,0,0,.66); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.3; }
 .olho__etq--dir { left: auto; right: 8px; }
 .olho__etq--atraso { background: #D23A2E; }
-.olho__pe { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; }
-.olho__pe :is(.logo-item, .selo) { width: 34px; height: 34px; flex: none; }
-.olho__texto { min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.32; overflow-wrap: anywhere; }
-.olho__texto b { font-weight: 700; }
+.olho__pe { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 16px; }
+.olho__nome { flex: 1; min-width: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.olho__pe b { font-size: 16px; font-weight: 700; white-space: nowrap; }
 
 /* A capa de um lançamento: o logo da loja num quadro, sem tomar conta do cartão */
 .capa { flex: none; display: block; width: 56px; height: 56px; }
@@ -351,17 +350,50 @@
 .capa .logo-item .ic { width: 26px; height: 26px; }
 .capa .logo-par { display: block; margin: 10px 8px; }
 .capa--g { width: 60px; height: 60px; }
-.olho__capa .logo-item--sem { background: rgba(255,255,255,.14); }
+/* O logo pequeno, com folga, num círculo neutro: nunca encosta na borda nem some no fundo */
+.recente .logo-item, .recente .selo { background: #F2F3F6; box-shadow: none; border: 0; border-radius: 50%; }
+[data-tema="escuro"] .recente .logo-item:not(.logo-item--sem) { background: #fff; }
+[data-tema="escuro"] .recente :is(.logo-item--sem, .selo) { background: #1E2024; }
+.capa .logo-item img { width: 50%; height: 50%; }
+.capa .logo-item--redondo img, .capa .logo-item--cheio img { width: 62%; height: 62%; }
+.recente .capa .logo-item--cheio:not(.logo-item--redondo) img { border-radius: 22%; }
+/* na capa não há círculo: o logo vai direto na cor da marca */
+.olho__capa .logo-item { background: none !important; box-shadow: none; border-radius: 0; }
+.olho__capa .logo-item:not(.logo-item--sem) img { width: 100%; height: 100%; }
+.olho__capa:not(.olho__capa--lisa) .logo-item--uma img { filter: brightness(0) invert(1); }
+.olho__capa .logo-item .ic { width: 56px; height: 56px; }
+/* sem marca, a capa é clara no tema claro: nada de bloco preto no meio do branco */
+[data-tema="claro"] .olho__capa--lisa { background: linear-gradient(160deg, #F1F2F5, #DFE1E6); }
+[data-tema="claro"] .olho__capa--lisa .logo-item--sem .logo-item__reserva { color: var(--texto); }
 .olho__capa .logo-item--sem .logo-item__reserva { color: #fff; }
 
-/* Gastos recentes: o cartão do jogo, com a loja em cima e a categoria embaixo */
-.recentes { list-style: none; display: grid; gap: 12px; }
-.jogo { padding: 0 16px; border-radius: 14px; background: var(--cartao-alto); box-shadow: var(--sombra-cartao); }
-.jogo__alto { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 0; text-align: left; -webkit-tap-highlight-color: transparent; }
-.jogo__nome { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.jogo__nome b { font-size: 18px; font-weight: 400; line-height: 1.25; overflow-wrap: anywhere; }
-.jogo small { font-size: 13px; font-weight: 500; color: var(--texto-2); }
-.jogo__valor { flex: none; font-size: 17px; font-weight: 700; white-space: nowrap; }
-.jogo__pe { display: flex; align-items: center; gap: 14px; padding: 11px 4px 12px; border-top: 1px solid var(--borda); -webkit-tap-highlight-color: transparent; }
-.jogo__pe > span { flex: 1; min-width: 0; display: grid; gap: 1px; }
-.jogo__pe b { font-size: 15.5px; font-weight: 500; }
+/* Gastos recentes e contas: o logo solto, o nome e o valor, direto no fundo */
+.recentes, .contas-fila, .cats { list-style: none; }
+.recente { width: 100%; display: flex; align-items: center; gap: 16px; min-height: 76px; text-align: left; color: inherit; -webkit-tap-highlight-color: transparent; }
+.recente .capa { width: 48px; height: 48px; }
+.recente .selo { flex: none; width: 48px; height: 48px; padding: 12px; display: grid; place-items: center; }
+.recente .capa .logo-item .ic { width: 25px; height: 25px; }
+.recente__nome { flex: 1; min-width: 0; display: grid; gap: 2px; font-size: 18px; overflow-wrap: anywhere; }
+.recente__nome small { font-size: 14px; color: var(--texto-2); }
+.recente > b { font-size: 17px; font-weight: 600; white-space: nowrap; }
+.contas-fila .recente { min-height: 70px; }
+.ini-total { display: inline-flex; align-items: center; gap: 6px; color: inherit; }
+.ini-total b, .ini-cats__total { font-size: 17px; font-weight: 600; }
+/* Gastos do mês: um cartão colorido por categoria */
+.cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cat { height: 148px; display: flex; flex-direction: column; align-items: flex-start; padding: 16px; border-radius: 14px; color: #fff; text-decoration: none; background: radial-gradient(circle at 25% 10%, var(--cor), transparent 75%), linear-gradient(150deg, var(--cor), color-mix(in srgb, var(--cor) 45%, #000)); -webkit-tap-highlight-color: transparent; }
+.cat .ic { margin-bottom: auto; }
+.cat span { max-width: 100%; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat b { font-size: 19px; font-weight: 700; white-space: nowrap; }
+.cat:active { opacity: .8; }
+
+/* O respiro da amostra aprovada: 24px nas laterais e seções mais afastadas */
+@media (max-width: 1023px) {
+  body:has(.ini-carteira) .cabecalho { padding-inline: 24px; }
+  .ini-carteira { margin-inline: 8px; }
+  .ini-carteira .olho-fila { margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; gap: 14px; }
+  .ini-carteira .ini-pode { padding-top: 14px; }
+  .ini-carteira .ini-secao { margin-top: 48px; }
+  .ini-carteira .ini-olho + .ini-secao { margin-top: 30px; }
+  .ini-carteira .ini-secao__topo h2 { font-size: 20px; }
+}
