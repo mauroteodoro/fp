@@ -5,6 +5,7 @@
 // O campo original continua lá com o valor e os eventos `input` e `change`.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
+import { fecharDeLado } from './lado.js';
 import { aoTocar } from './toque.js';
 import { dataISO, diasNoMes, nomeMes, nomeMesCurto } from '../motor/datas.js';
 
@@ -86,6 +87,7 @@ export function abrirMenu(titulo, desenhar, aoEscolher, campo = null) {
     const b = e.target.closest('[data-op]');
     if (b && !b.disabled) aoEscolher(b, refazer);
   });
+  fecharDeLado(el, el.firstElementChild, fecharMenu);
   addEventListener('keydown', aoTeclar, true);
   refazer();
   document.body.append(el);

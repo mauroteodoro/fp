@@ -2,16 +2,10 @@
 // a esquerda, só refaz o que foi voltado (nunca abre tela nova). Enquanto o dedo
 // anda, a tela de destino aparece junto, como no "voltar" do iPhone.
 
-const NAO_PUXA = 'input, select, textarea, .folha, .folha-fundo, .barra-telas, .cc-fila, .cc-carrossel, .as-sugestoes, [data-pagina]';
-const CURVA = 'transform .26s cubic-bezier(.22,.9,.28,1)';
+import { BEIRA, ocupado, rolaDeLado } from './lado.js';
 
-/** Rola para os lados por conta própria? Então o gesto é dele. */
-function rolaDeLado(el, ate) {
-  for (; el && el !== ate; el = el.parentElement) {
-    if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
-  }
-  return false;
-}
+const NAO_PUXA = '.folha, .folha-fundo, .barra-telas, .cc-fila, .cc-carrossel, .as-sugestoes, [data-pagina]';
+const CURVA = 'transform .26s cubic-bezier(.22,.9,.28,1)';
 
 /**
  * `lado`: -1 = voltar (dedo para a direita), 1 = avançar (dedo para a esquerda).
@@ -63,8 +57,8 @@ export function ligarDeslizar(raiz, { previa, ir }) {
   raiz.addEventListener('touchstart', (e) => {
     gesto = null;
     if (fundo || e.touches.length !== 1 || document.documentElement.classList.contains('com-folha')) return;
-    if (e.target.closest(NAO_PUXA) || rolaDeLado(e.target, raiz)) return;
     const { clientX: x, clientY: y } = e.touches[0];
+    if (ocupado(e.target) || (x >= BEIRA && (e.target.closest(NAO_PUXA) || rolaDeLado(e.target, raiz)))) return;
     // fora do app instalado, a beirada é do "voltar" do próprio navegador
     if (!navigator.standalone && (x < 20 || x > innerWidth - 20)) return;
     gesto = { x, y, t: e.timeStamp, dx: 0, lado: 0, tem: false };

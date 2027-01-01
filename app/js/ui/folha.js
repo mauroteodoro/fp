@@ -3,9 +3,11 @@
 // com `sobre`) ganha a seta de voltar no alto; o X fecha tudo. Fecha pelo X, tocando fora,
 // com Esc ou, no celular, arrastando a folha para baixo quando ela está no topo. A folha
 // com formulário só fecha pelo X ou Esc: um toque fora não pode apagar o que foi digitado.
+// Arrastar para a direita faz o que a seta faz: volta um passo e, no primeiro, fecha.
 // Com a folha aberta, a tela de trás não rola.
-import { montar } from './dom.js';
+import { avisar, montar } from './dom.js';
 import { icone } from './icones.js';
+import { BEIRA, ocupado, passou, rolaDeLado } from './lado.js';
 
 let atual = null;
 
@@ -82,7 +84,22 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, antesDeSair, rotulo =
     aoClicar?.(e, folha);
   });
   document.addEventListener('keydown', aoTeclar);
-  ligarArraste(fundo, fundo.querySelector('.folha'), temForm);
+  // o que foi escrito não se perde num arraste sem querer: o primeiro avisa, o segundo sai
+  let escreveu = null, avisado = 0;
+  corpo.addEventListener('input', (e) => { escreveu = e.target.closest('form'); });
+  const perde = () => {
+    if (antesDeSair || !escreveu?.isConnected || Date.now() - avisado < 5000) return false;
+    avisado = Date.now();
+    avisar('Arraste de novo para sair sem salvar.');
+    return true;
+  };
+  ligarArraste(fundo, fundo.querySelector('.folha'), temForm, {
+    corpo,
+    temPasso: () => !!(pilha.length || voltarProprio || anterior),
+    podeVoltar: () => !perde(),
+    voltar: () => { if (pilha.length || voltarProprio) folha.voltar(); else tentarSair(() => folha.voltar()); },
+    sair: () => tentarSair(() => fecharFolha()),
+  });
   if (anterior) { anterior._guardar(); anterior.el.replaceWith(fundo); } else document.body.append(fundo);
   // a faixa da barra de rolagem some com a janela aberta: no computador a tela guarda o lugar dela (estilo/computador.css)
   if (!document.body.classList.contains('com-folha')) document.documentElement.style.setProperty('--rolagem', `${innerWidth - document.documentElement.getBoundingClientRect().width}px`);
@@ -114,9 +131,33 @@ const CAMPOS = 'input, textarea, select, [contenteditable]';
  * de trás. Usa eventos de toque (e não de ponteiro) para poder cancelar a
  * rolagem nativa assim que o gesto vira arraste.
  */
-function ligarArraste(fundo, folha, firme) {
-  let ini = null; // { x, y, t, modo: null | 'arraste' | 'livre' }
+function ligarArraste(fundo, folha, firme, passo) {
+  let ini = null; // { x, y, t, modo: null | 'arraste' | 'lado' | 'livre' }
   let dy = 0;
+  let dx = 0;
+
+  // De lado: havendo passo anterior só o conteúdo anda; no primeiro, a folha inteira sai.
+  const aoLado = (x, anima) => {
+    const el = passo.temPasso() ? passo.corpo : folha;
+    el.style.transition = anima ? 'transform .2s var(--suave)' : 'none';
+    el.style.transform = x ? `translateX(${x}px)` : '';
+    if (el === folha) fundo.style.setProperty('--folha-esmaece', String(Math.max(0, 1 - x / innerWidth)));
+  };
+  const soltarLado = (vai) => {
+    if (!vai || !passo.podeVoltar()) { aoLado(0, true); return; }
+    const havia = passo.temPasso();
+    aoLado(innerWidth, true);
+    setTimeout(() => {
+      if (!havia) { passo.sair(); if (!fundo.classList.contains('saindo')) aoLado(0, true); return; }
+      const { corpo } = passo;
+      passo.voltar();
+      corpo.style.transition = 'none';
+      corpo.style.transform = 'translateX(-24%)';
+      void corpo.offsetWidth;
+      corpo.style.transition = 'transform .2s var(--suave)';
+      corpo.style.transform = '';
+    }, 150);
+  };
 
   const mover = (y) => {
     folha.style.transform = `translateY(${y}px)`;
@@ -142,7 +183,8 @@ function ligarArraste(fundo, folha, firme) {
     if (e.target.closest('button[data-fechar], .comp')) { ini = { modo: 'toque' }; return; }
     const t = e.touches[0];
     ini = { x: t.clientX, y: t.clientY, t: e.timeStamp, modo: null };
-    dy = 0;
+    dy = dx = 0;
+    ini.lado = !ocupado(e.target) && (t.clientX < BEIRA || !rolaDeLado(e.target, folha));
     folha.style.transition = 'none';
   }, { passive: true });
 
@@ -157,15 +199,22 @@ function ligarArraste(fundo, folha, firme) {
       // Decide no primeiro movimento: depois disso o navegador já pode ter
       // começado a rolar e não aceita mais cancelar.
       if (!mx && !my) return;
+      if (ini.lado && mx > Math.abs(my) * 1.2) { ini.modo = 'lado'; document.activeElement?.closest?.('.folha')?.querySelector(':focus')?.blur(); }
       const vertical = Math.abs(my) >= Math.abs(mx);
       const noTopo = folha.scrollTop <= 0;
-      if (vertical && my > 0 && dentro && noTopo && !e.target.closest(CAMPOS) && !firme()) ini.modo = 'arraste';
+      if (ini.modo) { /* já é de lado */ } else if (vertical && my > 0 && dentro && noTopo && !e.target.closest(CAMPOS) && !firme()) ini.modo = 'arraste';
       else ini.modo = 'livre';
     }
     if (ini.modo === 'arraste') {
       if (e.cancelable) e.preventDefault();
       dy = Math.max(0, my);
       mover(dy);
+      return;
+    }
+    if (ini.modo === 'lado') {
+      if (e.cancelable) e.preventDefault();
+      dx = Math.max(0, mx);
+      aoLado(dx, false);
       return;
     }
     // Rolagem livre: só a folha rola, e só se ela tiver o que rolar naquele sentido.
@@ -182,6 +231,7 @@ function ligarArraste(fundo, folha, firme) {
     if (!ini) return;
     const { modo, t } = ini;
     ini = null;
+    if (modo === 'lado') { soltarLado(e.type === 'touchend' && passou(dx, e.timeStamp - t)); return; }
     if (modo !== 'arraste') { folha.style.transition = ''; return; }
     const velocidade = dy / Math.max(1, e.timeStamp - t); // px por ms
     soltar(dy > Math.min(140, folha.offsetHeight * 0.3) || (velocidade > 0.5 && dy > 30));

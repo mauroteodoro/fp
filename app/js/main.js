@@ -332,11 +332,13 @@ function voltar() {
 const tirarPrevia = ligarDeslizar(norte, {
   previa: (lado) => {
     const alvo = pos + lado;
+    // app aberto direto numa tela de dentro: não há passo anterior, e voltar leva à Carteira
+    if (dadosAtuais && alvo < 0 && telaDoEndereco() !== 'inicio') return { no: document.createElement('div'), y: 0 };
     if (!dadosAtuais || alvo < 0 || alvo > ultima) return null;
     // sem foto (o app foi recarregado), a prévia vem em branco
     return fotos.get(alvo) || { no: document.createElement('div'), y: 0 };
   },
-  ir: (lado) => history.go(lado),
+  ir: (lado) => (lado < 0 ? voltar() : history.go(lado)),
 });
 /** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
 function marcarAba(nav, atual) {
