@@ -221,14 +221,14 @@
 .pote__valor { margin: 2px 0 4px; font-size: 44px; font-weight: 300; line-height: 1.1; }
 .pote__o { margin: 0; max-width: 30ch; font-size: 15px; line-height: 1.4; color: var(--texto-2); }
 /* as quatro partes do salário, na largura de cada uma: mostra onde se está e leva ao pote */
-.potes__partes { display: flex; gap: 6px; margin: 22px 0 24px; }
+.potes__partes { display: flex; gap: 6px; margin: 10px 0 0; }
 .potes__parte { flex: 1 1 0; min-width: 0; padding: 12px 0 8px; display: grid; gap: 8px; background: none; border: 0; font-size: 13px; color: var(--texto-2); text-align: left; --c: #C4631B; }
 .potes__parte--lazer { --c: #B3202F; } .potes__parte--reserva { --c: #1763C6; } .potes__parte--independencia { --c: #1B8A4C; }
 .potes__parte i { height: 5px; border-radius: 5px; background: var(--c); opacity: .38; transition: opacity .25s; }
 .potes__parte[aria-current="true"] { color: var(--texto); }
 .potes__parte[aria-current="true"] i { opacity: 1; }
 .potes__base { margin: 0; color: var(--texto-2); }
-.potes__acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.potes__acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 24px 0 20px; }
 
 /* ---------- modo viagem ---------- */
 .viagem__topo { display: flex; justify-content: space-between; align-items: center; gap: 12px; }

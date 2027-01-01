@@ -165,9 +165,8 @@
   .com-barra .olho-fila + *, .com-barra .ini-olho + .ini-secao { margin-top: 0; }
   .com-barra .ini-carteira .col > .ini-recentes { grid-column: 1 / span 5; }
   .com-barra .ini-carteira .recentes { gap: var(--vao); }
-  .com-barra .inicio.ini-carteira:not(.contas) .col > .ini-secao.ini-hoje { display: block; grid-column: 6 / -1; align-self: start; margin-top: 46px; padding: 22px 24px 24px; }
-  .com-barra .inicio.ini-carteira:not(.contas):not(:has(.ini-recentes)) .col > .ini-secao.ini-hoje { grid-column: 1 / -1; margin-top: 0; }
-  .com-barra .inicio.ini-carteira:not(.contas) .ini-secao.ini-hoje:not(.ini-olho) > .ini-secao__topo { display: none; }
+  .com-barra .inicio.ini-carteira:not(.contas) .col > .ini-secao.ini-hoje { display: block; grid-column: 1 / -1; margin: 0; padding: 0; background: none; border-radius: 0; overflow: visible; }
+  .com-barra .inicio.ini-carteira:not(.contas) .ini-secao.ini-hoje:not(.ini-olho) > .ini-secao__topo { padding: 0 0 12px; }
   .com-barra .ini-carteira .ini-heroi { margin: 0 0 18px; padding: 0; border-radius: 0; background: none; overflow: visible; box-shadow: none; }
   .com-barra .ini-carteira .ini-hoje__valor { font-size: 44px; line-height: 1.15; }
   .com-barra .ini-carteira .ini-resumo > * { grid-column: span 6; }
@@ -311,7 +310,8 @@
   .com-barra .contas { display: flex; flex-wrap: wrap; gap: var(--vao); }
   .com-barra .contas > :is(.extrato__topo, .sal-comece) { flex: 1 1 100%; margin: 8px 0 4px; }
   .com-barra .contas__banco { flex: 1 1 30%; min-width: 0; margin: 0; padding: 20px 24px; border-radius: 14px; }
-  .com-barra .contas__banco:has(.ini-lista) { order: -1; flex-basis: 100%; }
+  .com-barra .contas__lista { flex: 1 1 100%; max-width: 860px; display: grid; gap: var(--vao); } /* uma embaixo da outra: a ordem é da pessoa */
+  .com-barra .contas__ordem { flex: 1 1 100%; margin: -6px 0 0; }
   .com-barra .contas > .extrato__topo { order: -2; }
   .com-barra .contas__topo b { font-size: 20px; }
   .com-barra .contas__banco .ini-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 6px; }
@@ -582,3 +582,10 @@
 }
 /* conversa longa: a barra de rolagem não empurra o texto para o lado */
 @media (min-width: 1024px) { .folha.folha--conversa { scrollbar-gutter: stable both-edges; } }
+
+/* Carteira: as categorias lado a lado e as seções direto no fundo, como no celular */
+@media (min-width: 1024px) {
+  .com-barra .inicio.ini-carteira:not(.contas) .ini-secao:has(> .cats) { grid-column: 1 / -1; padding: 0; background: none; border-radius: 0; overflow: visible; }
+  .com-barra .inicio.ini-carteira:not(.contas) .ini-secao:has(> .cats) > .ini-secao__topo { padding: 0 0 12px; }
+  .com-barra .ini-carteira .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

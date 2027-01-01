@@ -43,8 +43,8 @@ export function montarPotes(alvo, dados) {
     montar(raiz, html`<section class="extrato potes">
       <header class="extrato__topo"><h1 class="extrato__titulo">Potes</h1></header>
       ${salvo ? html`<p class="potes__base">Entrada de ${nomeMes(hoje.getMonth())}: ${valor(total)}</p>` : ''}
-      <ul class="potes__trilho">${potes.map(pote)}</ul>
       <div class="potes__partes" aria-label="Potes">${potes.map((p, i) => html`<button type="button" class="potes__parte potes__parte--${p.id}" data-ir-pote="${i}" style="flex-grow:${Math.max(8, p.pct)}"><i></i><span>${p.pct}%</span></button>`)}</div>
+      <ul class="potes__trilho">${potes.map(pote)}</ul>
       <div class="potes__acoes">
         <button type="button" class="botao botao--branco" data-potes-editar>${salvo ? 'Mudar porcentagens' : 'Ativar potes'}</button>
         ${salvo ? html`<button type="button" class="botao botao--sutil" data-potes-desligar>Desativar</button>` : ''}
