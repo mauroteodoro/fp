@@ -241,7 +241,14 @@ const TEXTOS = [
     await pg.click('[data-folha-voltar]'); await pg.waitForSelector('.cheg');
     await loja.locator('[data-ignorar]').click(); await pg.waitForFunction(() => document.querySelectorAll('.cheg').length === 3);
     await pg.locator('.cheg', { hasText: 'Posto Shell' }).locator('[data-lancar]').click(); await pg.waitForFunction(() => document.querySelectorAll('.cheg').length === 2);
-    await pg.click('[data-lancar-todas]'); await pg.waitForSelector('.folha', { state: 'detached' });
+    // a mensagem não diz a categoria: o app não inventa, a pessoa escolhe e salva
+    t.conferir(await pg.locator('.cheg [data-lancar]').count() === 0 && await pg.locator('.cheg [data-editar]', { hasText: 'Escolher a categoria' }).count() === 2, 'sem categoria, tinha que pedir');
+    for (const quem of ['Joao Souza', 'Maria da Silva']) {
+      await pg.locator('.cheg', { hasText: quem }).locator('[data-editar]').click(); await pg.waitForSelector('.form-lanc');
+      t.conferir(await pg.locator('.form-lanc [name=categoria]').inputValue() === '', `${quem}: categoria inventada`);
+      await pg.selectOption('.form-lanc [name=categoria]', { index: 1 }); await pg.click('.form-lanc [type=submit]'); await pg.waitForSelector('.form-lanc', { state: 'detached' });
+    }
+    await pg.waitForSelector('.folha', { state: 'detached' });
     const novas = (await gravadas()).slice(antes);
     t.conferir(JSON.stringify(novas) === JSON.stringify([['Posto Shell', 45.9, 'debito', 'Despesa'], ['Joao Souza', 80, '', 'Receita'], ['Maria da Silva', 50, 'pix', 'Despesa']]), `gravou ${JSON.stringify(novas)}`);
     t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 7, 'não limpou a caixa');
@@ -272,8 +279,13 @@ const TEXTOS = [
     t.conferir((await gravadas()).length === antesDela, 'salvou sem conta');
     await t.print(pg, `sem-conta-${tema}-${largura}`);
     await pg.selectOption('.form-lanc [name=contaId]', { index: 1 }); await pg.click('.form-lanc [type=submit]');
+    // o crédito dito pelo banco não tem cartão cadastrado: avisa uma vez e, se a pessoa insiste, salva sem inventar
+    await pg.waitForFunction(() => /toque em Salvar de novo/.test(document.querySelector('#avisos')?.textContent)); t.conferir((await gravadas()).length === antesDela, 'salvou sem dizer como pagou');
+    await pg.click('.form-lanc [type=submit]');
     await pg.waitForFunction((n) => window.__gravacoes.filter(([, c]) => /despesas/.test(c)).length > n, antesDela);
 
+    // volta para o que ainda falta conferir
+    await pg.waitForSelector('.cheg [data-editar]'); await t.fecharFolha(pg);
     proibido = true;
     await pg.evaluate(() => { location.hash = '#/notificacoes'; }); await pg.waitForSelector('[data-testar]');
     await pg.evaluate(() => { console.warn = () => {}; });

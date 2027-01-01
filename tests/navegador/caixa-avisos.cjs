@@ -44,7 +44,7 @@ const { preparar } = require('./comum.cjs');
     await pg.waitForSelector('form[data-form="lancamento"]'); await pg.waitForTimeout(400);
     await pg.fill('[name="descricao"]', 'Geladeira');
     await pg.fill('[name="valor"]', '9000000');
-    await pg.selectOption('[name="categoria"]', 'Casa');
+    await pg.selectOption('[name="categoria"]', 'Casa'); await t.comoPagou(pg);
     await pg.click('.folha [type=submit]'); await pg.waitForTimeout(700);
     conferir(/passa a faltar/.test(await texto(pg, '.folha')), `${n}: não avisou que o mês quebra`);
     await print(pg, `${n}-6-aperta`);

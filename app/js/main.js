@@ -31,6 +31,8 @@ import { montarAssinaturas } from './telas/assinaturas.js';
 import { montarDocumentos } from './telas/documentos.js';
 import { montarPotes } from './telas/potes.js';
 import { montarViagem } from './telas/viagem.js';
+import { montarRateio } from './telas/rateio.js';
+import { montarCasa } from './telas/casa.js';
 import { montarBackup } from './telas/backup.js';
 import { montarConquistas } from './telas/conquistas.js';
 import { montarImportar } from './telas/importar.js';
@@ -105,7 +107,7 @@ function falha(erro) {
   addEventListener('online', () => { if (!dadosAtuais) location.reload(); }, { once: true });
 }
 
-const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', assinaturas: 'Assinaturas', documentos: 'Documentos', potes: 'Potes', viagem: 'Viagem e rateio', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
+const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', assinaturas: 'Assinaturas', documentos: 'Documentos', potes: 'Potes', viagem: 'Viagem', rateio: 'Rateio', casa: 'Casa', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
 const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
@@ -115,10 +117,10 @@ let dadosAtuais = null;
 const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais", direto ou pelos Ajustes. */
-const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'documentos', 'potes', 'viagem', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
+const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'documentos', 'potes', 'viagem', 'rateio', 'casa', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
 
 /** Só no menu do computador (estilo/computador.css): o que no celular fica em "Mais". */
-const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['assinaturas', 'repetir'], ['documentos', 'documento'], ['metas', 'alvo'], ['potes', 'potes'], ['viagem', 'mala'], ['importar', 'importar'], ['conquistas', 'medalha'], ['comunidade', 'pessoas']];
+const NO_LADO = [['analise', 'pizza'], ['calendario', 'calendario'], ['investimentos', 'investir'], ['contas', 'l-landmark'], ['cartoes', 'cartao'], ['assinaturas', 'repetir'], ['documentos', 'documento'], ['metas', 'alvo'], ['potes', 'potes'], ['casa', 'casa'], ['rateio', 'l-hand-coins'], ['viagem', 'mala'], ['importar', 'importar'], ['conquistas', 'medalha'], ['comunidade', 'pessoas']];
 /** No computador não há "Mais": o que se abre pelos Ajustes marca os Ajustes. */
 const DOS_AJUSTES_NO_PC = ['categorias', 'notificacoes', 'backup', 'sobre', 'termos', 'privacidade'];
 /** Telas com lugar no menu do computador: abertas por ele, dispensam a seta de voltar. */
@@ -173,7 +175,8 @@ function abrirMais() {
     ${grupo('Planejar', [['calendario', 'calendario', 'Calendário'], ['metas', 'alvo', 'Metas'], ['potes', 'potes', 'Potes']])}
     ${grupo('Acompanhar', [['analise', 'pizza', 'Análise'], ['investimentos', 'investir', 'Mercado financeiro'], ['importar', 'importar', 'Importar']])}
     ${grupo('Organizar', [['contas', 'l-landmark', 'Contas'], ['cartoes', 'cartao', 'Cartões'], ['assinaturas', 'repetir', 'Assinaturas'], ['documentos', 'documento', 'Documentos']])}
-    ${grupo('Extras', [['conquistas', 'medalha', 'Conquistas'], ['comunidade', 'pessoas', 'Comunidade'], ['viagem', 'mala', 'Viagem e rateio']])}
+    ${grupo('Com outras pessoas', [['casa', 'casa', 'Casa'], ['rateio', 'l-hand-coins', 'Rateio'], ['viagem', 'mala', 'Viagem']])}
+    ${grupo('Extras', [['conquistas', 'medalha', 'Conquistas'], ['comunidade', 'pessoas', 'Comunidade']])}
     <div class="mais mais--fim">${tile('ajustes', 'ajustes', 'Ajustes')}<button type="button" class="mais__item mais__ia" data-assistente-mais><span class="mais__ia-ic" aria-hidden="true">${icone('conversa', 22)}</span><span>Assistente</span></button></div>`, {
     rotulo: 'Mais',
     aoClicar: (e) => {
@@ -244,6 +247,8 @@ function mostrarTela() {
   else if (atual === 'documentos') montarDocumentos(caixa, dadosAtuais);
   else if (atual === 'potes') montarPotes(caixa, dadosAtuais);
   else if (atual === 'viagem') montarViagem(caixa, dadosAtuais);
+  else if (atual === 'rateio') montarRateio(caixa, dadosAtuais);
+  else if (atual === 'casa') montarCasa(caixa, dadosAtuais);
   else if (atual === 'backup') montarBackup(caixa, dadosAtuais);
   else if (atual === 'importar') montarImportar(caixa, dadosAtuais);
   else if (atual === 'conquistas') montarConquistas(caixa, dadosAtuais);

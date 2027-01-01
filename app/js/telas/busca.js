@@ -23,7 +23,7 @@ function telasAchadas(texto) {
   if (q.length < 3) return [];
   const todas = [...DOS_AJUSTES, ...TELAS];
   const vistas = new Set();
-  // a que bate pelo nome vem primeiro (“viag” leva a Viagem e rateio antes de qualquer outra)
+  // a que bate pelo nome vem primeiro (“viag” leva a Viagem antes de qualquer outra)
   const nota = (t) => (semAcento(t.nome).startsWith(q) ? 0 : semAcento(t.nome).includes(q) ? 1 : 2);
   return todas.filter((t) => (semAcento(t.nome).includes(q) || t.re.test(q)) && !vistas.has(t.hash) && vistas.add(t.hash)).sort((a, c) => nota(a) - nota(c)).slice(0, 4);
 }

@@ -24,9 +24,10 @@ test('compra, Pix e entrada: valor, loja, conta e forma', () => {
     'Mercado Pago | Pix recebido | Ana Paula te enviou R$ 20,00': ['Receita', 'Ana Paula', 20, 'mp', ''],
   };
   for (const [t, esperado] of Object.entries(casos)) {
-    const { f, avisos } = ler(t);
+    const { f, avisos, falta } = ler(t);
     assert.deepEqual([f.natureza, f.descricao, f.valor, f.contaId, f.forma], esperado, t);
-    assert.deepEqual(avisos, [], t);
+    // o nome de uma pessoa não diz a categoria: o app pergunta, não inventa
+    assert.deepEqual([avisos, falta], f.categoria ? [[], ''] : [['Falta a categoria'], 'categoria'], t);
   }
   const p = ler('Itaú | Itaú | Compra de R$ 300,00 em 3x aprovada no seu cartão final 1234 em MAGAZINE LUIZA').f;
   assert.deepEqual([p.descricao, p.parcelas, p.tipo, p.cartaoId, p.vencimento, p.pago], ['Magazine Luiza', 3, 'A Prazo', 'x', '12/01/2027', false]);
@@ -42,6 +43,8 @@ test('na dúvida, avisa em vez de adivinhar', () => {
   assert.match(ler('Inter | Pix enviado | Pix de R$ 500,00 enviado para Mauro Teodoro').avisos.join(), /contas suas/);
   assert.match(ler('Banco X | Compra | Compra no débito de R$ 5,00 em LOJA').avisos.join(), /conta/);
   assert.match(ler('Inter | Compra | Compra no crédito de R$ 5,00 em LOJA').avisos.join(), /Cadastre/);
+  const semForma = ler('Inter | Compra aprovada | Compra de R$ 5,00 em PADARIA SOL');
+  assert.deepEqual([semForma.f.forma, semForma.falta, semForma.avisos], ['', 'forma', ['Foi débito ou crédito?']]);
   assert.match(ler('Inter | Aviso | R$ 19,90 NETFLIX').avisos.join(), /Não reconheci/);
 });
 
@@ -68,9 +71,9 @@ test('Pix de verdade do Itaú (24/12/2026): acha banco e valor e lembra que pode
 
 test('banco sem conta no Vard: não chuta a conta nem o cartão de outro', () => {
   const r = ler('PagBank | Compra aprovada | Compra no crédito de R$ 30,00 aprovada em PADARIA SOL');
-  assert.deepEqual([r.banco, r.semConta, r.f.contaId, r.f.cartaoId], ['pagbank', true, '', '']);
+  assert.deepEqual([r.banco, r.falta, r.f.contaId, r.f.cartaoId], ['pagbank', 'conta', '', '']);
   assert.match(r.avisos.join(), /não tem conta PagBank/);
-  assert.equal(ler('Inter | Pix enviado | Você enviou um Pix de R$ 50,00 para ANA').semConta, false);
+  assert.equal(ler('Inter | Pix enviado | Você enviou um Pix de R$ 50,00 para ANA').falta, 'categoria');
 });
 
 test('barradas ficam 7 dias, no máximo 30, fora da lista', () => {

@@ -26,7 +26,8 @@ test('pode gastar desconta as faturas futuras e deixa o cofrinho de fora', () =>
 test('o assistente diz o mesmo número da Carteira', () => {
   for (const pergunta of ['quanto posso gastar?', 'quanto posso gastar por dia?']) {
     assert.match(diz(pergunta), /R\$ 779,79/, pergunta);
-    assert.doesNotMatch(diz(pergunta), /1\.679,79/, pergunta);
+    assert.match(diz(pergunta), /31\/01/, pergunta);
+    assert.doesNotMatch(diz(pergunta).split('\n')[0], /1\.679,79/, pergunta);
   }
   assert.match(diz('posso comprar um celular de 1.200?'), /Não cabe agora[^]*R\$ 779,79/);
   assert.match(diz('posso comprar um fone de 200?'), /^Cabe/);

@@ -10,6 +10,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2026-12-31-3', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
+    oQue: 'Dá para criar uma casa compartilhada. Quem mora nela vê as despesas comuns que vocês anotarem lá, e só elas.',
+    porque: 'Para quem divide as contas da casa. Só vale para quem cria ou aceita um convite.' },
   { versao: '2026-12-31-2', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'Se você permitir, o Vard conta quantas vezes cada tela e botão é usado, sem dizer quem usou.',
     porque: 'Para saber o que melhorar. Começa desligado e dá para desligar em Ajustes.' },
@@ -161,6 +164,8 @@ export const PRIVACIDADE = {
         'Uso da IA: um código embaralhado da sua conta, o último dia em que você abriu o app e quanto da IA usou nesse dia. Fica na Cloudflare, sem nome, e-mail nem conversa, e é apagado depois de 30 dias sem uso ou quando você apaga a conta.',
         'Contagem de uso, só se você permitir: o dia, o nome da tela ou da ação (por exemplo, "abriu o Extrato" ou "salvou um lançamento falado") e quantas vezes. Fica na Cloudflare, sem nome, e-mail, código da sua conta, valor, descrição nem qualquer texto seu, e é apagada depois de 90 dias. Dá para desligar em Ajustes, em "Contagem de uso anônima".',
         'Problemas e sugestões, só se você mandar: o texto, o tipo do aparelho (iPhone, Android ou computador) e a semana. Fica na Cloudflare, sem nome, e-mail nem código da sua conta. O servidor confere o login só para limitar os envios. Só o responsável lê.',
+        'Casa compartilhada, só se você criar uma ou aceitar um convite: o nome da casa, o nome com que você aparece, as etiquetas de pessoas e pets e cada despesa comum (descrição, valor, dia, quem pagou e quem anotou). Fica na Cloudflare, ligada ao código da sua conta, que os outros moradores não veem. Quando você sai, perde o acesso, e o que anotou continua para quem ficou. Quando a última pessoa sai, tudo é apagado.',
+        'Grupos de rateio: o nome do grupo, os nomes que você escrever, os gastos e as fotos de nota. Ficam só na sua conta. As pessoas citadas não recebem nada.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
       ],
       'Nunca pedimos senha de banco, número completo de cartão ou código de segurança. Não coloque esses dados em descrições nem em comprovantes.',
@@ -182,12 +187,12 @@ export const PRIVACIDADE = {
       'Não usamos os seus dados para publicidade e não tomamos decisões automáticas que afetem os seus direitos.',
     ]],
     ['Quem pode acessar', [
-      'Seus registros são protegidos por login e não aparecem para outros usuários. O responsável pelo Vard administra o banco de dados e, por isso, tem meios técnicos de acessar o que está guardado nele. Esse acesso só deve acontecer para manter o app, corrigir um problema, atender a um pedido seu ou cumprir a lei.',
+      'Seus registros são protegidos por login e não aparecem para outros usuários, com uma exceção: o que você ou outra pessoa anotar numa casa compartilhada aparece para quem mora nela. O responsável pelo Vard administra o banco de dados e, por isso, tem meios técnicos de acessar o que está guardado nele. Esse acesso só deve acontecer para manter o app, corrigir um problema, atender a um pedido seu ou cumprir a lei.',
       'Para saber quem usa o app e cuidar dos acessos, o responsável tem uma tela com o cadastro de cada conta: nome, e-mail, se ele foi confirmado, como a pessoa entra, a data do cadastro e a do último uso. Os seus registros financeiros não aparecem nela. Os outros usuários veem só quantas pessoas usam o Vard, sem nenhum nome.',
       'Não vendemos nem alugamos dados. Eles passam pelas empresas abaixo, que prestam serviço para o app funcionar:',
       [
         'Google (Firebase): login, banco de dados e comprovantes.',
-        'Cloudflare: entrega do app, inteligência artificial do assistente, avisos do banco, pesquisa de público, contagem de uso e os problemas e sugestões que você mandar.',
+        'Cloudflare: entrega do app, inteligência artificial do assistente, avisos do banco, pesquisa de público, contagem de uso, casa compartilhada e os problemas e sugestões que você mandar.',
         'Apple, Google, Mozilla ou Microsoft: entrega do número no ícone do app, se você ligar essa função.',
       ],
       'O app também consulta taxas no Banco Central, sem enviar nenhum dado seu.',
@@ -215,7 +220,7 @@ export const PRIVACIDADE = {
     ]],
     ['Por quanto tempo', [
       'Guardamos os seus dados enquanto a conta existir. Ao apagar um lançamento, ele sai da tela, mas pode continuar nas cópias de segurança da sua conta até elas serem trocadas por outras. Um comprovante tirado de um lançamento também continua guardado na conta.',
-      'Quando você apaga a conta, registros, cópias, comprovantes, respostas da pesquisa e o acesso são apagados do Vard. Se você usava os avisos do banco, podem restar um código técnico, a contagem e a hora do último envio, sem o texto das notificações. Cópias técnicas do Google e da Cloudflare podem levar mais algum tempo para sair, pelas regras deles.',
+      'Quando você apaga a conta, registros, cópias, comprovantes, respostas da pesquisa e o acesso são apagados do Vard. Se você morava numa casa compartilhada, sai dela, e o seu nome é trocado por "Quem saiu" nas despesas que ficam para os outros. Se você usava os avisos do banco, podem restar um código técnico, a contagem e a hora do último envio, sem o texto das notificações. Cópias técnicas do Google e da Cloudflare podem levar mais algum tempo para sair, pelas regras deles.',
       'Os problemas e sugestões ficam até o responsável apagar. Como não guardamos quem mandou, não dá para achar os seus depois nem apagar junto com a conta.',
       'Só guardaremos algo além disso se a lei obrigar.',
     ]],

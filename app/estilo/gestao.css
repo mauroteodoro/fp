@@ -256,3 +256,56 @@
 .viagem__rateio h3 { font-size: 16px; font-weight: 600; }
 .viagem__rateio ul { list-style: none; display: grid; gap: 6px; }
 .viagem__dividir { justify-self: start; }
+
+/* ---------- grupo de rateio e casa compartilhada ---------- */
+.grp-bloco { display: grid; gap: 10px; margin: 14px 0; padding: 18px; border-radius: 22px; background: var(--cartao); }
+.folha .grp-bloco { background: var(--sutil); }
+.grp-bloco h2 { font-size: 20px; }
+.grp-bloco h3, .grp-titulo { font-size: 16px; font-weight: 600; }
+.grp-bloco p { line-height: 1.5; }
+.grp-titulo { margin: 22px 0 6px; }
+.grp-regra { font-size: 13.5px; line-height: 1.5; color: var(--texto-2); }
+.grp-total { display: grid; gap: 4px; }
+.grp-total > span { font-size: 14px; color: var(--texto-2); }
+.grp-total b, .grp-total b .valor { font-size: 34px; font-weight: 700; letter-spacing: -.04em; line-height: 1.1; }
+.grp-lista { list-style: none; margin: 0; padding: 0; }
+.grp-item { width: 100%; min-height: 60px; padding: 10px 0; display: flex; align-items: center; gap: 12px; text-align: left; border-bottom: 1px solid var(--borda); }
+.grp-item > span:first-child { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.grp-item b { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.grp-item > b { white-space: nowrap; }
+.grp-item small { font-size: 13px; line-height: 1.4; color: var(--texto-2); }
+.grp-item > svg { flex: none; color: var(--texto-2); }
+.grp-item :is(small, span) svg { width: 14px; height: 14px; vertical-align: -2px; }
+.grp-novo { margin: 16px 0; }
+.grp-todos { margin-bottom: 10px; }
+.grp-pessoa { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.grp-pessoa input { flex: 1; min-width: 0; }
+.grp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.grp-chips :is(label > span, button) { min-height: 44px; padding: 0 16px; display: inline-flex; align-items: center; gap: 6px; border-radius: 99px; border: 1px solid var(--borda-forte); background: var(--campo); color: var(--texto); font-size: 14.5px; cursor: pointer; }
+.grp-chips label { position: relative; }
+.grp-chips label > input { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; pointer-events: none; }
+.grp-chips :is(input:checked + span, button[aria-pressed=true]) { background: var(--tinta); color: var(--sobre-tinta); border-color: transparent; }
+.grp-chips input:focus-visible + span { outline: 2px solid var(--texto); outline-offset: 2px; }
+.grp-chips svg { width: 16px; height: 16px; }
+.grp-chips small { font-size: 13px; opacity: .75; }
+.grp-divide { display: grid; }
+.grp-divide[hidden] { display: none; }
+.grp-parte { min-height: 52px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--borda); }
+.grp-parte b { flex: 1; min-width: 0; font-weight: 500; overflow-wrap: anywhere; }
+.grp-parte input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--tinta); }
+.grp-parte input:not([type=checkbox]) { width: 130px; min-height: 44px; padding: 0 12px; text-align: right; border-radius: 12px; border: 1px solid var(--borda-forte); background: var(--campo); color: var(--texto); font-size: 16px; }
+.grp-falta { margin-top: 10px; font-size: 14px; font-weight: 500; }
+.grp-acertos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.grp-acertos li { display: flex; justify-content: space-between; gap: 12px; font-size: 15.5px; }
+.grp-acertos li > b { white-space: nowrap; }
+.grp-tabela { display: grid; font-size: 14.5px; }
+.grp-tabela > div { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--borda); }
+.grp-tabela > div:first-child { font-size: 13px; color: var(--texto-2); }
+.grp-tabela > div > :not(:first-child) { text-align: right; }
+.grp-tabela b { font-weight: 500; overflow-wrap: anywhere; }
+.grp-mes { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.grp-mes b { font-weight: 500; }
+.grp-codigo { font-size: 30px; font-weight: 700; letter-spacing: .08em; }
+.grp-espera { display: grid; place-items: center; min-height: 240px; }
+@media (min-width: 1024px) { .com-barra :is(.rateio, .casa) { max-width: 760px; } }
+.grp-mais { justify-self: start; margin-top: 12px; }

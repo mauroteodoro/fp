@@ -13,10 +13,11 @@ import { topoFolha } from '../ui/campos.js';
 import { estado } from '../ui/estado.js';
 import { lerDataBR, dataBR, dataISO, diasNoMes, nomeMes } from '../motor/datas.js';
 import { formatarNumero, formatarMoeda, paraNumero } from '../motor/dinheiro.js';
-import { criarLancamento, editarLancamento, converterLancamento, criarTransferencia, dataDaParcela, TIPOS, PERIODICIDADES, TERCEIRO, ultimoMes, contaPadrao } from '../motor/lancamentos.js';
+import { criarLancamento, editarLancamento, converterLancamento, criarTransferencia, dataDaParcela, TIPOS, PERIODICIDADES, TERCEIRO, ultimoMes } from '../motor/lancamentos.js';
 import { dataDoPagamento } from '../motor/acoes.js';
-import { gravarMudancas } from '../dados/gravacao.js';
-import { faturaDaCompra, ultimaForma, limiteUsado, FORMAS } from '../motor/cartoes.js';
+import { gravarMudancas, gravarRaiz } from '../dados/gravacao.js';
+import { faturaDaCompra, limiteUsado, FORMAS } from '../motor/cartoes.js';
+import { pagamentoDeSempre, contasPorUso } from '../motor/pagamento.js';
 import { origensDoMes, SALDOS } from '../motor/recebimentos.js';
 import { recebeVariado } from '../motor/trabalho.js';
 import { perfilEm } from '../motor/fases.js';
@@ -69,9 +70,12 @@ const interruptor = (nome, texto, ligado, ajuda = '') => html`
 const campo = (rotulo, conteudo, classe = '') => html`<label class="campo ${classe}"><span>${rotulo}</span>${conteudo}</label>`;
 
 function opcoesConta(dados, atual, comTerceiro = false) {
-  return html`${dados.contas.map((c) => html`<option value="${c.id}" ${c.id === atual ? 'selected' : ''}>${c.nome}</option>`)}
+  return html`${atual ? '' : html`<option value="" selected disabled>Escolha a conta</option>`}${dados.contas.map((c) => html`<option value="${c.id}" ${c.id === atual ? 'selected' : ''}>${c.nome}</option>`)}
     ${comTerceiro ? html`<option value="${TERCEIRO}" ${atual === TERCEIRO ? 'selected' : ''}>Outra pessoa</option>` : ''}`;
 }
+
+/** Enquanto a conta não foi dita, as mais usadas a um toque. */
+const contasAUmToque = (dados, natureza) => html`<div class="para-nomes" data-contas-uso>${contasPorUso(dados, natureza).slice(0, 6).map((c) => html`<button type="button" data-conta-uso="${c.id}">${c.nome}</button>`)}</div>`;
 
 function opcoesCategoria(dados, atual) {
   const cats = listaDeCategorias(dados);
@@ -111,20 +115,20 @@ const modelo = (dados, c) => {
 const rotuloCartao = (dados, c) => `${c.apelido || dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'} •••• ${c.final}${c.apelido ? ` · ${dados.contas.find((x) => x.id === c.contaId)?.nome || 'Conta'}` : ''}${modelo(dados, c)}`;
 
 /**
- * Pix, débito, crédito ou dinheiro. Débito e crédito só valem com um cartão cadastrado
+ * Pix, débito, crédito ou dinheiro; nada vem marcado se a pessoa não disse. Débito e crédito só valem com um cartão cadastrado
  * (`manter`: a forma que o lançamento em edição já tem). Os cartões da conta vêm primeiro.
  */
 function blocoForma(dados, forma, cartaoId, contaId = '', manter = '') {
   const fora = ['debito', 'credito'].filter((t) => t !== manter && !(dados.cartoes || []).some((c) => c.tipo === t));
-  if (fora.includes(forma)) forma = 'pix';
+  if (fora.includes(forma)) forma = '';
   const daConta = (c) => (c.contaId === contaId ? 0 : 1);
   const cartoes = (dados.cartoes || []).filter((c) => c.tipo === forma).sort((x, y) => daConta(x) - daConta(y));
-  const marcado = cartoes.some((c) => c.id === cartaoId) ? cartaoId : cartoes[0]?.id || '';
+  const marcado = cartoes.some((c) => c.id === cartaoId) ? cartaoId : cartoes.length === 1 ? cartoes[0].id : '';
   const falta = fora.length === 2 ? 'Débito e crédito' : fora[0] === 'debito' ? 'Débito' : 'Crédito';
   return html`<div data-forma ${manter ? html`data-manter="${manter}"` : ''}>
     ${campo('Paguei com', segmento('forma', Object.entries(FORMAS), forma, fora))}
     ${(forma === 'debito' || forma === 'credito') && cartoes.length
-      ? campo('Cartão', html`<select name="cartaoId">${cartoes.map((c) => html`<option value="${c.id}" ${c.id === marcado ? 'selected' : ''}>${rotuloCartao(dados, c)}</option>`)}</select>`) : ''}
+      ? campo('Cartão', html`<select name="cartaoId">${marcado ? '' : html`<option value="" selected disabled>Escolha o cartão</option>`}${cartoes.map((c) => html`<option value="${c.id}" ${c.id === marcado ? 'selected' : ''}>${rotuloCartao(dados, c)}</option>`)}</select>`) : ''}
     ${fora.length ? html`<p class="dica suave pequeno">Para pagar no ${falta.replace(' e ', ' ou ')}, falta cadastrar o cartão ${fora.length === 2 ? 'de débito ou de crédito' : `de ${fora[0] === 'debito' ? 'débito' : 'crédito'}`} no Vard. ${fora.map((t) => html`<button type="button" class="dica__link" data-novo-cartao-forma="${t}">Cadastrar cartão de ${t === 'debito' ? 'débito' : 'crédito'}</button> `)}</p>` : ''}
   </div>`;
 }
@@ -198,8 +202,10 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
   const venc = item ? (item.vencimento || item.vencimentoOriginal) : dataBR(dia);
   const quando = lerDataBR(venc) || dia;
   const trabalho = perfilEm(dados.perfil, quando.getFullYear(), quando.getMonth()); // o regime do mês do lançamento
-  const contaId = item?.contaId || contaPadrao(dados, natureza);
-  const pagamento = item ? { forma: item.forma || '', cartaoId: item.cartaoId || '' } : ultimaForma(dados.lancamentos, contaId);
+  // no novo, só o que a pessoa deixou como o de sempre; senão, ela escolhe
+  const sempre = item ? null : pagamentoDeSempre(dados, natureza);
+  const contaId = item ? item.contaId || 'c_padrao' : sempre?.contaId || '';
+  const pagamento = { forma: (item || sempre)?.forma || '', cartaoId: (item || sempre)?.cartaoId || '' };
   const chave = `${estado.ano}${String(estado.mes + 1).padStart(2, '0')}`;
   // novo com a data de hoje já nasce como pago; a pessoa pode desligar
   const pago = item ? (item.isRecorrente ? !!item.pagamentos?.[chave] : !!item.pago) : venc === dataBR(new Date()) && pagamento.forma !== 'credito';
@@ -223,10 +229,13 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido }) {
       ${campo('Categoria', html`<select name="categoria" required>${opcoesCategoria(dados, item?.categoria)}</select>`)}
       ${campo('Subcategoria', html`<select name="subcategoria">${opcoesSub(dados, item?.categoria, item?.subcategoria)}</select>`)}
     </div>
+    <p class="sug-cat suave pequeno" data-sug-cat hidden></p>
     <div class="marcas-sug" data-marcas hidden></div>
     ${receita ? '' : blocoPara(dados, item?.para)}
     ${campo(receita ? 'Entra na conta' : 'Sai da conta', html`<select name="contaId">${opcoesConta(dados, contaId)}</select>`)}
+    ${editando ? '' : contasAUmToque(dados, natureza)}
     ${receita ? '' : blocoForma(dados, pagamento.forma, pagamento.cartaoId, contaId, item?.forma || '')}
+    ${editando ? '' : html`<div data-sempre hidden>${interruptor('sempre', 'Já vir marcado nos próximos', !!sempre, receita ? 'Esta conta' : 'Esta conta e esta forma de pagar')}</div>`}
     ${campo('Como é', segmento('tipo', [[TIPOS.avista, 'Única'], [TIPOS.parcelado, 'Parcelada'], [TIPOS.fixa, 'Fixa mensal']], tipo))}
     <div class="parcelas" data-parcelas ${tipo === TIPOS.parcelado && !editando ? '' : 'hidden'}>
       <div class="duas">
@@ -334,8 +343,7 @@ function abasNovo(ativa) {
 
 function formTransferencia(dados, pedido) {
   const dia = pedido || diaPadrao();
-  const origem = dados.contas[0]?.id;
-  const destino = dados.contas[1]?.id || TERCEIRO;
+  const origem = '', destino = ''; // quem diz de onde sai e para onde vai é a pessoa
   return html`
   <form class="form-lanc" data-form="transferencia" novalidate>
     ${topoFolha('Transferência')}
@@ -449,6 +457,10 @@ function atualizarVisiveis(form, dados) {
     sub.dataset.iniciado = '1';
   }
   for (const b of form.querySelectorAll('[data-quinto]')) b.hidden = !!b.previousElementSibling?.hidden;
+  const usoContas = form.querySelector('[data-contas-uso]');
+  if (usoContas) usoContas.hidden = !!form.elements.contaId.value || !!form.elements.contaId.closest('.campo').hidden;
+  const sempre = form.querySelector('[data-sempre]');
+  if (sempre) sempre.hidden = !form.elements.contaId.value || (form.dataset.natureza !== 'Receita' && !form.querySelector('[name=forma]:checked'));
   mostrarMarca(form, dados);
 }
 
@@ -519,7 +531,18 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     // a categoria acompanha a descrição até a pessoa escolher uma à mão
     let escolheu = !!form.dataset.editando;
     let sugerida = false;
-    form.addEventListener('change', (e) => { if (e.target.name === 'categoria' || e.target.name === 'subcategoria') escolheu = true; });
+    form.addEventListener('change', (e) => { if (e.target.name === 'categoria' || e.target.name === 'subcategoria') { escolheu = true; if (e.target.name === 'categoria') sub_ = ''; avisarSugestao(); } });
+    /** Categoria deduzida é sugestão, dita como tal; a subcategoria só entra se a pessoa tocar. */
+    let sub_ = '';
+    const avisarSugestao = () => {
+      const linha = form.querySelector('[data-sug-cat]');
+      if (!linha) return;
+      const sub = form.elements.subcategoria.value ? '' : sub_;
+      const deduzida = sugerida && !escolheu;
+      linha.hidden = !(deduzida || sub);
+      montar(linha, html`${deduzida ? 'Categoria sugerida pelo nome. ' : ''}${sub ? html`<button type="button" data-usar-sub="${sub}">Usar a subcategoria ${sub}</button>` : ''}`);
+    };
+    form.addEventListener('sugestao', (e) => { sugerida = !!e.detail.sugestao; escolheu = !sugerida; sub_ = e.detail.sub || ''; avisarSugestao(); });
     const sugerir = () => {
       if (escolheu || !form.elements.categoria) return;
       const s = sugerirCategoria(form.elements.descricao.value, { categorias: listaDeCategorias(dados), lancamentos: dados.lancamentos, receita: form.dataset.natureza === 'Receita' });
@@ -527,8 +550,10 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       sugerida = !!s;
       form.elements.categoria.value = s?.categoria || '';
       const sub = form.elements.subcategoria;
-      sub.innerHTML = opcoesSub(dados, s?.categoria, s?.subcategoria).__html;
+      sub.innerHTML = opcoesSub(dados, s?.categoria, '').__html;
       sub.dataset.cat = s?.categoria || '';
+      sub_ = s?.subcategoria || '';
+      avisarSugestao();
     };
     /** O que já foi lançado com um nome parecido: um toque preenche tudo, menos as datas. */
     const sug = form.querySelector('[data-sug]');
@@ -577,7 +602,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     });
     form.addEventListener('input', (e) => {
       if (e.target.name === 'descricao' && !preenchendo && e.isTrusted) mostrarJaUsadas();
-      if (e.target.name === 'observacao' && el.loja && !el.loja.value.trim()) el.loja.value = lojaNaObservacao(e.target.value);
+      const loja = form.elements.loja;
+      if (e.target.name === 'observacao' && loja && !loja.value.trim()) loja.value = lojaNaObservacao(e.target.value);
       if (e.target.name === 'descricao' || e.target.name === 'loja') sugerir();
       marcarVencimento(e);
       atualizarVisiveis(form, dados);
@@ -593,6 +619,10 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
         } });
         return;
       }
+      const contaUso = e.target.closest('[data-conta-uso]')?.dataset.contaUso;
+      if (contaUso) { form.elements.contaId.value = contaUso; form.elements.contaId.dispatchEvent(new Event('change', { bubbles: true })); return; }
+      const usarSub = e.target.closest('[data-usar-sub]')?.dataset.usarSub;
+      if (usarSub) { form.elements.subcategoria.value = usarSub; form.elements.subcategoria.dispatchEvent(new Event('change', { bubbles: true })); return; }
       const para = e.target.closest('[data-para]')?.dataset.para;
       if (para) form.elements.para.value = para;
       const marca = e.target.closest('[data-marca]')?.dataset.marca;
@@ -632,14 +662,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       if (e.target.name === 'forma') {
         const caixa = form.querySelector('[data-forma]');
         const conta = form.elements.contaId.value;
-        const usado = ultimaForma(dados.lancamentos.filter((l) => l.forma === e.target.value), conta).cartaoId;
-        caixa.outerHTML = blocoForma(dados, e.target.value, usado, conta, caixa.dataset.manter).__html;
+        caixa.outerHTML = blocoForma(dados, e.target.value, '', conta, caixa.dataset.manter).__html;
         form.querySelector(`[name=forma][value="${e.target.value}"]`).focus({ preventScroll: true });
-      }
-      // trocou de conta: vem a última forma usada nela
-      if (e.target.name === 'contaId' && !form.dataset.editando && form.querySelector('[data-forma]')) {
-        const u = ultimaForma(dados.lancamentos, e.target.value);
-        form.querySelector('[data-forma]').outerHTML = blocoForma(dados, u.forma, u.cartaoId, e.target.value).__html;
       }
       if (['vencimento', 'data'].includes(e.target.name)) {
         // Mudou o mês: as opções de "Sai de" são as do mês novo.
@@ -715,6 +739,16 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     if (salvando) return;
     if (form.elements.contaId && !form.elements.contaId.value) { form.elements.contaId.scrollIntoView({ block: 'center' }); avisar('Escolha a conta.', 'erro'); return; }
     const f = lerForm(form);
+    if (form.dataset.form === 'transferencia' && !(f.origemId && f.destinoId)) { avisar('Escolha de onde sai e para onde vai.', 'erro'); return; }
+    if (!item && f.pago && !f.forma && form.querySelector('[data-forma]') && f.tipo !== TIPOS.parcelado) { 
+      // sem cartão cadastrado, débito e crédito ficam apagados: pode ser que a resposta certa não esteja na lista
+      const faltaOpcao = !!form.querySelector('[data-forma] [name=forma]:disabled');
+      if (!faltaOpcao || !form.dataset.semForma) {
+        if (faltaOpcao) form.dataset.semForma = '1';
+        form.querySelector('[data-forma]').scrollIntoView({ block: 'center' });
+        avisar(faltaOpcao ? 'Diga como pagou. Se não estiver na lista, toque em Salvar de novo.' : 'Diga como pagou.', 'erro'); return;
+      }
+    }
     if ((f.forma === 'debito' || f.forma === 'credito') && !f.cartaoId && item?.forma !== f.forma) { avisar('Escolha um cartão ou troque a forma de pagamento.', 'erro'); return; }
     // o que já foi pago, uma a uma: as parcelas marcadas, ou os meses vencidos da fixa
     if (f.tipo === TIPOS.parcelado) f.pagas = parcelasDoForm(f).map(([p]) => p).filter((p) => form._pagas?.has(p));
@@ -748,7 +782,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       await gravarMudancas(dados, { docs: r.docs, apagar: r.apagar || [] });
       salvou = true;
       if (!item) contarLancamento(form.dataset.form === 'transferencia');
-      if (novo) rascunhoNovo = null;
+      if (novo) { rascunhoNovo = null; lembrarPagamento(form, f); }
       folha.fechar();
       const n = r.docs.length;
       avisar(item ? 'Alterações salvas.' : form.dataset.form === 'transferencia' ? 'Transferência registrada.' : n > 1 ? `${n} parcelas lançadas.` : 'Lançamento salvo.', 'sucesso');
@@ -758,6 +792,17 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       avisar('Não foi possível salvar. Confira a conexão e tente de novo.', 'erro');
       botao.disabled = false; botao.textContent = 'Tentar de novo';
     } finally { salvando = false; }
+  }
+
+  /** "Já vir marcado nos próximos": ligado, vira o padrão dela; desligado, deixa de ser. */
+  function lembrarPagamento(form, f) {
+    if (!form.querySelector('[data-sempre]:not([hidden])')) return;
+    const receita = form.dataset.natureza === 'Receita', lado = receita ? 'entrada' : 'saida';
+    const prefs = dados.brutos.raiz.preferencias || {}, antes = prefs.pagamento?.[lado];
+    const novo_ = f.sempre ? { contaId: f.contaId, ...(receita ? {} : { forma: f.forma, cartaoId: f.cartaoId || '' }) } : null;
+    if (JSON.stringify(antes || null) === JSON.stringify(novo_)) return;
+    const pagamento = { ...prefs.pagamento, [lado]: novo_ };
+    gravarRaiz(dados, { preferencias: { ...prefs, pagamento } }).catch((e) => console.warn('Vard: padrão de pagamento', e?.code || e));
   }
 
   /** Só a contagem (se a pessoa deixou): o jeito de lançar e quanto tempo levou. Nada do que foi lançado. */
@@ -816,15 +861,14 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     el().subcategoria.innerHTML = opcoesSub(dados, f.categoria, f.subcategoria).__html;
     el().subcategoria.dataset.cat = f.categoria;
     avisar_('categoria');
-    if (f.contaId) { el().contaId.value = f.contaId; avisar_('contaId'); if (f.forma) marcar('forma', f.forma); } else {
-      // não se sabe a conta: nada vem escolhido, nem um cartão que decida por ela
-      el().contaId.insertAdjacentHTML('afterbegin', '<option value="" disabled>Escolha a conta</option>');
-      el().contaId.value = '';
-      el().contaId.closest('.campo').hidden = false;
-      const forma = form.querySelector('[data-forma]');
-      if (forma) forma.outerHTML = blocoForma(dados, f.forma === 'pix' ? 'pix' : '', '').__html;
-      atualizarVisiveis(form, dados);
-    }
+    // o que não foi dito fica por escolher, à vista
+    if (!el().contaId.querySelector('option[value=""]')) el().contaId.insertAdjacentHTML('afterbegin', '<option value="" disabled>Escolha a conta</option>');
+    el().contaId.value = f.contaId || '';
+    avisar_('contaId');
+    const forma = form.querySelector('[data-forma]');
+    if (forma) forma.outerHTML = blocoForma(dados, f.forma || '', f.cartaoId || '', f.contaId || '').__html;
+    form.dispatchEvent(new CustomEvent('sugestao', { detail: { sugestao: f.sugestao, sub: f.subcategoria ? '' : f.subSugerida } }));
+    atualizarVisiveis(form, dados);
     if (f.cartaoId && el().cartaoId) { el().cartaoId.value = f.cartaoId; avisar_('cartaoId'); }
     form.dataset.primeira = f.primeira ? '1' : '';
     marcar('tipo', f.tipo === 'Recorrente' ? TIPOS.fixa : f.tipo === 'A Prazo' ? TIPOS.parcelado : TIPOS.avista);

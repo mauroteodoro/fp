@@ -7,7 +7,7 @@ import { possoGastar } from '../motor/caixa.js';
 import { escolheu } from '../ui/escolha.js';
 import { usuarioAtual } from '../firebase.js';
 import { ferramentas } from '../motor/ferramentas-ia.js';
-import { dinheiro, semAcento } from '../motor/assistente.js';
+import { dinheiro, semAcento, pedirConfirmacao } from '../motor/assistente.js';
 import { porCategoria, resumoDoMes } from '../motor/analise.js';
 import { projecaoMensal } from '../motor/projecao.js';
 import { projecaoPorDinheiro, ganhoPorHora, mesDaPergunta } from '../motor/consultas.js';
@@ -158,7 +158,7 @@ export async function perguntarIA(texto, { dados, tom, antes = [], hoje = new Da
   const assunto = [segue && antes.findLast((m) => m.role === 'user')?.content, texto].filter(Boolean).join(' ');
   const base = { tom, app: falaDoApp(assunto), hoje: `${dataISO(hoje)}, ${hoje.toLocaleDateString('pt-BR', { weekday: 'long' })}`, contexto: contextoFinanceiro(dados, hoje, mesDaPergunta(semAcento(texto), hoje).citado ? texto : assunto) };
   let novo = null, proposta = null, doApp = null, forma = '';
-  const fs = ferramentas(dados, hoje, (f) => { novo = f; }, { tom, guardarProposta: (p) => { proposta = p; }, responderPeloApp: (x, q) => { doApp = x; forma = q; } });
+  const fs = ferramentas(dados, hoje, (f) => { novo = f; }, { tom, dito: mensagens.filter((m) => m.role === 'user').map((m) => m.content).join(' \n '), guardarProposta: (p) => { proposta = p; }, responderPeloApp: (x, q) => { doApp = x; forma = q; } });
   let r = await pedir({ ...base, conversa: mensagens });
   for (let i = 0; i < 3 && r.pedidos?.length; i++) {
     mensagens.push({ role: 'assistant', content: r.texto || '', tool_calls: r.pedidos.map((p) => ({ id: p.id, type: 'function', function: { name: p.nome, arguments: p.args } })) });
@@ -172,7 +172,7 @@ export async function perguntarIA(texto, { dados, tom, antes = [], hoje = new Da
     if (doApp) { r = { texto: doApp.texto }; break; }
     r = await pedir({ ...base, conversa: mensagens });
   }
-  const resposta = (r.texto || '').replace(/\*\*/g, '') || (novo || proposta ? proposta?.acao === 'apagar' ? 'Apago este lançamento? Só some depois que você confirmar.' : 'Confere antes de eu salvar:' : '');
+  const resposta = (r.texto || '').replace(/\*\*/g, '') || (novo || proposta ? proposta?.acao === 'apagar' ? 'Apago este lançamento? Só some depois que você confirmar.' : novo ? pedirConfirmacao(novo) : 'Confere antes de eu salvar:' : '');
   if (!resposta) throw new Error('sem resposta');
   if (doApp && !novo && !proposta) aprender(texto, { forma }, hoje);
   else if (r.geral && !novo && !proposta) aprender(texto, { texto: resposta, tom }, hoje);

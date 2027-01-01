@@ -63,8 +63,8 @@ test('descrição, observação, conta, forma e valor vão cada um para o seu ca
   const contas = [...dados.contas, { id: 'i', nome: 'Inter', banco: 'inter' }];
   const d = (t) => entenderFala(t, { ...dados, contas }, new Date(2026, 11, 23));
   const f = d('Combustível R$25 festa Artefacto no Pix com o Banco Inter nas observações coloque que o pagamento será feito para minha mãe');
-  assert.deepEqual([f.descricao, f.observacao, f.valor, f.forma, f.contaId, f.categoria, f.subcategoria],
-    ['Combustível - Festa Artefacto', 'Pagar a minha mãe', 25, 'pix', 'i', 'Transporte', 'Combustível']);
+  assert.deepEqual([f.descricao, f.observacao, f.valor, f.forma, f.contaId, f.categoria, f.subSugerida, f.subcategoria],
+    ['Combustível - Festa Artefacto', 'Pagar a minha mãe', 25, 'pix', 'i', 'Transporte', 'Combustível', '']);
   const casos = {
     'Combustível R$ 25,00 festa Artefacto no Pix com o banco Inter. Nas observações, coloque que o pagamento será feito para a minha mãe.': ['Combustível - Festa Artefacto', 'Pagar a minha mãe'],
     'combustível festa Artefacto vinte e cinco reais no pix do Inter observação pagar minha mãe': ['Combustível - Festa Artefacto', 'Pagar minha mãe'],
@@ -125,7 +125,7 @@ test('caso 1: notebook com número no modelo', () => {
     'notebook leno idea pad três slim quatro mil duzentos e noventa e nove reais e noventa centavos em dez parcelas no cartão de crédito do itaú comprado no dia vinte e dois de dezembro de dois mil e vinte e seis e coloque nas observações mercado livre',
   ]) {
     const f = doc(t);
-    assert.deepEqual([f.descricao, f.valor, f.parcelas, f.tipoValor, f.forma, f.cartaoId, f.dataLancamento, f.observacao, f.categoria, f.subcategoria],
+    assert.deepEqual([f.descricao, f.valor, f.parcelas, f.tipoValor, f.forma, f.cartaoId, f.dataLancamento, f.observacao, f.categoria, f.subSugerida],
       ['Notebook Lenovo IdeaPad 3 Slim', 4299.9, 10, 'total', 'credito', 'ci', '22/12/2026', 'Mercado Livre', 'Compras', 'Eletrônicos'], t);
   }
   assert.equal(doc('Notebook Lenovo IdeaPad 3 Slim em 10 vezes no cartão do Itaú').falta, 'valor'); // o 3 não é R$ 3,00
@@ -134,7 +134,7 @@ test('caso 1: notebook com número no modelo', () => {
 test('caso 2: Air Fryer no cartão é da Casa, e não dívida', () => {
   for (const meio of ['data da compra 20 de dezembro', 'compra foi feita no dia 20 de dezembro', 'comprado em 20/12', 'a compra foi feita dia 20 de dezembro']) {
     const f = doc(`air fryer philco R$ 399,90 em 5 vezes no cartão de crédito Itaú, ${meio} e observações Amazon`);
-    assert.deepEqual([f.descricao, f.valor, f.parcelas, f.cartaoId, f.dataLancamento, f.observacao, f.categoria, f.subcategoria],
+    assert.deepEqual([f.descricao, f.valor, f.parcelas, f.cartaoId, f.dataLancamento, f.observacao, f.categoria, f.subSugerida],
       ['Air Fryer Philco', 399.9, 5, 'ci', '20/12/2026', 'Amazon', 'Casa', 'Eletrodomésticos'], meio);
   }
   const errado = { ...casa, lancamentos: [{ descricao: 'Air Fryer Philco - Compra foi feita', categoria: 'Pagto. Dívida', subcategoria: 'Cartão de Crédito', tipo: 'Despesa' }] };
@@ -171,7 +171,7 @@ test('fala com pausa, gaguejo e correção sai limpa', () => {
 
 test('pagar a fatura continua sendo dívida, e sai da conta', () => {
   const f = doc('paguei o cartão de crédito do Itaú 500 reais');
-  assert.deepEqual([f.descricao, f.categoria, f.subcategoria, f.forma === 'credito', f.contaId], ['Fatura do cartão', 'Pagto. Dívida', 'Cartão de Crédito', false, 'i']);
+  assert.deepEqual([f.descricao, f.categoria, f.subSugerida, f.forma === 'credito', f.contaId], ['Fatura do cartão', 'Pagto. Dívida', 'Cartão de Crédito', false, 'i']);
 });
 
 test('datas ditas com nome não viram descrição, e a observação sai em frases', () => {
@@ -192,7 +192,7 @@ test('a frase de exemplo da apresentação é entendida', () => {
   const [, frase] = readFileSync(new URL('../../app/js/telas/entrada.js', import.meta.url), 'utf8').match(/const FRASE = '([^']+)';/);
   const contas = [{ id: 'i', nome: 'Itaú', banco: 'itau' }];
   const r = entenderFala(frase, { ...dados, contas, cartoes: [{ id: 'x', tipo: 'credito', contaId: 'i', final: '1234', fechamento: 5, vencimento: 12 }] }, new Date(2026, 2, 13));
-  assert.deepEqual([r.descricao, r.valor, r.parcelas, r.forma, r.cartaoId, r.subcategoria], ['Geladeira Brastemp', 4000, 10, 'credito', 'x', 'Eletrodomésticos']);
+  assert.deepEqual([r.descricao, r.valor, r.parcelas, r.forma, r.cartaoId, r.subSugerida], ['Geladeira Brastemp', 4000, 10, 'credito', 'x', 'Eletrodomésticos']);
   assert.match(r.observacao, /casa nova/i);
 });
 

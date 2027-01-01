@@ -2,14 +2,39 @@
 // dia em que falta dinheiro e o que dá para ajustar. Conta em motor/caixa.js.
 import { html } from '../ui/dom.js';
 import { valor, valoresOcultos } from '../ui/valores.js';
-import { previsaoDiaria } from '../motor/caixa.js';
-import { nomeMesCurto } from '../motor/datas.js';
+import { previsaoDiaria, possoGastar, O_QUE_E } from '../motor/caixa.js';
+import { icone } from '../ui/icones.js';
+import { nomeMes, nomeMesCurto } from '../motor/datas.js';
 import { formatarMoeda } from '../motor/dinheiro.js';
 
 const L = 340, A = 170, TOPO = 8, PE = 18;
 const dia = (d) => `${d.getDate()} ${nomeMesCurto(d.getMonth())}`;
+/** O mesmo formato da Carteira: a data tem de se reconhecer de uma tela para a outra. */
+const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
 const curto = (v) => `R$ ${Math.abs(v) >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : Math.round(v)}`;
 let ultima = null;
+
+/** O mesmo "pode gastar" da Carteira (motor/caixa.js), com o mesmo prazo. Fora do À frente, uma linha que leva até ele. */
+export function faixaPodeGastar(dados, hoje, { curta = false } = {}) {
+  const g = possoGastar(dados, hoje);
+  const rotulo = g.falta > 0 ? 'Falta' : 'Pode gastar', quanto = valor(g.falta > 0 ? g.falta : g.valor);
+  const prazo = g.falta > 0 ? html`em ${diaMes(g.quando)}` : html`até ${diaMes(g.ate)}, ${valor(g.porDia)} por dia`;
+  if (curta) return html`<button type="button" class="ana-gastar-linha" data-modo="frente" data-pode-gastar><span>${rotulo}</span><b class="${g.falta > 0 ? 'sai' : ''}">${quanto}</b><small>${prazo}</small>${icone('seta', 16)}</button>`;
+  const mes = g.previsao.projecao.meses[0];
+  return html`<section class="ana-bloco ana-gastar" data-pode-gastar>
+    <h2>${rotulo}</h2>
+    <p class="ana-gastar__valor ${g.falta > 0 ? 'sai' : ''}">${quanto}</p>
+    <p class="ana-gastar__prazo">${prazo}${g.entraDinheiro ? ', quando deve entrar dinheiro (previsão)' : ''}. ${g.falta > 0 ? '' : html`O dia mais apertado é ${diaMes(g.quando)}.`}</p>
+    <dl class="ini-conta-mes">
+      <div><dt>Livre hoje</dt><dd>${valor(g.livre)}</dd></div>
+      ${g.totalEntradas > 0 ? html`<div><dt>Deve entrar até ${diaMes(g.quando)} (previsão)</dt><dd>+ ${valor(g.totalEntradas)}</dd></div>` : ''}
+      <div><dt>Contas e faturas até ${diaMes(g.quando)}</dt><dd>− ${valor(g.totalSaidas)}</dd></div>
+      <div class="ini-conta-mes__total"><dt>${rotulo}</dt><dd>${valor(g.falta > 0 ? -g.falta : g.valor)}</dd></div>
+    </dl>
+    <p class="suave pequeno">${O_QUE_E.livre} ${O_QUE_E.gastar}</p>
+    ${mes ? html`<p class="suave pequeno"><b>Por que a sobra do mês é outra?</b> Em ${nomeMes(mes.mes)}, daqui até o fim do mês, ainda entram ${valor(mes.receitas.concat(mes.holerite).reduce((s, x) => s + x.valor, 0))} e saem ${valor(mes.despesas.reduce((s, x) => s + x.valor, 0))}. A sobra do mês olha só isso. O "pode gastar" conta também com o dinheiro que você já tinha.</p>` : ''}
+  </section>`;
+}
 
 export function telaFrente(dados, hoje, prazo) {
   const f = previsaoDiaria(dados, hoje, { dias: prazo });
@@ -25,11 +50,12 @@ export function telaFrente(dados, hoje, prazo) {
   const eventos = f.dias.flatMap((d) => [...d.entradas.map((e) => ({ ...e, d, sinal: 1 })), ...d.saidas.filter((e) => !e.reserva).map((e) => ({ ...e, d, sinal: -1 }))]);
   return html`
   <div class="ana-modo ana-modo--prazo" role="group" aria-label="Até quando">${[90, 180].map((v) => html`<button type="button" data-prazo="${v}" aria-pressed="${String(prazo === v)}">${v} dias</button>`)}</div>
-  <section class="ana-bloco frente">
+  <section class="ana-bloco frente"><h2>Seu dinheiro livre, dia a dia</h2>
     ${n ? html`<p class="frente__alerta" role="status"><b>Falta dinheiro em ${dia(n.data)}</b><span>${s.adiar
       ? html`Faltam ${valor(s.falta)}. Adiar ${s.adiar.nome} (${valor(s.adiar.valor)}) para ${dia(s.adiar.para)}, quando entra dinheiro, resolve.`
       : html`Faltam ${valor(s.falta)}. Segure gastos ou antecipe uma entrada até lá.`}</span></p>`
     : html`<p class="frente__ok"><b>Não falta dinheiro nestes ${prazo} dias.</b><span>O ponto mais baixo é ${valor(f.minimo.saldo)}, em ${dia(f.minimo.data)}.</span></p>`}
+    <p class="suave pequeno">${O_QUE_E.livre} A linha mostra como ele fica em cada dia; o que ainda vai entrar é previsão.</p>
     <p class="frente__dica" data-dica aria-live="polite">Hoje: ${valor(saldos[0])} livres</p>
     <svg class="frente__graf" viewBox="0 0 ${L} ${A}" data-graf role="img" tabindex="0" aria-label="Saldo livre dia a dia pelos próximos ${prazo} dias">
       <line class="frente__zero" x1="0" x2="${L}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>

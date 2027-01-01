@@ -154,6 +154,7 @@ const semente = [
   await A.pg.waitForSelector('.folha'); await A.pg.waitForTimeout(600);
   await A.pg.fill('.folha [name=descricao]', 'Pela tela'); await A.pg.fill('.folha [name=valor]', '42,00');
   await A.pg.selectOption('.folha [name=categoria]', { index: 1 });
+  await A.pg.selectOption('.folha [name=contaId]', { index: 1 }); await A.pg.locator('.folha [data-forma] .segmento__op', { hasText: 'Pix' }).click();
   await A.pg.click('.folha [type=submit]');
   await A.pg.waitForFunction(() => !localStorage.getItem('norte:a-enviar:teste'));
   await A.pg.waitForTimeout(300);

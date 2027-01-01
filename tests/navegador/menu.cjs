@@ -70,7 +70,7 @@ const MICROFONE = (ctx) => ctx.addInitScript(() => {
 
     // falada na aba Transferência: pergunta o que faltou e completa
     const contas = await pg.$$eval('[name=origemId] option', (os) => os.map((o) => ({ id: o.value, nome: o.textContent.trim() })));
-    const [a, b] = contas.filter((c) => !/Outra|Carteira/.test(c.nome));
+    const [a, b] = contas.filter((c) => c.id && !/Outra|Carteira/.test(c.nome));
     const valor = (nome) => pg.$eval('.form-lanc', (f, x) => f.elements[x].value, nome);
     const falar = async (...frases) => { await pg.evaluate((f) => { window.__falas = f; }, frases); await pg.click('[data-voz]'); await pg.waitForSelector('.voz__pronto'); await pg.waitForTimeout(200); };
     await falar(`200 reais para o ${b.nome}`, `do ${a.nome}`);

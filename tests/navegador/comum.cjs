@@ -26,7 +26,7 @@ async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {})
   const conferir = (ok, msg) => { if (!ok) erros.push(msg); };
 
   /** Abre o app. `agente` é o navegador de quem abre. `popup` escolhe o que a janela do Google faz; `entrar: false` para no login. */
-  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas, ignorar, agente, marcarAceite = true, graficos = true } = {}) {
+  async function abrir({ tema = 'claro', largura = 390, altura = 844, tela = 'inicio', entrar = true, popup, dados = falso, rotas, ignorar, agente, marcarAceite = true, graficos = true, quando = new Date(2026, 11, 21, 10, 0), casa, quem = 'teste' } = {}) {
     const ctx = await navegador.newContext({ viewport: { width: largura, height: altura }, deviceScaleFactor: 2, hasTouch: largura < 800, ...(agente && { userAgent: agente }), locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
     await ctx.route('https://www.gstatic.com/firebasejs/**', (r) => r.fulfill({ contentType: 'text/javascript', body: dados }));
     await require('./taxas-falsas.cjs').taxasFalsas(ctx);
@@ -35,6 +35,9 @@ async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {})
     await ctx.route('**/pessoas', (r) => r.fulfill({ json: { total: 12, novas: 3, lugar: 4, desde: Date.UTC(2026, 10, 3), dono: false } })); // quem usa (servidor/pessoas.js)
     await ctx.route('**/recados', (r) => r.fulfill({ json: { ok: true, recados: [] } })); // problemas e sugestões (servidor/recados.js)
     await ctx.route(/\/uso(\/totais)?(\?|$)/, (r) => r.fulfill({ json: { ok: true, totais: {}, teste: {} } })); // contagem de uso (servidor/uso.js)
+    // a casa compartilhada de verdade (servidor/casa.js); `casa` e `quem` põem duas pessoas na mesma
+    const deposito = casa || (await import('../casa-falsa.mjs')).ligarCasa();
+    await ctx.route(/\/casa(\?|$)/, async (r) => { const { status, ...json } = await deposito.pedir(quem, r.request().postDataJSON(), { mes: new URL(r.request().url()).searchParams.get('mes') || '', agora: undefined }); return r.fulfill({ status, json }); });
     if (rotas) await rotas(ctx);
     // a caixa do aceite no cadastro já vem marcada nos testes (termos-pesquisa.cjs confere sem ela)
     if (marcarAceite) await ctx.addInitScript(() => new MutationObserver(() => { const c = document.querySelector('.login input[name=aceito]:not([data-visto])'); if (c) { c.dataset.visto = '1'; c.checked = true; } }).observe(document, { childList: true, subtree: true }));
@@ -46,7 +49,7 @@ async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {})
       if (p) sessionStorage.setItem('falso:popup', p);
     }, [tema, popup]);
     const pg = await ctx.newPage(); pg.setDefaultTimeout(8000);
-    await pg.clock.install({ time: new Date(2026, 11, 21, 10, 0) });
+    await pg.clock.install({ time: quando });
     await pg.clock.resume();
     pg.on('pageerror', (e) => erros.push(`${tela} ${largura}: ${e.stack}`));
     pg.on('console', (m) => { if (m.type() === 'error' && !ignorar?.test(m.text())) erros.push(m.text()); });
@@ -82,6 +85,18 @@ async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {})
     }, sel);
     conferir(!fora.length, `vazou em ${onde}: ${fora.join(', ')}`);
   }
+  /** No assistente, responde o que o cartão ainda pergunta (nada vem marcado) e confirma. */
+  const confirmarCartao = async (pg, { forma = 'pix', conta = 'Itaú' } = {}) => {
+    const falta = (campo) => pg.locator(`.as-pede--falta [data-por=${campo}]`);
+    if (await falta('forma').count()) await pg.locator(`.as-pede--falta [data-por=forma][data-valor=${forma}]`).last().click();
+    if (await falta('conta').count()) await falta('conta').filter({ hasText: conta }).last().click();
+    await pg.locator('[data-confirmar]').last().click(); await pg.waitForTimeout(700);
+  };
+  /** No formulário novo, idem. */
+  const comoPagou = async (pg, { forma = 'Pix', conta } = {}) => {
+    if (await pg.locator('.folha [name=contaId]').inputValue() === '') await pg.selectOption('.folha [name=contaId]', conta || await pg.$eval('.folha [name=contaId]', (s) => [...s.options].find((o) => o.value && !o.disabled).value));
+    if (await pg.locator('.folha [data-forma]').count() && !await pg.locator('.folha [name=forma]:checked').count()) await pg.locator('.folha [data-forma] .segmento__op', { hasText: forma }).click();
+  };
   const fecharFolha = async (pg) => { await pg.keyboard.press('Escape'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(150); };
   /** Abre as partes fechadas da tela (ui/dobra.js); elas continuam abertas nos redesenhos. */
   const abrirDobras = async (pg) => { await pg.$$eval('.dobra:not([open])', (els) => els.forEach((e) => { e.open = true; })); await pg.waitForTimeout(350); };
@@ -101,6 +116,6 @@ async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {})
     await pg.waitForSelector('.entrada', { state: 'detached' });
   }
 
-  return { abrir, conferir, texto, textos, semVazar, fecharFolha, abrirDobras, print, terminar, falso, passarApresentacao };
+  return { abrir, conferir, texto, textos, semVazar, fecharFolha, abrirDobras, print, confirmarCartao, comoPagou, terminar, falso, passarApresentacao };
 }
 module.exports = { preparar };
