@@ -1,0 +1,65 @@
+/* Foto da nota: o botão do lançamento, a leitura, a conferência e os itens guardados. */
+.lanc-nota { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.lanc-nota button { border-radius: 20px; background: var(--campo); border: 1px solid var(--borda); text-align: left; transition: transform .2s var(--mola); }
+.lanc-nota button:active { transform: scale(.98); }
+.lanc-nota__foto { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 10px 14px 10px 12px; }
+.lanc-nota__ic { flex: none; display: grid; place-items: center; width: 36px; }
+.lanc-nota__txt { min-width: 0; display: grid; gap: 1px; }
+.lanc-nota__txt b { font-size: 15.5px; font-weight: 500; }
+.lanc-nota__txt small { font-size: 12.5px; color: var(--texto-2); }
+.lanc-nota__arq { display: grid; justify-items: center; align-content: center; gap: 4px; width: 84px; padding: 8px 6px; font-size: 11.5px; line-height: 1.2; color: var(--texto-2); }
+.lanc-nota__arq span { text-align: center; }
+.form-lanc:has([data-voz-caixa] .voz) .lanc-nota { display: none; }
+
+.nota-lendo { display: grid; justify-items: center; gap: 14px; padding: 8px 0 18px; text-align: center; }
+.nota-lendo b { font-size: 17px; font-weight: 500; }
+.nota-lendo p { max-width: 32ch; }
+.nota-lendo__papel { position: relative; width: 150px; height: 200px; overflow: hidden; border-radius: 14px; background: var(--campo) center / cover no-repeat; border: 1px solid var(--borda); }
+.nota-lendo__papel i { position: absolute; inset: 0 0 auto; height: 2px; background: var(--tinta); box-shadow: 0 0 18px 4px var(--tinta); opacity: .75; animation: nota-varre 1.9s ease-in-out infinite alternate; }
+@keyframes nota-varre { from { transform: translateY(6px); } to { transform: translateY(190px); } }
+@media (prefers-reduced-motion: reduce) { .nota-lendo__papel i { animation: none; top: 50%; } }
+.nota-lendo__barra { width: min(220px, 100%); height: 4px; border-radius: 4px; background: var(--campo); overflow: hidden; }
+.nota-lendo__barra i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--tinta); transition: width .25s; }
+
+.nota-ver { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.nota-aviso { padding: 12px 14px; border-radius: 16px; border: 1px solid var(--borda-forte); font-size: 14px; }
+.nota-aviso b { font-weight: 600; }
+.nota-bloco header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+.nota-bloco h3 { font-size: 16px; font-weight: 500; }
+.nota-bloco header span { color: var(--texto-2); font-size: 14px; }
+.nota-edita { display: grid; margin: 0; padding: 0; list-style: none; }
+.nota-item { display: grid; grid-template-columns: minmax(0, 1fr) 62px 96px 32px; align-items: center; gap: 0 6px; min-height: 52px; border-top: 1px solid var(--borda); }
+.nota-item input { width: 100%; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 16px; outline: none; text-overflow: ellipsis; }
+.nota-item:focus-within { border-top-color: var(--tinta); }
+.nota-item label { display: flex; align-items: center; gap: 4px; }
+.nota-item small { flex: none; color: var(--texto-2); font-size: 12px; }
+.nota-item__qtd input { text-align: right; }
+.nota-item__valor input { text-align: right; font-variant-numeric: tabular-nums; }
+.nota-item__aviso { display: none; }
+.nota-item--duvida { box-shadow: inset 3px 0 0 var(--atencao); padding-left: 10px; }
+.nota-item--duvida .nota-item__aviso { display: block; grid-column: 1 / -1; margin: -6px 0 8px; font-size: 12.5px; color: var(--texto-2); }
+.campo--duvida > span::after, .nota-total--duvida label > span::after { content: ' (confira)'; color: var(--atencao); }
+.nota-mais { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--borda); }
+.nota-total { display: grid; gap: 8px; padding: 14px 16px; border-radius: 20px; background: var(--campo); }
+.nota-total label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; }
+.nota-total label > div { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.nota-total input { width: 7ch; min-width: 130px; border: 0; background: none; color: inherit; font: inherit; font-size: 26px; font-weight: 500; text-align: right; outline: none; font-variant-numeric: tabular-nums; }
+.nota-total p { font-size: 13.5px; color: var(--texto-2); }
+.nota-total p.nota-difere { color: var(--texto); font-weight: 500; }
+.nota-guardar { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+.nota-guardar legend { padding: 0 0 8px; font-size: 15px; font-weight: 500; }
+
+.nota-itens { border-radius: 18px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; }
+.nota-itens summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; list-style: none; font-size: 15px; }
+.nota-itens summary::-webkit-details-marker { display: none; }
+.nota-itens summary b { font-weight: 500; }
+.nota-itens summary span { margin-left: auto; color: var(--texto-2); font-size: 13.5px; }
+.nota-itens summary svg { transition: transform .2s; }
+.nota-itens[open] summary svg { transform: rotate(90deg); }
+.nota-itens .sal-link { margin: 4px 0 10px; }
+.nota-lista { margin: 0; padding: 0; list-style: none; }
+.nota-lista li { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--borda); font-size: 14.5px; }
+.nota-lista li > span { min-width: 0; display: grid; gap: 1px; }
+.nota-lista b { font-weight: 400; overflow-wrap: anywhere; }
+.nota-lista li > b { flex: none; font-variant-numeric: tabular-nums; }
+.nota-lista small { font-size: 12.5px; color: var(--texto-2); }

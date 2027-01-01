@@ -29,7 +29,7 @@ const painel = (t) => {
   return html`
     ${tabela('Telas, da mais à menos usada', telas)}
     ${tabela(`Lançar falando${certos === null ? '' : `: ${certos}% de ${falados} salvos sem mexer`}`, [['Salvo como veio', n('lanc.falado')], ['Salvo depois de corrigir', n('lanc.falado_corrigido')], ['Abandonado', n('lanc.falado_abandonado')]])}
-    ${tabela('Lançamentos', [['Digitados', n('lanc.manual')], ['Transferências', n('lanc.transferencia')], ['Começados e largados', n('lanc.abandonado')], ['Salvos em até 15 s', n('tempo.ate15')], ['De 15 s a 1 min', n('tempo.ate60')], ['Mais de 1 min', n('tempo.mais')]])}
+    ${tabela('Lançamentos', [['Digitados', n('lanc.manual')], ['Pela foto da nota', n('lanc.nota')], ['Transferências', n('lanc.transferencia')], ['Começados e largados', n('lanc.abandonado')], ['Salvos em até 15 s', n('tempo.ate15')], ['De 15 s a 1 min', n('tempo.ate60')], ['Mais de 1 min', n('tempo.mais')]])}
     ${tabela('Primeiros passos', [['Começou a configurar', n('config.inicio')], ['Terminou de configurar', n('config.fim')], ['1º lançamento no mesmo dia', n('primeiro.mesmo_dia')], ['Em até 7 dias', n('primeiro.ate7')], ['Depois', n('primeiro.depois')]])}
     ${tabela('Apresentação: até onde vão', [...Array.from({ length: PASSOS_DO_TOUR }, (_, i) => [`Passo ${i + 1}`, n(`tour.passo${i + 1}`)]).filter(([, v]) => v), ['Terminou', n('tour.fim')], ['Pulou', n('tour.pulou')]])}
     ${tabela('Ações', [['Contas criadas', n('criar.conta')], ['Cartões', n('criar.cartao')], ['Cofrinhos', n('criar.cofrinho')], ['Metas', n('criar.meta')], ['Perguntas ao assistente', n('acao.assistente')], ['Importações', n('acao.importar')], ['Cópias (backup)', n('acao.backup')]])}

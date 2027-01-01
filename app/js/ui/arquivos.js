@@ -41,3 +41,14 @@ export function escolherArquivos(fn, { titulo, pdf = false, varios = false, menu
 
 /** Qualquer arquivo, direto no seletor do aparelho. Sem dizer os tipos: o iPhone apaga da lista os que não conhece, como .ofx. */
 export const escolherQualquer = (fn) => abrirSeletor(fn, { tipos: '', varios: true });
+
+/**
+ * A foto da nota. 'camera' abre a câmera direto, sem menu no meio; com mouse, ou em
+ * 'arquivo', escolhe entre galeria e PDF. Aceita mais de uma foto da mesma nota.
+ */
+export function escolherNota(fn, como = 'camera') {
+  const dedo = matchMedia('(pointer: coarse)').matches;
+  if (!dedo) { abrirSeletor(fn, { tipos: 'image/*,application/pdf', varios: true }); return; }
+  if (como === 'camera') { abrirSeletor(fn, { tipos: 'image/*', camera: true }); return; }
+  escolherArquivos(fn, { titulo: 'Escolher a nota', pdf: true, varios: true });
+}
