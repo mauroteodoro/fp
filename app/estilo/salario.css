@@ -15,12 +15,12 @@
 .sal-por .ini-mais { height: 36px; }
 .sal-comece { display: grid; justify-items: start; gap: 10px; padding: 24px 0; }
 .sal-comece .botao { margin-top: 8px; }
-.sal-comece h2 { font-size: 20px; font-weight: 500; }
+.sal-comece h2 { font-size: 20px; font-weight: 400; }
 .etq-editado { flex: none; justify-self: start; font-style: normal; font-size: 11.5px; padding: 1px 8px; border-radius: var(--pilula); border: 1px solid var(--borda-forte); color: var(--texto-2); }
 
 /* Linha do recibo: toca e abre a conta dela */
 .sal-linhas li:has(> .sal-linha) { padding: 0; }
-.sal-linha { width: calc(100% + 24px); margin: 0 -12px; padding: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; text-align: left; border-radius: 14px; transition: background .2s; -webkit-tap-highlight-color: transparent; }
+.sal-linha { width: calc(100% + 24px); margin: 0 -12px; padding: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; text-align: left; border-radius: 10px; transition: background .2s; -webkit-tap-highlight-color: transparent; }
 .sal-linha > span { min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; overflow-wrap: anywhere; }
 .sal-linha > b { flex: none; font-weight: 500; white-space: nowrap; }
 @media (hover: hover) { .sal-linha:not(:disabled):hover { background: var(--sutil); } }
@@ -39,7 +39,7 @@
 /* Blocos do recibo */
 .sal-bloco { margin-top: var(--vao-secao); }
 .sal-bloco__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
-.sal-bloco__topo h2 { min-width: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.sal-bloco__topo h2 { min-width: 0; font-size: 18px; font-weight: 400; letter-spacing: -.01em; }
 .sal-editar { flex: none; }
 .sal-prazo { flex: none; font-size: 13.5px; color: var(--texto-2); }
 .sal-linhas { list-style: none; }
@@ -57,14 +57,14 @@
 @media (max-width: 380px) { .salario .ext-saldo__partes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Folhas */
-.sal-folha-titulo { font-size: 22px; font-weight: 500; letter-spacing: -.01em; }
+.sal-folha-titulo { font-size: 22px; font-weight: 400; letter-spacing: 0; }
 .sal-grupo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .sal-grupo[hidden], .duas[hidden], .form-lanc > [hidden] { display: none; }
 .form-lanc .ini-sub { margin: 6px 0 -4px; }
 .sal-previa { padding: 12px 14px; border-radius: var(--raio-p); background: var(--sutil); font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
 .sal-previa b { color: var(--texto); font-weight: 500; white-space: nowrap; }
 .form-lanc .botao--p { height: auto; min-height: 42px; padding: 8px 14px; }
-.campo__caixa { display: flex; align-items: center; gap: 8px; height: 52px; border-radius: 16px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; transition: border-color .2s, box-shadow .2s; }
+.campo__caixa { display: flex; align-items: center; gap: 8px; height: 52px; border-radius: 10px; background: var(--campo); border: 1px solid var(--borda); padding: 0 14px; transition: border-color .2s, box-shadow .2s; }
 .campo .campo__caixa:focus-within { border-color: var(--tinta); box-shadow: 0 0 0 4px rgba(var(--acento-rgb),.08); }
 .campo .campo__caixa input:focus { box-shadow: none; } /* o contorno é da caixa inteira, não só do número */
 /* com `height: auto`, o Chrome encolhe o cursor do campo vazio para uns 10px */
@@ -77,13 +77,13 @@
   body:has(#impressao) > *:not(#impressao) { display: none !important; }
   html:has(#impressao), body:has(#impressao) { background: #fff !important; }
   #impressao { display: block; padding: 24px; color: #000; font-size: 13px; }
-  #impressao h1 { font-size: 22px; font-weight: 600; }
+  #impressao h1 { font-size: 22px; font-weight: 400; }
   #impressao p { margin: 4px 0 20px; color: #555; }
   #impressao table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
   #impressao td { padding: 8px 0; border-bottom: 1px solid #ddd; }
   #impressao td + td { text-align: right; white-space: nowrap; }
   #impressao .total td { font-weight: 500; }
-  #impressao .liquido td { font-size: 18px; font-weight: 600; border-bottom: 0; padding-top: 14px; }
+  #impressao .liquido td { font-size: 18px; font-weight: 400; border-bottom: 0; padding-top: 14px; }
   #impressao small { color: #777; }
 }
 

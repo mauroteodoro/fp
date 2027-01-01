@@ -1,49 +1,53 @@
-/* Tema claro (padrão): papel cinza-gelo, cartões quase brancos com luz no topo
-   e sombra macia, tinta preta para o que está ativo. Escolhido em Ajustes ou no
+/* Tema claro (padrão): branco, cinzas frios e tinta preta. Escolhido em Ajustes ou no
    botão de sol/lua e aplicado em <html data-tema> antes da pintura. */
 :root[data-tema="claro"] {
   color-scheme: light;
-  --noite: #F2EFE8;
-  --azul: #24211D;
-  --azul-claro: #24211D;
-  --azul-escuro: #24211D;
-  --gelo: #3A3630;
-  --acento-rgb: 10,10,10;
-  --ganho: #1C9A62;
-  --perda: #DE4B3C;
-  --atencao: #A86F0C;
-  --ganho-rgb: 31,143,95;
-  --perda-rgb: 210,69,61;
-  --atencao-rgb: 168,111,12;
+  --noite: #FFFFFF;
+  --azul: #121314;
+  --azul-claro: #121314;
+  --azul-escuro: #121314;
+  --marca: #121314;
+  --gelo: #3A3D43;
+  --acento-rgb: 18,19,20;
+  --ganho: #14834F;
+  --perda: #D23A2E;
+  --atencao: #9A6200;
+  --ganho-rgb: 20,131,79;
+  --perda-rgb: 210,58,46;
+  --atencao-rgb: 154,98,0;
 
-  --texto: #24211D;
-  --texto-2: #77726A;
-  --texto-3: #ABA69D;
+  --texto: #121314;
+  --texto-2: #63656C;
+  --texto-3: #9A9CA3;
 
-  --cartao: #FDFCF9;
-  --vidro: #FDFCF9;
-  --vidro-solido: rgba(250,248,243,.86);
-  --vidro-fume: rgba(242,239,232,.97);
-  --vidro-barra: rgba(242,239,232,.98);
-  --borda: rgba(10,10,10,.06);
-  --borda-forte: rgba(10,10,10,.12);
-  --sutil: rgba(10,10,10,.045);
-  --sutil-forte: rgba(10,10,10,.08);
-  --campo: #FFFEFC;
-  --folha: #F8F6F1;
-  --forte: #171512;
-  --tinta: #2A2622;
-  --sobre-tinta: #fff;
-  --sombra: rgba(30,32,26,.16);
-  --sombra-cartao: none;
+  --cartao: #F4F5F8;
+  --cartao-alto: linear-gradient(#F6F7FA, #FFFFFF);
+  --vidro: #FFFFFF;
+  --vidro-solido: rgba(255,255,255,.94);
+  --vidro-fume: rgba(255,255,255,.97);
+  --vidro-barra: #F3F4F8;
+  --borda: rgba(18,19,20,.08);
+  --borda-forte: rgba(18,19,20,.14);
+  --sutil: rgba(18,19,20,.045);
+  --sutil-forte: rgba(18,19,20,.085);
+  --campo: #FFFFFF;
+  --folha: #FFFFFF;
+  --forte: #000000;
+  --tinta: #121314;
+  --sobre-tinta: #FFFFFF;
+  --sombra: rgba(18,19,20,.18);
+  --sombra-cartao: 0 2px 12px rgba(0,0,0,.13);
   --realce: rgba(255,255,255,.9);
+  --painel: #E9EAEE;
+  --aba: #DDDEE2;
+  --fio-barra: #DCDDE2;
 
-  --destaque: #2A2622;
-  --chave-on: #2A2622;
-  --chave-botao: #fff;
-  --chave-off: #DEDAD2;
-  --sobre-destaque: #F4F4F0;
-  --sobre-destaque-2: rgba(244,244,240,.6);
+  --destaque: #121314;
+  --chave-on: #121314;
+  --chave-botao: #FFFFFF;
+  --chave-off: #D3D5DA;
+  --sobre-destaque: #FFFFFF;
+  --sobre-destaque-2: rgba(255,255,255,.64);
   --destaque-sutil: rgba(255,255,255,.1);
   --destaque-borda: rgba(255,255,255,.14);
 }

@@ -19,7 +19,7 @@
          Instalado no iPhone não há theme-color: ele pintaria em volta da janela um tom diferente do da página. */
       var meta = function (nome, valor) { var m = document.createElement('meta'); m.name = nome; m.content = valor; document.head.appendChild(m); };
       meta('color-scheme', t === 'claro' ? 'light' : 'dark');
-      if (!navigator.standalone) meta('theme-color', t === 'claro' ? '#F2EFE8' : '#000000');
+      if (!navigator.standalone) meta('theme-color', t === 'claro' ? '#FFFFFF' : '#000000');
       /* A tela que o iPhone mostra antes de o app pintar, na cor do modo do aparelho (o tema escolhido
          no ícone antigo não chega aqui). Ele a guarda ao "Adicionar à Tela de Início".
          Uma imagem lisa por tamanho de tela: tools/gerar-inicio.py. */
@@ -29,7 +29,7 @@
         l.href = 'marca/inicio/' + noModo + '-' + Math.min(screen.width, screen.height) * d + 'x' + Math.max(screen.width, screen.height) * d + '.png';
         document.head.appendChild(l);
       }
-      /* A abertura toca uma vez por sessão: marca já, para o V aparecer na hora. */
+      /* A abertura toca uma vez por sessão: marca já, para o símbolo aparecer na hora. */
       try {
         if (!sessionStorage.getItem('norte:abertura-vista') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           document.documentElement.classList.add('vai-abrir');
@@ -42,39 +42,40 @@
   <style>
     /* No escuro o fundo do app é o mesmo preto da tela em que o iPhone abre os apps: assim nada muda de tom ao abrir.
        A cor da janela já no primeiro quadro: o que sobrar fora da página nunca aparece em outra cor. */
-    html, body { background-color: #F2EFE8; color-scheme: light; }
+    html, body { background-color: #FFFFFF; color-scheme: light; }
     html[data-tema="escuro"], html[data-tema="escuro"] body { background-color: #000000; color-scheme: dark; }
     /* Primeiro quadro da abertura (js/ui/abertura.js assume daqui). Se o app não carregar, sai sozinho. */
     .abertura-inicial { display: none; }
-    .vai-abrir .abertura-inicial, .abre-direto .abertura-inicial { --w: min(68vw, 330px); display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 49; background: #F2EFE8; color: #2A2622; animation: abertura-desiste 0s 8s forwards; }
-    [data-tema="escuro"] .abertura-inicial { background: #000000 !important; color: #F4F1EA !important; }
+    .vai-abrir .abertura-inicial, .abre-direto .abertura-inicial { display: block; position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 49; background: #FFFFFF; color: #121314; animation: abertura-desiste 0s 8s forwards; }
+    [data-tema="escuro"] .abertura-inicial { background: #000000 !important; color: #FFFFFF !important; }
     .abre-direto .abertura-inicial { animation-delay: 3s; }
     .abre-direto .abertura-inicial svg { display: none; }
-    /* o anel se preenche e o V se desenha como um "certo", já no lugar que o símbolo ocupa na palavra */
-    .abertura-inicial svg { position: absolute; width: var(--w); height: calc(var(--w) * .24559); top: calc(var(--alto-tela) * .45 - var(--w) * .12279); left: calc(50% - var(--w) / 2); overflow: visible; }
-    .abertura-inicial svg path { stroke-dasharray: 1 1; animation: ab-desenha .5s cubic-bezier(.45, 0, .2, 1) .04s both; }
-    .abertura-inicial svg .ab-v { animation: ab-desenha .42s cubic-bezier(.45, 0, .2, 1) .3s both; }
-    @keyframes ab-desenha { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+    /* o símbolo no meio da tela: as três pedras pousam, de baixo para cima */
+    .abertura-inicial svg, .abertura svg { position: absolute; width: 92px; height: 140px; top: calc(var(--alto-tela) * .48 - 70px); left: calc(50% - 46px); overflow: visible; }
+    .abertura-inicial path { animation: ab-pousa .46s cubic-bezier(.2, .8, .3, 1) .28s both; }
+    .abertura-inicial path:nth-child(2) { animation-delay: .15s; }
+    .abertura-inicial path:nth-child(3) { animation-delay: .03s; }
+    @keyframes ab-pousa { from { opacity: 0; transform: translateY(-34px); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
     @keyframes abertura-desiste { to { visibility: hidden; } }
   </style>
   <title>Vard</title>
-  <link rel="icon" href="marca/vard.svg?v=12" type="image/svg+xml">
-  <link rel="icon" href="marca/icones/icone-192.png?v=12" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png?v=12" sizes="180x180">
-  <link rel="manifest" href="manifest.webmanifest?v=12">
+  <link rel="icon" href="marca/vard.svg?v=13" type="image/svg+xml">
+  <link rel="icon" href="marca/icones/icone-192.png?v=13" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="marca/icones/apple-touch-icon.png?v=13" sizes="180x180">
+  <link rel="manifest" href="manifest.webmanifest?v=13">
   <script>
     /* No Android, a tela que aparece antes de o app abrir usa a cor do manifesto: a do tema escolhido, para não abrir preta e virar clara. */
-    if (/Android/.test(navigator.userAgent) && document.documentElement.dataset.tema === 'claro') document.querySelector('link[rel=manifest]').href = 'manifest-claro.webmanifest?v=12';
+    if (/Android/.test(navigator.userAgent) && document.documentElement.dataset.tema === 'claro') document.querySelector('link[rel=manifest]').href = 'manifest-claro.webmanifest?v=13';
   </script>
   <meta name="apple-mobile-web-app-title" content="Vard">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <link rel="preload" href="fonte/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonte/urbanist.woff2" as="font" type="font/woff2" crossorigin>
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
-  <div class="abertura-inicial" aria-hidden="true"><svg viewBox="0 0 2667 655" fill="none" stroke="#FF6A13" stroke-linecap="round" stroke-linejoin="round"><circle cx="327.5" cy="327.5" r="283" stroke-width="80" opacity=".24"/><path class="ab-arco" d="M327.5 44.5A283 283 0 1 1 58.4 415" stroke-width="80" pathLength="1"/><path class="ab-v" d="M194 334L288 438L478 224" stroke-width="92" pathLength="1"/></svg></div>
+  <div class="abertura-inicial" aria-hidden="true"><svg viewBox="39 9 122 185" fill="currentColor"><path fill-rule="evenodd" d="M153 98.1L154.2 95.6L155.4 92.9L156.5 90.2L157.4 87.4L158.2 84.5L158.8 81.7L159.3 78.8L159.7 75.9L159.9 72.9L160 70L159.9 67L159.7 64.1L159.3 61.2L158.8 58.3L158.2 55.4L157.4 52.6L156.5 49.8L155.4 47L154.2 44.3L152.9 41.7L151.4 39.1L149.9 36.6L148.2 34.2L146.4 31.9L144.4 29.7L142.4 27.6L140.3 25.5L138 23.6L135.7 21.8L133.3 20.1L130.8 18.5L128.3 17.1L125.6 15.8L122.9 14.6L120.2 13.5L117.4 12.6L114.5 11.8L111.7 11.2L108.8 10.7L105.9 10.3L102.9 10.1L100 10L97 10.1L94.1 10.3L91.2 10.7L88.3 11.2L85.4 11.8L82.6 12.6L79.8 13.5L77 14.6L74.3 15.8L71.7 17.1L69.1 18.6L66.6 20.1L64.2 21.8L61.9 23.6L59.7 25.6L57.6 27.6L55.5 29.7L53.6 32L51.8 34.3L50.1 36.7L48.5 39.2L47.1 41.7L46.1 43.7L45.1 45.7L44 48.4L43.3 50.5L42.6 52.6L42 54.7L41.5 56.9L41 59L40.6 61.2L40.3 64.1L40.1 66.3L40 68.5L40 70.8L40.1 73L40.3 75.8L40.5 78L41.2 81.7L41.6 83.9L42.2 86L42.8 88.1L43.5 90.2L44.9 93.7L45.8 95.7L46.8 97.7L56.2 115.5L56.5 115.9L56.9 116.2L57.2 116.3L57.7 116.4L144.5 112.9L144.9 112.8L145.2 112.6L145.6 112.1ZM121 68.3L120.9 70.4L120.5 72.4L120 74.4L119.3 76.3L118.4 78.2L117.3 80L116 81.6L114.6 83.1L113 84.5L111.4 85.7L109.6 86.7L107.7 87.5L105.8 88.2L103.8 88.7L101.7 88.9L99.7 89L97.6 88.9L95.6 88.5L93.6 88L91.7 87.3L89.8 86.4L88 85.3L86.4 84L84.9 82.6L83.5 81L82.3 79.4L81.3 77.6L80.5 75.7L79.8 73.8L79.3 71.8L79.1 69.7L79 67.7L79.1 65.6L79.5 63.6L80 61.6L80.7 59.6L81.6 57.8L82.7 56L84 54.4L85.4 52.9L87 51.5L88.6 50.4L90.4 49.3L92.3 48.5L94.2 47.8L96.2 47.3L98.3 47.1L100.3 47L102.4 47.1L104.4 47.5L106.4 48L108.3 48.7L110.2 49.6L112 50.7L113.6 52L115.1 53.4L116.5 55L117.7 56.6L118.7 58.4L119.5 60.3L120.2 62.2L120.7 64.2L120.9 66.3Z"/><path fill-rule="evenodd" d="M73.8 148.7L74.1 149.1L74.5 149.4L74.8 149.5L75.2 149.6L123.9 151.1L124.2 151L124.5 150.9L125 150.7L125.2 150.5L125.4 150.2L139.8 123.1L139.9 122.8L139.9 122.5L139.9 122L139.8 121.7L139.6 121.3L139.2 121L138.8 120.8L138.3 120.7L63.1 123.7L62.6 123.8L62.1 124.2L61.7 124.7L61.6 125.3L61.7 125.9Z"/><path fill-rule="evenodd" d="M95.6 189.7L96 190.3L96.3 190.7L96.8 191.2L97.2 191.5L97.8 191.8L98.3 192.1L99 192.2L99.5 192.3L100.2 192.3L100.8 192.3L101.5 192.1L102.1 191.9L102.6 191.6L103.2 191.2L103.6 190.8L104 190.3L104.4 189.7L119.8 160.7L120 160.2L119.9 159.5L119.7 159.1L119.3 158.7L118.9 158.5L118.4 158.4L81.1 157.2L80.6 157.3L80.3 157.4L79.9 157.7L79.7 157.9L79.5 158.4L79.4 158.8L79.5 159.3L79.6 159.6Z"/></svg></div>
   <!-- Os estilos vêm depois do primeiro quadro de propósito: no <head> eles seguravam a primeira pintura, e no
        escuro o iPhone mostra um clarão enquanto a página não pinta nada. O quadro tem o próprio estilo, acima. -->
   <link rel="stylesheet" href="estilo/tokens.css">

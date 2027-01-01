@@ -3,7 +3,6 @@
 // pílula de tema à direita. O círculo e o nome abrem o Perfil. Abaixo,
 // #norte recebe o conteúdo (ver main.js).
 import { html, montar } from '../ui/dom.js';
-import { logo } from '../ui/marca.js';
 import { icone } from '../ui/icones.js';
 import { avatar, nomeDaPessoa, fotoDaPessoa } from '../ui/avatar.js';
 import { valoresOcultos, alternarOcultos } from '../ui/valores.js';
@@ -48,7 +47,7 @@ export function montarCabecalho(raiz) {
   montar(raiz, html`
   <header class="cabecalho">
     <div class="cabecalho__marca">
-      <a class="botao-perfil conta-botao" href="#/perfil" aria-label="Seu perfil" title="Seu perfil"><span data-avatar></span>${logo(20)}</a>
+      <a class="botao-perfil conta-botao" href="#/perfil" aria-label="Seu perfil" title="Seu perfil"><span data-avatar></span></a>
       <div class="cabecalho__quem">
         <a class="cabecalho__nome" href="#/perfil" data-saudacao>${saudacao(nomeGuardado())}</a>
         <button type="button" class="cabecalho__rede" data-rede hidden></button>
@@ -68,11 +67,5 @@ export function montarCabecalho(raiz) {
     atualizarOlho(raiz);
     raiz.dispatchEvent(new CustomEvent('valores-ocultos'));
   });
-  if (deveTocarAbertura()) {
-    // o V da abertura pousa no círculo e depois dá lugar à pessoa
-    const conta = raiz.querySelector('.conta-botao');
-    conta.classList.add('com-v');
-    tocarAbertura(conta.querySelector('.logo'), [raiz.querySelector('.cabecalho__quem'), raiz.querySelector('.cabecalho__acoes')])
-      .then(() => setTimeout(() => conta.classList.remove('com-v'), 60));
-  }
+  if (deveTocarAbertura()) tocarAbertura([raiz.querySelector('.cabecalho__marca'), raiz.querySelector('.cabecalho__acoes')]);
 }

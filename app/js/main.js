@@ -50,6 +50,7 @@ import { numeroNoIcone } from './telas/vencendo.js';
 import { montarConfiguracoes } from './telas/configuracoes.js';
 import { abrirLancamento } from './telas/lancamento.js';
 import { ligarDeslizar } from './ui/deslizar.js';
+import { trocarTela } from './ui/trocar-tela.js';
 import { ligarCalculadora } from './ui/calculadora.js';
 import { ligarMascara, ligarTexto } from './ui/campos.js';
 import { ligarOpcoes } from './ui/opcoes.js';
@@ -109,12 +110,9 @@ function falha(erro) {
 
 const TELAS = { inicio: 'Carteira', extrato: 'Extrato', salario: 'Simulador', analise: 'Análise', metas: 'Metas', contas: 'Contas', cartoes: 'Cartões', calendario: 'Calendário', investimentos: 'Mercado financeiro', ritmo: 'Dia a dia', importar: 'Importar', conquistas: 'Conquistas', perfil: 'Perfil', categorias: 'Categorias', assinaturas: 'Assinaturas', documentos: 'Documentos', potes: 'Potes', viagem: 'Viagem', rateio: 'Rateio', casa: 'Casa', backup: 'Backup', comunidade: 'Comunidade', sobre: 'Sobre', termos: 'Termos de Uso', privacidade: 'Política de Privacidade', notificacoes: 'Notificações do banco', ajustes: 'Ajustes' };
 /** Na barra: a Carteira (a tela inicial) primeiro; o + fica no meio e o resto entra em "Mais". */
-const NA_BARRA = [['inicio', 'banco'], ['extrato', 'movimentos'], ['salario', 'dinheiro']];
+const NA_BARRA = [['inicio', 'carteira'], ['extrato', 'movimentos'], ['salario', 'calculadora']];
 const telaDoEndereco = () => { const id = location.hash.replace('#/', '').split('/')[0]; return TELAS[id] ? id : 'inicio'; };
 let dadosAtuais = null;
-
-/** Na aba atual o ícone fica cheio. */
-const CHEIOS = { banco: 'bancoCheio', movimentos: 'movimentosCheio', dinheiro: 'dinheiroCheio' };
 
 /** Telas que se abrem por "Mais", direto ou pelos Ajustes. */
 const DE_MAIS = ['analise', 'calendario', 'contas', 'cartoes', 'metas', 'investimentos', 'importar', 'conquistas', 'ajustes', 'categorias', 'assinaturas', 'documentos', 'potes', 'viagem', 'rateio', 'casa', 'notificacoes', 'backup', 'comunidade', 'sobre', 'termos', 'privacidade'];
@@ -145,8 +143,7 @@ function recolherMenu(botao) {
 /** Barra fixa: duas abas, o + de lançar no meio (só a bolinha), mais uma aba e "Mais", que guarda o resto. No computador vira o menu do lado, com tudo à mostra. */
 function barra(atual) {
   const aba = (ic, nome) => html`<span class="barra-telas__ic">${ic}</span><span class="rot">${nome}</span>`;
-  const desenho = (ic) => [icone(ic, 22, 'ic--vazio'), icone(CHEIOS[ic] || ic, 22, 'ic--cheio')];
-  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" data-dica="${TELAS[id]}" ${id === atual ? html`aria-current="page"` : ''}>${aba(desenho(ic), TELAS[id])}</a>`;
+  const item = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item" data-dica="${TELAS[id]}" ${id === atual ? html`aria-current="page"` : ''}>${aba(icone(ic, 25), TELAS[id])}</a>`;
   const doLado = ([id, ic]) => html`<a href="#/${id}" class="barra-telas__item so-pc" data-dica="${TELAS[id]}" ${id === noMenu(atual) ? html`aria-current="page"` : ''}>${aba(icone(ic, 22), TELAS[id])}</a>`;
   return html`<nav class="barra-telas" aria-label="Telas">
     <a class="lado__marca so-pc" href="#/inicio" aria-label="Vard, ir para a Carteira">${logotipo(26)}<span class="lado__v">${logo(26)}</span></a>
@@ -156,7 +153,7 @@ function barra(atual) {
     <button type="button" class="barra-telas__novo" data-novo-global aria-label="Novo lançamento">${icone('mais', 26)}</button>
     ${NA_BARRA.slice(2).map(item)}
     ${doLado(NO_LADO[0])}
-    <button type="button" class="barra-telas__item" data-mais data-dica="Mais" aria-haspopup="dialog" ${marcaMais(atual) ? html`aria-current="page"` : ''}>${aba(desenho('grade'), 'Mais')}</button>
+    <button type="button" class="barra-telas__item" data-mais data-dica="Mais" aria-haspopup="dialog" ${marcaMais(atual) ? html`aria-current="page"` : ''}>${aba(icone('grade', 25), 'Mais')}</button>
     <i class="lado__fio so-pc" aria-hidden="true"></i>
     ${NO_LADO.slice(1).map(doLado)}
     <i class="lado__fio lado__fio--fim so-pc" aria-hidden="true"></i>
@@ -272,7 +269,7 @@ function mostrarTela() {
   }
   // as abas da barra só têm a seta quando foram abertas de dentro de outra tela
   if (!NA_BARRA.some(([x]) => x === atual) || (history.state?.de && atual !== 'inicio')) {
-    caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela${!history.state?.de && TEM_NO_LADO.includes(atual) ? ' voltar-tela--no-lado' : ''}"><button type="button" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
+    caixa.insertAdjacentHTML('afterbegin', `<div class="voltar-tela${!history.state?.de && TEM_NO_LADO.includes(atual) ? ' voltar-tela--no-lado' : ''}"><button type="button" class="voltar-tela__b" data-voltar-tela aria-label="Voltar">${icone('voltar', 20).__html}</button></div>`);
   }
   if (antiga) marcarAba(antiga, atual);
   else norte.insertAdjacentHTML('beforeend', barra(atual).__html);
@@ -305,6 +302,9 @@ let ultima = pos;
 history.replaceState({ ...history.state, i: pos }, '');
 /** O toque que está trocando de tela foi na barra? (então não há "de onde veio") */
 let pelaBarra = false;
+/** Para que lado a tela sai quando a troca vem do menu (ui/trocar-tela.js). */
+let ladoDoMenu = 1;
+const caixaDaTela = () => norte.querySelector(':scope > div:not(.barra-telas):not(.previa)');
 /** Como cada tela ficou ao sair dela, para a prévia do gesto e a volta no mesmo ponto. */
 const fotos = new Map();
 function fotografar() {
@@ -378,16 +378,22 @@ addEventListener('hashchange', () => {
   // o aviso é da tela onde apareceu; o que acabou de nascer (salvou e saiu) fica
   for (const a of document.querySelectorAll('#avisos .aviso')) if (Date.now() - Number(a.dataset.em) > 700) a.remove();
   fotografar();
+  const peloMenu = pelaBarra && !noComputador() ? ladoDoMenu : 0;
   const jaAberta = registrar();
-  mostrarTela();
-  tirarPrevia();
-  if (jaAberta) scrollTo(0, fotos.get(pos)?.y || 0);
+  const ir = () => {
+    mostrarTela();
+    tirarPrevia();
+    if (jaAberta) scrollTo(0, fotos.get(pos)?.y || 0);
+  };
+  if (peloMenu) trocarTela(caixaDaTela(), peloMenu, ir, caixaDaTela); else ir();
 });
 // o destaque muda no instante do toque, antes de a tela ser montada
 norte.addEventListener('click', (e) => {
   const a = e.target.closest('.barra-telas a');
   if (!a) return;
   pelaBarra = a.getAttribute('href') !== location.hash;
+  const itens = [...a.parentElement.querySelectorAll('.barra-telas__item')];
+  ladoDoMenu = itens.indexOf(a) < itens.findIndex((x) => x.getAttribute('aria-current')) ? -1 : 1;
   marcarAba(a.parentElement, a.getAttribute('href').slice(2));
 });
 // o Safari do iPhone só mostra o botão afundando se houver um ouvinte de toque

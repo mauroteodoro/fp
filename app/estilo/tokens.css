@@ -1,24 +1,23 @@
-/* Norte — tokens de design. Monocromático, no estilo do vídeo de referência:
-   papel cinza-gelo, cartões quase brancos e tinta preta no claro; carvão,
-   cartões grafite e tinta clara no escuro. Cor só onde é dinheiro
-   (verde entra, vermelho sai, âmbar a vencer).
+/* Vard: as medidas e as cores do app. Paleta Grafite (escolhida em 01/jan/2027): só preto,
+   branco e cinza; a cor vem dos cartões, das lojas e do dinheiro (verde entra, vermelho
+   sai, âmbar a vencer).
    Este arquivo traz o ESCURO; o claro (padrão) está em tema-claro.css. */
 /* A letra vem com o app: buscada de fora, ela chegava depois e a tela inteira se redesenhava. */
 @font-face {
-  font-family: 'Hanken Grotesk'; font-style: normal; font-weight: 100 900; font-display: swap;
-  src: url('../fonte/hanken-grotesk.woff2') format('woff2');
+  font-family: 'Urbanist'; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url('../fonte/urbanist.woff2') format('woff2');
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 :root {
   color-scheme: dark;
   /* Paleta */
   --noite: #000000;      /* fundo: o preto da tela em que o iPhone abre os apps, para nada piscar */
-  --azul: #F4F1EA;       /* "ação": no monocromático é a própria tinta */
-  --azul-claro: #F4F1EA;
-  --azul-escuro: #F4F1EA;
-  --marca: #FF6A13;      /* laranja do anel, só na marca e no anel da Carteira (31/dez) */
-  --gelo: #E2DED4;       /* acentos de traço (ícones, links) */
-  --acento-rgb: 236,236,231;
+  --azul: #FFFFFF;       /* "ação": no monocromático é a própria tinta */
+  --azul-claro: #FFFFFF;
+  --azul-escuro: #FFFFFF;
+  --marca: #FFFFFF;      /* a marca é da cor da tinta */
+  --gelo: #DADCE2;       /* acentos de traço (ícones, links) */
+  --acento-rgb: 255,255,255;
   --ganho: #63DCA2;      /* entradas de dinheiro */
   --perda: #FF7B72;      /* saídas e alertas */
   --atencao: #E9B45C;    /* a vencer */
@@ -26,62 +25,66 @@
   --perda-rgb: 255,123,114;
   --atencao-rgb: 233,180,92;
 
-  --chave-on: #EDEAE2;
-  --chave-botao: #1B1A18;
-  --chave-off: #46433F;
+  --chave-on: #FFFFFF;
+  --chave-botao: #121314;
+  --chave-off: #45474D;
 
   /* Texto */
-  --texto: #F6F3EC;
-  --texto-2: #AAA69C;
-  --texto-3: #79756D;
+  --texto: #FFFFFF;
+  --texto-2: #A2A5AB;
+  --texto-3: #757880;
 
   /* Superfícies */
-  --cartao: #222222;
-  --vidro: #222222;
-  --vidro-solido: rgba(34,34,34,.9);
-  --vidro-fume: rgba(8,8,8,.97); 
-  --vidro-barra: rgba(8,8,8,.98);     /* cabeçalho e barra: quase opacos, para nada de trás se misturar */
+  --cartao: #1C1D20;
+  --cartao-alto: linear-gradient(#232529, #1C1D20); /* cartão que se destaca: luz no alto e sombra */
+  --vidro: #1C1D20;
+  --vidro-solido: rgba(28,29,32,.94);
+  --vidro-fume: rgba(0,0,0,.97);
+  --vidro-barra: #18191C; /* cabeçalho e barra: quase opacos, para nada de trás se misturar */
   --borda: rgba(255,255,255,.07);
   --borda-forte: rgba(255,255,255,.12);
   --sutil: rgba(255,255,255,.05);
   --sutil-forte: rgba(255,255,255,.1);
   --campo: rgba(255,255,255,.055);       /* fundo de campos e controles */
-  --folha: #1B1B1B;                     /* folhas e menus sólidos */
+  --folha: #151619;                     /* folhas e menus sólidos */
   --forte: #fff;                        /* texto em destaque máximo */
-  --tinta: #F4F1EA;                     /* pílulas e botões principais */
-  --sobre-tinta: #1B1A18;
+  --tinta: #FFFFFF;                     /* pílulas e botões principais */
+  --sobre-tinta: #121314;
   --sombra: rgba(0,0,0,.55);
-  --sombra-cartao: none;
+  --sombra-cartao: 0 2px 14px rgba(0,0,0,.5);
+  --painel: #26282C;      /* o painel cinza no alto das telas de detalhe */
+  --aba: rgba(255,255,255,.12); /* fundo do escolhido no menu */
+  --fio-barra: #2A2C31;
   --realce: rgba(255,255,255,.04);      /* luz fina no alto dos cartões */
 
   /* Cartão de destaque (saldo): invertido em relação ao fundo */
-  --destaque: #F4F1EA;
-  --sobre-destaque: #1B1A18;
+  --destaque: #FFFFFF;
+  --sobre-destaque: #121314;
   --sobre-destaque-2: rgba(11,12,11,.58);
   --destaque-sutil: rgba(11,12,11,.07);
   --destaque-borda: rgba(11,12,11,.1);
 
   /* Forma */
-  --raio-p: 12px;
-  --raio: 20px;
-  --raio-g: 26px;
+  --raio-p: 8px;
+  --raio: 12px;
+  --raio-g: 16px;
   --pilula: 999px;
 
   /* Tipografia */
-  --fonte: 'Hanken Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --cap: .693; /* altura das maiúsculas da Hanken Grotesk, em em: base do alinhamento ícone + texto */
+  --fonte: 'Urbanist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --cap: .7; /* altura das maiúsculas da Urbanist, em em: base do alinhamento ícone + texto */
 
   /* Movimento */
   --mola: cubic-bezier(.34, 1.4, .5, 1);
   --suave: cubic-bezier(.22, .9, .28, 1);
 
   /* Espaçamento único (pedido do Mauro, 23/dez): --vao entre um cartão e outro;
-     --vao-secao (o triplo) antes de um título de seção. */
+     --vao-secao antes de um título de seção. */
   --vao: 12px;
-  --vao-secao: 36px;
+  --vao-secao: 30px;
 
   /* Medidas */
   --barra-altura: 64px;
   --largura-conteudo: 1240px; /* largura máxima do conteúdo no computador */
 }
-[data-tema="escuro"] { --aviso: #303030; }
+[data-tema="escuro"] { --aviso: #2C2E33; }

@@ -9,12 +9,12 @@
 .menu-ajustes__sair { border-top: 1px solid var(--borda); border-radius: 0 0 var(--raio-p) var(--raio-p); margin-top: 6px; padding-top: 14px; color: var(--texto-2); }
 
 .norte-carregando { min-height: 60dvh; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; }
-.norte-carregando h2 { font-size: 20px; font-weight: 500; }
+.norte-carregando h2 { font-size: 20px; font-weight: 400; }
 .norte-carregando .giro { width: 28px; height: 28px; }
 
 /* enquanto carrega (ui/esqueleto.js) */
 .esq { display: grid; gap: var(--vao); width: 100%; }
-.esq__cartao { display: grid; gap: 16px; padding: 24px 20px; border-radius: 24px; background: var(--cartao); }
+.esq__cartao { display: grid; gap: 16px; padding: 24px 20px; border-radius: 14px; background: var(--cartao); }
 .esq i { display: block; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--texto) 10%, transparent); animation: esq-respira 1.6s ease-in-out infinite alternate; }
 .esq .esq__numero { width: 54%; height: 38px; border-radius: 10px; }
 .esq__linha { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
@@ -25,7 +25,7 @@
 
 /* Topo: título grande e, na mesma linha, o "Hoje" (espaço sempre reservado) */
 .extrato__topo { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 var(--vao); min-height: 40px; }
-.extrato__titulo { font-size: 34px; font-weight: 600; letter-spacing: -.035em; line-height: 1; }
+.extrato__titulo { font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1; }
 .ext-hoje { flex: none; height: 36px; padding: 0 14px 0 11px; border-radius: var(--pilula); display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--texto); border: 1px solid var(--borda-forte); transition: background .2s; }
 .ext-hoje:hover { background: var(--sutil); }
 .ext-hoje[hidden] { display: inline-flex; visibility: hidden; }
@@ -50,7 +50,7 @@
 .ext-saldo__topo { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--texto-2); }
 .ext-olho { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--texto-2); }
 .ext-olho:hover { color: var(--texto); background: var(--sutil); }
-.ext-saldo__valor { font-size: 40px; font-weight: 500; letter-spacing: -.04em; line-height: 1.1; margin: 0 0 14px; }
+.ext-saldo__valor { font-size: 40px; font-weight: 300; letter-spacing: -.02em; line-height: 1.1; margin: 0 0 14px; }
 .ext-saldo__nota { margin: -8px 0 16px; font-size: 13px; line-height: 1.4; color: var(--texto-2); }
 .ext-saldo__valor .centavos { font-size: 20px; color: var(--texto-2); margin-left: 1px; }
 .ext-saldo__valor.negativo { color: var(--perda); }
@@ -60,7 +60,7 @@
 .ext-saldo__partes dt .ic { color: var(--texto-3); }
 .ext-saldo__partes dd { font-size: 15.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-@media (max-width: 359px) { .ext-saldo__partes { gap: 8px; } .ext-saldo__partes dd { font-size: 13.5px; letter-spacing: -.02em; } }
+@media (max-width: 359px) { .ext-saldo__partes { gap: 8px; } .ext-saldo__partes dd { font-size: 13.5px; letter-spacing: -.01em; } }
 
 /* Abas sublinhadas: Saídas | Entradas */
 .ext-abas { display: flex; gap: 26px; border-bottom: 1px solid var(--borda-forte); margin-top: 6px; }
@@ -78,7 +78,7 @@
 /* Grupos: "A pagar" e "Já pago" */
 .ext-grupo { margin-top: calc(2 * var(--vao)); } /* a lista vem logo: menos que --vao-secao */
 .ext-grupo__topo { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--borda-forte); }
-.ext-grupo__topo h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+.ext-grupo__topo h2 { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 400; letter-spacing: -.01em; }
 .ext-grupo__qtd { font-size: 13px; font-weight: 400; color: var(--texto-2); }
 .ext-grupo__topo > span { font-size: 15px; color: var(--texto-2); }
 .ext-grupo__vazio { padding: 18px 0; color: var(--texto-2); font-size: 14px; }
@@ -93,7 +93,7 @@
 .ext-linha:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
 .ext-linha:active { background: var(--sutil-forte); }
 .ext-linha__data { flex: none; width: 38px; display: grid; justify-items: center; line-height: 1.05; }
-.ext-linha__data b { font-size: 19px; font-weight: 500; letter-spacing: -.02em; }
+.ext-linha__data b { font-size: 19px; font-weight: 400; letter-spacing: -.01em; }
 .ext-linha__data small { font-size: 11.5px; color: var(--texto-2); text-transform: uppercase; letter-spacing: .04em; }
 .ext-linha__data.atrasado b, .ext-linha__data.atrasado small { color: var(--perda); }
 /* o logo de quem recebeu (ou o ícone da categoria) e, embaixo dele, o dia: a mesma coluna de antes, sem empurrar o texto */
@@ -141,7 +141,7 @@
 /* Quanto sobra de cada dinheiro do mês (telas/projecao-saldos.js) */
 .proj { margin-top: var(--vao); padding: 16px 16px 6px; border-radius: var(--raio); background: var(--cartao, var(--superficie)); border: 1px solid var(--borda); }
 .proj__topo { display: grid; gap: 2px; padding-bottom: 6px; }
-.proj__topo h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.proj__topo h2 { font-size: 16px; font-weight: 600; letter-spacing: 0; }
 .proj__topo small, .proj__linha small { font-size: 12.5px; color: var(--texto-2); }
 .proj__mes { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 8px; padding: 0 4px; font-size: 13px; color: var(--texto-2); }
 .proj__mes b { color: var(--texto); font-weight: 500; white-space: nowrap; }

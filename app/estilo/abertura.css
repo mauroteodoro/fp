@@ -1,12 +1,10 @@
-/* Abertura (ver js/ui/abertura.js): um canvas em tela cheia, por cima do primeiro quadro (index.html). */
+/* Abertura (ver js/ui/abertura.js): por cima do primeiro quadro (index.html), só recebe o toque que pula. */
 /* Durante a cena as barras já estão no lugar, com o fundo cheio: ligar o vidro
    desfocado (ou fazer o menu entrar) por baixo de uma camada que some é o que
    piscava na parte de baixo da tela. */
-body.com-abertura .barra-telas, body.com-abertura .cabecalho::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
-body.com-abertura .barra-telas { background: var(--noite); }
+body.com-abertura .cabecalho::before { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* A janela do iPhone cresce no meio da cena, e por um quadro a camada ainda não chega
-   embaixo. Por isso ela sobra 400px e a página só aparece perto da hora de subir. */
+   embaixo. Por isso ela sobra 400px e a página só aparece perto da hora de surgir. */
 body.abertura-cobre > *:not(.abertura):not(.abertura-inicial) { visibility: hidden !important; }
 .abertura-inicial--so-fundo { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 49; background: var(--noite); }
-.abertura { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 50; cursor: pointer; overflow: hidden; color: var(--tinta); }
-.abertura canvas { position: absolute; top: 0; left: 0; display: block; }
+.abertura { position: fixed; top: 0; left: 0; right: 0; height: calc(100% + 400px); z-index: 50; cursor: pointer; }

@@ -1,7 +1,8 @@
 // Carteira (a tela inicial): só o essencial à primeira vista; o resto fica a um toque. De cima para baixo:
-// 1) Quanto você tem hoje e quanto há em cada banco (tocar abre as contas).
-// 2) Os gastos do mês, num cartão só: por categoria ou pelo ritmo (painel-resumo.js).
-// 3) As faturas em aberto e os parcelamentos.
+// 1) Quanto pode gastar.
+// 2) Fique de olho: faturas, contas e parcelas que vêm por aí; e os gastos recentes (painel-olho.js).
+// 3) Quanto você tem hoje e quanto há em cada banco (tocar abre as contas); os gastos do
+//    mês, num cartão só: por categoria ou pelo ritmo (painel-resumo.js).
 // 4) Quanto sobra ou falta em cada dinheiro do mês: salário e vale; férias, 13º
 //    e bônus só aparecem nos meses em que existem (motor/recebimentos.js).
 // 5) Daqui para frente: quanto pode gastar sem deixar nenhum mês no vermelho e os
@@ -31,8 +32,10 @@ import { mascara, topoFolha } from '../ui/campos.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { abrirRecebimento } from './recebimento.js';
 import { possoGastar, folegoEmMeses, O_QUE_E } from '../motor/caixa.js';
-import { avisoContas, abrirVencendo } from './vencendo.js';
-import { blocoGastos, blocoCartoes, verGastos, parcelasEmAberto } from './painel-resumo.js';
+import { abrirVencendo } from './vencendo.js';
+import { blocoOlho, blocoRecentes, itemNoMes } from './painel-olho.js';
+import { criarDetalhe } from './detalhe.js';
+import { blocoGastos, verGastos, parcelasEmAberto } from './painel-resumo.js';
 import { revelar } from '../ui/revelar.js';
 
 const Maiuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -73,8 +76,8 @@ function blocoHoje(dados, p) {
   const guardado = arredondarTela(h.paraMetas + h.cofrinhosLivres);
   const grupos = contasPorBanco(dados.contas, h.saldos);
   return html`
-  <div class="ini-hoje">
-    ${blocoPodeGastar(possoGastar(dados, new Date()))}
+  <section class="ini-secao ini-hoje">
+    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Suas contas</h2></header>
     <div class="ini-heroi">
       <div class="ini-hoje__topo">
         <span>Você tem hoje</span>
@@ -96,7 +99,7 @@ function blocoHoje(dados, p) {
       ${grupos.length % 2 && grupos.every((g) => Math.abs(g.total) < 1e6) ? html`<li class="ini-tiles__par"><a class="ini-tile ini-tile--novo" href="#/contas">${icone('mais', 22)}<small>Outra conta</small></a></li>` : ''}
       ${grupos.length ? '' : html`<li class="ini-tiles__novo ini-tiles__longo"><a class="ini-tile ini-tile--novo" href="#/contas">${icone('mais', 22)}<small>Adicionar uma conta</small></a></li>`}
     </ul>
-  </div>`;
+  </section>`;
 }
 
 /** O total de hoje aberto: livre + cada meta + cada cofrinho. */
@@ -255,20 +258,25 @@ const diaInteiro = (d) => `${d.getDate()} de ${nomeMes(d.getMonth())} de ${d.get
 function blocoPodeGastar(g) {
   const ok = g.valor >= 0.005;
   const porque = g.falta > 0 ? `É o que falta para pagar tudo até ${diaInteiro(g.quando)}. Até lá, não há folga para gastar.` : 'Tudo o que há já está comprometido';
-  // quando falta, o anel mostra quanto das contas até lá já tem dinheiro
-  const coberto = g.falta > 0 && g.totalSaidas > 0 ? Math.max(0, Math.min(1, 1 - g.falta / g.totalSaidas)) : null;
-  // o anel: quanto do que você tem livre e ainda vai receber até a data continua sem dono
-  const base = g.livre + g.totalEntradas;
-  const parte = ok && base > 0 ? Math.min(1, g.valor / base) : 0;
-  const ve = ok && !valoresOcultos(), pct = Math.round(parte * 100);
+  const ve = ok && !valoresOcultos();
   return html`
   <button type="button" class="ini-gastar ini-pode ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
     <b class="ini-pode__titulo">${ok ? 'Pode gastar' : g.falta > 0 ? 'Vai faltar dinheiro' : 'Pode gastar: sem folga'}</b>
     <span class="ini-gastar__valor" style="--letras:${String(Math.round(Math.abs(ok ? g.valor : g.falta))).length}">${valorGrande(ok ? g.valor : -g.falta)}</span>
     <span class="ini-pode__dia">${ok ? (ve ? html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}` : 'Sem faltar em nenhum dia') : porque}</span>
-    ${ve ? html`<span class="ini-pode__parte">${seguro(anelDaParte(parte))}<small><b>${pct || 'Menos de 1'}% ${g.totalEntradas > 0 ? 'do dinheiro' : 'do que está livre'} ainda sem dono.</b>${g.totalEntradas > 0 ? ` Conta o que está livre hoje e o que deve entrar até ${diaMes(g.quando)} (previsão).` : ''}${g.entraDinheiro ? ` Em ${diaMes(g.ate)} deve entrar dinheiro (previsão).` : ''}</small></span>` : ''}
-    ${!ok && coberto !== null && !valoresOcultos() ? html`<span class="ini-pode__parte">${seguro(anelDaParte(coberto))}<small><b>${Math.floor(coberto * 100)}% das contas até ${diaMes(g.quando)} já têm dinheiro.</b> São ${valor(g.totalSaidas)} a pagar até lá.</small></span>` : ''}
   </button>`;
+}
+
+/** Quanto do dinheiro até a data continua sem dono (ou, se falta, quanto das contas já tem dinheiro). */
+function parteSemDono(g) {
+  if (valoresOcultos()) return '';
+  const ok = g.valor >= 0.005;
+  const coberto = g.falta > 0 && g.totalSaidas > 0 ? Math.max(0, Math.min(1, 1 - g.falta / g.totalSaidas)) : null;
+  // o anel: quanto do que você tem livre e ainda vai receber até a data continua sem dono
+  const base = g.livre + g.totalEntradas;
+  const parte = ok && base > 0 ? Math.min(1, g.valor / base) : 0, pct = Math.round(parte * 100);
+  if (ok) return html`<div class="ini-pode__parte">${seguro(anelDaParte(parte))}<small><b>${pct || 'Menos de 1'}% ${g.totalEntradas > 0 ? 'do dinheiro' : 'do que está livre'} ainda sem dono.</b>${g.totalEntradas > 0 ? ` Conta o que está livre hoje e o que deve entrar até ${diaMes(g.quando)} (previsão).` : ''}${g.entraDinheiro ? ` Em ${diaMes(g.ate)} deve entrar dinheiro (previsão).` : ''}</small></div>`;
+  return coberto === null ? '' : html`<div class="ini-pode__parte">${seguro(anelDaParte(coberto))}<small><b>${Math.floor(coberto * 100)}% das contas até ${diaMes(g.quando)} já têm dinheiro.</b> São ${valor(g.totalSaidas)} a pagar até lá.</small></div>`;
 }
 
 /** O arco mede exatamente `parte` da volta, já no primeiro quadro: nada de animação que possa parar no meio. */
@@ -299,6 +307,7 @@ function detalheGastar(p, g) {
     : g.falta > 0 ? html`Em ${diaInteiro(g.quando)} faltam ${valor(g.falta)}. Para cobrir, é preciso entrar mais dinheiro, cortar gastos ou adiar uma meta.`
       : html`O que você tem hoje já está comprometido com o que vence.`}</p>
   ${ok ? html`<p class="suave pequeno">O dia mais apertado é ${diaMes(g.quando)}: depois de pagar tudo até ali, sobram exatamente ${valor(g.valor)}.</p>` : ''}
+  ${parteSemDono(g)}
   <h3 class="ini-conta-titulo">De onde vem esse número</h3>
   <dl class="ini-conta-mes">
     <div><dt>Livre hoje</dt><dd>${valor(g.livre)}</dd></div>
@@ -375,12 +384,13 @@ function folhaMeses(p) {
 export function telaInicio(dados, hoje = new Date()) {
   const p = projecaoMensal(dados, hoje, { meses: 12 });
   return html`
-  <section class="inicio">
+  <section class="inicio ini-carteira">
     <header class="extrato__topo"><h1 class="extrato__titulo">Carteira</h1></header>
-    ${avisoContas(dados, hoje)}
-    <div class="col">${blocoHoje(dados, p)}
-    ${blocoGastos(dados, hoje)}
-    ${blocoCartoes(dados, hoje)}</div>
+    ${blocoPodeGastar(possoGastar(dados, hoje))}
+    <div class="col">${blocoOlho(dados, p.hoje.livre, hoje)}
+    ${blocoRecentes(dados, hoje)}
+    ${blocoHoje(dados, p)}
+    ${blocoGastos(dados, hoje)}</div>
     <div class="col col--b">${blocoSaldos(dados, hoje)}
     ${blocoAdiante(dados, p, hoje)}
     <button type="button" class="ini-perguntar" data-assistente>${icone('conversa', 18)}<span class="rot">Pergunte ao assistente</span></button></div>
@@ -551,6 +561,10 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
   const renderizar = () => montar(raiz, tela(dados, hoje()));
   let folha = null;
 
+  // um lançamento tocado em "Fique de olho" ou em "Gastos recentes", no mês em que ele aparece
+  let mesDoItem = 0;
+  const detalheDoItem = criarDetalhe(dados, { itemPorId: (id) => itemNoMes(dados, id, mesDoItem, hoje()), atualizar: () => renderizar(), renderizar: () => renderizar() });
+
   const contaComSaldo = (id) => {
     const p = projecaoMensal(dados, hoje(), { meses: 1 });
     const c = dados.contas.find((x) => x.id === id);
@@ -687,6 +701,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     if (!b) return;
     const d = b.dataset;
     if (d.visao) verGastos(raiz, d.visao);
+    else if (d.avisoDe) { mesDoItem = Number(d.mesDe); detalheDoItem.abrir(d.avisoDe); }
     else if (d.conta) abrir(folhaDaConta(d.conta), 'Conta');
     else if (d.banco) abrir(() => detalheBanco(d.banco, dados, proj()), 'Banco');
     else if (d.cartao) abrirCartao(dados, d.cartao, { aoMudar: renderizar });

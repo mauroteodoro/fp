@@ -6,7 +6,7 @@ import { RESPONSAVEL } from '../textos/legais.js';
 import { abrirFolha } from '../ui/folha.js';
 import { topoFolha } from '../ui/campos.js';
 import { html, montar, avisar, seguro, $ } from '../ui/dom.js';
-import { logotipo } from '../ui/marca.js';
+import { conjunto } from '../ui/marca.js';
 import { icone } from '../ui/icones.js';
 import { entrar, entrarCom, criarConta, recuperarSenha, conexaoPendente } from '../firebase.js';
 
@@ -94,7 +94,7 @@ export function telaLogin(raiz, { aoApresentar } = {}) {
   <main class="login">
     <div class="brilho brilho--a"></div><div class="brilho brilho--b"></div>
     <div class="login__caixa vidro">
-      <div class="login__marca">${logotipo(46)}</div>
+      <div class="login__marca">${conjunto(232)}</div>
       <div class="login__modo" data-modo></div>
       <button type="button" class="login__sobre" data-sobre>Conheça o Vard</button>
     </div>

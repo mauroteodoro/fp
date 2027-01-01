@@ -11,7 +11,7 @@ const partesHTML = (n) => {
 
 /** Valor de destaque. Aparece já pronto: um número na tela nunca passa por um valor que não é o dele. */
 export function valorGrande(n) {
-  return html`<span class="valor num">${partesHTML(n)}</span>`;
+  return html`<span class="valor num num--solto">${partesHTML(n)}</span>`;
 }
 
 export const valor = (n) => html`<span class="valor num">${formatarMoeda(n).replace('-', '−')}</span>`;

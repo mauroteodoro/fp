@@ -5,11 +5,11 @@
 
 .cal-controles { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 var(--vao); }
 /* Com o botão de voltar na tela, Mês/Ano sobem para a linha dele */
-.voltar-tela ~ .calendario .cal-controles { margin: 7px 0 var(--vao) 52px; }
+@media (min-width: 1024px) { .voltar-tela ~ .calendario .cal-controles { margin: 7px 0 var(--vao) 52px; } }
 .cal-vista { width: 168px; }
 .cal-vista .segmento__op > span { height: 32px; line-height: 32px; }
 .cal-topo { display: flex; align-items: center; gap: 8px; margin-bottom: var(--vao); }
-.cal-titulo { flex: 1; min-width: 0; font-size: 34px; font-weight: 600; letter-spacing: -.035em; line-height: 1.15; white-space: nowrap; }
+.cal-titulo { flex: 1; min-width: 0; font-size: 34px; font-weight: 300; letter-spacing: -.02em; line-height: 1.15; white-space: nowrap; }
 .cal-titulo span { font-weight: 400; color: var(--texto-3); }
 .cal-seta { flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--cartao); color: var(--texto); transition: transform .15s var(--suave); }
 .cal-seta:active { transform: scale(.92); }
@@ -17,7 +17,7 @@
 .cal-resumo { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 12px; }
 .cal-resumo dt { font-size: 12.5px; color: var(--texto-2); }
 .cal-resumo dd { display: grid; }
-.cal-resumo dd b { font-size: 16px; font-weight: 600; letter-spacing: -.02em; white-space: nowrap; color: var(--texto); }
+.cal-resumo dd b { font-size: 16px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; color: var(--texto); }
 .cal-resumo .entra dd b { color: var(--ganho); }
 .cal-resumo .sai dd b { color: var(--perda); }
 .cal-resumo dd small { font-size: 11.5px; color: var(--texto-2); white-space: nowrap; }
@@ -27,9 +27,9 @@
 .cal-fita__dias { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100% / 7); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .cal-fita__dias::-webkit-scrollbar { display: none; }
 .cal-fita__dias > :nth-child(7n + 1) { scroll-snap-align: start; }
-.cal-dia { display: grid; justify-items: center; align-content: start; gap: 2px; margin: 0 2px; padding: 8px 0 9px; border-radius: 18px; color: var(--texto); }
+.cal-dia { display: grid; justify-items: center; align-content: start; gap: 2px; margin: 0 2px; padding: 8px 0 9px; border-radius: 12px; color: var(--texto); }
 .cal-dia small { font-size: 12px; line-height: 16px; color: var(--texto-2); }
-.cal-dia b { font-size: 19px; line-height: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cal-dia b { font-size: 19px; line-height: 24px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .cal-dia--hoje b { color: var(--perda); }
 .cal-dia__marcas { display: flex; gap: 3px; height: 4px; margin-top: 2px; }
 .cal-dia__marcas i { width: 12px; height: 4px; border-radius: 2px; }
@@ -38,7 +38,7 @@
 .cal-dia[aria-pressed="true"] { background: var(--tinta); }
 .cal-dia[aria-pressed="true"] :is(small, b) { color: var(--sobre-tinta); }
 .cal-dia[aria-pressed="true"] small { opacity: .75; }
-.cal-dia:focus-visible { outline-offset: -2px; border-radius: 18px; }
+.cal-dia:focus-visible { outline-offset: -2px; border-radius: 12px; }
 /* Valores escondidos: a marca só diz que há algo no dia */
 .ocultar-valores .cal-dia__marcas i { background: var(--texto-3); }
 .ocultar-valores .cal-dia__marcas i + i { display: none; }
@@ -50,11 +50,11 @@
 .cal-chave input:checked + i::after { transform: translateX(14px); }
 
 /* A folhinha: o mês inteiro numa folha só, sem linhas nem quadros em cada dia */
-.cal-folhinha { margin: var(--vao) 0 var(--vao-secao); padding: 14px 8px 12px; border-radius: 24px; background: var(--cartao); animation: cal-surge .28s var(--suave); }
+.cal-folhinha { margin: var(--vao) 0 var(--vao-secao); padding: 14px 8px 12px; border-radius: 14px; background: var(--cartao); animation: cal-surge .28s var(--suave); }
 @keyframes cal-surge { from { opacity: 0; transform: translateY(-6px); } }
 .cal-folhinha :is(.cal-folhinha__semana, .cal-folhinha__dias) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cal-folhinha__semana span { text-align: center; font-size: 12.5px; line-height: 20px; font-weight: 500; color: var(--texto-2); }
-.cal-folhinha .cal-dia { margin: 1px; padding: 9px 0 8px; border-radius: 14px; }
+.cal-folhinha .cal-dia { margin: 1px; padding: 9px 0 8px; border-radius: 10px; }
 .cal-folhinha .cal-dia b { font-size: 21px; line-height: 26px; }
 .cal-folhinha .cal-dia--domingo b { color: var(--texto-2); }
 .cal-folhinha .cal-dia--feriado b, .cal-folhinha__feriados b { color: var(--perda); }
@@ -72,10 +72,10 @@
 .cal-passado + .cal-divisa { margin-top: 0; }
 .cal-secao { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; margin-bottom: var(--vao); scroll-margin-top: calc(max(16px, calc(env(safe-area-inset-top) + 9px)) + 56px + 96px); }
 .cal-secao__data { display: grid; align-content: start; justify-items: center; padding-top: 11px; }
-.cal-secao__data b { font-size: 26px; line-height: 28px; font-weight: 600; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.cal-secao__data b { font-size: 26px; line-height: 28px; font-weight: 400; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .cal-secao__data small { font-size: 12.5px; color: var(--texto-2); }
 .cal-secao--hoje .cal-secao__data :is(b, small) { color: var(--perda); }
-.cal-secao__cartao { min-width: 0; border-radius: 22px; background: var(--cartao); overflow: hidden; }
+.cal-secao__cartao { min-width: 0; border-radius: 14px; background: var(--cartao); overflow: hidden; }
 .cal-secao__cartao ul { list-style: none; }
 .cal-secao__feriado { padding: 12px 14px 0; font-size: 13px; font-weight: 500; color: var(--texto-2); }
 .cal-secao__vazio { padding: 21px 14px; font-size: 14.5px; color: var(--texto-2); }
@@ -108,8 +108,8 @@
   .cal-linha__ic { display: none; }
 }
 
-.cal-ano { list-style: none; margin-top: var(--vao-secao); padding: 6px 8px; border-radius: 24px; background: var(--cartao); }
-.cal-ano button { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 8px; border-radius: 14px; text-align: left; color: var(--texto); }
+.cal-ano { list-style: none; margin-top: var(--vao-secao); padding: 6px 8px; border-radius: 14px; background: var(--cartao); }
+.cal-ano button { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 8px; border-radius: 10px; text-align: left; color: var(--texto); }
 .cal-ano button[aria-current] { background: var(--sutil); }
 .cal-ano__mes { font-size: 14px; font-weight: 500; }
 .cal-ano__barras { display: grid; gap: 4px; }
@@ -119,12 +119,12 @@
 .cal-ano b { font-size: 13.5px; font-weight: 600; white-space: nowrap; min-width: 84px; text-align: right; }
 
 /* Calculadora de investimentos (telas/investimentos.js) */
-.inv-cartao { background: var(--cartao); border-radius: 24px; padding: 16px; margin: 0 0 var(--vao); }
+.inv-cartao { background: var(--cartao); border-radius: 14px; padding: 16px; margin: 0 0 var(--vao); }
 .inv-taxas__topo { font-size: 13px; margin-bottom: 10px; }
 .inv-taxas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 12px; }
 .inv-taxas dt { font-size: 13px; color: var(--texto-2); }
 .inv-taxas dd { display: grid; }
-.inv-taxas dd b { font-size: 22px; font-weight: 600; letter-spacing: -.03em; }
+.inv-taxas dd b { font-size: 22px; font-weight: 400; letter-spacing: -.02em; }
 .inv-taxas dd small { font-size: 11.5px; color: var(--texto-2); min-height: 1.3em; }
 .investimentos .inv-form { display: grid; gap: 14px; margin-top: 0; }
 .inv-prazos { display: flex; gap: 6px; margin-top: -6px; }
@@ -138,7 +138,7 @@
 .inv-ajustes__campos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 0; align-items: end; }
 .inv-link { display: inline-block; font-size: 13.5px; color: var(--texto); text-decoration: underline; text-underline-offset: 3px; }
 .inv-melhor { display: grid; gap: 4px; font-size: 14px; }
-.inv-melhor__valor { font-size: 36px; font-weight: 600; letter-spacing: -.04em; line-height: 1.15; }
+.inv-melhor__valor { font-size: 36px; font-weight: 300; letter-spacing: -.02em; line-height: 1.15; }
 .inv-lista { list-style: none; padding-block: 4px; }
 .inv-lista li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; }
 .inv-lista li + li { border-top: 1px solid var(--borda-forte); }
@@ -160,7 +160,7 @@
 .bol-atualizar:disabled { opacity: .5; }
 .inv-partes { margin: 0 0 var(--vao); }
 .inv-partes .segmento__op { flex-basis: 0; }
-.bol-ibov b { font-size: 30px; font-weight: 600; letter-spacing: -.04em; line-height: 1.15; }
+.bol-ibov b { font-size: 30px; font-weight: 300; letter-spacing: -.02em; line-height: 1.15; }
 .bol-ibov--fundo { display: grid; width: 100%; text-align: left; color: var(--texto); }
 .bol-ibov--fundo > small { font-size: 12.5px; margin-top: 4px; }
 .bol-ibov__valor { display: flex; align-items: baseline; gap: 10px; }
@@ -168,7 +168,7 @@
 .bol-sobe { color: var(--ganho); }
 .bol-cai { color: var(--perda); }
 .bol-busca { position: static; margin: 0 0 var(--vao); background: var(--cartao); }
-.bol-titulo { font-size: 17px; font-weight: 600; margin: var(--vao-secao) 4px var(--vao); }
+.bol-titulo { font-size: 17px; font-weight: 400; margin: var(--vao-secao) 4px var(--vao); }
 .bol-cartao { padding-block: 6px; }
 .bol-cartao .segmento { margin: 8px 0 4px; }
 .bol-vazio { padding: 12px 0; font-size: 14px; }
@@ -180,7 +180,7 @@
 .bol-nome small { font-size: 12.5px; color: var(--texto-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bol-fim { flex: none; display: grid; text-align: right; font-variant-numeric: tabular-nums; }
 .bol-preco { display: flex; align-items: baseline; gap: 10px; margin: 12px 0 2px; }
-.bol-preco b { font-size: 34px; font-weight: 600; letter-spacing: -.04em; }
+.bol-preco b { font-size: 34px; font-weight: 300; letter-spacing: -.02em; }
 /* Gráficos da TradingView: o espaço já nasce do tamanho final, para nada pular quando chegam */
 /* color-scheme claro nos dois temas: é o da página deles, e diferente o navegador pinta um fundo branco */
 .grafico { position: relative; display: flex; flex-direction: column; gap: 10px; }

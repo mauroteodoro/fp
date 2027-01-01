@@ -1,4 +1,4 @@
-// Contas vencendo ou atrasadas: o aviso no alto da Carteira, a lista com
+// Contas vencendo ou atrasadas: a lista com
 // "Paguei" e "Ignorar", e o número no ícone do app. Regras em motor/vencimentos.js.
 import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -14,18 +14,9 @@ export const ANTECEDENCIA = 'norte:avisar';
 const IGNORADOS = 'norte:avisos-ignorados';
 const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) ?? padrao; } catch { return padrao; } };
 
+export const avisosIgnorados = () => ler(IGNORADOS, []);
 export const diasDeAviso = () => ler(ANTECEDENCIA, 3);
 export const contasDaVez = (dados, hoje = new Date()) => aVencer(dados, hoje, { antes: diasDeAviso(), ignorados: ler(IGNORADOS, []) });
-
-export function avisoContas(dados, hoje = new Date()) {
-  const lista = contasDaVez(dados, hoje);
-  if (!lista.length) return '';
-  const atrasadas = lista.filter((a) => a.dias < 0).length;
-  const a = lista[0];
-  return html`<button type="button" class="ini-aviso ${atrasadas ? 'ini-aviso--atraso' : ''}" data-vencendo>
-    <span class="ini-aviso__ic" aria-hidden="true">${icone('alerta', 18)}</span>
-    <span class="ini-aviso__texto"><b>${lista.length === 1 ? '1 conta para pagar' : `${lista.length} contas para pagar`}</b><small>${a.nome} ${quandoVence(a.dias)}</small></span>${icone('seta', 16)}</button>`;
-}
 
 /** O número no ícone, quando o iPhone deixa (precisa da permissão de avisos). */
 export function numeroNoIcone(dados, extra = 0) {
