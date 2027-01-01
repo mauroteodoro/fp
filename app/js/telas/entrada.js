@@ -1,6 +1,6 @@
 // A apresentação de quem chega (dez/2026, pedida pelo Mauro; a referência dele é o
-// Calen, com a cara do Vard): um caminho só, em que a paisagem do marco anda junto
-// com os passos e o mesmo celular mostra cada parte do app. Dá para passar com o
+// Calen, com a cara do Vard): um caminho só, em que o mesmo celular, sempre
+// inteiro, mostra cada parte do app. Dá para passar com o
 // dedo, com os botões ou pelas setas, e quatro passos respondem ao toque. Cada passo
 // diz para que serve aquela parte e, na linha `como`, onde tocar para usar.
 // Quem cria a conta vê antes da configuração inicial, e o Pular leva direto a ela (pode
@@ -32,17 +32,6 @@ const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** Os centavos menores, como no app. Só recebe número. */
 const grande = (v) => real(v).replace(/,(\d\d)$/, '<small>,$1</small>');
 const real = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-// ---------- A paisagem ----------
-
-const SERRAS = [
-  ['a', 'M0 250C120 210 190 150 300 160S470 240 560 215 720 90 830 110s170 120 270 105 150-105 250-95 160 90 250 70V500H0Z'],
-  ['b', 'M0 330C90 300 170 235 290 245s160 95 280 80 170-110 290-105 170 120 300 100 170-90 260-80 110 45 180 35V500H0Z'],
-  ['c', 'M0 385c130-45 220-70 350-55s200 75 340 60 240-95 390-80 210 70 320 50 140-40 200-35V500H0Z'],
-];
-const serra = ([id, d]) => seguro(`<svg class="ent__serra ent__serra--${id}" viewBox="0 0 1600 500" preserveAspectRatio="none"><path d="${d}"/></svg>`);
-const FRENTE = seguro('<svg class="ent__serra ent__serra--frente" viewBox="0 0 1600 500" preserveAspectRatio="none"><path d="M0 60C150 28 300 22 470 46S800 98 1030 76s400-50 570-26V500H0Z"/></svg>');
-const marco = () => html`<div class="ent__marco">${logo(120)}</div>`;
 
 // ---------- O que o celular mostra em cada passo ----------
 
@@ -183,9 +172,8 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
   el.setAttribute('aria-label', 'Conheça o Vard');
   const comTela = passos.filter((p) => p.tela);
   montar(el, html`
-    <div class="ent__cena" aria-hidden="true"><i class="ent__sol"></i><i class="ent__lua"></i>${SERRAS.map(serra)}</div>
     <div class="ent__palco"><div class="ent__corpo" aria-hidden="true">${[8, 7, 6, 5, 4, 3, 2, 1].map((z) => html`<i class="ent__lado" style="--z:${z}"></i>`)}</div><div class="ent__fone" aria-hidden="true"><div class="ent__vidro">${comTela.map((p) => html`<div class="ent__tela" data-tela="${p.id}">${p.tela()}</div>`)}</div></div></div>
-    <div class="ent__chao" aria-hidden="true">${FRENTE}${marco()}</div>
+    <div class="ent__base" aria-hidden="true"></div>
     <div class="ent__soltos">${comTela.map((p) => html`<div class="ent__solto" data-solto="${p.id}" inert>${p.solto()}</div>`)}</div>
     <div class="ent__topo"><button type="button" class="ent__voltar" data-ent-voltar aria-label="Voltar" hidden>${icone('voltar', 22)}</button>
       <div class="ent__trilho" role="img">${passos.map(() => html`<i></i>`)}</div>
@@ -198,8 +186,6 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
       <button type="button" class="ent__outro" data-ent-outro></button></div>`);
 
   let n = 0, vez = 0, andando = false;
-  // a paisagem foi desenhada para seis passos: com mais, cada um anda menos
-  const andar = (passo) => el.style.setProperty('--n', passo * Math.min(1, 6 / (passos.length - 1)));
   const tempos = new Set();
   const depois = (ms, fn) => { const minha = vez, t = setTimeout(() => { tempos.delete(t); if (minha === vez && el.isConnected) fn(); }, calmo() ? 0 : ms); tempos.add(t); };
   const q = (s) => el.querySelector(s);
@@ -282,10 +268,18 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     }
     itens.forEach((li) => { if (fundo(li) > limite) li.style.visibility = 'hidden'; });
   };
-  /** O celular começa logo abaixo da fala, do tamanho que ela tiver neste aparelho. */
+  /** O celular começa logo abaixo da fala e cabe inteiro até os botões; em tela baixa ele não
+   *  encolhe a ponto de não se ler: o pé some atrás dos botões. No computador o tamanho é do CSS. */
   const medir = () => {
-    const fala = q(`[data-fala="${n}"]`);
-    if (n) el.style.setProperty('--topo-fone', `${fala.offsetTop + fala.offsetHeight + 10}px`);
+    const fala = q(`[data-fala="${n}"]`), topo = fala.offsetTop + fala.offsetHeight + 12;
+    el.style.setProperty('--topo-fone', `${topo}px`);
+    if (innerWidth < 900) {
+      const cabe = (q('.ent__acoes').offsetTop - 12 - topo) / 2.0612;
+      el.style.setProperty('--l', `${Math.round(Math.min(innerWidth * .774, 314, Math.max(cabe, Math.min(innerWidth * .66, 236))))}px`);
+    } else {
+      el.style.removeProperty('--l');
+      el.style.setProperty('--topo-acoes', `${topo + 16}px`); // o botão vem depois da fala, do tamanho que ela tiver
+    }
     caber();
   };
   const AO_CHEGAR = {
@@ -334,12 +328,11 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     const p = passos[n];
     if (!rever) contarUso(`tour.passo${n + 1}`);
     el.dataset.passo = p.id;
-    andar(n);
     el.classList.remove('ent--fala', 'ent--anotou', 'ent--lancou');
     el.querySelectorAll('.ent__fala').forEach((f, i) => { f.inert = i !== n; f.toggleAttribute('aria-hidden', false); if (i !== n) f.setAttribute('aria-hidden', 'true'); f.dataset.lugar = i < n ? 'foi' : i > n ? 'vem' : 'agora'; });
     comTela.forEach((x) => {
       const lugar = passos.indexOf(x) < n ? 'foi' : x === p ? 'agora' : 'vem';
-      q(`[data-tela=${x.id}]`).dataset.lugar = lugar;
+      q(`[data-tela=${x.id}]`).dataset.lugar = n === 0 && x === comTela[0] ? 'agora' : lugar; // na primeira cena ele já mostra a Carteira
       const s = q(`[data-solto=${x.id}]`); s.dataset.lugar = lugar; s.inert = x !== p;
     });
     q('.ent__instalar').inert = p !== INSTALAR;
@@ -401,7 +394,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     else if (b.dataset.mes) { vez += 1; verMes(Number(b.dataset.mes)); }
   });
 
-  // passar com o dedo: a paisagem e a fala andam junto, e soltar decide
+  // passar com o dedo: o celular e a fala andam junto, e soltar decide
   let g = null;
   el.addEventListener('touchstart', (e) => {
     const { clientX: x, clientY: y } = e.touches[0];
@@ -419,7 +412,6 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     if (e.cancelable) e.preventDefault();
     const tem = passos[n + (dx < 0 ? 1 : -1)];
     g.dx = dx * (tem ? 1 : 0.2);
-    andar(n - (g.dx / innerWidth) * 0.8);
     el.style.setProperty('--dx', `${g.dx * 0.5}px`);
   }, { passive: false });
   const soltar = (e) => {
@@ -430,7 +422,7 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
     el.style.setProperty('--dx', '0px');
     const longe = Math.abs(f.dx) > innerWidth * 0.22, veloz = Math.abs(f.dx) > 30 && Math.abs(f.dx) / Math.max(1, e.timeStamp - f.t) > 0.4;
     const para = n + (f.dx < 0 ? 1 : -1);
-    if (e.type === 'touchend' && (longe || veloz) && passos[para]) ir(para); else andar(n);
+    if (e.type === 'touchend' && (longe || veloz) && passos[para]) ir(para);
   };
   el.addEventListener('touchend', soltar);
   el.addEventListener('touchcancel', soltar);
@@ -446,6 +438,6 @@ export function abrirEntrada({ aoCriar, aoEntrar, rever = false, contaNova = fal
   addEventListener('resize', medir);
   document.fonts?.ready.then(() => el.isConnected && medir());
   aberta = el;
-  // com a cena da abertura, a palavra "Vard" pousa no alto; só então o marco se ergue
+  // com a cena da abertura, a palavra "Vard" pousa no alto; só então a cena começa
   fimDaAbertura().then(() => requestAnimationFrame(() => el.classList.add('ent--viva')));
 }

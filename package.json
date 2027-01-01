@@ -5,7 +5,7 @@
   "description": "App de finanças pessoais.",
   "scripts": {
     "test": "node --test \"tests/**/*.test.mjs\"",
-    "publicar": "node tools/publicar.mjs"
+    "publicar": "node --test tests/motor/consistencia.test.mjs && node tools/publicar.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

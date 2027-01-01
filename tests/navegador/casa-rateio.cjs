@@ -84,6 +84,7 @@ const { preparar } = require('./comum.cjs');
         await t.semVazar(pg, '.folha', 'gasto da casa'); if (eti === 'Rex') await t.print(pg, n('c4-gasto-pet')); await salvar(pg);
       }
       t.conferir(/Léo.*850,00/.test(await t.texto(pg, '.grp-chips--filtro')) && /Rex.*189,90/.test(await t.texto(pg, '.grp-chips--filtro')), 'totais por etiqueta');
+      t.conferir(/Bia passa R\$ 330,05 para/.test(limpo(await t.texto(pg, '.casa'))), 'o acerto da casa: 1.039,90 por dois'); // 519,95 de cada; Bia pagou 189,90
       await pg.evaluate(() => scrollTo(0, 0)); await t.semVazar(pg, '.casa', 'casa'); await t.print(pg, n('c5-casa'));
       await pg.locator('.grp-chips--filtro').scrollIntoViewIfNeeded(); await pg.evaluate(() => scrollBy(0, 300)); await pg.waitForTimeout(200); await t.print(pg, n('c6-etiquetas'));
       await outra.pg.click('[data-mes="-1"]'); await outra.pg.waitForTimeout(200); await outra.pg.click('[data-mes="1"]'); await outra.pg.waitForTimeout(400);

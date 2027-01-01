@@ -4,7 +4,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { possoGastar, previsaoDiaria } from '../../app/js/motor/caixa.js';
-import { projecaoMensal } from '../../app/js/motor/projecao.js';
+import { saldoTotal } from '../../app/js/motor/saldos.js';
+import { projecaoMensal, saldosDeHoje } from '../../app/js/motor/projecao.js';
 import { responder } from '../../app/js/motor/assistente.js';
 import { conferirFalas, falasEmDia, marcaDosNumeros, valoresDeAgora } from '../../app/js/motor/emdia.js';
 import { extratoDoMes } from '../../app/js/motor/extrato.js';
@@ -35,6 +36,14 @@ function confere(dados, onde) {
   }
   assert.ok(Math.abs(extrato - g.totalSaidas) < 0.01, `${onde}: Extrato ${extrato}, Carteira ${g.totalSaidas}`);
   assert.ok(Math.abs(calendario - g.totalSaidas) < 0.01, `${onde}: Calendário ${calendario}, Carteira ${g.totalSaidas}`);
+  // a sobra do mês e o que há nas contas: uma conta só em cada tela
+  const ex = extratoDoMes(dados.lancamentos, hoje.getFullYear(), hoje.getMonth(), hoje).totais, cal = agendaDoMes(dados, hoje.getFullYear(), hoje.getMonth(), hoje);
+  assert.ok(Math.abs(ex.saldo - cal.totais.saldo) < 0.01, `${onde}: sobra no Extrato ${ex.saldo}, no Calendário ${cal.totais.saldo}`);
+  const porDia = cal.dias.reduce((s, x) => s + (x ? x.entrou + x.vaiEntrar - x.saiu - x.vaiSair : 0), 0);
+  assert.ok(Math.abs(porDia - ex.saldo) < 0.01, `${onde}: os dias do Calendário somam ${porDia}, a sobra é ${ex.saldo}`);
+  const tem = saldoTotal(dados.contas, dados.lancamentos);
+  assert.ok(Math.abs(saldosDeHoje(dados.contas, dados.lancamentos).total - tem) < 0.01, `${onde}: contas`);
+  assert.ok(limpo(responder('qual meu saldo?', dados, { hoje }).texto).includes(reais(tem)), `${onde}: saldo no Assistente`);
   // À frente: a linha do dia mais apertado
   const pior = previsaoDiaria(dados, hoje, { dias: 90 }).dias.find((d) => +d.data === +g.quando);
   if (pior) assert.ok(Math.abs(pior.saldo - (g.falta > 0 ? -g.falta : g.valor)) < 0.01, `${onde}: À frente`);

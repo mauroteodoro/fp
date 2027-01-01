@@ -34,8 +34,9 @@ export function tocarFilme(caixa, cenas, aoDizer, { toque = false, aoPassar } = 
   };
   /** O tamanho do aparelho: de perto é 1; no plano aberto, um pouco mais que o que caberia inteiro. */
   const escalaDe = (longe, cabe) => {
-    if (cabe) return Math.min((caixa.clientHeight - MASCARA) / ((cabe[1] - cabe[0]) * k), 1);
     const inteiro = Math.min((caixa.clientHeight - FOLGA * 2) / (ALTURA * k + BORDA * 2), 1);
+    if (innerWidth >= 900 && inteiro > 0.42) return inteiro; // no computador cabe o celular inteiro: nada cortado
+    if (cabe) return Math.min((caixa.clientHeight - MASCARA) / ((cabe[1] - cabe[0]) * k), 1);
     return longe && inteiro > 0.42 ? Math.min(inteiro * CHEGA, 1) : 1; // em tela baixa, ficaria miúdo
   };
   const olharPara = (c, p) => {

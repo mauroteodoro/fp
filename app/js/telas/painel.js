@@ -245,19 +245,20 @@ function blocoPodeGastar(g) {
   // o anel: quanto do que você tem livre e ainda vai receber até a data continua sem dono
   const base = g.livre + g.totalEntradas;
   const parte = ok && base > 0 ? Math.min(1, g.valor / base) : 0;
-  const numero = valorGrande(ok ? g.valor : -g.falta);
+  const ve = ok && !valoresOcultos(), pct = Math.round(parte * 100);
   return html`
-  <button type="button" class="ini-gastar ini-anel ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
-    <span class="ini-anel__roda">
-      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/>${seguro(parte > 0.004 && !valoresOcultos() ? `<circle class="ini-anel__cheio" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="${Math.max(1, Math.round(parte * 100))} 100" transform="rotate(-90 50 50)"/>` : '')}</svg>
-      <span class="ini-anel__meio">
-        <b class="ini-anel__titulo">${ok ? 'Pode gastar' : g.falta > 0 ? 'No vermelho' : 'Sem folga'}</b>
-        <span class="ini-gastar__valor" style="--letras:${String(Math.round(Math.abs(ok ? g.valor : g.falta))).length}">${numero}</span>
-        <small>${ok ? (valoresOcultos() ? 'Sem faltar em nenhum dia' : html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}`) : porque}</small>
-      </span>
-    </span>
-    ${ok && !valoresOcultos() ? html`<small class="ini-anel__legenda">O laranja é a parte sem dono: ${Math.round(parte * 100) || 'menos de 1'}% do que está livre hoje${g.totalEntradas > 0 ? ` e do que deve entrar até ${diaMes(g.quando)} (previsão)` : ''}.</small>${g.entraDinheiro ? html`<small class="ini-anel__legenda">Em ${diaMes(g.ate)} deve entrar dinheiro (previsão).</small>` : ''}` : ''}
+  <button type="button" class="ini-gastar ini-pode ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
+    <b class="ini-pode__titulo">${ok ? 'Pode gastar' : g.falta > 0 ? 'No vermelho' : 'Sem folga'}</b>
+    <span class="ini-gastar__valor" style="--letras:${String(Math.round(Math.abs(ok ? g.valor : g.falta))).length}">${valorGrande(ok ? g.valor : -g.falta)}</span>
+    <span class="ini-pode__dia">${ok ? (ve ? html`${valor(g.porDia)} por dia até ${diaMes(g.ate)}` : 'Sem faltar em nenhum dia') : porque}</span>
+    ${ve ? html`<span class="ini-pode__parte">${seguro(anelDaParte(parte))}<small><b>${pct || 'Menos de 1'}% ${g.totalEntradas > 0 ? 'do dinheiro' : 'do que está livre'} ainda sem dono.</b>${g.totalEntradas > 0 ? ` Conta o que está livre hoje e o que deve entrar até ${diaMes(g.quando)} (previsão).` : ''}${g.entraDinheiro ? ` Em ${diaMes(g.ate)} deve entrar dinheiro (previsão).` : ''}</small></span>` : ''}
   </button>`;
+}
+
+/** O arco mede exatamente `parte` da volta, já no primeiro quadro: nada de animação que possa parar no meio. */
+function anelDaParte(parte) {
+  const r = 18, volta = 2 * Math.PI * r, tam = Math.min(1, parte) * volta;
+  return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}"/><circle class="ini-pode__arco" cx="20" cy="20" r="${r}" stroke-dasharray="${tam.toFixed(2)} ${(volta - tam).toFixed(2)}" transform="rotate(-90 20 20)"/></svg>`;
 }
 
 function blocoAdiante(dados, p, hoje) {

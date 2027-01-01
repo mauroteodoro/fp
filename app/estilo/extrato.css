@@ -12,6 +12,15 @@
 .norte-carregando h2 { font-size: 20px; font-weight: 500; }
 .norte-carregando .giro { width: 28px; height: 28px; }
 
+/* enquanto carrega (ui/esqueleto.js) */
+.esq { display: grid; gap: var(--vao); width: 100%; }
+.esq__cartao { display: grid; gap: 16px; padding: 24px 20px; border-radius: 24px; background: var(--cartao); }
+.esq i { display: block; height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--texto) 10%, transparent); animation: esq-respira 1.6s ease-in-out infinite alternate; }
+.esq .esq__numero { width: 54%; height: 38px; border-radius: 10px; }
+.esq__linha { display: flex; justify-content: space-between; gap: 16px; padding: 6px 0; }
+@keyframes esq-respira { to { opacity: .5; } }
+@media (prefers-reduced-motion: reduce) { .esq i { animation: none; } }
+
 .extrato { max-width: 720px; margin: 0 auto; padding: 6px 16px calc(120px + env(safe-area-inset-bottom)); }
 
 /* Topo: título grande e, na mesma linha, o "Hoje" (espaço sempre reservado) */

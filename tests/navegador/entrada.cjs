@@ -24,19 +24,8 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     const onde = `${tema}-${largura}${android ? '-android' : ''}`, celular = largura < 800;
     const pg = await abrir({ conta: true, tema, largura, altura, agente: android ? ANDROID : celular ? IPHONE(27) : undefined });
     await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1300);
-    // primeira cena: nenhuma serra vaza por cima do chão e a base do marco encosta nele, dos dois lados
-    if (celular) t.conferir(await pg.evaluate(() => {
-      const alto = (e, x) => { // onde o contorno do desenho começa, na coluna x da tela
-        const p = e.querySelector('path'), m = p.getScreenCTM(), total = p.getTotalLength(); let y = Infinity;
-        for (let i = 0; i <= 900; i++) { const q = p.getPointAtLength(total * i / 900).matrixTransform(m); if (Math.abs(q.x - x) < 6) y = Math.min(y, q.y); }
-        return y;
-      };
-      const chao = document.querySelector('.ent__serra--frente'), base = document.querySelector('.ent__marco circle').getBoundingClientRect();
-      const serras = [...document.querySelectorAll('.ent__cena .ent__serra')];
-      for (let x = 4; x < innerWidth; x += 12) if (serras.some((s) => alto(s, x) < alto(chao, x))) return false;
-      // o anel encosta no morro pelo pé, sem ficar no ar
-      return [.45, .55].every((p) => alto(chao, base.left + base.width * p) < base.bottom + 2);
-    }), `${onde}: sobra de paisagem ao lado do marco`);
+    // primeira cena: o celular já mostra a Carteira, e no computador aparece inteiro; sem paisagem
+    t.conferir(await pg.evaluate(() => { const r = document.querySelector('.ent__corpo').getBoundingClientRect(); return !document.querySelector('.ent__cena, .ent__chao') && document.querySelector('[data-tela=saldo]').dataset.lugar === 'agora' && r.top > 0 && (innerWidth < 900 || r.bottom < innerHeight); }), `${onde}: a primeira cena`);
     const total = await pg.$$eval('.ent__fala', (l) => l.length);
     t.conferir(total === (android ? 11 : 13), `${onde}: ${total} passos`);
     if (android) t.conferir(!(await pg.$('[data-tela=banco], [data-tela=avisos]')), `${onde}: mostrou a leitura de notificações no Android`);
@@ -94,7 +83,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
         if (!document.querySelector('.ent__fala[data-lugar=agora] .ent__como') && !['oi', 'instalar'].includes(passo)) n.push('não diz onde tocar');
         if ([...document.querySelectorAll('.entrada img')].some((i) => !i.naturalWidth)) n.push('logo não carregou');
         if (!['oi', 'instalar'].includes(passo) && cx('.ent__fone').top > innerHeight * 0.6) n.push('o celular não apareceu');
-        if (cx('.ent__chao').right < innerWidth) n.push('o chão acabou');
+        if (innerWidth >= 900 && passo !== 'instalar' && cx('.ent__corpo').bottom > innerHeight) n.push('o celular saiu cortado');
         if (passo !== 'oi' && cx('.ent__seguir').top < fala.bottom + 8) n.push('a fala encosta no botão');
         if (fala.left < 0 || fala.right > innerWidth) n.push('fala sai da tela');
         return n;
@@ -155,26 +144,19 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await arrastar(320, 90); t.conferir(await passo(pg) === 'saldo', 'o dedo não avançou');
     await arrastar(90, 320); t.conferir(await passo(pg) === 'oi', 'o dedo não voltou');
     await arrastar(90, 320); t.conferir(await passo(pg) === 'oi', 'passou do começo');
-    await arrastar(200, 170); t.conferir(await passo(pg) === 'oi' && await pg.$eval('.entrada', (e) => e.style.getPropertyValue('--n')) === '0', 'arrasto curto não voltou ao lugar');
+    await arrastar(200, 170); t.conferir(await passo(pg) === 'oi' && await pg.$eval('.entrada', (e) => e.style.getPropertyValue('--dx')) === '0px', 'arrasto curto não voltou ao lugar');
     await pg.keyboard.press('ArrowRight'); t.conferir(await passo(pg) === 'saldo', 'seta');
     await pg.click('[data-ent-voltar]'); t.conferir(await passo(pg) === 'oi', 'voltar');
     await pg.context().close();
   }
 
-  // trocar o tema nela: o sol se põe e a lua nasce; no computador, o passo de instalar fala do celular
+  // trocar o tema nela: a tela não treme; no computador, o passo de instalar fala do celular
   {
     const pg = await abrir({ conta: true, tema: 'claro', largura: 1366, altura: 768 });
     await pg.waitForSelector('.ent--viva'); await pg.waitForTimeout(1500);
-    const astros = () => pg.evaluate(() => ['.ent__sol', '.ent__lua'].map((s) => document.querySelector(s).getBoundingClientRect().top < innerHeight));
-    t.conferir(String(await astros()) === 'true,false', `no claro: ${await astros()}`);
     await pg.evaluate(() => { const f = document.startViewTransition?.bind(document); document.fotos = 0; if (f) document.startViewTransition = (fn) => { document.fotos += 1; return f(fn); }; });
     await pg.click('.entrada .botao-tema'); await pg.waitForTimeout(650);
-    // no meio do caminho: o sol já desceu um pouco, sem ter saído de uma vez
-    const meio = await pg.$eval('.ent__sol', (e) => getComputedStyle(e).translate);
-    t.conferir(/px/.test(meio) && parseFloat(meio.split(' ')[1]) < 768 * 0.7, `o sol pulou em vez de se pôr: ${meio}`);
-    await t.print(pg, 'entrada-por-do-sol'); await pg.waitForTimeout(1100);
-    t.conferir(String(await astros()) === 'false,true', `no escuro: ${await astros()}`);
-    await t.print(pg, 'entrada-lua');
+    await t.print(pg, 'entrada-escuro');
     t.conferir(await pg.evaluate(() => document.fotos === 0), 'a troca de tema fotografou a tela (o celular treme)');
     for (let i = 0; i < 11; i++) await seguir(pg);
     t.conferir(await passo(pg) === 'instalar', `computador: ${await passo(pg)}`);

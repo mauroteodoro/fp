@@ -13,7 +13,6 @@ import { bancoValido, selo } from '../ui/selo.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { pedidoDeConta } from '../ui/estado.js';
 import { cartaoVisual, bandeiraPadrao, bandeiraDoEstilo, estilosDoBanco, nomeDoModelo, preCarregarCartoes } from '../ui/cartao-visual.js';
-import { ligarLeque } from '../ui/leque.js';
 import { BANCOS, BANCOS_ORDEM } from '../dados/bancos.js';
 import { salvarCartao, faturaDoMes, faturaAtual, limiteUsado, pagarFatura, corDoBanco, BANDEIRAS } from '../motor/cartoes.js';
 import { paraNumero } from '../motor/dinheiro.js';
@@ -238,6 +237,12 @@ const passarFaturas = (raiz) => ligarPaginas(raiz, {
   ir: (d) => raiz.querySelector(`[data-fatura="${d}"]`)?.click(),
 });
 
+/** A fatura que pede atenção: a anterior, se ainda não foi paga; senão, a de agora. */
+function faturaDaVez(dados, c) {
+  const ref = faturaAtual(c), ant = new Date(ref.ano, ref.mes - 1, 1);
+  return faturaDoMes(dados.lancamentos, c, ant.getFullYear(), ant.getMonth()).aberto > 0 ? { ano: ant.getFullYear(), mes: ant.getMonth() } : ref;
+}
+
 function mioloCartao(dados, c, ref, confirmando) {
   const conta = contaDe(dados, c);
   const credito = c.tipo === 'credito';
@@ -289,12 +294,7 @@ function controlarCartao(dados, id, { refazer, sair, aoMudar, sobre = false }) {
   const achar = () => (dados.cartoes || []).find((c) => c.id === id);
   const cartao = achar();
   if (!cartao) return null;
-  let ref = cartao.tipo === 'credito' ? faturaAtual(cartao) : null;
-  // abre na fatura que pede atenção: a anterior, se ainda não foi paga
-  if (ref) {
-    const ant = new Date(ref.ano, ref.mes - 1, 1);
-    if (faturaDoMes(dados.lancamentos, cartao, ant.getFullYear(), ant.getMonth()).aberto > 0) ref = { ano: ant.getFullYear(), mes: ant.getMonth() };
-  }
+  let ref = cartao.tipo === 'credito' ? faturaDaVez(dados, cartao) : null;
   let confirmando = false, apagando = false, gravando = false;
   const falhou = (erro) => { console.error('Norte: falha ao gravar', erro); avisar('Não foi possível salvar. Nada foi alterado; confira a conexão.', 'erro'); };
   return {
@@ -342,29 +342,36 @@ export function abrirCartao(dados, id, { aoMudar, sobre = false } = {}) {
   });
   const corpo = () => html`${topoFolha(cartao.apelido || nomeDoCartao(dados, cartao))}
     <div class="cc-previa">${cartaoVisual(cartao, contaDe(dados, cartao), { dono: donoDe(dados) })}</div>
-    ${controle.miolo()}`;
+    <div class="cc-aberto">${controle.miolo()}</div>`;
   folha = abrirFolha(corpo(), { rotulo: `Cartão final ${cartao.final}`, sobre, aoClicar: (e, fl) => controle.clicar(e, fl.corpo) });
   passarFaturas(folha.corpo);
   return folha;
 }
 
-// ---------- A tela com todos: o leque ----------
+// ---------- A tela com todos ----------
 
-/** A fatura de agora em uma linha, para a lista embaixo do leque. */
-function linhaDoCartao(dados, c) {
-  const nome = nomeDoCartao(dados, c);
-  let direita = html`<small>Débito</small>`;
-  if (c.tipo === 'credito') {
-    const ref = faturaAtual(c);
-    const f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes);
-    direita = html`<b>${valor(f.total)}</b><small>vence ${dataBR(f.vencimento).slice(0, 5)}</small>`;
-  }
-  return html`<li><button type="button" class="cc-item" data-cartao="${c.id}">${selo(bancoDe(dados, c))}
-    <span class="cc-item__nome"><b>${c.apelido || nome}</b><small>${c.apelido ? `${nome} ` : ''}•••• ${c.final}</small></span>
-    <span class="cc-item__valor">${direita}</span></button></li>`;
+/** O que importa de um cartão sem precisar abrir: a fatura, quando vence e quanto ainda cabe no limite. */
+function fatosDoCartao(dados, c) {
+  if (c.tipo !== 'credito') return html`<p class="cc-fatos__debito">Débito: a compra sai da conta ${contaDe(dados, c)?.nome || ''} na hora.</p>`;
+  const ref = faturaDaVez(dados, c), f = faturaDoMes(dados.lancamentos, c, ref.ano, ref.mes);
+  const usado = limiteUsado(dados.lancamentos, c), livre = Math.round((c.limite - usado) * 100) / 100;
+  return html`<dl class="cc-fatos">
+      <div><dt>Fatura de ${nomeMes(f.mes)}</dt><dd>${valor(f.total)}</dd></div>
+      <div><dt>${f.situacao === 'paga' ? 'Paga, vencia' : f.situacao === 'atrasada' ? 'Atrasada, venceu' : 'Vence'}</dt><dd class="${f.situacao === 'atrasada' ? 'cc-limite--passou' : ''}">${dataBR(f.vencimento).slice(0, 5)}</dd></div>
+      <div><dt>Limite livre</dt><dd class="${c.limite > 0 && livre < 0 ? 'cc-limite--passou' : ''}">${c.limite > 0 ? valor(livre) : 'Não informado'}</dd></div></dl>
+    ${c.limite > 0 ? html`<span class="ini-meta__barra" aria-hidden="true"><i style="width:${Math.min(100, (usado / c.limite) * 100).toFixed(1)}%"></i></span><small class="cc-fatos__total">${valor(usado)} usados de ${valor(c.limite)}</small>` : ''}`;
 }
 
-/** Arrumar a ordem: a mesma vale no leque, na lista e na escolha do lançamento. */
+/** Um cartão deitado, como o de verdade, com os números dele embaixo. */
+function fichaDoCartao(dados, c, { solto = false } = {}) {
+  const nome = nomeDoCartao(dados, c);
+  const corpo = html`<span class="cc-ficha__arte">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</span>
+    <span class="cc-item__nome"><b>${c.apelido || nome}</b><small>${c.apelido ? `${nome} ` : ''}•••• ${c.final}</small></span>`;
+  if (solto) return html`<div class="cc-ficha">${corpo}</div>`;
+  return html`<li><div class="cc-ficha cc-item" role="button" tabindex="0" data-cartao="${c.id}" aria-label="${`Abrir o cartão ${c.apelido || nome}, final ${c.final}`}">${corpo}${fatosDoCartao(dados, c)}</div></li>`;
+}
+
+/** Arrumar a ordem: a mesma vale na tela e na escolha do lançamento. */
 function telaOrdem(dados, ordem) {
   const lista = ordem.map((id) => dados.cartoes.find((c) => c.id === id)).filter(Boolean);
   return html`<section class="extrato cartoes">
@@ -384,9 +391,8 @@ export function telaCartoes(dados) {
       <button type="button" class="ini-mais" data-novo-cartao="">${icone('mais', 16)}<span class="rot">Cartão</span></button></span></header>
     ${cartoes.length ? html`
       <button type="button" class="botao botao--vidro qc__abrir" data-qual>${icone('cartao', 18)}<span class="rot">Qual cartão usar?</span></button>
-      <div class="col"><div class="lq" data-leque>${cartoes.map((c) => html`<div class="lq-c" role="button" tabindex="0" aria-expanded="false" aria-label="${`Cartão ${c.apelido || nomeDoCartao(dados, c)}, final ${c.final}`}">${cartaoVisual(c, contaDe(dados, c), { classe: 'cc--parado', dono: donoDe(dados) })}</div>`)}</div>
-      <p class="lq-legenda" data-legenda aria-live="polite"></p></div>
-      <div class="col col--b"><div data-abaixo></div></div>`
+      ${cartoes.length === 1 ? html`<div class="cc-um">${fichaDoCartao(dados, cartoes[0], { solto: true })}<div data-abaixo></div></div>`
+      : html`<ul class="cc-mesa">${cartoes.map((c) => fichaDoCartao(dados, c))}</ul>`}`
     : html`<div class="sal-comece"><h2>Seus cartões aqui</h2>
       <p class="suave">Cadastre os de débito e crédito. No crédito, cada compra entra na fatura certa e só sai da conta no vencimento.</p>
       <button type="button" class="botao botao--branco" data-novo-cartao=""><span class="rot">Cadastrar um cartão</span></button></div>`}
@@ -396,40 +402,18 @@ export function telaCartoes(dados) {
 export function montarCartoes(alvo, dados) {
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
-  let leque = null, controle = null, abertoId = null, ordem = null;
+  let controle = null, ordem = null;
   const lista = () => dados.cartoes || [];
 
-  /** Embaixo do leque: a lista ou, com um cartão deitado, as informações dele. */
-  function abaixo(entrando = true) {
-    const caixa = raiz.querySelector('[data-abaixo]');
-    if (!caixa) return;
-    montar(caixa, controle ? html`<div class="cc-aberto ${entrando ? 'cc-entrando' : ''}">${controle.miolo()}</div>`
-      : html`<ul class="cc-lista ${entrando ? 'cc-entrando' : ''}">${lista().map((c) => linhaDoCartao(dados, c))}</ul>`);
-  }
-  function legenda(i) {
-    const c = abertoId ? lista().find((x) => x.id === abertoId) : lista()[i];
-    const nome = c && nomeDoCartao(dados, c);
-    montar(raiz.querySelector('[data-legenda]'), c ? html`<b>${c.apelido || nome}</b><span>${c.apelido ? `${nome} ` : ''}•••• ${c.final}</span>`
-      : html`<span>${matchMedia('(hover: hover)').matches ? 'Passe o mouse sobre os cartões e clique em um' : 'Passe o dedo sobre os cartões e toque em um'}</span>`);
-  }
-  function escolher(i) {
-    const c = i === null ? null : lista()[i];
-    abertoId = c?.id || null;
-    controle = c ? controlarCartao(dados, c.id, { refazer: () => abaixo(false), sair: () => { abertoId = null; }, aoMudar: () => renderizar(false) }) : null;
-    abaixo();
-    legenda(null);
-  }
-  function renderizar(entrada = true) {
-    leque?.parar();
+  function renderizar() {
     montar(raiz, ordem ? telaOrdem(dados, ordem) : telaCartoes(dados));
-    const palco = raiz.querySelector('[data-leque]');
-    if (!palco) return;
-    // um cartão só já abre deitado: não há o que passar com o dedo
-    const i = lista().findIndex((c) => c.id === abertoId);
-    const inicial = i >= 0 ? i : lista().length === 1 ? 0 : null;
-    leque = ligarLeque(palco, { aberto: inicial, entrada, aoFocar: legenda, aoAbrir: escolher });
-    if (inicial === null) { abertoId = null; controle = null; abaixo(entrada); legenda(null); } else if (entrada || !controle) escolher(inicial);
-    else { abaixo(false); legenda(null); }
+    const abaixo = raiz.querySelector('[data-abaixo]');
+    controle = null;
+    if (!abaixo) return;
+    // um cartão só: as informações dele já ficam à vista
+    const mostrar = () => montar(abaixo, html`<div class="cc-aberto">${controle.miolo()}</div>`);
+    controle = controlarCartao(dados, lista()[0].id, { refazer: mostrar, sair: () => {}, aoMudar: renderizar });
+    mostrar();
   }
   raiz.addEventListener('click', async (e) => {
     if (e.target.closest('[data-qual]')) { abrirQualCartao(dados, (c) => c.apelido || nomeDoCartao(dados, c)); return; }
@@ -439,7 +423,7 @@ export function montarCartoes(alvo, dados) {
       if (o.dataset.moverCartao) {
         const i = ordem.indexOf(o.dataset.moverCartao), j = i + Number(o.dataset.dir);
         [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
-      } else if (acao === 'iniciar') { ordem = lista().map((c) => c.id); controle = null; abertoId = null; } else if (acao === 'cancelar') ordem = null;
+      } else if (acao === 'iniciar') { ordem = lista().map((c) => c.id); } else if (acao === 'cancelar') ordem = null;
       else {
         o.disabled = true;
         const nova = [...ordem.map((id) => lista().find((c) => c.id === id)).filter(Boolean), ...lista().filter((c) => !ordem.includes(c.id))];
@@ -458,9 +442,13 @@ export function montarCartoes(alvo, dados) {
       return;
     }
     const b = e.target.closest('[data-cartao],[data-novo-cartao]');
-    if (b?.dataset.cartao) { leque.abrir(lista().findIndex((c) => c.id === b.dataset.cartao)); scrollTo({ top: 0, behavior: 'smooth' }); } else if (b) {
-      abrirFormCartao(dados, { aoMudar: () => { abertoId = null; renderizar(); } });
-    } else if (controle && e.target.closest('.cc-aberto')) controle.clicar(e, raiz.querySelector('.cc-aberto'));
+    if (b?.dataset.cartao) abrirCartao(dados, b.dataset.cartao, { aoMudar: renderizar });
+    else if (b) abrirFormCartao(dados, { aoMudar: renderizar });
+    else if (controle && e.target.closest('.cc-aberto')) controle.clicar(e, raiz.querySelector('.cc-aberto'));
+  });
+  raiz.addEventListener('keydown', (e) => {
+    const b = (e.key === 'Enter' || e.key === ' ') && e.target.closest('.cc-ficha[data-cartao]');
+    if (b) { e.preventDefault(); b.click(); }
   });
   passarFaturas(raiz);
   renderizar();
