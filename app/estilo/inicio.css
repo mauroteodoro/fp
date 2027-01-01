@@ -309,7 +309,7 @@
 .ini-pode .ini-gastar__valor { margin-top: 2px; font-size: min(50px, 15cqw, calc(160cqw / (var(--letras) + 5))); font-weight: 300; letter-spacing: -.01em; line-height: 1.12; color: var(--texto); }
 .ini-pode .ini-gastar__valor .centavos { font-size: .5em; }
 .ini-pode.ini-gastar--falta .ini-gastar__valor { color: var(--perda); }
-.ini-pode__dia { margin-top: 2px; font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--texto-2); }
+.ini-pode__dia { text-wrap: balance; margin-top: 2px; font-size: 15px; font-weight: 500; line-height: 1.35; color: var(--texto-2); }
 .ini-pode__parte { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; }
 .ini-pode__parte svg { flex: none; width: 40px; height: 40px; fill: none; stroke-width: 3; }
 .ini-pode__parte svg circle { stroke: color-mix(in srgb, var(--texto) 14%, transparent); }

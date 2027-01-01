@@ -16,11 +16,11 @@ grade=squares-four inicio=house banco=currency-circle-dollar bancoCheio=currency
 movimentosCheio=list-bullets dinheiroCheio=money carteira=wallet investir=trend-up planejar=compass ajustes=gear-six sol=sun
 lua=moon aparelho=device-mobile mais=b:plus olho=eye olhoFechado=eye-slash sino=bell transferir=b:arrows-left-right pagar=b:check
 microfone=microphone imagem=image camera=camera dinheiro=money carta=envelope-simple pessoa=user tesoura=scissors
-potes=jar mala=suitcase-rolling maleta=briefcase conversa=chat-circle-dots ajuda=question sair=sign-out seta=b:caret-right
+potes=coins mala=suitcase-rolling maleta=briefcase conversa=chat-circle-dots ajuda=question sair=sign-out seta=b:caret-right
 baixo=b:caret-down ferramenta=wrench novaConversa=chat-circle-dots historico=clock-counter-clockwise voltar=b:caret-left
 lateral=sidebar-simple bussola=compass calendario=calendar-blank alerta=warning entrada=b:arrow-down-left saida=b:arrow-up-right
 alvo=target clipe=b:paperclip busca=b:magnifying-glass fechar=b:x repetir=b:repeat editar=pencil-simple ajuste=sliders
-lixeira=trash importar=download-simple guardar=archive enquete=chart-bar pessoas=users-three documento=file-text
+lixeira=trash importar=file-arrow-down guardar=archive enquete=chart-bar pessoas=users-three documento=file-text
 recolher=sidebar-simple cima=b:caret-up ordenar=b:arrows-down-up medalha=medal chama=fire escudo=shield-check trofeu=trophy
 cadeado=lock rosto=scan-smiley externo=b:arrow-square-out
 l-house=house l-building-2=buildings l-key-round=key l-lightbulb=lightbulb l-zap=lightning l-droplet=drop l-flame=fire
@@ -71,7 +71,10 @@ def desenho(alvo):
     return re.search(r'<svg[^>]*>(.*)</svg>', svg, re.S).group(1)
 
 pares = dict(p.split('=') for p in PARES.split())
-pares = {n: 'f:' + a.removeprefix('b:') if n.startswith('l-') else a for n, a in pares.items()}
+# cheios só os da barra de telas e o alerta; grossos só as setas e sinais
+CHEIOS = {'carteira', 'movimentos', 'movimentosCheio', 'calculadora', 'grade', 'alerta'}
+SINAIS = {'mais', 'pagar', 'seta', 'baixo', 'voltar', 'fechar', 'cima', 'entrada', 'saida', 'ordenar', 'externo'}
+pares = {n: a if n in CHEIOS | SINAIS else 'f:' + a.removeprefix('b:') for n, a in pares.items()}
 faltam = [a for a in pares.values() if not any((PH / w / f"{a.split(':')[-1]}-{w}.svg").exists() for w in ('fill', 'bold'))]
 if faltam:
     sys.exit('não existe no Phosphor: ' + ' '.join(faltam))

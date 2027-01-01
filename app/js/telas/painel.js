@@ -244,7 +244,7 @@ const diaInteiro = (d) => `${d.getDate()} de ${nomeMes(d.getMonth())} de ${d.get
 /** O número é o de motor/caixa.js, o mesmo que o assistente diz. */
 function blocoPodeGastar(g) {
   const ok = g.valor >= 0.005;
-  const porque = g.falta > 0 ? `É o que falta para pagar tudo até ${diaInteiro(g.quando)}. Até lá, não há folga para gastar.` : 'Tudo o que há já está comprometido';
+  const porque = g.falta > 0 ? `É o que falta para pagar tudo até ${diaInteiro(g.quando)}` : 'Tudo o que há já está comprometido';
   return html`
   <button type="button" class="ini-gastar ini-pode ${ok ? '' : g.falta > 0 ? 'ini-gastar--falta' : 'ini-gastar--zero'}" data-gastar>
     <b class="ini-pode__titulo">${ok ? 'Pode gastar' : g.falta > 0 ? 'Vai faltar dinheiro' : 'Pode gastar: sem folga'}</b>

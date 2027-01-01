@@ -13,7 +13,7 @@ import { extratoDoMes } from '../motor/extrato.js';
 import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { parcelasEmAberto } from './painel-resumo.js';
-import { contasDaVez, avisosIgnorados } from './vencendo.js';
+import { avisosIgnorados } from './vencendo.js';
 
 const centavos = (n) => Math.round(n * 100) / 100;
 const dia = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -71,11 +71,9 @@ export function blocoOlho(dados, livre, hoje) {
       quando: `${parcelas.length} a pagar`, nome: 'Parcelas', quanto: centavos(parcelas.reduce((s, l) => s + paraNumero(l.valor), 0)),
     }));
   }
-  const aPagar = contasDaVez(dados, hoje).length;
   return html`
   <section class="ini-secao ini-olho">
-    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Fique de olho</h2>
-      ${aPagar ? html`<button type="button" class="ini-olho__contas" data-vencendo>Ver todas</button>` : ''}</header>
+    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Fique de olho</h2></header>
     <ul class="olho-fila" ${itens.length === 1 ? html`data-um` : ''}>${itens}</ul>
   </section>`;
 }

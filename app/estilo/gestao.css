@@ -320,3 +320,12 @@
 .grp-espera { display: grid; place-items: center; min-height: 240px; }
 @media (min-width: 1024px) { .com-barra :is(.rateio, .casa) { max-width: 760px; } }
 .grp-mais { justify-self: start; margin-top: 12px; }
+
+/* O aviso do banco numa linha só, sem tomar o alto da Carteira */
+@media (max-width: 1023px) {
+  .cheg-aviso { padding: 4px 24px 20px; }
+  .cheg-aviso button { gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--cartao); color: var(--texto); box-shadow: none; }
+  .cheg-aviso__ic { width: 24px; height: 24px; background: none; color: inherit; }
+  .cheg-aviso__n, .cheg-aviso small { display: none; }
+  .cheg-aviso b { font-size: 15px; font-weight: 500; }
+}
