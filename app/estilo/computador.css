@@ -289,7 +289,7 @@
   .com-barra .cal-fita { top: 79px; margin: var(--vao) -8px; padding: 6px 8px; }
   .com-barra .cal-fita__dias { grid-auto-columns: minmax(0, 1fr); overflow: visible; }
   .com-barra .cal-fita .cal-vaga { display: none; } /* na folhinha as vagas ficam: são elas que põem o dia 1 no dia da semana certo */
-  .com-barra .calendario .extrato > .cal-chave { flex: none; margin: var(--vao) 0 0 auto; }
+  .com-barra .calendario .extrato > .cal-puxar { flex: none; margin-inline: auto; }
   .com-barra .cal-folhinha { padding: 18px 16px 16px; }
   .com-barra .cal-dia { margin: 0 1px; border-radius: 10px; }
   .com-barra .cal-dia b { font-size: 17px; }

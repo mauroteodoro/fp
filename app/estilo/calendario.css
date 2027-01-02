@@ -43,15 +43,15 @@
 .ocultar-valores .cal-dia__marcas i { background: var(--texto-3); }
 .ocultar-valores .cal-dia__marcas i + i { display: none; }
 
-/* Chavinha "Mês inteiro": discreta, à direita, acima dos dias */
-.cal-chave { width: fit-content; min-height: 44px; margin: 4px 0 -8px auto; padding: 0; gap: 8px; border: 0; background: none; font-size: 13px; color: var(--texto-2); }
-.cal-chave i { width: 36px; height: 22px; }
-.cal-chave i::after { width: 16px; height: 16px; }
-.cal-chave input:checked + i::after { transform: translateX(14px); }
+/* A seta que abre a semana no mês inteiro: toca ou puxa */
+.cal-puxar { display: grid; place-items: center; width: 88px; height: 44px; margin: calc(-1 * var(--vao) - 4px) auto 0; color: var(--texto-3); touch-action: none; }
+.cal-folhinha + .cal-puxar { margin-top: calc(-1 * var(--vao)); }
+.cal-puxar svg { transition: transform .32s var(--suave); }
+.cal-puxar[aria-expanded="true"] svg { transform: rotate(180deg); }
+.cal-puxar:active { color: var(--texto); }
 
 /* A folhinha: o mês inteiro numa folha só, sem linhas nem quadros em cada dia */
-.cal-folhinha { margin: var(--vao) 0 var(--vao-secao); padding: 14px 8px 12px; border-radius: 14px; background: var(--cartao); animation: cal-surge .28s var(--suave); }
-@keyframes cal-surge { from { opacity: 0; transform: translateY(-6px); } }
+.cal-folhinha { margin: var(--vao) 0; padding: 14px 8px 12px; border-radius: 14px; background: var(--cartao); }
 .cal-folhinha :is(.cal-folhinha__semana, .cal-folhinha__dias) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .cal-folhinha__semana span { text-align: center; font-size: 12.5px; line-height: 20px; font-weight: 500; color: var(--texto-2); }
 .cal-folhinha .cal-dia { margin: 1px; padding: 9px 0 8px; border-radius: 10px; }
@@ -66,7 +66,7 @@
 .cal-folhinha ~ .cal-agenda .cal-secao { scroll-margin-top: calc(max(16px, calc(env(safe-area-inset-top) + 9px)) + 56px + 12px); }
 
 /* Os dias */
-.cal-passado { display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 0 auto var(--vao); padding: 0 14px; border-radius: var(--pilula); font-size: 14px; font-weight: 500; color: var(--texto-2); }
+.cal-passado { display: flex; align-items: center; gap: 6px; min-height: 40px; margin: 0 auto var(--vao); padding: 0 14px; border-radius: var(--pilula); background: var(--cartao); font-size: 14px; font-weight: 500; color: var(--texto-2); }
 .cal-divisa { display: flex; align-items: center; gap: 12px; margin: var(--vao-secao) 0 var(--vao); font-size: 14px; font-weight: 500; color: var(--texto-2); }
 .cal-divisa::after { content: ''; flex: 1; height: 1px; background: var(--borda-forte); }
 .cal-passado + .cal-divisa { margin-top: 0; }
@@ -95,6 +95,15 @@
 .ocultar-valores .cal-linha :is(.cal-linha__ok, .cal-linha__atraso, .cal-linha__espera) { color: var(--texto-2); }
 .cal-lancar { width: 100%; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 500; color: var(--texto); }
 .cal-lancar:active { background: var(--sutil); }
+
+/* O dia tocado se acende e o resto desfoca, só por um instante (acender, em calendario.js) */
+.cal-agenda > * { transition: opacity .4s var(--suave), filter .4s var(--suave); }
+.cal-agenda--foco > :not(.cal-secao--foco) { opacity: .5; filter: blur(2.5px); }
+.cal-secao__cartao { transition: background-color .4s var(--suave), box-shadow .4s var(--suave); }
+.cal-agenda--foco .cal-secao--foco .cal-secao__cartao { background-color: var(--foco-dia); box-shadow: 0 0 0 1px var(--borda-forte), 0 6px 28px var(--foco-brilho); }
+.calendario { --foco-dia: #2A2C31; --foco-brilho: rgba(255,255,255,.13); }
+[data-tema="claro"] .calendario { --foco-dia: #FFFFFF; --foco-brilho: rgba(18,19,20,.16); }
+@media (prefers-reduced-motion: reduce) { .cal-agenda > *, .cal-secao__cartao, .cal-puxar svg { transition: none; } .cal-agenda--foco > :not(.cal-secao--foco) { filter: none; } }
 
 @media (min-width: 900px) { .cal-fita { top: 84px; } .cal-secao { scroll-margin-top: 180px; } }
 @media (max-width: 379px) {

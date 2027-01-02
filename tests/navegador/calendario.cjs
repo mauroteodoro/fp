@@ -31,11 +31,11 @@ const coluna24 = (pg) => pg.evaluate(() => {
     await pg.evaluate(() => document.documentElement.classList.remove('ocultar-valores'));
     await semVazar(pg, '.cal-agenda', `${n} mês`);
     await print(pg, `${n}-1-mes`, true);
-    // A chavinha: o mês inteiro com os dias da semana, só por agora (nada gravado) e de volta ao sair do app
+    // A seta embaixo da fita: o mês inteiro com os dias da semana, só por agora (nada gravado) e de volta ao sair do app
     const guardado = () => pg.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
-    const chave = '.cal-chave'; const antes = await guardado();
-    conferir(!await pg.isChecked(`${chave} input`), `${n}: a chave começa desligada`);
-    await pg.click(chave); await pg.waitForSelector('.cal-folhinha'); await pg.waitForTimeout(400);
+    const puxar = '[data-puxar]'; const aberta = () => pg.getAttribute(puxar, 'aria-expanded'); const antes = await guardado();
+    conferir(await aberta() === 'false' && await pg.locator('.calendario [role=switch]').count() === 0, `${n}: começa na semana, sem interruptor`);
+    await pg.click(puxar); await pg.waitForSelector('.cal-folhinha'); await pg.waitForTimeout(400);
     conferir(await pg.locator('.cal-fita').count() === 0 && await pg.locator('.cal-folhinha .cal-dia').count() === 31, `${n}: folhinha com 31 dias`);
     conferir(await coluna24(pg) === 'qui', `${n}: dia 24 embaixo de quinta (${await coluna24(pg)})`);
     conferir(/25 Natal/.test(await texto(pg, '.cal-folhinha__feriados')), `${n}: feriado no pé`);
@@ -43,19 +43,31 @@ const coluna24 = (pg) => pg.evaluate(() => {
     conferir(altura < 480, `${n}: o mês cabe numa olhada (${altura})`);
     await semVazar(pg, '.calendario', `${n} mês inteiro`);
     await print(pg, `${n}-1-inteiro`);
-    await pg.click('.cal-folhinha [data-dia="24"]'); await pg.waitForTimeout(900);
+    await pg.click('.cal-folhinha [data-dia="24"]');
+    // o dia tocado se acende, os outros desfocam, e logo tudo volta
+    const foco = () => pg.evaluate(() => { const f = document.querySelector('.cal-secao--foco'); const o = [...document.querySelectorAll('.cal-agenda > *')].filter((e) => e !== f).map((e) => getComputedStyle(e)); return { dia: f?.dataset.secao, nitido: f && getComputedStyle(f).filter === 'none', outros: o.length, borrados: o.filter((c) => c.filter.includes('blur') && Number(c.opacity) < 0.6).length }; });
+    await pg.waitForSelector('.cal-agenda--foco'); await pg.waitForTimeout(450);
+    const f = await foco();
+    conferir(f.dia === '24' && f.nitido && f.outros > 0 && f.borrados === f.outros, `${n}: só o dia tocado fica nítido (${JSON.stringify(f)})`);
+    await print(pg, `${n}-1-foco`);
+    await pg.waitForTimeout(1900);
+    const g = await foco();
+    conferir(!g.dia && g.borrados === 0, `${n}: o foco acaba sozinho (${JSON.stringify(g)})`);
     const [topo24, cab] = await pg.evaluate(() => [document.querySelector('[data-secao="24"]').getBoundingClientRect().top, document.querySelector('.cabecalho').getBoundingClientRect().bottom]);
     conferir(topo24 >= cab - 1, `${n}: o dia tocado na folhinha fica à vista (${topo24} / ${cab})`);
     await pg.evaluate(() => scrollTo(0, 0));
     await pg.click('.calendario [data-mes="1"]'); await pg.waitForTimeout(200);
     conferir(await pg.locator('.cal-folhinha .cal-dia').count() === 31, `${n}: a folhinha segue no outro mês`);
     await pg.click('.calendario [data-mes="hoje"]');
-    conferir(await guardado() === antes, `${n}: nada gravado pela chave`);
+    conferir(await guardado() === antes, `${n}: nada gravado ao abrir o mês`);
     const esconder = (v) => pg.evaluate((oculto) => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => oculto }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await esconder(true); await esconder(false);
-    conferir(await pg.locator('.cal-fita').count() === 1 && !await pg.isChecked(`${chave} input`), `${n}: saiu do app, voltou a fita`);
-    await pg.click(chave); await pg.click(chave);
-    conferir(await pg.locator('.cal-fita').count() === 1 && String(await semana()) === '20,21,22,23,24,25,26', `${n}: desligando, a fita volta na mesma semana`);
+    conferir(await pg.locator('.cal-fita').count() === 1 && await aberta() === 'false', `${n}: saiu do app, voltou a fita`);
+    // puxando: para baixo abre, para cima recolhe
+    const arrastar = async (dy) => { const c = await pg.locator(puxar).boundingBox(); const x = c.x + c.width / 2, y = c.y + c.height / 2; await pg.mouse.move(x, y); await pg.mouse.down(); await pg.mouse.move(x, y + dy, { steps: 4 }); await pg.mouse.up(); await pg.waitForTimeout(450); };
+    await arrastar(40); conferir(await pg.locator('.cal-folhinha').count() === 1 && await aberta() === 'true', `${n}: puxar para baixo abre o mês`);
+    await arrastar(-40);
+    conferir(await pg.locator('.cal-fita').count() === 1 && String(await semana()) === '20,21,22,23,24,25,26', `${n}: puxando para cima, a fita volta na mesma semana`);
     const dia = await pg.$eval('.cal-dia:has(.cal-dia__marcas i)', (e) => e.dataset.dia);
     await pg.$eval('.cal-fita__dias', (e) => e.scrollTo({ left: 0, behavior: 'instant' }));
     await pg.click(`[data-dia="${dia}"]`); await pg.waitForTimeout(900);
@@ -133,10 +145,12 @@ const coluna24 = (pg) => pg.evaluate(() => {
     const { ctx, pg } = await abrir({ largura: 1366, altura: 768, tela: 'calendario' });
     await pg.waitForSelector('.cal-fita');
     await print(pg, 'computador-fita');
-    await pg.click('.cal-chave'); await pg.waitForSelector('.cal-folhinha'); await pg.waitForTimeout(400);
+    await pg.click('[data-puxar]'); await pg.waitForSelector('.cal-folhinha'); await pg.waitForTimeout(400);
     conferir(await coluna24(pg) === 'qui', `computador: dia 24 embaixo de quinta (${await coluna24(pg)})`);
     await semVazar(pg, '.calendario', 'computador, mês inteiro');
     await print(pg, 'computador-inteiro');
+    await pg.click('.cal-folhinha [data-dia="24"]'); await pg.waitForSelector('.cal-agenda--foco'); await pg.waitForTimeout(450);
+    await print(pg, 'computador-foco');
     await ctx.close();
   }
   // Banco Central fora do ar na primeira vez: avisa, deixa digitar e tenta de novo sozinho
