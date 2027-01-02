@@ -33,3 +33,21 @@ export async function abrirPdf(bytes, senha = '') {
   } finally { tarefa.destroy(); }
   return paginas;
 }
+
+/** As primeiras páginas desenhadas, para o PDF que é só uma foto do papel. Devolve uma lista de canvas. */
+export async function paginasComoImagem(bytes, { ate = 3, lado = 2200 } = {}) {
+  const pdfjs = await carregar();
+  const tarefa = pdfjs.getDocument({ data: bytes.slice(), verbosity: 0, isEvalSupported: false });
+  const telas = [];
+  try {
+    const doc = await tarefa.promise;
+    for (let i = 1; i <= Math.min(doc.numPages, ate); i++) {
+      const p = await doc.getPage(i), um = p.getViewport({ scale: 1 }), vista = p.getViewport({ scale: lado / Math.max(um.width, um.height) });
+      const c = Object.assign(document.createElement('canvas'), { width: Math.round(vista.width), height: Math.round(vista.height) });
+      await p.render({ canvasContext: c.getContext('2d', { willReadFrequently: true }), viewport: vista, background: '#fff' }).promise;
+      telas.push(c);
+      p.cleanup();
+    }
+  } finally { tarefa.destroy(); }
+  return telas;
+}

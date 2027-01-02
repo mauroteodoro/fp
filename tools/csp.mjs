@@ -1,6 +1,7 @@
 // A Content-Security-Policy do app: de onde pode vir código, dado e janela. Vai no
 // _headers da publicação (tools/publicar.mjs). Serviço novo de fora entra aqui,
-// senão o navegador bloqueia. Teste: tests/navegador/csp.cjs.
+// senão o navegador bloqueia. O 'wasm-unsafe-eval' é do leitor de notas (assets/ocr): libera
+// só WebAssembly, não o eval de texto. Teste: tests/navegador/csp.cjs.
 import { createHash } from 'node:crypto';
 
 const hash = (t) => `'sha256-${createHash('sha256').update(t).digest('base64')}'`;
@@ -14,7 +15,7 @@ export function politica(paginas) {
   }
   return Object.entries({
     'default-src': "'self'",
-    'script-src': `'self' 'unsafe-hashes' ${[...escritos].join(' ')} blob: https://www.gstatic.com https://apis.google.com https://s3.tradingview.com`,
+    'script-src': `'self' 'wasm-unsafe-eval' 'unsafe-hashes' ${[...escritos].join(' ')} blob: https://www.gstatic.com https://apis.google.com https://s3.tradingview.com`,
     'style-src': "'self' 'unsafe-inline'",
     'img-src': "'self' data: blob: https://*.googleusercontent.com",
     'font-src': "'self' data:",

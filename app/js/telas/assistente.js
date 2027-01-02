@@ -19,6 +19,7 @@ import { criarLancamento } from '../motor/lancamentos.js';
 import { listaDeCategorias, subcategoriaDeHoje } from '../dados/categorias.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { perguntarIA, transcrever, lapidar, iaLigada, voltaDaIA, motivoDaCota, quantoResta, aoMudarCota, verCota } from '../dados/ia.js';
+import { abrirLancamento } from './lancamento.js';
 import { conversas, guardarConversa, apagarConversa, apagarConversas } from '../dados/conversas.js';
 import { assuntoDaMesa, mensagensDe } from '../motor/conversas.js';
 import { lerPedidoDeMudanca, resolverProposta, escoposDeApagar } from '../motor/mexer.js';
@@ -159,7 +160,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
         ${perguntaAssinatura(dados)}
         <div class="as-sugestoes">${SUGESTOES.map((s, i) => (i === 0 && perfilEm(dados.perfil, new Date().getFullYear(), new Date().getMonth())?.regime === 'PJ' ? 'Quanto eu recebo este mês?' : s)).map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
         <form class="as-caixa">
-          <div class="as-campo"><textarea name="pergunta" rows="1" autocomplete="off" enterkeyhint="send" placeholder="Pergunte ou diga um gasto" aria-label="Mensagem para o assistente" maxlength="${MAXIMO}"></textarea>
+          <div class="as-campo"><textarea name="pergunta" rows="1" autocomplete="off" enterkeyhint="send" placeholder="Pergunte ou lance" aria-label="Mensagem para o assistente" maxlength="${MAXIMO}"></textarea>
+            <button type="button" class="as-foto" data-foto-nota aria-label="Foto da nota">${icone('camera', 20)}</button>
             <button type="button" class="as-mic" data-falar-aqui aria-label="Falar">${icone('microfone', 20)}</button></div>
           <button type="submit" class="as-enviar" aria-label="Enviar">${icone('seta', 20)}</button></form>
         <div class="as-voz" hidden></div>
@@ -340,6 +342,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
         montar(caixa, b.dataset.uso === 'sim' ? html`<span>Anotado.</span>` : html`<span>Vale cancelar no serviço. Depois, encerre a conta fixa no Extrato. <a data-atalho href="#/assinaturas">Ver assinaturas</a></span>`);
       } else if (b.dataset.sugestao) enviar(b.dataset.sugestao);
       else if (b.dataset.deNovo) enviar(b.dataset.deNovo);
+      else if (b.hasAttribute('data-foto-nota')) abrirLancamento(dados, { sobre: true, lerNota: 'arquivo', aoSalvar: aoMudar });
       else if (b.hasAttribute('data-falar-aqui')) falarAqui();
       else if (b.dataset.naoEra) {
         const { pergunta } = conversa.falas[Number(b.dataset.naoEra)];

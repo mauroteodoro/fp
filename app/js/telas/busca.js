@@ -50,6 +50,7 @@ function resultados(achados, texto) {
     <span class="busca__texto"><b>${r.descricao}</b>
       <small>${r.fixa ? `Em ${nomeMes(r.mes)} de ${r.ano}` : r.data ? dataBR(r.data) : ''}${r.categoria ? ` · ${r.categoria}` : ''}${r.pago ? ` · ${r.receita ? 'recebido' : 'pago'}` : ''}</small>
       ${explicacao(r) ? html`<small class="busca__marca">${icone('repetir', 12)}<span class="rot">${explicacao(r)}</span></small>` : ''}
+      ${r.item ? html`<small class="busca__obs">Na nota: ${r.item}</small>` : ''}
       ${r.observacao ? html`<small class="busca__obs">Observação: ${r.observacao}</small>` : ''}</span>
     <span class="busca__fim"><b class="${r.receita ? 'entra' : 'sai'}">${r.receita ? '+' : '−'}${valor(Math.abs(r.valor))}</b><small>${nomeMesCurto(r.mes)} ${r.ano}</small></span>
   </button></li>`)}</ul>`;

@@ -195,5 +195,6 @@ export function ligarGaleria(raiz, { uid, obter, definir, editavel = true }) {
       desenhar();
     }
   }
+  desenhar.enviar = enviar; // arquivos que vieram de outro lugar (a foto da nota)
   return desenhar;
 }

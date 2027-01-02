@@ -15,13 +15,15 @@ const DIAS = 30;
 // developers.cloudflare.com/workers-ai/platform/pricing, conferido em 25/12/2026
 const PRECOS = { '@cf/google/gemma-4-26b-a4b-it': [9091, 27273], '@cf/zai-org/glm-4.7-flash': [5500, 36400] };
 const MINUTO_DE_AUDIO = 46.63;
+const TOKENS_DA_FOTO = 1200;
 const BYTES_POR_MINUTO = 16000 * 2 * 60; // WAV de 16 kHz, 16 bits, um canal
 
 /** Quantos neurônios um pedido custou. Sem a conta do modelo, vale o tamanho do texto (uns 4 caracteres por token). */
 export function custo(modelo, entrada, resposta) {
   if (entrada?.audio) return ((entrada.audio.length * 0.75) / BYTES_POR_MINUTO) * MINUTO_DE_AUDIO;
   const [e, s] = PRECOS[modelo] || [9091, 36400];
-  const tamanho = (x) => JSON.stringify(x ?? '').length / 4;
+  // a foto não custa pelo tamanho do arquivo: vale a estimativa de tokens de uma imagem
+  const tamanho = (x) => JSON.stringify(x ?? '').replace(/data:image\/[^"]+/g, 'x'.repeat(4 * TOKENS_DA_FOTO)).length / 4;
   const u = resposta?.usage || {};
   return ((u.prompt_tokens ?? tamanho([entrada.messages, entrada.tools])) * e + (u.completion_tokens ?? (resposta ? tamanho(resposta) : 0)) * s) / 1e6;
 }

@@ -104,12 +104,12 @@ export function salvarGrupo(antes, { nome, orcamento, pessoas }) {
 }
 
 /** Confere um gasto do grupo: { gasto } ou { erro }. `modo`: 'igual' (entre os marcados) ou 'valores'. */
-export function salvarGasto(antes, { descricao, valor, quem, data, modo, entre, partes, anexos }, pessoas) {
+export function salvarGasto(antes, { descricao, valor, quem, data, modo, entre, partes, anexos, itens }, pessoas) {
   const v = cent(valor);
   if (!(v > 0)) return { erro: 'Informe o valor.' };
   if (!limpo(descricao, 80)) return { erro: 'Diga o que foi.' };
   if (!pessoas.includes(quem)) return { erro: 'Escolha quem pagou.' };
-  const base = { id: antes?.id || `g${Date.now()}`, descricao: limpo(descricao, 80), valor: v / 100, quem, data, ...(anexos?.length ? { anexos } : {}) };
+  const base = { id: antes?.id || `g${Date.now()}`, descricao: limpo(descricao, 80), valor: v / 100, quem, data, ...(anexos?.length ? { anexos } : {}), ...(itens?.length ? { itens } : {}) };
   if (modo === 'valores') {
     const dif = v - soma(pessoas.map((n) => cent(partes[n] || 0)));
     if (dif) return { erro: dif > 0 ? `Ainda faltam R$ ${(dif / 100).toFixed(2).replace('.', ',')} para dividir.` : `Passou R$ ${(-dif / 100).toFixed(2).replace('.', ',')} do valor do gasto.` };
