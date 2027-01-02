@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { previsaoDiaria, possoGastar, folegoEmMeses, mesQueQuebra } from '../../app/js/motor/caixa.js';
+import { previsaoDiaria, possoGastar, apertoPorMes, folegoEmMeses, mesQueQuebra } from '../../app/js/motor/caixa.js';
 import { mesDoNome } from '../../app/js/motor/metas.js';
 import { aVencer, chaveDoAviso, quandoVence } from '../../app/js/motor/vencimentos.js';
 import { assinaturas, perguntaDeUso } from '../../app/js/motor/assinaturas.js';
@@ -87,4 +87,21 @@ test('um mês custa pelo menos o que já está lançado neste mês', () => {
   const f = folegoEmMeses(dados([d(1, 50, '10/11/2026', { pago: true }), d(2, 500, '28/12/2026')]), hoje);
   assert.equal(f.custo.valor, 500);
   assert.equal(f.custo.de, 'mes');
+});
+
+test('à frente: o pior mês é o mesmo número da Carteira, também depois dos 90 dias', () => {
+  // abril abre com uma conta grande no dia 2 e o dinheiro só entra no dia 10: o fundo é antes do fim do mês
+  const g = possoGastar(dados([r(1, 500, '05/01/2027'), d(2, 1200, '05/02/2027'), d(3, 3000, '02/04/2027'), r(4, 2000, '10/04/2027')]), hoje);
+  const meses = apertoPorMes(g), pior = meses.reduce((a, m) => (m.aperto.saldo < a.aperto.saldo ? m : a));
+  assert.equal(g.falta, 2700);
+  assert.equal(pior.aperto.saldo, -2700);
+  assert.deepEqual([pior.mes, pior.aperto.data.getDate(), pior.entra.getDate()], [3, 2, 10]);
+  assert.ok(Math.abs(g.livre + g.totalEntradas - g.totalSaidas + g.falta) < 0.01);
+});
+
+test('à frente: o dia mais apertado inclui a reserva até a próxima entrada', () => {
+  const g = possoGastar({ ...dados([d(1, 1100, '23/12/2026'), r(2, 900, '27/12/2026')]), reservaPessoal: { valor: 310 } }, hoje);
+  const [dez] = apertoPorMes(g);
+  assert.equal(dez.aperto.data.getDate(), 26);
+  assert.equal(-dez.aperto.saldo, g.previsao.sugestao.falta);
 });

@@ -1,27 +1,17 @@
-// "À frente": o saldo livre dia a dia pelos próximos 90 ou 180 dias, o primeiro
-// dia em que falta dinheiro e o que dá para ajustar. Conta em motor/caixa.js.
-import { html, montar } from '../ui/dom.js';
-import { valor, valoresOcultos } from '../ui/valores.js';
-import { previsaoDiaria, possoGastar, diasEntre, O_QUE_E } from '../motor/caixa.js';
+// "À frente": o dia mais apertado de cada mês, quanto sobra ou falta nele e o que
+// entra e sai até lá. Conta em motor/caixa.js.
+import { html } from '../ui/dom.js';
+import { valor } from '../ui/valores.js';
+import { possoGastar, apertoPorMes, O_QUE_E } from '../motor/caixa.js';
 import { icone } from '../ui/icones.js';
 import { nomeMes, nomeMesCurto } from '../motor/datas.js';
 
-const L = 340, A = 190, TOPO = 14, PE = 18, LADO = 46;
 const dia = (d) => `${d.getDate()} ${nomeMesCurto(d.getMonth())}`;
 /** O mesmo formato da Carteira: a data tem de se reconhecer de uma tela para a outra. */
 const diaMes = (d) => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-const curto = (v) => `${v < 0 ? '−' : ''}R$ ${Math.abs(v) >= 1000 ? `${(Math.abs(v) / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : Math.round(Math.abs(v))}`;
-/** O dia com o ano, quando não é o deste ano. */
-const diaAno = (d, hoje) => `${dia(d)}${d.getFullYear() === hoje.getFullYear() ? '' : ` de ${d.getFullYear()}`}`;
-/** Linhas da escala em números redondos: de duas a cinco, sempre passando pelo zero. */
-function escala(piso, teto) {
-  const bruto = (teto - piso || 1) / 4, base = 10 ** Math.floor(Math.log10(bruto));
-  const passo = [1, 2, 2.5, 5, 10].map((k) => k * base).find((v) => v >= bruto);
-  const de = Math.floor(piso / passo + 1e-9), ate = Math.ceil(teto / passo - 1e-9);
-  return Array.from({ length: ate - de + 1 }, (_, i) => (de + i) * passo);
-}
-const xDe = (i, n) => LADO + (i / (n - 1)) * (L - LADO - 4);
-let ultima = null;
+const Mes = (m) => nomeMes(m).charAt(0).toUpperCase() + nomeMes(m).slice(1);
+const falta = (v) => v < -0.005;
+const quanto = (v) => html`${falta(v) ? 'Faltam' : 'Sobram'} ${valor(Math.abs(v))}`;
 
 /** O mesmo "pode gastar" da Carteira (motor/caixa.js), com o mesmo prazo. Fora do À frente, uma linha que leva até ele. */
 export function faixaPodeGastar(dados, hoje, { curta = false } = {}) {
@@ -45,85 +35,38 @@ export function faixaPodeGastar(dados, hoje, { curta = false } = {}) {
   </section>`;
 }
 
-export function telaFrente(dados, hoje, prazo) {
-  // vai pelo menos até o dia mais apertado do "pode gastar": os dois falam do mesmo dia
-  const { quando } = possoGastar(dados, hoje);
-  const f = previsaoDiaria(dados, hoje, { dias: Math.max(prazo, diasEntre(hoje, quando) + 1) });
-  ultima = f;
-  const saldos = f.dias.map((d) => d.saldo);
-  const linhas = escala(Math.min(0, ...saldos), Math.max(1, ...saldos));
-  const piso = linhas[0], teto = linhas.at(-1);
-  const x = (i) => xDe(i, saldos.length);
-  const y = (v) => TOPO + ((teto - v) / (teto - piso || 1)) * (A - TOPO - PE);
-  // o saldo vale o dia inteiro: a linha anda em degraus
-  const linha = saldos.map((v, i) => (i ? `H${x(i).toFixed(1)}V${y(v).toFixed(1)}` : `M${x(0).toFixed(1)} ${y(v).toFixed(1)}`)).join('');
-  const meses = f.dias.map((d, i) => [d, i]).filter(([d, i]) => d.data.getDate() === 1 && x(i) < L - 24);
-  const n = f.negativo, s = f.sugestao;
-  // o dia apertado: o primeiro em que falta; sem falta, o mais baixo
-  const aperto = n || f.minimo, px = x(f.dias.indexOf(aperto)), py = y(aperto.saldo);
-  const ancora = px > L - 110 ? 'end' : 'start'; // ao lado da guia, nunca por cima dela
-  const acima = py > A - PE - 26;
-  const reserva = f.dias[1]?.saidas.find((e) => e.reserva);
-  const eventos = f.dias.flatMap((d) => [...d.entradas.map((e) => ({ ...e, d, sinal: 1 })), ...d.saidas.filter((e) => !e.reserva).map((e) => ({ ...e, d, sinal: -1 }))]);
-  return html`
-  <div class="ana-modo ana-modo--prazo" role="group" aria-label="Até quando">${[90, 180].map((v) => html`<button type="button" data-prazo="${v}" aria-pressed="${String(prazo === v)}">${v} dias</button>`)}</div>
-  <section class="ana-bloco frente"><h2>Seu dinheiro livre, dia a dia</h2>
-    ${n ? html`<p class="frente__alerta" role="status"><b>Falta dinheiro em ${dia(n.data)} de ${n.data.getFullYear()}</b><span>${s.adiar
-      ? html`Faltam ${valor(s.falta)}. Adiar ${s.adiar.nome} (${valor(s.adiar.valor)}) para ${dia(s.adiar.para)}, quando entra dinheiro, resolve.`
-      : html`Faltam ${valor(s.falta)}. Segure gastos ou antecipe uma entrada até lá.`}</span></p>`
-    : html`<p class="frente__ok"><b>Não falta dinheiro até ${diaAno(f.dias.at(-1).data, hoje)}.</b><span>O ponto mais baixo é ${valor(f.minimo.saldo)}, em ${diaAno(f.minimo.data, hoje)}.</span></p>`}
-    <p class="suave pequeno">${O_QUE_E.livre} A linha mostra como ele fica em cada dia; o que ainda vai entrar é previsão.</p>
-    <p class="frente__dica">Passe o dedo ou o mouse no gráfico para ver cada dia.</p>
-    <div class="frente__caixa"><svg class="frente__graf" viewBox="0 0 ${L} ${A}" data-graf role="img" tabindex="0" aria-label="Saldo livre dia a dia pelos próximos ${f.dias.length} dias">
-      ${linhas.map((v) => html`<line class="${v === 0 ? 'frente__zero' : 'frente__grade'}" x1="${LADO}" x2="${L}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>${valoresOcultos() && v !== 0 ? '' : html`<text class="frente__eixo" x="${LADO - 6}" y="${(y(v) + 3).toFixed(1)}" text-anchor="end">${v === 0 ? 'zero' : curto(v)}</text>`}`)}
-      <path class="frente__linha" d="${linha}"/>
-      <g data-aperto><line class="frente__guia" x1="${px.toFixed(1)}" x2="${px.toFixed(1)}" y1="${py.toFixed(1)}" y2="${A - PE}"/>
-      <circle class="frente__ponto ${n ? 'frente__ponto--falta' : ''}" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.5"/>
-      <text class="frente__marca" x="${(px + (ancora === 'end' ? -8 : 8)).toFixed(1)}" y="${(acima ? py - 10 : py + 16).toFixed(1)}" text-anchor="${ancora}">${dia(aperto.data)}${valoresOcultos() ? '' : ` · ${curto(aperto.saldo)}`}</text></g>
-      <line class="frente__mira" data-mira x1="0" x2="0" y1="${TOPO}" y2="${A - PE}" hidden/>
-      ${meses.map(([d, i]) => html`<text x="${x(i).toFixed(1)}" y="${A - 4}">${nomeMesCurto(d.data.getMonth())}</text>`)}
-    </svg><div class="frente__bolha" data-bolha role="status" hidden></div></div>
-  </section>
-  <section class="ana-bloco"><h2>O que mexe no saldo</h2>
-    <p class="suave pequeno">O saldo de cada linha já é o de depois daquele movimento.${reserva ? html` De um dia para o outro ele também desce ${valor(reserva.valor)}, a sua reserva pessoal.` : ''}</p>
-    <ul class="ana-itens frente__itens">${eventos.slice(0, 40).map((e) => html`<li><span><b>${e.nome}</b><small>${e.meta ? 'prazo ' : e.evento ? 'evento, previsto · ' : ''}${diaAno(e.d.data, hoje)} · saldo ${valor(e.depois)}</small></span><span class="frente__v ${e.sinal > 0 ? 'entra' : 'sai'}">${e.sinal > 0 ? '+' : '−'}${valor(e.valor)}</span></li>`)}</ul>
-    ${eventos.length ? '' : html`<p class="suave pequeno">Nada lançado para este período.</p>`}</section>`;
+/** O que entra e sai num mês, na ordem, com o dia mais apertado marcado no lugar dele. */
+function movimentos(m) {
+  const reserva = m.dias.at(-1).saidas.find((e) => e.reserva);
+  const linha = (d, e, sinal) => html`<li><span><b>${e.nome}</b><small>${e.meta ? 'prazo ' : e.evento ? 'evento, previsto · ' : ''}${dia(d.data)} · saldo ${valor(e.depois)}</small></span><span class="frente__v ${sinal > 0 ? 'entra' : 'sai'}">${sinal > 0 ? '+' : '−'}${valor(e.valor)}</span></li>`;
+  return html`<ul class="ana-itens frente__itens">${m.dias.map((d) => html`${d.entradas.map((e) => linha(d, e, 1))}${d.saidas.filter((e) => !e.reserva).map((e) => linha(d, e, -1))}${d === m.aperto ? html`<li class="frente__aperto"><span><b>Dia mais apertado</b><small>${dia(d.data)}</small></span><span class="frente__v ${falta(d.saldo) ? 'sai' : ''}">${quanto(d.saldo)}</span></li>` : ''}`)}</ul>
+    ${reserva ? html`<p class="suave pequeno">Além disso, saem ${valor(reserva.valor)} por dia da sua reserva pessoal.</p>` : ''}`;
 }
 
-/** O dedo, o mouse ou as setas no gráfico mostram o dia: data, saldo e o que mexeu nele. */
-export function ligarFrente(raiz) {
-  const mostrarDia = (g, i) => {
-    const n = ultima.dias.length, d = ultima.dias[i], px = xDe(i, n);
-    g.dataset.dia = i;
-    const mira = g.querySelector('[data-mira]');
-    mira.setAttribute('x1', px); mira.setAttribute('x2', px);
-    mira.removeAttribute('hidden');
-    const bolha = g.parentNode.querySelector('[data-bolha]');
-    const fatos = [...d.entradas.map((e) => [e, '+']), ...d.saidas.filter((e) => !e.reserva).map((e) => [e, '−'])];
-    montar(bolha, html`<b>${diaAno(d.data, ultima.dias[0].data)}</b><span>${valor(d.saldo)} livres</span>${fatos.slice(0, 3).map(([e, s]) => html`<small>${s} ${valor(e.valor)} ${e.nome}</small>`)}${fatos.length > 3 ? html`<small>e mais ${fatos.length - 3}</small>` : ''}`);
-    bolha.hidden = false;
-    const caixa = g.parentNode.clientWidth, meio = (px / L) * g.getBoundingClientRect().width;
-    bolha.style.left = `${Math.max(0, Math.min(caixa - bolha.offsetWidth, meio + (meio > caixa / 2 ? -bolha.offsetWidth - 10 : 10)))}px`;
-  };
-  const mostrar = (e) => {
-    const g = e.target.closest?.('[data-graf]');
-    if (!g || !ultima) return;
-    const r = g.getBoundingClientRect(), n = ultima.dias.length;
-    const em = (((e.clientX - r.left) / r.width) * L - LADO) / (L - LADO - 4);
-    mostrarDia(g, Math.max(0, Math.min(n - 1, Math.round(em * (n - 1)))));
-  };
-  raiz.addEventListener('pointermove', mostrar);
-  raiz.addEventListener('pointerdown', mostrar);
-  raiz.addEventListener('pointerout', (e) => {
-    const g = e.pointerType === 'mouse' && e.target.closest?.('[data-graf]');
-    if (!g || g.contains(e.relatedTarget)) return;
-    g.parentNode.querySelector('[data-bolha]').hidden = true;
-    g.querySelector('[data-mira]').setAttribute('hidden', '');
-  });
-  raiz.addEventListener('keydown', (e) => {
-    const g = e.target.closest?.('[data-graf]'), passo = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
-    if (!g || !ultima || !passo) return;
-    e.preventDefault();
-    mostrarDia(g, Math.max(0, Math.min(ultima.dias.length - 1, Number(g.dataset.dia ?? -1) + passo)));
-  });
+export function telaFrente(dados, hoje) {
+  const g = possoGastar(dados, hoje), meses = apertoPorMes(g);
+  const ruim = meses.find((m) => falta(m.aperto.saldo)), pior = meses.reduce((a, m) => (m.aperto.saldo < a.aperto.saldo ? m : a));
+  const s = g.previsao.sugestao;
+  // adiar uma conta só vale como saída quando cobre o mesmo valor que a tela diz que falta
+  const adiar = ruim && s?.adiar && Math.abs(s.falta + ruim.aperto.saldo) < 0.005 ? s.adiar : null;
+  const piso = Math.min(0, ...meses.map((m) => m.aperto.saldo)), faixa = Math.max(0, ...meses.map((m) => m.aperto.saldo)) - piso || 1;
+  const em = (v) => ((v - piso) / faixa) * 100;
+  const aberto = ruim || pior;
+  return html`
+  <section class="ana-bloco frente"><h2>O dia mais apertado de cada mês</h2>
+    ${ruim ? html`<p class="frente__alerta" role="status"><b>Vai faltar dinheiro em ${nomeMes(ruim.mes)}</b><span>No dia ${ruim.aperto.data.getDate()}, faltam ${valor(-ruim.aperto.saldo)}.${adiar
+      ? html` Adiar ${adiar.nome} (${valor(adiar.valor)}) para ${dia(adiar.para)}, quando entra dinheiro, cobre essa falta.`
+      : html`${ruim.entra ? ` Só volta a entrar dinheiro em ${dia(ruim.entra)}.` : ''} Segure gastos ou antecipe uma entrada até lá.`}</span></p>`
+    : html`<p class="frente__ok"><b>Não falta dinheiro até ${diaMes(meses.at(-1).dias.at(-1).data)}</b><span>No dia mais apertado, ${dia(pior.aperto.data)}, ainda sobram ${valor(pior.aperto.saldo)}.</span></p>`}
+    <p class="suave pequeno">É o dia em que você fica com menos dinheiro livre. O que falta em um mês passa para o seguinte. Toque no mês para ver o que entra e o que sai.</p>
+    <div class="frente__meses" data-meses>${meses.map((m) => {
+      const v = m.aperto.saldo, de = em(Math.min(0, v)), ate = em(Math.max(0, v));
+      return html`<details name="frente" class="frente__mes" ${m === aberto ? 'open' : ''}><summary>
+        <span class="frente__nome"><b>${Mes(m.mes)}${m.ano === hoje.getFullYear() ? '' : ` de ${m.ano}`}</b><small>dia ${m.aperto.data.getDate()}</small></span>
+        <span class="frente__quanto ${falta(v) ? 'sai' : ''}">${quanto(v)}</span>${icone('seta', 16)}
+        <span class="frente__trilho" aria-hidden="true"><i class="${falta(v) ? 'falta' : ''}" style="left:${de.toFixed(1)}%;width:${(ate - de).toFixed(1)}%"></i><u style="left:${em(0).toFixed(1)}%"></u></span>
+      </summary>${movimentos(m)}</details>`;
+    })}</div>
+    ${meses.length === 1 ? html`<p class="suave pequeno">Lance o que você ainda vai receber para ver os próximos meses.</p>` : ''}
+  </section>`;
 }

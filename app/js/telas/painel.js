@@ -302,7 +302,7 @@ function detalheGastar(p, g) {
     ${contas.length > 8 ? html`<div><dt>Mais ${contas.length - 8}</dt><dd>− ${valor(arredondarTela(contas.slice(8).reduce((s, x) => s + x.valor, 0)))}</dd></div>` : ''}</dl>` : ''}
   <p class="suave pequeno">${O_QUE_E.livre} ${O_QUE_E.gastar}</p>
   <p class="suave pequeno">Cofrinhos${metas > 0 ? ' e o separado para metas' : ''} ficam de fora.${g.totalEntradas > 0 || g.entraDinheiro ? ' O que ainda vai entrar é previsão, pelo que está lançado e pelo Simulador, não é certeza.' : ''}</p>
-  <a class="botao botao--vidro ini-ir-frente" href="#/analise/frente" data-ir-frente><span class="rot">Ver dia a dia em À frente</span></a>`;
+  <a class="botao botao--vidro ini-ir-frente" href="#/analise/frente" data-ir-frente><span class="rot">Ver cada mês em À frente</span></a>`;
 }
 
 /** Dinheiro na mão não é conta corrente. */
@@ -352,7 +352,7 @@ let todosOsMeses = false;
 
 function blocoMeses() {
   return html`<button type="button" class="ini-linha" data-meses>${icone('calendario', 18)}<span class="rot">Próximos meses</span>${icone('seta', 16)}</button>
-    <a class="ini-linha" href="#/analise/frente">${icone('investir', 18)}<span class="rot">À frente: o dinheiro dia a dia</span>${icone('seta', 16)}</a>`;
+    <a class="ini-linha" href="#/analise/frente">${icone('investir', 18)}<span class="rot">À frente: o dia mais apertado de cada mês</span>${icone('seta', 16)}</a>`;
 }
 
 function folhaMeses(p) {
