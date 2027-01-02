@@ -151,7 +151,7 @@ body.com-folha .atualizar { display: none; }
 .para-nomes button { min-height: 36px; padding: 0 14px; border-radius: 16px; background: var(--sutil-forte); font-size: 14px; }
 
 .ini-conta-mes dd { white-space: nowrap; }
-.para-nomes[hidden], .sug-cat[hidden], [data-sempre][hidden] { display: none; }
+.para-nomes[hidden], .sug-cat[hidden] { display: none; }
 .para-nomes[data-contas-uso] button { min-height: 44px; font-size: 14.5px; }
 .sug-cat { margin-top: -4px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sug-cat button { min-height: 36px; padding: 0 14px; border-radius: 16px; border: 1px dashed var(--borda-forte); font-size: 13.5px; color: var(--texto); }

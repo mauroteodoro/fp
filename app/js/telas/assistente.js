@@ -33,7 +33,7 @@ import { entender } from '../motor/entender.js';
 import { tomAtual } from '../ui/tom.js';
 import { ligarFala } from '../ui/falar.js';
 import { formatarMoeda, paraNumero } from '../motor/dinheiro.js';
-import { pendencias, oQueFalta, contasPorUso, cartoesPorUso, formasPorUso } from '../motor/pagamento.js';
+import { pendencias, oQueFalta, soODito, contasPorUso, cartoesPorUso, formasPorUso } from '../motor/pagamento.js';
 import { FORMAS, contaDoCartao } from '../motor/cartoes.js';
 import { assinaturas, perguntaDeUso } from '../motor/assinaturas.js';
 
@@ -92,8 +92,9 @@ function cartaoConfirmar(dados, fala, i) {
   const subs = listaDeCategorias(dados).find((c) => c.nome === f.categoria)?.subcategorias || [];
   const sub = subcategoriaDeHoje(dados, f.categoria, f.subcategoria);
   const falta = pendencias(f), receita = f.natureza === 'Receita', tem = (k) => falta.includes(k);
-  // em um toque, na ordem de uso da pessoa; nada vem marcado se ela não disse
-  const opcoes = (campo, titulo, lista, atual) => html`<div class="as-pede ${tem(campo) ? 'as-pede--falta' : ''}"><b>${titulo}</b><div class="as-pede__ops">${lista.map(([v, t]) => html`<button type="button" data-por="${campo}" data-i="${i}" data-valor="${v}" aria-pressed="${String(v === atual)}">${t}</button>`)}</div></div>`;
+  // em um toque, na ordem de uso da pessoa; o que ela não disse vem do uso dela, dito como sugestão
+  const chaveDe = { forma: 'forma', cartao: 'cartaoId', conta: 'contaId' };
+  const opcoes = (campo, titulo, lista, atual) => html`<div class="as-pede ${tem(campo) ? 'as-pede--falta' : ''}"><b>${titulo}${f.deduzido?.includes(chaveDe[campo]) ? html` <small class="as-sugestao">sugestão</small>` : ''}</b><div class="as-pede__ops">${lista.map(([v, t]) => html`<button type="button" data-por="${campo}" data-i="${i}" data-valor="${v}" aria-pressed="${String(v === atual)}">${t}</button>`)}</div></div>`;
   const cartoes = f.forma === 'debito' || f.forma === 'credito' ? cartoesPorUso(dados, f.forma) : [];
   const semEle = (x) => (x === 'debito' || x === 'credito') && !(dados.cartoes || []).some((c) => c.tipo === x);
   const formas = formasPorUso(dados).filter((x) => !semEle(x) || x === f.forma).map((x) => [x, FORMAS[x]]);
@@ -185,7 +186,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   const guardarAgora = () => guardarConversa(dados.uid, conversa);
   /** O que a pessoa escolheu no cartão. O resto continua como estava. */
   const mudarNoCartao = (fala, qual, v) => {
-    const f = fala.rascunho;
+    const f = soODito(fala.rascunho);
     const mud = { valor: () => ({ valor: paraNumero(v || '0') }), categoria: () => ({ categoria: v, subcategoria: '', sugestao: false }), subcategoria: () => ({ subcategoria: v, sugestao: false }),
       // trocar a forma refaz conta, cartão, vencimento e "já paguei", que dependem dela
       forma: () => ({ forma: v, cartaoId: '', pago: f.pagoDito ?? null, vencimento: f.forma === 'credito' ? '' : f.vencimento, contaId: f.cartaoId ? '' : f.contaId }),

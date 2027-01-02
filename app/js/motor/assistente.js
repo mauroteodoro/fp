@@ -11,7 +11,7 @@ import { porCategoria, habitos, habitoDe } from './analise.js';
 import { projecaoMensal } from './projecao.js';
 import { contasPorBanco, ehCofrinho } from './contas.js';
 import { faturaDoMes, faturaAtual, faturaDaCompra, FORMAS, limiteUsado, contaDoCartao } from './cartoes.js';
-import { pagamentoDeSempre, pendencias, oQueFalta } from './pagamento.js';
+import { deduzirPagamento, pendencias, oQueFalta } from './pagamento.js';
 import { lerDataBR, dataBR, nomeMes, diasNoMes } from './datas.js';
 import { formatarMoeda, paraNumero } from './dinheiro.js';
 import { sugerirCategoria, falaDeDivida } from './categorizar.js';
@@ -536,12 +536,12 @@ function categoriaDe(dados, descricao, texto, receita) {
 export const subDentro = (dados, categoria, descricao, receita) => sugerirCategoria(descricao, { categorias: listaDeCategorias(dados).filter((c) => c.nome === categoria), lancamentos: dados.lancamentos, receita })?.subcategoria || '';
 
 /**
- * Monta o rascunho de um lançamento (os mesmos campos do formulário). Só entra o que a
- * pessoa disse ou deixou como padrão: conta, forma, cartão e subcategoria que faltam ficam
- * vazios (motor/pagamento.js diz quais). Categoria deduzida vem com `sugestao`, e a
+ * Monta o rascunho de um lançamento (os mesmos campos do formulário). Conta, forma e cartão
+ * que a pessoa não disse saem do uso dela e vêm listados em `deduzido`; o que nem o uso diz
+ * fica vazio (motor/pagamento.js). `deduzir: false` deixa só o que foi dito. Categoria deduzida vem com `sugestao`, e a
  * subcategoria que combina, em `subSugerida`.
  */
-export function rascunho(dados, { sugestao = false, natureza = 'Despesa', descricao, valor, categoria, subcategoria, contaId, data, vencimento, pago = null, pagoDito = pago, observacao = '', forma, cartaoId, parcelas, fixa, ate = '', tipoValor = 'total', primeira = false, loja = '', parcelaAtual, pagas }, texto = '', hoje = new Date()) {
+export function rascunho(dados, { sugestao = false, natureza = 'Despesa', descricao, valor, categoria, subcategoria, contaId, data, vencimento, pago = null, pagoDito = pago, observacao = '', forma, cartaoId, parcelas, fixa, ate = '', tipoValor = 'total', primeira = false, loja = '', parcelaAtual, pagas, deduzir = true }, texto = '', hoje = new Date()) {
   const receita = natureza === 'Receita';
   // o "mercado" de Mercado Pago é banco, não compra
   const achada = categoria ? null : categoriaDe(dados, descricao, semAcento(`${texto} ${descricao}`).replace(/mercado pago/g, ' '), receita);
@@ -561,14 +561,18 @@ export function rascunho(dados, { sugestao = false, natureza = 'Despesa', descri
     cartao = meus.find((c) => c.id === cartaoId) || (final && meus.find((c) => c.final === final)) || (servem.length === 1 ? servem[0] : null);
     if (cartao) conta = cartao.contaId;
   }
-  // o que a pessoa deixou marcado como o de sempre completa o que ela não disse
-  const sempre = pagamentoDeSempre(dados, natureza);
-  if (sempre && !f && (!conta || conta === sempre.contaId)) {
-    conta = sempre.contaId;
-    if (!receita && sempre.forma) { f = sempre.forma; cartao = (dados.cartoes || []).find((c) => c.id === sempre.cartaoId) || null; }
+  const n = parseInt(parcelas, 10) || 1;
+  const deduzido = [];
+  if (deduzir) {
+    // o que ainda vai ser pago não tem forma: ela só se deduz do que já aconteceu
+    const semForma = pago === false || lerDataBR(quando) > dia(hoje) || (n <= 1 && !!vencimento && vencimento !== quando);
+    const d = deduzirPagamento(dados, { natureza, tipo: fixa || ate ? 'Recorrente' : n > 1 ? 'A Prazo' : 'À Vista', descricao, loja, categoria: cat.categoria, subcategoria: cat.subcategoria || subSugerida, contaId: conta, forma: f, cartaoId: cartao?.id || '', semForma }, hoje);
+    if (d.contaId && !conta) deduzido.push('contaId');
+    if (d.forma && !f) deduzido.push('forma');
+    if (d.cartaoId && !cartao) deduzido.push('cartaoId');
+    conta = d.contaId; f = d.forma; cartao = (dados.cartoes || []).find((c) => c.id === d.cartaoId) || null;
   }
   const credito = f === 'credito' && !!cartao;
-  const n = parseInt(parcelas, 10) || 1;
   // a pessoa disse quando cai a 1ª parcela, ou a compra ainda vai acontecer: vale essa data, e não a fatura de hoje
   const marcada = n > 1 && !!(vencimento || quando) && (primeira || lerDataBR(quando) > dia(hoje));
   const venc = credito && !marcada ? dataBR(faturaDaCompra(cartao, lerDataBR(quando)).vencimento) : vencimento || quando;
@@ -579,7 +583,7 @@ export function rascunho(dados, { sugestao = false, natureza = 'Despesa', descri
     ...(loja ? { loja } : {}), ...(n > 1 && parcelaAtual ? { parcelaAtual } : {}), ...(n > 1 && pagas ? { pagas } : {}),
     tipo: fixa || ate ? 'Recorrente' : n > 1 ? 'A Prazo' : 'À Vista', parcelas: n, tipoValor: n > 1 ? tipoValor : 'total', periodicidade: 'Mensal', primeira: marcada,
     pago: !credito && n <= 1 && lerDataBR(quando) <= dia(hoje) && (pago ?? lerDataBR(venc) <= dia(hoje)), compoeResumo: receita, observacao,
-    ...(pagoDito === null || pagoDito === undefined ? {} : { pagoDito }),
+    ...(pagoDito === null || pagoDito === undefined ? {} : { pagoDito }), ...(deduzido.length ? { deduzido } : {}),
   };
 }
 

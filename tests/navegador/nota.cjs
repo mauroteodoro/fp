@@ -119,7 +119,7 @@ const ML = `<body style="font:13px Arial;padding:40px"><h3>DANFE - Documento Aux
     await usar(pg, 'sim');
     await pg.waitForFunction(() => document.querySelectorAll('.folha .comp__ver').length === 1);
     conferir(await pg.inputValue('.folha [name=valor]') === '80,00' && /Mercado Exemplo/.test(await pg.inputValue('.folha [name=descricao]')), `${n}: formulário`);
-    conferir(await pg.locator('.folha [name=forma]:checked').count() === 0 && await pg.inputValue('.folha [name=contaId]') === '', `${n}: conta ou forma pré-marcada`);
+    conferir(await pg.locator('.folha [name=forma][value=pix]').isChecked() && await pg.inputValue('.folha [name=contaId]') !== '', `${n}: a forma é a da nota (Pix) e a conta sai do uso`);
     await pg.$eval('.folha .nota-itens', (d) => { d.open = true; d.scrollIntoView({ block: 'center' }); }); await pg.waitForTimeout(250);
     await semVazar(pg, '.folha', `${n} formulário`); await print(pg, `${n}-5-formulario`);
     await salvar(pg);

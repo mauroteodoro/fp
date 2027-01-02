@@ -182,7 +182,7 @@ function campoDe(alvo) {
   if (!alvo.closest) return null;
   let c = alvo.closest(CAMPO);
   if (!c && !alvo.closest('button, a, input, textarea')) c = alvo.closest('label')?.control;
-  return c?.matches(CAMPO) && !c.disabled && !c.readOnly ? c : null;
+  return c?.matches(CAMPO) && !c.hidden && !c.disabled && !c.readOnly ? c : null;
 }
 
 /** Liga os menus em todas as listas e datas, de agora e futuras. */

@@ -144,7 +144,8 @@ const { preparar } = require('./comum.cjs');
     await pg.click('.folha label:has([name=forma][value=credito])');
     await pg.waitForTimeout(200);
     const cartaoPlat = await pg.$eval('.folha [name=cartaoId]', (s) => [...s.options].find((o) => o.text.includes('4321')).value);
-    await pg.selectOption('.folha [name=cartaoId]', cartaoPlat);
+    if (await pg.isVisible('.folha [name=cartaoId]')) await pg.selectOption('.folha [name=cartaoId]', cartaoPlat); // um só na conta: já veio
+    conferir(await pg.inputValue('.folha [name=cartaoId]') === cartaoPlat, `${n}: cartão do lançamento`);
     conferir(!(await pg.isVisible('.folha [name=vencimento]')), `${n}: crédito não deveria pedir vencimento`);
     conferir(!(await pg.isVisible('.folha label.interruptor:has([name=pago])')), `${n}: crédito não deveria ter "pago"`);
     conferir((await texto(pg, '.folha')).includes('Entra na fatura'), `${n}: aviso da fatura`);

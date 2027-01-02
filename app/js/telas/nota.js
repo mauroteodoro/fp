@@ -43,7 +43,7 @@ const linhaItem = (x = {}) => html`<li class="nota-item ${x.duvida ? 'nota-item-
   ${x.duvida ? html`<p class="nota-item__aviso">Confira esta linha: a leitura ficou em dúvida.</p>` : ''}
 </li>`;
 
-/** O cartão ou a forma que a nota diz, para a pessoa aceitar com um toque. Nunca vem marcado. */
+/** O cartão ou a forma que a nota diz, que já segue para o lançamento. `soLer`: o cartão não é um dos cadastrados. */
 function pagamentoDaNota(dados, n) {
   if (!n.forma || dados.semPagamento) return null; // no gasto do grupo, quem pagou é outra pergunta
   if (n.forma === 'pix' || n.forma === 'dinheiro') return { forma: n.forma, texto: FORMAS[n.forma] };
@@ -69,8 +69,8 @@ function conferencia(dados, n, { temArquivo, guardar, editando }) {
     <section class="nota-total ${n.duvidas?.total && !editando ? 'nota-total--duvida' : ''}"><label><span>Total pago</span><div><small>R$</small><input name="total" inputmode="numeric" data-moeda value="${n.total ? formatarNumero(n.total) : ''}" placeholder="0,00" autocomplete="off" aria-label="Total pago"></div></label>
       <p data-soma role="status"></p></section>
     ${n.voucher && !editando ? html`<p class="nota-aviso" data-voucher-aviso><b>${formatarMoeda(n.voucher)} foram pagos com voucher.</b> Se não saiu do seu bolso, desconte. <button type="button" class="sal-link" data-voucher>Descontar ${formatarMoeda(n.voucher)}</button></p>` : ''}
-    ${pag?.soLer ? html`<p class="suave pequeno">A nota diz que foi no ${pag.texto.toLowerCase()}. Você escolhe o cartão no próximo passo.</p>` : ''}
-    ${pag && !pag.soLer ? html`<label class="interruptor"><span><b>Paguei com ${pag.texto}</b><small>É o que está escrito na nota</small></span><input type="checkbox" name="pagamento"><i></i></label>` : ''}
+    ${pag?.soLer ? html`<p class="suave pequeno">A nota diz que foi no ${pag.texto.toLowerCase()}. Confira o cartão no próximo passo.</p>` : ''}
+    ${pag && !pag.soLer ? html`<p class="suave pequeno" data-pag-nota>Pago com ${pag.texto}, como está na nota.</p>` : ''}
     ${temArquivo ? html`<fieldset class="nota-guardar"><legend>Quer guardar a foto da nota?</legend><div class="segmento" role="radiogroup">${[['sim', 'Guardar'], ['nao', 'Só usar a leitura']].map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="guardar" value="${v}" ${guardar === v ? 'checked' : ''}><span>${t}</span></label>`)}</div>
       <p class="suave pequeno">Guardada, ela fica nos comprovantes do lançamento e em Documentos. Dá para tirar depois.</p></fieldset>` : ''}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${editando ? 'Usar estes itens' : 'Usar no lançamento'}</button></div>
@@ -143,7 +143,7 @@ function conferir(folha, dados, nota, arquivos, aoUsar, { editando = false, troc
     if (!editando && !r.total) { form.elements.total.focus(); avisar('Diga quanto foi no total.', 'erro'); return; }
     const quer = form.elements.guardar?.value;
     if (arquivos.length && !quer) { form.querySelector('.nota-guardar').scrollIntoView({ block: 'center' }); avisar('Diga se quer guardar a foto.', 'erro'); return; }
-    const pagou = form.elements.pagamento?.checked && pag && !pag.soLer ? { forma: pag.forma, cartaoId: pag.cartaoId || '' } : {};
+    const pagou = pag ? { forma: pag.forma, cartaoId: pag.cartaoId || '' } : {};
     folha.voltar();
     aoUsar({ nota: { ...r, itens: itensParaGuardar(r.itens) }, ...pagou, arquivos: quer === 'sim' ? arquivos : [] });
   });

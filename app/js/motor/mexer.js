@@ -1,6 +1,7 @@
 // Mudar e apagar lançamentos conversando: "o valor é 600", "não é fixa, vai só até
 // outubro", "apaga o Uber de ontem". Daqui sai só a proposta, com o antes e o depois;
 // nada é gravado sem a pessoa confirmar na tela (telas/assistente.js). Sem DOM.
+import { soODito } from './pagamento.js';
 import { semAcento, lerValor, lerDia, lerBanco, rascunho, dinheiro, categoriaDita, numerosFalados, separar } from './assistente.js';
 import { lerIntervalo, semIntervalo } from './intervalo.js';
 import { arrumarDescricao, limparFala } from './escrita.js';
@@ -283,6 +284,7 @@ export function prepararExclusao(dados, id, escopo, onde) {
 
 /** O rascunho na tela, com o que a pessoa corrigiu. */
 export function mudarRascunho(dados, f, mud, hoje = new Date()) {
+  f = soODito(f);
   const data = mud.de || mud.data || mud.vencimento;
   const futuro = data && lerDataBR(data) > zero(hoje);
   const repete = mud.ate || mud.fixa === true || (f.tipo === 'Recorrente' && mud.fixa !== false);
