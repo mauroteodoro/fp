@@ -227,3 +227,13 @@ test('a leitura da IA passa pela mesma desconfiança, e só é oferecida quando 
   assert.equal(leituraRuim({ leu: true, total: 10, desconto: 0, acrescimo: 0, itens: [{ nome: 'A', valor: 10, qtd: 1 }] }), false);
   assert.equal(notaDaIA({ itens: [], total: null }).leu, false);
 });
+
+test('papel curvado: o preço que caiu na linha vizinha volta para o item, e a coluna inteira sobe junto', () => {
+  const torta = ['MERCADO X', 'CNPJ 00.000.000/0001-00', '001 7891 ARROZ 5KG', '2 UN X 10,00', '002 7892 PA0 FRANCES 20,00', '1 UN X 7,50', '003 7893 CAFE 500G 7,50', '3 UN X 5,00', '-------- 15,00',
+    'QTD. TOTAL DE ITENS', 'VALOR TOTAL R$ 3', 'DESCONTO R$ 42,50', 'VALOR A PAGAR R$ 2,50', '40,00', 'PIX'];
+  const n = lerNota(torta, { hoje: new Date(2027, 0, 2) });
+  assert.deepEqual(n.itens.map((x) => [x.nome, x.valor]), [['Arroz 5kg', 20], ['Pao frances', 7.5], ['Cafe 500g', 15]]);
+  assert.equal(n.total, 40);
+  assert.equal(n.desconto, 2.5);
+  assert.equal(conferirNota(n).tipo, 'certo');
+});

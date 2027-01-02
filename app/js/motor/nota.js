@@ -17,7 +17,8 @@ const re = (t, f = 'i') => new RegExp(t, f);
 export function arrumarLinha(t) {
   return String(t || '').replace(/(\s{3,}\d{1,4}) (\d{2})\s*$/, '$1,$2') // vírgula apagada na coluna do preço
     .replace(/[|¦]/g, ' ').replace(/[–—−]/g, '-').replace(/[“”„]/g, '"').replace(/×/g, 'x')
-    .replace(/(\d)\s*([,])\s+(\d{2})(?!\d)/g, '$1$2$3').replace(/(\d)\s+([,])(\d{2})(?!\d)/g, '$1$2$3')
+    .replace(/(\d)\s*([,])\s+(\d{2,3})(?!\d)/g, '$1$2$3').replace(/(\d)\s+([,.])(\d{2})(?!\d)/g, '$1$2$3')
+    .replace(/(?<![\p{L}\d])(?=[\p{L}0]*\p{L}{2}|\p{L}0\b)[\p{L}0]{2,}(?![\p{L}\d])/gu, (x) => x.replace(/0/g, x === x.toLowerCase() ? 'o' : 'O')) // zero no meio de uma palavra: PA0, 0MO
     .replace(/(?<![\p{L}\d])[\dOoQlIS]{1,4}[,.][\dOoQlISB]{2}(?![\p{L}\d])/gu, (x) => (/\d/.test(x) ? x.replace(/[OoQ]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5').replace(/B/g, '8') : x))
     .replace(/R\s?[$S8]\s?(?=\d)/g, 'R$ ').replace(/\s+/g, ' ').trim();
 }
@@ -162,7 +163,7 @@ const LIXO = /rateio de|comete crime|criado no scanner|cnpj|cpf|consumidor|inscr
 const limparNome = (t) => semNumeros(t.replace(/^[^\p{L}\d]+/u, '')
   .replace(/^(?:0\d{1,2}\s+\d{1,14}|(?:\d{1,3}\s+)?\d{4,14})\s+(?=.*\p{L}{2})/u, '') // nº do item e código
   .replace(/^(?:0\d{1,2}|[0Oon]{2}[\dIl])\s+(?=\p{L}{3})/u, '')
-  .replace(/^#?\d{1,3}\s*[-.)]\s+/u, '').replace(/\(c[oó]d(?:igo)?\.?:?\s*[\w.-]+\s*\)/i, '')
+  .replace(/^#?\d{1,3}\s*[-.)]\s+/u, '').replace(/\(c[oó]d(?:igo)?\.?:?\s*[\w.-]+\s*\)/i, '').replace(/\(c[^\s)]{1,5}\s+\d+\s*[)\]]/i, '')
   .replace(/\s+V(?:[lI1]|alor)\.? ?Total\s*$/i, '').replace(/\s+(?:F|T|I|N|S|ST)\d{0,2}(?:\s*T?\d{1,2}[.,]\d{2}%)?$/u, '') // letra do imposto
   .replace(/[\s.:;,_*=-]+$/u, '').replace(/\s{2,}/g, ' ')).trim().slice(0, 80);
 
@@ -177,7 +178,7 @@ function contaDoItem(t) {
     // 2 UN x 9,99 (3,10) 19,98 · 1,236 KG X 6,98 8,63 · 2 x 7,50 = 15,00
     re(`^(?<a>.*?)(?<![\\d.,])(?<q>${Q})\\s*(?<u>${UN})?\\.?\\s*[xX*]\\s*(?:R\\$\\s*)?(?<p>${P})${extra}(?:\\s*[=:]?\\s*(?:R\\$\\s*)?(?<v>${V}))?${extra}\\s*\\S{0,3}$`),
     // site da Fazenda: Qtde.:2 UN: UN Vl. Unit.: 3,49 Vl. Total 6,98
-    re(`^(?<a>.*?)[QR][a-z]{1,4}\\.?\\s*:\\s*(?<q>${Q})(?:\\s0000)?[\\s(]*UN\\s*:?\\s*(?<u>${UN})?\\s*V(?:[lI1]|alor)\\.?\\s*Unit\\.?\\s*:?\\s*(?:R\\$\\s*)?(?<p>\\d+(?:[.,]\\d{1,4})?)(?:\\s.*?(?<v>${V}))?\\s*$`),
+    re(`^(?<a>.*?)[QR][a-z]{1,4}\\.?\\s*:\\s*(?<q>${Q})(?:\\s0000)?[\\s(]*UN\\s*:?\\s*(?<u>${UN})?[\\s_]*V(?:[lI1]|alor)?[.,]?\\s*Unit\\.?\\s*:?\\s*(?:R\\$\\s*)?(?<p>\\d+(?:[.,]\\d{1,4})?)(?:\\s.*?(?<v>${V}))?\\s*$`),
     // 2 UN 9,99 19,98
     re(`^(?<a>.*?)(?<![\\d.,])(?<q>${Q})\\s*(?<u>${UN})\\.?\\s+(?:R\\$\\s*)?(?<p>${P})\\s+(?:R\\$\\s*)?(?<v>${V})\\s*\\S{0,3}$`),
   ];
@@ -208,6 +209,34 @@ const juntarConta = (linhas) => linhas.reduce((feitas, l) => {
   if (q && /^\W*\d+[.,]\d{2,4}\s+\d[\d.]*,\d{2}\W*$/.test(l.t)) feitas[feitas.length - 1] = { t: `${a.t} ${l.t}`, conf: Math.min(a.conf, l.conf) }; else feitas.push(l);
   return feitas;
 }, []);
+
+/**
+ * Papel curvado: o preço da direita pode cair na linha de cima ou de baixo. Se a conta do item
+ * ficou sem total e o vizinho termina justo com quantidade x preço, o valor volta para ela.
+ */
+function devolverPreco(linhas) {
+  const ls = linhas.map((l) => ({ ...l }));
+  let contas = 0, desceram = 0, ultima = -1;
+  ls.forEach((l, i) => {
+    const c = contaDoItem(l.t);
+    if (c) { contas++; ultima = i; }
+    if (!c || c.valor !== null || !c.qtd || !c.preco) return;
+    for (const v of [ls[i + 1], ls[i - 1]]) {
+      const fim = v && !contaDoItem(v.t) && v.t.match(re(`^(.*?)\\s*(?:R\\$\\s*)?(${V})$`));
+      if (!fim || Math.abs(cent(c.qtd * c.preco) - cent(lerValor(fim[2]))) > 1 || TOTAIS.test(simples(fim[1]))) continue;
+      l.t = `${l.t} ${fim[2]}`; v.t = fim[1];
+      if (v === ls[i + 1]) desceram++;
+      return;
+    }
+  });
+  // a coluna inteira desceu uma linha: o total, o desconto e o resto sobem junto com ela
+  if (desceram >= 3 && desceram > contas * 0.6) {
+    const NO_FIM = /^(.*?)\s*(?<![\d.,/:])(\d[\d.]*(?:,\d{2})?)$/;
+    for (let i = ultima + 1, m; i < ls.length - 1 && ((m = ls[i + 1].t.match(NO_FIM)) || letras(ls[i].t) < 3); i++) if (m) { ls[i].t = `${ls[i].t} ${m[2]}`; [, ls[i + 1].t] = m; }
+  }
+  return ls.filter((l) => l.t);
+}
+const TOTAIS = /total|pagar|pago|cartao|credito|debito|pix|dinheiro|descont|troco/;
 
 function acharItens(linhas) {
   const cab = linhas.findIndex((l) => CABECA.test(simples(l.t)));
@@ -288,7 +317,7 @@ const DO_NAVEGADOR = /^\d{2}\/\d{2}\/\d{4},? ?\d{2}:\d{2} .*(?:secretaria|fazend
  * `leu` é false quando não deu para aproveitar nada.
  */
 export function lerNota(linhas, { qr = '', hoje = new Date() } = {}) {
-  const ls = juntarConta(linhas.map((l) => (typeof l === 'string' ? { t: l, conf: 100 } : l)).map((l) => ({ t: arrumarLinha(l.t), conf: l.conf ?? 100 })).filter((l) => l.t && !DO_NAVEGADOR.test(l.t)));
+  const ls = devolverPreco(juntarConta(linhas.map((l) => (typeof l === 'string' ? { t: l, conf: 100 } : l)).map((l) => ({ t: arrumarLinha(l.t), conf: l.conf ?? 100 })).filter((l) => l.t && !DO_NAVEGADOR.test(l.t))));
   const doQr = qr ? lerQr(qr) : null;
   const { itens, de, ate, depois } = acharItens(ls);
   const tot = acharTotais(ls, ate, depois);

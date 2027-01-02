@@ -1,6 +1,6 @@
-// Foto da nota: lê de verdade no aparelho (assets/ocr) notas inventadas, desenhadas na hora.
+// Foto da nota: lê de verdade no aparelho (assets/leitor) notas inventadas, desenhadas na hora.
 // Confere itens e total, soma que não bate, licença antes da IA, foto guardada ou não, busca
-// pelo item, PDF e gasto de grupo. Data fixa: 21/12/2026. CASO=mercado|difere|pdf|ia|grupo|assistente roda um só.
+// pelo item, PDF e gasto de grupo. Data fixa: 21/12/2026. CASO=deitado|mercado|difere|pdf|ia|grupo|assistente roda um só.
 // Uso: node tests/navegador/nota.cjs <pasta-de-saida>
 const { preparar } = require('./comum.cjs');
 
@@ -73,6 +73,15 @@ const ML = `<body style="font:13px Arial;padding:40px"><h3>DANFE - Documento Aux
   const usar = async (pg, guardar) => { await pg.click(`.nota-guardar label:has([value=${guardar}])`); await pg.click('.nota-conf [type=submit]'); await pg.waitForSelector('.folha [data-itens-nota] .nota-itens'); };
   const salvar = async (pg) => { await t.comoPagou(pg); if (!await pg.inputValue('.folha [name=categoria]')) await pg.selectOption('.folha [name=categoria]', { index: 1 }); await pg.click('.folha [data-form=lancamento] [type=submit]'); await pg.waitForTimeout(600); const mesmo = pg.locator('.folha [data-lancar]'); if (await mesmo.count()) await mesmo.click(); await pg.waitForSelector('.folha', { state: 'detached' }).catch(async (e) => { await print(pg, 'nao-salvou'); throw e; }); };
   const gravado = (pg) => pg.evaluate(() => window.__gravacoes.map((g) => g[2]).filter((d) => d?.itens?.length && d.valor).at(-1));
+
+  // foto como a do celular: papel longe, deitado, com sombra, em perspectiva e ondulado (cupom inventado)
+  if (um('deitado')) {
+    const { ctx, pg } = await abrir({ tela: 'extrato' });
+    await novoGasto(pg); await mandar(pg, require('path').join(__dirname, 'fotos/cupom-deitado.jpg')); await conf(pg); await pg.waitForTimeout(300);
+    conferir((await itens(pg)).map((x) => x.split('|')[2]).join(';') === '72,17;190,62;2,93;15,12;5,06;38,06;26,64;39,75;16,54;44,16', `deitado: itens ${(await itens(pg)).join(';')}`);
+    conferir(await pg.inputValue('.nota-conf [name=total]') === '451,05' && await pg.inputValue('.nota-conf [name=data]') === '2026-12-02' && /Bate com o total/.test(await texto(pg, '[data-soma]')), 'deitado: total ou data');
+    await print(pg, 'deitado'); await ctx.close();
+  }
 
   if (um('mercado')) for (const [tema, largura] of [['claro', 390], ['escuro', 1280]]) {
     const n = `mercado-${tema}-${largura}`, { ctx, pg } = await abrir({ tema, largura, tela: 'extrato', altura: largura > 800 ? 900 : 844 });
