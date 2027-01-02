@@ -30,8 +30,8 @@ export function funcaoQueExiste(texto) {
 
 /** Muda quando muda o dia ou qualquer coisa de que os números dependem. */
 export function marcaDosNumeros(dados, hoje = new Date()) {
-  const { lancamentos, contas, cartoes, metas, reservaPessoal, perfil, configHolerite, saldoBaseMensal } = dados;
-  const tudo = JSON.stringify([lancamentos, contas, cartoes, metas, reservaPessoal, perfil, configHolerite, saldoBaseMensal]);
+  const { lancamentos, contas, cartoes, metas, eventos, reservaPessoal, perfil, configHolerite, saldoBaseMensal } = dados;
+  const tudo = JSON.stringify([lancamentos, contas, cartoes, metas, ...(eventos?.length ? [eventos] : []), reservaPessoal, perfil, configHolerite, saldoBaseMensal]);
   let h = 5381;
   for (let i = 0; i < tudo.length; i++) h = ((h * 33) ^ tudo.charCodeAt(i)) >>> 0;
   return `${hoje.getFullYear()}-${hoje.getMonth() + 1}-${hoje.getDate()}.${h.toString(36)}`;

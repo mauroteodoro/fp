@@ -10,6 +10,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2027-01-02', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
+    oQue: 'Dá para marcar eventos no Calendário. O Vard guarda o nome, o tipo, o dia e os valores, e eles entram no resumo que o assistente usa quando a pergunta vai para a inteligência artificial da Cloudflare.',
+    porque: 'Para prever quanto o evento custa e separar esse dinheiro do que você pode gastar.' },
   { versao: '2027-01-01', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'Dá para lançar pela foto da nota. Ela é lida no seu aparelho e só vai para a inteligência artificial da Cloudflare se você deixar, a cada vez.',
     porque: 'Para você não digitar a compra. Os itens ficam no lançamento; a foto, só se você quiser.' },
@@ -160,7 +163,7 @@ export const PRIVACIDADE = {
       [
         'Conta: nome, e-mail, foto (se você usar o Google ou escolher uma) e a data em que aceitou os termos. O Firebase também guarda a data do cadastro e a do último uso. A senha é cuidada pelo Google Firebase e nós não a vemos.',
         'Perfil de trabalho: tipo de contrato (o atual e os anteriores), salário ou ganhos, profissão (se você informar), jornada, cidade, vale, adicionais, dependentes, descontos e regras da empresa.',
-        'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas, conquistas e as ações que você acompanha na Bolsa.',
+        'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas, eventos do Calendário (nome, tipo, dia e valores), conquistas e as ações que você acompanha na Bolsa.',
         'Preferências: o tema, o jeito do assistente falar, se a IA está ligada, se os valores ficam escondidos e se você abre o app com PIN ou biometria, para não se perderem quando você troca de ícone ou de aparelho. O PIN em si não vai.',
         'Comprovantes: as fotos e os PDFs que você anexa.',
         'Foto da nota, só se você usar essa função: a foto ou o PDF é lido no seu aparelho. No lançamento ficam a loja, a data, a hora, os itens, o desconto, a taxa, o total e o número da nota. A foto só fica guardada, como comprovante, se você escolher.',
@@ -178,7 +181,7 @@ export const PRIVACIDADE = {
     ['O que fica no seu aparelho', [
       'O PIN (guardado embaralhado) e o que o assistente aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Vard nunca os recebe.',
       'As últimas 20 conversas com o assistente também ficam só no aparelho, sem criptografia própria. Você apaga quando quiser, no próprio assistente, e elas somem quando você sai ou apaga a conta.',
-      'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus dados (nome, e-mail, foto, perfil, salário, metas, cartões, lançamentos, contas e categorias), para o app abrir mais rápido e funcionar sem internet. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
+      'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus dados (nome, e-mail, foto, perfil, salário, metas, eventos, cartões, lançamentos, contas e categorias), para o app abrir mais rápido e funcionar sem internet. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
       'O app usa o armazenamento do navegador para funcionar. Não usa cookies de propaganda nem ferramentas que medem o seu comportamento.',
     ]],
     ['Para que usamos e com que base na lei', [
@@ -204,7 +207,7 @@ export const PRIVACIDADE = {
       'Esses serviços também registram dados técnicos de acesso, como endereço IP e horário, para segurança e funcionamento.',
     ]],
     ['O assistente e a sua voz', [
-      'Quando o app não sabe responder sozinho, a sua pergunta segue para a inteligência artificial da Cloudflare com o resumo financeiro necessário: saldos, gastos por categoria, contas a pagar, faturas, metas e a profissão, se você informou. Seu nome de cadastro e seu e-mail não vão junto. Nomes que você escreveu em perguntas, contas ou lançamentos podem ir.',
+      'Quando o app não sabe responder sozinho, a sua pergunta segue para a inteligência artificial da Cloudflare com o resumo financeiro necessário: saldos, gastos por categoria, contas a pagar, faturas, metas, eventos marcados e a profissão, se você informou. Seu nome de cadastro e seu e-mail não vão junto. Nomes que você escreveu em perguntas, contas ou lançamentos podem ir.',
       'Se você falar com o assistente ou lançar falando, o áudio vai para a Cloudflare só para virar texto. O Vard não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
       'Para desligar a inteligência artificial: Ajustes, IA no assistente.',
       'No lançamento falado ou ditado, o texto pode voltar à inteligência artificial da Cloudflare quando a descrição ou a observação precisa de correção. Vai só o que você disse, sem saldos nem outros lançamentos.',

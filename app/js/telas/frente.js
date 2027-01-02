@@ -86,7 +86,7 @@ export function telaFrente(dados, hoje, prazo) {
   </section>
   <section class="ana-bloco"><h2>O que mexe no saldo</h2>
     <p class="suave pequeno">O saldo de cada linha já é o de depois daquele movimento.${reserva ? html` De um dia para o outro ele também desce ${valor(reserva.valor)}, a sua reserva pessoal.` : ''}</p>
-    <ul class="ana-itens frente__itens">${eventos.slice(0, 40).map((e) => html`<li><span><b>${e.nome}</b><small>${e.meta ? 'prazo ' : ''}${diaAno(e.d.data, hoje)} · saldo ${valor(e.depois)}</small></span><span class="frente__v ${e.sinal > 0 ? 'entra' : 'sai'}">${e.sinal > 0 ? '+' : '−'}${valor(e.valor)}</span></li>`)}</ul>
+    <ul class="ana-itens frente__itens">${eventos.slice(0, 40).map((e) => html`<li><span><b>${e.nome}</b><small>${e.meta ? 'prazo ' : e.evento ? 'evento, previsto · ' : ''}${diaAno(e.d.data, hoje)} · saldo ${valor(e.depois)}</small></span><span class="frente__v ${e.sinal > 0 ? 'entra' : 'sai'}">${e.sinal > 0 ? '+' : '−'}${valor(e.valor)}</span></li>`)}</ul>
     ${eventos.length ? '' : html`<p class="suave pequeno">Nada lançado para este período.</p>`}</section>`;
 }
 

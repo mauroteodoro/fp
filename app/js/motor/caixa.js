@@ -38,7 +38,7 @@ export function previsaoDiaria(dados, hoje = new Date(), { dias = 90 } = {}) {
         const quantos = diasEntre(de, ultimo) + 1;
         for (let k = 0; k < quantos; k++) por(new Date(m.ano, m.mes, de.getDate() + k), 'saidas', 'Reserva pessoal', l.valor / quantos, { reserva: true });
       } else if (l.meta) por(ultimo, 'saidas', l.descricao, l.valor, { meta: true });
-      else por(lerDataBR(l.vencimento) || inicio, 'saidas', l.descricao, l.valor, { fixa: l.fixa, presa: l.presa });
+      else por(lerDataBR(l.vencimento) || inicio, 'saidas', l.descricao, l.valor, { fixa: l.fixa, presa: l.presa, ...(l.evento ? { evento: l.evento } : {}) });
     }
   }
   let saldo = p.hoje.livre;
@@ -65,7 +65,7 @@ function sugerirAjuste(lista, negativo, minimo) {
   const seguintes = lista.slice(i + 1);
   const entra = seguintes.find((d) => d.entradas.length) || null;
   const falta = arredondar(-Math.min(...lista.slice(i, entra ? lista.indexOf(entra) : lista.length).map((d) => d.saldo), negativo.saldo));
-  const avulsas = lista.slice(0, i + 1).flatMap((d) => d.saidas.filter((s) => !s.reserva && !s.meta && !s.fixa && !s.presa).map((s) => ({ ...s, data: d.data })));
+  const avulsas = lista.slice(0, i + 1).flatMap((d) => d.saidas.filter((s) => !s.reserva && !s.meta && !s.fixa && !s.presa && !s.evento).map((s) => ({ ...s, data: d.data })));
   const cobre = avulsas.filter((s) => s.valor >= falta).sort((a, b) => a.valor - b.valor)[0];
   return { falta, ate: negativo.data, adiar: cobre && entra ? { nome: cobre.nome, valor: cobre.valor, para: entra.data } : null };
 }
@@ -73,7 +73,7 @@ function sugerirAjuste(lista, negativo, minimo) {
 /** As duas palavras do dinheiro, ditas sempre do mesmo jeito onde aparecem. */
 export const O_QUE_E = {
   livre: 'Livre é o que está nas suas contas hoje, sem cofrinhos e sem o que você separou para metas.',
-  gastar: 'Pode gastar é o livre menos as contas e faturas que vêm pela frente: gastando até ali, nada fica sem pagar.',
+  gastar: 'Pode gastar é o livre menos as contas, as faturas e os eventos marcados que vêm pela frente: gastando até ali, nada fica sem pagar.',
 };
 
 /**
@@ -99,7 +99,7 @@ export function possoGastar(dados, hoje = new Date()) {
   if (porMes) {
     for (const x of p.meses.slice(0, p.meses.indexOf(m) + 1)) {
       entradas.push(...x.holerite.map((r) => ({ nome: r.nome, valor: r.valor, data: r.data })), ...x.receitas.map((l) => ({ nome: l.descricao, valor: l.valor, data: lerDataBR(l.vencimento) || hoje })));
-      saidas.push(...x.despesas.map((l) => ({ nome: l.descricao, valor: l.valor, reserva: l.reserva, data: lerDataBR(l.vencimento) || new Date(x.ano, x.mes + 1, 0) })));
+      saidas.push(...x.despesas.map((l) => ({ nome: l.descricao, valor: l.valor, reserva: l.reserva, evento: l.evento, data: lerDataBR(l.vencimento) || new Date(x.ano, x.mes + 1, 0) })));
     }
   } else {
     for (const d of f.dias.slice(0, f.dias.indexOf(pior) + 1)) {

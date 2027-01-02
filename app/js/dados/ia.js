@@ -4,6 +4,7 @@
 // Nunca saem o nome, o e-mail nem o banco de dados inteiro, e gravar continua
 // exigindo a confirmação da pessoa na tela.
 import { possoGastar } from '../motor/caixa.js';
+import { reservasDeEventos } from '../motor/eventos.js';
 import { escolheu } from '../ui/escolha.js';
 import { usuarioAtual } from '../firebase.js';
 import { ferramentas } from '../motor/ferramentas-ia.js';
@@ -75,9 +76,9 @@ export const falaDoApp = (t) => /\b(app|aplicativo|varde?|tela|botao|menu|aba|on
 const rotuloMes = (m, hoje) => `${nomeMes(m.mes)}${m.ano !== hoje.getFullYear() ? ` de ${m.ano}` : ''}`;
 /** Um mês aberto: por que o resultado do mês e o acumulado são diferentes, e o que há nele. */
 function mesAberto(dados, m, hoje) {
-  const itens = [...m.despesas].filter((x) => !x.reserva && !x.meta).sort((a, b) => b.valor - a.valor);
+  const itens = [...m.despesas].filter((x) => !x.reserva && !x.meta && !x.evento).sort((a, b) => b.valor - a.valor);
   const saldos = saldosDoMes(dados, m.ano, m.mes).map((s) => `${s.nome} ${dinheiro(s.valor + s.extras)} − ${dinheiro(s.gasto + s.guardado)} = ${dinheiro(s.saldo)}`);
-  return `Conta de ${rotuloMes(m, hoje)}: ${m.atual ? `livre hoje ${dinheiro(m.inicio)}` : `vem dos meses anteriores ${dinheiro(m.inicio)}`}; entra ${dinheiro(m.entradas)}; contas ${dinheiro(m.saidasContas)}; metas ${dinheiro(m.metasMes)}; reserva pessoal ${dinheiro(m.reservaMes)}; termina (acumulado) em ${dinheiro(m.fim)}. Por dinheiro: ${lista(saldos)}. Despesas: ${lista(itens.slice(0, 12).map((x) => `${x.descricao} ${dinheiro(x.valor)}`))}${itens.length > 12 ? ` e mais ${itens.length - 12}` : ''}.`;
+  return `Conta de ${rotuloMes(m, hoje)}: ${m.atual ? `livre hoje ${dinheiro(m.inicio)}` : `vem dos meses anteriores ${dinheiro(m.inicio)}`}; entra ${dinheiro(m.entradas)}; contas ${dinheiro(m.saidasContas)}; metas ${dinheiro(m.metasMes)}; reserva pessoal ${dinheiro(m.reservaMes)}${m.eventosMes > 0 ? `; eventos marcados ${dinheiro(m.eventosMes)}` : ''}; termina (acumulado) em ${dinheiro(m.fim)}. Por dinheiro: ${lista(saldos)}. Despesas: ${lista(itens.slice(0, 12).map((x) => `${x.descricao} ${dinheiro(x.valor)}`))}${itens.length > 12 ? ` e mais ${itens.length - 12}` : ''}.`;
 }
 
 /**
@@ -101,7 +102,8 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
     const banco = BANCOS[contaDoCartao(dados, c)?.banco]?.nome || 'Cartão';
     return `${banco}${c.apelido ? ` (${c.apelido})` : ''} final ${c.final}: em aberto ${dinheiro(f.aberto)}, vence ${dataBR(f.vencimento)}${c.limite > 0 ? `, limite ${dinheiro(c.limite)}, ${c.limite - limiteUsado(dados.lancamentos, c) < 0 ? `passou do limite em ${dinheiro(limiteUsado(dados.lancamentos, c) - c.limite)}` : `disponível ${dinheiro(c.limite - limiteUsado(dados.lancamentos, c))}`}` : ''}`;
   });
-  const pagar = p.meses[0].despesas.filter((x) => !x.reserva && !x.meta);
+  const pagar = p.meses[0].despesas.filter((x) => !x.reserva && !x.meta && !x.evento);
+  const roles = reservasDeEventos(dados, hoje);
   const hora = ganhoPorHora(dados, hoje);
   const trabalho = perfilEm(dados.perfil, ano, mes);
   const pj = trabalho?.regime === 'PJ', profissao = pj ? String(trabalho.norte?.profissao || '').replace(/\s+/g, ' ').slice(0, 40) : '';
@@ -109,7 +111,7 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
     pj ? `Trabalha como PJ ou autônomo${profissao ? ` (${profissao})` : ''}: não tem salário CLT, vale, férias nem 13º${recebeVariado(trabalho) ? '; recebe em dias e valores variados' : ''}.` : '',
     ...fasesDe(dados.perfil).map((f, i, l) => `Até ${nomeMes(Number(f.ate.slice(5)) - 1)} de ${f.ate.slice(0, 4)} ${f.perfil.regime === 'PJ' ? 'era PJ ou autônomo' : 'era CLT'}; depois passou a ${(l[i + 1]?.perfil || dados.perfil).regime === 'PJ' ? 'PJ ou autônomo' : 'CLT'}.`),
     `Saldo total: ${dinheiro(p.hoje.total)}. Guardado em cofrinhos: ${dinheiro(p.hoje.guardado)}. Separado para metas: ${dinheiro(p.hoje.paraMetas)}.`,
-    ((g) => `Pode gastar agora: ${dinheiro(g.valor)}${g.falta > 0 ? ` (faltam ${dinheiro(g.falta)} em ${dataBR(g.quando)})` : `, ${dinheiro(g.porDia)} por dia até ${dataBR(g.ate)}`}. É o número da Carteira, já sem cofrinhos, metas, contas e faturas futuras: use este, nunca recalcule nem autorize mais que isso.`)(possoGastar(dados, hoje)),
+    ((g) => `Pode gastar agora: ${dinheiro(g.valor)}${g.falta > 0 ? ` (faltam ${dinheiro(g.falta)} em ${dataBR(g.quando)})` : `, ${dinheiro(g.porDia)} por dia até ${dataBR(g.ate)}`}. É o número da Carteira, já sem cofrinhos, metas, contas, faturas futuras e eventos marcados: use este, nunca recalcule nem autorize mais que isso.`)(possoGastar(dados, hoje)),
     `Por banco: ${lista(contasPorBanco(dados.contas, p.hoje.saldos).map((g) => `${BANCOS[g.banco]?.nome || 'Outras'} ${dinheiro(g.total)}`))}.`,
     `Este mês (${nomeMes(mes)}), contando o que ainda vai cair: entradas ${dinheiro(atual.entradas)}, saídas ${dinheiro(atual.gasto)}. Por categoria: ${categorias(atual, 8)}.`,
     `Mês passado (${nomeMes(passado.getMonth())}): entradas ${dinheiro(antes.entradas)}, saídas ${dinheiro(antes.gasto)}. Por categoria: ${categorias(antes, 6)}.`,
@@ -120,6 +122,7 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
     k >= 0 && k <= 35 ? mesAberto(dados, p.meses[k], hoje) : '',
     faturas.length ? `Faturas: ${lista(faturas)}.` : '',
     `Metas: ${lista(p.metas.map((m) => `${m.nome}, ${dinheiro(m.guardado)} de ${dinheiro(m.valor)} até ${nomeMes(m.mesAlvo)} de ${m.ano}${m.chega ? ', no ritmo' : `, faltariam ${dinheiro(m.deficit)}`}`), 'nenhuma')}.`,
+    roles.length ? `Eventos marcados no Calendário: ${lista(roles.slice(0, 8).map((s) => `${s.titulo} em ${dataBR(s.data)}, previsto ${dinheiro(s.previsto)}, ainda separado ${dinheiro(s.reserva)}`))}.` : '',
     p.reserva > 0 ? `Reserva pessoal por mês: ${dinheiro(p.reserva)}.` : '',
     RE_LANCAR.test(q) ? `Contas: ${dados.contas.map((c) => c.nome).join(', ')}. Categorias: ${listaDeCategorias(dados).map((c) => c.nome).join(', ')}.` : '',
   ].filter(Boolean).join('\n');

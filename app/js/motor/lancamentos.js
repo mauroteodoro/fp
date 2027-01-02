@@ -289,7 +289,7 @@ export function converterLancamento(item, todos, f, { perfil = {}, ano, mes, idB
   if (r.erro) return r;
   const novos = new Set(r.docs.map((d) => String(d.id)));
   const nota = f.itens ? { itens: f.itens, nota: f.nota } : g.find((d) => d.itens?.length || d.nota);
-  const docs = r.docs.map((d, i) => ({ ...d, ...(nota && !i ? { ...(nota.itens ? { itens: nota.itens } : {}), ...(nota.nota ? { nota: nota.nota } : {}) } : {}), ...(item.importado ? { importado: item.importado } : {}), ...(item.anexos?.length && !f.anexos?.length ? { anexos: item.anexos, anexo: item.anexo } : {}) }));
+  const docs = r.docs.map((d, i) => ({ ...d, ...(nota && !i ? { ...(nota.itens ? { itens: nota.itens } : {}), ...(nota.nota ? { nota: nota.nota } : {}) } : {}), ...(item.importado ? { importado: item.importado } : {}), ...(item.eventoId ? { eventoId: item.eventoId } : {}), ...(item.anexos?.length && !f.anexos?.length ? { anexos: item.anexos, anexo: item.anexo } : {}) }));
   return { docs: [...ficam, ...docs], apagar: saem.map((d) => d.id).filter((id) => !novos.has(String(id))) };
 }
 
