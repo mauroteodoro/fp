@@ -2,6 +2,8 @@
 // acompanhando o dedo. O mesmo gesto em todo lugar. A área leva `data-pagina`,
 // e assim o "voltar" da tela (ui/deslizar.js) não disputa o dedo com ela.
 
+import { BEIRA } from './lado.js';
+
 const CURVA = 'transform .2s cubic-bezier(.22,.9,.28,1), opacity .2s';
 const PROPRIO = 'input, select, textarea, .cal-fita__dias';
 const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -29,6 +31,8 @@ export function ligarPaginas(raiz, { area, partes, pode = () => true, ir }) {
     const el = e.target.closest(area);
     if (!el || e.target.closest(PROPRIO)) return;
     const { clientX: x, clientY: y } = e.touches[0];
+    // na beirada o gesto é só de voltar: os dois juntos trocavam o mês por trás e ele aparecia por cima da outra tela
+    if (x < BEIRA) return;
     gesto = { x, y, t: e.timeStamp, dx: 0, lado: 0, larg: el.clientWidth || innerWidth };
   }, { passive: true });
 
