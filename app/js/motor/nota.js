@@ -13,11 +13,13 @@ const Q = '\\d+(?:[.,]\\d{1,4})?';
 const UN = 'UNID(?:ADE)?|UND|UNI|UN|UM|U|KG|KL|K6|G|GR|PCT|PC|PÇ|CX|LT|L|ML|MT|M2|M|FD|BD|BJ|DZ|GF|GL|PT|SC|RL|PAR|PR|CJ|KIT|VD|TB|EA|CT|CJT|JG|MC|SV|POR|BT|SH|RO|RS|FR|TU|EV|AM|HR|DS|PÇS|PCS';
 const re = (t, f = 'i') => new RegExp(t, f);
 
+const GRUDADAS = re(`(?<![\\d.,])(\\d+[.,]\\d{2,4})\\s?(${UN})(\\d+[.,]\\d{2})(?!\\d)`, 'gi'); // 1,00UN5,18
 /** Letras e números que o leitor confunde, só dentro de pedaços que são número; e "3 , 49" vira "3,49". */
 export function arrumarLinha(t) {
   return String(t || '').replace(/(\s{3,}\d{1,4}) (\d{2})\s*$/, '$1,$2') // vírgula apagada na coluna do preço
     .replace(/[|¦]/g, ' ').replace(/[–—−]/g, '-').replace(/[“”„]/g, '"').replace(/×/g, 'x')
     .replace(/(\d)\s*([,])\s+(\d{2,3})(?!\d)/g, '$1$2$3').replace(/(\d)\s+([,.])(\d{2})(?!\d)/g, '$1$2$3')
+    .replace(GRUDADAS, '$1 $2 $3')
     .replace(/(?<![\p{L}\d])(?=[\p{L}0]*\p{L}{2}|\p{L}0\b)[\p{L}0]{2,}(?![\p{L}\d])/gu, (x) => x.replace(/0/g, x === x.toLowerCase() ? 'o' : 'O')) // zero no meio de uma palavra: PA0, 0MO
     .replace(/(?<![\p{L}\d])[\dOoQlIS]{1,4}[,.][\dOoQlISB]{2}(?![\p{L}\d])/gu, (x) => (/\d/.test(x) ? x.replace(/[OoQ]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5').replace(/B/g, '8') : x))
     .replace(/(?<![\p{L}\d])[lI1|]ota([lI1])(?![\p{L}\d])/gu, 'Total').replace(/R\s?[$S8]\s?(?=\d)/g, 'R$ ').replace(/\s+/g, ' ').trim();
@@ -122,10 +124,11 @@ function acharData(linhas, hoje) {
   for (const l of linhas) {
     for (const m of l.t.matchAll(/(?<!\d)(\d{2})[/.-](\d{2})[/.-](\d{4}|\d{2})(?!\d)(?:\D{1,12}?(\d{2})[:h](\d{2}))?/g)) {
       const data = lerData(`${m[1]}/${m[2]}/${m[3]}`), d = lerDataBR(data);
-      if (!d || d > limite || d.getFullYear() < hoje.getFullYear() - 6) continue;
-      const s = simples(l.t);
+      if (!d || d > limite || d.getFullYear() < 2000) continue;
+      const s = simples(l.t), antiga = d.getFullYear() < hoje.getFullYear() - 6;
+      if (antiga && !(m[4] && /emiss|emitid|autoriza/.test(s))) continue; // nota antiga: só com a emissão escrita, e a pessoa confere
       const hora = m[4] && Number(m[4]) < 24 && Number(m[5]) < 60 ? `${m[4]}:${m[5]}` : '';
-      achadas.push({ data, hora, conf: l.conf, peso: (/emiss|emitid|autoriza/.test(s) ? 3 : 0) + (hora ? 2 : 0) - (/valid|vencim|garantia|fabric|\blei\b|nasc/.test(s) ? 6 : 0) - (/^data ?\/ ?hora ?:/.test(s) ? 1 : 0) });
+      achadas.push({ data, hora, conf: antiga ? 0 : l.conf, peso: (/emiss|emitid|autoriza/.test(s) ? 3 : 0) + (hora ? 2 : 0) - (/valid|vencim|garantia|fabric|\blei\b|nasc/.test(s) ? 6 : 0) - (/^data ?\/ ?hora ?:/.test(s) ? 1 : 0) });
     }
   }
   // 2024-06-25 14:47:50, na página da Fazenda
@@ -186,6 +189,7 @@ const LIXO = /rateio de|comete crime|criado no scanner|cnpj|cpf|consumidor|inscr
 
 const limparNome = (t) => semNumeros(t.replace(/^[^\p{L}\d]+/u, '')
   .replace(/^(?:0\d{1,2}\s+\d{1,14}|(?:\d{1,3}\s+)?\d{4,14})\s+(?=.*\p{L}{2})/u, '') // nº do item e código
+  .replace(/^\d{5,14}(?=\p{L}{4})/u, '') // código grudado no nome: 25897ACUCAR
   .replace(/^(?:0\d{1,2}|[0Oon]{2}[\dIl])\s+(?=\p{L}{3})/u, '')
   .replace(/^#?\d{1,3}\s*[-.)]\s+/u, '').replace(/\(c[oó]d(?:igo)?\.?:?\s*[\w.-]+\s*\)/i, '').replace(/\(c[^\s)]{1,5}\s+\d+\s*[)\]]/i, '')
   .replace(/\s+V(?:[lI1]|alor)\.? ?Total\s*$/i, '').replace(/\s+(?:F|T|I|N|S|ST)\d{0,2}(?:\s*T?\d{1,2}[.,]\d{2}%)?$/u, '') // letra do imposto

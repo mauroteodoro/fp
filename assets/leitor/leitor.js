@@ -139,13 +139,17 @@ async function ler(m, ns, r, modelo = m.ler) {
   const l = Math.max(16, Math.min(2400, Math.round((48 * r.l) / r.a))), largura = Math.max(192, Math.ceil(l / 64) * 64);
   const s = (await modelo.run({ [modelo.inputNames[0]]: recortar(ns, r, l, 48, { media: [0.5, 0.5, 0.5], desvio: [0.5, 0.5, 0.5], largura }) }))[modelo.outputNames[0]];
   const [, passos, n] = s.dims, p = s.data;
-  let t = '', soma = 0, quantas = 0, antes = 0;
+  const achadas = [];
+  let soma = 0, quantas = 0, antes = 0;
   for (let i = 0; i < passos; i++) {
     let c = 0, v = -1;
     for (let j = 0; j < n; j++) if (p[i * n + j] > v) { v = p[i * n + j]; c = j; }
-    if (c && c !== antes) { t += m.letras[c]; soma += v; quantas++; }
+    if (c && c !== antes) { achadas.push([m.letras[c], i]); soma += v; quantas++; }
     antes = c;
   }
+  // colunas vizinhas da tabela saem grudadas (1,00UN5,18): um vão bem maior que o das letras é espaço
+  const vaos = achadas.slice(1).map(([, i], k) => i - achadas[k][1]).sort((a, b) => a - b), largo = Math.max(7, (vaos[vaos.length >> 1] || 0) * 2.3);
+  const t = achadas.reduce((s, [x, i], k) => s + (k && i - achadas[k - 1][1] >= largo && x !== ' ' && achadas[k - 1][0] !== ' ' ? ' ' : '') + x, '');
   return { t: t.trim(), certeza: quantas ? soma / quantas : 0 };
 }
 
