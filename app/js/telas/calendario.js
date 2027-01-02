@@ -2,8 +2,9 @@
 // as outras semanas do mês e fica presa no alto ao rolar); embaixo, dia por dia, o
 // que entra e o que sai. No mês atual a lista começa no que ficou pendente e em
 // hoje; os dias que já passaram ficam atrás de um botão. "Ano" resume os doze meses.
-// A chavinha "Mês inteiro" troca a fita por uma folhinha de parede só por agora: não é
-// guardada em lugar nenhum e, ao sair do app, volta a fita (pedido do Mauro).
+// A seta embaixo da fita (toque ou puxe) abre a semana numa folhinha com o mês inteiro, só por
+// agora: não é guardada em lugar nenhum e, ao sair do app, volta a fita (pedido do Mauro).
+// Tocar num dia leva até ele, e ele se acende um instante enquanto os outros desfocam.
 import { ligarPaginas } from '../ui/paginar.js';
 import { html, montar, $, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -27,6 +28,9 @@ let vista = 'mes';
 let escolhido = null; // { ano, mes, dia }
 let comPassado = false; // mostra também os dias que já passaram do mês atual
 let mesInteiro = false; // a folhinha no lugar da fita; nunca gravar (nem localStorage)
+const ALTURA_DA_FITA = 64; // para onde a folhinha encolhe antes de virar fita
+const FOCO = 1400; // quanto dura o destaque do dia tocado, em ms
+const calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 let voltarAoPadrao = null; // redesenha a tela aberta quando a folhinha se desfaz
 
 document.addEventListener('visibilitychange', () => {
@@ -139,7 +143,7 @@ function lista(agenda, ativo, hoje, dados, nomesFeriado) {
   const pendentes = antes.map((dia) => [dia, agenda.dias[dia].itens.filter((l) => !l._pago), agenda.dias[dia].eventos.filter((s) => s.fase === 'fechar')]).filter(([, itens, eventos]) => itens.length || eventos.length);
   return html`
   <div class="cal-agenda">
-    ${antes.length ? html`<button type="button" class="cal-passado" data-passado aria-expanded="${comPassado}">${icone(comPassado ? 'baixo' : 'cima', 16)}<span class="rot">${comPassado ? 'Esconder os dias que já passaram' : 'Ver os dias que já passaram'}</span></button>` : ''}
+    ${antes.length ? html`<button type="button" class="cal-passado" data-passado aria-expanded="${String(comPassado)}"><span class="rot">${comPassado ? 'Esconder os dias que já passaram' : 'Ver os dias que já passaram'}</span></button>` : ''}
     ${comPassado ? antes.map((dia) => secao(dia)) : pendentes.length ? html`${divisa('Ficou pendente')}${pendentes.map(([dia, itens, eventos]) => secao(dia, itens, eventos))}${divisa('Hoje')}` : ''}
     ${secao(diaHoje)}
     ${depois.length ? html`${divisa('Ainda vem neste mês')}${depois.map((dia) => secao(dia))}` : ''}
@@ -178,6 +182,8 @@ export function montarCalendario(alvo, dados) {
   const doEscolhido = () => (escolhido?.ano === estado.ano && escolhido?.mes === estado.mes ? ativo : 0);
   const diasDoMes = (h, n) => (mesInteiro ? folhinha(agenda, doEscolhido(), h, n) : fita(agenda, ativo, h, n));
 
+  const rotuloDePuxar = () => (mesInteiro ? 'Ver só a semana' : 'Ver o mês inteiro');
+
   const renderizar = () => {
     const h = hoje();
     const noAtual = estado.ano === h.getFullYear() && (vista === 'ano' || estado.mes === h.getMonth());
@@ -188,8 +194,9 @@ export function montarCalendario(alvo, dados) {
       ativo = diaAtivo(agenda, h);
       const n = nomes();
       corpo = html`${resumo(agenda.totais)}${resumoDosEventos(agenda)}
-      <label class="cal-chave interruptor"><span>Ver o mês inteiro</span><input type="checkbox" role="switch" name="cal-mes-inteiro" ${mesInteiro ? 'checked' : ''}><i></i></label>
-      ${diasDoMes(h, n)}${lista(agenda, ativo, h, dados, n)}`;
+      ${diasDoMes(h, n)}
+      <button type="button" class="cal-puxar" data-puxar aria-expanded="${String(mesInteiro)}" aria-label="${rotuloDePuxar()}" title="${rotuloDePuxar()}">${icone('baixo', 20)}</button>
+      ${lista(agenda, ativo, h, dados, n)}`;
     }
     montar(raiz, html`
     <section class="extrato" data-pagina>
@@ -209,12 +216,32 @@ export function montarCalendario(alvo, dados) {
     mostrarSemana(ativo, false);
   };
 
-  /** Troca só a fita pela folhinha (ou de volta): a chave desliza e a lista não se mexe. */
-  const trocarDias = () => {
-    const caixa = document.createElement('div');
-    montar(caixa, diasDoMes(hoje(), nomes()));
-    $('.cal-fita, .cal-folhinha', raiz)?.replaceWith(caixa.firstElementChild);
-    mostrarSemana(ativo, false);
+  /** Abre a semana no mês inteiro, ou recolhe: a folha cresce e encolhe, e a lista acompanha. */
+  const trocarDias = (abrir) => {
+    if (abrir === mesInteiro) return;
+    mesInteiro = abrir;
+    acompanhar = false;
+    const puxador = $('.cal-puxar', raiz);
+    puxador.setAttribute('aria-expanded', String(abrir));
+    puxador.title = rotuloDePuxar();
+    puxador.setAttribute('aria-label', rotuloDePuxar());
+    const velho = $('.cal-fita, .cal-folhinha', raiz);
+    const por = () => {
+      const caixa = document.createElement('div');
+      montar(caixa, diasDoMes(hoje(), nomes()));
+      const novo = caixa.firstElementChild;
+      velho.replaceWith(novo);
+      mostrarSemana(ativo, false);
+      return novo;
+    };
+    const mexer = (el, de, ate) => el.animate([{ height: `${de}px`, overflow: 'hidden', opacity: abrir ? 0.4 : 1 }, { height: `${ate}px`, overflow: 'hidden', opacity: abrir ? 1 : 0.2 }], { duration: abrir ? 320 : 220, easing: 'cubic-bezier(.22,.9,.28,1)' });
+    if (calmo()) { por(); return; }
+    if (abrir) {
+      const de = velho.offsetHeight, novo = velho.matches('.cal-folhinha') ? velho : por();
+      mexer(novo, de, novo.offsetHeight);
+    } else {
+      mexer(velho, velho.offsetHeight, ALTURA_DA_FITA).finished.then(() => { if (!mesInteiro && velho.isConnected) por(); }, () => {});
+    }
   };
   voltarAoPadrao = () => { if (raiz.isConnected && vista === 'mes') renderizar(); };
 
@@ -250,15 +277,48 @@ export function montarCalendario(alvo, dados) {
   raiz.addEventListener('touchmove', soltar, { passive: true });
   raiz.addEventListener('wheel', soltar, { passive: true });
 
+  /** O dia tocado se acende e os outros desfocam; em pouco mais de um segundo tudo volta. */
+  let apagarFoco = () => {};
+  const acender = (secao) => {
+    const agendaEl = secao.parentElement;
+    secao.classList.add('cal-secao--foco');
+    agendaEl.classList.add('cal-agenda--foco');
+    const fim = setTimeout(() => apagarFoco(), FOCO);
+    apagarFoco = () => {
+      clearTimeout(fim);
+      apagarFoco = () => {};
+      agendaEl.classList.remove('cal-agenda--foco'); // a seção escolhida perde o brilho junto, na mesma transição
+      setTimeout(() => secao.classList.remove('cal-secao--foco'), 450);
+    };
+  };
+  /** Chama `feito` quando a rolagem até a seção parar (o Safari antigo não avisa o fim dela). */
+  const quandoParar = (secao, feito) => {
+    let antes = NaN, parado = 0;
+    const limite = performance.now() + 1200;
+    const ver = () => {
+      if (!secao.isConnected) return;
+      const y = secao.getBoundingClientRect().top;
+      parado = Math.abs(y - antes) < 0.5 ? parado + 1 : 0;
+      antes = y;
+      if (parado >= 4 || performance.now() > limite) feito(); else requestAnimationFrame(ver);
+    };
+    requestAnimationFrame(ver);
+  };
+  // quem já voltou a mexer na tela não espera o foco acabar
+  for (const gesto of ['touchmove', 'wheel']) raiz.addEventListener(gesto, () => apagarFoco(), { passive: true });
+
   const irAoDia = (dia) => {
+    apagarFoco();
     const h = hoje();
     acompanhar = false;
     escolhido = { ano: estado.ano, mes: estado.mes, dia };
     if (estado.ano === h.getFullYear() && estado.mes === h.getMonth() && dia < h.getDate()) comPassado = true;
     renderizar();
     $(`.cal-dia[data-dia="${dia}"]`, raiz)?.focus({ preventScroll: true });
-    const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    $(`[data-secao="${dia}"]`, raiz)?.scrollIntoView({ block: 'start', behavior: calmo ? 'instant' : 'smooth' });
+    const secao = $(`[data-secao="${dia}"]`, raiz);
+    if (!secao) return;
+    secao.scrollIntoView({ block: 'start', behavior: calmo() ? 'instant' : 'smooth' });
+    quandoParar(secao, () => acender(secao));
   };
 
   const itemPorId = (id) => agenda?.dias.slice(1).flatMap((d) => d.itens).find((x) => String(x.id) === String(id));
@@ -266,9 +326,22 @@ export function montarCalendario(alvo, dados) {
 
   raiz.addEventListener('change', (e) => {
     if (e.target.name === 'cal-vista') { vista = e.target.value; renderizar(); }
-    if (e.target.name === 'cal-mes-inteiro') { mesInteiro = e.target.checked; acompanhar = false; trocarDias(); }
+  });
+  // a seta também se puxa: para baixo abre o mês, para cima recolhe
+  let puxada = null;
+  raiz.addEventListener('pointerdown', (e) => { puxada = e.target.closest('[data-puxar]') ? { y: e.clientY, foi: false } : null; });
+  raiz.addEventListener('pointermove', (e) => {
+    const dy = puxada ? e.clientY - puxada.y : 0;
+    if (!puxada || puxada.foi || Math.abs(dy) < 12) return;
+    puxada.foi = true;
+    trocarDias(dy > 0);
   });
   raiz.addEventListener('click', (e) => {
+    if (e.target.closest('[data-puxar]')) {
+      if (!puxada?.foi) trocarDias(!mesInteiro);
+      puxada = null;
+      return;
+    }
     const b = e.target.closest('[data-mes],[data-dia],[data-ver-mes],[data-abrir],[data-receber],[data-media],[data-lancar],[data-passado],[data-evento],[data-eventos],[data-marcar]');
     if (!b) return;
     const d = b.dataset;
