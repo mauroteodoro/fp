@@ -259,3 +259,23 @@ test('página da Fazenda no celular: o relógio e o botão do navegador não vir
   assert.equal(n.loja, 'Mercearia Jardim');
   assert.equal(n.total, 25.99);
 });
+
+test('tabela com as colunas coladas: o código e a quantidade não entram no nome', () => {
+  const n = ler(`MERCADINHO
+CNPJ: IE:
+DANFE NFC-e Documento Auxiliar da Nota Fiscal de
+Código Descrição Qtde Un Vl Unit Vl Total
+51354 COXA E SOBRECOXA 4,28KG 5,48 23,43
+25897 ACUCAR NORDESTE 1,00UN5,18 5,18
+25897ACUCAR NORDESTE 1,00UN2,59 2,59
+QTD. TOTAL DE ITENS 3
+VALOR TOTAL R$ 31,20
+01-Dinheiro 31.20`);
+  assert.deepEqual(n.itens.map((x) => [x.nome, x.qtd, x.un, x.valor]), [['Coxa e sobrecoxa', 4.28, 'KG', 23.43], ['Acucar nordeste', 1, 'UN', 5.18], ['Acucar nordeste', 1, 'UN', 2.59]]);
+});
+
+test('nota antiga: a data de emissão entra, marcada para conferir; data antiga solta não', () => {
+  const n = ler('LOJA EXEMPLO\nTOTAL R$ 10,00\nN. 5096 Série: 101 Data de emissão: 03/03/2016 14:15:39');
+  assert.deepEqual([n.data, n.hora, n.duvidas.data], ['03/03/2016', '14:15', true]);
+  assert.equal(ler('LOJA EXEMPLO\nTOTAL R$ 10,00\nDesde 03/03/2016').data, '');
+});
