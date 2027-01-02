@@ -10,7 +10,8 @@
 //   cofrinho para uma conta (transferência agendada) conta como entrada, e
 //   guardar num cofrinho conta como saída.
 // - Só entra o que ainda não aconteceu: o que já foi pago ou recebido já está
-//   no saldo de hoje. Atrasados do mês atual contam como saída.
+//   no saldo de hoje. Conta atrasada conta como saída de agora, também a que venceu
+//   nos dois meses anteriores: virar o mês não a quita.
 // - Entradas do mês: o que o simulador de salário calcula (salário, vale, férias,
 //   13º e bônus, cada um na sua data), mais as receitas lançadas. Receita que é uma
 //   dessas entradas vale no lugar dela (motor/recebimentos.js). Das outras, com
@@ -36,7 +37,7 @@
 import { paraNumero, arredondar } from './dinheiro.js';
 import { nomeMes, diasNoMes, dataBR } from './datas.js';
 import { reservasDeEventos } from './eventos.js';
-import { lancamentosDoMes } from './mes.js';
+import { lancamentosDoMes, atrasadasDeAntes } from './mes.js';
 import { entradasDoTrabalho, recebimentosLancados } from './recebimentos.js';
 import { mediaDoPJ } from './trabalho.js';
 import { perfilEm } from './fases.js';
@@ -180,15 +181,17 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
 
     const receitas = [], despesas = [];
     let receitasForaDoResumo = 0;
-    for (const l of lancamentosDoMes(lancamentos, ano, mes)) {
-      if (estaPagoNoMes(l, ano, mes)) continue;
+    const deAntes = atual ? atrasadasDeAntes(lancamentos, hoje) : [];
+    for (const l of [...deAntes, ...lancamentosDoMes(lancamentos, ano, mes)]) {
+      const antiga = deAntes.includes(l);
+      if (!antiga && estaPagoNoMes(l, ano, mes)) continue;
       if (l.isTransferencia && !l.isTerceiro) {
         const par = porId.get(String(l.transferenciaParId));
         if (par && (contaDeMeta.get(contaDe(par)) ?? -1) >= k && !ehReceita(l)) continue; // já conta como parte da meta
       }
       const p = papel(l, cofres, porId);
       if (!p) continue;
-      const item = { id: l.id, descricao: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), vencimento: l.vencimento || l.dataLancamento, categoria: l.categoria, fixa: !!l.isRecorrente, presa: !!l.cartaoId || l.forma === 'credito' || l.totalParcelas > 1 || /\bfatura\b/i.test(l.descricao || ''), cofrinho: !!l.isTransferencia };
+      const item = { id: l.id, descricao: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), vencimento: l.vencimento || l.dataLancamento, categoria: l.categoria, fixa: !!l.isRecorrente, presa: !!l.cartaoId || l.forma === 'credito' || l.totalParcelas > 1 || /\bfatura\b/i.test(l.descricao || ''), cofrinho: !!l.isTransferencia, ...(antiga && { deAntes: true }) };
       if (p === 'saida') despesas.push(item);
       else if (temTrabalho && !l.compoeResumo && !l.isTransferencia && !trabalho.ids.has(String(l.id))) receitasForaDoResumo += item.valor;
       else receitas.push(item);
@@ -214,9 +217,10 @@ export function projecaoMensal(dados, hoje = new Date(), { meses = 12 } = {}) {
     const reservaMes = soma(despesas.filter((x) => x.reserva));
     const metasMes = soma(despesas.filter((x) => x.meta));
     const eventosMes = soma(despesas.filter((x) => x.evento));
+    const atrasoMes = soma(despesas.filter((x) => x.deAntes));
     lista.push({
       ano, mes, atual, inicio, entradas, saidas, resultado, fim: saldo,
-      saidasContas: arredondar(saidas - reservaMes - metasMes - eventosMes), reservaMes, metasMes, eventosMes,
+      saidasContas: arredondar(saidas - reservaMes - metasMes - eventosMes), reservaMes, metasMes, eventosMes, atrasoMes,
       reservaDias: despesas.find((x) => x.reserva)?.dias ?? 0,
       holerite, receitas, despesas, receitasForaDoResumo: arredondar(receitasForaDoResumo),
       temEntrada: entradas > 0.005,
@@ -265,6 +269,7 @@ export function porqueDiferente(m, saldoDoMes) {
   const por = (...p) => { if (partes.length) partes.push(', '); partes.push(...p); };
   if (positivo) {
     if (m.inicio < -0.005) por('já faltam ', v(m.inicio), ` ${antes}`);
+    if (m.atrasoMes > 0.005) por(v(m.atrasoMes), ' são de contas atrasadas de meses anteriores');
     if (m.metasMes > 0.005) por(v(m.metasMes), ' vão para metas');
     if (m.eventosMes > 0.005) por(v(m.eventosMes), ' estão separados para eventos');
     if (m.reservaMes > 0.005) por(v(m.reservaMes), ' ficam na reserva pessoal');
@@ -296,6 +301,7 @@ export function explicarMes(m) {
       else partes.push('saem ', v(contas), ' em contas');
       partes.push('.');
     } else partes.push(' Não há mais contas a pagar nem a receber neste mês.');
+    if (m.atrasoMes > 0) partes.push(' Dessas contas, ', v(m.atrasoMes), ' são de meses anteriores e ainda não foram pagos.');
     if (m.reservaMes > 0) partes.push(' Ficam reservados ', v(m.reservaMes), ' para o dia a dia (estimativa).');
     if (m.metasMes > 0) partes.push(' Vão para metas ', v(m.metasMes), '.');
     if (m.eventosMes > 0) partes.push(' Ficam separados ', v(m.eventosMes), ' para eventos marcados.');

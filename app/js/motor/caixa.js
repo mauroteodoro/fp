@@ -38,7 +38,7 @@ export function previsaoDiaria(dados, hoje = new Date(), { dias = 90 } = {}) {
         const quantos = diasEntre(de, ultimo) + 1;
         for (let k = 0; k < quantos; k++) por(new Date(m.ano, m.mes, de.getDate() + k), 'saidas', 'Reserva pessoal', l.valor / quantos, { reserva: true });
       } else if (l.meta) por(ultimo, 'saidas', l.descricao, l.valor, { meta: true });
-      else por(lerDataBR(l.vencimento) || inicio, 'saidas', l.descricao, l.valor, { fixa: l.fixa, presa: l.presa, ...(l.evento ? { evento: l.evento } : {}) });
+      else por(lerDataBR(l.vencimento) || inicio, 'saidas', l.descricao, l.valor, { fixa: l.fixa, presa: l.presa, ...(l.deAntes && { venceu: lerDataBR(l.vencimento) }), ...(l.evento ? { evento: l.evento } : {}) });
     }
   }
   let saldo = p.hoje.livre;
