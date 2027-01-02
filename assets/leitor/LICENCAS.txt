@@ -1,8 +1,9 @@
 Leitor de texto em foto, usado só no aparelho de quem lê uma nota (app/js/ui/leitor-nota.js).
 
-achar.onnx e ler.onnx: modelos PP-OCRv6 tiny do PaddleOCR, Apache License 2.0
+achar.onnx, ler.onnx (PP-OCRv6 tiny) e reler.onnx (PP-OCRv6 small): modelos do PaddleOCR, Apache License 2.0
 https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_det_onnx
 https://huggingface.co/PaddlePaddle/PP-OCRv6_tiny_rec_onnx
+https://huggingface.co/PaddlePaddle/PP-OCRv6_small_rec_onnx
 Modificados por tools/gerar-leitor.py: só as letras latinas e pesos em 16 bits. letras.json é a lista dessas letras.
 ONNX Runtime Web 1.31.1 (ort.wasm.bundle.min.mjs, ort-wasm-simd-threaded.wasm): MIT License, Copyright (c) Microsoft Corporation
 https://github.com/microsoft/onnxruntime

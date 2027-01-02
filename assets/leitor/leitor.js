@@ -1,5 +1,5 @@
-// O leitor de texto em foto, num processo à parte para a tela não travar. Dois modelos
-// pequenos do PaddleOCR (ver LICENCAS.txt): `achar` diz onde há texto; `ler` lê cada linha.
+// O leitor de texto em foto, num processo à parte para a tela não travar. Três modelos
+// do PaddleOCR (ver LICENCAS.txt): `achar` diz onde há texto; `ler` lê cada linha; `reler`, as duvidosas.
 // Entra: { id, pontos (RGBA), largura, altura }. Sai: { id, linhas: [{ t, conf, x0, x1, y, h, inc }] }
 // já na posição de leitura, mesmo com o papel torto, deitado ou de cabeça para baixo.
 import * as ort from './ort.wasm.bundle.min.mjs';
@@ -12,6 +12,8 @@ ort.env.logLevel = 'error';
 const pegar = async (nome, como) => { const r = await fetch(PASTA + nome); if (!r.ok) throw new Error(`${nome}: ${r.status}`); return r[como](); };
 const abrir = async (nome) => ort.InferenceSession.create(new Uint8Array(await pegar(nome, 'arrayBuffer')), { executionProviders: ['wasm'], enableMemPattern: false });
 const pronto = (async () => { const letras = await pegar('letras.json', 'json'); return { achar: await abrir('achar.onnx'), ler: await abrir('ler.onnx'), letras }; })();
+// o segundo leitor, maior e mais atento, só relê as linhas que o primeiro leu com dúvida; sem ele, vale a primeira leitura
+const atento = pronto.then(() => abrir('reler.onnx')).catch(() => null);
 pronto.then(() => postMessage({ pronto: true }), (e) => postMessage({ falhou: String(e) }));
 
 // ---------- A foto e as regiões dela ----------
@@ -133,9 +135,9 @@ function colar(caixas) {
 
 // ---------- Ler cada linha ----------
 
-async function ler(m, ns, r) {
+async function ler(m, ns, r, modelo = m.ler) {
   const l = Math.max(16, Math.min(2400, Math.round((48 * r.l) / r.a))), largura = Math.max(192, Math.ceil(l / 64) * 64);
-  const s = (await m.ler.run({ [m.ler.inputNames[0]]: recortar(ns, r, l, 48, { media: [0.5, 0.5, 0.5], desvio: [0.5, 0.5, 0.5], largura }) }))[m.ler.outputNames[0]];
+  const s = (await modelo.run({ [modelo.inputNames[0]]: recortar(ns, r, l, 48, { media: [0.5, 0.5, 0.5], desvio: [0.5, 0.5, 0.5], largura }) }))[modelo.outputNames[0]];
   const [, passos, n] = s.dims, p = s.data;
   let t = '', soma = 0, quantas = 0, antes = 0;
   for (let i = 0; i < passos; i++) {
@@ -158,7 +160,10 @@ function enquadrar(caixas, largura, altura) {
   return { x: x0 * cos - y0 * sen, y: x0 * sen + y0 * cos, cos, sen, l: Math.min(Math.hypot(largura, altura), Math.max(...us) + folga - x0), a: Math.min(Math.hypot(largura, altura), Math.max(...vs) + folga - y0) };
 }
 
-const LETRA = 24; // altura da linha em que o modelo acha melhor: maior, ele separa as palavras; menor, ele gruda as linhas
+const LETRA = 32; // altura da linha em que o modelo acha melhor: maior, ele separa as palavras; menor, ele gruda as linhas
+
+/** Linhas do rodapé que não entram no lançamento: não vale gastar tempo com elas. */
+const SEM_RELER = /consulte|protocolo|fazenda|tribut|autoriza[cç]|\d{4} \d{4} \d{4}|^[-=_. ]+$/i;
 
 async function lerFoto({ id, pontos, largura, altura }) {
   const m = await pronto, ns = niveis(pontos, largura, altura), inteira = { x: 0, y: 0, cos: 1, sen: 0, l: largura, a: altura };
@@ -183,8 +188,13 @@ async function lerFoto({ id, pontos, largura, altura }) {
   }
   // 4. linha por linha
   const linhas = [];
+  const maior = await atento;
   for (const [i, c] of caixas.entries()) {
-    const { t, certeza } = await ler(m, ns, dentroDe(reg, c));
+    let { t, certeza } = await ler(m, ns, dentroDe(reg, c));
+    if (maior && certeza < 0.97 && t.length > 1 && !SEM_RELER.test(t)) {
+      const outra = await ler(m, ns, dentroDe(reg, c), maior);
+      if (outra.certeza > Math.max(0.6, certeza - 0.1)) ({ t, certeza } = outra);
+    }
     if (t && certeza > 0.5) { const [x, y] = canto(c, c.l / 2, c.a / 2); linhas.push({ t, conf: Math.round(Math.max(0, Math.min(1, (certeza - 0.5) * 2)) * 100), x0: x - c.l / 2, x1: x + c.l / 2, y, h: c.a, inc: c.sen / c.cos }); }
     andar(0.25 + (0.75 * (i + 1)) / caixas.length);
   }

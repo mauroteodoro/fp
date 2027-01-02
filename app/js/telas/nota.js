@@ -15,7 +15,7 @@ import { FORMAS, contaDoCartao } from '../motor/cartoes.js';
 
 const NO_APARELHO = 'A leitura acontece no seu aparelho. A foto só fica guardada se você quiser.';
 const FALHAS = {
-  rede: ['O leitor ainda não está no aparelho', 'No primeiro uso ele é baixado, uns 6 MB. Confira a internet e tente de novo.'],
+  rede: ['O leitor ainda não está no aparelho', 'No primeiro uso ele é baixado, uns 12 MB. Confira a internet e tente de novo.'],
   formato: ['Não deu para abrir este arquivo', 'Use uma foto (JPG, PNG, HEIC) ou um PDF.'],
   senha: ['Este PDF tem senha', 'Salve uma cópia sem senha ou tire uma foto da nota.'],
   nada: ['Não consegui ler esta nota', 'Ponha o papel esticado num lugar claro, sem sombra, e enquadre só a nota. Se ela for comprida, tire duas fotos.'],
@@ -68,6 +68,7 @@ function conferencia(dados, n, { temArquivo, guardar, editando }) {
     <div class="duas">${moeda('desconto', n.desconto, 'Desconto')}${moeda('acrescimo', n.acrescimo, 'Taxa ou entrega')}</div>
     <section class="nota-total ${n.duvidas?.total && !editando ? 'nota-total--duvida' : ''}"><label><span>Total pago</span><div><small>R$</small><input name="total" inputmode="numeric" data-moeda value="${n.total ? formatarNumero(n.total) : ''}" placeholder="0,00" autocomplete="off" aria-label="Total pago"></div></label>
       <p data-soma role="status"></p></section>
+    ${n.voucher && !editando ? html`<p class="nota-aviso" data-voucher-aviso><b>${formatarMoeda(n.voucher)} foram pagos com voucher.</b> Se não saiu do seu bolso, desconte. <button type="button" class="sal-link" data-voucher>Descontar ${formatarMoeda(n.voucher)}</button></p>` : ''}
     ${pag?.soLer ? html`<p class="suave pequeno">A nota diz que foi no ${pag.texto.toLowerCase()}. Você escolhe o cartão no próximo passo.</p>` : ''}
     ${pag && !pag.soLer ? html`<label class="interruptor"><span><b>Paguei com ${pag.texto}</b><small>É o que está escrito na nota</small></span><input type="checkbox" name="pagamento"><i></i></label>` : ''}
     ${temArquivo ? html`<fieldset class="nota-guardar"><legend>Quer guardar a foto da nota?</legend><div class="segmento" role="radiogroup">${[['sim', 'Guardar'], ['nao', 'Só usar a leitura']].map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="guardar" value="${v}" ${guardar === v ? 'checked' : ''}><span>${t}</span></label>`)}</div>
@@ -121,6 +122,12 @@ function conferir(folha, dados, nota, arquivos, aoUsar, { editando = false, troc
       form.querySelector('[data-lista]').insertAdjacentHTML('beforeend', linhaItem().__html);
       form.querySelector('[data-lista]').lastElementChild.querySelector('input').focus();
       atualizar();
+    } else if (e.target.closest('[data-voucher]')) {
+      const el = form.elements;
+      el.desconto.value = formatarNumero(paraNumero(el.desconto.value || '0') + n.voucher);
+      el.total.value = formatarNumero(paraNumero(el.total.value || '0') - n.voucher);
+      form.querySelector('[data-voucher-aviso]').remove();
+      atualizar();
     } else if (e.target.closest('[data-ver-nota]')) {
       const [a] = arquivos, url = URL.createObjectURL(a);
       verComprovante({ url, nome: a.name || 'Nota', tipo: /pdf$/i.test(a.type || a.name) ? 'pdf' : 'imagem' });
@@ -144,15 +151,22 @@ function conferir(folha, dados, nota, arquivos, aoUsar, { editando = false, troc
 
 const VAZIA = { loja: '', data: '', hora: '', itens: [], total: null, desconto: 0, acrescimo: 0, chave: '', forma: '', final: '' };
 
+/** A foto aparece no quadro enquanto alguém lê: o aparelho ou a IA. */
+function mostrarNoQuadro(folha, arquivos) {
+  const papel = folha.corpo.querySelector('.nota-lendo__papel'), foto = arquivos.filter((a) => !/pdf$/i.test(a.type || a.name)).at(-1);
+  if (!papel || !foto) return () => {};
+  const url = URL.createObjectURL(foto);
+  papel.style.backgroundImage = `url("${url}")`;
+  return () => setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 const telaLendo = (passo, nota, barra = false) => html`${topoFolha('Lendo a nota')}
     <div class="nota-lendo" role="status"><div class="nota-lendo__papel" aria-hidden="true"><i></i></div><b data-passo>${passo}</b>${barra ? html`<div class="nota-lendo__barra"><i data-barra></i></div>` : ''}<p class="suave pequeno">${nota}</p></div>`;
 
 async function ler(folha, dados, arquivos, aoUsar, { trocar = false, guardar = '' } = {}) {
   folha[trocar ? 'trocar' : 'avancar'](telaLendo('Preparando o leitor…', NO_APARELHO, true));
   const quadro = folha.corpo.querySelector('.nota-lendo'), aqui = () => quadro.isConnected;
-  const papel = quadro.querySelector('.nota-lendo__papel');
-  let url = '';
-  if (!/pdf$/i.test(arquivos.at(-1).type || arquivos.at(-1).name)) { url = URL.createObjectURL(arquivos.at(-1)); papel.style.backgroundImage = `url("${url}")`; }
+  const tirarFoto = mostrarNoQuadro(folha, arquivos);
   let falha = '', n = null;
   try {
     n = await lerArquivosDaNota(arquivos, { aoAndar: (p) => { if (!aqui()) return; quadro.querySelector('[data-barra]').style.width = `${Math.round(p * 100)}%`; quadro.querySelector('[data-passo]').textContent = 'Lendo os itens…'; } });
@@ -160,7 +174,7 @@ async function ler(folha, dados, arquivos, aoUsar, { trocar = false, guardar = '
   } catch (e) {
     console.warn('Vard: nota não lida', e);
     falha = e.codigo === 'rede' || semInternet() ? 'rede' : e.codigo || 'nada';
-  } finally { if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  } finally { tirarFoto(); }
   if (!aqui()) return; // a pessoa voltou ou fechou enquanto lia
   if (falha !== 'rede' && falha !== 'formato' && falha !== 'senha' && podeIA(arquivos) && (falha || leituraRuim(n))) { pedirLicenca(folha, dados, falha ? null : n, arquivos, aoUsar, { guardar }); return; }
   if (!falha) { conferir(folha, dados, n, arquivos, aoUsar, { trocar: true, guardar }); return; }
@@ -183,9 +197,10 @@ function pedirLicenca(folha, dados, n, arquivos, aoUsar, { guardar }) {
   folha.corpo.querySelector('[data-nao-mandar]').addEventListener('click', seguir);
   folha.corpo.querySelector('[data-deixar]').addEventListener('click', async () => {
     folha.trocar(telaLendo('A IA está lendo a nota…', 'A foto foi só para esta leitura.'));
+    const tirarFoto = mostrarNoQuadro(folha, arquivos);
     const quadro = folha.corpo.querySelector('.nota-lendo');
     let lida = null;
-    try { lida = notaDaIA(await lerNotaPelaIA(await fotosParaIA(arquivos)), n || {}); } catch (e) { console.warn('Vard: nota pela IA', e?.code || e); }
+    try { lida = notaDaIA(await lerNotaPelaIA(await fotosParaIA(arquivos)), n || {}); } catch (e) { console.warn('Vard: nota pela IA', e?.code || e); } finally { tirarFoto(); }
     if (!quadro.isConnected) return;
     if (lida?.leu) { conferir(folha, dados, lida, arquivos, aoUsar, { trocar: true, guardar }); return; }
     avisar('A IA também não conseguiu ler.', 'erro');

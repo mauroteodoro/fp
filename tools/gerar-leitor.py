@@ -2,7 +2,8 @@
 
 Os originais são os do PaddleOCR, da página oficial no Hugging Face (Apache 2.0):
   PaddlePaddle/PP-OCRv6_tiny_det_onnx   acha onde há texto na foto
-  PaddlePaddle/PP-OCRv6_tiny_rec_onnx  lê cada linha
+  PaddlePaddle/PP-OCRv6_tiny_rec_onnx    lê cada linha (ler.onnx)
+  PaddlePaddle/PP-OCRv6_small_rec_onnx   relê as duvidosas: rodar com ele em outra pasta e copiar o ler.onnx como reler.onnx
 Aqui eles ficam bem menores: a saída de leitura perde os milhares de letras de outros
 alfabetos (o que também evita trocar um R por um ideograma parecido) e os pesos passam de
 32 para 16 bits. Uso: python gerar-leitor.py <det.onnx> <rec.onnx> <inference.yml do rec> assets/leitor

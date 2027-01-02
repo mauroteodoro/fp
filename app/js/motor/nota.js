@@ -65,14 +65,29 @@ export function lerQr(texto) {
 
 // ---------- Cabeçalho ----------
 
-const NAO_E_LOJA = /cnpj|cpf|\bie\b|insc|danfe|nfc-?e|nf-?e\b|documento|auxiliar|cupom|extrato|fiscal|\brua\b|\bav\b|avenida|rodovia|\bcep\b|telefone|\bfone\b|\btel\b|consumidor|bem.?vindo|volte sempre|via (?:do )?(?:cliente|estabelecimento)|pedido|mesa\b|comanda|emissao|\bdata\b|recibo|www\.|http|@|nao (?:e|tem) |\bitem\b|descri|codigo|^\W*$|recebemos|operador|caixa\b|^sat\b|homologa|visa|mastercard|\belo\b|credito|debito|secretaria|governo|consulta|eletronic|\bendereco\b|\bbairro\b|scanner|protocolo|autorizacao|^dados |^emitente|^numero/;
-const titulo = (t) => t.toLocaleLowerCase('pt-BR').replace(/(^|[\s/&.-])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('pt-BR')).replace(/ (De|Da|Do|Das|Dos|E|Com|Para|Em)(?= )/g, (x) => x.toLowerCase());
+const NAO_E_LOJA = /cnpj|cpf|\bie\b|insc|danfe|nfc-?e|nf-?e\b|documento|auxiliar|cupom|extrato|fiscal|\brua\b|\bav\b|avenida|rodovia|\bcep\b|telefone|\bfone\b|\btel\b|consumidor|bem.?vindo|volte sempre|via (?:do )?(?:cliente|estabelecimento)|pedido|mesa\b|comanda|emissao|\bdata\b|recibo|www\.|http|@|nao (?:e|tem) |\bitem\b|descri|codigo|^\W*$|recebemos|operador|caixa\b|^sat\b|homologa|visa|mastercard|\belo\b|credito|debito|secretaria|governo|consulta|eletronic|\bendereco\b|\bbairro\b|scanner|protocolo|autorizacao|^dados |^emitente|^entrega\b|^cliente\b|\bref:|preferencia|99 ?food|ifood|rappi|^camera$|voltar|^nfc?$|volte\b|^numero/;
+const titulo = (t) => t.toLocaleLowerCase('pt-BR').replace(/(^|[\s/&.(-])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('pt-BR')).replace(/ (De|Da|Do|Das|Dos|E|Com|Para|Em)(?= )/g, (x) => x.toLowerCase());
 
 export function limparLoja(t) {
   const s = String(t || '').replace(/^(?:\p{L}{1,2}\)|[^\p{L}\d])+|[^\p{L}\d.)]+$/gu, '').replace(/\b(?:CNPJ|CPF)\b.*$/i, '')
     .replace(/[\s,.-]*\b(?:LTDA|EIRELI|EPP|ME|MEI|S\s?[./]\s?A\.?|S\.A\.?|SA(?=\s*$)|LT(?=\s*$)|CIA)\b\.?(?:\s*[-.]?\s*(?:ME|EPP))?\.?/gi, '').replace(/\s{2,}/g, ' ').trim();
-  return s === s.toUpperCase() ? titulo(s) : s;
+  return s === s.toUpperCase() ? titulo(s).replace(/\p{L}{8,}/gu, palavraConhecida) : s;
 }
+/** Papel falhado: "Supermercadds" só pode ser Supermercados. */
+const RAMOS = ['Supermercados', 'Supermercado', 'Hipermercado', 'Mercearia', 'Drogaria', 'Restaurante', 'Lanchonete', 'Panificadora', 'Confeitaria', 'Hortifruti', 'Churrascaria', 'Distribuidora'];
+function palavraConhecida(p) {
+  const perto = RAMOS.map((r) => [letrasTrocadas(simples(p), simples(r)), r]).sort((a, b) => a[0] - b[0])[0];
+  return perto[0] <= 2 ? perto[1] : p;
+}
+
+/** Quantas letras é preciso trocar, pôr ou tirar para um texto virar o outro. */
+function letrasTrocadas(a, b) {
+  let ant = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const l = [i]; for (let j = 1; j <= b.length; j++) l[j] = Math.min(ant[j] + 1, l[j - 1] + 1, ant[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); ant = l; }
+  return ant[b.length];
+}
+/** Duas leituras da mesma linha do papel. */
+const parecidas = (a, b) => Math.min(a.length, b.length) >= 8 && Math.abs(a.length - b.length) <= 5 && letrasTrocadas(a, b) <= Math.max(a.length, b.length) * 0.25;
 
 function acharLoja(linhas, ateItem) {
   for (const l of linhas) {
@@ -83,12 +98,21 @@ function acharLoja(linhas, ateItem) {
   const fim = linhas.findIndex((l) => /^destinat/.test(simples(l.t)));
   const dito = linhas.slice(0, fim < 0 ? 0 : fim).map((l) => l.t.match(/^Nome(?: Fantasia| \/ Raz[ãa]o Social):\s*(.{3,})$/i)?.[1]).filter((x) => x && !/^(?:n[ãa]o informado|x+)$/i.test(x));
   if (dito.length) return { nome: limparLoja(dito.at(-1)), conf: 100 };
+  // comanda de entrega: "Loja: Nome"
+  const loja = linhas.find((l) => /^(?:loja|restaurante|estabelecimento)\s*:\s*\p{L}{3}/iu.test(l.t));
+  if (loja) return { nome: limparLoja(loja.t.replace(/^[^:]*:\s*/, '')), conf: loja.conf };
   const topo = linhas.slice(0, Math.min(linhas.length, ateItem > 0 ? ateItem : 12, 14));
   const serve = (l) => letras(l.t) >= 3 && letras(l.t) > l.t.replace(/\s/g, '').length * 0.55 && !NAO_E_LOJA.test(simples(l.t));
   const iCnpj = topo.findIndex((l) => /cnpj|\d{2}\.\d{3}\.\d{3}\/\d{4}/i.test(l.t));
   const antes = topo.slice(0, iCnpj < 0 ? topo.length : iCnpj).filter(serve);
   // a primeira linha costuma ser o nome da fachada; linha lida pela metade perde para a seguinte
-  const boa = antes.find((l) => l.conf >= 60 && letras(l.t) >= 4) || antes[0] || topo.slice(iCnpj + 1).find(serve);
+  const primeira = antes.find((l) => l.conf >= 60 && letras(l.t) >= 4) || antes[0] || topo.slice(iCnpj + 1).find(serve);
+  // a página da Fazenda no celular: antes do nome da loja há o relógio e os botões do navegador
+  const iTitulo = topo.findIndex((l) => /documento auxiliar/.test(simples(l.t)));
+  const boa = (iTitulo >= 0 && iTitulo < iCnpj && antes.find((l) => topo.indexOf(l) > iTitulo)) || primeira;
+  // o nome costuma se repetir no comprovante do cartão: vale a cópia mais nítida
+  const igual = boa && linhas.filter((l) => l !== boa && l.conf > boa.conf && parecidas(simples(l.t), simples(boa.t))).sort((a, b) => b.conf - a.conf)[0];
+  if (igual) return { nome: limparLoja(igual.t), conf: igual.conf };
   return boa ? { nome: limparLoja(boa.t), conf: boa.conf } : { nome: '', conf: 0 };
 }
 
@@ -131,13 +155,13 @@ const DESC_ITEM = /^(?:\W*(?:\d{1,3}\s+)?)(?:desc(?:onto)?s?\b)/;
 
 /** `aPartir`: a primeira linha depois dos itens; `taxas`: a primeira depois do último item lido. */
 function acharTotais(linhas, aPartir, taxas = aPartir) {
-  const r = { total: null, bruto: null, desconto: 0, acrescimo: 0, troco: 0, pago: null, conf: 0, linha: -1 };
+  const r = { total: null, bruto: null, desconto: 0, acrescimo: 0, troco: 0, pago: null, conf: 0, linha: -1, taxas: new Map() };
   let peso = 0;
   linhas.forEach((l, i) => {
     const s = simples(l.t);
     if (TRIBUTO.test(s) && !/total da nota|a pagar/.test(s)) return;
     let v = ultimoValor(l.t), conf = l.conf;
-    const rotulo = /total|a pagar|troco|descont|acresc|servico|entrega|frete|gorjeta|valor pago|valor da (?:compra|venda|nota)/.test(s);
+    const rotulo = /total|a pagar|troco|descont|acresc|servico|entrega|frete|gorjeta|^\W*taxa (?:de |adic|extra|embal|conven)|valor pago|valor da (?:compra|venda|nota)/.test(s);
     if (!rotulo) return;
     // o valor pode ter ido parar na linha de baixo
     if (v === null && linhas[i + 1] && letras(linhas[i + 1].t) < 4) { v = ultimoValor(linhas[i + 1].t); conf = Math.min(conf, linhas[i + 1].conf); }
@@ -146,7 +170,7 @@ function acharTotais(linhas, aPartir, taxas = aPartir) {
     if (/troco/.test(s)) r.troco = v;
     else if (/qtd|quantidade|itens|volumes/.test(s) && !/r\$|valor/.test(s)) return;
     else if (/a pagar|total da nota|total pago|total geral|total da (?:compra|conta)|valor da (?:compra|venda|nota)|total com servico/.test(s)) por(4);
-    else if (/descont/.test(s)) { if (i >= aPartir && !/total (?:bruto|liquido)/.test(s)) r.desconto = Math.max(r.desconto, v); else if (/liquido/.test(s)) por(3); } else if (/acresc|servico|gorjeta|entrega|frete/.test(s) && !/produtos|total dos servicos/.test(s)) { if (i >= taxas) r.acrescimo = Math.max(r.acrescimo, v); } else if (/sub ?-?total|total bruto|total dos? (?:produtos|itens)|valor dos produtos/.test(s)) { r.bruto = v; if (peso < 1) por(1); } else if (/valor total|total r?\$|^\W*total\b|total$/.test(s)) por(3);
+    else if (/descont/.test(s)) { if (i >= aPartir && !/total (?:bruto|liquido)/.test(s)) r.desconto = Math.max(r.desconto, v); else if (/liquido/.test(s)) por(3); } else if (/acresc|servico|gorjeta|entrega|frete|^\W*taxa (?:de |adic|extra|embal|conven)/.test(s) && !/produtos|total dos servicos/.test(s)) { if (i >= taxas) { r.acrescimo = Math.max(r.acrescimo, v); r.taxas.set(s.replace(/[^a-z ]/g, '').trim(), v); } } else if (/sub ?-?total|total bruto|total dos? (?:produtos|itens)|valor dos produtos/.test(s)) { r.bruto = v; if (peso < 1) por(1); } else if (/valor total|total r?\$|^\W*total\b|total$/.test(s)) por(3);
     else if (/valor pago/.test(s)) r.pago = v;
   });
   return r;
@@ -180,7 +204,7 @@ function contaDoItem(t) {
     // site da Fazenda: Qtde.:2 UN: UN Vl. Unit.: 3,49 Vl. Total 6,98
     re(`^(?<a>.*?)[QR][a-z]{1,4}\\.?\\s*:\\s*(?<q>${Q})(?:\\s0000)?[\\s(]*UN\\s*:?\\s*(?<u>${UN})?[\\s_]*V(?:[lI1]|alor)?[.,]?\\s*Unit\\.?\\s*:?\\s*(?:R\\$\\s*)?(?<p>\\d+(?:[.,]\\d{1,4})?)(?:\\s.*?(?<v>${V}))?\\s*$`),
     // 2 UN 9,99 19,98
-    re(`^(?<a>.*?)(?<![\\d.,])(?<q>${Q})\\s*(?<u>${UN})\\.?\\s+(?:R\\$\\s*)?(?<p>${P})\\s+(?:R\\$\\s*)?(?<v>${V})\\s*\\S{0,3}$`),
+    re(`^(?<a>.*?)(?<![\\d.,])(?<q>${Q})\\s*(?<u>${UN})\\.?(?:\\s*[:;%kK])?\\s+(?:R\\$\\s*)?(?<p>${P})\\s+(?:R\\$\\s*)?(?<v>${V})\\s*\\S{0,3}$`), // o x às vezes sai como dois pontos
   ];
   for (const j of jeitos) {
     const g = t.match(j)?.groups;
@@ -247,6 +271,11 @@ function acharItens(linhas) {
   const itens = [];
   let solto = null; // descrição à espera da linha com a conta
   let nfe = false, i = de, ultimo = -1;
+  const pedido = linhas.some((l) => /itens do pedido|^pedido\b|delivery/.test(simples(l.t)));
+  /** "2 Coca-cola Zero" embaixo do combo, sem preço: faz parte dele. */
+  const juntarAoCombo = () => {
+    if (pedido && solto && itens.length && /^\W*\d{1,2}\s*x?\s+\p{L}{3}/iu.test(solto.t)) itens.at(-1).nome = `${itens.at(-1).nome} + ${nomeDoItem(solto.t).toLocaleLowerCase('pt-BR')}`.slice(0, 80);
+  };
   const por = (x, conf) => {
     if (/^(?:gorjeta|taxa de)/.test(simples(x.nome)) && x.preco === 1) Object.assign(x, { qtd: 1, preco: x.valor }); // 44,07 x 1,00
     const valor = x.valor ?? null;
@@ -293,6 +322,7 @@ function acharItens(linhas) {
         const q = Number(m[1]) || 0;
         // número na frente que só conta as linhas não é quantidade
         const contador = q === itens.length + 1;
+        juntarAoCombo();
         por({ nome: nomeDoItem(m[2]), qtd: q && !contador ? q : 1, preco: null, valor: v }, conf);
         if (contador && q > 1) itens.at(-1).duvida ||= itens.some((x) => x.qtd > 1);
         continue;
@@ -303,6 +333,7 @@ function acharItens(linhas) {
       solto = solto && !/^\d{1,3}\s/.test(t) && solto.t.length < 50 ? { t: `${solto.t} ${t}`, conf: Math.min(solto.conf, conf) } : { t, conf };
     } else if (v !== null && solto) por({ nome: nomeDoItem(solto.t), qtd: 1, valor: v }, Math.min(conf, solto.conf));
   }
+  juntarAoCombo();
   return { itens: itens.filter((x) => (x.nome || x.valor !== null) && !(x.duvida && !x.valor && x.valor !== null)), de: semCabeca ? -1 : cab >= 0 ? cab : de, ate: itens.length ? i : 0, depois: ultimo + 1 };
 }
 
@@ -321,6 +352,9 @@ export function lerNota(linhas, { qr = '', hoje = new Date() } = {}) {
   const doQr = qr ? lerQr(qr) : null;
   const { itens, de, ate, depois } = acharItens(ls);
   const tot = acharTotais(ls, ate, depois);
+  // taxa de entrega, taxa adicional, embalagem: somadas, se é a soma que fecha a conta
+  const somaDe = (x) => x.reduce((a, v) => a + cent(v), 0), todas = somaDe([...tot.taxas.values()]);
+  if (tot.taxas.size > 1 && somaDe(itens.map((x) => x.valor)) - cent(tot.desconto) + todas === cent(tot.total)) tot.acrescimo = todas / 100;
   // campos do quadro de impostos da NF-e: os valores ficam na linha de baixo, na mesma ordem
   const iNota = ls.findIndex((l) => /total da nota/.test(simples(l.t)));
   if (iNota >= 0 && ultimoValor(ls[iNota].t) === null && ls[iNota + 1]) {
@@ -346,11 +380,15 @@ export function lerNota(linhas, { qr = '', hoje = new Date() } = {}) {
   const noCartao = ls.slice(ate).filter((l) => /^\W*(?:cartao|pix|debito|credito)\b/.test(simples(l.t))).map((l) => ultimoValor(l.t)).filter((v) => v > 0);
   let duvidoso = false;
   if (noCartao.length === 1) { duvidoso = total === null || cent(total) !== cent(noCartao[0]); total ??= noCartao[0]; }
+  // parte paga com cupom do aplicativo: só avisa, porque um vale também pode ser dinheiro da pessoa
+  const pagos = ls.slice(ate).filter((l) => /\(?pago\)?\s*(?:r\$)?\s*\d/.test(simples(l.t)) && !/valor|total|troco/.test(simples(l.t))).map((l) => ({ v: ultimoValor(l.t), cupom: /voucher|cupom|cashback/.test(simples(l.t)) }));
+  const comCupom = somaDe(pagos.filter((p) => p.cupom).map((p) => p.v));
+  const voucher = comCupom && comCupom < cent(total) && somaDe(pagos.map((p) => p.v)) === cent(total) ? comCupom / 100 : 0;
   const totalDoQr = doQr?.total ?? null;
   const data = doQr?.data || quando?.data || '';
   return {
     loja: loja.nome, data, hora: doQr?.hora || quando?.hora || '', itens,
-    total: totalDoQr ?? total, desconto: tot.desconto || 0, acrescimo: tot.acrescimo || 0, troco: tot.troco || 0,
+    total: totalDoQr ?? total, desconto: tot.desconto || 0, acrescimo: tot.acrescimo || 0, troco: tot.troco || 0, voucher,
     ...acharPagamento(ls.slice(ate)), chave,
     duvidas: { loja: !loja.nome || loja.conf < 65, data: !data || (!doQr?.data && (quando?.conf ?? 0) < 65), total: totalDoQr === null && (total === null || duvidoso || tot.conf < 65) },
     leu: !!(itens.length || (totalDoQr ?? total)),
@@ -374,7 +412,7 @@ export function notaDaIA(r, antes = {}) {
   const total = r?.total ?? antes.total ?? null;
   return {
     loja: limparLoja(r?.loja) || antes.loja || '', data, hora: r?.hora || antes.hora || '', itens, total,
-    desconto: Math.abs(r?.desconto || 0), acrescimo: Math.abs(r?.acrescimo || 0), troco: 0, forma: r?.forma || antes.forma || '', final: r?.final || antes.final || '', chave: antes.chave || '',
+    desconto: Math.abs(r?.desconto || 0), acrescimo: Math.abs(r?.acrescimo || 0), troco: 0, voucher: antes.voucher || 0, forma: r?.forma || antes.forma || '', final: r?.final || antes.final || '', chave: antes.chave || '',
     duvidas: { loja: !r?.loja, data: !lerData(r?.data), total: r?.total === null || r?.total === undefined }, leu: !!(itens.length || total), pelaIA: true,
   };
 }
