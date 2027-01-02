@@ -1,6 +1,6 @@
 // A Content-Security-Policy do app: de onde pode vir código, dado e janela. Vai no
 // _headers da publicação (tools/publicar.mjs). Serviço novo de fora entra aqui,
-// senão o navegador bloqueia. O 'wasm-unsafe-eval' é do leitor de notas (assets/ocr): libera
+// senão o navegador bloqueia. O 'wasm-unsafe-eval' é do leitor de notas (assets/leitor): libera
 // só WebAssembly, não o eval de texto. Teste: tests/navegador/csp.cjs.
 import { createHash } from 'node:crypto';
 

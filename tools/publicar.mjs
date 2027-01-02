@@ -69,7 +69,7 @@ fs.writeFileSync(para('app/index.html'), pagina.replace('<title>', `<meta name="
 
 // o que o app/sw.js deixa no aparelho para abrir sem internet: cada arquivo com a sua soma
 // (o que não mudou não é baixado de novo; os logos das ações, as artes dos potes e os leitores de PDF e de nota vêm só quando são usados) e as bibliotecas que o main.js importa
-const daVersao = todos(saida).filter((f) => doApp(f) && !/(^|\/)(sw\.js|index\.html|robots\.txt)$|app\/(conta|marca\/inicio)\/|^assets\/(acoes|pdf|ocr|potes)\//.test(path.relative(saida, f)));
+const daVersao = todos(saida).filter((f) => doApp(f) && !/(^|\/)(sw\.js|index\.html|robots\.txt)$|app\/(conta|marca\/inicio)\/|^assets\/(acoes|pdf|leitor|potes)\//.test(path.relative(saida, f)));
 const bibliotecas = [...new Set(fs.readFileSync(para('app/js/main.js'), 'utf8').match(/https:\/\/www\.gstatic\.com\/firebasejs\/[\w./-]+\.js/g))];
 if (bibliotecas.length !== 3) throw new Error(`esperava 3 bibliotecas do Firebase, achei ${bibliotecas.length}`);
 fs.writeFileSync(para('app/arquivos.json'), JSON.stringify({

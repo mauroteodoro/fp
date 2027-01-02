@@ -1,6 +1,6 @@
-// Foto da nota: lê de verdade no aparelho (assets/ocr) notas inventadas, desenhadas na hora.
+// Foto da nota: lê de verdade no aparelho (assets/leitor) notas inventadas, desenhadas na hora.
 // Confere itens e total, soma que não bate, licença antes da IA, foto guardada ou não, busca
-// pelo item, PDF e gasto de grupo. Data fixa: 21/12/2026. CASO=mercado|difere|pdf|ia|grupo|assistente roda um só.
+// pelo item, PDF e gasto de grupo. Data fixa: 21/12/2026. CASO=deitado|mercado|difere|pdf|ia|entrega|grupo|assistente roda um só.
 // Uso: node tests/navegador/nota.cjs <pasta-de-saida>
 const { preparar } = require('./comum.cjs');
 
@@ -26,6 +26,24 @@ VALOR A PAGAR R$           80,00
 PIX                        80,00
 ------------------------------------------
 20/12/2026 18:42:10`;
+const ENTREGA = `PEDIDO N 10
+99FOOD N 200
+20/12/2026 21:00
+ITENS DO PEDIDO
+------------------------------------------
+2 COMB CRISPY                    R$ 171,00
+  2 COCA-COLA ZERO
+------------------------------------------
+Subtotal                         R$ 171,00
+Taxa de entrega                  R$  11,99
+Taxa adicional                   R$   5,34
+Desconto                        -R$  69,62
+Total                            R$ 118,71
+------------------------------------------
+FORMAS DE PAGAMENTO
+99Food Voucher (PAGO)            R$  22,50
+99Food (PAGO)                    R$  96,21
+Loja: ARTES BURGER`;
 const PAPELARIA = `KALUNGA
 CNPJ 00.000.000/0001-00
 NOTA DE TESTE - SEM VALOR FISCAL
@@ -64,7 +82,7 @@ const ML = `<body style="font:13px Arial;padding:40px"><h3>DANFE - Documento Aux
   };
   const pdf = async (corpo) => { const pg = await oficina.ctx.newPage(); await pg.setContent(corpo); const buffer = await pg.pdf({ format: 'A4' }); await pg.close(); return { name: 'nota.pdf', mimeType: 'application/pdf', buffer }; };
   const enviadas = [];
-  const rotas = (resposta) => (ctx) => ctx.route('**/nota', async (r) => { enviadas.push(r.request().postDataJSON().fotos); await r.fulfill({ json: { nota: resposta } }); });
+  const rotas = (resposta) => (ctx) => ctx.route('**/nota', async (r) => { enviadas.push(r.request().postDataJSON().fotos); await new Promise((ok) => { setTimeout(ok, 900); }); await r.fulfill({ json: { nota: resposta } }); });
 
   const novoGasto = async (pg) => { await pg.locator('[data-novo-global]:visible').first().click(); await pg.waitForSelector('.folha [data-nota]'); await pg.waitForTimeout(450); };
   const mandar = async (pg, arquivo) => { const [s] = await Promise.all([pg.waitForEvent('filechooser'), pg.click('.folha [data-nota=camera]')]); await s.setFiles(arquivo); };
@@ -73,6 +91,15 @@ const ML = `<body style="font:13px Arial;padding:40px"><h3>DANFE - Documento Aux
   const usar = async (pg, guardar) => { await pg.click(`.nota-guardar label:has([value=${guardar}])`); await pg.click('.nota-conf [type=submit]'); await pg.waitForSelector('.folha [data-itens-nota] .nota-itens'); };
   const salvar = async (pg) => { await t.comoPagou(pg); if (!await pg.inputValue('.folha [name=categoria]')) await pg.selectOption('.folha [name=categoria]', { index: 1 }); await pg.click('.folha [data-form=lancamento] [type=submit]'); await pg.waitForTimeout(600); const mesmo = pg.locator('.folha [data-lancar]'); if (await mesmo.count()) await mesmo.click(); await pg.waitForSelector('.folha', { state: 'detached' }).catch(async (e) => { await print(pg, 'nao-salvou'); throw e; }); };
   const gravado = (pg) => pg.evaluate(() => window.__gravacoes.map((g) => g[2]).filter((d) => d?.itens?.length && d.valor).at(-1));
+
+  // foto como a do celular: papel longe, deitado, com sombra, em perspectiva e ondulado (cupom inventado)
+  if (um('deitado')) {
+    const { ctx, pg } = await abrir({ tela: 'extrato' });
+    await novoGasto(pg); await mandar(pg, require('path').join(__dirname, 'fotos/cupom-deitado.jpg')); await conf(pg); await pg.waitForTimeout(300);
+    conferir((await itens(pg)).map((x) => x.split('|')[2]).join(';') === '72,17;190,62;2,93;15,12;5,06;38,06;26,64;39,75;16,54;44,16', `deitado: itens ${(await itens(pg)).join(';')}`);
+    conferir(await pg.inputValue('.nota-conf [name=total]') === '451,05' && await pg.inputValue('.nota-conf [name=data]') === '2026-12-02' && /Bate com o total/.test(await texto(pg, '[data-soma]')), 'deitado: total ou data');
+    await print(pg, 'deitado'); await ctx.close();
+  }
 
   if (um('mercado')) for (const [tema, largura] of [['claro', 390], ['escuro', 1280]]) {
     const n = `mercado-${tema}-${largura}`, { ctx, pg } = await abrir({ tema, largura, tela: 'extrato', altura: largura > 800 ? 900 : 844 });
@@ -146,10 +173,24 @@ const ML = `<body style="font:13px Arial;padding:40px"><h3>DANFE - Documento Aux
     const { ctx, pg } = await abrir({ rotas: rotas(lida) });
     await novoGasto(pg); await mandar(pg, await foto(MERCADO, 7));
     await pg.waitForSelector('[data-deixar]', { timeout: 90000 }); conferir(!enviadas.length, 'ia: saiu antes do toque');
-    await print(pg, 'ia-1-licenca'); await pg.click('[data-deixar]'); await conf(pg);
+    await print(pg, 'ia-1-licenca'); await pg.click('[data-deixar]');
+    await pg.waitForSelector('.nota-lendo__papel'); await pg.waitForTimeout(300);
+    conferir(await pg.$eval('.nota-lendo__papel', async (e) => { const u = e.style.backgroundImage.slice(5, -2); if (!u) return false; const i = new Image(); i.src = u; await i.decode().catch(() => {}); return i.naturalWidth > 100; }), 'ia: o quadro ficou vazio enquanto a IA lia');
+    await print(pg, 'ia-1b-lendo'); await conf(pg);
     conferir(enviadas.length === 1 && enviadas[0].length === 1 && enviadas[0][0].startsWith('data:image/jpeg;base64,/9j/'), 'ia: a foto enviada');
     conferir(await pg.locator('.nota-item--duvida').count() === 1, 'ia: a conta que não fecha devia vir marcada');
     await print(pg, 'ia-2-conferencia'); await ctx.close();
+  }
+
+  if (um('entrega')) { // comanda de entrega: taxas, desconto e voucher, que só sai do total se a pessoa tocar
+    const { ctx, pg } = await abrir();
+    await novoGasto(pg); await mandar(pg, await foto(ENTREGA)); await conf(pg); await pg.waitForTimeout(300);
+    const campos = () => pg.$$eval('.nota-conf [name=loja], .nota-conf [name=desconto], .nota-conf [name=acrescimo], .nota-conf [name=total]', (els) => els.map((e) => e.value).join('|'));
+    conferir(await campos() === 'Artes Burger|69,62|17,33|118,71', `entrega: ${await campos()}`);
+    conferir((await itens(pg)).join(';') === 'Comb crispy + 2 coca-cola zero|2|171,00' && /Bate com o total/.test(await texto(pg, '[data-soma]')), `entrega: itens ${(await itens(pg)).join(';')}`);
+    await pg.locator('[data-voucher]').scrollIntoViewIfNeeded(); await semVazar(pg, '.folha', 'entrega'); await print(pg, 'entrega'); await pg.click('[data-voucher]'); await pg.waitForTimeout(200);
+    conferir(await campos() === 'Artes Burger|92,12|17,33|96,21' && /Bate com o total/.test(await texto(pg, '[data-soma]')), `entrega sem o voucher: ${await campos()}`);
+    await ctx.close();
   }
 
   if (um('assistente')) {

@@ -227,3 +227,35 @@ test('a leitura da IA passa pela mesma desconfiança, e só é oferecida quando 
   assert.equal(leituraRuim({ leu: true, total: 10, desconto: 0, acrescimo: 0, itens: [{ nome: 'A', valor: 10, qtd: 1 }] }), false);
   assert.equal(notaDaIA({ itens: [], total: null }).leu, false);
 });
+
+test('papel curvado: o preço que caiu na linha vizinha volta para o item, e a coluna inteira sobe junto', () => {
+  const torta = ['MERCADO X', 'CNPJ 00.000.000/0001-00', '001 7891 ARROZ 5KG', '2 UN X 10,00', '002 7892 PA0 FRANCES 20,00', '1 UN X 7,50', '003 7893 CAFE 500G 7,50', '3 UN X 5,00', '-------- 15,00',
+    'QTD. TOTAL DE ITENS', 'VALOR TOTAL R$ 3', 'DESCONTO R$ 42,50', 'VALOR A PAGAR R$ 2,50', '40,00', 'PIX'];
+  const n = lerNota(torta, { hoje: new Date(2027, 0, 2) });
+  assert.deepEqual(n.itens.map((x) => [x.nome, x.valor]), [['Arroz 5kg', 20], ['Pao frances', 7.5], ['Cafe 500g', 15]]);
+  assert.equal(n.total, 40);
+  assert.equal(n.desconto, 2.5);
+  assert.equal(conferirNota(n).tipo, 'certo');
+});
+
+test('comanda de entrega: loja no rodapé, taxas somadas, desconto, combo com a bebida e voucher à parte', () => {
+  const n = lerNota(['Pedido No 10', '99Food No 200', '01/01/2027 21:00', 'ENTREGA', 'Cliente: Fulana', 'ITENS DO PEDIDO', '2 Comb Crispy R$ 171,00', '2 Coca-cola Zero', 'Subtotal R$ 171,00', 'Taxa de entrega R$ 11,99', 'Taxa adicional R$ 5,34',
+    'Desconto -R$69,62', 'Total R$ 118,71', 'FORMAS DE PAGAMENTO', '99Food Voucher (PAG0) R$ 22,50', '99Food (PAG0) R$ 96,21', 'PAGO ONLINE', 'Loja: Artes burger'], { hoje: new Date(2027, 0, 2) });
+  assert.equal(n.loja, 'Artes burger');
+  assert.deepEqual(n.itens.map((x) => [x.nome, x.qtd, x.valor]), [['Comb Crispy + 2 coca-cola zero', 2, 171]]);
+  assert.deepEqual([n.desconto, n.acrescimo, n.total, n.voucher], [69.62, 17.33, 118.71, 22.5]);
+  assert.equal(conferirNota(n).tipo, 'certo');
+});
+
+test('cupom com impressão falhada: o x que sumiu e o nome da loja', () => {
+  const n = lerNota(['CENTRO SUPERNERCADDS (VILA C.)', 'CNPJ:00.000.000/0001-00', '# I COD I DESC I QTD I UN I VL UN R$ I VL TOTAL R$', '001 169355 SUCO PESSEG0 1 UN : 4,29 4.29', '002 141949 AGUA DE COC 1 UN x 12,99 12,99', 'Valor a pagar R$ 17,28', 'Cartao debito 17,28']);
+  assert.equal(n.loja, 'Centro Supermercados (Vila C.)');
+  assert.deepEqual(n.itens.map((x) => [x.nome, x.valor]), [['Suco pessego', 4.29], ['Agua de coc', 12.99]]);
+  assert.equal(conferirNota(n).tipo, 'certo');
+});
+
+test('página da Fazenda no celular: o relógio e o botão do navegador não viram loja', () => {
+  const n = lerNota(['00:55 64', 'Câmera', 'DOCUMENTO AUXILIAR DA NOTA FISCAL DE CONSUMIDOR', 'ELETRÔNICA', 'MERCEARIA JARDIM LT', 'CNPJ:00.000.000/0001-00', 'SORVETE NAPOL (Código: 156849) VI. Total', 'Qtde.:1 UN: UN VI. Unit.: 25,99 25,99', 'Valor a pagar R$: 25,99']);
+  assert.equal(n.loja, 'Mercearia Jardim');
+  assert.equal(n.total, 25.99);
+});
