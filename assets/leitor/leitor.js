@@ -179,7 +179,7 @@ async function lerFoto({ id, pontos, largura, altura }) {
   andar(0.08);
   // 2. de perto, só o papel
   let reg = enquadrar(vistas, largura, altura);
-  const perto = Math.min(1.5, LETRA / mediana(vistas.map((c) => [c.a, c.l])), Math.sqrt(2.2e6 / (reg.l * reg.a)), 2880 / Math.max(reg.l, reg.a));
+  const perto = Math.min(2.2, LETRA / mediana(vistas.map((c) => [c.a, c.l])), Math.sqrt(2.2e6 / (reg.l * reg.a)), 2880 / Math.max(reg.l, reg.a));
   let caixas = colar(await achar(m, ns, reg, reg.l * perto, reg.a * perto));
   andar(0.2);
   // 3. de cabeça para baixo? as linhas mais compridas dizem

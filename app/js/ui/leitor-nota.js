@@ -159,7 +159,7 @@ export async function fotosParaIA(arquivos) {
   const telas = [];
   for (const arq of arquivos.slice(0, 2)) telas.push(...(ehPdf(arq) ? await paginasComoImagem(new Uint8Array(await arq.arrayBuffer()), { ate: 2, lado: 1600 }) : [await abrirImagem(arq)]));
   return telas.slice(0, 2).map((c) => {
-    const e = Math.min(1, 1600 / Math.max(c.width, c.height)), m = tela(c.width * e, c.height * e);
+    const e = Math.min(2, 1600 / Math.max(c.width, c.height)), m = tela(c.width * e, c.height * e); // foto pequena vai ampliada
     m.getContext('2d').drawImage(c, 0, 0, m.width, m.height);
     const url = m.toDataURL('image/jpeg', 0.8);
     soltar(m); soltar(c);
