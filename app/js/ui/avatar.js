@@ -1,8 +1,7 @@
 // Foto da pessoa num círculo: a que ela escolheu, a da conta Google ou as iniciais.
 // Se a imagem não abrir, sobram as iniciais.
-import { html, montar } from './dom.js';
-import { icone } from './icones.js';
-import { fecharDeLado } from './lado.js';
+import { html } from './dom.js';
+import { abrirVisor } from './visor.js';
 
 const iniciais = (nome) => {
   const p = String(nome || '').trim().split(/\s+/).filter(Boolean);
@@ -16,32 +15,13 @@ export function avatar(dados, classe = '') {
   return html`<span class="avatar ${classe}" aria-hidden="true"><span>${iniciais(nomeDaPessoa(dados))}</span>${foto ? html`<img src="${foto}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}</span>`;
 }
 
-/** A foto em tela cheia; fecha com um toque em qualquer lugar ou com Esc. */
+/** A foto em tela cheia, com o nome embaixo e zoom. */
 export function verFoto(dados) {
   const foto = fotoDaPessoa(dados);
   if (!foto) return;
-  const antes = document.activeElement;
-  const el = document.createElement('div');
-  el.className = 'visor visor--foto';
-  for (const [k, v] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'Sua foto']]) el.setAttribute(k, v);
-  montar(el, html`<button type="button" class="botao-ic visor__fechar" aria-label="Fechar">${icone('fechar', 20)}</button>
-    <div class="visor__meio"><img alt="Sua foto" referrerpolicy="no-referrer"></div>`);
-  const img = el.querySelector('img');
   // a do Google vem pequena: pede a maior e, se não vier, fica com a de sempre
-  img.onerror = () => { img.onerror = null; img.src = foto; };
-  img.src = foto.replace(/^(https:\/\/[^/]+\.googleusercontent\.com\/.*=s)\d+(-c)?$/, '$1512$2');
-  const fechar = () => {
-    document.removeEventListener('keydown', tecla, true);
-    el.classList.add('saindo');
-    setTimeout(() => el.remove(), 200);
-    if (antes?.isConnected) antes.focus({ preventScroll: true });
-  };
-  const tecla = (e) => { if (e.key === 'Escape') { e.stopPropagation(); fechar(); } else if (e.key === 'Tab') e.preventDefault(); };
-  el.addEventListener('click', fechar);
-  fecharDeLado(el, el.querySelector('.visor__meio'), fechar);
-  document.addEventListener('keydown', tecla, true);
-  document.body.append(el);
-  el.querySelector('button').focus({ preventScroll: true });
+  const src = foto.replace(/^(https:\/\/[^/]+\.googleusercontent\.com\/.*=s)\d+(-c)?$/, '$1512$2');
+  abrirVisor([{ nome: nomeDaPessoa(dados) || 'Sua foto', detalhe: 'Foto do perfil', abrir: () => ({ src, reserva: foto, original: false }) }], { rotulo: 'Sua foto', classe: 'visor--foto' });
 }
 
 /** Corta a imagem num quadrado pequeno (JPEG), leve o bastante para ir junto do Perfil. */

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { documentos, filtrarDocumentos } from '../../app/js/motor/documentos.js';
+import { documentos, filtrarDocumentos, legendaDoDocumento } from '../../app/js/motor/documentos.js';
 
 test('junta os anexos, adivinha o tipo e não repete o mesmo arquivo', () => {
   const a = (url, nome) => ({ url, nome, tipo: 'imagem' });
@@ -12,4 +12,11 @@ test('junta os anexos, adivinha o tipo e não repete o mesmo arquivo', () => {
   const d = documentos(l);
   assert.deepEqual(d.map((x) => x.tipo).sort(), ['comprovante', 'garantia', 'nota']);
   assert.equal(filtrarDocumentos(d, { texto: 'gelad', tipo: 'nota' }).length, 1);
+});
+
+test('a legenda diz de onde é, o tipo, a data e o valor, e nunca fica vazia', () => {
+  const foto = { url: 'u', nome: 'IMG_1.jpg', tipo: 'imagem' };
+  assert.deepEqual(legendaDoDocumento(foto, { descricao: 'Mercado', dataLancamento: '01/12/2026', valor: '50.00' }), { nome: 'Mercado', detalhe: 'Comprovante · 01/12/2026 · R$\u00a050,00' });
+  assert.deepEqual(legendaDoDocumento(foto, { descricao: '', valor: '' }), { nome: 'Comprovante', detalhe: '' });
+  assert.equal(legendaDoDocumento(foto).nome, 'Comprovante');
 });

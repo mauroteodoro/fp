@@ -2,8 +2,8 @@
 // num lugar só, com tipo, data e o lançamento de onde vieram.
 import { anexosDoDoc } from './anexos.js';
 import { semAcento } from './busca.js';
-import { lerDataBR } from './datas.js';
-import { paraNumero } from './dinheiro.js';
+import { dataBR, lerDataBR } from './datas.js';
+import { formatarMoeda, paraNumero } from './dinheiro.js';
 
 export const TIPOS_DE_DOC = { nota: 'Notas', garantia: 'Garantias', contrato: 'Contratos', boleto: 'Boletos', comprovante: 'Comprovantes' };
 
@@ -17,14 +17,22 @@ export function tipoDoDocumento(anexo, l) {
   return 'comprovante';
 }
 
+const quando = (l) => lerDataBR(l.dataLancamento || l.vencimento || l.vencimentoOriginal);
+
+/** O que aparece embaixo do documento aberto: de onde ele é, o tipo, a data e o valor. */
+export function legendaDoDocumento(anexo, l = {}) {
+  const tipo = TIPOS_DE_DOC[tipoDoDocumento(anexo, l)].replace(/s$/, ''), data = quando(l), valor = paraNumero(l.valor || 0);
+  return { nome: l.descricao || tipo, detalhe: [l.descricao && tipo, data && dataBR(data), valor > 0 && formatarMoeda(valor)].filter(Boolean).join(' · ') };
+}
+
 /** Do mais novo para o mais antigo; o mesmo arquivo em várias parcelas aparece uma vez. */
 export function documentos(lancamentos = []) {
   const vistos = new Map();
   for (const l of lancamentos) {
     for (const a of anexosDoDoc(l)) {
       if (!a.url || vistos.has(a.url)) continue;
-      const data = lerDataBR(l.dataLancamento || l.vencimento || l.vencimentoOriginal);
-      vistos.set(a.url, { anexo: a, tipo: tipoDoDocumento(a, l), data, de: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), categoria: l.categoria || '' });
+      const data = quando(l);
+      vistos.set(a.url, { anexo: a, tipo: tipoDoDocumento(a, l), data, de: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), categoria: l.categoria || '', legenda: legendaDoDocumento(a, l) });
     }
   }
   return [...vistos.values()].sort((a, b) => (b.data || 0) - (a.data || 0));

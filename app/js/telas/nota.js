@@ -4,7 +4,7 @@ import { html, montar, avisar } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
 import { topoFolha } from '../ui/campos.js';
 import { escolherNota } from '../ui/arquivos.js';
-import { verComprovante } from '../ui/comprovantes.js';
+import { verDocumentos } from '../ui/comprovantes.js';
 import { semInternet } from '../ui/rede.js';
 import { lerArquivosDaNota, fotosParaIA } from '../ui/leitor-nota.js';
 import { iaLigada, voltaDaIA, quantoResta, lerNotaPelaIA } from '../dados/ia.js';
@@ -129,9 +129,9 @@ function conferir(folha, dados, nota, arquivos, aoUsar, { editando = false, troc
       form.querySelector('[data-voucher-aviso]').remove();
       atualizar();
     } else if (e.target.closest('[data-ver-nota]')) {
-      const [a] = arquivos, url = URL.createObjectURL(a);
-      verComprovante({ url, nome: a.name || 'Nota', tipo: /pdf$/i.test(a.type || a.name) ? 'pdf' : 'imagem' });
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      const agora = lerConferencia(form, n), nome = agora.loja || 'Nota';
+      const detalhe = [agora.loja && 'Nota', agora.data, agora.total && formatarMoeda(agora.total)].filter(Boolean).join(' · ');
+      verDocumentos(arquivos.map((a) => ({ anexo: { arquivo: a, tipo: /pdf$/i.test(a.type || a.name) ? 'pdf' : 'imagem' }, nome, detalhe })));
     } else if (e.target.closest('[data-outra-foto]')) {
       escolherNota((mais) => ler(folha, dados, [...arquivos, ...mais], aoUsar, { trocar: true, guardar: form.elements.guardar?.value || '' }), 'arquivo');
     }

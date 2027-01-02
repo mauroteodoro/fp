@@ -1,5 +1,5 @@
 // Arrastar para a direita volta: a parte que as janelas dividem (ui/folha.js, ui/opcoes.js,
-// ui/calculadora.js e as fotos em tela cheia). As telas têm o gesto delas em ui/deslizar.js.
+// ui/calculadora.js e as imagens em ui/visor.js). As telas têm o gesto delas em ui/deslizar.js.
 
 /** Na beirada, o gesto é sempre de voltar, mesmo em cima de uma fila que rola de lado. */
 export const BEIRA = 28;
