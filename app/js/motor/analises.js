@@ -92,6 +92,59 @@ function respostaLado(dados, ps, { hoje, filtro, medida }) {
   return juntar(`${{ gasto: 'Gastos', ganho: 'Entradas', sobra: 'Sobra' }[m]}${comFiltro(filtro)}:`, ...linhas.map(({ p, v }) => `• ${maiuscula(p.nome.replace(/^(em|no|na) /, ''))}: ${dinheiro(v[m])}${v.futuro ? ' (previsto)' : ''}`), `O maior foi ${ordem[0].p.nome.replace(/^(em|no|na) /, '')}; o menor, ${ordem.at(-1).p.nome.replace(/^(em|no|na) /, '')}.`);
 }
 
+// ---------- Somar, deixar de fora e acima de um valor ----------
+
+const SEM = 'sem contar|sem considerar|sem incluir|sem|tirando|exceto|fora(?! de)|descontando|excluindo|menos';
+const ENFEITE = '(?:me diz |me diga |me fala |quero saber |mano |cara |oi |entao )*';
+const GASTEI = '(?:quanto (?:eu )?(?:gastei|paguei|saiu|foi|deu)|(?:total|soma|gastos?|despesas?)(?: de gastos?)?)';
+const RE_RECORTE_SEM = new RegExp(`^${ENFEITE}${GASTEI} (?:tudo )?(?:${SEM}) (?:com )?(.+)$`);
+const RE_RECORTE_SOMA = new RegExp(`^${ENFEITE}${GASTEI} (?:com|em|no|na|de) (.+?)$`);
+const RE_ACIMA = new RegExp(`^${ENFEITE}(quanto (?:eu )?gastei|quantas vezes (?:eu )?gastei|(?:quais |que |meus |os |todos os )*(?:gastos?|compras?|despesas?))(?: (?:foram|sao|foi|deram|custaram))? (acima de|abaixo de|maior(?:es)? (?:do )?que|menor(?:es)? (?:do )?que|mais de|menos de) (?:r\\$ ?)?(\\d[\\d.,]*)( mil)?(?: reais| conto)?$`);
+/** "mercado e o ifood juntos" → os filtros de cada um, ou null se algum não for um gasto conhecido da pessoa. */
+function lerVarios(trecho, dados) {
+  const nomes = trecho.replace(/\b(juntos|juntas|somad[oa]s|tudo junto)\b/g, ' ').trim().split(/ (?:e|mais) |, ?/).map((x) => x.replace(/^(?:(?:com|em|no|na|de|do|da|o|a|os|as|meu|minha) )+/, '').trim());
+  if (!nomes.length || nomes.length > 4 || nomes.some((n) => !n || n.split(' ').length > 3)) return null;
+  const fs = nomes.map((n) => {
+    const f = lerFiltro(`com ${n}`, dados);
+    if (!f || f.onde) return null;
+    // o nome inteiro tem de ser o assunto: "presentes da minha mãe" não é "presentes"
+    const dito = semAcento(f.dito || f.nome).replace(/[“”]/g, '');
+    const serve = n === dito || semAcento(f.nome) === n || n.split(' ').length === 1;
+    return serve && dados.lancamentos.some((l) => l.natureza !== 'Receita' && f.passa(l)) ? { ...f, nome: n, ao: f.nome } : null;
+  });
+  return fs.every(Boolean) && new Set(fs.map((f) => f.ao)).size === fs.length ? fs : null;
+}
+const unir = (l) => (l.length > 1 ? `${l.slice(0, -1).join(', ')} e ${l.at(-1)}` : l[0]);
+
+/** Devolve ['recorte', texto] ou null: na dúvida, é da IA. */
+function recortar(t, dados, hoje) {
+  const { periodos, resto } = lerPeriodos(t, hoje);
+  if (periodos.length > 1) return null;
+  const p = periodos[0]?.p || esteMes(hoje);
+  const limpo = resto.replace(new RegExp(` (?:em|no|na|de|do|da) (?=(?:${SEM}|foi|foram|acima|abaixo|maior|mais)\\b)`), ' ').replace(/\b(?:foi|foram)$/, '').replace(/ (?:em|no|na|de|do|da)$/, '').replace(/^(?:em|no|na|de) /, '').replace(/\s+/g, ' ').trim();
+  const x = limpo.match(RE_ACIMA);
+  if (x) {
+    const v = Number(x[3].replace(/\.(?=\d{3})/g, '').replace(',', '.')) * (x[4] ? 1000 : 1);
+    // "gastei mais de 500 em março?" pergunta do total, não de cada gasto
+    if (!(v > 0) || (/^quanto/.test(x[1]) && /^(mais|menos)/.test(x[2]))) return null;
+    const acima = /^(acima|maior|mais)/.test(x[2]);
+    const itens = medir(dados, p, hoje, null).itens.filter((l) => (acima ? l._valor > v : l._valor < v)).sort((a, b) => b._valor - a._valor);
+    const qual = `${acima ? 'acima' : 'abaixo'} de ${dinheiro(v)}`;
+    if (!itens.length) return ['recorte', `Nenhum gasto ${qual} ${p.nome}.`];
+    return ['recorte', juntar(`${maiuscula(p.nome)} ${itens.length === 1 ? 'foi' : 'foram'} ${plural(itens.length, 'gasto', 'gastos')} ${qual}, ${dinheiro(arredondar(itens.reduce((s, l) => s + l._valor, 0)))} no total.`, ...itens.slice(0, 6).map((l) => `• ${l.descricao}: ${dinheiro(l._valor)}, em ${cheia(l._quando, hoje)}`), itens.length > 6 ? `E mais ${itens.length - 6}.` : '')];
+  }
+  const sem = limpo.match(RE_RECORTE_SEM), soma = !sem && / e | mais |, /.test(limpo) && limpo.match(RE_RECORTE_SOMA);
+  const fs = (sem || soma) && lerVarios((sem || soma)[1], dados);
+  if (!fs || (soma && fs.length < 2)) return null;
+  const nomes = unir(fs.map((f) => f.nome));
+  const tudo = medir(dados, p, hoje, null);
+  // um gasto que cabe em dois assuntos conta uma vez só
+  const junto = arredondar(tudo.itens.filter((l) => fs.some((f) => f.passa(l))).reduce((s, l) => s + l._valor, 0));
+  const verbo = tudo.futuro ? 'estão previstos' : 'você gastou';
+  if (sem) return ['recorte', juntar(`${maiuscula(p.nome)} ${verbo} ${dinheiro(arredondar(tudo.gasto - junto))} sem contar ${nomes}.`, `Com tudo, ${tudo.futuro ? 'são' : 'foram'} ${dinheiro(tudo.gasto)}; só ${nomes}, ${dinheiro(junto)}.`)];
+  return ['recorte', juntar(`${maiuscula(p.nome)} ${verbo} ${dinheiro(junto)} com ${nomes}.`, ...fs.map((f) => `• ${maiuscula(f.nome)}${/^“/.test(f.ao) || semAcento(f.ao).includes(f.nome) ? '' : ` (${f.ao})`}: ${dinheiro(medir(dados, p, hoje, f).gasto)}`))];
+}
+
 // ---------- Mês a mês ----------
 
 const mesDe = (d, hoje) => mesesInteiros(d.getFullYear(), d.getMonth(), 1, `${nomeMes(d.getMonth())}${d.getFullYear() !== hoje.getFullYear() ? ` de ${d.getFullYear()}` : ''}`);
@@ -267,6 +320,8 @@ export function analisar(t, dados, { hoje, tom }) {
   t = t.replace(/[?!“”"]/g, ' ').replace(/,(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
   const conta = contaSimples(t);
   if (conta) return ['conta', conta];
+  const recorte = recortar(t, dados, hoje);
+  if (recorte) return recorte;
   const juntando = respostaJuntando(t);
   if (juntando) return ['juntando', juntando];
   if (/\b(posso|consigo|vou|vai|devo|se eu|cabe)\b/.test(t) && !/\bcompar(ar|a|e|acao|ado|ando)\b/.test(t)) return null; // o que vem pela frente é com as projeções

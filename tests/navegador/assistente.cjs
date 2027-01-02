@@ -10,7 +10,8 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   const ultima = corpo.conversa.at(-1), pergunta = corpo.conversa.findLast((m) => m.role === 'user').content;
   if (/acabou/.test(pergunta)) return r.fulfill({ status: 429, json: { erro: 'parte', cota: { resta: 0, geral: 40 } } });
   if (/enrolar/.test(pergunta)) return r.fulfill({ json: { texto: '', pedidos: [{ id: 'c', nome: 'perguntar_ao_app', args: '{"pergunta":"como fica março"}' }] } });
-  if (/padaria/.test(pergunta)) return r.fulfill({ json: { texto: '', pedidos: [{ id: 'b', nome: 'preparar_lancamento', args: '{"natureza":"Despesa","descricao":"Pão","valor":12}' }] } });
+  if (/desembolso/.test(pergunta) && corpo.mexer === false) return r.fulfill({ json: { texto: '', pedidos: [], mexer: true } });
+  if (/padaria|desembolso/.test(pergunta)) return r.fulfill({ json: { texto: '', pedidos: [{ id: 'b', nome: 'preparar_lancamento', args: '{"natureza":"Despesa","descricao":"Pão","valor":12}' }] } });
   if (ultima.role === 'user') return r.fulfill({ json: { texto: '', pedidos: [{ id: 'a', nome: 'consultar_periodo', args: '{"de":"2026-12-01","ate":"2026-12-31"}' }] } });
   return r.fulfill({ json: { texto: 'Resposta da **IA**', pedidos: [], cota: { resta: 57, geral: 90 } } });
 });
@@ -185,6 +186,15 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   t.conferir(pedidos.length === antes && await pg.locator('[data-confirmar]').count() === 2 && /01\/03\/2027/.test(await t.texto(pg, '.as-fala:last-child')), 'não preparou a despesa futura');
   await t.print(pg, 'despesa-futura');
   if (process.env.VER) console.log(primeiro.corpo.contexto);
+  // a pergunta vai enxuta; se era um lançamento, a IA avisa e vai de novo, completa
+  antes = pedidos.length;
+  await pg.click('[data-nova-conversa]'); await enviar('houve desembolso na feira cedo');
+  t.conferir(pedidos.length === antes + 2 && pedidos.at(-2).corpo.mexer === false && pedidos.at(-1).corpo.mexer === true && /Pão/.test(await t.texto(pg, '.as-fala:last-child')), `pedido completo: ${pedidos.slice(antes).map((p) => p.corpo.mexer)}`);
+  // a mesma pergunta em outra conversa, com os mesmos números: não gasta de novo
+  await pg.click('[data-nova-conversa]'); await enviar('vale a pena parcelar minha vida?');
+  antes = pedidos.length;
+  await pg.click('[data-nova-conversa]'); await enviar('Vale a pena parcelar minha vida');
+  t.conferir(pedidos.length === antes && /Resposta da IA/.test(await t.texto(pg, '.as-fala:last-child')), `repetida: ${pedidos.length - antes} pedidos`);
   await enviar('acabou a cota? por que meu dinheiro some?');
   t.conferir(/Sua parte da IA de hoje acabou e volta às 21h/.test(await t.texto(pg, '#avisos')) && /volta às 21h/.test(await t.texto(pg, '.as-resta')), 'não diz quando a IA volta');
   t.conferir(/O que mais pesa/.test(await t.texto(pg, '.as-falas')), 'sem a IA, o app responde sozinho');

@@ -1,0 +1,12 @@
+# somar assuntos, deixar algo de fora e gastos acima de um valor: eram da IA até 02/01/2027
+quanto gastei sem aluguel este mês = quanto gastei sem o aluguel esse mês | quanto gastei esse mês tirando o aluguel | quanto foi sem contar o aluguel esse mês
+quanto gastei sem mercado e aluguel em agosto = quanto gastei tirando mercado e aluguel em agosto
+quanto gastei sem mercado em novembro = quanto gastei sem contar o mercado em novembro | quanto gastei em novembro fora o mercado | quanto gastei em novembro menos o mercado | gastos de novembro sem o mercado
+quanto gastei sem aluguel em novembro = quanto gastei em novembro fora o aluguel
+quanto gastei com mercado e gasolina em agosto = quanto foi de mercado e gasolina em agosto | quanto gastei em agosto com mercado e gasolina
+quanto gastei com mercado e ifood este mês = quanto gastei com mercado e ifood juntos
+quanto gastei com uber e ifood em julho = quanto paguei de uber e ifood em julho
+gastos acima de 100 em novembro = quanto gastei acima de 100 reais em novembro | gastos de novembro acima de R$ 100 | compras maiores que 100 em novembro
+gastos acima de 200 em novembro = quais gastos de novembro foram maiores que 200
+gastos acima de 100 em julho = quantas vezes gastei mais de 100 reais em julho
+IA = quanto gastei fora de casa em julho | quanto gastei mais de 500 em julho | quanto gastei com mercado e o João em julho | quanto gastei sem necessidade em julho | quanto gastei sem perceber | quanto gastei com mercado e uber no nubank em agosto | quanto gastei com mercado sem o nubank em agosto | quanto vou gastar sem o aluguel em março

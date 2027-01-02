@@ -39,10 +39,12 @@ test('as contas batem com uma soma feita por fora', () => {
   tem('uber ou mercado em julho, onde gastei mais?', soma(2026, [7], uber), soma(2026, [7], mercado));
   tem('quanto gastei com mercado no segundo bimestre', soma(2026, [3, 4], mercado));
   tem('quanto gastei no primeiro semestre de 2025', soma(2025, [1, 2, 3, 4, 5, 6]));
+  tem('quanto gastei com mercado e uber em julho', soma(2026, [7], (l) => mercado(l) || uber(l)), soma(2026, [7], mercado), soma(2026, [7], uber));
+  tem('quanto gastei em julho sem contar o mercado', soma(2026, [7], (l) => !mercado(l)), soma(2026, [7]));
 });
 
 test('na dúvida, é da IA: o que muda a conta não é ignorado', () => {
-  for (const t of ['quanto gastei em julho sem contar o mercado', 'quanto gastei com mercado no nubank em julho', 'quanto gastei com mercado e uber em julho', 'como fica março se eu gastar 500 em fevereiro', 'quanto vou gastar com uber em março', 'dá pra viver com 3 mil por mês?']) {
+  for (const t of ['quanto gastei fora de casa em julho', 'quanto gastei com mercado no nubank em julho', 'quanto gastei com mercado e o João em julho', 'como fica março se eu gastar 500 em fevereiro', 'quanto vou gastar com uber em março', 'dá pra viver com 3 mil por mês?']) {
     const r = perguntar(t); assert.ok(!r.certo && !r.rascunho, `${t} => ${r.texto}`);
   }
 });

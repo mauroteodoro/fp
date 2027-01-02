@@ -14,7 +14,7 @@ import { resumoDoMes, resumoDoAno, porCategoria, porTipo, habitos, variacao, rit
 import { iconeDaCategoria, listaDeCategorias } from '../dados/categorias.js';
 import { CORES } from '../ui/cores-categorias.js';
 import { projecaoMensal } from '../motor/projecao.js';
-import { telaFrente, ligarFrente, faixaPodeGastar } from './frente.js';
+import { telaFrente, faixaPodeGastar } from './frente.js';
 import { quantosSemCategoria } from '../motor/importar/pares.js';
 import { seloRitmo, graficoRitmo } from './painel-resumo.js';
 import { montarSobra } from './painel.js';
@@ -22,7 +22,7 @@ import { irArrumar } from './importar.js';
 import { nomeMes, nomeMesCurto } from '../motor/datas.js';
 
 /** Onde a pessoa estava na Análise (vale enquanto o app está aberto). */
-const visao = { modo: 'mes', ano: null, mes: null, colunaDoAno: null, prazo: 90 };
+const visao = { modo: 'mes', ano: null, mes: null, colunaDoAno: null };
 
 /** Categorias da pessoa, para usar o ícone que ela escolheu. */
 let categorias = [];
@@ -201,7 +201,7 @@ export function telaAnalise(dados, hoje = new Date()) {
     <header class="extrato__topo"><h1 class="extrato__titulo">Análise</h1></header>
     <div class="ana-modo" role="group" aria-label="Período">${[['mes', 'Mês'], ['ano', 'Ano'], ['frente', 'À frente']].map(([v, n]) => html`<button type="button" data-modo="${v}" aria-pressed="${String(visao.modo === v)}">${n}</button>`)}</div>
     ${faixaPodeGastar(dados, hoje, { curta: visao.modo !== 'frente' })}
-    ${visao.modo === 'frente' ? telaFrente(dados, hoje, visao.prazo) : visao.modo === 'mes' ? telaDoMes(dados, hoje, blocoMetas(dados, hoje)) : telaDoAno(dados, hoje, blocoMetas(dados, hoje))}
+    ${visao.modo === 'frente' ? telaFrente(dados, hoje) : visao.modo === 'mes' ? telaDoMes(dados, hoje, blocoMetas(dados, hoje)) : telaDoAno(dados, hoje, blocoMetas(dados, hoje))}
   </section>`;
 }
 
@@ -226,10 +226,7 @@ export function montarAnalise(alvo, dados, { mesAtual = false, frente = false } 
     const sobra = raiz.querySelector('[data-sobra]');
     if (sobra) montarSobra(sobra, dados, (visao.ano - agora.getFullYear()) * 12 + visao.mes - agora.getMonth());
   };
-  ligarFrente(raiz);
   raiz.addEventListener('click', (e) => {
-    const prazo = e.target.closest('[data-prazo]')?.dataset.prazo;
-    if (prazo) { visao.prazo = Number(prazo); renderizar(); return; }
     const b = e.target.closest('[data-limite],[data-arrumar],[data-modo],[data-passo],[data-coluna],[data-cat],[data-habito]');
     if (!b) return;
     if ('arrumar' in b.dataset) { irArrumar(); return; }

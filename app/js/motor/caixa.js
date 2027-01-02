@@ -84,28 +84,20 @@ export const O_QUE_E = {
  * apertado (`quando`). `livre + entradas − saídas` dá exatamente o resultado.
  */
 export function possoGastar(dados, hoje = new Date()) {
-  const f = previsaoDiaria(dados, hoje, { dias: 90 });
-  const considerados = f.dias.filter((d) => d.considerado);
-  const vale = considerados.length ? considerados : f.dias;
-  const pior = vale.reduce((a, d) => (d.saldo < a.saldo ? d : a));
-  const p = f.projecao;
-  // um mês além dos 90 dias ainda mais apertado: vale o fim dele
-  const porMes = p.podeGastar < pior.saldo - 0.005;
-  const m = p.mesMaisApertado;
-  const menor = arredondar(porMes ? p.podeGastar : pior.saldo);
-  const quando = porMes ? new Date(m.ano, m.mes + 1, 0) : pior.data;
-
+  const maisApertado = (x) => { const vale = x.dias.filter((d) => d.considerado); return (vale.length ? vale : x.dias).reduce((a, d) => (d.saldo < a.saldo ? d : a)); };
+  let f = previsaoDiaria(dados, hoje, { dias: 90 }), pior = maisApertado(f);
+  const m = f.projecao.mesMaisApertado;
+  // um mês além dos 90 dias fecha ainda mais apertado: a conta vai dia a dia até o fim dele,
+  // porque antes do salário o dinheiro pode cair mais do que no último dia
+  if (f.projecao.podeGastar < pior.saldo - 0.005) {
+    f = previsaoDiaria(dados, hoje, { dias: diasEntre(hoje, new Date(m.ano, m.mes + 1, 0)) + 1 });
+    pior = maisApertado(f);
+  }
+  const p = f.projecao, menor = pior.saldo, quando = pior.data;
   const entradas = [], saidas = [];
-  if (porMes) {
-    for (const x of p.meses.slice(0, p.meses.indexOf(m) + 1)) {
-      entradas.push(...x.holerite.map((r) => ({ nome: r.nome, valor: r.valor, data: r.data })), ...x.receitas.map((l) => ({ nome: l.descricao, valor: l.valor, data: lerDataBR(l.vencimento) || hoje })));
-      saidas.push(...x.despesas.map((l) => ({ nome: l.descricao, valor: l.valor, reserva: l.reserva, evento: l.evento, data: lerDataBR(l.vencimento) || new Date(x.ano, x.mes + 1, 0) })));
-    }
-  } else {
-    for (const d of f.dias.slice(0, f.dias.indexOf(pior) + 1)) {
-      entradas.push(...d.entradas.map((x) => ({ ...x, data: d.data })));
-      saidas.push(...d.saidas.map((x) => ({ ...x, data: d.data })));
-    }
+  for (const d of f.dias.slice(0, f.dias.indexOf(pior) + 1)) {
+    entradas.push(...d.entradas.map((x) => ({ ...x, data: d.data })));
+    saidas.push(...d.saidas.map((x) => ({ ...x, data: d.data })));
   }
   // a reserva pessoal, fatiada por dia, volta a ser uma linha só
   const reserva = saidas.filter((s) => s.reserva).reduce((t, s) => t + s.valor, 0);
@@ -122,6 +114,25 @@ export function possoGastar(dados, hoje = new Date()) {
     valor, falta: menor < -0.005 ? -menor : 0, porDia: arredondar(valor / dias), dias, ate, quando, entraDinheiro: !!proxima,
     livre: p.hoje.livre, entradas, saidas: contas, totalEntradas: soma(entradas), totalSaidas: soma(contas), previsao: f,
   };
+}
+
+/**
+ * O dia mais apertado de cada mês, para o "À frente". Parte do mesmo `possoGastar` da
+ * Carteira: o pior destes dias é sempre o número de lá. Um mês que a conta só alcança em
+ * parte fica de fora, a não ser que o pior dia esteja nele.
+ * [{ ano, mes, dias, aperto, entra }]: `entra` é o próximo dia com dinheiro entrando.
+ */
+export function apertoPorMes(g) {
+  const { dias } = g.previsao, meses = [];
+  for (const d of dias) {
+    if (!d.considerado && meses.length) continue;
+    const a = d.data.getFullYear(), m = d.data.getMonth(), ultimo = meses.at(-1);
+    if (ultimo?.ano === a && ultimo.mes === m) ultimo.dias.push(d); else meses.push({ ano: a, mes: m, dias: [d] });
+  }
+  return meses.filter((x, i) => i === 0 || x.dias.length === diasNoMes(x.ano, x.mes) || x.dias.some((d) => +d.data === +g.quando)).map((x) => {
+    const aperto = x.dias.reduce((a, d) => (d.saldo < a.saldo ? d : a));
+    return { ...x, aperto, entra: dias.find((d) => d.data > aperto.data && d.entradas.length)?.data || null };
+  });
 }
 
 /**
