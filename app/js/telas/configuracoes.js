@@ -1,5 +1,6 @@
 // Ajustes (abre por "Mais"; no computador, pelo menu do lado): o que é do app e da
 // conta. O que é da pessoa (nome, foto, trabalho) fica no Perfil, no alto da tela.
+import { ensinoAceito, responderEnsino } from '../dados/ensino.js';
 import { escolheu } from '../ui/escolha.js';
 import { diasDeAviso, numeroNoIcone, ANTECEDENCIA } from './vencendo.js';
 import { html, montar, avisar } from '../ui/dom.js';
@@ -71,7 +72,8 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     </div>
     <label class="interruptor conf__ia"><span><b>Usar IA</b><small>Entra quando o app não sabe responder. A pergunta e um resumo das contas vão para a Cloudflare, sem seu nome nem e-mail, e ela não guarda.</small></span><input type="checkbox" data-ia ${iaLigada() ? 'checked' : ''}><i></i></label>
     <div class="conf__cota" data-cota aria-live="polite" hidden></div>
-    <div data-aprendidas>${aprendidas()}</div></section>
+    <div data-aprendidas>${aprendidas()}</div>
+    <label class="interruptor conf__ia"><span><b>Ensinar o app</b><small>Separa as perguntas que o app não entendeu, sem nomes nem valores, para você ver e mandar a quem cuida do Vard. Nada vai sem o seu toque.</small></span><input type="checkbox" data-ensino ${ensinoAceito(dados) ? 'checked' : ''}><i></i></label></section>
     </div><div class="col col--b"><div class="conf__dir"><section class="grp"><h2 class="conf__titulo">Avisar contas a pagar</h2>
     <div class="conf__temas" role="radiogroup" aria-label="Com quanta antecedência avisar">
       ${[[0, 'No dia'], [3, '3 dias antes'], [7, '7 dias antes']].map(([v, nome]) => html`<button type="button" role="radio" data-avisar="${v}" aria-checked="${String(diasDeAviso() === v)}">${nome}</button>`)}
@@ -132,6 +134,9 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
   raiz.addEventListener('change', async (e) => {
     const chave = e.target;
     if (chave.hasAttribute('data-ia')) { ligarIA(chave.checked); buscarCota(); }
+    else if (chave.hasAttribute('data-ensino')) {
+      try { await responderEnsino(dados, chave.checked); avisar(chave.checked ? 'Pronto, obrigado. Elas aparecem no assistente para você conferir.' : 'Desligado. O que esperava aqui foi apagado.', 'sucesso'); } catch (erro) { console.error('Vard: ensino', erro); chave.checked = !chave.checked; avisar('Não foi possível salvar. Nada foi alterado.', 'erro'); }
+    }
     else if (chave.hasAttribute('data-pin')) {
       if (chave.checked) {
         if (pin.temPin() || await pedirPinNovo()) { pin.pedirPinParaAbrir(true); avisar('Pronto. O Vard vai pedir o PIN ao abrir.', 'sucesso'); }

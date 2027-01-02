@@ -12,7 +12,7 @@ command = "npm run publicar"
 [assets]
 directory = "./publicado"
 binding = "ASSETS"
-run_worker_first = ["/ia", "/ouvir", "/lancar", "/nota", "/bolsa", "/logo/*", "/pesquisa", "/pesquisa/totais", "/cota", "/pessoas", "/pessoas/*", "/recados", "/recados/*", "/casa", "/uso", "/uso/totais", "/avisos/*"] # o resto sai direto, sem passar pelo servidor
+run_worker_first = ["/ia", "/ouvir", "/lancar", "/nota", "/bolsa", "/logo/*", "/pesquisa", "/pesquisa/totais", "/cota", "/pessoas", "/pessoas/*", "/recados", "/recados/*", "/ensino", "/ensino/*", "/casa", "/uso", "/uso/totais", "/avisos/*"] # o resto sai direto, sem passar pelo servidor
 
 # limite de tentativas por IP e por conta (servidor/limite.js): a IA e o resto
 [[ratelimits]]
@@ -81,3 +81,12 @@ class_name = "Casa"
 [[migrations]]
 tag = "v5"
 new_sqlite_classes = ["Casa"]
+
+# as perguntas que o app não entendeu, sem nomes, valores nem dono (servidor/ensino.js)
+[[durable_objects.bindings]]
+name = "ENSINO"
+class_name = "Ensino"
+
+[[migrations]]
+tag = "v6"
+new_sqlite_classes = ["Ensino"]

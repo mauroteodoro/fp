@@ -108,6 +108,10 @@ const APELIDOS = [
   ['gasolina', /\b(gasolina|combustivel|etanol|diesel|abastec\w+|postos?(?! de)|encher o tanque|tanque)\b/],
 ];
 
+/** A palavra (sem acento) é da língua do app, e não um nome da pessoa: usada por mascarar.js. */
+export const palavraDoApp = (w) => NEUTRAS.has(w) || new RegExp(`^(${MESES}|${BLOCO}|${ORDEM})$`).test(w)
+  || [...IDEIAS, ...APELIDOS].some(([, re]) => new RegExp(re.source).exec(w)?.[0] === w);
+
 const temGasto = (w, dados) => dados.lancamentos.some((l) => l.natureza !== 'Receita' && semAcento(l.descricao).split(/\s+/).includes(w));
 /** Os assuntos da frase (até o app saber filtrar por eles) e o texto sem eles. */
 function assuntosDe(t, dados) {

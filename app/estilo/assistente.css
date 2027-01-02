@@ -97,3 +97,15 @@
 .as-velha small { padding-left: 4px; font-size: 12.5px; color: var(--texto-2); }
 .as-fala .as-velha p { max-width: 100%; background: none; border-style: dashed; color: var(--texto-2); font-size: 14px; }
 .as-agora b { display: block; margin-bottom: 2px; font-size: 12.5px; }
+
+/* ensinar o app: o convite e a revisão (telas/ensinar.js) */
+.as-uso > span { flex: 1 1 180px; }
+.as-uso button { min-height: 36px; }
+.as-historico > p { font-size: 15px; line-height: 1.45; }
+.as-historico .ens-regras { gap: 14px; }
+.as-historico .ens-regras li { align-items: flex-start; gap: 10px; border: 0; font-size: 14.5px; line-height: 1.45; color: var(--texto-2); }
+.ens-regras .ic { flex: none; margin-top: 2px; }
+.ens-texto { flex: 1; min-width: 0; padding: 14px 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.ens-linha { display: flex; align-items: center; gap: 8px; padding: 12px 0; }
+.ens-linha span { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.ens-linha small { display: block; font-size: 13px; color: var(--texto-2); }

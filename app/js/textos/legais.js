@@ -10,6 +10,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2027-01-02-2', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
+    oQue: 'Se você ligar "Ensinar o app", pode mandar as perguntas que o app não entendeu. Nomes e valores são trocados no seu aparelho, você vê cada uma antes, e fica só o texto e a semana, por até 90 dias, sem dizer quem mandou.',
+    porque: 'Para o app aprender a responder mais, para todos. Começa desligado, e aceitar estes termos não liga.' },
   { versao: '2027-01-02', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'Dá para marcar eventos no Calendário. O Vard guarda o nome, o tipo, o dia e os valores, e eles entram no resumo que o assistente usa quando a pergunta vai para a inteligência artificial da Cloudflare.',
     porque: 'Para prever quanto o evento custa e separar esse dinheiro do que você pode gastar.' },
@@ -171,6 +174,7 @@ export const PRIVACIDADE = {
         'Uso da IA: um código embaralhado da sua conta, o último dia em que você abriu o app e quanto da IA usou nesse dia. Fica na Cloudflare, sem nome, e-mail nem conversa, e é apagado depois de 30 dias sem uso ou quando você apaga a conta.',
         'Contagem de uso, só se você permitir: o dia, o nome da tela ou da ação (por exemplo, "abriu o Extrato" ou "salvou um lançamento falado") e quantas vezes. Fica na Cloudflare, sem nome, e-mail, código da sua conta, valor, descrição nem qualquer texto seu, e é apagada depois de 90 dias. Dá para desligar em Ajustes, em "Contagem de uso anônima".',
         'Problemas e sugestões, só se você mandar: o texto, o tipo do aparelho (iPhone, Android ou computador) e a semana. Fica na Cloudflare, sem nome, e-mail nem código da sua conta. O servidor confere o login só para limitar os envios. Só o responsável lê.',
+        'Perguntas para ensinar o app, só se você ligar essa função: as que o app não entendeu, com nomes, bancos, marcas, valores, datas e contatos trocados por palavras como [nome] e [valor]. A troca é feita no seu aparelho e pode deixar passar alguma coisa; por isso você vê cada pergunta e só vai o que você mandar. Ficam na Cloudflare o texto e a semana, sem nome, e-mail nem código da sua conta, por até 90 dias. O servidor confere o login só para limitar os envios. Só o responsável lê.',
         'Casa compartilhada, só se você criar uma ou aceitar um convite: o nome da casa, o nome com que você aparece, as etiquetas de pessoas e pets e cada despesa comum (descrição, valor, dia, quem pagou e quem anotou). Fica na Cloudflare, ligada ao código da sua conta, que os outros moradores não veem. Quando você sai, perde o acesso, e o que anotou continua para quem ficou. Quando a última pessoa sai, tudo é apagado.',
         'Grupos de rateio: o nome do grupo, os nomes que você escrever, os gastos e as fotos de nota. Ficam só na sua conta. As pessoas citadas não recebem nada.',
         'Notificações do banco, só se você ligar essa função: o texto de cada aviso, até você lançar ou ignorar.',
@@ -181,6 +185,7 @@ export const PRIVACIDADE = {
     ['O que fica no seu aparelho', [
       'O PIN (guardado embaralhado) e o que o assistente aprendeu com as suas perguntas ficam só no aparelho. O rosto e a digital são conferidos pelo próprio celular; o Vard nunca os recebe.',
       'As últimas 20 conversas com o assistente também ficam só no aparelho, sem criptografia própria. Você apaga quando quiser, no próprio assistente, e elas somem quando você sai ou apaga a conta.',
+      'Se você ligar "Ensinar o app", até 20 perguntas já sem nomes nem valores esperam no aparelho até você mandar ou tirar. Elas somem quando você desliga a função, sai ou apaga a conta.',
       'Enquanto você está na conta, o aparelho também guarda uma cópia dos seus dados (nome, e-mail, foto, perfil, salário, metas, eventos, cartões, lançamentos, contas e categorias), para o app abrir mais rápido e funcionar sem internet. Essa cópia não tem criptografia própria e é apagada quando você sai ou apaga a conta. Mudanças que ainda não chegaram ao Firebase ficam no aparelho até serem enviadas, mesmo depois de sair. Em aparelho compartilhado, saia da conta ao terminar, com internet.',
       'O app usa o armazenamento do navegador para funcionar. Não usa cookies de propaganda nem ferramentas que medem o seu comportamento.',
     ]],
@@ -189,6 +194,7 @@ export const PRIVACIDADE = {
         'Fazer o app funcionar, guardar os seus registros, calcular e responder as suas perguntas: execução do contrato com você (LGPD, art. 7º, V).',
         'Saber quem usa o app, proteger contas e evitar abuso: legítimo interesse (art. 7º, IX).',
         'Pesquisa de público: só com o seu consentimento (art. 7º, I).',
+        'Ensinar o app com as perguntas que ele não entendeu: só com o seu consentimento, separado destes termos (art. 7º, I).',
         'Cumprir ordem judicial ou obrigação legal: art. 7º, II e VI.',
       ],
       'Não usamos os seus dados para publicidade e não tomamos decisões automáticas que afetem os seus direitos.',
@@ -199,7 +205,7 @@ export const PRIVACIDADE = {
       'Não vendemos nem alugamos dados. Eles passam pelas empresas abaixo, que prestam serviço para o app funcionar:',
       [
         'Google (Firebase): login, banco de dados e comprovantes.',
-        'Cloudflare: entrega do app, inteligência artificial do assistente, leitura da foto de uma nota quando você deixar, avisos do banco, pesquisa de público, contagem de uso, casa compartilhada e os problemas e sugestões que você mandar.',
+        'Cloudflare: entrega do app, inteligência artificial do assistente, leitura da foto de uma nota quando você deixar, avisos do banco, pesquisa de público, contagem de uso, casa compartilhada, os problemas e sugestões e as perguntas para ensinar o app que você mandar.',
         'Apple, Google, Mozilla ou Microsoft: entrega do número no ícone do app, se você ligar essa função.',
       ],
       'O app também consulta taxas no Banco Central, sem enviar nenhum dado seu.',
@@ -208,7 +214,8 @@ export const PRIVACIDADE = {
     ]],
     ['O assistente e a sua voz', [
       'Quando o app não sabe responder sozinho, a sua pergunta segue para a inteligência artificial da Cloudflare com o resumo financeiro necessário: saldos, gastos por categoria, contas a pagar, faturas, metas, eventos marcados e a profissão, se você informou. Seu nome de cadastro e seu e-mail não vão junto. Nomes que você escreveu em perguntas, contas ou lançamentos podem ir.',
-      'Se você falar com o assistente ou lançar falando, o áudio vai para a Cloudflare só para virar texto. O Vard não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
+      'Se você falar com o assistente ou lançar falando, o áudio vai para a Cloudflare só para virar texto. O Vard não guarda a conversa nem o áudio no servidor (a única exceção são as perguntas que você escolher mandar para ensinar o app), e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
+      'Ensinar o app é opcional, começa desligado e não treina os modelos da Cloudflare: o responsável lê as perguntas e melhora as respostas do próprio app. Ligue ou desligue em Ajustes, Assistente, Ensinar o app.',
       'Para desligar a inteligência artificial: Ajustes, IA no assistente.',
       'No lançamento falado ou ditado, o texto pode voltar à inteligência artificial da Cloudflare quando a descrição ou a observação precisa de correção. Vai só o que você disse, sem saldos nem outros lançamentos.',
       'Quando a foto de uma nota não dá para ler bem no aparelho, o app pergunta se pode mandá-la para a inteligência artificial da Cloudflare. Ela só vai se você deixar, e a pergunta se repete a cada nota. A foto vai inteira, com tudo o que aparece nela, até um CPF impresso. O Vard não guarda essa foto no servidor, e a Cloudflare informa que não guarda nem usa esse conteúdo para treinar modelos.',
@@ -230,6 +237,7 @@ export const PRIVACIDADE = {
       'Guardamos os seus dados enquanto a conta existir. Ao apagar um lançamento, ele sai da tela, mas pode continuar nas cópias de segurança da sua conta até elas serem trocadas por outras. Um comprovante tirado de um lançamento também continua guardado na conta.',
       'Quando você apaga a conta, registros, cópias, comprovantes, respostas da pesquisa e o acesso são apagados do Vard. Se você morava numa casa compartilhada, sai dela, e o seu nome é trocado por "Quem saiu" nas despesas que ficam para os outros. Se você usava os avisos do banco, podem restar um código técnico, a contagem e a hora do último envio, sem o texto das notificações. Cópias técnicas do Google e da Cloudflare podem levar mais algum tempo para sair, pelas regras deles.',
       'Os problemas e sugestões ficam até o responsável apagar. Como não guardamos quem mandou, não dá para achar os seus depois nem apagar junto com a conta.',
+      'As perguntas para ensinar o app são apagadas em até 90 dias. Como também não guardamos quem mandou, não dá para achar as suas antes disso nem apagar junto com a conta.',
       'Só guardaremos algo além disso se a lei obrigar.',
     ]],
     ['Seus direitos', [
@@ -239,6 +247,7 @@ export const PRIVACIDADE = {
         'Baixar: Ajustes, Backup.',
         'Apagar tudo: Ajustes, Apagar a conta.',
         'Retirar a pesquisa: Ajustes, Pesquisa de público.',
+        'Parar de ensinar o app: Ajustes, Assistente, Ensinar o app. Isso apaga o que ainda não foi mandado.',
       ],
       `Para o resto, escreva para ${email}. Podemos pedir uma confirmação de que é você e respondemos nos prazos da lei. Você também pode reclamar à Agência Nacional de Proteção de Dados (ANPD), em gov.br/anpd.`,
     ]],

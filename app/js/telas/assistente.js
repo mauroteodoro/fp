@@ -27,6 +27,8 @@ import { pareceFala, juntarLapidado } from '../motor/lapidar.js';
 import { carregando } from '../ui/marca.js';
 import { dataBR } from '../motor/datas.js';
 import { memoria, recusar } from '../dados/memoria.js';
+import { separarPergunta } from '../dados/ensino.js';
+import { faixaEnsinar, tocarEnsinar } from './ensinar.js';
 import { entender } from '../motor/entender.js';
 import { tomAtual } from '../ui/tom.js';
 import { ligarFala } from '../ui/falar.js';
@@ -143,7 +145,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
   }
   const cumprimentar = () => { if (!conversa.falas.length) conversa.falas.push({ de: 'ele', texto: falar(tomAtual(), 'oi') }); };
   cumprimentar();
-  let ocupado = false, voz = null;
+  let ocupado = false, voz = null, naoEntendeu = false;
   // antes da primeira pergunta, uma vez por aparelho: o que vai para a IA e onde desligar
   const avisarIA = iaLigada() && !ler('norte:ia-avisou', '');
   guardar('norte:ia-avisou', '1');
@@ -158,6 +160,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       ${avisarIA ? html`<p class="as-sobre-ia">Quando o app não sabe, a IA responde. Vão a pergunta e um resumo das suas contas, sem seu nome nem e-mail. Dá para desligar em Ajustes.</p>` : ''}
       <div class="as-pe">
         ${perguntaAssinatura(dados)}
+        <div data-ensinar-faixa></div>
         <div class="as-sugestoes">${SUGESTOES.map((s, i) => (i === 0 && perfilEm(dados.perfil, new Date().getFullYear(), new Date().getMonth())?.regime === 'PJ' ? 'Quanto eu recebo este mês?' : s)).map((s) => html`<button type="button" data-sugestao="${s}">${s}</button>`)}</div>
         <form class="as-caixa">
           <div class="as-campo"><textarea name="pergunta" rows="1" autocomplete="off" enterkeyhint="send" placeholder="Pergunte ou lance" aria-label="Mensagem para o assistente" maxlength="${MAXIMO}"></textarea>
@@ -196,6 +199,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     montar(folha.corpo.querySelector('.as-falas'), html`${conversa.falas.map((f, i) => balao(dados, f, i, velhas[i], conversa.falas.slice(0, i).findLast((x) => x.de === 'voce')?.texto || ''))}${ocupado ? html`<li class="as-fala as-fala--ele"><p class="as-pensando">${carregando()}</p></li>` : ''}`);
     folha.corpo.querySelector('[data-nova-conversa]').hidden = !comecou();
     if (comecou()) folha.corpo.querySelector('.as-sobre-ia')?.remove();
+    const faixa = folha.corpo.querySelector('[data-ensinar-faixa]');
+    if (faixa) montar(faixa, html`${ocupado || folha.corpo.querySelector('[data-uso-caixa]') ? '' : faixaEnsinar(dados, naoEntendeu)}`); // um pedido por vez
     const rolagem = folha.el.querySelector('.folha');
     if (rolar) rolagem.scrollTop = rolagem.scrollHeight;
   };
@@ -248,6 +253,8 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       const f = doApp.rascunho, dito = texto.slice(0, 600);
       try { Object.assign(f, juntarLapidado(f, await noTempo(lapidar(dito)), dito, listaDeCategorias(dados))); } catch (e) { console.warn('Norte: revisão da fala', e?.code || e?.message); }
     }
+    // o que o app não soube serve para ensiná-lo, se a pessoa quis ajudar (dados/ensino.js)
+    if (querIA || (!mexer && !segueIA && !doApp.certo && !doApp.papo && !doApp.rascunho)) { naoEntendeu = true; separarPergunta(dados, texto); }
     const precisaDaIA = querIA || mexer?.duvida || !doApp.certo || segueIA;
     // a mesma pergunta, com os mesmos números: a IA já respondeu hoje, e não gasta de novo
     const abre = conversa.falas.filter((f) => f.de === 'voce').length === 1;
@@ -332,6 +339,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       if (atalhoTocado) { e.preventDefault(); fecharFolha(true); location.hash = atalhoTocado.getAttribute('href'); return; }
       const b = e.target.closest('button');
       if (!b) return;
+      if (tocarEnsinar(b, dados, { mostrar: (c, avancar) => { if (!avancar) { montar(folha.corpo, c); return; } voz?.cancelar(); folha.avancar(c); folha.aoVoltar(voltarAConversa); }, voltar: () => { if (folha.el.isConnected) voltarAConversa(); } })) return;
       if (b.dataset.por) {
         const fala = conversa.falas[Number(b.dataset.i)];
         mudarNoCartao(fala, b.dataset.por, b.dataset.valor);
