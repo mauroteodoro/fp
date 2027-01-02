@@ -170,7 +170,7 @@ for (let i = 0; i < 30; i++) docs.set(`userData/teste/despesas/${1000 + i}`, des
 
   // 7. saiu versão nova: baixa só o que mudou, e ela também abre sem internet
   servidor.v2 = true; pedidos = [];
-  await novaPagina(); await pg.waitForFunction(() => globalThis.__v2);
+  await novaPagina(); await pg.click('[data-atualizar]'); await pg.waitForFunction(() => globalThis.__v2); // só troca com o toque
   await guardado();
   conferir(pedidos.length < 40, `versão nova: ${pedidos.length} pedidos, de ${total} arquivos`);
   await ctx.setOffline(true);

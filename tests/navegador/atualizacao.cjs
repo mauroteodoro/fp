@@ -1,4 +1,4 @@
-// Atualização automática (app/sw.js + js/ui/atualizacao.js), com um servidor que
+// Atualização só com o toque da pessoa (app/sw.js + js/ui/atualizacao.js), com um servidor que
 // imita o GitHub Pages: guarda por 10 min e muda a marca a cada publicação.
 // Uso: node tests/navegador/atualizacao.cjs
 const { chromium } = require('playwright');
@@ -42,9 +42,6 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   const abrir = async () => { await pg.goto('about:blank'); await pg.goto(url); await pg.waitForSelector('.inicio'); };
   // "voltar para o app": o mesmo aviso que o iPhone dá
   const voltarAoApp = () => pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-  // a pessoa largou o app aberto por mais de um minuto
-  const largar = () => pg.evaluate(() => { const d = Date.now; Date.now = () => d() + 61000; });
-  const esquecerRecarga = () => pg.evaluate(() => sessionStorage.removeItem('norte:atualizou'));
 
   await abrir();
   await pg.evaluate(() => navigator.serviceWorker.ready); await pg.waitForTimeout(500);
@@ -58,56 +55,84 @@ const falso = fs.readFileSync(path.join(__dirname, 'firebase-falso.mjs'), 'utf8'
   await pg.evaluate((e) => { for (const [k, v] of Object.entries(e)) localStorage.setItem(k, v); sessionStorage.setItem('norte:pin-aberto', String(Date.now() + 3e5)); }, ESCOLHAS);
   const tirarBloqueio = () => pg.evaluate(() => localStorage.removeItem('norte:pin'));
 
+  const cartao = () => pg.$('.atualizar');
+  const esperarVersao = async (v) => { await pg.waitForFunction((n) => globalThis.__publicacao === n, v).catch(() => {}); return await noAr() === v; };
+  const nuncaAbriu = () => pg.evaluate(async () => {
+    const c = await caches.open('vard-meta'); const [k] = await c.keys(); const m = await (await c.match(k)).json(); delete m.abriu;
+    await c.put(k, new Response(JSON.stringify(m)));
+  });
+  const tirarDepois = () => pg.evaluate(() => localStorage.removeItem('norte:atualizar-depois'));
+
   versao = 2;
-  await abrir();
-  conferir(await pg.evaluate((e) => Object.entries(e).every(([k, v]) => localStorage.getItem(k) === v), ESCOLHAS), 'a versão nova não mexe em Face ID, tom, IA, tema nem valores escondidos');
+  await abrir(); await pg.waitForTimeout(1500);
+  conferir(await noAr() === 1, 'saiu versão nova: abrir o app não troca sozinho');
   await tirarBloqueio(); await abrir();
-  conferir(await noAr() === 2, 'saiu versão nova: a próxima abertura já é ela');
+  await pg.waitForSelector('.atualizar');
+  conferir(await noAr() === 1, 'avisa que saiu versão nova e espera');
+  if (process.argv[2]) { fs.mkdirSync(process.argv[2], { recursive: true }); await pg.waitForTimeout(600); await pg.screenshot({ path: `${process.argv[2]}/aviso.png` }); }
+  await pg.evaluate(() => { const d = Date.now; Date.now = () => d() + 3e5; }); await pg.waitForTimeout(6500);
+  conferir(await noAr() === 1, 'parado por minutos, continua sem trocar sozinho');
+  foraDoAr = true;
+  await pg.click('[data-atualizar]'); await pg.waitForSelector('.aviso--erro');
+  conferir(await noAr() === 1 && await pg.isEnabled('[data-atualizar]'), 'sem internet, diz que não deu e deixa tentar de novo');
+  foraDoAr = false;
+  await pg.evaluate(() => { location.hash = '#/extrato'; }); await pg.waitForSelector('.extrato');
+  await pg.click('[data-atualizar]');
+  conferir(await esperarVersao(2) && await pg.evaluate(() => location.hash) === '#/extrato', 'com o toque, atualiza e volta para a mesma tela');
+  await pg.waitForSelector('.aviso').catch(() => {});
+  conferir((await pg.textContent('#avisos').catch(() => '')).includes('Vard atualizado'), 'diz que atualizou');
+  conferir(await pg.evaluate((e) => Object.entries(e).every(([k, v]) => k === 'norte:pin' || localStorage.getItem(k) === v), ESCOLHAS), 'a versão nova não mexe em tom, IA, tema nem valores escondidos');
+  await abrir();
+  conferir(await noAr() === 2, 'na abertura seguinte, continua na versão escolhida');
 
   versao = 3;
   await pg.evaluate(() => { location.hash = '#/extrato'; }); await pg.waitForSelector('.extrato');
   await pg.click('.barra-telas__novo'); await pg.waitForSelector('.folha');
   await pg.fill('.folha [name=descricao]', 'Feira');
-  await voltarAoApp(); await pg.waitForTimeout(1500);
-  conferir(await noAr() === 2 && await pg.inputValue('.folha [name=descricao]') === 'Feira', 'com lançamento sendo digitado, não recarrega');
-  await pg.keyboard.press('Escape'); await pg.waitForSelector('.folha', { state: 'detached' });
-  await pg.mouse.move(0, 0);
   await voltarAoApp(); await pg.waitForTimeout(6500);
-  conferir(await noAr() === 2, 'ao voltar para o app, não recarrega na cara da pessoa');
-  await largar();
-  await pg.waitForFunction(() => globalThis.__publicacao === 3).catch(() => {});
-  await pg.waitForSelector('.aviso').catch(() => {});
-  conferir(await noAr() === 3 && await pg.evaluate(() => location.hash) === '#/extrato', 'com o app parado, atualiza na mesma tela');
-  conferir((await pg.textContent('#avisos').catch(() => '')).includes('Vard atualizado'), 'avisa que atualizou');
+  conferir(!await cartao() && await pg.inputValue('.folha [name=descricao]') === 'Feira', 'com lançamento sendo digitado, o aviso espera');
+  await pg.keyboard.press('Escape'); await pg.waitForSelector('.folha', { state: 'detached' });
+  await pg.waitForSelector('.atualizar');
+  await pg.click('[data-depois]'); await voltarAoApp(); await pg.waitForTimeout(6000);
+  conferir(!await cartao() && await noAr() === 2, '"Depois" guarda o aviso');
+  await abrir(); await pg.waitForTimeout(6000);
+  conferir(!await cartao() && await noAr() === 2, 'e ele não volta a cada abertura');
+  await pg.evaluate(() => localStorage.setItem('norte:atualizar-depois', Date.now() - 25 * 3600e3)); await voltarAoApp();
+  conferir(!!await pg.waitForSelector('.atualizar').catch(() => null), 'um dia depois, avisa de novo');
+  await pg.click('[data-depois]');
 
-  versao = 4;
-  await voltarAoApp(); await pg.waitForTimeout(1200);
-  conferir(await noAr() === 3, 'não recarrega duas vezes em menos de um minuto');
-  await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('[data-procurar]'); await pg.waitForTimeout(300);
-  conferir((await pg.textContent('[data-versao]')) === 'Versão de 24 dez, 01:03', 'mostra a versão em Configurações');
-  if (process.argv[2]) { fs.mkdirSync(process.argv[2], { recursive: true }); await pg.screenshot({ path: `${process.argv[2]}/configuracoes.png` }); }
+  await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('[data-procurar=nova]');
+  conferir((await pg.textContent('[data-versao]')) === 'Saiu uma versão nova', 'Ajustes diz que saiu versão nova');
+  await pg.locator('[data-procurar]').scrollIntoViewIfNeeded();
+  if (process.argv[2]) { await pg.waitForTimeout(4000); await pg.screenshot({ path: `${process.argv[2]}/ajustes.png` }); }
   await pg.click('[data-procurar]');
-  await pg.waitForFunction(() => globalThis.__publicacao === 4).catch(() => {});
-  conferir(await noAr() === 4, 'Procurar atualização troca na hora');
+  conferir(await esperarVersao(3), 'Atualizar agora, em Ajustes, troca na hora');
+  await pg.waitForSelector('[data-procurar]'); await pg.waitForTimeout(500);
+  conferir((await pg.textContent('[data-procurar]')) === 'Procurar atualização' && (await pg.textContent('[data-versao]')) === 'Versão de 24 dez, 01:03', 'e volta a dizer só a versão');
 
   // a marca do index.html não mudou, mas um arquivo sim: a varredura percebe (na Cloudflare
   // não acontece: a X-Versao é a soma de todos os arquivos)
-  await pg.waitForSelector('.conf'); await esquecerRecarga();
-  marcaMuda = !!process.env.RAIZ; versao = 5;
-  await abrir(); await esquecerRecarga();
-  const envelhecer = () => pg.evaluate(async () => {
+  marcaMuda = !!process.env.RAIZ; versao = 4; await tirarDepois();
+  await pg.evaluate(async () => {
     const c = await caches.open('vard-meta'); const [k] = await c.keys(); const m = await (await c.match(k)).json();
     await c.put(k, new Response(JSON.stringify({ ...m, varrida: 0 })));
   });
-  versao = 6; await envelhecer(); await voltarAoApp(); await pg.waitForTimeout(500); await largar();
-  await pg.waitForFunction(() => globalThis.__publicacao === 6).catch(() => {});
-  conferir(await noAr() === 6, 'percebe arquivo novo mesmo com a marca igual');
+  await abrir(); await pg.waitForSelector('.atualizar');
+  await pg.click('[data-atualizar]');
+  conferir(await esperarVersao(4), 'percebe arquivo novo mesmo com a marca igual');
+  await pg.waitForSelector('.inicio'); await abrir();
 
+  // versão guardada que nunca chegou a mostrar os dados (quebrada): a abertura busca a mais nova
+  marcaMuda = true; versao = 6;
+  await nuncaAbriu();
+  await abrir();
+  conferir(await noAr() === 6, 'uma versão que nunca abriu direito não prende a pessoa');
   await pg.waitForTimeout(800);
   lento = 5000; const t = Date.now();
   await abrir();
   conferir(Date.now() - t < 4500, `rede lenta não segura a abertura (${Date.now() - t} ms)`);
-  // com a rede lenta, o primeiro quadro (fundo e V) já está na tela
+  // quando a abertura precisa da rede e ela é lenta, o primeiro quadro já está na tela
+  await nuncaAbriu();
   await pg.goto('about:blank'); await pg.goto(url, { waitUntil: 'commit' }); await pg.waitForTimeout(900);
   const quadro = await pg.evaluate(() => ({ pintou: performance.getEntriesByName('first-paint')[0]?.startTime, pedras: document.querySelectorAll('.abertura-inicial svg').length, app: !!document.querySelector('.inicio') }));
   conferir(quadro.pintou < 700 && quadro.pedras === 1 && !quadro.app, `o primeiro quadro não espera a rede (${JSON.stringify(quadro)})`);
