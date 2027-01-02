@@ -4,7 +4,7 @@
 
 import { BEIRA, ocupado, rolaDeLado } from './lado.js';
 
-const NAO_PUXA = '.folha, .folha-fundo, .barra-telas, .cc-fila, .cc-carrossel, .as-sugestoes, [data-pagina]';
+const NAO_PUXA = '.cc-leque, .folha, .folha-fundo, .barra-telas, .cc-fila, .cc-carrossel, .as-sugestoes, [data-pagina]';
 const CURVA = 'transform .26s cubic-bezier(.22,.9,.28,1)';
 
 /** A tela nova já desenhou o que está à vista? Foto de logo que ainda não chegou piscava. */

@@ -222,7 +222,10 @@ ul.compras li > span.compra__fim { flex: none; justify-items: end; }
 .cc-leque { position: relative; height: 236px; margin: 10px 0 18px; overflow: visible; }
 .cc-leque__um { position: absolute; left: 50%; top: 16px; width: 122px; margin-left: -61px; padding: 0; background: none; border: 0; transform-origin: 50% 150%; transform: rotate(calc(var(--p) * var(--abre))); animation: cc-abre .95s calc(.12s + var(--i) * 45ms) cubic-bezier(.2, 1.25, .35, 1) backwards; }
 .cc-leque__um .cc { border-radius: 8px; box-shadow: 0 8px 22px rgba(0,0,0,.28); }
-.cc-leque__um:active { filter: brightness(.9); }
+.cc-leque { touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.cc-leque--voando { z-index: 30; }
+.cc-leque__um { touch-action: pan-y; will-change: transform; }
+.cc-leque img { pointer-events: none; -webkit-user-drag: none; }
 @keyframes cc-abre { from { transform: translateY(46px) rotate(0) scale(.94); } }
 @media (prefers-reduced-motion: reduce) { .cc-leque__um { animation: none; } }
 
