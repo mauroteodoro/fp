@@ -2,7 +2,8 @@
 // Uma folha à vista por vez. Quem abre um passo a mais (`avancar`, ou outra folha
 // com `sobre`) ganha a seta de voltar no alto; o X fecha tudo. Fecha pelo X, tocando fora,
 // com Esc ou, no celular, arrastando a folha para baixo quando ela está no topo. A folha
-// com formulário só fecha pelo X ou Esc: um toque fora não pode apagar o que foi digitado.
+// com formulário só fecha pelo X ou Esc: um toque fora não pode apagar o que foi digitado
+// (formulário que só calcula leva `data-livre` e fecha como as outras).
 // Arrastar para a direita faz o que a seta faz: volta um passo e, no primeiro, fecha.
 // Com a folha aberta, a tela de trás não rola.
 import { avisar, montar } from './dom.js';
@@ -77,7 +78,9 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, antesDeSair, rotulo =
   };
   let rolagem = 0;
   desenhar(conteudo);
-  const temForm = () => !!corpo.querySelector('form') || pilha.some((p) => p.nos.some((n) => n.nodeName === 'FORM' || n.querySelector?.('form')));
+  // `data-livre`: o formulário só calcula ou procura, e não há o que perder ao fechar
+  const CONTA = 'form:not([data-livre])';
+  const temForm = () => !!corpo.querySelector(CONTA) || pilha.some((p) => p.nos.some((n) => n.matches?.(CONTA) || n.querySelector?.(CONTA)));
   fundo.addEventListener('click', (e) => {
     if (e.target.closest('[data-folha-voltar]')) { if (pilha.length || voltarProprio) folha.voltar(); else tentarSair(() => folha.voltar()); return; }
     if ((e.target === fundo && !temForm()) || e.target.closest('button[data-fechar]')) { tentarSair(() => fecharFolha()); return; }
@@ -88,7 +91,7 @@ export function abrirFolha(conteudo, { aoClicar, aoFechar, antesDeSair, rotulo =
   let escreveu = null, avisado = 0;
   corpo.addEventListener('input', (e) => { escreveu = e.target.closest('form'); });
   const perde = () => {
-    if (antesDeSair || !escreveu?.isConnected || Date.now() - avisado < 5000) return false;
+    if (antesDeSair || escreveu?.matches('[data-livre]') || !escreveu?.isConnected || Date.now() - avisado < 5000) return false;
     avisado = Date.now();
     avisar('Arraste de novo para sair sem salvar.');
     return true;

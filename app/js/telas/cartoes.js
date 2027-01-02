@@ -24,6 +24,7 @@ import { CONTA_PADRAO } from '../motor/saldos.js';
 import { semAcento } from '../motor/busca.js';
 import { gravarRaiz, gravarMudancas, gravarContas } from '../dados/gravacao.js';
 import { abrirQualCartao } from './qualcartao.js';
+import { ligarLeque } from '../ui/leque.js';
 
 /** "Nubank Ultravioleta", o nome do cartão. */
 export const nomeDoCartao = (dados, c) => [nomeDoBanco(contaDe(dados, c)), nomeDoModelo(bancoDe(dados, c), c.estilo, c.tipo)].filter(Boolean).join(' ');
@@ -519,6 +520,15 @@ export function montarCartoes(alvo, dados) {
 
   function renderizar() {
     montar(raiz, ordem ? telaOrdem(dados, ordem) : telaCartoes(dados));
+    const palco = raiz.querySelector('.cc-leque');
+    if (palco) {
+      const mao = ligarLeque(palco, { aoAbrir: (id) => {
+        abrirCartao(dados, id, { aoMudar: renderizar });
+        // fechou a janela: o cartão volta para o monte
+        const vigia = new MutationObserver(() => { if (!document.documentElement.classList.contains('com-folha')) { vigia.disconnect(); mao.fechar(); } });
+        vigia.observe(document.documentElement, { attributeFilter: ['class'] });
+      } });
+    }
     const abaixo = raiz.querySelector('[data-abaixo]');
     controle = null;
     if (!abaixo) return;
