@@ -1,11 +1,11 @@
-// Deixa o Vard sempre na última versão publicada, sem esperar o navegador
-// desistir do que guardou, e abre com o que está no aparelho se a rede falhar.
+// Guarda o Vard no aparelho, abre com o que está guardado e só troca de versão quando
+// a pessoa toca em "Atualizar" (js/ui/atualizacao.js avisa que saiu uma nova).
 //
 // Cada publicação tem o próprio cache, reconhecida pela marca do index.html, que
 // muda a cada publicação: X-Versao (tools/publicar.mjs) ou, sem ela, ETag ou data.
-// Ao abrir, o primeiro quadro sai do aparelho e a marca é conferida na rede: se mudou, todos os arquivos são buscados de
-// novo; se não, saem do aparelho na hora. Com o app aberto, a página pede para
-// conferir (js/ui/atualizacao.js).
+// A página pede para conferir a marca na rede e, com o toque da pessoa, para trocar.
+// Segurança: a versão guardada que nunca chegou a mostrar os dados (`abriu`) não prende
+// ninguém. Nesse caso a abertura confere a rede e pega a mais nova, como na primeira vez.
 // Com o app aberto, baixa por trás tudo o que falta da versão atual (arquivos.json,
 // feito pelo tools/publicar.mjs): assim qualquer tela abre sem internet.
 // Nada dos dados da pessoa passa por aqui: só os arquivos do app e bibliotecas.
@@ -18,6 +18,8 @@ const RAIZ = new URL('../', INICIO).pathname;
 const ESPERA = 1800; // rede lenta: abre com o que está guardado
 /** O começo do index.html até o primeiro quadro da abertura. tools/publicar.mjs preenche. */
 const QUADRO = '';
+const HTML = { 'Content-Type': 'text/html; charset=utf-8' };
+const SEM_INTERNET = '<script>document.querySelector(".abertura-inicial").textContent = ""</script><p style="position:fixed;inset:45% 24px auto;z-index:60;text-align:center;font:17px system-ui;color:#8a857b">Sem internet. Conecte e abra de novo.</p>';
 const ENTRE_VARREDURAS = 10 * 60 * 1000;
 
 self.addEventListener('install', () => self.skipWaiting());
@@ -35,10 +37,13 @@ async function lerMeta() {
 const guardarMeta = async (meta) => (await caches.open(META)).put(`${INICIO}__versao`, new Response(JSON.stringify(meta)));
 const buscarInicio = () => fetch(INICIO, { cache: 'no-cache' });
 
+const novaMeta = (resposta) => {
+  const marca = marcaDe(resposta);
+  return { marca, cache: `${nomeDo(marca)}-${Date.now()}`, publicada: dataDe(resposta), varrida: Date.now() };
+};
 /** Passa a servir a versão desta resposta (o index.html novo). */
 async function trocarPara(resposta) {
-  const marca = marcaDe(resposta);
-  const meta = { marca, cache: `${nomeDo(marca)}-${Date.now()}`, publicada: dataDe(resposta), varrida: Date.now() };
+  const meta = novaMeta(resposta);
   await (await caches.open(meta.cache)).put(INICIO, resposta);
   await guardarMeta(meta);
 }
@@ -51,6 +56,13 @@ function fimDoQuadro(texto) {
   const i = texto.indexOf('class="abertura-inicial"');
   const f = i < 0 ? -1 : texto.indexOf('</div>', i);
   return f < 0 ? 0 : f + '</div>'.length;
+}
+
+/** O index.html guardado, com a sua versão. */
+async function guardado() {
+  const meta = await lerMeta();
+  const r = meta && await (await caches.open(meta.cache)).match(INICIO);
+  return { meta, texto: r ? await r.text() : '' };
 }
 
 /** O index.html da rede, se chegar a tempo e responder bem; já troca de versão se for outra. */
@@ -66,54 +78,35 @@ async function daRede(meta) {
 }
 
 /**
- * O primeiro quadro (fundo e V) sai do aparelho na hora: enquanto a página não pinta,
- * o iPhone mostra uma janela vazia de outra cor, que se vê como uma piscada. O resto
- * vem em seguida, já da versão que acabou de ser conferida na rede.
+ * O primeiro quadro (fundo e símbolo) sai na hora, sem esperar a rede: enquanto a página não
+ * pinta, o iPhone mostra uma janela vazia de outra cor, que se vê como uma piscada. Publicado,
+ * ele está neste arquivo (QUADRO) e nem o aparelho é lido antes. O resto vem em seguida.
  */
 async function abrirPagina() {
-  if (QUADRO) return abrirNaHora();
-  const meta = await lerMeta();
-  const guardada = meta && await (await caches.open(meta.cache)).match(INICIO);
-  if (!guardada) {
-    const r = await buscarInicio();
-    if (r.ok) await trocarPara(r.clone());
-    return r;
+  const daqui = guardado().catch(() => ({ meta: null, texto: '' }));
+  let quadro = QUADRO;
+  if (!quadro) {
+    const { meta, texto } = await daqui;
+    if (!texto) {
+      const r = await buscarInicio();
+      if (r.ok) await trocarPara(r.clone());
+      return r;
+    }
+    if (meta.abriu) return new Response(texto, { headers: HTML });
+    quadro = texto.slice(0, fimDoQuadro(texto));
   }
-  const texto = await guardada.text();
-  const corte = fimDoQuadro(texto);
-  const nova = daRede(meta);
-  escolhendo = nova.then(() => {});
-  const letras = new TextEncoder();
-  const corpo = new ReadableStream({
-    async start(saida) {
-      if (corte) saida.enqueue(letras.encode(texto.slice(0, corte)));
-      const t = await nova, c = t ? fimDoQuadro(t) : 0;
-      saida.enqueue(letras.encode(c && corte ? t.slice(c) : texto.slice(corte)));
-      saida.close();
-    },
-  });
-  return new Response(corpo, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-}
-
-/** O mesmo, sem ler nada do aparelho antes: o quadro já está neste arquivo. */
-function abrirNaHora() {
-  const letras = new TextEncoder();
-  const resto = (async () => {
-    const meta = await lerMeta();
-    const guardada = meta && await (await caches.open(meta.cache)).match(INICIO);
-    const daqui = guardada ? await guardada.text() : '';
-    return (await daRede(meta || { marca: null })) || daqui;
-  })().catch(() => '');
+  const resto = daqui.then(async ({ meta, texto }) => (meta?.abriu && texto) || (await daRede(meta || { marca: null })) || texto).catch(() => '');
   escolhendo = resto.then(() => {});
+  const letras = new TextEncoder();
   const corpo = new ReadableStream({
     async start(saida) {
-      saida.enqueue(letras.encode(QUADRO));
+      if (quadro) saida.enqueue(letras.encode(quadro));
       const t = await resto, c = fimDoQuadro(t);
-      saida.enqueue(letras.encode(c ? t.slice(c) : '<script>document.querySelector(".abertura-inicial").textContent = ""</script><p style="position:fixed;inset:45% 24px auto;z-index:60;text-align:center;font:17px system-ui;color:#8a857b">Sem internet. Conecte e abra de novo.</p>'));
+      saida.enqueue(letras.encode(t ? t.slice(quadro ? c : 0) : SEM_INTERNET));
       saida.close();
     },
   });
-  return new Response(corpo, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  return new Response(corpo, { headers: HTML });
 }
 
 async function arquivo(pedido) {
@@ -187,8 +180,8 @@ async function conferir() {
   // com X-Versao, a marca já muda com qualquer arquivo: não há o que varrer
   if (!r.headers.has('x-versao') && Date.now() - meta.varrida > ENTRE_VARREDURAS) {
     const nova = await algumMudou(meta);
-    // sem marca, a próxima abertura troca tudo
-    await guardarMeta({ ...meta, varrida: Date.now(), marca: nova ? '-' : meta.marca });
+    // sem marca, a versão nova continua sendo avisada até a pessoa trocar
+    await guardarMeta({ ...await lerMeta(), varrida: Date.now(), marca: nova ? '-' : meta.marca });
     return { nova, publicada: meta.publicada };
   }
   return { nova: false, publicada: meta.publicada };
@@ -230,6 +223,28 @@ async function guardarTudo(meta) {
   return true;
 }
 
+/**
+ * A pessoa tocou em "Atualizar": baixa a versão nova e só então passa a servi-la. Sem rede,
+ * nada muda. O principal precisa chegar; o resto, se demorar, vem quando for usado.
+ */
+async function atualizar() {
+  await limpando; // ela apaga os caches que não são o da versão atual
+  const r = await buscarInicio();
+  if (!r.ok) throw new Error(`index ${r.status}`);
+  const meta = novaMeta(r), cache = await caches.open(meta.cache), principal = new URL('js/main.js', INICIO).href;
+  const js = await fetch(principal, { cache: 'no-cache' });
+  if (js.status !== 200) throw new Error(`main.js ${js.status}`);
+  await Promise.all([cache.put(INICIO, r), cache.put(principal, js)]);
+  await Promise.race([guardarTudo(meta).catch(() => {}), new Promise((ok) => setTimeout(ok, 15000))]);
+  await guardarMeta(meta);
+}
+
+/** A versão atual mostrou os dados na tela: daqui em diante ela abre direto, até a pessoa trocar. */
+async function marcarAberta() {
+  const meta = await lerMeta();
+  if (meta && !meta.abriu) await guardarMeta({ ...meta, abriu: true });
+}
+
 /** Com o app já aberto e a versão atual inteira no aparelho, as anteriores podem sair. */
 async function limpar() {
   const meta = await lerMeta();
@@ -243,6 +258,8 @@ let limpando = null;
 self.addEventListener('message', (e) => {
   const responder = (v) => e.ports[0]?.postMessage(v);
   if (e.data === 'conferir') e.waitUntil(conferir().then(responder, () => responder({ falhou: true })));
+  if (e.data === 'trocar') e.waitUntil(atualizar().then(() => responder({ trocou: true }), () => responder({ falhou: true })));
+  if (e.data === 'abriu') e.waitUntil(marcarAberta());
   if (e.data === 'pronto') e.waitUntil(limpando ||= limpar().finally(() => { limpando = null; }));
 });
 

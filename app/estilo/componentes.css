@@ -92,6 +92,13 @@
 .aviso--erro::before { background: #FF7B72; }
 .aviso.saindo { opacity: 0; transform: translateY(8px); transition: .3s; }
 @media (min-width: 900px) { #avisos { bottom: 32px; } }
+/* Saiu versão nova: fica até a pessoa escolher (js/ui/atualizacao.js) */
+.atualizar { padding: 16px; border-radius: 22px; background: var(--folha); color: var(--texto); border: 1px solid var(--borda); box-shadow: 0 18px 40px -14px rgba(0,0,0,.55); animation: subir .45s var(--mola); }
+.atualizar b { display: block; font-size: 15.5px; font-weight: 600; }
+.atualizar p { margin: 4px 0 14px; font-size: 14px; line-height: 1.4; color: var(--texto-2); }
+.atualizar div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.atualizar .botao { height: 44px; padding: 0 12px; font-size: 14.5px; }
+body.com-folha .atualizar { display: none; }
 
 @keyframes subir { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes aparecer { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }

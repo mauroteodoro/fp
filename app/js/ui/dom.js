@@ -29,8 +29,8 @@ export function montar(alvo, conteudo) {
   alvo.innerHTML = conteudo.__html ?? escapar(conteudo);
 }
 
-/** Aviso breve no rodapé ("toast"). */
-export function avisar(texto, tipo = 'info') {
+/** Onde os avisos do rodapé aparecem, um acima do outro. */
+export function caixaDeAvisos() {
   let caixa = $('#avisos');
   if (!caixa) {
     caixa = document.createElement('div');
@@ -39,11 +39,16 @@ export function avisar(texto, tipo = 'info') {
     caixa.setAttribute('aria-live', 'polite');
     document.body.append(caixa);
   }
+  return caixa;
+}
+
+/** Aviso breve no rodapé ("toast"). */
+export function avisar(texto, tipo = 'info') {
   const el = document.createElement('div');
   el.className = `aviso aviso--${tipo}`;
   el.textContent = texto;
   el.dataset.em = Date.now();
-  caixa.append(el);
+  caixaDeAvisos().append(el);
   setTimeout(() => el.classList.add('saindo'), 3200);
   setTimeout(() => el.remove(), 3600);
 }

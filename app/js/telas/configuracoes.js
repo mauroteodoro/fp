@@ -19,7 +19,7 @@ import { quantasAprendidas, esquecerTudo } from '../dados/memoria.js';
 import * as pin from '../dados/pin.js';
 import { pedirPinNovo, confirmarPin, confirmarRosto } from '../ui/bloqueio.js';
 import { abrirApagarConta } from './apagar-conta.js';
-import { procurarVersao, recarregar, temAtualizacao } from '../ui/atualizacao.js';
+import { procurarVersao, atualizarAgora, temAtualizacao } from '../ui/atualizacao.js';
 
 const TEMAS = [['claro', 'Claro'], ['escuro', 'Escuro'], ['sistema', 'Do aparelho']];
 
@@ -104,7 +104,12 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     lado.textContent = ATALHO[lado.dataset.atalho];
   });
   const versao = raiz.querySelector('[data-versao]');
-  const dizer = (r) => { if (r.publicada) versao.textContent = `Versão de ${dataDaVersao(r.publicada)}`; };
+  // com versão nova, o botão passa a atualizar: quem procura ainda não pediu para trocar
+  const dizer = (r) => {
+    if (r.nova) versao.textContent = 'Saiu uma versão nova';
+    else if (r.publicada) versao.textContent = `Versão de ${dataDaVersao(r.publicada)}`;
+    if (r.nova) { const b = raiz.querySelector('[data-procurar]'); b.textContent = 'Atualizar agora'; b.dataset.procurar = 'nova'; }
+  };
   if (versao) procurarVersao().then(dizer);
   const caixaCota = raiz.querySelector('[data-cota]');
   const mostrarCota = (falhou = false) => {
@@ -190,10 +195,11 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     } else if (e.target.closest('[data-procurar]')) {
       const b = e.target.closest('[data-procurar]');
       b.disabled = true;
+      if (b.dataset.procurar === 'nova') { atualizarAgora().then((foi) => { b.disabled = foi; }); return; }
       procurarVersao().then((r) => {
         b.disabled = false;
-        if (r.nova) { recarregar(); return; }
         dizer(r);
+        if (r.nova) return;
         avisar(r.falhou ? 'Sem conexão para conferir agora.' : 'Você já está na versão mais nova.', r.falhou ? 'erro' : 'sucesso');
       });
     } else if (e.target.closest('[data-apagar-conta]')) { if (!faltaInternet('Apagar a conta precisa de internet.')) abrirApagarConta(dados, { aoFechar: redesenharSeguranca }); } // o PIN pode ter nascido ali
