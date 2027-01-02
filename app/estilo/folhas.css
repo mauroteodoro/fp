@@ -31,7 +31,8 @@
 .folha-fundo { position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,.56); display: flex; align-items: flex-end; justify-content: center; animation: aparecer-fundo .14s ease; }
 .folha { width: min(100%, 560px); max-height: 88dvh; overflow-y: auto; background: var(--folha); border: 1px solid var(--borda-forte); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 10px 22px calc(32px + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px var(--sombra), inset 0 1px 0 var(--realce); animation: subir-folha .2s var(--suave); }
 /* Com folha aberta, a tela de trás não rola (nem por arraste, nem por elástico). */
-html.com-folha, html.com-folha body { overflow: hidden; overscroll-behavior: none; }
+html.com-folha { overflow: hidden; overscroll-behavior: none; }
+html.com-folha body { overflow: clip; overscroll-behavior: none; } /* com hidden aqui, o cabeçalho preso saía do lugar */
 html { scrollbar-gutter: stable; }
 .folha { overscroll-behavior: contain; overflow-x: hidden; touch-action: pan-y; padding-top: 18px; }
 /* na escolha do vale a folha cresce depois do toque: a largura não pula quando a barra aparece */
