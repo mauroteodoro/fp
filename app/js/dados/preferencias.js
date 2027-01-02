@@ -3,7 +3,7 @@
 // conta (campo `preferencias` do documento principal). Só no aparelho elas se perdiam:
 // no iPhone cada ícone novo na tela inicial tem um armazenamento próprio, vazio, e
 // sair da conta desliga o Face ID. Escolha nova em Ajustes entra aqui.
-//   preferencias = { tom, ia, tema, ocultar, bloqueio: { [aparelho]: { casa, biometria, pin } } }
+//   preferencias = { tom, ia, tema, ocultar, avisar, contasNoNumero, bloqueio: { [aparelho]: { casa, biometria, pin } } }
 // Do bloqueio vai só o que estava ligado e o número da chave do rosto, que não abre nada
 // sem o próprio aparelho. O PIN nunca sai daqui: num ícone novo ele é criado de novo.
 import { gravarRaiz } from './gravacao.js';
@@ -15,9 +15,9 @@ import { aplicarOcultos } from '../ui/valores.js';
 const DONO = 'norte:preferencias-de'; // de quem são as escolhas guardadas neste aparelho
 const APARELHO = 'norte:aparelho';
 const DESISTIU = 'norte:bloqueio-desistiu';
-const CHAVES = { tom: 'norte:tom', ia: 'norte:ia', tema: 'norte:tema', ocultar: 'norte:ocultar', avisar: 'norte:avisar' };
+const CHAVES = { tom: 'norte:tom', ia: 'norte:ia', tema: 'norte:tema', ocultar: 'norte:ocultar', avisar: 'norte:avisar', contasNoNumero: 'norte:contas-no-numero' };
 /** Iguais em todos os aparelhos da pessoa; as outras, cada aparelho pode ter a sua. */
-const DE_TODOS = ['tom', 'ia', 'avisar'];
+const DE_TODOS = ['tom', 'ia', 'avisar', 'contasNoNumero'];
 
 const ler = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const por = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* sem armazenamento */ } };
@@ -59,7 +59,7 @@ export const eraDeOutraConta = (dados) => { const dono = ler(DONO); return !!don
 export function aplicarPreferencias(dados, { entrou = false } = {}) {
   const salvas = dados.brutos.raiz.preferencias || {};
   if (eraDeOutraConta(dados)) { // outra pessoa usava este aparelho: as escolhas são dela
-    for (const k of ['tom', 'ia', 'ocultar']) por(CHAVES[k], null);
+    for (const k of ['tom', 'ia', 'ocultar', 'contasNoNumero']) por(CHAVES[k], null);
     por(TEMA_AUTO, '1');
   }
   por(DONO, dados.uid);

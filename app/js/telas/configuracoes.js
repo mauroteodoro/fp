@@ -2,7 +2,7 @@
 // conta. O que é da pessoa (nome, foto, trabalho) fica no Perfil, no alto da tela.
 import { ensinoAceito, responderEnsino } from '../dados/ensino.js';
 import { escolheu } from '../ui/escolha.js';
-import { diasDeAviso, numeroNoIcone, ANTECEDENCIA } from './vencendo.js';
+import { diasDeAviso, numeroNoIcone, contasNoNumero, porContasNoNumero, ANTECEDENCIA } from './vencendo.js';
 import { html, montar, avisar } from '../ui/dom.js';
 import { faltaInternet } from '../ui/rede.js';
 import { icone } from '../ui/icones.js';
@@ -12,7 +12,7 @@ import { preferenciaTema, escolherTema } from '../ui/tema.js';
 import { nomeMesCurto } from '../motor/datas.js';
 import { TONS } from '../motor/assistente.js';
 import { tomAtual, escolherTom } from '../ui/tom.js';
-import { estadoDoAtalho, consultarAtalho } from './chegadas.js';
+import { estadoDoAtalho, consultarAtalho, quantasChegaram } from './chegadas.js';
 import { iaLigada, ligarIA, quantoResta, aoMudarCota, verCota, horaDaVirada } from '../dados/ia.js';
 import { semInternet } from '../ui/rede.js';
 import { quantasAprendidas, esquecerTudo } from '../dados/memoria.js';
@@ -54,6 +54,15 @@ const seguranca = (biometria) => {
     <div class="conf__grupo"><button type="button" class="conf__linha" data-trocar-pin>${icone('cadeado', 20)}<span>${pin.temPin() ? 'Trocar o PIN' : 'Criar um PIN'}</span>${icone('seta', 16)}</button></div>`;
 };
 
+/** O número do ícone é o que falta confirmar do banco; as contas a pagar só entram nele se a pessoa quiser. */
+const contasNoIcone = () => {
+  const ligado = contasNoNumero() && globalThis.Notification?.permission === 'granted'; // num ícone novo o iPhone pede a permissão de novo
+  return html`<label class="interruptor conf__ia"><span><b>Somar no número do ícone</b><small>As atrasadas e as que estão para vencer.</small></span><input type="checkbox" data-somar-contas ${ligado ? 'checked' : ''}><i></i></label>
+    <div class="conf__temas" role="radiogroup" aria-label="Com quanta antecedência avisar" data-quando-avisar ${ligado ? '' : 'hidden'}>
+      ${[[0, 'No dia'], [3, '3 dias antes'], [7, '7 dias antes']].map(([v, nome]) => html`<button type="button" role="radio" data-avisar="${v}" aria-checked="${String(diasDeAviso() === v)}">${nome}</button>`)}
+    </div>`;
+};
+
 export function montarConfiguracoes(caixa, dados, { sair }) {
   const raiz = document.createElement('div');
   caixa.replaceChildren(raiz);
@@ -74,11 +83,7 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
     <div class="conf__cota" data-cota aria-live="polite" hidden></div>
     <div data-aprendidas>${aprendidas()}</div>
     <label class="interruptor conf__ia"><span><b>Ensinar o app</b><small>Separa as perguntas que o app não entendeu, sem nomes nem valores, para você ver e mandar a quem cuida do Vard. Nada vai sem o seu toque.</small></span><input type="checkbox" data-ensino ${ensinoAceito(dados) ? 'checked' : ''}><i></i></label></section>
-    </div><div class="col col--b"><div class="conf__dir"><section class="grp"><h2 class="conf__titulo">Avisar contas a pagar</h2>
-    <div class="conf__temas" role="radiogroup" aria-label="Com quanta antecedência avisar">
-      ${[[0, 'No dia'], [3, '3 dias antes'], [7, '7 dias antes']].map(([v, nome]) => html`<button type="button" role="radio" data-avisar="${v}" aria-checked="${String(diasDeAviso() === v)}">${nome}</button>`)}
-    </div>
-    ${navigator.setAppBadge && globalThis.Notification?.permission === 'default' ? html`<div class="conf__grupo"><button type="button" class="conf__linha" data-numero-contas>${icone('sino', 20)}<span>Mostrar o número no ícone</span>${icone('seta', 16)}</button></div>` : ''}</section></div>
+    </div><div class="col col--b"><div class="conf__dir">${navigator.setAppBadge ? html`<section class="grp"><h2 class="conf__titulo">Contas a pagar</h2>${contasNoIcone()}</section>` : ''}</div>
     <section class="grp"><h2 class="conf__titulo">Seus dados</h2><div class="conf__grupo">
       ${linha('#/categorias', icone('etiqueta', 20), 'Categorias')}
       ${ehAndroid() ? '' : linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
@@ -122,18 +127,23 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
       localStorage.setItem(ANTECEDENCIA, av.dataset.avisar);
       for (const b of raiz.querySelectorAll('[data-avisar]')) b.setAttribute('aria-checked', String(b === av));
       escolheu('avisar');
-      numeroNoIcone(dados);
-      return;
-    }
-    const n = e.target.closest('[data-numero-contas]');
-    if (n) {
-      if (await Notification.requestPermission() === 'granted') { numeroNoIcone(dados); avisar('Pronto. O número aparece quando houver conta para pagar.', 'sucesso'); } else avisar('O aparelho não deixou. Libere as notificações do Vard nos ajustes dele.');
-      n.remove();
+      numeroNoIcone(dados, quantasChegaram(dados));
     }
   });
   raiz.addEventListener('change', async (e) => {
     const chave = e.target;
     if (chave.hasAttribute('data-ia')) { ligarIA(chave.checked); buscarCota(); }
+    else if (chave.hasAttribute('data-somar-contas')) {
+      if (chave.checked && await globalThis.Notification?.requestPermission() !== 'granted') {
+        chave.checked = false;
+        avisar('O aparelho não deixou. Libere as notificações do Vard nos ajustes dele.');
+        return;
+      }
+      porContasNoNumero(chave.checked);
+      escolheu('contasNoNumero');
+      raiz.querySelector('[data-quando-avisar]').hidden = !chave.checked;
+      numeroNoIcone(dados, quantasChegaram(dados));
+    }
     else if (chave.hasAttribute('data-ensino')) {
       try { await responderEnsino(dados, chave.checked); avisar(chave.checked ? 'Pronto, obrigado. Elas aparecem no assistente para você conferir.' : 'Desligado. O que esperava aqui foi apagado.', 'sucesso'); } catch (erro) { console.error('Vard: ensino', erro); chave.checked = !chave.checked; avisar('Não foi possível salvar. Nada foi alterado.', 'erro'); }
     }
