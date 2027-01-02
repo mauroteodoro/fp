@@ -1,5 +1,5 @@
-// A tela do bloqueio (PIN, rosto ou os dois): cobre o app ao abrir e quando se volta
-// depois de um tempo fora. A mesma tela serve para criar o PIN e para confirmar antes
+// A tela do bloqueio (PIN, rosto ou os dois): cobre o app quando ele é aberto.
+// Trocar de app e voltar não pede nada (pedido do Mauro, 01/jan/2027). A mesma tela serve para criar o PIN e para confirmar antes
 // de trocar, desligar ou apagar a conta.
 import { html, montar } from './dom.js';
 import { icone } from './icones.js';
@@ -137,7 +137,7 @@ export function esquecerBloqueio() {
 export function ligarBloqueio({ sair }) {
   sairDaConta = sair;
   let capa = null;
-  if (pin.temBloqueio() && !pin.abertoHaPouco()) trancar();
+  if (pin.temBloqueio() && !pin.seguiaAberto()) trancar();
   const saiu = () => {
     if (!pin.temBloqueio() || aberto) return;
     pin.marcarAberto();
@@ -146,7 +146,6 @@ export function ligarBloqueio({ sair }) {
     document.body.append(capa);
   };
   const voltou = () => {
-    if (pin.temBloqueio() && !aberto && !pin.abertoHaPouco()) trancar();
     if (!capa?.isConnected) return;
     capa.remove();
     if (!aberto) surgir(180); // da capa lisa para a tela sem salto

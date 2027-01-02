@@ -5,12 +5,13 @@
 // sal, nunca os números. É uma porta para quem pegar o celular desbloqueado; não
 // embaralha os dados (isso é outra coisa).
 import { escolheu } from '../ui/escolha.js';
+import { instalado } from '../ui/aparelho.js';
 
 const CHAVE = 'norte:pin';
 const ABERTO = 'norte:pin-aberto'; // sessionStorage: última vez em que o app estava aberto e desbloqueado
 const VOLTAS = 210000;
 export const TAMANHO = 4;
-/** Ficar fora até este tempo não pede o PIN de novo. */
+/** No navegador, abrir a página de novo até este tempo depois não pede o PIN. */
 export const FOLGA = 60 * 1000;
 
 const ler = () => { try { return JSON.parse(localStorage.getItem(CHAVE)); } catch { return null; } };
@@ -70,9 +71,17 @@ export async function conferirPin(pin) {
 }
 
 export function marcarAberto() { try { sessionStorage.setItem(ABERTO, String(Date.now())); } catch { /* sem armazenamento */ } }
-/** Estava aberto agora há pouco nesta mesma sessão (o app se atualizou, ou foi e voltou)? */
-export function abertoHaPouco() {
-  try { const t = Number(sessionStorage.getItem(ABERTO)); return t > 0 && Date.now() - t >= 0 && Date.now() - t < FOLGA; } catch { return false; }
+/**
+ * O app já estava aberto e desbloqueado, e a página só foi montada de novo (ele se
+ * atualizou, ou o aparelho o descarregou enquanto a pessoa estava em outro)? No app
+ * instalado a marca some quando ele é fechado, então vale sem prazo. No navegador ela pode
+ * voltar junto com as abas de ontem: ali vale só por um minuto, ou se a aba foi descarregada.
+ */
+export function seguiaAberto() {
+  try {
+    const t = Number(sessionStorage.getItem(ABERTO));
+    return t > 0 && (instalado() || !!document.wasDiscarded || (Date.now() - t >= 0 && Date.now() - t < FOLGA));
+  } catch { return false; }
 }
 
 // ---------- Biometria ----------

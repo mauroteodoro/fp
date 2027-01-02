@@ -25,15 +25,21 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.locator('.olho-fila .olho__etq--atraso').count() === antes - 1, `${n}: pagar não tirou o aviso`);
     await fecharFolha(pg);
 
-    await pg.evaluate(() => { location.hash = '#/analise/frente'; }); await pg.waitForSelector('[data-graf]'); await pg.waitForTimeout(500);
-    await pg.locator('[data-graf]').scrollIntoViewIfNeeded(); await pg.evaluate(() => scrollBy(0, 150));
-    const caixa = await pg.locator('[data-graf]').boundingBox();
-    await pg.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
-    conferir(/livres/.test(await texto(pg, '[data-bolha]')) && await pg.locator('[data-aperto] text').count() === 1, `${n}: gráfico sem leitura`);
+    await pg.evaluate(() => { location.hash = '#/analise/frente'; }); await pg.waitForSelector('[data-meses]'); await pg.waitForTimeout(500);
+    conferir(await pg.locator('.frente__mes[open]').count() === 1 && await pg.locator('.frente__mes[open] .frente__aperto').count() === 1, `${n}: o mês não abriu com o dia mais apertado`);
+    // o aviso, a barra do mês e a linha marcada dizem o mesmo valor
+    const [barra, marcado, aviso] = [await texto(pg, '.frente__mes[open] .frente__quanto'), await texto(pg, '.frente__mes[open] .frente__aperto .frente__v'), await texto(pg, '.frente__alerta, .frente__ok')];
+    conferir(barra === marcado && aviso.includes(barra.replace(/^(Faltam|Sobram) /, '')), `${n}: números diferentes: ${barra} / ${marcado} / ${aviso}`);
     await print(pg, `${n}-4-frente`, true);
     await semVazar(pg, '.analise', `${n} à frente`);
-    await pg.locator('.frente').screenshot({ path: `${process.argv[2]}/${n}-4b-bolha.png` });
-    await pg.click('[data-prazo="180"]'); await pg.waitForTimeout(300);
+    await pg.locator('.frente__mes:not([open]) summary').first().click(); await pg.waitForTimeout(300);
+    conferir(await pg.locator('.frente__mes[open]').count() === 1, `${n}: dois meses abertos`);
+    if (largura < 1000) {
+      const some = () => pg.evaluate(() => getComputedStyle(document.querySelector('.voltar-tela__b')).opacity);
+      await pg.evaluate(() => scrollTo(0, 0)); await pg.mouse.move(150, 400);
+      await pg.mouse.wheel(0, 250); await pg.waitForTimeout(400); conferir(await some() === '0', `${n}: o voltar cobre a lista ao descer`);
+      await pg.mouse.wheel(0, -60); await pg.waitForTimeout(400); conferir(await some() === '1', `${n}: o voltar não voltou`);
+    }
 
     await pg.evaluate(() => { location.hash = '#/assinaturas'; }); await pg.waitForSelector('.assinaturas'); await pg.waitForTimeout(500);
     conferir(/Netflix/.test(await texto(pg, '.assinaturas')) && /Subiu/.test(await texto(pg, '.assinaturas')), `${n}: assinatura não apareceu`);
