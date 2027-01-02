@@ -19,6 +19,7 @@ import { faturaAtual, faturaDoMes, limiteUsado, contaDoCartao } from '../motor/c
 import { contasPorBanco } from '../motor/contas.js';
 import { listaDeCategorias } from './categorias.js';
 import { BANCOS } from './bancos.js';
+import { falaDoApp, querMexer } from '../motor/enxuto.js';
 import { aprender } from './memoria.js';
 import { dataBR, dataISO, nomeMes } from '../motor/datas.js';
 
@@ -68,10 +69,7 @@ export async function verCota(metodo = 'GET') {
 
 const lista = (itens, vazio = 'nada') => itens.join('; ') || vazio;
 
-const RE_LANCAR = /\d|\b(mud|troc|edit|corrig|corrij|alter|apag|exclu|transfer|errad|certo|lanc|anot|registr|adicion|inclu|coloc)|\b(gastei|paguei|comprei|recebi|ganhei|vou (ter|pagar|receber)|nov[oa])\b/;
 const RE_DINHEIROS = /salario|\bvale\b|ferias|13|decimo|bonus|receb|ganh|holerite/;
-/** Fala de como usar o app? Só aí as instruções de uso vão junto. */
-export const falaDoApp = (t) => /\b(app|aplicativo|varde?|tela|botao|menu|aba|onde|configur\w*|cadastr\w*|como (eu )?(faco|mudo|vejo|troco|uso|coloco|apago|edito|\w+(ar|er|ir))|tem como|da (pra|para)|consigo)\b/.test(semAcento(t));
 
 const rotuloMes = (m, hoje) => `${nomeMes(m.mes)}${m.ano !== hoje.getFullYear() ? ` de ${m.ano}` : ''}`;
 /** Um mês aberto: por que o resultado do mês e o acumulado são diferentes, e o que há nele. */
@@ -87,7 +85,7 @@ function mesAberto(dados, m, hoje) {
  * não tem a ver fica de fora): menos texto rende mais perguntas por dia e poupa
  * uma segunda volta para buscar o detalhe.
  */
-export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
+export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '', mexer = true) {
   const q = semAcento(pergunta);
   const ano = hoje.getFullYear(), mes = hoje.getMonth();
   const citado = mesDaPergunta(q, hoje);
@@ -124,7 +122,7 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
     `Metas: ${lista(p.metas.map((m) => `${m.nome}, ${dinheiro(m.guardado)} de ${dinheiro(m.valor)} até ${nomeMes(m.mesAlvo)} de ${m.ano}${m.chega ? ', no ritmo' : `, faltariam ${dinheiro(m.deficit)}`}`), 'nenhuma')}.`,
     roles.length ? `Eventos marcados no Calendário: ${lista(roles.slice(0, 8).map((s) => `${s.titulo} em ${dataBR(s.data)}, previsto ${dinheiro(s.previsto)}, ainda separado ${dinheiro(s.reserva)}`))}.` : '',
     p.reserva > 0 ? `Reserva pessoal por mês: ${dinheiro(p.reserva)}.` : '',
-    RE_LANCAR.test(q) ? `Contas: ${dados.contas.map((c) => c.nome).join(', ')}. Categorias: ${listaDeCategorias(dados).map((c) => c.nome).join(', ')}.` : '',
+    mexer ? `Contas: ${dados.contas.map((c) => c.nome).join(', ')}. Categorias: ${listaDeCategorias(dados).map((c) => c.nome).join(', ')}.` : '',
   ].filter(Boolean).join('\n');
 }
 
@@ -163,10 +161,12 @@ export async function perguntarIA(texto, { dados, tom, antes = [], hoje = new Da
   // "e em fevereiro?": o assunto está na pergunta de antes
   const segue = texto.length < 25 || /^\s*(e|mas|ent[ãa]o)\b|\b(isso|disso|nisso)\b/i.test(texto);
   const assunto = [segue && antes.findLast((m) => m.role === 'user')?.content, texto].filter(Boolean).join(' ');
-  const base = { tom, app: falaDoApp(assunto), hoje: `${dataISO(hoje)}, ${hoje.toLocaleDateString('pt-BR', { weekday: 'long' })}`, contexto: contextoFinanceiro(dados, hoje, mesDaPergunta(semAcento(texto), hoje).citado ? texto : assunto) };
+  const montarBase = (mexer) => ({ tom, app: falaDoApp(assunto), mexer, hoje: `${dataISO(hoje)}, ${hoje.toLocaleDateString('pt-BR', { weekday: 'long' })}`, contexto: contextoFinanceiro(dados, hoje, mesDaPergunta(semAcento(texto), hoje).citado ? texto : assunto, mexer) });
+  let base = montarBase(querMexer(texto, antes));
   let novo = null, proposta = null, doApp = null, forma = '';
   const fs = ferramentas(dados, hoje, (f) => { novo = f; }, { tom, dito: mensagens.filter((m) => m.role === 'user').map((m) => m.content).join(' \n '), guardarProposta: (p) => { proposta = p; }, responderPeloApp: (x, q) => { doApp = x; forma = q; } });
   let r = await pedir({ ...base, conversa: mensagens });
+  if (r.mexer) { base = montarBase(true); r = await pedir({ ...base, conversa: mensagens }); }
   for (let i = 0; i < 3 && r.pedidos?.length; i++) {
     mensagens.push({ role: 'assistant', content: r.texto || '', tool_calls: r.pedidos.map((p) => ({ id: p.id, type: 'function', function: { name: p.nome, arguments: p.args } })) });
     for (const p of r.pedidos) {
