@@ -27,10 +27,10 @@ const comConta = (p) => falso.replace("'userData/teste': {", () => `'userData/te
   // o app pergunta uma vez se o aparelho tem biometria: o autenticador precisa vir antes da tela
   const ajustes = async (pg) => { await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('.conf'); };
   const sair = async (pg) => { await pg.click('[data-sair]'); await pg.waitForSelector('.login'); };
-  const voltarDepois = async (pg) => {
-    await pg.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
-    await pg.clock.fastForward(61000);
-    await pg.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
+  /** Fecha o app de vez e abre de novo: só assim o bloqueio é pedido. */
+  const reabrir = async (pg) => {
+    await pg.evaluate(() => { const por = Storage.prototype.setItem; sessionStorage.removeItem('norte:pin-aberto'); Storage.prototype.setItem = function (k, v) { if (k !== 'norte:pin-aberto') por.call(this, k, v); }; });
+    await pg.reload(); await pg.waitForSelector('.barra-telas', { state: 'attached' });
   };
 
   // 1. escolhe tudo e confere que foi para a conta
@@ -69,11 +69,11 @@ const comConta = (p) => falso.replace("'userData/teste': {", () => `'userData/te
   await b.pg.waitForSelector('[data-biometria]:checked', { state: 'attached' });
   t.conferir(!await b.pg.locator('.bloqueio').count(), 'ícone novo: trancou logo depois do login');
   await b.pg.locator('[data-seguranca]').scrollIntoViewIfNeeded(); await t.print(b.pg, 'icone-novo');
-  await voltarDepois(b.pg); await livre(b.pg); // o rosto de antes abre
+  await reabrir(b.pg); await livre(b.pg); // o rosto de antes abre
   t.conferir(await b.pg.evaluate(() => !document.getElementById('app').inert), 'ícone novo: não abriu com o rosto');
   // sem conseguir abrir: sai da conta e, ao entrar, não tranca de novo
   await deB.cdp.send('WebAuthn.setUserVerified', { authenticatorId: deB.authenticatorId, isUserVerified: false });
-  await voltarDepois(b.pg); await b.pg.waitForSelector('.bloqueio--porta');
+  await reabrir(b.pg); await b.pg.waitForSelector('.bloqueio--porta');
   await b.pg.click('.bloqueio [data-lado]'); await b.pg.click('.bloqueio [data-lado]'); await b.pg.waitForSelector('.login'); await livre(b.pg);
   await entrar(b.pg); await b.pg.waitForTimeout(600);
   t.conferir(!await local(b.pg, 'norte:pin') && !(await daConta(b.pg)).bloqueio.ios, 'quem não conseguia abrir voltou a ficar trancado');
