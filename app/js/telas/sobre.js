@@ -5,6 +5,7 @@ import { usoAceito, responderUso } from '../dados/uso.js';
 import { icone } from '../ui/icones.js';
 import { dobra } from '../ui/dobra.js';
 import { conjunto } from '../ui/marca.js';
+import { podeAbrirNoNavegador, enderecoDoSafari } from './instalar.js';
 
 const FAZ = [
   ['carteira', 'Saber quanto você tem', 'Contas, cofrinhos e cartões de todos os bancos num lugar só.'],
@@ -39,7 +40,7 @@ const ir = (href, ic, nome) => html`<a class="conf__linha" href="${href}">${icon
 /** O que é do app, e não uma escolha da pessoa, sai dos Ajustes e fica aqui. */
 const ajuda = (dados) => html`<section class="conf sobre__ajuda">
     <h2 class="conf__titulo">Ajuda</h2>
-    <div class="conf__grupo">${linha(seguro('data-recado'), 'alerta', 'Problema ou sugestão')}${linha(seguro('data-apresentar'), 'bussola', 'Rever a apresentação')}</div>
+    <div class="conf__grupo">${podeAbrirNoNavegador() ? html`<a class="conf__linha" href="${enderecoDoSafari()}" data-no-navegador>${icone('aparelho', 20)}<span>Abrir no navegador</span>${icone('seta', 16)}</a>` : ''}${linha(seguro('data-recado'), 'alerta', 'Problema ou sugestão')}${linha(seguro('data-apresentar'), 'bussola', 'Rever a apresentação')}</div>
     <h2 class="conf__titulo">Ajudar a melhorar o Vard</h2>
     <label class="interruptor conf__ia"><span><b>Contar quais telas são usadas</b><small>Mostra a quem faz o Vard quais telas ajudam mais. Não vai seu nome, nenhum valor nem o que você escreve.</small></span><input type="checkbox" data-contagem ${usoAceito(dados) ? 'checked' : ''}><i></i></label>
     <div class="conf__grupo">${linha(seguro('data-pesquisa'), 'enquete', 'Pesquisa de público', html`<small class="conf__lado">${participa(dados) ? 'Participando' : 'Opcional'}</small>`)}</div>

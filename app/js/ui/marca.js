@@ -24,7 +24,7 @@ const pedras = PEDRAS.map((d) => `<path fill-rule="evenodd" d="${d}"/>`).join(''
 /** Símbolo da marca com a altura dada em px. */
 export function logo(tamanho = 40) {
   const largura = Math.round(tamanho * SIMBOLO.largura / SIMBOLO.altura * 10) / 10;
-  return seguro(`<svg class="logo" width="${largura}" height="${tamanho}" viewBox="${SIMBOLO.caixa}" fill="currentColor" role="img" aria-label="Vard">${tamanho < 34 ? `<path fill-rule="evenodd" d="${PEQUENO}"/>` : pedras}</svg>`);
+  return seguro(`<svg class="logo" overflow="visible" width="${largura}" height="${tamanho}" viewBox="${SIMBOLO.caixa}" fill="currentColor" role="img" aria-label="Vard">${tamanho < 34 ? `<path fill-rule="evenodd" d="${PEQUENO}"/>` : pedras}</svg>`);
 }
 
 /** O nome "vard" com a altura dada em px (a largura acompanha a proporção). */

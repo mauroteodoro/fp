@@ -558,3 +558,4 @@
 @keyframes ent-respira { from { translate: 0 0; } to { translate: 0 -7px; } }
 
 .app-cartoes .cc { width: 62%; margin-inline: auto; }
+.inst__endereco { margin: 14px 0 0; padding: 14px 16px; border-radius: var(--raio-p); background: var(--sutil); font-size: 15px; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }
