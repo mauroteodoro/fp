@@ -124,9 +124,37 @@ export function conviteIcone() {
       <button type="button" class="botao botao--fantasma botao--p" data-icone-nao><span class="rot">Deixar assim</span></button></div></div>`;
 }
 
+// ---------- Abrir no navegador ----------
+// De dentro do app posto na tela inicial, um link comum abre no próprio app. O Safari do iPhone
+// atende o endereço com "x-safari-" na frente (iOS 15, 17 e seguintes; no 16, não).
+
+/** Só para quem está no app da tela inicial do iPhone: no navegador, já se está nele. */
+export const podeAbrirNoNavegador = () => ehIOS() && instalado();
+const endereco = () => location.origin + location.pathname;
+export const enderecoDoSafari = () => `x-safari-${endereco()}`;
+
+/** O toque já seguiu o link. Se em um segundo e pouco o Vard continua na frente, oferece o endereço para copiar. */
+export function conferirSeAbriu() {
+  const comeco = Date.now();
+  setTimeout(() => {
+    if (document.hidden || !document.hasFocus() || Date.now() - comeco > 1900) return; // saiu: deu certo
+    abrirFolha(html`${topoFolha('Abrir no Safari')}
+      <p class="suave">Este iPhone não deixou abrir direto. Copie o endereço e cole no Safari.</p>
+      <p class="inst__endereco">${endereco().replace('https://', '')}</p>
+      <div class="folha__acoes"><button type="button" class="botao botao--branco" data-copiar-endereco><span class="rot">Copiar o endereço</span></button></div>`, {
+      rotulo: 'Abrir no Safari',
+      aoClicar: async (e, f) => {
+        if (!e.target.closest('[data-copiar-endereco]')) return;
+        try { await navigator.clipboard.writeText(endereco()); avisar('Copiado. Agora cole no Safari.', 'sucesso'); f.fechar(); } catch { avisar('Não deu para copiar. Digite o endereço no Safari.', 'erro'); }
+      },
+    });
+  }, 1400);
+}
+
 export function abrirIconeNovo() {
   const passo = (t, d, n) => html`<li><span class="inst__ic">${n}</span><span><b>${t}</b><small>${d}</small></span></li>`;
   abrirFolha(html`${topoFolha('Trocar o ícone')}
     <div class="inst"><span class="inst__app" aria-hidden="true">${logo(30)}</span><p class="suave">Seus dados ficam na sua conta e continuam lá.</p></div>
-    <ol class="inst__passos">${passo('Abra o Vard no Safari', location.host, 1)}${passo('Adicione à Tela de Início', 'Em Compartilhar, toque em Adicionar à Tela de Início.', 2)}${passo('Entre com a mesma conta', 'O PIN, o Face ID e as notificações podem ser pedidos de novo.', 3)}${passo('Apague o ícone antigo', 'Só depois de abrir o novo e ver suas contas lá.', 4)}</ol>`, { rotulo: 'Trocar o ícone' });
+    ${podeAbrirNoNavegador() ? html`<div class="folha__acoes"><a class="botao botao--branco" href="${enderecoDoSafari()}" data-no-navegador><span class="rot">Abrir no Safari</span></a></div>` : ''}
+    <ol class="inst__passos">${passo('Abra o Vard no Safari', podeAbrirNoNavegador() ? 'Use o botão acima.' : location.host, 1)}${passo('Adicione à Tela de Início', 'Em Compartilhar, toque em Adicionar à Tela de Início.', 2)}${passo('Entre com a mesma conta', 'O PIN, o Face ID e as notificações podem ser pedidos de novo.', 3)}${passo('Apague o ícone antigo', 'Só depois de abrir o novo e ver suas contas lá.', 4)}</ol>`, { rotulo: 'Trocar o ícone' });
 }

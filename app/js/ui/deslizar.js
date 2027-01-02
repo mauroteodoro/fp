@@ -7,21 +7,30 @@ import { BEIRA, ocupado, rolaDeLado } from './lado.js';
 const NAO_PUXA = '.folha, .folha-fundo, .barra-telas, .cc-fila, .cc-carrossel, .as-sugestoes, [data-pagina]';
 const CURVA = 'transform .26s cubic-bezier(.22,.9,.28,1)';
 
+/** A tela nova já desenhou o que está à vista? Foto de logo que ainda não chegou piscava. */
+function pronta(raiz) {
+  const fotos = [...raiz.querySelectorAll(':scope > div:not(.barra-telas):not(.previa) img')].filter((i) => { const r = i.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+  return Promise.race([Promise.all(fotos.map((i) => i.decode().catch(() => {}))), new Promise((ok) => { setTimeout(ok, 320); })]);
+}
+
 /**
  * `lado`: -1 = voltar (dedo para a direita), 1 = avançar (dedo para a esquerda).
  * `previa(lado)` devolve { no, y } (a tela de destino como ficou) ou null se não
- * há para onde ir; `ir(lado)` faz a troca. Devolve uma função que tira a prévia
- * (chamar depois de a tela nova estar montada).
+ * há para onde ir; `ir(lado)` faz a troca. Devolve { assentar, arrastou }:
+ * `arrastou()` diz se a troca veio do dedo, e `assentar()` (chamar com a tela nova já
+ * montada e na posição) tira a prévia só quando o que está embaixo dela ficou pronto.
  */
 export function ligarDeslizar(raiz, { previa, ir }) {
-  let gesto = null, fundo = null, espera = 0;
+  let gesto = null, fundo = null, chapa = null, espera = 0, indo = false;
   // o que anda: a tela atual, sem o botão Novo (ele é fixo e fica parado)
   const partes = () => [...raiz.querySelectorAll(':scope > div:not(.barra-telas):not(.previa) > *')];
 
   function limpar() {
     clearTimeout(espera);
     fundo?.remove();
-    fundo = null;
+    chapa?.remove();
+    fundo = chapa = null;
+    indo = false;
     for (const el of partes()) { el.classList.remove('arrastando'); el.style.transition = el.style.transform = ''; }
   }
 
@@ -33,10 +42,14 @@ export function ligarDeslizar(raiz, { previa, ir }) {
     fundo.setAttribute('aria-hidden', 'true');
     fundo.inert = true;
     fundo.style.top = `${topo}px`;
-    const tela = no.cloneNode(true);
-    tela.style.marginTop = `${origem - y - topo}px`;
-    fundo.append(tela);
-    raiz.append(fundo);
+    // a própria tela de antes, e não uma cópia: as fotos e os desenhos já estão prontos
+    fundo.style.setProperty('--sobe', `${origem - y - topo}px`);
+    fundo.append(no);
+    // o fundo da tela que sai: inteiro, sem deixar a de baixo aparecer nos vãos
+    chapa = document.createElement('div');
+    chapa.className = 'previa previa--chapa';
+    chapa.style.top = `${topo}px`;
+    raiz.append(fundo, chapa);
     for (const el of partes()) el.classList.add('arrastando');
   }
 
@@ -48,6 +61,10 @@ export function ligarDeslizar(raiz, { previa, ir }) {
       el.style.transition = animar ? CURVA : 'none';
       el.style.transform = `translate3d(${atual < 0 || !fundo ? dx : dx * 0.3}px, 0, 0)`;
     }
+    if (chapa) {
+      chapa.style.transition = animar ? CURVA : 'none';
+      chapa.style.transform = `translate3d(${atual < 0 ? dx * (p === 1 ? 1.15 : 1) : dx * 0.3}px, 0, 0)`; // no fim sai com a sombra e tudo
+    }
     if (fundo) {
       fundo.style.transition = animar ? CURVA : 'none';
       fundo.style.transform = `translate3d(${atual < 0 ? (p - 1) * larg * 0.3 : (1 - p) * larg}px, 0, 0)`;
@@ -56,6 +73,7 @@ export function ligarDeslizar(raiz, { previa, ir }) {
 
   raiz.addEventListener('touchstart', (e) => {
     gesto = null;
+    if (indo && fundo?.classList.contains('previa--assenta')) limpar(); // outro gesto logo em seguida não espera
     if (fundo || e.touches.length !== 1 || document.documentElement.classList.contains('com-folha')) return;
     const { clientX: x, clientY: y } = e.touches[0];
     if (ocupado(e.target) || (x >= BEIRA && (e.target.closest(NAO_PUXA) || rolaDeLado(e.target, raiz)))) return;
@@ -91,11 +109,32 @@ export function ligarDeslizar(raiz, { previa, ir }) {
     gesto = null;
     espera = setTimeout(() => {
       if (!vai) return limpar();
+      indo = true;
       ir(g.lado);
       espera = setTimeout(limpar, 800); // rede de segurança: a troca chama limpar antes
     }, 260);
   };
   raiz.addEventListener('touchend', fim);
   raiz.addEventListener('touchcancel', fim);
-  return limpar;
+
+  async function assentar() {
+    if (!indo || !fundo) return limpar();
+    clearTimeout(espera);
+    const este = fundo;
+    chapa?.remove();
+    chapa = null;
+    este.classList.add('previa--assenta');
+    este.style.transition = 'none';
+    este.style.transform = 'none';
+    const sair = () => { if (fundo === este) limpar(); };
+    addEventListener('scroll', rolou, { passive: true });
+    const y = scrollY;
+    function rolou() { if (Math.abs(scrollY - y) > 2) { removeEventListener('scroll', rolou); sair(); } }
+    if (este.firstElementChild?.childElementCount) await pronta(raiz);
+    await new Promise((ok) => { requestAnimationFrame(() => requestAnimationFrame(ok)); });
+    if (fundo === este) await este.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 110, easing: 'ease-out', fill: 'forwards' }).finished.catch(() => {});
+    removeEventListener('scroll', rolou);
+    sair();
+  }
+  return { assentar, arrastou: () => indo };
 }

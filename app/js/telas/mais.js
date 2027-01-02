@@ -1,5 +1,5 @@
 // "Mais", no celular: em cima, o que se usa de verdade numa fila que corre para o lado, cada um com
-// uma prévia do que é da pessoa (o cartão dela, os bancos dela, o dia de hoje); o da ponta cresce.
+// uma prévia do que é da pessoa (o cartão dela, os bancos dela, o dia de hoje); o da vez cresce um pouco.
 // Embaixo, o resto em lista simples. Tudo abre com um toque.
 import { html, seguro } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
@@ -41,20 +41,15 @@ function previa(id, dados) {
   return semNada;
 }
 
-/** O item da ponta fica maior e os outros diminuem aos poucos, acompanhando o dedo. */
-function crescer(trilho) {
+/** Um item por vez em destaque, acompanhando o dedo: do primeiro, no começo da fila, ao último, no fim. */
+function destacar(trilho) {
   const itens = [...trilho.children];
   let pedido = 0;
   const medir = () => {
     pedido = 0;
-    const passo = itens[1] ? itens[1].offsetLeft - itens[0].offsetLeft : 1;
     const fim = Math.max(1, trilho.scrollWidth - trilho.clientWidth), onde = Math.max(0, Math.min(1, trilho.scrollLeft / fim));
-    // quem está na ponta esquerda; chegando ao fim, o destaque anda até o último, que nunca alcança a ponta
-    const foco = (onde * fim) / passo + onde ** 5 * (itens.length - 1 - fim / passo);
-    itens.forEach((li, i) => {
-      const perto = Math.max(0, 1 - Math.abs(i - foco));
-      li.style.setProperty('--perto', perto.toFixed(3));
-    });
+    const vez = Math.round(onde * (itens.length - 1));
+    itens.forEach((li, i) => li.classList.toggle('na-vez', i === vez));
   };
   trilho.addEventListener('scroll', () => { pedido ||= requestAnimationFrame(medir); }, { passive: true });
   medir();
@@ -74,5 +69,5 @@ export function abrirMais(dados, { assistente }) {
       location.hash = `#/${b.dataset.ir}`;
     },
   });
-  crescer(folha.el.querySelector('.mais-fila'));
+  destacar(folha.el.querySelector('.mais-fila'));
 }

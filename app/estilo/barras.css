@@ -13,6 +13,7 @@
   pointer-events: none;
 }
 .rolou .cabecalho::before { opacity: 1; }
+.topo-na-hora .cabecalho::before { transition: none; }
 
 /* Barra de telas, como a do app da PlayStation (pedido de 01/jan/2027): cinza clara com um fio
    em cima; o escolhido ganha um fundo cinza e fica preto, na hora do toque, sem deslizar.
@@ -62,12 +63,16 @@ html, body { overflow-x: clip; } /* nos dois: só no body, a página ainda rolav
 html { touch-action: manipulation; }
 
 /* Arrastar entre telas: a tela de destino aparece junto com o dedo */
-.arrastando { position: relative; z-index: 2; background: var(--noite); }
-.arrastando:not(.voltar-tela) { min-height: 100dvh; }
-.voltar-tela.arrastando { z-index: 3; background: none; }
+.arrastando { position: relative; z-index: 2; }
+.voltar-tela.arrastando { z-index: 3; }
 .previa { position: fixed; left: 0; right: 0; bottom: 0; overflow: hidden; background: var(--noite); pointer-events: none; }
-.previa--voltar { z-index: 1; }
+.previa > div { margin-top: var(--sobe, 0); }
+.previa--voltar, .previa--chapa { z-index: 1; }
+.previa--chapa { box-shadow: -10px 0 30px rgba(0,0,0,.14); }
 .previa--avancar { z-index: 3; box-shadow: -12px 0 32px rgba(0,0,0,.18); }
+.previa--assenta { z-index: 3; box-shadow: none; }
+/* quem já estava à vista não entra de novo: as animações começam do fim */
+.previa *, .previa *::before, .previa *::after, .sem-entrada *, .sem-entrada *::before, .sem-entrada *::after { animation-delay: -10s !important; }
 
 /* tela baixa: o "Mais" cabe inteiro, com o Assistente à vista (rodada 3, item 7) */
 @media (max-width: 1023px) and (max-height: 700px) {
@@ -78,8 +83,11 @@ html { touch-action: manipulation; }
 .mais-fila::-webkit-scrollbar { display: none; }
 .mais-fila > li { flex: none; scroll-snap-align: start; }
 .mais-fila .mais__item { display: grid; justify-items: center; gap: 12px; width: 116px; background: none; border: 0; color: var(--texto); font-size: 15px; }
-.mais-capa { width: 116px; height: 116px; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: var(--cartao); transform: scale(calc(.9 + var(--perto, 0) * .1)); box-shadow: 0 calc(var(--perto, 0) * 10px) calc(var(--perto, 0) * 22px) rgba(0,0,0,calc(var(--perto, 0) * .16)); outline: 1.5px solid color-mix(in srgb, var(--tinta) calc(var(--perto, 0) * 100%), transparent); outline-offset: 3px; transition: opacity .15s; }
-.mais-nome { opacity: calc(.68 + var(--perto, 0) * .32); }
+.mais-capa { width: 116px; height: 116px; display: grid; place-items: center; overflow: hidden; border-radius: 18px; background: var(--cartao); transform: scale(.92); transition: transform .24s var(--suave), box-shadow .24s var(--suave), opacity .15s; }
+.mais-nome { opacity: .68; transition: opacity .24s var(--suave); }
+/* um só por vez: quem está em destaque só cresce e ganha uma sombra leve, sem contorno */
+.mais-fila > .na-vez .mais-capa { transform: none; box-shadow: 0 6px 18px rgba(0,0,0,.1); }
+.mais-fila > .na-vez .mais-nome { opacity: 1; }
 .mais__item:active .mais-capa { opacity: .7; }
 .mais-ic { display: grid; }
 .mais-cartoes { position: relative; width: 84px; height: 92px; }

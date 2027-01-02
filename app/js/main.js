@@ -66,12 +66,12 @@ import { aplicarOcultos } from './ui/valores.js';
 import { html, montar, avisar, seguro } from './ui/dom.js';
 import { esqueleto } from './ui/esqueleto.js';
 import { aplicarTema } from './ui/tema.js';
-import { ligarBarras } from './ui/barras.js';
+import { ligarBarras, acertarTopo } from './ui/barras.js';
 import { ligarBloqueio, esquecerBloqueio, recriarPin } from './ui/bloqueio.js';
 import { travarZoom } from './ui/app-nativo.js';
 import { ligarVoltarDoAndroid } from './ui/voltar-android.js';
 import { abrirEntrada, marcarApresentar, faltaApresentar } from './telas/entrada.js';
-import { conviteInstalar, dispensarInstalar, abrirInstalar, conviteIcone, dispensarIcone, abrirIconeNovo } from './telas/instalar.js';
+import { conviteInstalar, dispensarInstalar, abrirInstalar, conviteIcone, dispensarIcone, abrirIconeNovo, conferirSeAbriu } from './telas/instalar.js';
 import { paginaPronta, fimDaAbertura, surgir } from './ui/abertura.js';
 import { preCarregarCartoes } from './ui/cartao-visual.js';
 import { preCarregarLogos } from './dados/bancos.js';
@@ -207,7 +207,7 @@ function mostrarTela() {
   if (atual !== telaContada) { telaContada = atual; contar(`tela.${atual}`); }
   const caixa = document.createElement('div');
   const antiga = norte.querySelector(':scope > .barra-telas');
-  if (antiga) { [...norte.children].forEach((el) => { if (el !== antiga) el.remove(); }); antiga.before(caixa); } else norte.replaceChildren(caixa);
+  if (antiga) { [...norte.children].forEach((el) => { if (el !== antiga && !el.matches('.previa')) el.remove(); }); antiga.before(caixa); } else norte.replaceChildren(caixa);
   if (atual === 'extrato') montarExtrato(caixa, dadosAtuais);
   else if (atual === 'salario') montarSalario(caixa, dadosAtuais);
   else if (atual === 'metas') montarMetas(caixa, dadosAtuais);
@@ -292,9 +292,8 @@ const fotos = new Map();
 function fotografar() {
   const caixa = norte.querySelector(':scope > div:not(.barra-telas):not(.previa)');
   if (!caixa || !dadosAtuais) return;
-  const no = caixa.cloneNode(true);
-  no.querySelectorAll('.arrastando').forEach((el) => { el.classList.remove('arrastando'); el.style.transform = el.style.transition = ''; });
-  fotos.set(pos, { no, y: scrollY });
+  caixa.querySelectorAll('.arrastando').forEach((el) => { el.classList.remove('arrastando'); el.style.transform = el.style.transition = ''; });
+  fotos.set(pos, { no: caixa, y: scrollY });
 }
 /** Acerta a posição depois de trocar o endereço. Devolve true se foi voltar/avançar. */
 function registrar() {
@@ -311,7 +310,7 @@ function voltar() {
   if (pos > 0) history.back();
   else location.hash = '#/inicio';
 }
-const tirarPrevia = ligarDeslizar(norte, {
+const gesto = ligarDeslizar(norte, {
   previa: (lado) => {
     const alvo = pos + lado;
     // app aberto direto numa tela de dentro: não há passo anterior, e voltar leva à Carteira
@@ -333,6 +332,7 @@ function atualizarBarra() {
   definirNome(app, dadosAtuais.perfil?.nome || dadosAtuais.conta?.nome);
   definirAvatar(app, dadosAtuais);
 }
+document.addEventListener('click', (e) => { if (e.target.closest?.('[data-no-navegador]')) conferirSeAbriu(); });
 norte.addEventListener('click', (e) => {
   const recolher = e.target.closest('[data-recolher]');
   if (recolher) { recolherMenu(recolher); return; }
@@ -358,6 +358,7 @@ norte.addEventListener('click', (e) => {
     abrirLancamento(dadosAtuais, { modo: entrada ? 'entrada' : 'saida', aoSalvar: () => { const y = scrollY; mostrarTela(); scrollTo(0, y); } });
   }
 });
+let semEntrada = 0;
 addEventListener('hashchange', () => {
   // o aviso é da tela onde apareceu; o que acabou de nascer (salvou e saiu) fica
   for (const a of document.querySelectorAll('#avisos .aviso')) if (Date.now() - Number(a.dataset.em) > 700) a.remove();
@@ -365,9 +366,15 @@ addEventListener('hashchange', () => {
   const peloMenu = pelaBarra && !noComputador() ? ladoDoMenu : 0;
   const jaAberta = registrar();
   const ir = () => {
+    // chegando pelo dedo, a tela já estava à vista: nada entra de novo
+    const peloDedo = gesto.arrastou();
+    clearTimeout(semEntrada);
+    norte.classList.toggle('sem-entrada', peloDedo);
+    if (peloDedo) semEntrada = setTimeout(() => norte.classList.remove('sem-entrada'), 2500);
     mostrarTela();
-    tirarPrevia();
     if (jaAberta) scrollTo(0, fotos.get(pos)?.y || 0);
+    acertarTopo();
+    gesto.assentar();
   };
   if (peloMenu) trocarTela(caixaDaTela(), peloMenu, ir, caixaDaTela); else ir();
 });
