@@ -207,7 +207,7 @@ function blocoEvento(dados, atual = '') {
   return campo('É de algum evento? (opcional)', html`<select name="eventoId"><option value="">Nenhum</option>${quais.map((e) => html`<option value="${e.id}" ${e.id === atual ? 'selected' : ''}>${e.titulo}${dia(e)}</option>`)}</select>`);
 }
 
-function formLancamento(dados, { natureza, item, anexos = [], itens = [], dia: pedido, eventoId = '' }) {
+function formLancamento(dados, { natureza, item, anexos = [], itens = [], dia: pedido, eventoId = '', mes = estado }) {
   const editando = !!item;
   const receita = natureza === 'Receita';
   const dia = pedido || diaPadrao();
@@ -219,7 +219,7 @@ function formLancamento(dados, { natureza, item, anexos = [], itens = [], dia: p
   const sempre = item ? null : pagamentoDeSempre(dados, natureza);
   const contaId = item ? item.contaId || 'c_padrao' : sempre?.contaId || '';
   const pagamento = { forma: (item || sempre)?.forma || '', cartaoId: (item || sempre)?.cartaoId || '' };
-  const chave = `${estado.ano}${String(estado.mes + 1).padStart(2, '0')}`;
+  const chave = `${mes.ano}${String(mes.mes + 1).padStart(2, '0')}`;
   // novo com a data de hoje já nasce como pago; a pessoa pode desligar
   const pago = item ? (item.isRecorrente ? !!item.pagamentos?.[chave] : !!item.pago) : venc === dataBR(new Date()) && pagamento.forma !== 'credito';
   // o vencimento acompanha a data da compra enquanto ninguém o muda de propósito
@@ -277,7 +277,7 @@ function formLancamento(dados, { natureza, item, anexos = [], itens = [], dia: p
     ${receita && recebeVariado(trabalho) ? html`<input type="checkbox" name="compoeResumo" checked hidden>` : receita ? interruptor('compoeResumo', 'Conta no resumo do mês', item ? !!item.compoeResumo : true, trabalho?.regime === 'PJ' ? 'Soma no faturamento do mês' : 'Soma no Salário/Vale do mês') : blocoOrigem(dados, item?.origem, venc)}
     ${campo('Observação', html`<textarea name="observacao" rows="2" placeholder="Opcional" ${ORTOGRAFIA}>${item?.observacao || ''}</textarea>`)}
     <div class="campo"><span>Comprovantes</span><div data-galeria>${galeria(anexos)}</div></div>
-    ${editando && tipo !== TIPOS.avista ? html`<p class="dica suave pequeno" data-mes-fixo>${icone('calendario', 14)} O vencimento fica em ${nomeMes(estado.mes)} de ${estado.ano}, o mês que você está vendo.</p>` : ''}
+    ${editando && tipo !== TIPOS.avista ? html`<p class="dica suave pequeno" data-mes-fixo>${icone('calendario', 14)} O vencimento fica em ${nomeMes(mes.mes)} de ${mes.ano}${mes === estado ? ', o mês que você está vendo' : ''}.</p>` : ''}
     <div class="folha__acoes"><button type="submit" class="botao botao--branco">${editando ? 'Salvar alterações' : 'Salvar'}</button></div>
   </form>`;
 }
@@ -517,12 +517,12 @@ function restaurarRascunho(dados, form, r) {
  * `sobre`: abre por cima da folha atual, com seta para voltar a ela.
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
-export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, inicial = null, lerNota = '', eventoId = '' } = {}) {
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, inicial = null, lerNota = '', eventoId = '', mes = estado } = {}) {
   let anexos = item ? anexosDoDoc(item) : [];
   let itens = item?.itens || [], nota = item?.nota || null, itensMudaram = false; // o que veio da foto da nota
   let anexosMudaram = false;
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
-    : formLancamento(dados, { dia, eventoId, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos, itens }));
+    : formLancamento(dados, { dia, eventoId, mes, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos, itens }));
   let salvando = false, falado = false, lido = false, salvou = false, mexeu = false;
   let corrigiu = false; // mexeu à mão no que a fala preencheu
   const aberto = Date.now();
@@ -785,7 +785,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       r = criarTransferencia(f, { contas: dados.contas, perfil: dados.perfil });
     } else if (item && modo === 'editar') {
       const bruto = dados.brutos.despesas.get(String(item.id)), todos = [...dados.brutos.despesas.values()];
-      const onde = { ano: estado.ano, mes: estado.mes, perfil: dados.perfil };
+      const onde = { ano: mes.ano, mes: mes.mes, perfil: dados.perfil };
       r = f.tipo !== form.dataset.tipo
         ? converterLancamento(bruto, todos, { ...f, natureza: form.dataset.natureza, anexos, dataEfetivacao: undefined, ...(itensMudaram ? { itens, nota } : {}) }, onde)
         : editarLancamento(bruto, todos, { ...f, ...(anexosMudaram ? { anexos } : {}), ...(itensMudaram ? { itens, nota } : {}) }, { ...onde, escopo: f.escopo || 'unica' });

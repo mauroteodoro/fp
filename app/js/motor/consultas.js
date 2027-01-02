@@ -7,7 +7,7 @@ import { telaPedida } from './mapa.js';
 import { saldosDoMes, SALDOS } from './recebimentos.js';
 import { projecaoMensal } from './projecao.js';
 import { porCategoria } from './analise.js';
-import { lancamentosDoMes, contaComoDespesa } from './mes.js';
+import { lancamentosDoMes, contaComoDespesa, MESES_DE_ATRASO } from './mes.js';
 import { lerDataBR, nomeMes } from './datas.js';
 import { paraNumero, arredondar } from './dinheiro.js';
 import { ehCofrinho } from './contas.js';
@@ -183,7 +183,7 @@ function respostaProximos(dados, hoje, tom) {
 /** Despesas em aberto até `ate`, com as atrasadas primeiro. */
 function emAberto(dados, hoje, ate) {
   const h = zero(hoje);
-  const t = totais(dados, { de: new Date(h.getFullYear(), h.getMonth() - 2, 1), ate, tipo: 'mes' }, hoje);
+  const t = totais(dados, { de: new Date(h.getFullYear(), h.getMonth() - MESES_DE_ATRASO, 1), ate, tipo: 'mes' }, hoje);
   return t.saidas.filter((l) => !l._pago && l._data && l._data <= ate).sort((a, b) => a._data - b._data);
 }
 

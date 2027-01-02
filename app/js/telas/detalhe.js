@@ -28,7 +28,7 @@ function ultimoMesDaFixa(encerradoEm) {
   return `${nomeMes(d.getMonth())} de ${d.getFullYear()}`;
 }
 
-function detalhe(l, dados) {
+function detalhe(l, dados, mes = estado) {
   const conta = dados.contas.find((c) => c.id === l.contaId)?.nome;
   const origem = l.isAjuste ? null : (l.origem || origemDoLancamento(l.vencimento, dados.perfil, l.natureza || l.tipo));
   const campos = [
@@ -39,11 +39,11 @@ function detalhe(l, dados) {
     ['Sai de', l._receita ? null : origem],
     ['Parcela', l.totalParcelas ? `${l.parcelaAtual} de ${l.totalParcelas}` : null],
     ['Repete', l.isRecorrente ? (l.encerradoEm ? `Até ${ultimoMesDaFixa(l.encerradoEm)}` : 'Todo mês') : null],
-    ['Pago em', l._pago ? dataDoPagamento(l, chaveMesCompacta(estado.ano, estado.mes)) : null],
+    ['Pago em', l._pago ? dataDoPagamento(l, chaveMesCompacta(mes.ano, mes.mes)) : null],
     ['Loja', l.loja],
     ['Observação', l.observacao],
   ].filter(([, v]) => v);
-  const doTrabalho = l._receita ? entradasDoTrabalho(dados, estado.ano, estado.mes).lista.find((r) => r.lancados.some((x) => String(x.id) === String(l.id))) : null;
+  const doTrabalho = l._receita ? entradasDoTrabalho(dados, mes.ano, mes.mes).lista.find((r) => r.lancados.some((x) => String(x.id) === String(l.id))) : null;
   const pode = podeAlternarPago(l);
   const temDoc = dados.brutos.despesas.has(String(l.id));
   const editavel = !l.isAjuste && !l.isTransferencia && temDoc;
@@ -56,7 +56,7 @@ function detalhe(l, dados) {
   <div class="folha__valor ${l.isAjuste || (l.isTransferencia && !l.isTerceiro) ? '' : l._receita ? 'entra' : 'sai'}">${valorGrande(l._receita ? l._valor : -l._valor)}</div>
   <dl class="folha__campos">${campos.map(([k, v]) => html`<div><dt>${k}</dt><dd class="${String(v).includes('\n') ? 'topicos' : ''}">${v}</dd></div>`)}</dl>
   ${l.itens?.length ? blocoDeItens(l.itens) : ''}
-  ${doTrabalho ? html`<p class="sal-previa">Conta como ${doTrabalho.nome.toLowerCase()} de ${nomeMes(estado.mes)}${Math.abs(doTrabalho.previsto - doTrabalho.valor) > 0.01 ? html`; o simulador calcula ${valor(doTrabalho.previsto)}` : ''}.${temDoc && !l.isRecorrente ? html` <button type="button" class="sal-link" data-nao-e="${l.id}">Não é o meu ${doTrabalho.nome.toLowerCase()}</button>` : ''}</p>` : ''}
+  ${doTrabalho ? html`<p class="sal-previa">Conta como ${doTrabalho.nome.toLowerCase()} de ${nomeMes(mes.mes)}${Math.abs(doTrabalho.previsto - doTrabalho.valor) > 0.01 ? html`; o simulador calcula ${valor(doTrabalho.previsto)}` : ''}.${temDoc && !l.isRecorrente ? html` <button type="button" class="sal-link" data-nao-e="${l.id}">Não é o meu ${doTrabalho.nome.toLowerCase()}</button>` : ''}</p>` : ''}
   ${l._anexos?.length || temDoc ? html`
   <div class="folha__anexos">
     <span class="suave pequeno">Comprovantes${l._anexos?.length ? ` (${l._anexos.length})` : ''}</span>
@@ -68,15 +68,15 @@ function detalhe(l, dados) {
       ${editavel ? html`<button type="button" class="botao botao--vidro" data-editar="${l.id}">${icone('editar', 18)}<span class="rot">Editar</span></button>` : ''}
       ${l.isAjuste ? '' : html`<button type="button" class="botao botao--vidro botao--perigo" data-apagar="${l.id}">${icone('lixeira', 18)}<span class="rot">Apagar</span></button>`}
     </div>
-    ${l.isRecorrente && !l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-encerrar="${l.id}">Encerrar esta fixa depois de ${nomeMes(estado.mes)}</button>` : ''}
+    ${l.isRecorrente && !l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-encerrar="${l.id}">Encerrar esta fixa depois de ${nomeMes(mes.mes)}</button>` : ''}
     ${l.isRecorrente && l.encerradoEm ? html`<button type="button" class="botao botao--fantasma" data-reativar="${l.id}">Reativar esta fixa</button>` : ''}
     ${l.juntou ? html`<button type="button" class="botao botao--fantasma" data-separar="${l.id}">Não é entre contas minhas</button>` : ''}
     ${l.isTransferencia ? html`<p class="dica suave pequeno">Para mudar uma transferência, apague e faça de novo.</p>` : ''}
   </div>`;
 }
 
-function confirmarApagar(l) {
-  const opcoes = l.isRecorrente ? [['unica', `Só em ${nomeMes(estado.mes)}`], ['todas', 'Todos os meses']]
+function confirmarApagar(l, mes = estado) {
+  const opcoes = l.isRecorrente ? [['unica', `Só em ${nomeMes(mes.mes)}`], ['todas', 'Todos os meses']]
     : l.totalParcelas > 1 ? [['unica', 'Só esta parcela'], ['todas', 'A compra inteira']] : null;
   const texto = l.isTransferencia
     ? (l.isTerceiro ? 'Esta transferência com outra pessoa será apagada.' : 'A saída e a entrada desta transferência serão apagadas juntas.')
@@ -102,9 +102,11 @@ function confirmarApagar(l) {
  * Liga o detalhe a uma tela. `itemPorId(id)` devolve o item do mês exibido
  * (com _pago, _receita, _valor, _atrasado, _anexos); `atualizar()` redesenha
  * só as listas depois de uma gravação; `renderizar()` redesenha a tela inteira.
+ * `mesDe()` é o mês do item quando ele não é o mês que a tela mostra (a Carteira
+ * abre contas do mês passado e do que vem): pagar, apagar e encerrar valem para ele.
  * Devolve { abrir(id), pagar(id), fechar() }.
  */
-export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
+export function criarDetalhe(dados, { itemPorId, atualizar, renderizar, mesDe = () => estado }) {
   let folha = null;
   let desenharGaleria = () => {};
   const bruto = (id) => dados.brutos.despesas.get(String(id));
@@ -125,8 +127,8 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
   function abrir(id) {
     const l = itemPorId(id);
     if (!l) { folha?.fechar(); return; }
-    if (folha && document.body.contains(folha.el)) { folha.trocar(detalhe(l, dados)); desenharGaleria(); return; }
-    folha = abrirFolha(detalhe(l, dados), { rotulo: l.descricao || 'Lançamento', aoClicar, aoFechar: () => { folha = null; } });
+    if (folha && document.body.contains(folha.el)) { folha.trocar(detalhe(l, dados, mesDe())); desenharGaleria(); return; }
+    folha = abrirFolha(detalhe(l, dados, mesDe()), { rotulo: l.descricao || 'Lançamento', aoClicar, aoFechar: () => { folha = null; } });
     // presa a este lançamento: se a janela fechar e outra abrir durante o envio, o
     // comprovante não vai parar no lançamento errado
     const minha = folha;
@@ -155,18 +157,18 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
       if (await mudar({ docs: [{ ...bruto(d.naoE), recebimento: 'outro' }] }, 'Certo: ele conta como outra entrada.')) { atualizar(); abrir(d.naoE); }
     } else if (d.editar) {
       const l = itemPorId(d.editar);
-      abrirLancamento(dados, { sobre: true, modo: 'editar', item: { ...bruto(d.editar), vencimento: l.vencimento }, aoSalvar: renderizar });
+      abrirLancamento(dados, { sobre: true, modo: 'editar', item: { ...bruto(d.editar), vencimento: l.vencimento }, mes: mesDe(), aoSalvar: renderizar });
     } else if (d.separar) {
       if (await mudar(separar(bruto(d.separar), dados), 'Certo: voltou a contar como gasto ou entrada.')) { fl.fechar(); renderizar(); }
-    } else if (d.apagar) fl.avancar(confirmarApagar(itemPorId(d.apagar)));
+    } else if (d.apagar) fl.avancar(confirmarApagar(itemPorId(d.apagar), mesDe()));
     else if (d.confirmarApagar) {
       if (!bruto(d.confirmarApagar)) { avisar('Não achei este lançamento. Feche o Vard, abra de novo e tente outra vez.', 'erro'); return; }
       const escopo = fl.corpo.querySelector('[name="escopoApagar"]:checked')?.value || 'todas';
-      const r = apagarLancamento(bruto(d.confirmarApagar), todos(), { escopo, ano: estado.ano, mes: estado.mes });
+      const r = apagarLancamento(bruto(d.confirmarApagar), todos(), { escopo, ano: mesDe().ano, mes: mesDe().mes });
       b.disabled = true;
       if (await mudar(r, 'Lançamento apagado.')) { fl.fechar(); renderizar(); } else b.disabled = false;
     } else if (d.encerrar) {
-      if (await mudar({ docs: encerrarFixa(bruto(d.encerrar), todos(), { ano: estado.ano, mes: estado.mes }) }, 'Fixa encerrada. Ela some a partir do mês que vem.')) { atualizar(); abrir(d.encerrar); }
+      if (await mudar({ docs: encerrarFixa(bruto(d.encerrar), todos(), { ano: mesDe().ano, mes: mesDe().mes }) }, 'Fixa encerrada. Ela some a partir do mês que vem.')) { atualizar(); abrir(d.encerrar); }
     } else if (d.reativar) {
       if (await mudar({ docs: reativarFixa(bruto(d.reativar), todos()) }, 'Fixa reativada.')) { atualizar(); abrir(d.reativar); }
     }
@@ -177,7 +179,7 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar }) {
     if (gravando) return;
     const doc = bruto(id);
     if (!doc) { avisar('Este lançamento não pode ser alterado aqui.', 'erro'); return; }
-    const novos = alternarPago(doc, todos(), chaveMesCompacta(estado.ano, estado.mes));
+    const novos = alternarPago(doc, todos(), chaveMesCompacta(mesDe().ano, mesDe().mes));
     if (!novos.length) return;
     gravando = true;
     try {

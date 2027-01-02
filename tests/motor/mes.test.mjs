@@ -96,7 +96,7 @@ test('ritmo do mês', () => {
   assert.equal(pertenceAoMes({ vencimento: '1/12/2026' }, 2026, 11), true);
 });
 
-test('agenda de pagamentos: atrasados do mês e próximos 7 dias, atravessando o mês', async () => {
+test('agenda de pagamentos: atrasados (também dos meses anteriores) e próximos 7 dias, atravessando o mês', async () => {
   const { agendaDePagamentos } = await import('../../app/js/motor/mes.js');
   const lancs = [
     { id: 'a', valor: '10', natureza: 'Despesa', vencimento: '03/12/2026', pago: false },
@@ -108,7 +108,7 @@ test('agenda de pagamentos: atrasados do mês e próximos 7 dias, atravessando o
     { id: 'g', valor: '70', natureza: 'Despesa', vencimento: '27/12/2026', isTransferencia: true },
   ];
   const r = agendaDePagamentos(lancs, new Date(2026, 11, 27, 15), 7);
-  assert.deepEqual(r.atrasados.map((l) => l.id), ['a']);
+  assert.deepEqual(r.atrasados.map((l) => `${l.id} ${l.vencimento}`), ['e 05/10/2026', 'f 30/10/2026', 'e 05/11/2026', 'f 30/11/2026', 'a 03/12/2026']);
   assert.deepEqual(r.proximos.map((l) => l.id), ['b', 'f', 'c']);
   assert.equal(r.proximos[1].vencimento, '30/12/2026');
 });

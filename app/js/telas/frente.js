@@ -38,7 +38,7 @@ export function faixaPodeGastar(dados, hoje, { curta = false } = {}) {
 /** O que entra e sai num mês, na ordem, com o dia mais apertado marcado no lugar dele. */
 function movimentos(m) {
   const reserva = m.dias.at(-1).saidas.find((e) => e.reserva);
-  const linha = (d, e, sinal) => html`<li><span><b>${e.nome}</b><small>${e.meta ? 'prazo ' : e.evento ? 'evento, previsto · ' : ''}${dia(d.data)} · saldo ${valor(e.depois)}</small></span><span class="frente__v ${sinal > 0 ? 'entra' : 'sai'}">${sinal > 0 ? '+' : '−'}${valor(e.valor)}</span></li>`;
+  const linha = (d, e, sinal) => html`<li><span><b>${e.nome}</b><small>${e.meta ? 'prazo ' : e.evento ? 'evento, previsto · ' : ''}${e.venceu ? `atrasada, venceu ${dia(e.venceu)}` : dia(d.data)} · saldo ${valor(e.depois)}</small></span><span class="frente__v ${sinal > 0 ? 'entra' : 'sai'}">${sinal > 0 ? '+' : '−'}${valor(e.valor)}</span></li>`;
   return html`<ul class="ana-itens frente__itens">${m.dias.map((d) => html`${d.entradas.map((e) => linha(d, e, 1))}${d.saidas.filter((e) => !e.reserva).map((e) => linha(d, e, -1))}${d === m.aperto ? html`<li class="frente__aperto"><span><b>Dia mais apertado</b><small>${dia(d.data)}</small></span><span class="frente__v ${falta(d.saldo) ? 'sai' : ''}">${quanto(d.saldo)}</span></li>` : ''}`)}</ul>
     ${reserva ? html`<p class="suave pequeno">Além disso, saem ${valor(reserva.valor)} por dia da sua reserva pessoal.</p>` : ''}`;
 }

@@ -237,9 +237,26 @@ export function ritmoDoMes(gasto, renda, diaAtual, totalDias) {
 const meiaNoite = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const somarDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 
+/** Até quantos meses para trás uma conta sem pagar ainda pesa (o Assistente usa os mesmos). */
+export const MESES_DE_ATRASO = 2;
+
 /**
- * Contas a pagar e receber pela frente: o que venceu neste mês e não foi pago
- * (atrasados) e o que vence de hoje até `dias` à frente, atravessando o mês.
+ * Despesas dos meses anteriores que continuam sem pagar, da mais antiga à mais nova.
+ * Virar o mês não quita a conta: ela segue pesando até ser paga. Transferência própria e
+ * ajuste ficam fora; cada mês de uma fixa é uma conta.
+ */
+export function atrasadasDeAntes(lancamentos, hoje) {
+  const lista = [];
+  for (let k = MESES_DE_ATRASO; k >= 1; k--) {
+    const r = new Date(hoje.getFullYear(), hoje.getMonth() - k, 1), ano = r.getFullYear(), mes = r.getMonth();
+    for (const l of lancamentosDoMes(lancamentos, ano, mes)) if (contaComoDespesa(l) && !estaPagoNoMes(l, ano, mes)) lista.push(l);
+  }
+  return lista;
+}
+
+/**
+ * Contas a pagar e receber pela frente: o que já venceu e não foi pago
+ * (atrasados, com os dos meses anteriores) e o que vence de hoje até `dias` à frente, atravessando o mês.
  * Ajustes e transferências próprias ficam fora.
  */
 export function agendaDePagamentos(lancamentos, hoje, dias = 7) {
@@ -259,6 +276,10 @@ export function agendaDePagamentos(lancamentos, hoje, dias = 7) {
     }
   });
   const porData = (a, b) => a._data - b._data;
+  for (const l of atrasadasDeAntes(lancamentos, hoje)) {
+    const d = lerDataBR(l.vencimento || l.dataLancamento);
+    if (d) atrasados.push({ ...l, _data: d, _receita: false, _valor: paraNumero(l.valor) });
+  }
   return { atrasados: atrasados.sort(porData), proximos: proximos.sort(porData) };
 }
 

@@ -298,7 +298,7 @@ function detalheGastar(p, g) {
     <div class="ini-conta-mes__total"><dt>${g.falta > 0 ? 'Falta' : 'Pode gastar'}</dt><dd>${valor(g.falta > 0 ? -g.falta : g.valor)}</dd></div>
   </dl>
   ${contas.length ? html`<h3 class="ini-conta-titulo">O que já foi descontado</h3>
-  <dl class="ini-conta-mes">${contas.slice(0, 8).map((x) => html`<div><dt>${x.nome}${x.reserva ? '' : `, ${diaMes(x.data)}`}</dt><dd>− ${valor(x.valor)}</dd></div>`)}
+  <dl class="ini-conta-mes">${contas.slice(0, 8).map((x) => html`<div><dt>${x.nome}${x.reserva ? '' : x.venceu ? `, venceu ${diaMes(x.venceu)}` : `, ${diaMes(x.data)}`}</dt><dd>− ${valor(x.valor)}</dd></div>`)}
     ${contas.length > 8 ? html`<div><dt>Mais ${contas.length - 8}</dt><dd>− ${valor(arredondarTela(contas.slice(8).reduce((s, x) => s + x.valor, 0)))}</dd></div>` : ''}</dl>` : ''}
   <p class="suave pequeno">${O_QUE_E.livre} ${O_QUE_E.gastar}</p>
   <p class="suave pequeno">Cofrinhos${metas > 0 ? ' e o separado para metas' : ''} ficam de fora.${g.totalEntradas > 0 || g.entraDinheiro ? ' O que ainda vai entrar é previsão, pelo que está lançado e pelo Simulador, não é certeza.' : ''}</p>
@@ -547,7 +547,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
 
   // um lançamento tocado em "Fique de olho" ou em "Gastos recentes", no mês em que ele aparece
   let mesDoItem = 0;
-  const detalheDoItem = criarDetalhe(dados, { itemPorId: (id) => itemNoMes(dados, id, mesDoItem, hoje()), atualizar: () => renderizar(), renderizar: () => renderizar() });
+  const detalheDoItem = criarDetalhe(dados, { itemPorId: (id) => itemNoMes(dados, id, mesDoItem, hoje()), mesDe: () => ({ ano: Math.floor(mesDoItem / 12), mes: mesDoItem % 12 }), atualizar: () => renderizar(), renderizar: () => renderizar() });
 
   const contaComSaldo = (id) => {
     const p = projecaoMensal(dados, hoje(), { meses: 1 });

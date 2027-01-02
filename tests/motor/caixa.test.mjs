@@ -105,3 +105,15 @@ test('à frente: o dia mais apertado inclui a reserva até a próxima entrada', 
   assert.equal(dez.aperto.data.getDate(), 26);
   assert.equal(-dez.aperto.saldo, g.previsao.sugestao.falta);
 });
+
+test('virar o mês não quita conta atrasada: ela segue pesando até ser paga', () => {
+  const luz = d(1, 187.42, '22/12/2026'), fixa = d(2, 99.9, '', { vencimento: undefined, isRecorrente: true, vencimentoOriginal: '28/11/2026', pagamentos: { 202611: 'x' }, encerradoEm: 202701 });
+  const em = (dia, ls) => possoGastar(dados(ls), dia);
+  const antes = em(new Date(2026, 11, 31), [luz, fixa]), depois = em(new Date(2027, 0, 1), [luz, fixa]);
+  assert.equal(antes.valor, 612.78);
+  assert.equal(depois.valor, 612.78);
+  assert.deepEqual(depois.saidas.map((x) => x.venceu && x.venceu.getDate()), [22, 28]);
+  // entrada que não veio no mês passado não conta como dinheiro; conta paga não pesa; depois de dois meses, sai
+  assert.equal(em(new Date(2027, 0, 1), [{ ...luz, pago: true }, r(3, 500, '20/12/2026')]).valor, 812.58);
+  assert.equal(em(new Date(2027, 2, 1), [luz]).valor, 1000);
+});
