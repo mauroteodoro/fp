@@ -133,8 +133,8 @@ async function arquivo(pedido) {
   }
 }
 
-/** Logo de ação: guardado na primeira vez que aparece e mantido entre as versões. */
-const ehLogo = (caminho) => /^(logo|assets\/acoes)\//.test(caminho.slice(RAIZ.length));
+/** Logo de ação e quadros dos potes: guardados na primeira vez que aparecem e mantidos entre as versões (arte nova, nome novo). */
+const ehLogo = (caminho) => /^(logo|assets\/acoes|assets\/potes)\//.test(caminho.slice(RAIZ.length));
 
 async function fixo(pedido, onde = FIXOS) {
   const cache = await caches.open(onde);
