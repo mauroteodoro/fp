@@ -60,7 +60,7 @@ export function telaMetas(dados, hoje = new Date()) {
     <section class="ini-secao">
       <header class="ini-secao__topo"><h2>Reserva pessoal</h2></header>
       <button type="button" class="ini-conta ini-reserva" data-reserva>
-        <span class="selo selo--icone">${icone('dinheiro', 18)}</span>
+        <span class="ini-icone">${icone('dinheiro', 26)}</span>
         <span class="ini-conta__texto"><b>Para o dia a dia</b><small>${p.reserva > 0 ? 'Separado todo mês para você' : 'Quanto separar por mês para você'}</small></span>
         <span class="ini-conta__valor">${p.reserva > 0 ? html`${valor(p.reserva)}<small class="ini-por-mes">/mês</small>` : html`<span class="ini-definir">Definir</span>`}</span>
       </button>

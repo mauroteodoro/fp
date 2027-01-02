@@ -38,20 +38,20 @@ const MICROFONE = (ctx) => ctx.addInitScript(() => {
       await t.print(pg, `menu-${n}-${tela}-fim`);
     }
 
-    await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(500);
+    await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais-fila'); await pg.waitForTimeout(500);
     await t.semVazar(pg, '.folha', `${n} Mais`);
     await t.print(pg, `menu-${n}-mais`);
-    await pg.click('.mais [data-ir=ajustes]'); await pg.waitForSelector('.conf'); await pg.waitForTimeout(300);
+    await pg.click('.folha [data-ir=ajustes]'); await pg.waitForSelector('.conf'); await pg.waitForTimeout(300);
     conferir(await t.texto(pg, '.conf .extrato__titulo') === 'Ajustes' && !(await pg.$('.conf a[href="#/perfil"]')), `${n}: Ajustes misturado com o Perfil`);
     await t.print(pg, `menu-${n}-ajustes`);
     for (const alvo of ['.conta-botao', '.cabecalho__nome']) {
-      await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.ini-gastos');
+      await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.ini-cats');
       await pg.click(alvo); await pg.waitForSelector('.perfil');
     }
     await pg.waitForTimeout(300); await t.semVazar(pg, '.perfil', `${n} Perfil`); await t.print(pg, `menu-${n}-perfil`, true);
     await pg.click('.perfil a[href="#/ajustes"]'); await pg.waitForSelector('.conf');
-    await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais');
-    await pg.click('.mais [data-ir=analise]'); await pg.waitForSelector('.analise'); await pg.waitForTimeout(300);
+    await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais-fila');
+    await pg.click('.folha [data-ir=analise]'); await pg.waitForSelector('.analise'); await pg.waitForTimeout(300);
     conferir(await pg.$eval('.barra-telas [data-mais]', (e) => e.getAttribute('aria-current')) === 'page', `${n}: em Análise, "Mais" não está marcado`);
 
     // no Extrato, vendo Entradas, o + já abre na aba Entrada

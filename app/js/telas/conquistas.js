@@ -52,7 +52,7 @@ export function montarConquistas(alvo, dados) {
 
       ${desafios.length ? html`<section class="cq-bloco">
         <h2 class="cat-sub">Próximos desafios</h2>
-        <ul class="cq-desafios">${desafios.map((c) => html`<li><span class="cq-desafios__ic" aria-hidden="true">${icone(c.simbolo, 20)}</span>
+        <ul class="cq-desafios">${desafios.map((c) => html`<li><span class="cq-desafios__ic" aria-hidden="true">${icone(c.simbolo, 26)}</span>
           <span><b>${c.nome}</b><small>${c.texto}</small></span>${fazer(c.onde)}
           <span class="cq-desafios__anda">${barra(c.tem / c.meta)}<small>${num(c.tem)} de ${num(c.meta)}</small></span></li>`)}</ul>
       </section>` : ''}

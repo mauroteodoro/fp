@@ -215,11 +215,11 @@ const TEXTOS = [
     caixa = []; TEXTOS.forEach((x, i) => por(x, i));
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
     t.conferir(await pg.locator('.cheg-aviso').count() === 0, 'aviso antes de ler a caixa');
+    const contas = await pg.evaluate(() => window.__icone || 0); // só as contas vencendo, antes dos avisos
     await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // voltou ao app
     await pg.waitForSelector('.cheg-aviso');
     t.conferir(/4 movimentos/.test(await t.texto(pg, '.cheg-aviso')), 'a propaganda entrou na conta');
     // o número soma os movimentos do banco às contas vencendo
-    const contas = await pg.evaluate(() => parseInt(document.querySelector('[data-vencendo] b')?.textContent, 10) || 0);
     await pg.waitForFunction((k) => window.__icone === 4 + k, contas);
     await t.semVazar(pg, '.cheg-aviso', `aviso ${largura}`);
     await t.print(pg, `notificacoes-carteira-${tema}-${largura}`);

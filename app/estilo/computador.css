@@ -165,10 +165,10 @@
   .com-barra .olho-fila + *, .com-barra .ini-olho + .ini-secao { margin-top: 0; }
   .com-barra .ini-carteira .col > .ini-recentes { grid-column: 1 / span 5; }
   .com-barra .ini-carteira .recentes { gap: var(--vao); }
-  .com-barra .inicio.ini-carteira:not(.contas) .col > .ini-secao.ini-hoje { display: block; grid-column: 6 / -1; align-self: start; margin-top: 46px; padding: 22px 24px 24px; }
-  .com-barra .inicio.ini-carteira:not(.contas):not(:has(.ini-recentes)) .col > .ini-secao.ini-hoje { grid-column: 1 / -1; margin-top: 0; }
-  .com-barra .inicio.ini-carteira:not(.contas) .ini-secao.ini-hoje:not(.ini-olho) > .ini-secao__topo { display: none; }
+  .com-barra .inicio.ini-carteira:not(.contas) .col > .ini-secao.ini-hoje { display: block; grid-column: 1 / -1; margin: 0; padding: 0; background: none; border-radius: 0; overflow: visible; }
+  .com-barra .inicio.ini-carteira:not(.contas) .ini-secao.ini-hoje:not(.ini-olho) > .ini-secao__topo { padding: 0 0 12px; }
   .com-barra .ini-carteira .ini-heroi { margin: 0 0 18px; padding: 0; border-radius: 0; background: none; overflow: visible; box-shadow: none; }
+  .com-barra .contas-fila { flex-wrap: wrap; gap: var(--vao); overflow: visible; }
   .com-barra .ini-carteira .ini-hoje__valor { font-size: 44px; line-height: 1.15; }
   .com-barra .ini-carteira .ini-resumo > * { grid-column: span 6; }
   .com-barra .ini-carteira .ini-resumo > :only-child { grid-column: 1 / -1; }
@@ -243,11 +243,20 @@
   .com-barra .analise .ana-total { grid-column: 1 / span 4; grid-row: 3; align-content: center; justify-items: start; text-align: left; padding: 24px 28px; border-radius: 14px; background: var(--cartao); }
   .com-barra .analise:not(:has(.ana-habitos, .ana-balanco)) .ana-total { grid-column: 1 / -1; }
   .com-barra .ana-total .ext-saldo__valor { margin: 0; }
-  .com-barra .ana-bloco { padding: 22px 24px; border-radius: 14px; }
+  .com-barra .ana-bloco, .com-barra .ana-sobra { padding: 22px 24px; border-radius: 14px; background: var(--cartao); }
+  .com-barra .analise .ana-habito { background: var(--sutil); }
+  .com-barra .analise [data-sobra] { display: contents; }
+  .com-barra .analise .inicio-raiz { grid-column: 8 / -1; display: grid; }
+  .com-barra .analise .ana-bloco.ana-ritmo.ana-ritmo { grid-column: 1 / span 7; grid-row: 4; }
+  .com-barra .analise .ana-ritmo .ini-grafico { height: 210px; }
+  .com-barra .analise:has(.ana-ritmo) .inicio-raiz { grid-row: 4; }
+  .com-barra .ana-sobra .ini-secao { margin: 0; }
   .com-barra .analise .ana-bloco:has(.ana-habitos) { grid-column: 5 / -1; grid-row: 3; }
   .com-barra .ana-habitos { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .com-barra .ana-habitos li:last-child:nth-child(odd) { grid-column: auto; }
-  .com-barra .analise .ana-bloco--graf { grid-column: 1 / span 7; grid-row: 4 / span 2; }
+  .com-barra .analise .ana-bloco--graf { grid-column: 1 / span 7; grid-row: 5; }
+  .com-barra .analise .ana-bloco.ana-bloco--maiores.ana-bloco--maiores { grid-column: 1 / span 7; }
+  .com-barra .analise:not(:has(.ana-ritmo)) .ana-bloco--graf { grid-row: 4 / span 2; }
   .com-barra .analise:has(.ana-balanco) .ana-bloco--graf { grid-row: 5 / span 2; }
   .com-barra .analise .ana-bloco:is(:has(.ana-maiores), :has(> .ana-bloco__topo)) { grid-column: 8 / -1; }
   .com-barra .analise:not(:has(.ana-bloco--graf)) .ana-bloco:has(> .ana-bloco__topo) { grid-column: 1 / -1; }
@@ -311,7 +320,8 @@
   .com-barra .contas { display: flex; flex-wrap: wrap; gap: var(--vao); }
   .com-barra .contas > :is(.extrato__topo, .sal-comece) { flex: 1 1 100%; margin: 8px 0 4px; }
   .com-barra .contas__banco { flex: 1 1 30%; min-width: 0; margin: 0; padding: 20px 24px; border-radius: 14px; }
-  .com-barra .contas__banco:has(.ini-lista) { order: -1; flex-basis: 100%; }
+  .com-barra .contas__lista { flex: 1 1 100%; max-width: 860px; display: grid; gap: var(--vao); } /* uma embaixo da outra: a ordem é da pessoa */
+  .com-barra .contas__ordem { flex: 1 1 100%; margin: -6px 0 0; }
   .com-barra .contas > .extrato__topo { order: -2; }
   .com-barra .contas__topo b { font-size: 20px; }
   .com-barra .contas__banco .ini-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 6px; }
@@ -351,6 +361,13 @@
   .com-barra .cat-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .com-barra .cat-item { height: 100%; }
   .com-barra .cat-lista > li { min-width: 0; }
+  .com-barra .cat-lista { column-gap: 32px; }
+  .com-barra .cat-lista > li { border-top: 1px solid var(--borda); }
+  /* os quatro potes lado a lado */
+  .com-barra .potes__trilho { margin: 0; gap: 12px; overflow: visible; }
+  .com-barra .pote { flex: 1 1 0; min-width: 0; padding: 0; }
+  .com-barra .pote__palco { width: 100%; }
+  .com-barra .pote__valor { font-size: 34px; }
 
   /* ===== Perfil, Ajustes e telas de leitura ===== */
   .com-barra :is(.perfil, .bkp) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--vao); }
@@ -503,7 +520,7 @@
   .com-barra .sobre__faz { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .com-barra .ini-resumo > * { grid-column: span 6; }
   .com-barra .inicio .col > .ini-secao:has(.ini-faturas), .com-barra .inicio .ini-resumo > :only-child { grid-column: 1 / -1; }
-  .com-barra .analise .ana-total, .com-barra .analise .ana-balanco, .com-barra .analise .ana-bloco:has(.ana-habitos), .com-barra .analise .ana-bloco--graf.ana-bloco--graf { grid-column: 1 / -1; grid-row: auto; }
+  .com-barra .analise .ana-total, .com-barra .analise .ana-balanco, .com-barra .analise .ana-bloco:has(.ana-habitos), .com-barra .analise .ana-bloco--graf.ana-bloco--graf, .com-barra .analise .ana-bloco.ana-ritmo.ana-ritmo, .com-barra .analise .ana-bloco.ana-bloco--maiores.ana-bloco--maiores, .com-barra .analise .inicio-raiz.inicio-raiz { grid-column: 1 / -1; grid-row: auto; }
   .com-barra .analise .ana-bloco:is(:has(.ana-maiores), :has(> .ana-bloco__topo)) { grid-column: span 6; }
   .com-barra .analise:has(.ana-balanco) .ana-bloco:is(:has(.ana-habitos), :has(> .ana-bloco__topo)) { grid-column: 1 / -1; }
   .com-barra .contas__banco { flex-basis: 45%; }
@@ -583,3 +600,10 @@
 }
 /* conversa longa: a barra de rolagem não empurra o texto para o lado */
 @media (min-width: 1024px) { .folha.folha--conversa { scrollbar-gutter: stable both-edges; } }
+
+/* Carteira: as categorias lado a lado e as seções direto no fundo, como no celular */
+@media (min-width: 1024px) {
+  .com-barra .inicio.ini-carteira:not(.contas) .ini-secao:has(> .cats) { grid-column: 1 / -1; padding: 0; background: none; border-radius: 0; overflow: visible; }
+  .com-barra .inicio.ini-carteira:not(.contas) .ini-secao:has(> .cats) > .ini-secao__topo { padding: 0 0 12px; }
+  .com-barra .ini-carteira .cats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

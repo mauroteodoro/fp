@@ -125,8 +125,8 @@ export function conviteIcone() {
 }
 
 export function abrirIconeNovo() {
-  const passo = (t, d) => html`<li><span class="inst__ic">${PRONTO}</span><span><b>${t}</b><small>${d}</small></span></li>`;
+  const passo = (t, d, n) => html`<li><span class="inst__ic">${n}</span><span><b>${t}</b><small>${d}</small></span></li>`;
   abrirFolha(html`${topoFolha('Trocar o ícone')}
     <div class="inst"><span class="inst__app" aria-hidden="true">${logo(30)}</span><p class="suave">Seus dados ficam na sua conta e continuam lá.</p></div>
-    <ol class="inst__passos">${passo('Abra o Vard no Safari', location.host)}${passo('Adicione à Tela de Início', 'Em Compartilhar, toque em Adicionar à Tela de Início.')}${passo('Entre com a mesma conta', 'O PIN, o Face ID e as notificações podem ser pedidos de novo.')}${passo('Apague o ícone antigo', 'Só depois de abrir o novo e ver suas contas lá.')}</ol>`, { rotulo: 'Trocar o ícone' });
+    <ol class="inst__passos">${passo('Abra o Vard no Safari', location.host, 1)}${passo('Adicione à Tela de Início', 'Em Compartilhar, toque em Adicionar à Tela de Início.', 2)}${passo('Entre com a mesma conta', 'O PIN, o Face ID e as notificações podem ser pedidos de novo.', 3)}${passo('Apague o ícone antigo', 'Só depois de abrir o novo e ver suas contas lá.', 4)}</ol>`, { rotulo: 'Trocar o ícone' });
 }

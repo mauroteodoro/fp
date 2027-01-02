@@ -11,7 +11,9 @@ ULTIMO = 40
 quadros = [int(x) for x in faixa.split(',')] if '-' not in faixa else list(range(int(faixa.split('-')[0]), int(faixa.split('-')[1]) + 1))
 # o que o líquido deixa passar e a luz que vem de trás dele
 CORES = {'ambar': ((1, .42, .06), (1, .62, .3)), 'azul': ((.05, .47, .95), (.45, .74, 1)), 'verde': ((.05, .72, .4), (.45, 1, .72)), 'rubi': ((.95, .09, .16), (1, .45, .42))}
-passa, luz = CORES[cor]; BRILHO = tuple(c ** 1.6 for c in passa)
+passa, luz = CORES[cor]
+if CLARO and cor == 'ambar': passa = (.97, .78, .32)  # contra o branco, o âmbar fechado vira vermelho
+BRILHO = tuple(c ** 1.6 for c in passa)
 bpy.ops.wm.read_factory_settings(use_empty=True); cena = bpy.context.scene
 
 def material(nome, **k):

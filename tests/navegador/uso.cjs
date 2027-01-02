@@ -27,7 +27,7 @@ const { preparar } = require('./comum.cjs');
     const nomes = enviados.flatMap((e) => Object.keys(e.eventos));
     conferir(nomes.includes('tela.extrato') && nomes.includes('tela.metas'), `${n}: faltou contagem (${nomes})`);
     conferir(enviados.every((e) => Object.keys(e).join() === 'eventos' && Object.values(e.eventos).every(Number.isInteger)), `${n}: foi mais que números`);
-    await ir('#/ajustes');
+    await ir('#/sobre');
     await pg.locator('[data-contagem]').evaluate((c) => c.click());
     await pg.waitForTimeout(600);
     enviados.length = 0;

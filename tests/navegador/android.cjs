@@ -49,7 +49,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     t.conferir(!await pg.$('.inst-convite'), 'o convite não saiu');
 
     // o botão voltar do Android (o pedido de fechar do navegador, que aqui vem pelo teclado)
-    await pg.evaluate(() => { location.hash = '#/ajustes'; });
+    await pg.evaluate(() => { location.hash = '#/sobre'; });
     await pg.waitForSelector('[data-apresentar]');
     await pg.waitForTimeout(300); await t.print(pg, `config-${tema}-${largura}`, true);
     await pg.click('[data-apresentar]'); await pg.waitForSelector('.ent--viva');
@@ -57,6 +57,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await pg.click('[data-ent-pular]'); await pg.waitForSelector('.entrada', { state: 'detached' });
 
     // ler o aviso do banco é só do iPhone: no Android a opção não aparece, nem pelo endereço
+    await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('.conf');
     t.conferir(!(await pg.$('a[href="#/notificacoes"]')), 'os Ajustes do Android oferecem as notificações do banco');
     await pg.evaluate(() => { location.hash = '#/notificacoes'; }); await pg.waitForTimeout(400);
     t.conferir(!(await pg.$('.cheg-tela')), 'o endereço abriu as notificações no Android');
@@ -75,7 +76,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
     await pg.waitForTimeout(100);
     t.conferir(!await pg.evaluate(() => window.vigia), 'o vigia ficou preso');
     // a calculadora por cima do lançamento: primeiro ela
-    await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.click('[data-apresentar]'); await pg.waitForSelector('.ent--viva');
+    await pg.evaluate(() => { location.hash = '#/sobre'; }); await pg.click('[data-apresentar]'); await pg.waitForSelector('.ent--viva');
     await pg.click('[data-ent-seguir]'); await pg.evaluate(() => voltarAndroid());
     t.conferir(await pg.$eval('.entrada', (e) => e.dataset.passo) === 'oi', 'na apresentação, o voltar não voltou um passo');
     await pg.waitForTimeout(100); await pg.evaluate(() => voltarAndroid()); await pg.waitForSelector('.entrada', { state: 'detached' });

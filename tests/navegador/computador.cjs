@@ -53,7 +53,7 @@ async function cantosVazando(pg) {
       await semVazar(pg, '#norte', `${n} ${tela}`);
       // cartões da tela não passam por cima uns dos outros nem do menu
       const juntos = await pg.evaluate(() => {
-        const r = [...document.querySelectorAll('.ini-heroi, .ini-tile, .ini-vidro, .ini-saldo, .ini-gastar, .ini-linha, .ext-saldo, .ext-grupo, .proj, .ana-total, .ana-bloco, .sal-bloco, .sal-recebe, .per-bloco, .contas__banco, .inv-cartao, .cc-item, .cq-nivel, .cq-origem, .cq-medalhas, .cat-item, .conf__grupo')]
+        const r = [...document.querySelectorAll('.ini-pode, .conta-peca, .cat, .ini-vidro, .ini-saldo, .ini-gastar, .ini-linha, .ext-saldo, .ext-grupo, .proj, .ana-total, .ana-bloco, .sal-bloco, .sal-recebe, .per-bloco, .contas__banco, .inv-cartao, .cc-item, .cq-nivel, .cq-origem, .cq-medalhas, .cat-item, .conf__grupo')]
           .filter((e) => e.offsetParent).map((e) => ({ e: e.className, b: e.getBoundingClientRect() }));
         const lado = document.querySelector('.barra-telas').getBoundingClientRect().right;
         const ruim = r.filter((x) => x.b.left < lado).map((x) => x.e);
@@ -67,7 +67,7 @@ async function cantosVazando(pg) {
     }
 
     await pg.click('.barra-telas a.barra-telas__item[href="#/inicio"]'); await pg.waitForTimeout(400);
-    const lugar = () => pg.$eval('.ini-heroi', (e) => { const r = e.getBoundingClientRect(); return `${r.left} ${r.width}`; });
+    const lugar = () => pg.$eval('.ini-hoje', (e) => { const r = e.getBoundingClientRect(); return `${r.left} ${r.width}`; });
     const antes = await lugar();
     await pg.click('.lado__novo [data-novo-global]'); await pg.waitForSelector('.folha form'); await pg.waitForTimeout(500);
     conferir(await lugar() === antes, `${n}: a janela não mexe a tela de trás (${antes} / ${await lugar()})`);

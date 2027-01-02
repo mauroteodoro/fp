@@ -33,7 +33,6 @@ import { mascara, topoFolha } from '../ui/campos.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { abrirRecebimento } from './recebimento.js';
 import { possoGastar, folegoEmMeses, O_QUE_E } from '../motor/caixa.js';
-import { abrirVencendo } from './vencendo.js';
 import { blocoOlho, blocoRecentes, itemNoMes } from './painel-olho.js';
 import { criarDetalhe } from './detalhe.js';
 import { blocoCategorias, parcelasEmAberto } from './painel-resumo.js';
@@ -104,7 +103,8 @@ function detalheHoje(dados, p) {
     <div><dt>Guardado</dt><dd>${valor(arredondarTela(h.paraMetas + h.cofrinhosLivres))}</dd></div>
     ${linhas.map((x) => html`<div class="ini-conta-mes__sub ini-guardado"><dt><b>${x.nome}</b><small>${icone(x.tipo === 'Meta' ? 'alvo' : 'l-piggy-bank', 14)}<span class="rot">${x.tipo}</span></small></dt><dd>${valor(x.valor)}</dd></div>`)}
     <div class="ini-conta-mes__total"><dt>Total nas contas</dt><dd>${valor(h.total)}</dd></div>
-  </dl>`;
+  </dl>
+  ${blocoFolego(dados)}`;
 }
 
 // ---------- Salário, vale e os outros dinheiros do mês ----------
@@ -158,30 +158,33 @@ export const conviteRecebimento = () => html`
   <div class="per-guia"><p>Fechou um negócio? Lance o valor e o dia em que ele cai.</p>
     <button type="button" class="botao botao--branco botao--p" data-novo-global data-entrada><span class="rot">Lançar</span></button></div>`;
 
-function blocoSaldos(dados, hoje) {
-  const { ano, mes } = mesDosSaldos(hoje);
+const perguntas = (dados, pergunta, guardar) => (pergunta ? html`<button type="button" class="ini-pergunta" data-recebeu="${pergunta.tipo}">${icone('ajuda', 18)}<span>${pergunta.nome} já caiu na conta?</span>${icone('seta', 16)}</button>`
+  : guardar && temGuardado(dados) ? html`<button type="button" class="ini-pergunta" data-guardar="${guardar.tipo}">${icone('alvo', 18)}<span>Já guardou parte ${DE[guardar.tipo]}?</span>${icone('seta', 16)}</button>` : '');
+
+/** `soPergunta`: na Carteira fica só o convite de quem ainda não disse quanto ganha e a pergunta do dia; o resto está na Análise. */
+function blocoSaldos(dados, hoje, { soPergunta = false } = {}) {
+  const { ano, mes } = soPergunta ? { ano: hoje.getFullYear(), mes: hoje.getMonth() } : mesDosSaldos(hoje);
   const saldos = saldosDoMes(dados, ano, mes);
   const perfil = perfilEm(dados.perfil, ano, mes);
   const variado = recebeVariado(perfil);
   const semSalario = !variado && !(salarioVigente(perfil, ano, mes) > 0 || comissaoPadrao(perfil) > 0);
-  if (!saldos.length && semSalario && !deslocamento) {
+  if (!saldos.length && semSalario ) {
     return html`
     <section class="ini-secao"><div class="per-guia"><p>Diga quanto você ganha e veja quanto sobra em cada mês.</p>
       <a class="botao botao--branco botao--p" href="#/perfil/guia"><span class="rot">Começar</span></a></div></section>`;
   }
   const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
-  const pergunta = deslocamento === 0 ? saldos.flatMap((s) => s.entradas).find((e) => !e.recebido && !e.lancados.length && e.data < dia) : null;
-  const guardar = deslocamento === 0 && !pergunta ? saldos.find((s) => EXTRAS.includes(s.tipo) && !s.guardado && s.saldo > 0.005) : null;
+  const pergunta = soPergunta || deslocamento === 0 ? saldos.flatMap((s) => s.entradas).find((e) => !e.recebido && !e.lancados.length && e.data < dia) : null;
+  const guardar = (soPergunta || deslocamento === 0) && !pergunta ? saldos.find((s) => EXTRAS.includes(s.tipo) && !s.guardado && s.saldo > 0.005) : null;
+  if (soPergunta) { const q = variado && !saldos.some((s) => s.entradas.length) ? conviteRecebimento() : perguntas(dados, pergunta, guardar); return q ? html`<section class="ini-secao ini-so-pergunta">${q}</section>` : ''; }
   return html`
   <section class="ini-secao" aria-labelledby="ini-saldos-titulo">
     <header class="ini-secao__topo ini-secao__topo--mes">
       <h2 id="ini-saldos-titulo">Sobra em ${nomeMes(mes)}${ano !== hoje.getFullYear() ? html` <small>${ano}</small>` : ''}</h2>
-      <span class="ini-setas"><button type="button" class="ext-mes__seta" data-saldos="-1" aria-label="Mês anterior">${icone('voltar', 18)}</button><button type="button" class="ext-mes__seta" data-saldos="1" aria-label="Próximo mês">${icone('seta', 18)}</button></span>
     </header>
     ${saldos.length ? html`<ul class="ini-saldos">${saldos.map((s) => linhaSaldo(s, mes))}</ul>` : variado ? '' : html`<p class="ini-nota">Nada a receber neste mês.</p>`}
     ${variado && !saldos.some((s) => s.entradas.length) ? conviteRecebimento() : ''}
-    ${pergunta ? html`<button type="button" class="ini-pergunta" data-recebeu="${pergunta.tipo}">${icone('ajuda', 18)}<span>${pergunta.nome} já caiu na conta?</span>${icone('seta', 16)}</button>` : ''}
-    ${guardar && temGuardado(dados) ? html`<button type="button" class="ini-pergunta" data-guardar="${guardar.tipo}">${icone('alvo', 18)}<span>Já guardou parte ${DE[guardar.tipo]}?</span>${icone('seta', 16)}</button>` : ''}
+    ${perguntas(dados, pergunta, guardar)}
   </section>`;
 }
 
@@ -270,14 +273,6 @@ function parteSemDono(g) {
 function anelDaParte(parte) {
   const r = 18, volta = 2 * Math.PI * r, tam = Math.min(1, parte) * volta;
   return `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="${r}"/><circle class="ini-pode__arco" cx="20" cy="20" r="${r}" stroke-dasharray="${tam.toFixed(2)} ${(volta - tam).toFixed(2)}" transform="rotate(-90 20 20)"/></svg>`;
-}
-
-function blocoAdiante(dados, p, hoje) {
-  return html`
-  <section class="ini-secao">
-    <header class="ini-secao__topo ini-secao__topo--mes"><h2>Daqui para frente</h2></header>
-    <div class="ini-adiante">${blocoMeses()}</div>
-  </section>`;
 }
 
 /** Um horizonte só: livre hoje, mais o que deve entrar, menos o que vence até lá. */
@@ -376,6 +371,7 @@ export function telaInicio(dados, hoje = new Date()) {
     ${blocoPodeGastar(possoGastar(dados, hoje))}
     <div class="col">${blocoHoje(dados, p)}
     ${blocoOlho(dados, p.hoje.livre, hoje)}
+    ${blocoSaldos(dados, hoje, { soPergunta: true })}
     ${blocoCategorias(dados, hoje)}
     ${blocoRecentes(dados, hoje)}</div>
     <div class="col col--b"><section class="ini-secao"><div class="ini-adiante">${blocoMeses()}</div></section></div>
@@ -660,6 +656,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     else if (d.recebeu) receber(d.recebeu, true);
     else if (d.mover) abrirMover(d.mover);
     else if (d.guardar) abrirGuardar(d.guardar);
+    else if (b.hasAttribute('data-folego')) abrir(detalheFolego(folegoEmMeses(dados, hoje())), 'Sem renda');
     else if (b.hasAttribute('data-todos-meses')) { todosOsMeses = !todosOsMeses; fl.trocar(folhaMeses(proj())); }
     else if (d.mesProj) { const p = proj(); abrir(detalheMes(p.meses[Number(d.mesProj)]), 'Mês'); }
     else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');
@@ -702,7 +699,6 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');
     else if (d.novoCofre) abrir(formConta(null, { banco: d.novoCofre, cofrinho: true }), 'Novo cofrinho');
     else if (b.hasAttribute('data-nova-conta')) abrir(formConta(null), 'Nova conta');
-    else if (d.saldos) { deslocamento += Number(d.saldos); renderizar(); }
     else if (d.saldo) {
       const { m, lista } = saldosAgora();
       const s = lista.find((x) => x.tipo === d.saldo);
@@ -711,8 +707,6 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     else if (d.guardar) abrirGuardar(d.guardar);
     else if (b.hasAttribute('data-ordem-automatica')) guardarOrdem(null);
     else if (b.hasAttribute('data-partes')) abrir(detalheHoje(dados, proj()), 'Você tem hoje');
-    else if (b.hasAttribute('data-folego')) abrir(detalheFolego(folegoEmMeses(dados, hoje())), 'Sem renda');
-    else if (b.hasAttribute('data-vencendo')) abrirVencendo(dados, { aoMudar: renderizar });
     else if (b.hasAttribute('data-gastar')) abrir(detalheGastar(proj(), possoGastar(dados, hoje())), 'Pode gastar');
     else if (b.hasAttribute('data-meses')) { todosOsMeses = false; abrir(folhaMeses(proj()), 'Meses'); }
     else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }
@@ -720,6 +714,11 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
   renderizar();
   if (tela === telaContas) arrumarArrastando(raiz, { lista: '[data-arrumar]', item: '[data-banco-ordem]', aoSoltar: (els) => guardarOrdem(els.map((e) => e.dataset.bancoOrdem)) });
   if (tela === telaInicio) revelar(raiz, '.ini-secao');
+}
+
+/** "Sobra no mês" na Análise, no mês que ela mostra (`meses` a partir do atual), com as mesmas folhas da Carteira. */
+export function montarSobra(alvo, dados, meses) {
+  montarInicio(alvo, dados, { tela: (d, hoje) => { deslocamento = meses; return html`<div class="ana-sobra">${blocoSaldos(d, hoje)}</div>`; } });
 }
 
 /** A tela "Contas": mesmas folhas do Banco, para criar, editar e apagar. */

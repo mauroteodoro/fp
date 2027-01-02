@@ -78,7 +78,7 @@ async function preparar(pasta, { barras = false, servir, cabecalhos = {} } = {})
       const lista = document.documentElement.scrollWidth > larg ? [`página com ${document.documentElement.scrollWidth}`] : [];
       document.querySelectorAll(`${s} *`).forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (el.closest('.sr, .so-leitor, .cc__brilho, .med__luz, .cc-fila, .olho-fila, .cc-carrossel, .as-sugestoes, .as-voz__barras')) return;
+        if (el.closest('.sr, .so-leitor, .cc__brilho, .med__luz, .cc-fila, .olho-fila, .cc-leque, .contas-fila, .mais-fila, .potes__trilho, .cc-carrossel, .as-sugestoes, .as-voz__barras')) return;
         if (r.width && (r.right > larg + 0.5 || r.left < -0.5)) lista.push(`${el.tagName}.${el.getAttribute('class') || ''}`);
       });
       return lista.slice(0, 5);

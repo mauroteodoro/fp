@@ -32,18 +32,18 @@ const FOLHAS = [
   ['metas', 'reserva', async (pg) => pg.click('[data-reserva]')],
   ['inicio', 'tem-hoje', async (pg) => pg.click('[data-partes]')],
   ['inicio', 'banco-itau', async (pg) => pg.click('[data-banco="itau"]')],
-  ['inicio', 'conta-mp', async (pg) => pg.click('.ini-tile:has-text("Mercado Pago")')],
-  ['inicio', 'conta-revolut', async (pg) => pg.click('.ini-tile:has-text("Revolut")')],
-  ['inicio', 'conta-inter', async (pg) => pg.click('.ini-tile:has-text("Inter")')],
+  ['inicio', 'conta-mp', async (pg) => pg.click('.conta-peca:has-text("Mercado Pago")')],
+  ['inicio', 'conta-revolut', async (pg) => pg.click('.conta-peca:has-text("Revolut")')],
+  ['inicio', 'conta-inter', async (pg) => pg.click('.conta-peca:has-text("Inter")')],
   ['contas', 'nova-conta', async (pg) => pg.click('[data-nova-conta]')],
-  ['inicio', 'saldo-salario', async (pg) => pg.click('[data-saldo="salario"]')],
+  ['analise/mes', 'saldo-salario', async (pg) => pg.click('[data-saldo="salario"]')],
   ['inicio', 'recebimento', async (pg) => pg.click('.ini-pergunta')],
   ['inicio', 'pode-gastar', async (pg) => pg.click('[data-gastar]')],
   ['inicio', 'meses', async (pg) => { await pg.click('[data-meses]'); await pg.click('.folha [data-todos-meses]'); }],
   ['inicio', 'mes', async (pg) => { await pg.click('[data-meses]'); await pg.click('.folha [data-mes-proj="1"]'); }],
   ['inicio', 'mais', async (pg) => pg.click('[data-mais]')],
-  ['inicio', 'mover', async (pg) => { await pg.click('[data-saldo="decimo"]'); await pg.click('.folha [data-mover]'); }],
-  ['inicio', 'guardado', async (pg) => { await pg.click('[data-saldo="decimo"]'); await pg.click('.folha [data-guardar]'); }],
+  ['analise/mes', 'mover', async (pg) => { await pg.click('[data-saldo="decimo"]'); await pg.click('.folha [data-mover]'); }],
+  ['analise/mes', 'guardado', async (pg) => { await pg.click('[data-saldo="decimo"]'); await pg.click('.folha [data-guardar]'); }],
   ['extrato', 'detalhe', async (pg) => pg.locator('.ext-linha').first().click()],
   ['extrato', 'novo', async (pg) => pg.click('.barra-telas__novo')],
   ...['horas', 'bonus', 'ferias', 'descontos', 'salario'].map((id) => ['salario', `salario-${id}`, async (pg) => { await abrirDobras(pg); await pg.click(`[data-editar="${id}"]`); }]),
@@ -82,7 +82,7 @@ const FOLHAS = [
       for (const [tela, nome, abrir] of FOLHAS) {
         if (SO && nome !== SO) continue;
         await pg.evaluate((t) => { location.hash = `#/${t}`; }, tela);
-        await pg.waitForSelector({ inicio: '.inicio', extrato: '.extrato:not(.salario, .perfil, .metas)' }[tela] || `.${tela}`); await pg.waitForTimeout(200);
+        await pg.waitForSelector({ inicio: '.inicio', extrato: '.extrato:not(.salario, .perfil, .metas)' }[tela] || `.${tela.split('/')[0]}`); await pg.waitForTimeout(200);
         try { await abrir(pg); await pg.waitForSelector('.folha'); } catch (e) { erros.push(`${tag} ${nome}: não abriu (${e.message.split('\n')[0]})`); continue; }
         await pg.waitForTimeout(500);
         const r = await pg.evaluate(() => {
@@ -105,7 +105,7 @@ const FOLHAS = [
           }
           for (const el of f.querySelectorAll('.folha__corpo *')) {
             const er = el.getBoundingClientRect();
-            if (er.width && er.right > fr.right + 0.5 && getComputedStyle(el).position !== 'absolute') { probs.push(`passa da largura: ${el.tagName}.${el.className?.baseVal ?? el.className} "${(el.textContent||'').trim().slice(0,30)}" pai ${el.parentElement.className} ${Math.round(er.right - fr.right)}px`); break; }
+            if (er.width && er.right > fr.right + 0.5 && !el.closest('.mais-fila') && getComputedStyle(el).position !== 'absolute') { probs.push(`passa da largura: ${el.tagName}.${el.className?.baseVal ?? el.className} "${(el.textContent||'').trim().slice(0,30)}" pai ${el.parentElement.className} ${Math.round(er.right - fr.right)}px`); break; }
           }
           return [...new Set(probs)];
         });

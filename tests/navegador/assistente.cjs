@@ -26,8 +26,8 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     await pg.click('[data-tom="sincerao"]');
     await t.semVazar(pg, '.conf', `configurações ${largura}`);
     await t.print(pg, `configuracoes-${tema}-${largura}`, true);
-    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('[data-assistente]');
-    await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
+    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('[data-mais]');
+    await pg.click('[data-mais]'); await pg.click('[data-assistente-mais]'); await pg.waitForSelector('.as-caixa');
     t.conferir(await pg.locator('.as [name=tom]').count() === 0, 'seletor de tom ainda na conversa');
     await enviar('quanto gastei este mês?');
     t.conferir(/você gastou R\$/.test(await t.texto(pg, '.as-falas')), `sem total (${largura})`);
@@ -47,7 +47,7 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     const dizer = async (q) => { await p2.fill('.as-caixa textarea', q); await p2.press('.as-caixa textarea', 'Enter'); await p2.waitForTimeout(300); };
     const falas = () => t.texto(p2, '.as-falas'), ultima = () => t.texto(p2, '.as-fala:last-child');
     const taxa = () => p2.evaluate(() => window.__gravacoes.map((g) => JSON.stringify(g)).filter((g) => /Taxa/i.test(g)).at(-1) || '');
-    await p2.click('[data-assistente]'); await p2.waitForSelector('.as-caixa');
+    await p2.click('[data-mais]'); await p2.click('[data-assistente-mais]'); await p2.waitForSelector('.as-caixa');
     await dizer('Lança um gasto de 500 reais, taxa de obra, casa 289T, desde o dia 20 de março de 2027 até o dia 20 de outubro de 2027, categoria Moradia');
     t.conferir(/Taxa de obra - Casa 289T/.test(await ultima()) && /20\/10\/2027, 8 vezes/.test(await ultima()), `período: ${await ultima()}`);
     t.conferir(await p2.locator('[data-campo=subcategoria]').inputValue() === '' && /Compra do imóvel/.test(await t.texto(p2, '.as-sub')), 'a subcategoria é só sugestão');
@@ -93,7 +93,7 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   {
     const revisadas = [];
     const { pg: pf, ctx } = await t.abrir({ rotas: async (c) => { await IA_FALSA(c); await c.route('**/lancar', (r) => { revisadas.push(r.request().postDataJSON().texto); return r.fulfill({ json: { descricao: 'Negócio da feira', observacao: '', categoria: '', subcategoria: '' } }); }); } });
-    await pf.click('[data-assistente]'); await pf.waitForSelector('.as-caixa');
+    await pf.click('[data-mais]'); await pf.click('[data-assistente-mais]'); await pf.waitForSelector('.as-caixa');
     const dizer = async (q) => { await pf.fill('.as-caixa textarea', q); await pf.press('.as-caixa textarea', 'Enter'); await pf.waitForTimeout(500); };
     const cartao = async () => (await pf.locator('.as-conf').last().innerText()).replace(/\s+/g, ' ');
     const inteira = 'Ó, coloca para mim, fazendo o favor, o lançamento de um gasto a partir de dia 20 de março de 2027 e vai até outubro de 2027, também no dia 20. A forma de pagamento será no Pix. E é no valor de R$ 1.000. A conta é do Itaú. A descrição é taxa de obra casa 289T. E coloque na observação que é uma estimativa no valor de R$ 2.000 que será dividido entre mim e a Isa.';
@@ -143,7 +143,7 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     await ctx.close();
   }
   const { pg } = await t.abrir({ rotas: IA_FALSA, ignorar: /status of 429/ });
-  await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
+  await pg.click('[data-mais]'); await pg.click('[data-assistente-mais]'); await pg.waitForSelector('.as-caixa');
   const enviar = async (q) => { await pg.fill('.as-caixa textarea', q); await pg.press('.as-caixa textarea', 'Enter'); await pg.waitForTimeout(700); };
   t.conferir(await pg.locator('.as .interruptor').count() === 0, 'a conversa não pede para habilitar nada');
   t.conferir(/a IA responde/.test(await t.texto(pg, '.as')), 'não diz o que vai para a IA antes da primeira pergunta');
@@ -197,8 +197,8 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
   await t.semVazar(pg, '.conf', 'configurações com a IA'); await t.print(pg, 'configuracoes-ia', true);
   await pg.click('[data-esquecer]'); await pg.click('.conf__ia:has([data-ia])');
   t.conferir(await pg.locator('[data-cota]').isHidden(), 'medidor à vista com a IA desligada');
-  await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('[data-assistente]');
-  await pg.click('[data-assistente]'); await pg.waitForSelector('.as-caixa');
+  await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('[data-mais]');
+  await pg.click('[data-mais]'); await pg.click('[data-assistente-mais]'); await pg.waitForSelector('.as-caixa');
   antes = pedidos.length;
   await enviar('o que você acha dos meus gastos com lazer?');
   t.conferir(pedidos.length === antes, 'desligada, a IA não pode receber nada');
