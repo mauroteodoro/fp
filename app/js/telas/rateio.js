@@ -9,6 +9,7 @@ import { dobra } from '../ui/dobra.js';
 import { abrirFolha } from '../ui/folha.js';
 import { folhaForm, campoMoeda, campoTexto, campoSegmento, topoFolha } from '../ui/campos.js';
 import { ligarGaleria } from '../ui/comprovantes.js';
+import { legendaDoDocumento } from '../motor/documentos.js';
 import { EU, MAX_PESSOAS, contasDoGrupo, partesDoGasto, salvarGrupo, salvarGasto } from '../motor/rateio.js';
 import { rascunho } from '../motor/assistente.js';
 import { botaoNota, blocoDeItens, lerNotaNaFolha, corrigirItens } from './nota.js';
@@ -134,7 +135,8 @@ export function montarRateio(alvo, dados) {
       <div class="campo"><span>Foto da nota (opcional)</span><div data-galeria></div></div>`,
     { rodape: x ? html`<button type="button" class="botao botao--vidro" data-apagar-gasto><span class="rot">Apagar gasto</span></button>` : '' }), { rotulo: 'Gasto do grupo' });
     const form = folha.corpo.querySelector('form');
-    const redesenhar = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (l) => { anexos = l; } });
+    const redesenhar = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (l) => { anexos = l; },
+      legenda: (a) => legendaDoDocumento(a, { descricao: form.elements.descricao.value.trim(), valor: form.elements.valor.value, dataLancamento: form.elements.data.value.split('-').reverse().join('/') }) });
     redesenhar?.();
     const ler = () => ({ descricao: form.elements.descricao.value, valor: paraNumero(form.elements.valor.value || '0'), quem: form.querySelector('[name=quem]:checked')?.value || '', data: form.elements.data.value, modo: form.querySelector('[name=modo]:checked').value,
       entre: [...form.querySelectorAll('[name=entre]:checked')].map((i) => i.value), partes: Object.fromEntries([...form.querySelectorAll('[name=parte]')].map((i) => [i.dataset.de, paraNumero(i.value || '0')])), anexos, itens });

@@ -7,6 +7,7 @@ import { abrirLancamento } from './lancamento.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { blocoDeItens } from './nota.js';
 import { anexosDoDoc, comAnexos } from '../dados/anexos.js';
+import { legendaDoDocumento } from '../motor/documentos.js';
 import { icone } from '../ui/icones.js';
 import { logoDoLancamento } from '../ui/logo-marca.js';
 import { listaDeCategorias } from '../dados/categorias.js';
@@ -135,6 +136,7 @@ export function criarDetalhe(dados, { itemPorId, atualizar, renderizar, mesDe = 
     desenharGaleria = ligarGaleria(folha.corpo, {
       uid: dados.uid,
       obter: () => anexosDoDoc(bruto(id)),
+      legenda: (a) => legendaDoDocumento(a, bruto(id)),
       definir: async (lista) => {
         if (!bruto(id)) throw new Error('lançamento apagado'); // apagado durante o envio: não recria
         const antes = anexosDoDoc(bruto(id)).length;
