@@ -4,7 +4,7 @@
 
 import { BEIRA, ocupado, rolaDeLado } from './lado.js';
 
-const NAO_PUXA = '.folha, .folha-fundo, .barra-telas, .cc-fila, .cc-carrossel, .as-sugestoes, [data-pagina]';
+const NAO_PUXA = '.cc-leque, .folha, .folha-fundo, .barra-telas, .cc-fila, .cc-carrossel, .as-sugestoes, [data-pagina]';
 const CURVA = 'transform .26s cubic-bezier(.22,.9,.28,1)';
 
 /** A tela nova já desenhou o que está à vista? Foto de logo que ainda não chegou piscava. */
@@ -20,10 +20,12 @@ function pronta(raiz) {
  * `arrastou()` diz se a troca veio do dedo, e `assentar()` (chamar com a tela nova já
  * montada e na posição) tira a prévia só quando o que está embaixo dela ficou pronto.
  */
-export function ligarDeslizar(raiz, { previa, ir }) {
-  let gesto = null, fundo = null, chapa = null, espera = 0, indo = false;
-  // o que anda: a tela atual, sem o botão Novo (ele é fixo e fica parado)
-  const partes = () => [...raiz.querySelectorAll(':scope > div:not(.barra-telas):not(.previa) > *')];
+export function ligarDeslizar(raiz, { previa, ir, aoSoltar, aoMontar }) {
+  let gesto = null, fundo = null, chapa = null, espera = 0, indo = false, perdeSeta = false;
+  const TELA = ':scope > div:not(.barra-telas):not(.previa)';
+  // o que anda: a tela atual. A seta de voltar fica parada no lugar, como o menu
+  const partes = () => [...raiz.querySelectorAll(`${TELA} > :not(.voltar-tela)`)];
+  const seta = () => raiz.querySelector(`${TELA} > .voltar-tela`);
 
   function limpar() {
     clearTimeout(espera);
@@ -32,9 +34,12 @@ export function ligarDeslizar(raiz, { previa, ir }) {
     fundo = chapa = null;
     indo = false;
     for (const el of partes()) { el.classList.remove('arrastando'); el.style.transition = el.style.transform = ''; }
+    const s = seta();
+    if (s) { s.classList.remove('parada'); s.style.transition = s.style.opacity = ''; }
   }
 
-  function montarPrevia(lado, { no, y }) {
+  function montarPrevia(lado, foto) {
+    const { no, y } = foto;
     const topo = Math.max(0, document.querySelector('.cabecalho')?.getBoundingClientRect().bottom || 0);
     const origem = raiz.getBoundingClientRect().top + scrollY;
     fundo = document.createElement('div');
@@ -50,7 +55,10 @@ export function ligarDeslizar(raiz, { previa, ir }) {
     chapa.className = 'previa previa--chapa';
     chapa.style.top = `${topo}px`;
     raiz.append(fundo, chapa);
+    aoMontar?.(foto);
     for (const el of partes()) el.classList.add('arrastando');
+    seta()?.classList.add('parada');
+    perdeSeta = !no.querySelector(':scope > .voltar-tela'); // indo para uma aba do menu, ela some com o dedo
   }
 
   /** Voltando, a de antes está embaixo e anda um pouco; avançando, ela vem por cima. */
@@ -61,6 +69,8 @@ export function ligarDeslizar(raiz, { previa, ir }) {
       el.style.transition = animar ? CURVA : 'none';
       el.style.transform = `translate3d(${atual < 0 || !fundo ? dx : dx * 0.3}px, 0, 0)`;
     }
+    const s = fundo && perdeSeta && seta();
+    if (s) { s.style.transition = animar ? 'opacity .2s' : 'none'; s.style.opacity = Math.max(0, 1 - p * 1.6); }
     if (chapa) {
       chapa.style.transition = animar ? CURVA : 'none';
       chapa.style.transform = `translate3d(${atual < 0 ? dx * (p === 1 ? 1.15 : 1) : dx * 0.3}px, 0, 0)`; // no fim sai com a sombra e tudo
@@ -71,18 +81,25 @@ export function ligarDeslizar(raiz, { previa, ir }) {
     }
   }
 
-  raiz.addEventListener('touchstart', (e) => {
+  // no documento inteiro: numa tela curta, o vazio embaixo também é lugar de arrastar
+  const daTela = (el) => raiz.contains(el) || el.contains(raiz);
+  document.addEventListener('touchstart', (e) => {
     gesto = null;
+    if (!daTela(e.target)) return;
     if (indo && fundo?.classList.contains('previa--assenta')) limpar(); // outro gesto logo em seguida não espera
     if (fundo || e.touches.length !== 1 || document.documentElement.classList.contains('com-folha')) return;
     const { clientX: x, clientY: y } = e.touches[0];
     if (ocupado(e.target) || (x >= BEIRA && (e.target.closest(NAO_PUXA) || rolaDeLado(e.target, raiz)))) return;
     // fora do app instalado, a beirada é do "voltar" do próprio navegador
     if (!navigator.standalone && (x < 20 || x > innerWidth - 20)) return;
-    gesto = { x, y, t: e.timeStamp, dx: 0, lado: 0, tem: false };
-  }, { passive: true });
+    // no app instalado, o iPhone também tem o "voltar" dele na beirada: os dois juntos mostravam
+    // a tela antiga outra vez no fim. Segurando o toque aqui, só o do Vard acontece
+    const beirada = !!navigator.standalone && (x < BEIRA || x > innerWidth - BEIRA) && e.cancelable;
+    if (beirada) e.preventDefault();
+    gesto = { x, y, t: e.timeStamp, dx: 0, lado: 0, tem: false, toque: beirada ? e.target : null };
+  }, { passive: false });
 
-  raiz.addEventListener('touchmove', (e) => {
+  document.addEventListener('touchmove', (e) => {
     if (!gesto) return;
     const dx = e.touches[0].clientX - gesto.x, dy = e.touches[0].clientY - gesto.y;
     if (!gesto.lado) {
@@ -102,10 +119,16 @@ export function ligarDeslizar(raiz, { previa, ir }) {
 
   const fim = (e) => {
     const g = gesto;
-    if (!g?.lado) { gesto = null; return; }
+    if (!g?.lado) {
+      gesto = null;
+      // foi só um toque na beirada: o clique que o aparelho daria é dado aqui
+      if (g?.toque?.isConnected && e.type === 'touchend') { e.preventDefault(); g.toque.closest('input, select, textarea')?.focus(); g.toque.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, clientX: g.x, clientY: g.y })); }
+      return;
+    }
     const veloz = Math.abs(g.dx) / Math.max(1, e.timeStamp - g.t) > 0.4;
     const vai = g.tem && e.type === 'touchend' && (Math.abs(g.dx) > innerWidth * 0.33 || (veloz && Math.abs(g.dx) > 40));
     mover(vai ? -g.lado * innerWidth : 0, true);
+    if (vai) aoSoltar?.(g.lado);
     gesto = null;
     espera = setTimeout(() => {
       if (!vai) return limpar();
@@ -114,8 +137,8 @@ export function ligarDeslizar(raiz, { previa, ir }) {
       espera = setTimeout(limpar, 800); // rede de segurança: a troca chama limpar antes
     }, 260);
   };
-  raiz.addEventListener('touchend', fim);
-  raiz.addEventListener('touchcancel', fim);
+  document.addEventListener('touchend', fim);
+  document.addEventListener('touchcancel', fim);
 
   async function assentar() {
     if (!indo || !fundo) return limpar();

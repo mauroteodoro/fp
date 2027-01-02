@@ -199,10 +199,13 @@ function guardarMes(tela) {
 }
 
 let telaContada = '';
+/** A tela montada agora (o endereço já pode ser o da próxima). */
+let telaNaVista = '';
 function mostrarTela() {
   if (!dadosAtuais) return;
   const atual = telaDoEndereco();
   guardarMes(atual);
+  telaNaVista = atual;
   sintonizarUso(dadosAtuais);
   if (atual !== telaContada) { telaContada = atual; contar(`tela.${atual}`); }
   const caixa = document.createElement('div');
@@ -293,7 +296,16 @@ function fotografar() {
   const caixa = norte.querySelector(':scope > div:not(.barra-telas):not(.previa)');
   if (!caixa || !dadosAtuais) return;
   caixa.querySelectorAll('.arrastando').forEach((el) => { el.classList.remove('arrastando'); el.style.transform = el.style.transition = ''; });
-  fotos.set(pos, { no: caixa, y: scrollY });
+  // fora da página, as filas que rolam de lado esquecem onde estavam
+  const todos = [...caixa.querySelectorAll('*')];
+  const filas = todos.flatMap((el, i) => (el.scrollLeft > 0 ? [[i, el.scrollLeft]] : []));
+  fotos.set(pos, { no: caixa, y: scrollY, tela: telaNaVista, quantos: todos.length, filas });
+}
+/** Põe as filas de lado onde estavam, se a tela ainda é a mesma. */
+function acertarFilas(caixa, foto) {
+  if (!foto?.filas?.length || !caixa) return;
+  const todos = caixa.querySelectorAll('*');
+  if (todos.length === foto.quantos) for (const [i, x] of foto.filas) todos[i].scrollTo({ left: x, behavior: 'instant' });
 }
 /** Acerta a posição depois de trocar o endereço. Devolve true se foi voltar/avançar. */
 function registrar() {
@@ -320,6 +332,9 @@ const gesto = ligarDeslizar(norte, {
     return fotos.get(alvo) || { no: document.createElement('div'), y: 0 };
   },
   ir: (lado) => (lado < 0 ? voltar() : history.go(lado)),
+  aoMontar: (foto) => acertarFilas(foto.no, foto),
+  // o menu acende a aba de destino assim que o dedo solta
+  aoSoltar: (lado) => { const t = fotos.get(pos + lado)?.tela, nav = norte.querySelector(':scope > .barra-telas'); if (t && nav) marcarAba(nav, t); },
 });
 /** Move o destaque sem refazer a barra (refazer piscava o vidro e parecia atraso). */
 function marcarAba(nav, atual) {
@@ -372,7 +387,7 @@ addEventListener('hashchange', () => {
     norte.classList.toggle('sem-entrada', peloDedo);
     if (peloDedo) semEntrada = setTimeout(() => norte.classList.remove('sem-entrada'), 2500);
     mostrarTela();
-    if (jaAberta) scrollTo(0, fotos.get(pos)?.y || 0);
+    if (jaAberta) { scrollTo(0, fotos.get(pos)?.y || 0); acertarFilas(caixaDaTela(), fotos.get(pos)); }
     acertarTopo();
     gesto.assentar();
   };

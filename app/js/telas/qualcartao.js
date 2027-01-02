@@ -22,7 +22,7 @@ export function listaDeOpcoes(dados, opcoes, { so = 4 } = {}) {
 
 export function abrirQualCartao(dados, nomeDe) {
   const folha = abrirFolha(html`${topoFolha('Qual cartão usar?')}
-    <form class="form-lanc" data-qc>${campoMoeda('valor', 'Quanto é a compra?', 0, { exemplo: '0,00' })}</form>
+    <form class="form-lanc" data-qc data-livre>${campoMoeda('valor', 'Quanto é a compra?', 0, { exemplo: '0,00' })}</form>
     <div data-qc-resposta></div>`, { rotulo: 'Qual cartão usar?' });
   const form = folha.corpo.querySelector('[data-qc]');
   const responder = () => {

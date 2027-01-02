@@ -167,7 +167,7 @@ function corpoDoEvento(dados, id) {
       <div class="ini-conta-mes__total"><dt>${c.noDia < 0 ? 'Falta depois dele' : 'Sobra depois dele'}</dt><dd class="${c.noDia < 0 ? 'sai' : ''}">${valor(Math.abs(c.noDia))}</dd></div>
     </dl>
     ${c.apertaDepois ? html`<p class="ini-nota">O máximo é menor que essa sobra porque o dia mais apertado vem depois, em ${comAno(c.quando)}.</p>` : ''}
-    <form class="ev-se" data-se novalidate>${campoMoeda('se', 'E se eu gastar', 0)}<p role="status" data-se-diz></p></form>`}
+    <form class="ev-se" data-se data-livre novalidate>${campoMoeda('se', 'E se eu gastar', 0)}<p role="status" data-se-diz></p></form>`}
     ${lista}
     <div class="folha__acoes">
       ${c.fase === 'antes' ? '' : html`<button type="button" class="botao botao--branco" data-fechar-evento>Fechar com o valor real</button>`}
