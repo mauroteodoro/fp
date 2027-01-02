@@ -16,7 +16,7 @@ import { gravarMudancas } from '../dados/gravacao.js';
 import { chaveDaCaixa, ligarCaixa, desligarCaixa, lerCaixa, tirarDaCaixa, deixarNaCaixa, enderecoDoAtalho, ultimoEnvio } from '../dados/caixa.js';
 import { temNumero, podeNumero, numeroLigado, numeroNegado, atalhoAtualizado, marcarAtualizado, ligarNumero, desligarNumero, acertarNumero } from '../dados/numero.js';
 import { abrirLancamento } from './lancamento.js';
-import { contasDaVez, numeroNoIcone } from './vencendo.js';
+import { numeroNoIcone } from './vencendo.js';
 import { abrirGuia, guiaEmUso } from './guia-atalhos.js';
 import { ehIOS } from '../ui/aparelho.js';
 
@@ -63,7 +63,7 @@ export async function buscarChegadas(dados, { agora = false } = {}) {
     const { descartar } = prepararChegadas(novos, dados);
     itens = novos.filter((i) => !descartar.includes(i.id));
     descartar.forEach((id) => { resolvidas.add(id); tirarDaCaixa(dados, id).catch(() => {}); });
-    acertarNumero(dados, daVez(dados).length, contasDaVez(dados).length);
+    acertarNumero(dados, daVez(dados).length);
     numeroNoIcone(dados, daVez(dados).length);
     return itens.map((i) => i.id).join() !== antes;
   } catch (e) {
@@ -115,7 +115,7 @@ const linkBarradas = (n) => (n ? html`<button type="button" class="cheg-barradas
 function resolver(dados, id, doc) {
   resolvidas.add(id);
   itens = itens.filter((i) => i.id !== id);
-  acertarNumero(dados, daVez(dados).length, contasDaVez(dados).length);
+  acertarNumero(dados, daVez(dados).length);
   numeroNoIcone(dados, daVez(dados).length);
   entregue().then(() => (!doc || dados.brutos.despesas.has(String(doc.id)) ? tirarDaCaixa(dados, id) : null)).catch((e) => console.warn('Norte: caixa', e?.code || e));
 }
@@ -351,11 +351,12 @@ export function montarNotificacoes(caixa, dados) {
     await mudar(null, ligarCaixa, 'Endereço trocado. Atualize o atalho.');
     if (ligado && !numeroLigado(dados)) { await ligarComAviso(dados); if (raiz.isConnected) desenhar(); }
   };
-  const desligar = async () => { await desligarNumero(); await mudar(null, desligarCaixa, 'Desligado.'); };
+  const desligar = async () => { await desligarNumero(); numeroNoIcone(dados, 0); await mudar(null, desligarCaixa, 'Desligado.'); };
   raiz.addEventListener('change', async (e) => {
     if (!e.target.matches('[data-numero]')) return;
     e.target.disabled = true;
     if (e.target.checked) await ligarComAviso(dados); else await desligarNumero();
+    numeroNoIcone(dados, daVez(dados).length);
     if (raiz.isConnected) desenhar();
   });
   raiz.addEventListener('click', async (e) => {

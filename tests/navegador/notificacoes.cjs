@@ -215,12 +215,12 @@ const TEXTOS = [
     caixa = []; TEXTOS.forEach((x, i) => por(x, i));
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
     t.conferir(await pg.locator('.cheg-aviso').count() === 0, 'aviso antes de ler a caixa');
-    const contas = await pg.evaluate(() => window.__icone || 0); // só as contas vencendo, antes dos avisos
+    // há contas vencendo, mas elas não são movimento para confirmar: o ícone fica sem número
+    t.conferir(await pg.evaluate(() => window.__icone) === 0, 'número no ícone sem nada para confirmar');
     await pg.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // voltou ao app
     await pg.waitForSelector('.cheg-aviso');
     t.conferir(/4 movimentos/.test(await t.texto(pg, '.cheg-aviso')), 'a propaganda entrou na conta');
-    // o número soma os movimentos do banco às contas vencendo
-    await pg.waitForFunction((k) => window.__icone === 4 + k, contas);
+    await pg.waitForFunction(() => window.__icone === 4);
     await t.semVazar(pg, '.cheg-aviso', `aviso ${largura}`);
     await t.print(pg, `notificacoes-carteira-${tema}-${largura}`);
     await pg.click('[data-chegadas]'); await pg.waitForSelector('.cheg'); await pg.waitForTimeout(400);
@@ -254,8 +254,17 @@ const TEXTOS = [
     t.conferir(await pg.evaluate(() => window.__gravacoes.filter(([a, c]) => a === 'deleteDoc' && /^caixa\//.test(c)).length) === 7, 'não limpou a caixa');
     t.conferir(await pg.locator('.cheg-aviso').count() === 0, 'aviso ficou depois de conferir tudo');
 
-    await pg.waitForFunction((k) => window.__icone === k, contas); await pg.waitForTimeout(300);
+    await pg.waitForFunction(() => window.__icone === 0); await pg.waitForTimeout(300);
+    t.conferir(await pg.evaluate(() => window.__icone) === 0, 'o número voltou depois de conferir tudo');
     t.conferir(servidor.visto === 0, `servidor ficou com ${servidor.visto}`);
+
+    // as contas a pagar só entram no número se a pessoa ligar em Ajustes, e saem ao desligar
+    await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('[data-somar-contas]');
+    t.conferir(!await pg.isVisible('[data-quando-avisar]'), 'antecedência à vista com a soma desligada');
+    await pg.locator('label:has([data-somar-contas])').click(); await pg.waitForSelector('[data-quando-avisar]');
+    await pg.waitForFunction(() => window.__icone > 0);
+    await t.semVazar(pg, '.conf', `ajustes ${largura}`); await pg.locator('[data-quando-avisar]').scrollIntoViewIfNeeded(); await t.print(pg, `contas-no-icone-${tema}-${largura}`);
+    await pg.locator('label:has([data-somar-contas])').click(); await pg.waitForFunction(() => window.__icone === 0);
 
     // só a propaganda na caixa: nada na Carteira, e o caminho para vê-la é a tela Notificações
     await pg.evaluate(() => { location.hash = '#/notificacoes'; }); await pg.waitForSelector('.cheg-tela [data-barradas]');

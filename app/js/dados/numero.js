@@ -1,5 +1,5 @@
 // O número no ícone do app. O servidor de avisos manda ao iPhone quantos movimentos
-// faltam confirmar; com o Vard aberto, o número é acertado aqui.
+// faltam confirmar; com o Vard aberto, quem põe o número é `numeroNoIcone` (telas/vencendo.js).
 import { ehAndroid } from '../ui/aparelho.js';
 import { SERVIDOR } from './servidor.js';
 import { chaveDaCaixa, enderecoDoAtalho } from './caixa.js';
@@ -14,6 +14,8 @@ const registro = async () => (await navigator.serviceWorker?.getRegistration()) 
 export const podeNumero = () => 'PushManager' in window && 'Notification' in window && (!!navigator.setAppBadge || ehAndroid());
 export const numeroNegado = () => 'Notification' in window && Notification.permission === 'denied';
 export const numeroLigado = (dados) => podeNumero() && Notification.permission === 'granted' && localStorage.getItem(LIGADO) === enderecoDoAtalho(dados);
+/** A pessoa quer ver no ícone os movimentos que faltam confirmar? */
+export const numeroPedido = () => !!localStorage.getItem(LIGADO);
 /** O atalho já usa o endereço do servidor? */
 export const atalhoAtualizado = (dados) => localStorage.getItem(CHEGOU) === enderecoDoAtalho(dados);
 export const marcarAtualizado = (dados) => localStorage.setItem(CHEGOU, enderecoDoAtalho(dados));
@@ -66,6 +68,7 @@ export async function desligarNumero() {
 
 /** Saiu da conta: para de receber, e volta sozinho quando alguém entrar. */
 export async function pausarNumero() {
+  navigator.clearAppBadge?.()?.catch?.(() => {}); // as contas a pagar também são de quem saiu
   if (!localStorage.getItem(LIGADO)) return;
   await desligarNumero();
   localStorage.setItem(LIGADO, PAUSADO);
@@ -73,15 +76,13 @@ export async function pausarNumero() {
 
 let espera = 0;
 let conferido = null; // o endereço já conferido nesta abertura
-/** Com o app aberto: põe o número certo e tira os avisos que já foram vistos. */
-export function acertarNumero(dados, n, contas = 0) {
+/** Com o app aberto: conta ao servidor quantos movimentos faltam e tira os avisos que já foram vistos. */
+export function acertarNumero(dados, n) {
   if (!temNumero() || !podeNumero() || !localStorage.getItem(LIGADO) || !chaveDaCaixa(dados)) return;
   clearTimeout(espera); // lançar vários de uma vez manda só o número final
   espera = setTimeout(async () => {
     if (Notification.permission !== 'granted' || !localStorage.getItem(LIGADO)) return;
     try {
-      // no ícone somam as contas vencendo; o servidor conta só os movimentos do banco
-      await (n + contas ? navigator.setAppBadge?.(n + contas) : navigator.clearAppBadge?.());
       (await (await registro())?.getNotifications?.())?.forEach((a) => a.close());
       const endereco = enderecoDoAtalho(dados);
       // o iPhone pode trocar a inscrição sozinho: confere uma vez por abertura
