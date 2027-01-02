@@ -91,7 +91,9 @@
 .voltar-tela { position: relative; z-index: 1; max-width: 720px; height: 0; margin: 0 auto; padding: 0 16px; }
 /* o voltar fica embaixo, ao alcance do dedão, como no app da PlayStation; no computador, ao lado do título (computador.css) */
 @media (min-width: 1024px) { .voltar-tela ~ * .extrato__topo { padding-left: 52px; } }
-@media (max-width: 1023px) { .voltar-tela button.voltar-tela__b { position: fixed; z-index: 24; left: max(16px, calc(50% - 344px)); top: auto; bottom: calc(var(--barra-telas-h) + 14px); width: 46px; height: 46px; background: var(--folha); box-shadow: 0 2px 12px rgba(0,0,0,.24); } [data-tema="escuro"] .voltar-tela button.voltar-tela__b { background: #2C2E33; } body.com-folha .voltar-tela { visibility: hidden; } }
+@media (max-width: 1023px) { .voltar-tela button.voltar-tela__b { position: fixed; z-index: 24; left: max(16px, calc(50% - 344px)); top: auto; bottom: calc(var(--barra-telas-h) + 14px); width: 46px; height: 46px; background: var(--folha); box-shadow: 0 2px 12px rgba(0,0,0,.24); } [data-tema="escuro"] .voltar-tela button.voltar-tela__b { background: #2C2E33; } body.com-folha .voltar-tela { visibility: hidden; }
+  .voltar-tela button.voltar-tela__b { transition: opacity .18s ease, transform .18s ease; }
+  body.descendo .voltar-tela button.voltar-tela__b:not(:focus-visible) { opacity: 0; transform: translateY(12px); pointer-events: none; } }
 .voltar-tela button { position: relative; top: 14px; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--cartao); color: var(--texto); }
 .voltar-tela button:active { transform: scale(.92); }
 .conf__versao { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 12px; padding: 0 4px; font-size: 13.5px; color: var(--texto-2); }
@@ -175,30 +177,31 @@
 .frente__alerta, .frente__ok { display: grid; gap: 4px; margin-bottom: 14px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--borda-forte); font-size: 14px; }
 .frente__alerta { border-color: var(--perda); }
 .frente__alerta b { color: var(--perda); }
-.frente__dica { font-size: 13px; color: var(--texto-2); margin-bottom: 6px; }
-.frente__graf { display: block; width: 100%; height: auto; touch-action: pan-y; overflow: visible; }
-.frente__linha { fill: none; stroke: var(--texto); stroke-width: 2; stroke-linejoin: round; }
-.frente__zero { stroke: var(--borda-forte); stroke-width: 1; stroke-dasharray: 3 3; }
-.frente__mira { stroke: var(--texto-3); stroke-width: 1; }
-.frente__mira[hidden] { display: none; }
-.frente__grade { stroke: var(--borda); stroke-width: 1; }
-.frente__guia { stroke: var(--texto-3); stroke-width: 1; stroke-dasharray: 2 3; }
-.frente__ponto { fill: var(--texto); stroke: var(--campo); stroke-width: 2; }
-.frente__ponto--falta { fill: var(--perda); }
-.frente__graf text { font-size: 10px; fill: var(--texto-2); font-variant-numeric: tabular-nums; }
-.frente__graf .frente__marca { font-weight: 600; fill: var(--texto); paint-order: stroke; stroke: var(--campo); stroke-width: 4px; stroke-linejoin: round; }
-.frente__caixa { position: relative; max-width: 640px; }
-.frente__bolha { position: absolute; z-index: 2; top: 0; display: grid; gap: 2px; max-width: 190px; padding: 9px 12px; border-radius: 12px; background: var(--tinta); color: var(--sobre-tinta); font-size: 13px; pointer-events: none; }
-.frente__bolha[hidden] { display: none; }
-.frente__bolha small { font-size: 11.5px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (min-width: 900px) { .frente__graf text { font-size: 7px; } }
+.frente__meses { margin-top: 10px; }
+.frente__mes { border-bottom: 1px solid var(--borda); }
+.frente__mes summary { display: grid; grid-template-columns: 1fr auto 16px; align-items: center; gap: 9px 8px; padding: 14px 0; list-style: none; cursor: pointer; }
+.frente__mes summary::-webkit-details-marker { display: none; }
+.frente__mes summary > .ic { color: var(--texto-3); transition: transform .2s ease; }
+.frente__mes[open] summary > .ic { transform: rotate(90deg); }
+.frente__nome { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; }
+.frente__nome b { font-weight: 600; }
+.frente__nome small { font-size: 13px; color: var(--texto-2); }
+.frente__quanto { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.frente__quanto.sai { color: var(--perda); }
+/* para a esquerda do risco falta, para a direita sobra */
+.frente__trilho { position: relative; grid-column: 1 / -1; height: 10px; }
+.frente__trilho i { position: absolute; top: 0; bottom: 0; min-width: 2px; background: var(--texto); border-radius: 0 4px 4px 0; }
+.frente__trilho i.falta { background: var(--perda); border-radius: 4px 0 0 4px; }
+.frente__trilho u { position: absolute; top: -3px; bottom: -3px; width: 1px; background: var(--texto-3); }
+.frente__mes .ana-itens { padding-bottom: 6px; }
+.frente__mes > p { padding-bottom: 14px; }
+.frente__itens li.frente__aperto { margin-inline: -12px; padding-inline: 12px; border-radius: 10px; background: color-mix(in srgb, var(--texto) 7%, transparent); border-color: transparent; }
 
 .assin__total { display: grid; justify-items: start; gap: 2px; margin-bottom: 18px; }
 .assin__lista small { display: block; }
 .ana-modo[aria-label="Período"] { grid-template-columns: repeat(3, 1fr); }
 .frente__itens li > span.frente__v { display: block; flex: none; white-space: nowrap; }
 .frente__itens .frente__v span { display: inline; }
-.frente__graf { max-width: 640px; }
 
 /* ---------- documentos ---------- */
 .docs { list-style: none; margin: 0; padding: 0; }
