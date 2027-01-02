@@ -31,7 +31,7 @@ function previa(id, dados) {
     return bancos.length ? html`<span class="mais-logos">${bancos.map((b) => selo(b))}</span>` : semNada;
   }
   if (id === 'calendario') { const d = new Date(); return html`<span class="mais-dia"><small>${nomeMesCurto(d.getMonth())}</small><b>${d.getDate()}</b></span>`; }
-  if (id === 'potes') return html`<span class="mais-pote">${fotoDoPote('essenciais', 55)}</span>`;
+  if (id === 'potes') return html`<span class="mais-pote">${fotoDoPote()}</span>`;
   if (id === 'assinaturas') {
     const ids = [...new Set((assinaturas(dados.lancamentos || []).itens || []).map((a) => marcaDoLancamento({ descricao: a.nome })?.id).filter((m) => m && logoDaMarca(m)))].slice(0, 4);
     return ids.length ? html`<span class="mais-logos">${ids.map((i) => logoDaEmpresa(i))}</span>` : semNada;

@@ -221,12 +221,12 @@
 .potes__trilho::-webkit-scrollbar { display: none; }
 .pote { flex: 0 0 100%; scroll-snap-align: center; scroll-snap-stop: always; display: grid; justify-items: center; text-align: center; padding: 0 20px 4px; }
 .pote__palco { width: calc(100% + 40px); max-width: 430px; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
-.pote__palco canvas { display: block; width: 100%; height: auto; margin: -8% 0 -7%; -webkit-mask: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 9%, #000 80%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent, #000 9%, #000 80%, transparent); transition: scale .25s var(--suave); }
+.pote__palco canvas { display: block; width: 100%; height: auto; margin: -8% 0 -7%; -webkit-mask: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent 7.5%, #000 12.5%, #000 80%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent) intersect, linear-gradient(transparent 7.5%, #000 12.5%, #000 80%, transparent); transition: scale .25s var(--suave); }
 [data-tema="claro"] .pote__palco canvas { filter: brightness(1.085); mix-blend-mode: multiply; }
 .pote__palco:active canvas { scale: .985; }
 .pote h2 { font-size: 20px; font-weight: 400; }
 .pote__valor { margin: 2px 0 4px; font-size: 44px; font-weight: 300; line-height: 1.1; }
-.pote__o { margin: 0; max-width: 30ch; font-size: 15px; line-height: 1.4; color: var(--texto-2); }
+.pote__o { margin: 0; max-width: min(30ch, 244px); font-size: 15px; line-height: 1.4; color: var(--texto-2); }
 /* as quatro partes do salário, na largura de cada uma: mostra onde se está e leva ao pote */
 .potes__partes { display: flex; gap: 6px; margin: 10px 0 0; }
 .potes__parte { flex: 1 1 0; min-width: 0; padding: 12px 0 8px; display: grid; gap: 8px; background: none; border: 0; font-size: 13px; color: var(--texto-2); text-align: left; --c: #C4631B; }

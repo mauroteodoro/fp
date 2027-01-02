@@ -26,6 +26,9 @@ for (const p of ['assets', 'app/marca', 'app/guia', 'app/fonte', 'app/listas', '
 const comum = { bundle: true, minify: true, legalComments: 'none', banner: { js: DIREITOS, css: DIREITOS }, logLevel: 'warning', charset: 'utf8' };
 await build({ ...comum, entryPoints: [de('app/js/main.js')], outfile: para('app/js/main.js'), format: 'esm', target: 'es2022', external: ['https://*'], banner: { js: DIREITOS } });
 
+// a conta do dinheiro nos potes corre fora da tela, num arquivo à parte
+await build({ ...comum, entryPoints: [de('app/js/trabalho/pote-trabalho.js')], outfile: para('app/js/trabalho/pote-trabalho.js'), format: 'esm', target: 'es2022', banner: { js: DIREITOS } });
+
 // os estilos, na mesma ordem do index.html
 let pagina = fs.readFileSync(de('app/index.html'), 'utf8');
 const ESTILO = /^ *<link rel="stylesheet" href="(estilo\/[\w-]+\.css)">\n/gm;
@@ -65,7 +68,7 @@ const versao = soma.digest('hex').slice(0, 12);
 fs.writeFileSync(para('app/index.html'), pagina.replace('<title>', `<meta name="versao" content="${versao}">\n  <title>`));
 
 // o que o app/sw.js deixa no aparelho para abrir sem internet: cada arquivo com a sua soma
-// (o que não mudou não é baixado de novo; os logos das ações, os quadros dos potes e os leitores de PDF e de nota vêm só quando são usados) e as bibliotecas que o main.js importa
+// (o que não mudou não é baixado de novo; os logos das ações, as artes dos potes e os leitores de PDF e de nota vêm só quando são usados) e as bibliotecas que o main.js importa
 const daVersao = todos(saida).filter((f) => doApp(f) && !/(^|\/)(sw\.js|index\.html|robots\.txt)$|app\/(conta|marca\/inicio)\/|^assets\/(acoes|pdf|leitor|potes)\//.test(path.relative(saida, f)));
 const bibliotecas = [...new Set(fs.readFileSync(para('app/js/main.js'), 'utf8').match(/https:\/\/www\.gstatic\.com\/firebasejs\/[\w./-]+\.js/g))];
 if (bibliotecas.length !== 3) throw new Error(`esperava 3 bibliotecas do Firebase, achei ${bibliotecas.length}`);
