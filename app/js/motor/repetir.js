@@ -1,6 +1,7 @@
 // Ajudas do lançamento novo: o que a pessoa já escreveu antes e o 5º dia útil.
 import { semAcento } from './busca.js';
 import { quintoDiaUtil } from './calendario.js';
+import { docsDaDivisao, inteiro } from './dividir.js';
 
 const ehReceita = (l) => l.tipo === 'Receita' || l.natureza === 'Receita';
 
@@ -23,7 +24,8 @@ export function jaUsadas(lancamentos = [], texto = '', { receita = false, limite
   const comeca = (chave) => (chave.startsWith(q) ? 1 : 0);
   return [...porNome.entries()]
     .sort(([a, x], [b, y]) => comeca(b) - comeca(a) || Number(y.item.id) - Number(x.item.id))
-    .slice(0, limite).map(([, v]) => v);
+    // comprada de mais de um jeito: repete o valor todo, e não o de uma parte
+    .slice(0, limite).map(([, v]) => (v.item.divisaoId ? { ...v, item: inteiro(docsDaDivisao(v.item, lancamentos)) } : v));
 }
 
 /** O 5º dia útil do mês de `base`; se cair antes de `minimo` (a compra), o do mês seguinte. */

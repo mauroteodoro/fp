@@ -126,9 +126,10 @@ export const reservasDeEventos = (dados, hoje = new Date()) => (dados.eventos ||
  */
 export function memoriaDoEvento(lancamentos, id) {
   const gastos = gastosDoEvento(lancamentos, id);
-  // compra parcelada com nota: os itens vêm numa parcela só, e as outras não repetem a compra
-  const comNota = new Set(gastos.filter((l) => l.itens?.length && l.transacaoId).map((l) => String(l.transacaoId)));
-  return gastos.filter((l) => l.itens?.length || !comNota.has(String(l.transacaoId))).flatMap((l) => (l.itens?.length
+  // compra parcelada (ou paga de mais de um jeito) com nota: os itens vêm numa parcela só, e as outras não repetem a compra
+  const compra = (l) => String(l.divisaoId || l.transacaoId);
+  const comNota = new Set(gastos.filter((l) => l.itens?.length && l.transacaoId).map(compra));
+  return gastos.filter((l) => l.itens?.length || !comNota.has(compra(l))).flatMap((l) => (l.itens?.length
     ? l.itens.map((i) => ({ nome: i.nome, qtd: i.qtd ?? null, un: i.un || '', valor: paraNumero(i.valor), lancamentoId: l.id, daNota: true }))
     : [{ nome: l.totalParcelas > 1 ? `${l.descricao} (${l.parcelaAtual}/${l.totalParcelas})` : l.descricao, qtd: null, un: '', valor: paraNumero(l.valor), lancamentoId: l.id, daNota: false }]));
 }

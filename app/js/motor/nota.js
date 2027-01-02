@@ -497,7 +497,7 @@ export function notaRepetida(nota, lancamentos = []) {
     if (l.ocultoExtrato || l.isAjuste || l.isTransferencia) return false;
     if (nota.chave && l.nota?.chave) return l.nota.chave === nota.chave;
     if (!nota.total || (l.dataLancamento !== nota.data)) return false;
-    const valor = l.totalParcelas > 1 ? paraNumero(l.valorCompraOriginal) : paraNumero(l.valor);
+    const valor = l.divisaoId ? lancamentos.filter((x) => x.divisaoId === l.divisaoId).reduce((s, x) => s + paraNumero(x.valor), 0) : l.totalParcelas > 1 ? paraNumero(l.valorCompraOriginal) : paraNumero(l.valor);
     if (cent(valor) !== cent(nota.total)) return false;
     const dele = simples(`${l.loja || ''} ${l.descricao || ''}`);
     return !nome || nome.split(' ').some((p) => p.length > 3 && dele.includes(p));

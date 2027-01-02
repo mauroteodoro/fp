@@ -244,3 +244,27 @@ p.recuperado { display: flex; justify-content: space-between; gap: 12px; }
 /* No claro, o preto cheio marcava demais: fundo cinza suave e só o microfone em grafite */
 :root[data-tema="claro"] .lanc-voz { background: #E6E8EE; color: var(--texto); }
 :root[data-tema="claro"] .lanc-voz__mic { background: var(--tinta); color: var(--sobre-tinta); }
+
+/* Um lançamento pago (ou recebido) de mais de um jeito: telas/divisao.js */
+.form-lanc--dividido .so-inteiro, .form-lanc--dividido [data-forma], .form-lanc--dividido [data-contas-uso], .form-lanc--dividido [data-sug-pag], [data-divisao]:empty, .dividir[hidden] { display: none; }
+.dividir { justify-self: start; min-height: 44px; margin: -6px 0; font-size: 14px; }
+.divisao { display: grid; gap: 10px; }
+.divisao__topo { font-size: 13.5px; color: var(--texto-2); }
+.divisao > .botao { width: 100%; }
+.partes-lista { display: grid; gap: 10px; }
+.parte { display: grid; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--borda); min-width: 0; }
+.parte > *, .parte__de > * { min-width: 0; }
+.parte__topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.parte__valor { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; color: var(--texto-2); }
+.parte__valor input { width: 100%; min-width: 0; height: 44px; background: none; border: 0; outline: none; font-size: 24px; color: var(--texto); }
+.parte__valor:focus-within { box-shadow: 0 1px 0 var(--texto); }
+.parte__de--duas { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: 8px; }
+.parte__de select { width: 100%; height: 48px; border-radius: 10px; background: var(--campo); border: 1px solid var(--borda); padding: 0 12px; font-size: 16px; color: var(--texto); text-overflow: ellipsis; }
+.parte__de select option { background: var(--folha); }
+.partes { margin: 0 0 6px; }
+.partes h3 { font-size: 13.5px; font-weight: 500; color: var(--texto-2); margin: 0 0 2px; }
+.partes li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--borda); font-size: 14.5px; }
+.partes li > span { min-width: 0; display: grid; gap: 2px; }
+.partes li b { font-weight: 500; overflow-wrap: anywhere; }
+.partes li > b { flex: none; }
+.partes li small { color: var(--texto-2); font-size: 13px; }

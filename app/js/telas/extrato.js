@@ -10,6 +10,8 @@ import { icone } from '../ui/icones.js';
 import { valor, valorGrande, valoresOcultos } from '../ui/valores.js';
 import { estado, mudarMes, voltarParaHoje, focoExtrato } from '../ui/estado.js';
 import { extratoDoMes, item, prazo } from '../motor/extrato.js';
+import { juntarPartes, docsDaDivisao, nomesDasFormas } from '../motor/dividir.js';
+import { formatarMoeda, paraNumero, arredondar } from '../motor/dinheiro.js';
 import { nomeMes } from '../motor/datas.js';
 import { previstasDoMes } from '../motor/recebimentos.js';
 import { abrirRecebimento } from './recebimento.js';
@@ -34,19 +36,31 @@ let aba = 'saidas';
 export const vendoEntradas = () => aba === 'entradas';
 
 /** O mês com o que está lançado e as entradas que o simulador calcula. */
-const doMes = (dados, hoje) => extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
+function doMes(dados, hoje) {
+  const ex = extratoDoMes(dados.lancamentos, estado.ano, estado.mes, hoje, previstasDoMes(dados, estado.ano, estado.mes));
+  const juntar = (lado) => ({ pendentes: juntarPartes(lado.pendentes), feitos: juntarPartes(lado.feitos) });
+  return { ...ex, saidas: juntar(ex.saidas), entradas: juntar(ex.entradas) };
+}
+
+/** Paga de mais de um jeito: as formas desta linha e, se ela não é a compra toda, de quanto é parte. */
+function formasDaLinha(l, dados) {
+  if (!l.divisaoId) return null;
+  const total = arredondar(docsDaDivisao(l, dados.lancamentos).reduce((s, d) => s + paraNumero(d.valor), 0));
+  const formas = nomesDasFormas(l._formas || [l.forma]);
+  return Math.abs(total - l._valor) < 0.005 ? formas : `${formas}, parte de ${valoresOcultos() ? 'um total' : formatarMoeda(total)}`;
+}
 
 /** As linhas do extrato em outra tela. `semData`: no Dia a dia, o dia já está no título. */
 export function linhasExtrato(itens, dados, { semData = false } = {}) {
   const categorias = listaDeCategorias(dados);
-  return itens.map((l) => linha(l, dados, ABAS[l._receita ? 'entradas' : 'saidas'], categorias, semData));
+  return juntarPartes(itens).map((l) => linha(l, dados, ABAS[l._receita ? 'entradas' : 'saidas'], categorias, semData));
 }
 
 function linha(l, dados, ab, categorias, semData) {
   const conta = dados.contas.find((c) => c.id === l.contaId)?.nome;
   const extras = l._tipo === 'media' ? 'Previsão, ainda não lançada' : l._calculado ? (l._editado ? 'Valor editado por você' : 'Do seu simulador') : [
     l.categoria,
-    conta,
+    formasDaLinha(l, dados) || conta,
     l.isRecorrente ? rotuloFixa(l) : null,
     l.totalParcelas ? `${l.parcelaAtual}/${l.totalParcelas}` : null,
     l._transferencia ? 'Entre suas contas, fora do total' : null,

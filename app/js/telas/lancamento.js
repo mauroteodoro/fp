@@ -13,7 +13,7 @@ import { topoFolha } from '../ui/campos.js';
 import { estado } from '../ui/estado.js';
 import { lerDataBR, dataBR, dataISO, diasNoMes, nomeMes } from '../motor/datas.js';
 import { formatarNumero, formatarMoeda, paraNumero } from '../motor/dinheiro.js';
-import { criarLancamento, editarLancamento, converterLancamento, criarTransferencia, dataDaParcela, TIPOS, PERIODICIDADES, TERCEIRO, ultimoMes } from '../motor/lancamentos.js';
+import { grupo as grupoDe, criarLancamento, editarLancamento, converterLancamento, criarTransferencia, dataDaParcela, TIPOS, PERIODICIDADES, TERCEIRO, ultimoMes } from '../motor/lancamentos.js';
 import { dataDoPagamento } from '../motor/acoes.js';
 import { gravarMudancas } from '../dados/gravacao.js';
 import { faturaDaCompra, limiteUsado, FORMAS, contaDoCartao } from '../motor/cartoes.js';
@@ -44,7 +44,10 @@ import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
 import { legendaDoDocumento } from '../motor/documentos.js';
 import { botaoNota, blocoDeItens, lerNotaNaFolha, corrigirItens } from './nota.js';
+import { lerDivisaoFalada } from '../motor/divisao-falada.js';
 import { rascunhoDaNota } from '../motor/nota.js';
+import { ligarDivisao, parteNova } from './divisao.js';
+import { criarDividido, editarDividido, docsDaDivisao, partesDe, inteiro, erroDasPartes } from '../motor/dividir.js';
 
 const isoParaBR = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
 const brParaISO = (br) => { const d = lerDataBR(br); return d ? dataISO(d) : ''; };
@@ -204,7 +207,7 @@ function aplicarForma(form, dados, editando) {
  */
 function completarPagamento(form, dados, refazer = false) {
   const el = form.elements, editando = !!form.dataset.editando, dito = (form._dito ||= {});
-  if (form.dataset.form !== 'lancamento' || (editando && !dito.forma)) return;
+  if (form.dataset.form !== 'lancamento' || form._divisao || (editando && !dito.forma)) return;
   const tipo = form.querySelector('[name=tipo]:checked')?.value, avista = tipo !== TIPOS.parcelado;
   // o que ainda vai ser pago não tem forma
   const semForma = el.dataLancamento.value > dataISO(new Date()) || (avista && ((!!form.dataset.vencManual && el.vencimento.value !== el.dataLancamento.value) || (!!form.dataset.pagoManual && !el.pago.checked)));
@@ -276,11 +279,13 @@ function formLancamento(dados, { natureza, item, anexos = [], itens = [], dia: p
     <div class="marcas-sug" data-marcas hidden></div>
     ${receita ? '' : blocoPara(dados, item?.para)}
     ${receita ? '' : blocoEvento(dados, item ? item.eventoId : eventoId)}
-    ${campo(receita ? 'Entra na conta' : 'Sai da conta', html`<select name="contaId">${opcoesConta(dados, contaId)}</select>`)}
+    ${campo(receita ? 'Entra na conta' : 'Sai da conta', html`<select name="contaId">${opcoesConta(dados, contaId)}</select>`, 'so-inteiro')}
     ${editando ? '' : contasAUmToque(dados, natureza)}
     ${receita ? '' : blocoForma(dados, pagamento.forma, pagamento.cartaoId, contaId, item?.forma || '')}
     ${editando ? '' : html`<p class="sug-cat suave pequeno" data-sug-pag hidden></p>`}
-    ${campo('Como é', segmento('tipo', [[TIPOS.avista, 'Única'], [TIPOS.parcelado, 'Parcelada'], [TIPOS.fixa, 'Fixa mensal']], tipo))}
+    <button type="button" class="dica__link dividir so-inteiro" data-dividir>${receita ? 'Recebi de mais de uma forma' : 'Paguei de mais de uma forma'}</button>
+    <div data-divisao></div>
+    ${campo('Como é', segmento('tipo', [[TIPOS.avista, 'Única'], [TIPOS.parcelado, 'Parcelada'], [TIPOS.fixa, 'Fixa mensal']], tipo), 'so-inteiro')}
     <div class="parcelas" data-parcelas ${tipo === TIPOS.parcelado && !editando ? '' : 'hidden'}>
       <div class="duas">
         ${campo('Parcelas', html`<input name="parcelas" type="number" inputmode="numeric" min="1" max="360" value="${item?.totalParcelas > 1 ? item.totalParcelas : 2}">`)}
@@ -470,19 +475,24 @@ function atualizarVisiveis(form, dados) {
     const cada = f.tipoValor === 'parcela' ? f.valor : f.valor / qtd;
     dica.textContent = f.valor > 0 ? `${qtd - ini + 1} lançamento(s) de R$ ${formatarNumero(cada)}${f.tipoValor === 'parcela' ? `, total R$ ${formatarNumero(f.valor * qtd)}` : ''}.` : '';
   }
+  const dividir = form.querySelector('[data-dividir]');
+  if (dividir) dividir.hidden = tipo === TIPOS.fixa || (editando && tipo === TIPOS.parcelado);
   const venc = form.elements.vencimento, compra = form.elements.dataLancamento;
   if (venc && compra && !form.dataset.vencManual && compra.value) venc.value = compra.value;
   aplicarForma(form, dados, editando);
+  const partes = form._divisao?.partes, naoCredito = partes?.some((p) => p.forma !== 'credito' || form.dataset.natureza === 'Receita');
+  // dividido: a data e o "já paguei" são do que não é no crédito; cada cartão segue a sua fatura
+  if (partes) venc.closest('.campo').hidden = !naoCredito;
   const blocoPago = form.querySelector('[data-pago]');
   if (blocoPago) {
-    const credito = form.querySelector('[name=forma]:checked')?.value === 'credito';
+    const credito = partes ? !naoCredito : form.querySelector('[name=forma]:checked')?.value === 'credito';
     // "Já paguei" acompanha a data (hoje: ligado) até a pessoa mexer nele
     const marca = form.elements.pago;
     if (marca && !editando && !form.dataset.pagoManual && venc) marca.checked = !credito && tipo !== TIPOS.parcelado && (venc.value === dataISO(new Date()) || (!!form.dataset.jaFoi && venc.value < dataISO(new Date())));
     blocoPago.hidden = (editando && !mudou) || tipo === TIPOS.parcelado || (credito && !editando);
     const f = lerForm(form);
     const meses = tipo === TIPOS.fixa && f.pago ? mesesVencidos(f.vencimento, f.ate).length : 0;
-    blocoPago.querySelector('[data-dica-pago]').textContent = meses > 1 ? `Marca como ${form.dataset.natureza === 'Receita' ? 'recebidos' : 'pagos'} os ${meses} meses que já venceram.` : '';
+    blocoPago.querySelector('[data-dica-pago]').textContent = meses > 1 ? `Marca como ${form.dataset.natureza === 'Receita' ? 'recebidos' : 'pagos'} os ${meses} meses que já venceram.` : naoCredito && form.dataset.natureza !== 'Receita' && partes.some((p) => p.forma === 'credito') ? 'Vale para o que não é no crédito.' : '';
   }
   if (tipo === TIPOS.parcelado && parcelas && !parcelas.hidden) mostrarPagas(form);
   if (form.dataset.form === 'transferencia') {
@@ -512,6 +522,7 @@ let rascunhoNovo = null;
 const guardarRascunho = (dados, form) => ({
   uid: dados.uid, modo: form.dataset.form === 'transferencia' ? 'transferencia' : form.dataset.natureza === 'Receita' ? 'entrada' : 'saida',
   vencManual: form.dataset.vencManual || '', pagoManual: form.dataset.pagoManual || '', pagas: [...(form._pagas || [])], dito: { ...form._dito },
+  divisao: form._divisao?.partes.map((p) => ({ ...p })) || null,
   campos: [...form.elements].filter((e) => e.name).map((e) => ({ nome: e.name, valor: e.value, tipo: e.type, marcado: e.checked })),
 });
 
@@ -547,6 +558,9 @@ function restaurarRascunho(dados, form, r) {
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
 export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, inicial = null, lerNota = '', eventoId = '', mes = estado } = {}) {
+  // paga de mais de um jeito: edita-se a compra inteira, e não uma parte dela
+  const antigos = item?.divisaoId ? docsDaDivisao(item, [...dados.brutos.despesas.values()]) : null;
+  if (antigos) item = inteiro(antigos);
   let anexos = item ? anexosDoDoc(item) : [];
   let itens = item?.itens || [], nota = item?.nota || null, itensMudaram = false; // o que veio da foto da nota
   let anexosMudaram = false;
@@ -727,6 +741,24 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       }
       atualizarVisiveis(form, dados);
     });
+    form.querySelector('[data-dividir]')?.addEventListener('click', () => {
+      const el = form.elements, parcelada = form.querySelector('[name=tipo]:checked')?.value === TIPOS.parcelado, vezes = parcelada ? Number(el.parcelas.value) || 1 : 1;
+      if (parcelada && el.tipoValor.value === 'parcela') el.valor.value = formatarNumero(paraNumero(el.valor.value || '0') * vezes);
+      const forma = form.querySelector('[name=forma]:checked')?.value || '';
+      // o vencimento da fatura é do cartão; a data das outras partes é a da compra
+      form._vencAntes = [el.vencimento.value, form.dataset.vencManual || ''];
+      if (item && forma === 'credito') { el.vencimento.value = el.dataLancamento.value; delete form.dataset.vencManual; }
+      const jaFoi = item && grupoDe(item); // na edição, a 1ª parte é o que já estava lançado
+      dividir(form, [parteNova({ forma, contaId: el.contaId.value, cartaoId: el.cartaoId?.value || '', vezes: forma === 'credito' ? vezes : 1, valor: paraNumero(el.valor.value || '0'), ...(jaFoi ? { id: jaFoi } : {}) }), parteNova()]);
+      mexeu = true;
+      const campoValor_ = form.querySelector('[data-parte="0"] [data-p=valor]');
+      form.querySelector('[data-divisao]').scrollIntoView({ block: 'nearest' });
+      campoValor_?.focus({ preventScroll: true }); campoValor_?.select();
+    });
+    // o total ou a data mudaram: as partes acompanham
+    form.addEventListener('input', (e) => { if (e.target.name === 'valor') delete form.dataset.totalAuto; if (form._divisao && ['valor', 'dataLancamento'].includes(e.target.name)) form._divisao.acompanhar(e.target.name === 'valor'); });
+    form.addEventListener('change', (e) => { if (form._divisao && ['valor', 'dataLancamento'].includes(e.target.name)) form._divisao.acompanhar(e.target.name === 'valor'); });
+    if (antigos) dividir(form, partesDe(antigos).map(({ docs: _, pagas: _p, ...p }) => parteNova({ ...p, contaDita: true })));
     form.addEventListener('submit', (e) => { e.preventDefault(); salvar(form, folha); });
     // no celular, a tecla de ir do teclado só fecha o teclado: quem lança é o botão
     form.addEventListener('keydown', (e) => {
@@ -738,6 +770,51 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     if (modo !== 'editar' && !escolherArquivo && !lerNota && matchMedia('(pointer: fine)').matches) setTimeout(() => { if (!form.querySelector('.voz')) (form.elements.descricao || form.querySelector('[data-moeda]'))?.focus({ preventScroll: true }); }, 320);
     mostrarResto(form);
   };
+
+  /** Troca conta, forma e "Como é" pelas partes. */
+  function dividir(form, partes) {
+    const el = form.elements;
+    const unica = form.querySelector(`[name=tipo][value="${TIPOS.avista}"]`);
+    unica.checked = true;
+    const caixa = form.querySelector('[data-forma]');
+    if (caixa) caixa.outerHTML = blocoForma(dados, '', '', '', caixa.dataset.manter).__html;
+    delete form.dataset.eraCredito; delete form.dataset.primeira;
+    form.classList.add('form-lanc--dividido');
+    if (!(paraNumero(el.valor.value || '0') > 0)) form.dataset.totalAuto = '1';
+    form._divisao = ligarDivisao(form.querySelector('[data-divisao]'), dados, partes, {
+      minimo: antigos ? 1 : 2,
+      contexto: () => ({ receita: form.dataset.natureza === 'Receita', total: form.dataset.totalAuto ? 0 : paraNumero(el.valor.value || '0'), compra: lerDataBR(isoParaBR(el.dataLancamento.value)), descricao: el.descricao.value, loja: el.loja?.value || '', categoria: el.categoria.value, subcategoria: el.subcategoria.value }),
+      rotuloCartao: (c) => rotuloCartao(dados, c),
+      aoMudar: () => { somarPartes(form); mexeu = true; if (falado) corrigiu = true; atualizarVisiveis(form, dados); },
+      aoFechar: (p) => juntar(form, p),
+      cadastrar: (tipo, depois) => abrirFormCartao(dados, { contaId: '', sobre: true, rascunho: { tipo }, aoMudar: depois }),
+    });
+    atualizarVisiveis(form, dados);
+  }
+
+  /** Sem o valor total escrito, ele é a soma das partes. */
+  function somarPartes(form) {
+    if (!form.dataset.totalAuto || !form._divisao) return;
+    const total = form._divisao.partes.reduce((s, p) => s + Math.round(p.valor * 100), 0) / 100;
+    form.elements.valor.value = total ? formatarNumero(total) : '';
+  }
+
+  /** Sobrou uma forma só: volta ao formulário comum, com ela. */
+  function juntar(form, p) {
+    form._divisao.desligar(); delete form.dataset.totalAuto;
+    form._divisao = null;
+    form.classList.remove('form-lanc--dividido');
+    form.elements.vencimento.closest('.campo').hidden = false;
+    if (item && form._vencAntes) [form.elements.vencimento.value, form.dataset.vencManual] = form._vencAntes;
+    form._dito = { contaId: p.contaId, forma: p.forma, cartaoId: p.cartaoId };
+    if (p.contaId) form.elements.contaId.value = p.contaId;
+    if (form.dataset.editando) {
+      const caixa = form.querySelector('[data-forma]');
+      if (caixa) caixa.outerHTML = blocoForma(dados, p.forma, p.cartaoId, p.contaId, caixa.dataset.manter).__html;
+    } else completarPagamento(form, dados, true);
+    atualizarVisiveis(form, dados);
+    form.querySelector('[data-dividir]').focus({ preventScroll: true });
+  }
 
   /** A compra passa do limite do cartão: salvar assim mesmo ou voltar e corrigir. */
   function avisarLimite(form, folha, { livre, depois }) {
@@ -775,18 +852,19 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     const el = form.elements, escolhido = (nome) => el[nome]?.selectedOptions?.[0]?.textContent.trim() || '';
     const transferencia = form.dataset.form === 'transferencia', n = docs.length;
     const lado = (nome) => (el[nome].value === TERCEIRO && el.terceiroNome.value.trim()) || escolhido(nome);
-    const forma = form.querySelector('[name=forma]:checked')?.value;
+    const forma = form.querySelector('[name=forma]:checked')?.value, partes = form._divisao?.partes;
     const linhas = transferencia ? [['De', lado('origemId')], ['Para', lado('destinoId')], ['Data', isoParaBR(el.data.value)]] : [
       ['Descrição', el.descricao.value.trim()],
       ...(el.loja?.value.trim() ? [['Loja', el.loja.value.trim()]] : []),
       ...(el.para?.value.trim() ? [['Para quem', el.para.value.trim()]] : []),
       ['Categoria', [el.categoria.value, el.subcategoria.value].filter(Boolean).join(' · ')],
       ...(forma ? [['Forma', FORMAS[forma]]] : []),
-      ['Conta', el.cartaoId?.value ? escolhido('cartaoId') : escolhido('contaId')],
-      ...(n > 1 ? [['Parcelas', `${n} de ${formatarMoeda(paraNumero(docs[0].valor))}`]] : []),
-      [n > 1 ? '1ª parcela' : docs[0].isRecorrente ? 'Todo mês, desde' : 'Vencimento', docs[0].vencimento || docs[0].vencimentoOriginal],
+      ...(partes ? partes.map((p) => [FORMAS[p.forma], `${formatarMoeda(p.valor)}${p.vezes > 1 ? ` em ${p.vezes}x` : ''}, ${p.cartaoId ? rotuloCartao(dados, dados.cartoes.find((c) => c.id === p.cartaoId)) : dados.contas.find((c) => c.id === p.contaId)?.nome}`])
+        : [['Conta', el.cartaoId?.value ? escolhido('cartaoId') : escolhido('contaId')]]),
+      ...(partes ? [] : n > 1 ? [['Parcelas', `${n} de ${formatarMoeda(paraNumero(docs[0].valor))}`]] : []),
+      [partes ? 'Data' : n > 1 ? '1ª parcela' : docs[0].isRecorrente ? 'Todo mês, desde' : 'Vencimento', partes ? docs[0].dataLancamento : docs[0].vencimento || docs[0].vencimentoOriginal],
       ...(docs[0].encerradoEm ? [['Até', ultimoMes(docs[0])]] : []),
-      ...(docs.some((d) => d.pago) ? [['Já pagas', docs.filter((d) => d.pago).map((d) => d.parcelaAtual || 1).join(', ')]] : []),
+      ...(!partes && docs.some((d) => d.pago) ? [['Já pagas', docs.filter((d) => d.pago).map((d) => d.parcelaAtual || 1).join(', ')]] : []),
       ...(passa ? [['Atenção', `Passa do limite do cartão: o disponível fica em ${formatarMoeda(passa.depois)}`]] : []),
       ...(doEvento ? [['Atenção', `Tira ${formatarMoeda(doEvento.falta)} do que está separado para ${doEvento.evento.titulo}`]] : quebra ? [['Atenção', `Em ${nomeMes(quebra.mes)} passam a faltar ${formatarMoeda(quebra.falta)}`]] : []),
     ];
@@ -802,10 +880,14 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
 
   async function salvar(form, folha, confirmado = null, semLimite = false) {
     if (salvando) return;
-    if (form.elements.contaId && !form.elements.contaId.value) { form.elements.contaId.scrollIntoView({ block: 'center' }); avisar('Escolha a conta.', 'erro'); return; }
+    const partes = form._divisao?.partes;
+    if (!partes && form.elements.contaId && !form.elements.contaId.value) { form.elements.contaId.scrollIntoView({ block: 'center' }); avisar('Escolha a conta.', 'erro'); return; }
     const f = lerForm(form);
     if (form.dataset.form === 'transferencia' && !(f.origemId && f.destinoId)) { avisar('Escolha de onde sai e para onde vai.', 'erro'); return; }
-    if (!item && f.pago && !f.forma && form.querySelector('[data-forma]') && f.tipo !== TIPOS.parcelado) { 
+    if (partes) {
+      const erro = erroDasPartes(partes, f.valor, form.dataset.natureza === 'Receita');
+      if (erro) { form.querySelector('[data-divisao]').scrollIntoView({ block: 'center' }); avisar(erro, 'erro'); return; }
+    } else if (!item && f.pago && !f.forma && form.querySelector('[data-forma]') && f.tipo !== TIPOS.parcelado) { 
       // sem cartão cadastrado, débito e crédito ficam apagados: pode ser que a resposta certa não esteja na lista
       const faltaOpcao = !!form.querySelector('[data-forma] [name=forma]:disabled');
       if (!faltaOpcao || !form.dataset.semForma) {
@@ -814,13 +896,18 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
         avisar(faltaOpcao ? 'Diga como pagou. Se não estiver na lista, toque em Salvar de novo.' : 'Diga como pagou.', 'erro'); return;
       }
     }
-    if ((f.forma === 'debito' || f.forma === 'credito') && !f.cartaoId && !(item?.forma === f.forma && !item.cartaoId)) { avisar('Escolha um cartão ou troque a forma de pagamento.', 'erro'); return; }
+    if (!partes && (f.forma === 'debito' || f.forma === 'credito') && !f.cartaoId && !(item?.forma === f.forma && !item.cartaoId)) { avisar('Escolha um cartão ou troque a forma de pagamento.', 'erro'); return; }
     // o que já foi pago, uma a uma: as parcelas marcadas, ou os meses vencidos da fixa
     if (f.tipo === TIPOS.parcelado) f.pagas = parcelasDoForm(f).map(([p]) => p).filter((p) => form._pagas?.has(p));
     else if (f.tipo === TIPOS.fixa && f.pago) { const meses = mesesVencidos(f.vencimento, f.ate); if (meses.length > 1) f.pagas = meses; }
     let r;
     if (form.dataset.form === 'transferencia') {
       r = criarTransferencia(f, { contas: dados.contas, perfil: dados.perfil });
+    } else if (item && modo === 'editar' && partes) {
+      const era = antigos || [dados.brutos.despesas.get(String(item.id))];
+      // estava tudo no crédito: a parte nova, com a data de hoje ou de antes, já foi paga
+      const jaPago = era.every((d) => d.forma === 'credito' && form.dataset.natureza !== 'Receita') ? lerDataBR(f.vencimento) <= new Date() : !!item.pago;
+      r = editarDividido(era, { ...f, pago: jaPago, ...(anexosMudaram ? { anexos } : {}), ...(itensMudaram ? { itens, nota } : {}) }, partes, { cartoes: dados.cartoes, perfil: dados.perfil });
     } else if (item && modo === 'editar') {
       const bruto = dados.brutos.despesas.get(String(item.id)), todos = [...dados.brutos.despesas.values()];
       const onde = { ano: mes.ano, mes: mes.mes, perfil: dados.perfil };
@@ -828,15 +915,18 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
         ? converterLancamento(bruto, todos, { ...f, natureza: form.dataset.natureza, anexos, dataEfetivacao: undefined, ...(itensMudaram ? { itens, nota } : {}) }, onde)
         : editarLancamento(bruto, todos, { ...f, ...(anexosMudaram ? { anexos } : {}), ...(itensMudaram ? { itens, nota } : {}) }, { ...onde, escopo: f.escopo || 'unica' });
     } else {
-      r = criarLancamento({ ...f, natureza: form.dataset.natureza, anexos, ...(itens.length && form.dataset.natureza !== 'Receita' ? { itens, nota } : {}) }, { perfil: dados.perfil });
+      const tudo = { ...f, natureza: form.dataset.natureza, anexos, ...(itens.length && form.dataset.natureza !== 'Receita' ? { itens, nota } : {}) };
+      r = partes ? criarDividido(tudo, partes, { cartoes: dados.cartoes, perfil: dados.perfil }) : criarLancamento(tudo, { perfil: dados.perfil });
     }
     if (r.erro) { avisar(r.erro, 'erro'); return; }
     if (form.elements.eventoId) r = { ...r, docs: ligarAoEvento(r.docs, f.eventoId) };
     if (form.querySelector('.comp--enviando')) { avisar('Espere o comprovante terminar de enviar.'); return; }
     // crédito que não cabe no limite: a pessoa vê antes de salvar
-    const cartao = !item && f.forma === 'credito' ? (dados.cartoes || []).find((c) => c.id === f.cartaoId) : null;
-    const livre = disponivelDe(dados, cartao);
-    const passa = livre !== null && valorNoLimite(form) > livre ? { livre, depois: Math.round((livre - valorNoLimite(form)) * 100) / 100 } : null;
+    const noCartao = item || form.dataset.natureza === 'Receita' ? [] : partes ? [...new Set(partes.filter((p) => p.forma === 'credito').map((p) => p.cartaoId))] : f.forma === 'credito' ? [f.cartaoId] : [];
+    const passa = noCartao.map((id) => {
+      const livre = disponivelDe(dados, (dados.cartoes || []).find((c) => c.id === id)), custa = partes ? partes.reduce((s, p) => s + (p.cartaoId === id ? p.valor : 0), 0) : valorNoLimite(form);
+      return livre !== null && custa > livre ? { livre, depois: Math.round((livre - custa) * 100) / 100 } : null;
+    }).find(Boolean) || null;
     const quebra = !item && form.dataset.form !== 'transferencia' && form.dataset.natureza !== 'Receita' && !semLimite ? mesQueQuebra(dados, r.docs) : null;
     // o gasto come o que está separado para um evento: avisa antes, não depois
     const doEvento = !item && form.dataset.form !== 'transferencia' && form.dataset.natureza !== 'Receita' && !semLimite ? avisoAntesDeGastar(dados, r.docs) : null;
@@ -854,7 +944,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       if (novo) { rascunhoNovo = null; }
       folha.fechar();
       const n = r.docs.length;
-      avisar(item ? 'Alterações salvas.' : form.dataset.form === 'transferencia' ? 'Transferência registrada.' : n > 1 ? `${n} parcelas lançadas.` : 'Lançamento salvo.', 'sucesso');
+      avisar(item ? 'Alterações salvas.' : form.dataset.form === 'transferencia' ? 'Transferência registrada.' : n > 1 && !partes ? `${n} parcelas lançadas.` : 'Lançamento salvo.', 'sucesso');
       aoSalvar?.();
     } catch (erro) {
       console.error('Norte: falha ao gravar', erro);
@@ -912,6 +1002,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     const modoDele = f.natureza === 'Receita' ? 'entrada' : 'saida';
     if (fl.corpo.querySelector('form').dataset.natureza !== f.natureza) { fl.trocar(montarForm(modoDele)); preparar(fl); desenharGaleria(); }
     const form = fl.corpo.querySelector('form');
+    if (form._divisao) juntar(form, parteNova());
     const el = () => form.elements;
     const avisar_ = (nome, tipo = 'change') => el()[nome]?.dispatchEvent?.(new Event(tipo, { bubbles: true }));
     const marcar = (nome, v) => { const r = form.querySelector(`[name="${nome}"][value="${v}"]`); if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } };
@@ -991,12 +1082,15 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   }
 
   let emDuvida = null; // fala com "50 ou 60" à espera de resposta
+  let faladas = null; // as partes ditas ('1000 no Pix e 2000 no crédito'), até o lançamento ficar completo
   let incompleta = ''; // fala que ficou sem valor ou sem descrição
 
   /** Entende a fala; se faltou algo, preenche o que deu e pergunta o resto. */
   function receberFala(fl, texto) {
     const t = receberTransferencia(fl, texto);
     if (t) return t;
+    const partido = lerDivisaoFalada(texto, dados);
+    if (partido) { faladas = partido.partes; texto = partido.base; }
     // valor ou dia ditos em dúvida ("50 ou 60"): pergunta antes de preencher
     const d = emDuvida ? responderDuvida(emDuvida, texto) || lerDuvida(texto) : lerDuvida(texto);
     const duvida = d && perguntaDaDuvida(d);
@@ -1018,7 +1112,15 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       if (completa && !completa.falta) { f = completa; inteira = `${base}, ${texto}`; }
     }
     incompleta = f.falta ? inteira : '';
-    if (!f.falta) { setTimeout(() => preencher(fl, f, inteira), 0); return true; }
+    if (!f.falta) {
+      const ditas = faladas;
+      faladas = null;
+      setTimeout(() => {
+        preencher(fl, f, inteira);
+        if (ditas) { dividir(fl.corpo.querySelector('form'), ditas.map((p) => parteNova({ ...p, contaDita: !!p.contaId, falada: true }))); }
+      }, 0);
+      return true;
+    }
     const pergunta = f.falta === 'valor' ? `Entendi “${f.descricao}”. Quanto foi?` : `Entendi ${formatarMoeda(f.valor)}. Com o que foi?`;
     const mudou = form.dataset.natureza !== f.natureza;
     preencher(fl, f);
@@ -1109,13 +1211,13 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     sobre,
     aoClicar: (e, fl) => {
       const aba = e.target.closest('[data-aba]');
-      if (e.target.closest('[data-do-zero]')) { calar(); transferindo = null; falado = false; doZero(fl); return; }
-      if (aba) { calar(); transferindo = null; falado = lido = false; itens = []; nota = null; fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
+      if (e.target.closest('[data-do-zero]')) { calar(); transferindo = faladas = null; falado = false; doZero(fl); return; }
+      if (aba) { calar(); transferindo = faladas = null; falado = lido = false; itens = []; nota = null; fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
       const foto = e.target.closest('[data-nota]')?.dataset.nota;
       if (foto) { pedirNota(fl, foto); return; }
       if (e.target.closest('[data-editar-itens]')) { editarItens(fl); return; }
       if (e.target.closest('[data-voz]')) {
-        transferindo = null;
+        transferindo = faladas = null;
         // falar é começar um lançamento novo: o que foi recuperado sai da tela
         if (fl.corpo.querySelector('.recuperado')) doZero(fl);
         escutar(fl);
@@ -1141,7 +1243,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
   if (rascunho) {
     const form = folha.corpo.querySelector('form');
     preenchendo = true;
-    try { restaurarRascunho(dados, form, rascunho); atualizarVisiveis(form, dados); } finally { preenchendo = false; }
+    try { restaurarRascunho(dados, form, rascunho); if (rascunho.divisao) dividir(form, rascunho.divisao); atualizarVisiveis(form, dados); } finally { preenchendo = false; }
     form.querySelector('.folha__topo').insertAdjacentHTML('afterend', '<p class="dica suave pequeno recuperado">Voltamos com o que você tinha começado. <button type="button" class="sal-link" data-do-zero>Começar do zero</button></p>');
     mexeu = true;
   }

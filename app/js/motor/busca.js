@@ -3,7 +3,7 @@
 import { pertenceAoMes, lancamentosDoMes } from './mes.js';
 import { ehReceita, estaPagoNoMes } from './saldos.js';
 import { lerDataBR } from './datas.js';
-import { paraNumero } from './dinheiro.js';
+import { paraNumero, arredondar } from './dinheiro.js';
 
 export const semAcento = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR');
 
@@ -35,7 +35,8 @@ function trecho(obs, termo) {
 export function buscarLancamentos(lancamentos, texto, hoje = new Date()) {
   const termos = semAcento(texto).split(/\s+/).filter(Boolean);
   if (!termos.length || termos.join('').length < 2) return [];
-  const achados = [];
+  const achados = [], totais = new Map();
+  for (const l of lancamentos) if (l.divisaoId) totais.set(l.divisaoId, arredondar((totais.get(l.divisaoId) || 0) + paraNumero(l.valor)));
   for (const l of lancamentos) {
     if (l.ocultoExtrato || l.isAjuste) continue;
     const nome = semAcento(`${l.descricao || ''}${l.loja ? ` ${l.loja}` : ''}`), obs = semAcento(l.observacao);
@@ -61,7 +62,7 @@ export function buscarLancamentos(lancamentos, texto, hoje = new Date()) {
       ano, mes, data, pago: estaPagoNoMes(l, ano, mes), categoria: l.categoria || '',
       fixa: !!l.isRecorrente, encerradoEm: l.encerradoEm || null,
       parcela: l.totalParcelas > 1 ? l.parcelaAtual : null, parcelas: l.totalParcelas > 1 ? l.totalParcelas : null,
-      item: item?.nome || '',
+      item: item?.nome || '', ...(l.divisaoId ? { divisao: l.divisaoId } : {}),
       observacao: naObs ? trecho(String(l.observacao), naObs) : '',
     });
   }
@@ -71,6 +72,8 @@ export function buscarLancamentos(lancamentos, texto, hoje = new Date()) {
   const series = new Map();
   const soltos = [];
   for (const r of achados) {
+    // paga de mais de um jeito: uma linha só, com o valor da compra toda
+    if (r.divisao) { if (!series.has(r.divisao) || peso(r) < peso(series.get(r.divisao))) series.set(r.divisao, { ...r, parcela: null, parcelas: null, valor: totais.get(r.divisao) }); continue; }
     if (!r.parcelas) { soltos.push(r); continue; }
     const chave = `${semAcento(r.descricao)}|${r.parcelas}|${r.receita}`;
     if (!series.has(chave) || peso(r) < peso(series.get(chave))) series.set(chave, r);
