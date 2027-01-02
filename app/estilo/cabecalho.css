@@ -8,10 +8,10 @@
 }
 .cabecalho__marca { min-width: 0; display: flex; align-items: center; gap: 16px; color: var(--texto); }
 .cabecalho__nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; font-weight: 400; letter-spacing: .01em; }
-.cabecalho__quem { min-width: 0; display: grid; justify-items: start; }
+.cabecalho__quem { position: relative; min-width: 0; display: grid; justify-items: start; }
 .cabecalho__quem .cabecalho__nome { max-width: 100%; }
 /* sem internet: uma linha pequena sob o nome, com área de toque maior que o texto */
-.cabecalho__rede { position: relative; max-width: 100%; white-space: nowrap; overflow: visible; font-size: 12px; line-height: 16px; color: var(--atencao); }
+.cabecalho__rede { position: absolute; top: 100%; left: 0; /* fora da conta: a saudação não sobe quando ele aparece */ white-space: nowrap; overflow: visible; font-size: 12px; line-height: 16px; color: var(--atencao); }
 .cabecalho__rede[hidden] { display: none; }
 .cabecalho__rede::after { content: ""; position: absolute; inset: -4px -12px -14px; }
 .rede { display: grid; gap: 16px; }

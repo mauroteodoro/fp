@@ -378,9 +378,8 @@
 .cat b { font-size: 18px; font-weight: 500; white-space: nowrap; }
 .cat:active { opacity: .8; }
 
-/* O respiro da amostra aprovada: 24px nas laterais e seções mais afastadas */
+/* O respiro da amostra aprovada: 24px nas laterais e seções mais afastadas. O cabeçalho não entra nisso: é igual em todas as telas */
 @media (max-width: 1023px) {
-  body:has(.ini-carteira) .cabecalho { padding-inline: 24px; }
   .ini-carteira { margin-inline: 8px; }
   .ini-carteira .olho-fila { margin-inline: -24px; padding-inline: 24px; scroll-padding-inline: 24px; gap: 14px; }
   .ini-carteira .ini-pode { padding-top: 14px; }
