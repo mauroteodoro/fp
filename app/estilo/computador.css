@@ -168,6 +168,7 @@
   .com-barra .inicio.ini-carteira:not(.contas) .col > .ini-secao.ini-hoje { display: block; grid-column: 1 / -1; margin: 0; padding: 0; background: none; border-radius: 0; overflow: visible; }
   .com-barra .inicio.ini-carteira:not(.contas) .ini-secao.ini-hoje:not(.ini-olho) > .ini-secao__topo { padding: 0 0 12px; }
   .com-barra .ini-carteira .ini-heroi { margin: 0 0 18px; padding: 0; border-radius: 0; background: none; overflow: visible; box-shadow: none; }
+  .com-barra .contas-fila { flex-wrap: wrap; gap: var(--vao); overflow: visible; }
   .com-barra .ini-carteira .ini-hoje__valor { font-size: 44px; line-height: 1.15; }
   .com-barra .ini-carteira .ini-resumo > * { grid-column: span 6; }
   .com-barra .ini-carteira .ini-resumo > :only-child { grid-column: 1 / -1; }

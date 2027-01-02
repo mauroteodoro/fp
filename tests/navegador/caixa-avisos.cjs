@@ -9,21 +9,20 @@ const { preparar } = require('./comum.cjs');
   for (const [tema, largura] of [['claro', 390], ['escuro', 390], ['claro', 320], ['claro', 1280]]) {
     const n = `${tema}-${largura}`;
     const { pg } = await t.abrir({ tema, largura, tela: 'inicio', dados });
-    await pg.waitForSelector('[data-vencendo]');
+    await pg.waitForSelector('.ini-olho');
     await print(pg, `${n}-1-carteira`, true);
     await semVazar(pg, '.inicio', `${n} carteira`);
-    await pg.click('[data-folego]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+    await pg.click('[data-partes]'); await pg.click('.folha [data-folego]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
     conferir(/Um mês custa/.test(await texto(pg, '.folha')), `${n}: fôlego sem explicação`);
     await print(pg, `${n}-2-folego`);
     await fecharFolha(pg);
-    await pg.click('[data-vencendo]'); await pg.waitForSelector('.venc'); await pg.waitForTimeout(450);
-    const antes = await pg.locator('.venc li').count();
+    // a conta atrasada aparece no "Fique de olho"; marcada como paga, sai
+    const antes = await pg.locator('.olho-fila .olho__etq--atraso').count();
+    conferir(antes > 0, `${n}: conta atrasada fora do "Fique de olho"`);
+    await pg.locator('.olho-fila .olho:has(.olho__etq--atraso)').first().click(); await pg.waitForSelector('.folha [data-pagar]'); await pg.waitForTimeout(450);
     await print(pg, `${n}-3-vencendo`);
-    await semVazar(pg, '.folha', `${n} vencendo`);
-    await pg.click('[data-paguei="0"]'); await pg.waitForTimeout(500);
-    conferir(await pg.locator('.venc li').count() === antes - 1, `${n}: "Paguei" não tirou o aviso`);
-    await pg.click('[data-ignorar="0"]'); await pg.waitForTimeout(300);
-    conferir(await pg.locator('.venc li').count() === antes - 2, `${n}: "Ignorar" não tirou o aviso`);
+    await pg.click('.folha [data-pagar]'); await pg.waitForTimeout(500);
+    conferir(await pg.locator('.olho-fila .olho__etq--atraso').count() === antes - 1, `${n}: pagar não tirou o aviso`);
     await fecharFolha(pg);
 
     await pg.evaluate(() => { location.hash = '#/analise/frente'; }); await pg.waitForSelector('[data-graf]'); await pg.waitForTimeout(500);

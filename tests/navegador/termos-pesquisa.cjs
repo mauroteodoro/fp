@@ -114,7 +114,7 @@ const { preparar } = require('./comum.cjs');
       await pg.waitForFunction(() => window.__dados['userData/teste'].pesquisa?.aceite === true);
       conferir(!/Exemplo|Operador/.test(JSON.stringify((await raiz(pg)).pesquisa)), `${nome}: a resposta foi para a conta`);
       for (let n = 0; n < 8; n++) await servidor.pedir({ sub: `x${n}` }, 'PUT', { aceito: true, respostas: { trabalho: n < 6 ? 'clt' : 'pj', empresa: n < 5 ? 'Empresa Exemplo' : 'Rara', ramo: 'industria', idade: n < 5 ? '25' : '35', cidade: 'Sorocaba' } });
-      await pg.evaluate(() => { location.hash = '#/ajustes'; }); await pg.waitForSelector('.conf [data-pesquisa]');
+      await pg.evaluate(() => { location.hash = '#/sobre'; }); await pg.waitForSelector('.conf [data-pesquisa]');
       conferir(/Participando/.test(await texto(pg, '.conf [data-pesquisa]')), `${nome}: Configurações não diz que participa`);
       await pg.locator('.conf [data-pesquisa]').scrollIntoViewIfNeeded(); await print(pg, `8-configuracoes-${tema}`);
       await pg.click('.conf [data-pesquisa]'); await pg.waitForSelector('[data-totais]');

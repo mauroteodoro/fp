@@ -71,6 +71,7 @@ const { preparar } = require('./comum.cjs');
     conferir(/Pela sua média/.test(await texto(pg, '.ini-meses')), `${n}: ano seguinte sem a média`);
     await print(pg, `${n}-8-ano`, true); await pg.click('[data-aba=mes]');
     await ir(pg, 'inicio', '.inicio'); await print(pg, `${n}-9-carteira-cheia`, true); await semVazar(pg, '.inicio', `${n} carteira cheia`);
+    await pg.evaluate(() => { location.hash = '#/analise/mes'; }); await pg.waitForSelector('.ini-saldos');
     conferir(/Faturamento/.test(await texto(pg, '.ini-saldos')), `${n}: cartão do mês: ${await texto(pg, '.ini-saldos')}`);
 
     // contrato fixo

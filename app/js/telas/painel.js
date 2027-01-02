@@ -33,7 +33,6 @@ import { mascara, topoFolha } from '../ui/campos.js';
 import { escolherBanco, ligarEscolhaDeBanco } from '../ui/escolher-banco.js';
 import { abrirRecebimento } from './recebimento.js';
 import { possoGastar, folegoEmMeses, O_QUE_E } from '../motor/caixa.js';
-import { abrirVencendo } from './vencendo.js';
 import { blocoOlho, blocoRecentes, itemNoMes } from './painel-olho.js';
 import { criarDetalhe } from './detalhe.js';
 import { blocoCategorias, parcelasEmAberto } from './painel-resumo.js';
@@ -104,7 +103,8 @@ function detalheHoje(dados, p) {
     <div><dt>Guardado</dt><dd>${valor(arredondarTela(h.paraMetas + h.cofrinhosLivres))}</dd></div>
     ${linhas.map((x) => html`<div class="ini-conta-mes__sub ini-guardado"><dt><b>${x.nome}</b><small>${icone(x.tipo === 'Meta' ? 'alvo' : 'l-piggy-bank', 14)}<span class="rot">${x.tipo}</span></small></dt><dd>${valor(x.valor)}</dd></div>`)}
     <div class="ini-conta-mes__total"><dt>Total nas contas</dt><dd>${valor(h.total)}</dd></div>
-  </dl>`;
+  </dl>
+  ${blocoFolego(dados)}`;
 }
 
 // ---------- Salário, vale e os outros dinheiros do mês ----------
@@ -176,7 +176,7 @@ function blocoSaldos(dados, hoje, { soPergunta = false } = {}) {
   const dia = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
   const pergunta = soPergunta || deslocamento === 0 ? saldos.flatMap((s) => s.entradas).find((e) => !e.recebido && !e.lancados.length && e.data < dia) : null;
   const guardar = (soPergunta || deslocamento === 0) && !pergunta ? saldos.find((s) => EXTRAS.includes(s.tipo) && !s.guardado && s.saldo > 0.005) : null;
-  if (soPergunta) { const q = perguntas(dados, pergunta, guardar); return q ? html`<section class="ini-secao ini-so-pergunta">${q}</section>` : ''; }
+  if (soPergunta) { const q = variado && !saldos.some((s) => s.entradas.length) ? conviteRecebimento() : perguntas(dados, pergunta, guardar); return q ? html`<section class="ini-secao ini-so-pergunta">${q}</section>` : ''; }
   return html`
   <section class="ini-secao" aria-labelledby="ini-saldos-titulo">
     <header class="ini-secao__topo ini-secao__topo--mes">
@@ -655,6 +655,7 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     else if (d.recebeu) receber(d.recebeu, true);
     else if (d.mover) abrirMover(d.mover);
     else if (d.guardar) abrirGuardar(d.guardar);
+    else if (b.hasAttribute('data-folego')) abrir(detalheFolego(folegoEmMeses(dados, hoje())), 'Sem renda');
     else if (b.hasAttribute('data-todos-meses')) { todosOsMeses = !todosOsMeses; fl.trocar(folhaMeses(proj())); }
     else if (d.mesProj) { const p = proj(); abrir(detalheMes(p.meses[Number(d.mesProj)]), 'Mês'); }
     else if (d.novaContaBanco) abrir(formConta(null, { banco: d.novaContaBanco }), 'Nova conta');
@@ -705,8 +706,6 @@ export function montarInicio(alvo, dados, { irParaExtrato, tela = telaInicio } =
     else if (d.guardar) abrirGuardar(d.guardar);
     else if (b.hasAttribute('data-ordem-automatica')) guardarOrdem(null);
     else if (b.hasAttribute('data-partes')) abrir(detalheHoje(dados, proj()), 'Você tem hoje');
-    else if (b.hasAttribute('data-folego')) abrir(detalheFolego(folegoEmMeses(dados, hoje())), 'Sem renda');
-    else if (b.hasAttribute('data-vencendo')) abrirVencendo(dados, { aoMudar: renderizar });
     else if (b.hasAttribute('data-gastar')) abrir(detalheGastar(proj(), possoGastar(dados, hoje())), 'Pode gastar');
     else if (b.hasAttribute('data-meses')) { todosOsMeses = false; abrir(folhaMeses(proj()), 'Meses'); }
     else if (b.hasAttribute('data-olho')) { alternarOcultos(); renderizar(); }

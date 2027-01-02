@@ -295,13 +295,6 @@
 .ini-aviso__texto small { font-size: 13px; color: var(--texto-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ini-folego { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 12px; border-radius: 16px; border: 1px solid var(--borda); font-size: 13.5px; text-align: left; max-width: 100%; }
 .ini-folego b { font-weight: 600; }
-.venc { display: grid; gap: 16px; padding: 0; list-style: none; }
-.venc li { display: grid; gap: 8px; padding-bottom: 14px; border-bottom: 1px solid var(--borda); }
-.venc__linha { display: flex; justify-content: space-between; gap: 12px; }
-.venc__linha > span { display: grid; gap: 2px; min-width: 0; }
-.venc__linha small { font-size: 13px; color: var(--texto-2); }
-.venc__linha small.sai { color: var(--perda); }
-.venc__acoes { display: flex; gap: 8px; }
 
 /* O "pode gastar" abre a Carteira: um número grande e leve, direto no fundo (01/jan/2027) */
 .ini-gastar.ini-pode { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; justify-content: flex-start; gap: 0; padding: 6px 0 0; text-align: left; container-type: inline-size; }
@@ -323,8 +316,6 @@
 /* ---------- Fique de olho: a capa com a arte no meio, duas etiquetas e a frase embaixo ---------- */
 .ini-olho + .ini-secao { margin-top: 14px; }
 @media (max-width: 1023px) { .ini-carteira > .extrato__topo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
-.ini-olho__contas { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--texto-2); -webkit-tap-highlight-color: transparent; }
-.ini-olho__contas b { font-weight: 600; color: var(--texto); }
 .olho-fila { list-style: none; display: flex; gap: 12px; margin: 0 -16px; padding: 2px 16px 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
 .olho-fila::-webkit-scrollbar { display: none; }
 .olho-fila > li { flex: 0 0 min(262px, 74vw); scroll-snap-align: start; }

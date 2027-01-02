@@ -33,11 +33,11 @@
 .cc--vinho .cc__face { background: #8a1526; }
 .cc--prata .cc__face { background: #d3d4d6; --cor-texto: #1d1d1f; }
 .cc--dourado .cc__face { background: #c9a55c; --cor-texto: #2a1f08; }
-.cc--generico .cc-logo { left: 7cqw; top: 6.5cqw; width: 34cqw; height: 15cqw; object-fit: contain; object-position: left center; }
-.cc--generico .cc-banco { left: 7cqw; top: 8cqw; max-width: 80%; overflow: hidden; text-overflow: ellipsis; font-size: 6.4cqw; font-weight: 600; letter-spacing: 0; }
-.cc--generico .cc-chip { left: 10.3cqw; top: 39.5%; width: 13.6cqw; height: 10.4cqw; }
-.cc--generico .cc-onda { left: 26.5cqw; top: 42.5%; width: 7cqw; }
-.cc--generico :is(.cc-visa, .cc-master, .cc-elo, .cc-amex) { right: 7cqw; bottom: 9%; width: 18cqw; height: 10.5cqw; }
+.cc--generico .cc-logo { left: 9cqw; top: 9cqw; width: 50cqw; height: 22cqw; object-fit: contain; object-position: left center; }
+.cc--generico .cc-banco { left: 9cqw; top: 11cqw; max-width: 82%; overflow: hidden; text-overflow: ellipsis; font-size: 9.5cqw; font-weight: 600; letter-spacing: 0; }
+.cc--generico .cc-chip { left: 9cqw; top: 36%; width: 20cqw; height: 15.4cqw; }
+.cc--generico .cc-onda { left: 33cqw; top: 37.5%; width: 10.5cqw; }
+.cc--generico :is(.cc-visa, .cc-master, .cc-elo, .cc-amex) { right: 9cqw; bottom: 6%; width: 30cqw; height: 17cqw; }
 
 /* a informação do cartão: uma regra só, sempre embaixo dele */
 .cc-legenda { margin: 10px 0 0; text-align: center; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--texto-2); }

@@ -24,8 +24,8 @@ const { preparar } = require('./comum.cjs');
       if (pessoas) await ctx.route('**/pessoas', (r) => r.fulfill(pessoas));
     };
     { // qualquer pessoa manda
-      const { ctx, pg } = await abrir({ tema, largura, altura, tela: 'ajustes', rotas: rotas(), ignorar: /502/ });
-      await pg.click('.conf [data-recado]'); await pg.waitForSelector('[data-form-recado]'); await pg.waitForTimeout(500);
+      const { ctx, pg } = await abrir({ tema, largura, altura, tela: 'sobre', rotas: rotas(), ignorar: /502/ });
+      await pg.click('[data-recado]'); await pg.waitForSelector('[data-form-recado]'); await pg.waitForTimeout(500);
       await semVazar(pg, '.folha', `mandar ${nome}`); await print(pg, `1-mandar-${nome}`);
       await pg.click('[data-form-recado] [type=submit]');
       conferir(/Escreva/.test(await texto(pg, '[data-form-recado] .login__erro')), `${nome}: mandou vazio`);

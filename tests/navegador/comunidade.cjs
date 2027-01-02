@@ -36,10 +36,10 @@ const HOJE = Date.UTC(2026, 11, 21, 12); // a data do navegador (comum.cjs)
         return r.fulfill({ status: x.status, contentType: 'application/json', body: await x.text() });
       }) };
     };
-    { // pessoa comum: entra por Ajustes, vê o número e nada do controle
+    { // pessoa comum: entra por Conquistas, vê o número e nada do controle
       const s = ligar('outro@exemplo.com');
-      const { ctx, pg } = await abrir({ tema, largura, altura, tela: 'ajustes', rotas: s.rotas });
-      await pg.click('.conf a[href="#/comunidade"]'); await pg.waitForSelector('[data-total]'); await pg.waitForTimeout(1500);
+      const { ctx, pg } = await abrir({ tema, largura, altura, tela: 'conquistas', rotas: s.rotas });
+      await pg.click('a.cq-comunidade'); await pg.waitForSelector('[data-total]'); await pg.waitForTimeout(1500);
       conferir(await texto(pg, '[data-total]') === '11', `${nome}: total ${await texto(pg, '[data-total]')}`);
       conferir(await pg.locator('.com-marco i').count() === 11 && await pg.locator('.com-marco .minha').count() === 1, `${nome}: pedras`);
       conferir(!await pg.isVisible('[data-controle]') && !/exemplo\.com/.test(await texto(pg, '#norte')), `${nome}: mostrou o controle a quem não é o dono`);

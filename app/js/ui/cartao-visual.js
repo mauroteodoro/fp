@@ -239,7 +239,7 @@ export function fundoDoCartao(c, conta) {
   return `radial-gradient(circle at 30% 18%,rgba(255,255,255,.1),transparent 60%),linear-gradient(150deg,rgba(0,0,0,.12),rgba(0,0,0,.68)),${cor === 'transparent' ? '#9fe870' : cor}`;
 }
 
-/** O cartão desenhado, em pé ou deitado como o de verdade. */
+/** O cartão desenhado, sempre em pé. */
 export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = {}) {
   const banco = bancoDoCartao(c, conta);
   const d = detalhesDe(banco, c.estilo, c.tipo);
@@ -250,7 +250,7 @@ export function cartaoVisual(c, conta, { classe = '', atraso = 0, dono = '' } = 
     return pe ? peca(classe) : html`<span class="cc cc--em-pe cc--virado ${classe}" style="--atraso:${atraso}ms">${peca('')}</span>`;
   }
   const marca = COR_MARCA[banco];
-  return html`<span class="cc cc--deitado cc--generico cc--${marca ? 'marca' : c.cor || 'grafite'} ${classe}" style="--atraso:${atraso}ms"><span class="cc__face" ${marca ? html`style="${naCorDaMarca(banco)}"` : ''}>
+  return html`<span class="cc cc--pe cc--generico cc--${marca ? 'marca' : c.cor || 'grafite'} ${classe}" style="--atraso:${atraso}ms"><span class="cc__face" ${marca ? html`style="${naCorDaMarca(banco)}"` : ''}>
     ${marca ? html`<img class="cc-logo" src="${ARTE}/neutro/${banco}.png" alt="${BANCOS[banco].nome}">` : html`<b class="cc-banco">${nomeEscrito(banco, c, conta)}</b>`}
     ${seguro(CHIP)}${seguro(ONDA)}${seguro(ladoDireito(MARCAS[BANDEIRAS[c.bandeira] ? c.bandeira : bandeiraPadrao(banco, c.tipo)] || ''))}</span></span>`;
 }

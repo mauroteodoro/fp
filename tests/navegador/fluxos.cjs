@@ -10,7 +10,7 @@ const { preparar } = require('./comum.cjs');
   const ultima = (pg, campo) => pg.evaluate((c) => window.__gravacoes.filter((g) => g[3]?.mergeFields?.includes(c)).map((g) => g[2][c]).pop(), campo);
   const abrirFolha = async (pg, sel) => { await pg.click(sel); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400); };
   const salvar = async (pg) => { await pg.click('.folha [type=submit]'); await pg.waitForSelector('.folha', { state: 'detached' }); await pg.waitForTimeout(200); };
-  const ir = async (pg, tela) => { await pg.evaluate((x) => { location.hash = `#/${x}`; }, tela); await pg.waitForSelector(`.${tela}`); await pg.waitForTimeout(250); };
+  const ir = async (pg, tela) => { await pg.evaluate((x) => { location.hash = `#/${x}`; }, tela); await pg.waitForSelector(`.${tela.split("/")[0]}`); await pg.waitForTimeout(250); };
 
   // ---------- Login ----------
   for (const [tema, largura] of [['claro', 390], ['escuro', 320]]) {
@@ -167,9 +167,9 @@ const { preparar } = require('./comum.cjs');
     conferir(pn.guia === true && pn.pctVale === 40, 'guia gravou errado: ' + JSON.stringify(pn));
     conferir(pn.adicionais.periculosidade === true && pn.adicionais.insalubridade === 0, 'adicionais gravados: ' + JSON.stringify(pn.adicionais));
     conferir(!(await pg.$('.per-guia')), 'convite do guia ficou na tela');
-    await ir(pg, 'inicio');
+    await ir(pg, 'analise/mes'); await pg.waitForSelector('.ini-saldos');
     conferir((await textos(pg, '.ini-saldo__topo b')).slice(0, 2).join() === 'Salário,Vale', 'saldos de quem começou: ' + await textos(pg, '.ini-saldo__topo b'));
-    await print(pg, 'inicio-novo', true); await semVazar(pg, '.inicio', 'início novo');
+    await print(pg, 'inicio-novo', true); await semVazar(pg, '.analise', 'análise nova');
     await ctx.close();
   }
 
@@ -244,8 +244,8 @@ const { preparar } = require('./comum.cjs');
     conferir(await pg.$('.folha'), 'deixou marcar mais de 30 dias de férias'); console.log('férias demais:', await texto(pg, '#avisos'));
     await fecharFolha(pg);
 
-    await ir(pg, 'inicio');
-    for (let i = 0; i < 5; i++) await pg.click('[data-saldos="1"]');
+    await ir(pg, 'analise/mes');
+    for (let i = 0; i < 5; i++) await pg.click('.analise [data-passo="1"]');
     const nomes = await textos(pg, '.ini-saldo__topo b');
     console.log('maio:', await textos(pg, '.ini-saldo'));
     conferir(nomes.includes('Férias') && nomes.includes('Bônus') && nomes.includes('Salário'), 'saldos de maio: ' + nomes);
@@ -262,7 +262,7 @@ const { preparar } = require('./comum.cjs');
     conferir(ops.some((o) => /Férias/.test(o)) && ops.some((o) => /Bônus/.test(o)), 'Sai de sem férias/bônus: ' + ops);
     await pg.selectOption('.folha [name=origemManual]', 'Férias'); await t.comoPagou(pg); await print(pg, 'lancar-das-ferias');
     await salvar(pg);
-    await ir(pg, 'inicio'); for (let i = 0; i < 5; i++) await pg.click('[data-saldos="1"]');
+    await ir(pg, 'analise/mes'); for (let i = 0; i < 5; i++) await pg.click('.analise [data-passo="1"]');
     await abrirFolha(pg, '[data-saldo=ferias]');
     conferir(/800,00/.test(await texto(pg, '.folha .ini-conta-mes')), 'gasto não saiu das férias: ' + await texto(pg, '.folha .ini-conta-mes')); await print(pg, 'saldo-ferias'); await fecharFolha(pg);
     await ctx.close();
@@ -271,12 +271,12 @@ const { preparar } = require('./comum.cjs');
   // ---------- "Vale já caiu na conta?" ----------
   {
     const { ctx, pg } = await abrir();
-    const total = await texto(pg, '.ini-hoje__valor');
+    const total = await texto(pg, '.ini-hoje .ini-total b');
     await abrirFolha(pg, '.ini-pergunta'); await pg.click('[data-lancar]'); await pg.waitForSelector('[data-form-folha=receber]');
     await print(pg, 'recebi'); await salvar(pg);
     const doc = await pg.evaluate(() => window.__gravacoes.filter((g) => g[1].includes('/despesas/')).map((g) => g[2]).pop());
     conferir(doc?.recebimento === 'vale' && doc.pago && Number(doc.valor) === 3120, 'vale lançado errado: ' + JSON.stringify(doc));
-    conferir(await texto(pg, '.ini-hoje__valor') !== total, 'saldo não somou o vale');
+    conferir(await texto(pg, '.ini-hoje .ini-total b') !== total, 'saldo não somou o vale');
     await abrirFolha(pg, '.ini-pergunta'); await pg.click('[data-incluso]'); await pg.waitForSelector('.folha', { state: 'detached' });
     conferir((await ultima(pg, 'recebimentos'))['12/2026'], 'não marcou o recebido');
     conferir(!(await pg.$('.ini-pergunta[data-recebeu]')), 'pergunta não sumiu');
