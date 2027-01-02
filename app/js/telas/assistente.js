@@ -21,7 +21,7 @@ import { gravarMudancas } from '../dados/gravacao.js';
 import { perguntarIA, transcrever, lapidar, iaLigada, voltaDaIA, motivoDaCota, quantoResta, aoMudarCota, verCota } from '../dados/ia.js';
 import { abrirLancamento } from './lancamento.js';
 import { conversas, guardarConversa, apagarConversa, apagarConversas } from '../dados/conversas.js';
-import { assuntoDaMesa, mensagensDe } from '../motor/conversas.js';
+import { assuntoDaMesa, mensagensDe, respostaGuardada } from '../motor/conversas.js';
 import { lerPedidoDeMudanca, resolverProposta, escoposDeApagar } from '../motor/mexer.js';
 import { pareceFala, juntarLapidado } from '../motor/lapidar.js';
 import { carregando } from '../ui/marca.js';
@@ -248,7 +248,12 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
       const f = doApp.rascunho, dito = texto.slice(0, 600);
       try { Object.assign(f, juntarLapidado(f, await noTempo(lapidar(dito)), dito, listaDeCategorias(dados))); } catch (e) { console.warn('Norte: revisão da fala', e?.code || e?.message); }
     }
-    if (iaLigada() && !voltaDaIA() && (querIA || mexer?.duvida || !doApp.certo || segueIA)) {
+    const precisaDaIA = querIA || mexer?.duvida || !doApp.certo || segueIA;
+    // a mesma pergunta, com os mesmos números: a IA já respondeu hoje, e não gasta de novo
+    const abre = conversa.falas.filter((f) => f.de === 'voce').length === 1;
+    const jaDita = iaLigada() && precisaDaIA && abre && !querIA && !mexer ? respostaGuardada(conversas(dados.uid), texto, { marca: marcaDosNumeros(dados), tom, atual: conversa.id }) : '';
+    if (jaDita) r = { texto: jaDita };
+    else if (iaLigada() && !voltaDaIA() && precisaDaIA) {
       if (semInternet()) avisar('Sem internet, a IA não responde. Respondi pelo próprio app.');
       else try { r = await perguntarIA(texto, { dados, tom, antes: mensagensDe(falasEmDia(querIA ? conversa.falas.slice(0, -2) : conversa.falas.slice(0, -1), dados)) }); } catch (e) {
         console.warn('Norte: IA', e?.code || e?.message);
@@ -262,7 +267,7 @@ export function abrirAssistente(dados, { aoMudar, sobre = false } = {}) {
     // a IA refez o que estava esperando a confirmação, ou a pessoa disse o mesmo lançamento de novo, com outras palavras
     if (mesa && ((r.rascunho && mesa.rascunho && (!r.doApp || r.rascunho.valor === mesa.rascunho.valor)) || (r.proposta && r.proposta.id === mesa.pendente?.id))) trocar();
     if (r.rascunho?.observacao) r.rascunho.observacao = comPonto(r.rascunho.observacao);
-    dizer({ texto: r.texto, rascunho: r.rascunho, proposta: r.proposta, pergunta: r.doApp && !r.conversa ? texto : '', ...(r.doApp ? {} : { ia: true }) });
+    dizer({ texto: r.texto, rascunho: r.rascunho, proposta: r.proposta, pergunta: r.doApp && !r.conversa ? texto : '', ...(r.doApp ? {} : { ia: true, tom }) });
     terminar();
   }
 

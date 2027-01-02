@@ -11,7 +11,7 @@ import { falaDele, semConversa } from './conversa.js';
 
 /** Tem valor, mas é pergunta: não vira lançamento. */
 const PERGUNTA = /^\W*(?:quero saber (?:se )?|\w+,? )?(da (?:pra|para)|posso|quant[oa]s?|qual|quais|consigo|cabe|aguento|sera)\b/;
-const FRASE_INTEIRA = /^(conceito|app|cuidado|quem|vard|privacidade|conta|juntando)$/;
+const FRASE_INTEIRA = /^(conceito|app|cuidado|quem|vard|privacidade|conta|juntando|recorte)$/;
 
 export function entender(texto, dados, { hoje = new Date(), tom = 'acolhedor', ctx = {}, memoria = new Map() } = {}) {
   const r = responder(texto, dados, { hoje, tom, ctx });
