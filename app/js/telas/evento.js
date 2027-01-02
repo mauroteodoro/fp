@@ -52,7 +52,7 @@ export function abrirMarcarEvento(dados, { dia = null, id = null, aoMudar, sobre
     <label class="campo" data-novo-tipo hidden><span>Nome do tipo</span><input name="novoTipo" maxlength="30" placeholder="Ex.: Futebol" autocomplete="off"></label>
     <div class="duas">
       <label class="campo"><span>Dia</span><input type="date" name="data" value="${ev?.data || (dia ? dataISO(dia) : '')}"></label>
-      <label class="campo"><span>Nome (opcional)</span><input name="titulo" maxlength="60" autocomplete="off" value="${ev && ev.titulo !== nomeDoTipo(dados, ev.tipo) ? ev.titulo : ''}" placeholder="Ex.: Na casa da Ana"></label>
+      <label class="campo"><span>Nome (opcional)</span><input name="titulo" maxlength="60" autocomplete="off" value="${ev && ev.titulo !== nomeDoTipo(dados, ev.tipo) ? ev.titulo : ''}" placeholder="Ex.: Da Ana"></label>
     </div>
     <div data-quanto>${campoMoeda('estimativa', 'Quanto acha que vai gastar', ev?.estimativa)}</div>
     <div class="ev-previa" data-efeito role="status"></div>

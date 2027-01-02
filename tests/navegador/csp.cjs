@@ -17,8 +17,16 @@ const TELAS = ['inicio', 'extrato', 'calendario', 'analise', 'salario', 'cartoes
     await ctx.exposeBinding('__barrado', (_, d) => barrados.add(d));
     await ctx.addInitScript(() => document.addEventListener('securitypolicyviolation', (e) => window.__barrado(`${e.violatedDirective} ${e.blockedURI} ${e.sourceFile || ''}:${e.lineNumber}`)));
   };
-  const { ctx, pg } = await t.abrir({ rotas, ignorar: /exemplo\.invalid/ }); // o que a prova do fim tenta buscar
+  const { ctx, pg } = await t.abrir({ rotas, ignorar: /exemplo\.invalid|Estimating resolution|diacritics/ }); // o que a prova do fim tenta buscar
   for (const tela of TELAS) { await pg.evaluate((h) => { location.hash = `#/${h}`; }, tela); await pg.waitForTimeout(700); }
+  // o leitor de nota (WebAssembly num worker) funciona com a política ligada
+  const papel = await ctx.newPage(); await papel.setContent('<pre style="font:28px monospace">MERCADO EXEMPLO\n1 PAO FRANCES 1 UN X 10,00 10,00\nTOTAL R$ 10,00</pre>'); const buffer = await papel.screenshot({ type: 'jpeg' }); await papel.close();
+  await pg.evaluate(() => { location.hash = '#/extrato'; }); await pg.waitForTimeout(700); await pg.locator('[data-novo-global]:visible').first().click(); await pg.waitForTimeout(500);
+  const [escolher] = await Promise.all([pg.waitForEvent('filechooser'), pg.click('[data-nota=camera]')]); await escolher.setFiles({ name: 'n.jpg', mimeType: 'image/jpeg', buffer });
+  const lida = await pg.waitForSelector('.nota-conf, [data-nao-mandar], [data-digitar]', { timeout: 60000 }).then(() => pg.textContent('.folha'), () => 'não terminou');
+  if (await pg.locator('[data-nao-mandar]').count()) await pg.click('[data-nao-mandar]');
+  t.conferir(await pg.locator('.nota-conf [name=total]').count() === 1 && await pg.inputValue('.nota-conf [name=total]') === '10,00', `o leitor de nota não funcionou com a política: ${lida.slice(0, 200)}`);
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(300);
   // as outras páginas publicadas
   for (const pagina of ['conheca/', 'app/conta/']) { await pg.goto(new URL(`/${pagina}`, pg.url()).href); await pg.waitForTimeout(900); }
   t.conferir(!barrados.size, `a política barrou:\n${[...barrados].join('\n')}`);

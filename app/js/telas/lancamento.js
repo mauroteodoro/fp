@@ -42,6 +42,8 @@ import { avisoAntesDeGastar } from '../motor/cabe.js';
 import { ligarAoEvento, dataDoEvento } from '../motor/eventos.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
+import { botaoNota, blocoDeItens, lerNotaNaFolha, corrigirItens } from './nota.js';
+import { rascunhoDaNota } from '../motor/nota.js';
 
 const isoParaBR = (iso) => (iso ? iso.split('-').reverse().join('/') : '');
 const brParaISO = (br) => { const d = lerDataBR(br); return d ? dataISO(d) : ''; };
@@ -205,7 +207,7 @@ function blocoEvento(dados, atual = '') {
   return campo('É de algum evento? (opcional)', html`<select name="eventoId"><option value="">Nenhum</option>${quais.map((e) => html`<option value="${e.id}" ${e.id === atual ? 'selected' : ''}>${e.titulo}${dia(e)}</option>`)}</select>`);
 }
 
-function formLancamento(dados, { natureza, item, anexos = [], dia: pedido, eventoId = '' }) {
+function formLancamento(dados, { natureza, item, anexos = [], itens = [], dia: pedido, eventoId = '' }) {
   const editando = !!item;
   const receita = natureza === 'Receita';
   const dia = pedido || diaPadrao();
@@ -226,7 +228,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido, event
   <form class="form-lanc" data-form="lancamento" data-natureza="${natureza}" ${editando ? html`data-editando="1" data-tipo="${tipo}"` : ''} ${manual ? html`data-venc-manual="1"` : ''} novalidate>
     ${topoFolha(editando ? 'Editar lançamento' : receita ? 'Nova entrada' : 'Novo gasto')}
     ${editando ? '' : html`${abasNovo(receita ? 'entrada' : 'saida')}
-    ${botaoFalar(receita ? '“Recebi 200 reais de freela”' : '“Mercado 40 reais no Pix”')}`}
+    ${botaoFalar(receita ? '“Recebi 200 reais de freela”' : '“Mercado 40 reais no Pix”')}${receita ? '' : botaoNota()}`}
     ${editando && item.totalParcelas > 1 ? html`<div data-escopo>${campo(`O que mudar (parcela ${item.parcelaAtual} de ${item.totalParcelas})`, html`<div class="segmento segmento--coluna" role="radiogroup">
       ${[['unica', 'Só esta parcela'], ...(item.parcelaAtual > 1 && item.parcelaAtual < item.totalParcelas ? [['seguintes', 'Esta e as próximas']] : []), ['todas', 'Todas as parcelas']]
         .map(([v, t]) => html`<label class="segmento__op"><input type="radio" name="escopo" value="${v}" ${v === 'unica' ? 'checked' : ''}><span>${t}</span></label>`)}
@@ -235,6 +237,7 @@ function formLancamento(dados, { natureza, item, anexos = [], dia: pedido, event
     ${campo('Descrição', html`<span class="desc-marca"><input name="descricao" value="${item?.descricaoOriginal || item?.descricao || ''}" placeholder="${receita ? 'Ex.: Freela, venda' : 'Ex.: Mercado, conta de luz'}" autocomplete="off" required ${ORTOGRAFIA}><span class="desc-marca__logo" data-logo-desc></span></span>`)}
     ${editando ? '' : html`<div class="desc-sug" data-sug hidden></div>`}
     ${campoValor(item ? paraNumero(item.valor) : 0)}
+    ${receita ? '' : html`<div data-itens-nota>${itens.length ? blocoDeItens(itens, { editar: true }) : ''}</div>`}
     ${receita ? '' : campo('Loja (opcional)', html`<input name="loja" value="${item?.loja || ''}" placeholder="Ex.: Amazon, Magazine Luiza" autocomplete="off" maxlength="60">`)}
     <div class="duas">
       ${campo('Categoria', html`<select name="categoria" required>${opcoesCategoria(dados, item?.categoria)}</select>`)}
@@ -514,18 +517,19 @@ function restaurarRascunho(dados, form, r) {
  * `sobre`: abre por cima da folha atual, com seta para voltar a ela.
  * `aoSalvar()` é chamado depois de gravar, para a tela se redesenhar.
  */
-export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, inicial = null, eventoId = '' } = {}) {
+export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, escolherArquivo = false, dia = null, sobre = false, inicial = null, lerNota = '', eventoId = '' } = {}) {
   let anexos = item ? anexosDoDoc(item) : [];
+  let itens = item?.itens || [], nota = item?.nota || null, itensMudaram = false; // o que veio da foto da nota
   let anexosMudaram = false;
   const montarForm = (m) => (m === 'transferencia' ? formTransferencia(dados, dia)
-    : formLancamento(dados, { dia, eventoId, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos }));
-  let salvando = false, falado = false, salvou = false, mexeu = false;
+    : formLancamento(dados, { dia, eventoId, natureza: m === 'entrada' || (m === 'editar' && (item.tipo === 'Receita' || item.natureza === 'Receita')) ? 'Receita' : 'Despesa', item: m === 'editar' ? item : null, anexos, itens }));
+  let salvando = false, falado = false, lido = false, salvou = false, mexeu = false;
   let corrigiu = false; // mexeu à mão no que a fala preencheu
   const aberto = Date.now();
   const novo = modo !== 'editar';
   // voltou a abrir o que tinha fechado sem salvar
-  const rascunho = novo && !inicial && !dia && !eventoId && !escolherArquivo && rascunhoNovo?.uid === dados.uid ? rascunhoNovo : null;
-  if (rascunho) modo = rascunho.modo;
+  const rascunho = novo && !inicial && !dia && !eventoId && !escolherArquivo && !lerNota && rascunhoNovo?.uid === dados.uid ? rascunhoNovo : null;
+  if (rascunho) { modo = rascunho.modo; ({ anexos = [], itens = [], nota = null } = rascunho); lido = itens.length > 0; }
 
   /** Quanto da IA ainda resta hoje, discreto, no botão de falar. */
   const mostrarResto = (form) => {
@@ -693,7 +697,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     });
     atualizarVisiveis(form, dados);
     // no celular o foco sozinho não ajuda (o valor abre no toque) e atrapalha os outros campos
-    if (modo !== 'editar' && !escolherArquivo && matchMedia('(pointer: fine)').matches) setTimeout(() => { if (!form.querySelector('.voz')) (form.elements.descricao || form.querySelector('[data-moeda]'))?.focus({ preventScroll: true }); }, 320);
+    if (modo !== 'editar' && !escolherArquivo && !lerNota && matchMedia('(pointer: fine)').matches) setTimeout(() => { if (!form.querySelector('.voz')) (form.elements.descricao || form.querySelector('[data-moeda]'))?.focus({ preventScroll: true }); }, 320);
     mostrarResto(form);
   };
 
@@ -783,10 +787,10 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
       const bruto = dados.brutos.despesas.get(String(item.id)), todos = [...dados.brutos.despesas.values()];
       const onde = { ano: estado.ano, mes: estado.mes, perfil: dados.perfil };
       r = f.tipo !== form.dataset.tipo
-        ? converterLancamento(bruto, todos, { ...f, natureza: form.dataset.natureza, anexos, dataEfetivacao: undefined }, onde)
-        : editarLancamento(bruto, todos, anexosMudaram ? { ...f, anexos } : f, { ...onde, escopo: f.escopo || 'unica' });
+        ? converterLancamento(bruto, todos, { ...f, natureza: form.dataset.natureza, anexos, dataEfetivacao: undefined, ...(itensMudaram ? { itens, nota } : {}) }, onde)
+        : editarLancamento(bruto, todos, { ...f, ...(anexosMudaram ? { anexos } : {}), ...(itensMudaram ? { itens, nota } : {}) }, { ...onde, escopo: f.escopo || 'unica' });
     } else {
-      r = criarLancamento({ ...f, natureza: form.dataset.natureza, anexos }, { perfil: dados.perfil });
+      r = criarLancamento({ ...f, natureza: form.dataset.natureza, anexos, ...(itens.length && form.dataset.natureza !== 'Receita' ? { itens, nota } : {}) }, { perfil: dados.perfil });
     }
     if (r.erro) { avisar(r.erro, 'erro'); return; }
     if (form.elements.eventoId) r = { ...r, docs: ligarAoEvento(r.docs, f.eventoId) };
@@ -834,7 +838,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
 
   /** Só a contagem (se a pessoa deixou): o jeito de lançar e quanto tempo levou. Nada do que foi lançado. */
   function contarLancamento(transferencia) {
-    contar(transferencia ? 'lanc.transferencia' : falado ? (corrigiu ? 'lanc.falado_corrigido' : 'lanc.falado') : 'lanc.manual');
+    contar(transferencia ? 'lanc.transferencia' : falado ? (corrigiu ? 'lanc.falado_corrigido' : 'lanc.falado') : lido ? 'lanc.nota' : 'lanc.manual');
     const s = (Date.now() - aberto) / 1000;
     contar(s <= 15 ? 'tempo.ate15' : s <= 60 ? 'tempo.ate60' : 'tempo.mais');
     const criada = Date.parse(usuarioAtual()?.metadata?.creationTime || '');
@@ -849,6 +853,8 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
 
   /** Preenche o formulário com o que foi falado; a pessoa confere e toca em Salvar. */
   function preencher(fl, f, dito = '') {
+    // falou outro gasto: os itens da nota de antes não são dele
+    if (!f.itens && itens.length && f.valor !== paraNumero(fl.corpo.querySelector('form').elements.valor.value || '0')) esquecerNota(fl);
     preenchendo = true;
     try { porNosCampos(fl, f); } finally { preenchendo = false; }
     if (!f.falta) revisar(fl, f, dito);
@@ -1023,8 +1029,42 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     fala.comecar();
   }
 
+  /** Os itens da nota no formulário, para ver e corrigir. */
+  const mostrarItens = (fl) => montar(fl.corpo.querySelector('[data-itens-nota]'), itens.length ? blocoDeItens(itens, { editar: true }) : '');
+  function esquecerNota(fl) {
+    itens = []; nota = null; lido = false;
+    if (fl.corpo.querySelector('[data-itens-nota]')) mostrarItens(fl);
+  }
+
+  /** A nota conferida preenche o formulário, como a fala. A foto só vai para os comprovantes se a pessoa quis. */
+  function usarNota(fl, r) {
+    const f = rascunhoDaNota(dados, r.nota, { forma: r.forma, cartaoId: r.cartaoId });
+    ({ itens, nota } = f);
+    falado = false; lido = true;
+    fl.corpo.querySelector('.recuperado')?.remove();
+    preencher(fl, f);
+    mexeu = true;
+    mostrarItens(fl);
+    fl.corpo.querySelector('[data-voz-caixa]').innerHTML = '<p class="voz__pronto" role="status">Preenchido pela nota. Confira e toque em Salvar.</p>';
+    const loja = (r.nota.loja || '').replace(/[\\/:*?"<>|]/g, ' ').trim();
+    if (r.arquivos.length) desenharGaleria.enviar(r.arquivos.map((a, i) => new File([a], `Nota${loja ? ` ${loja}` : ''}${r.arquivos.length > 1 ? ` ${i + 1}` : ''}${/pdf$/i.test(a.type || a.name) ? '.pdf' : '.jpg'}`, { type: a.type })));
+  }
+  const pedirNota = (fl, como) => { calar(); lerNotaNaFolha(fl, dados, como, (r) => usarNota(fl, r)); };
+
+  function editarItens(fl) {
+    const valor = fl.corpo.querySelector('form').elements.valor, parcela = item?.totalParcelas > 1;
+    const total = parcela ? paraNumero(item.valorCompraOriginal || '') || paraNumero(item.valor) * item.totalParcelas : paraNumero(valor.value || '0');
+    corrigirItens(fl, dados, { itens, nota, total }, ({ nota: n }) => {
+      itens = n.itens; itensMudaram = true; mexeu = true;
+      nota = { ...nota, desconto: n.desconto, acrescimo: n.acrescimo };
+      if (!parcela && n.total) { valor.value = formatarNumero(n.total); valor.dispatchEvent(new Event('input', { bubbles: true })); }
+      mostrarItens(fl);
+    });
+  }
+
   /** Joga fora o que foi recuperado e volta ao formulário em branco. */
   function doZero(fl) {
+    itens = []; nota = null; lido = false; anexos = [];
     const form = fl.corpo.querySelector('form');
     rascunhoNovo = null;
     fl.trocar(montarForm(form.dataset.form === 'transferencia' ? 'transferencia' : form.dataset.natureza === 'Receita' ? 'entrada' : 'saida'));
@@ -1038,7 +1078,10 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     aoClicar: (e, fl) => {
       const aba = e.target.closest('[data-aba]');
       if (e.target.closest('[data-do-zero]')) { calar(); transferindo = null; falado = false; doZero(fl); return; }
-      if (aba) { calar(); transferindo = null; falado = false; fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
+      if (aba) { calar(); transferindo = null; falado = lido = false; itens = []; nota = null; fl.trocar(montarForm(aba.dataset.aba)); preparar(fl); desenharGaleria(); return; }
+      const foto = e.target.closest('[data-nota]')?.dataset.nota;
+      if (foto) { pedirNota(fl, foto); return; }
+      if (e.target.closest('[data-editar-itens]')) { editarItens(fl); return; }
       if (e.target.closest('[data-voz]')) {
         transferindo = null;
         // falar é começar um lançamento novo: o que foi recuperado sai da tela
@@ -1049,7 +1092,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     aoFechar: () => {
       calar();
       const form = folha.corpo.querySelector('form');
-      if (novo && !salvou && mexeu && form && (paraNumero(form.elements.valor.value || '0') > 0 || form.elements.descricao?.value.trim())) rascunhoNovo = guardarRascunho(dados, form);
+      if (novo && !salvou && mexeu && form && (paraNumero(form.elements.valor.value || '0') > 0 || form.elements.descricao?.value.trim())) rascunhoNovo = { ...guardarRascunho(dados, form), anexos, itens, nota };
       if (novo && !salvou && (mexeu || falado)) contar(falado ? 'lanc.falado_abandonado' : 'lanc.abandonado');
       if (falado && !salvou) avisar('Nada foi lançado.');
     },
@@ -1068,6 +1111,7 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     form.querySelector('.folha__topo').insertAdjacentHTML('afterend', '<p class="dica suave pequeno recuperado">Voltamos com o que você tinha começado. <button type="button" class="sal-link" data-do-zero>Começar do zero</button></p>');
     mexeu = true;
   }
+  if (lerNota) pedirNota(folha, lerNota);
   if (escolherArquivo) folha.corpo.querySelector('[data-adicionar-anexo]')?.click();
   return folha;
 }

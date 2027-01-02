@@ -16,6 +16,7 @@ const JA_EXISTE = [
   [/\bviage(?:m|ns)\b/, 'Viagem: fica em Mais, Viagem'],
   [/\bpotes?\b/, 'Potes: fica em Mais, Potes'],
   [/\b(?:importar|ofx|csv)\b|importacao/, 'Importar, para extratos e faturas do banco: fica em Mais, Importar'],
+  [/\bcupo(?:m|ns)\b|\bnotas? fisca(?:l|is)\b|foto da nota/, 'Foto da nota, que lê a loja, os itens e o total: fica no +, em Gasto'],
   [/\bcomunidade\b/, 'Comunidade: fica em Mais, Comunidade'],
 ];
 const NEGA = /\bnao (?:existe|existem|tem|ha|oferece|possui|conta com|faz|permite|da para|consigo|esta disponivel|estao disponiveis|encontrei)\b|\bainda nao\b|\bsem (?:uma )?(?:funcao|tela|area|opcao)\b/;

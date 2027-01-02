@@ -136,6 +136,11 @@ test('ligar, apagar o evento e converter o lançamento não perdem nem deixam et
   assert.deepEqual([r.eventos.length, r.docs.length, 'eventoId' in r.docs[0]], [0, 1, false]);
   const c = converterLancamento(d, [d], { descricao: 'x', valor: 10, categoria: 'Lazer', tipo: 'A Prazo', parcelas: 2, dataLancamento: '05/01/2027', vencimento: '05/01/2027' }, { ano: 2027, mes: 0, hoje });
   assert.deepEqual(c.docs.map((x) => x.eventoId), ['ch', 'ch']);
+  // com foto da nota: a etiqueta fica em todas as parcelas, e os itens só na primeira
+  const lida = { ...d, itens: [{ nome: 'Carvão', qtd: 2, un: 'un', preco: 5, valor: 10 }], nota: { data: '05/01/2027' } };
+  const n = converterLancamento(lida, [lida], { descricao: 'x', valor: 10, categoria: 'Lazer', tipo: 'A Prazo', parcelas: 2, dataLancamento: '05/01/2027', vencimento: '05/01/2027' }, { ano: 2027, mes: 0, hoje });
+  assert.deepEqual(n.docs.map((x) => [x.eventoId, x.itens?.length || 0]), [['ch', 1], ['ch', 0]]);
+  assert.deepEqual(ev.memoriaDoEvento(n.docs, 'ch').map((x) => x.nome), ['Carvão']);
   assert.deepEqual(ev.eventosPerto(base(0, { eventos: [aberto('longe', '2027-01-30', 1), aberto('ch', '2027-01-08', 1)] }), '05/01/2027').map((e) => e.id), ['ch']);
 });
 

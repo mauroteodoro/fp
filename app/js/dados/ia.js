@@ -23,6 +23,7 @@ import { aprender } from './memoria.js';
 import { dataBR, dataISO, nomeMes } from '../motor/datas.js';
 
 const ESPERA = 30000;
+const ESPERA_NOTA = 75000; // a foto demora mais
 const CHAVE = 'norte:ia';
 
 /** A IA entra sozinha no que o app não sabe; quem não quiser, desliga em Ajustes. */
@@ -128,10 +129,10 @@ export function contextoFinanceiro(dados, hoje = new Date(), pergunta = '') {
 }
 
 /** Uma porta do servidor do app, com o crachá de quem está na conta. */
-export async function chamar(endereco, corpo, tipo) {
+export async function chamar(endereco, corpo, tipo, espera = ESPERA) {
   const token = await usuarioAtual().getIdToken();
   const r = await fetch(endereco, {
-    method: 'POST', signal: AbortSignal.timeout(ESPERA),
+    method: 'POST', signal: AbortSignal.timeout(espera),
     headers: { 'Content-Type': tipo, Authorization: `Bearer ${token}` }, body: corpo,
   });
   const resposta = await r.json().catch(() => ({}));
@@ -152,6 +153,9 @@ export async function transcrever(audio, { lancamento = false } = {}) {
 
 /** Um lançamento dito de um jeito que o app não soube limpar sozinho: { descricao, observacao, categoria, subcategoria }. */
 export const lapidar = (texto) => chamar('/lancar', JSON.stringify({ texto: texto.slice(0, 600) }), 'application/json');
+
+/** As fotos de uma nota (data URL em JPEG) lidas pela IA. Só chame depois de a pessoa deixar a foto sair do aparelho. */
+export const lerNotaPelaIA = async (fotos) => (await chamar('/nota', JSON.stringify({ fotos }), 'application/json', ESPERA_NOTA)).nota;
 
 /** Devolve { texto, rascunho?, proposta?, ctx? }. `antes`: as falas até aqui (motor/conversas.js). Lança se a IA não responder. O que der para aprender fica guardado. */
 export async function perguntarIA(texto, { dados, tom, antes = [], hoje = new Date() }) {

@@ -134,6 +134,8 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
   if (nat !== 'Receita' && f.forma) Object.assign(comum, { forma: f.forma, cartaoId: f.cartaoId || '' });
   // Comprovantes do Norte: lista em `anexos`, e o 1º em `anexo` para o app atual.
   if (f.anexos?.length) Object.assign(comum, { anexos: f.anexos, anexo: f.anexos[0].url });
+  // o que estava escrito na nota lida: é memória da compra e não entra em conta nenhuma
+  const daNota = { ...(f.itens?.length ? { itens: f.itens } : {}), ...(f.nota ? { nota: f.nota } : {}) };
   const origem = (data) => origemDoLancamento(data, perfil, nat, f.origemManual || 'Auto');
   const efetivacao = f.pago ? (f.dataEfetivacao || dataLancamento) : null;
 
@@ -156,7 +158,7 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
       const paga = f.pagas ? f.pagas.includes(p) : p === pAtual && !!f.pago;
       const quando = !f.pagas && f.dataEfetivacao ? f.dataEfetivacao : f.pagas ? diaDoPagamento(v, hoje) : efetivacao;
       docs.push({
-        ...comum, id: idBase + p, valorCompraOriginal: total, valor: ((p === qtd ? ultimaCent : parcelaCent) / 100).toFixed(2),
+        ...comum, ...(p === pAtual ? daNota : {}), id: idBase + p, valorCompraOriginal: total, valor: ((p === qtd ? ultimaCent : parcelaCent) / 100).toFixed(2),
         origem: origem(v), totalParcelas: qtd, parcelaAtual: p, periodicidade, vencimentoOriginal: venc, vencimento: v,
         pago: paga, dataPagamento: paga ? carimbo : null, dataEfetivacao: paga ? quando : null,
       });
@@ -167,7 +169,7 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
     const [, m, a] = venc.split('/');
     if (f.ate && !(lerDataBR(f.ate) >= lerDataBR(venc))) return { erro: 'A última vez não pode ser antes da primeira.' };
     return { docs: [{
-      ...comum, id: idBase, valorCompraOriginal: valorBase, valor: valorBase.toFixed(2), origem: origem(venc),
+      ...comum, ...daNota, id: idBase, valorCompraOriginal: valorBase, valor: valorBase.toFixed(2), origem: origem(venc),
       vencimentoOriginal: venc, vencimento: '', isRecorrente: true, encerradoEm: mesDoFim(f.ate, venc),
       pago: false, dataPagamento: null, mesesOcultos: [], dataEfetivacao: efetivacao,
       pagamentos: f.pagas ? Object.fromEntries(f.pagas.map((chave) => [chave, diaDoPagamento(`${venc.slice(0, 2)}/${String(chave).slice(4)}/${String(chave).slice(0, 4)}`, hoje)]))
@@ -175,7 +177,7 @@ export function criarLancamento(f, { perfil = {}, idBase = Date.now(), carimbo =
     }] };
   }
   return { docs: [{
-    ...comum, id: idBase, valorCompraOriginal: valorBase, valor: valorBase.toFixed(2), origem: origem(venc),
+    ...comum, ...daNota, id: idBase, valorCompraOriginal: valorBase, valor: valorBase.toFixed(2), origem: origem(venc),
     vencimentoOriginal: venc, vencimento: venc,
     pago: !!f.pago, dataPagamento: f.pago ? carimbo : null, dataEfetivacao: efetivacao,
   }] };
@@ -228,6 +230,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
     if (receita(d)) d.compoeResumo = !!f.compoeResumo;
     else if (f.forma) Object.assign(d, { forma: f.forma, cartaoId: f.cartaoId || '' });
     if (f.anexos) Object.assign(d, { anexos: f.anexos, anexo: f.anexos[0]?.url ?? null });
+    if (f.itens) Object.assign(d, { itens: f.itens, nota: f.nota || d.nota || null });
     if (d.isRecorrente && d.vencimentoOriginal) {
       const o = d.vencimentoOriginal.split('/');
       const n = venc.split('/');
@@ -285,7 +288,8 @@ export function converterLancamento(item, todos, f, { perfil = {}, ano, mes, idB
   const r = criarLancamento({ ...f, origemManual: f.origemManual || 'Auto' }, { perfil, idBase: reusar || idBase, carimbo, hoje });
   if (r.erro) return r;
   const novos = new Set(r.docs.map((d) => String(d.id)));
-  const docs = r.docs.map((d) => ({ ...d, ...(item.importado ? { importado: item.importado } : {}), ...(item.eventoId ? { eventoId: item.eventoId } : {}), ...(item.anexos?.length && !f.anexos?.length ? { anexos: item.anexos, anexo: item.anexo } : {}) }));
+  const nota = f.itens ? { itens: f.itens, nota: f.nota } : g.find((d) => d.itens?.length || d.nota);
+  const docs = r.docs.map((d, i) => ({ ...d, ...(nota && !i ? { ...(nota.itens ? { itens: nota.itens } : {}), ...(nota.nota ? { nota: nota.nota } : {}) } : {}), ...(item.importado ? { importado: item.importado } : {}), ...(item.eventoId ? { eventoId: item.eventoId } : {}), ...(item.anexos?.length && !f.anexos?.length ? { anexos: item.anexos, anexo: item.anexo } : {}) }));
   return { docs: [...ficam, ...docs], apagar: saem.map((d) => d.id).filter((id) => !novos.has(String(id))) };
 }
 

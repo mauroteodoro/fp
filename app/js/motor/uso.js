@@ -11,7 +11,7 @@ export const TELAS = {
 export const PASSOS_DO_TOUR = 16;
 export const EVENTOS = new Set([
   ...Object.keys(TELAS).map((t) => `tela.${t}`),
-  'lanc.manual', 'lanc.falado', 'lanc.falado_corrigido', 'lanc.falado_abandonado', 'lanc.transferencia', 'lanc.abandonado',
+  'lanc.manual', 'lanc.falado', 'lanc.falado_corrigido', 'lanc.falado_abandonado', 'lanc.nota', 'lanc.transferencia', 'lanc.abandonado',
   'tempo.ate15', 'tempo.ate60', 'tempo.mais',
   'criar.conta', 'criar.cartao', 'criar.cofrinho', 'criar.meta',
   'acao.assistente', 'acao.importar', 'acao.backup',
