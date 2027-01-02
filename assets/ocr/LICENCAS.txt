@@ -1,0 +1,10 @@
+Leitor de texto em foto, usado só no aparelho de quem lê uma nota (app/js/ui/leitor-nota.js).
+
+tesseract.js 7 e tesseract.js-core (tesseract.min.js, worker.min.js, tesseract-core-simd-lstm.wasm.js): Apache License 2.0
+https://github.com/naptha/tesseract.js
+Dados de português do Tesseract (por.traineddata.gz, tessdata_best): Apache License 2.0
+https://github.com/tesseract-ocr/tessdata_best
+jsQR 1.4 (jsqr.js): Apache License 2.0
+https://github.com/cozmo/jsQR
+
+O texto da Apache License 2.0 está em ../pdf/LICENSE.

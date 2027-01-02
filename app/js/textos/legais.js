@@ -10,6 +10,9 @@
  * Quem é chamado a aceitar vê `oQue` e `porque`, com o caminho até a parte (`texto` e `secao`).
  */
 export const MUDANCAS = [
+  { versao: '2027-01-01', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
+    oQue: 'Dá para lançar pela foto da nota. Ela é lida no seu aparelho e só vai para a inteligência artificial da Cloudflare se você deixar, a cada vez.',
+    porque: 'Para você não digitar a compra. Os itens ficam no lançamento; a foto, só se você quiser.' },
   { versao: '2026-12-31-3', aceite: true, texto: 'privacidade', secao: 'Que dados o Vard guarda',
     oQue: 'Dá para criar uma casa compartilhada. Quem mora nela vê as despesas comuns que vocês anotarem lá, e só elas.',
     porque: 'Para quem divide as contas da casa. Só vale para quem cria ou aceita um convite.' },
@@ -160,6 +163,7 @@ export const PRIVACIDADE = {
         'Finanças: contas, saldos, cartões (apelido, banco, os números finais e o limite), gastos, recebimentos, metas, conquistas e as ações que você acompanha na Bolsa.',
         'Preferências: o tema, o jeito do assistente falar, se a IA está ligada, se os valores ficam escondidos e se você abre o app com PIN ou biometria, para não se perderem quando você troca de ícone ou de aparelho. O PIN em si não vai.',
         'Comprovantes: as fotos e os PDFs que você anexa.',
+        'Foto da nota, só se você usar essa função: a foto ou o PDF é lido no seu aparelho. No lançamento ficam a loja, a data, a hora, os itens, o desconto, a taxa, o total e o número da nota. A foto só fica guardada, como comprovante, se você escolher.',
         'Extratos importados, só se você usar essa função: o arquivo é lido no seu aparelho e não é enviado nem guardado. De cada lançamento que você confirma ficam o valor, a data, o nome do arquivo e o texto que o banco escreveu, sem CPF nem número de conta, para não lançar duas vezes e poder desfazer.',
         'Uso da IA: um código embaralhado da sua conta, o último dia em que você abriu o app e quanto da IA usou nesse dia. Fica na Cloudflare, sem nome, e-mail nem conversa, e é apagado depois de 30 dias sem uso ou quando você apaga a conta.',
         'Contagem de uso, só se você permitir: o dia, o nome da tela ou da ação (por exemplo, "abriu o Extrato" ou "salvou um lançamento falado") e quantas vezes. Fica na Cloudflare, sem nome, e-mail, código da sua conta, valor, descrição nem qualquer texto seu, e é apagada depois de 90 dias. Dá para desligar em Ajustes, em "Contagem de uso anônima".',
@@ -192,7 +196,7 @@ export const PRIVACIDADE = {
       'Não vendemos nem alugamos dados. Eles passam pelas empresas abaixo, que prestam serviço para o app funcionar:',
       [
         'Google (Firebase): login, banco de dados e comprovantes.',
-        'Cloudflare: entrega do app, inteligência artificial do assistente, avisos do banco, pesquisa de público, contagem de uso, casa compartilhada e os problemas e sugestões que você mandar.',
+        'Cloudflare: entrega do app, inteligência artificial do assistente, leitura da foto de uma nota quando você deixar, avisos do banco, pesquisa de público, contagem de uso, casa compartilhada e os problemas e sugestões que você mandar.',
         'Apple, Google, Mozilla ou Microsoft: entrega do número no ícone do app, se você ligar essa função.',
       ],
       'O app também consulta taxas no Banco Central, sem enviar nenhum dado seu.',
@@ -204,6 +208,7 @@ export const PRIVACIDADE = {
       'Se você falar com o assistente ou lançar falando, o áudio vai para a Cloudflare só para virar texto. O Vard não guarda a conversa nem o áudio no servidor, e a Cloudflare informa que não usa esse conteúdo para treinar modelos.',
       'Para desligar a inteligência artificial: Ajustes, IA no assistente.',
       'No lançamento falado ou ditado, o texto pode voltar à inteligência artificial da Cloudflare quando a descrição ou a observação precisa de correção. Vai só o que você disse, sem saldos nem outros lançamentos.',
+      'Quando a foto de uma nota não dá para ler bem no aparelho, o app pergunta se pode mandá-la para a inteligência artificial da Cloudflare. Ela só vai se você deixar, e a pergunta se repete a cada nota. A foto vai inteira, com tudo o que aparece nela, até um CPF impresso. O Vard não guarda essa foto no servidor, e a Cloudflare informa que não guarda nem usa esse conteúdo para treinar modelos.',
       'Sem internet, com a inteligência artificial desligada ou no ditado do teclado, quem transforma a fala em texto é o seu navegador ou o teclado do celular, pelas regras de quem os fabrica.',
     ]],
     ['Notificações do banco', [

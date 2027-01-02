@@ -39,7 +39,7 @@ export function buscarLancamentos(lancamentos, texto, hoje = new Date()) {
   for (const l of lancamentos) {
     if (l.ocultoExtrato || l.isAjuste) continue;
     const nome = semAcento(`${l.descricao || ''}${l.loja ? ` ${l.loja}` : ''}`), obs = semAcento(l.observacao);
-    const tudo = `${nome} ${obs} ${semAcento(l.categoria)} ${semAcento(l.subcategoria)}`;
+    const tudo = `${nome} ${obs} ${semAcento(l.categoria)} ${semAcento(l.subcategoria)} ${semAcento((l.itens || []).map((x) => x.nome).join(' '))}`;
     if (!termos.every((t) => tudo.includes(t))) continue;
     let ano, mes, data;
     if (l.isRecorrente) {
@@ -53,11 +53,15 @@ export function buscarLancamentos(lancamentos, texto, hoje = new Date()) {
       ano = data.getFullYear(); mes = data.getMonth();
     }
     const naObs = termos.find((t) => !nome.includes(t) && obs.includes(t));
+    // achou dentro da nota: diz qual item foi
+    const doItem = termos.find((t) => !nome.includes(t) && !obs.includes(t));
+    const item = doItem && (l.itens || []).find((x) => semAcento(x.nome).includes(doItem));
     achados.push({
       id: l.id, descricao: l.descricao || 'Sem descrição', valor: paraNumero(l.valor), receita: ehReceita(l),
       ano, mes, data, pago: estaPagoNoMes(l, ano, mes), categoria: l.categoria || '',
       fixa: !!l.isRecorrente, encerradoEm: l.encerradoEm || null,
       parcela: l.totalParcelas > 1 ? l.parcelaAtual : null, parcelas: l.totalParcelas > 1 ? l.totalParcelas : null,
+      item: item?.nome || '',
       observacao: naObs ? trecho(String(l.observacao), naObs) : '',
     });
   }

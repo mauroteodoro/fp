@@ -76,7 +76,7 @@ const PISTAS = [
   [/ipva|iptu|imposto|\bdas\b|licenciamento|multa|cartorio|detran/, ['Impostos e taxas', 'Outros'], 'Impostos'],
   [/tarifa|anuidade|juros|\biof\b|taxa bancaria/, ['Impostos e taxas', 'Outros'], 'Taxas Bancárias'],
   [/ingles|espanhol|idioma|duolingo/, ['Educação'], 'Idiomas'],
-  [/material escolar|apostila|caderno/, ['Educação'], 'Material Escolar'],
+  [/material escolar|apostila|caderno|papelaria|kalunga|\bcaneta|sulfite/, ['Educação'], 'Material Escolar'],
   [/\blivros?\b/, ['Educação'], 'Livros'],
   [/\bcursos?\b|udemy|alura|hotmart/, ['Educação'], 'Cursos'],
   [/faculdade|mensalidade escolar|escola/, ['Educação'], ''],
