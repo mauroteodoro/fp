@@ -133,7 +133,7 @@ async function arquivo(pedido) {
   }
 }
 
-/** Logo de ação e quadros dos potes: guardados na primeira vez que aparecem e mantidos entre as versões (arte nova, nome novo). */
+/** Logo de ação e artes dos potes: guardados na primeira vez que aparecem e mantidos entre as versões (arte nova, nome novo). */
 const ehLogo = (caminho) => /^(logo|assets\/acoes|assets\/potes)\//.test(caminho.slice(RAIZ.length));
 
 async function fixo(pedido, onde = FIXOS) {

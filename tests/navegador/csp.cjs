@@ -19,6 +19,10 @@ const TELAS = ['inicio', 'extrato', 'calendario', 'analise', 'salario', 'cartoes
   };
   const { ctx, pg } = await t.abrir({ rotas, ignorar: /exemplo\.invalid|Estimating resolution|diacritics/ }); // o que a prova do fim tenta buscar
   for (const tela of TELAS) { await pg.evaluate((h) => { location.hash = `#/${h}`; }, tela); await pg.waitForTimeout(700); }
+  // o dinheiro dos potes (conta num worker) também
+  await pg.emulateMedia({ reducedMotion: 'reduce' }); await pg.evaluate(() => { location.hash = '#/potes'; });
+  t.conferir(await pg.waitForFunction(() => { const c = document.querySelector('.pote canvas'); if (!c) return false; const d = c.getContext('2d').getImageData(420, 180, 1, 1).data; return d[3] && d[0] < 110; }, null, { timeout: 30000, polling: 300 }).then(() => true, () => false), 'o pote não encheu na versão publicada');
+  await pg.emulateMedia({ reducedMotion: null });
   // o leitor de nota (WebAssembly num worker) funciona com a política ligada
   const papel = await ctx.newPage(); await papel.setContent('<pre style="font:28px monospace">MERCADO EXEMPLO\n1 PAO FRANCES 1 UN X 10,00 10,00\nTOTAL R$ 10,00</pre>'); const buffer = await papel.screenshot({ type: 'jpeg' }); await papel.close();
   await pg.evaluate(() => { location.hash = '#/extrato'; }); await pg.waitForTimeout(700); await pg.locator('[data-novo-global]:visible').first().click(); await pg.waitForTimeout(500);

@@ -8,6 +8,7 @@ saida, cor, faixa = sys.argv[1:4]
 largura, amostras = int(sys.argv[4]) if len(sys.argv) > 4 else 420, int(sys.argv[5]) if len(sys.argv) > 5 else 64
 CLARO = 'claro' in sys.argv
 ULTIMO = 40
+SO_TAMPA = 'so-tampa' in sys.argv
 quadros = [int(x) for x in faixa.split(',')] if '-' not in faixa else list(range(int(faixa.split('-')[0]), int(faixa.split('-')[1]) + 1))
 # o que o líquido deixa passar e a luz que vem de trás dele
 CORES = {'ambar': ((1, .42, .06), (1, .62, .3)), 'azul': ((.05, .47, .95), (.45, .74, 1)), 'verde': ((.05, .72, .4), (.45, 1, .72)), 'rubi': ((.95, .09, .16), (1, .45, .42))}
@@ -38,9 +39,9 @@ def curva(cx, cz, r, a0, a1, n=8): return [(cx + r * math.cos(math.radians(a0 + 
 
 vidro = material('vidro', Base_Color=(.97, .985, 1, 1), Roughness=0, IOR=1.47, Transmission_Weight=1)
 R, r = .92, .84
-malha('pote', [(0, 0)] + curva(R - .09, .09, .09, -90, 0) + [(R, 1.2)] + curva(R - .03, 2.33, .03, 0, 90) + curva(r + .03, 2.33, .03, 90, 180) + [(r, 1.2)] + list(reversed(curva(r - .1, .34, .1, -90, 0))) + [(0, .24)], vidro)
+if not SO_TAMPA: malha('pote', [(0, 0)] + curva(R - .09, .09, .09, -90, 0) + [(R, 1.2)] + curva(R - .03, 2.33, .03, 0, 90) + curva(r + .03, 2.33, .03, 90, 180) + [(r, 1.2)] + list(reversed(curva(r - .1, .34, .1, -90, 0))) + [(0, .24)], vidro)
 preto = material('tampa', Base_Color=(.012, .012, .014, 1), Metallic=1, Roughness=.32)
-malha('tampa', [(0, 2.66)] + curva(R - .035, 2.625, .035, 90, 0) + [(R, 2.38), (R - .02, 2.36), (r - .02, 2.36), (r - .02, 2.28), (0, 2.28)], preto)
+if 'aberto' not in sys.argv: malha('tampa', [(0, 2.66)] + curva(R - .035, 2.625, .035, 90, 0) + [(R, 2.38), (R - .02, 2.36), (r - .02, 2.36), (r - .02, 2.28), (0, 2.28)], preto)
 
 liquido = bpy.data.materials.new('liquido'); liquido.use_nodes = True; nos = liquido.node_tree; b = nos.nodes['Principled BSDF']
 b.inputs['Roughness'].default_value = 0; b.inputs['IOR'].default_value = 1.34; b.inputs['Transmission Weight'].default_value = 1
@@ -94,5 +95,9 @@ co.location = (0, -10.4, 2.35); co.rotation_euler = (Vector((0, 0, 1.17)) - co.l
 rd = cena.render; rd.engine = 'CYCLES'; cy = cena.cycles; cy.samples = amostras; cy.use_denoising = True; cy.max_bounces = 14; cy.transmission_bounces = 14; cy.sample_clamp_indirect = 5; cy.blur_glossy = .4
 rd.use_persistent_data = True; rd.resolution_x, rd.resolution_y = largura, round(largura * 1.25); rd.image_settings.file_format = 'PNG'
 cena.view_settings.view_transform = 'Standard' if CLARO else 'Filmic'; cena.view_settings.look = 'None' if CLARO else 'High Contrast'
+if SO_TAMPA:
+    rd.film_transparent = True; rd.image_settings.color_mode = 'RGBA'
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH' and o.name != 'tampa': o.visible_camera = False
 for q in quadros:
     encher(q); rd.filepath = f'{saida}/{cor}{"-claro" if CLARO else ""}-{q:02d}.png'; bpy.ops.render.render(write_still=True)

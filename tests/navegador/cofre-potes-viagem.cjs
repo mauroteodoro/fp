@@ -26,6 +26,7 @@ const { preparar } = require('./comum.cjs');
     await print(pg, `${n}-2-documentos`, true);
 
     await ir('#/potes', '.potes');
+    await pg.locator('[data-potes-editar]').evaluate((b) => b.scrollIntoView({ block: 'center' }));
     await pg.click('[data-potes-editar]'); await pg.waitForSelector('.folha form');
     await pg.fill('.folha [name="lazer"]', '50'); await pg.click('.folha [type=submit]'); await pg.waitForTimeout(300);
     conferir(await pg.locator('.folha form').count() === 1, `${n}: aceitou potes que não somam 100`);
