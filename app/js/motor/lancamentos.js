@@ -230,6 +230,7 @@ export function editarLancamento(item, todos, f, { escopo = 'unica', ano, mes, p
     if (receita(d)) d.compoeResumo = !!f.compoeResumo;
     else if (f.forma) Object.assign(d, { forma: f.forma, cartaoId: f.cartaoId || '' });
     if (f.anexos) Object.assign(d, { anexos: f.anexos, anexo: f.anexos[0]?.url ?? null });
+    if (f.itens) Object.assign(d, { itens: f.itens, nota: f.nota || d.nota || null });
     if (d.isRecorrente && d.vencimentoOriginal) {
       const o = d.vencimentoOriginal.split('/');
       const n = venc.split('/');
@@ -287,7 +288,7 @@ export function converterLancamento(item, todos, f, { perfil = {}, ano, mes, idB
   const r = criarLancamento({ ...f, origemManual: f.origemManual || 'Auto' }, { perfil, idBase: reusar || idBase, carimbo, hoje });
   if (r.erro) return r;
   const novos = new Set(r.docs.map((d) => String(d.id)));
-  const nota = g.find((d) => d.itens?.length || d.nota);
+  const nota = f.itens ? { itens: f.itens, nota: f.nota } : g.find((d) => d.itens?.length || d.nota);
   const docs = r.docs.map((d, i) => ({ ...d, ...(nota && !i ? { ...(nota.itens ? { itens: nota.itens } : {}), ...(nota.nota ? { nota: nota.nota } : {}) } : {}), ...(item.importado ? { importado: item.importado } : {}), ...(item.anexos?.length && !f.anexos?.length ? { anexos: item.anexos, anexo: item.anexo } : {}) }));
   return { docs: [...ficam, ...docs], apagar: saem.map((d) => d.id).filter((id) => !novos.has(String(id))) };
 }

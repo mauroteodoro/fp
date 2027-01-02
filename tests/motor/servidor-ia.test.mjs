@@ -2,7 +2,7 @@
 // dois formatos de resposta e para quando a cota grátis acaba.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import servidor, { quemE, limparConversa, lerResposta, conversar, ouvir, comPausas, mesmaFala } from '../../servidor/app.js';
+import servidor, { quemE, limparConversa, lerResposta, conversar, ouvir, comPausas, mesmaFala, lerFotoDaNota } from '../../servidor/app.js';
 
 const b64 = (x) => Buffer.from(typeof x === 'string' ? x : JSON.stringify(x)).toString('base64url');
 const PROJETO = 'financas-pessoais-mauro';
@@ -89,4 +89,13 @@ test('fala curta não gasta a revisão, e sem crachá ninguém é ouvido', async
   assert.equal(vezes, 1);
   const r = await servidor.fetch(new Request('https://x/ouvir', { method: 'POST', body: 'UklGRg==' }), { AI: { run: () => assert.fail('ouviu') } });
   assert.equal(r.status, 401);
+});
+
+test('a foto da nota: só formato conhecido volta, e nunca CPF nem texto solto', async () => {
+  let pedido;
+  const ai = { async run(m, e) { pedido = e; return { choices: [{ message: { content: 'Aqui: {"loja":"MERCADO","data":"20/12/2026","cpf":"000","itens":[{"nome":"ARROZ","qtd":1,"valor":27.9,"preco":"x"}],"total":27.9,"forma":"cheque","final":"12"}' } }] }; } };
+  const n = await lerFotoDaNota(ai, ['data:image/jpeg;base64,/9j/AAAA']);
+  assert.equal(pedido.messages[1].content[1].image_url.url, 'data:image/jpeg;base64,/9j/AAAA');
+  assert.deepEqual([n.loja, n.total, n.forma, n.final, n.cpf], ['MERCADO', 27.9, '', '', undefined]);
+  assert.deepEqual(n.itens, [{ nome: 'ARROZ', qtd: 1, un: '', preco: null, valor: 27.9 }]);
 });

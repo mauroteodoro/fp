@@ -11,6 +11,7 @@ import { folhaForm, campoMoeda, campoTexto, campoSegmento, topoFolha } from '../
 import { ligarGaleria } from '../ui/comprovantes.js';
 import { EU, MAX_PESSOAS, contasDoGrupo, partesDoGasto, salvarGrupo, salvarGasto } from '../motor/rateio.js';
 import { rascunho } from '../motor/assistente.js';
+import { botaoNota, blocoDeItens, lerNotaNaFolha, corrigirItens } from './nota.js';
 import { paraNumero, formatarMoeda, formatarNumero } from '../motor/dinheiro.js';
 import { dataBR } from '../motor/datas.js';
 import { gravarRaiz } from '../dados/gravacao.js';
@@ -119,10 +120,11 @@ export function montarRateio(alvo, dados) {
   }
 
   function formGasto(g, x) {
-    let anexos = x?.anexos || [];
+    let anexos = x?.anexos || [], itens = x?.itens || [];
     const partes = x && partesDoGasto(x, g.pessoas), entre = x?.entre || g.pessoas;
-    const folha = abrirFolha(folhaForm('gasto-rateio', x ? 'Editar gasto' : 'Novo gasto do grupo', html`
+    const folha = abrirFolha(folhaForm('gasto-rateio', x ? 'Editar gasto' : 'Novo gasto do grupo', html`${x ? '' : botaoNota()}
       ${campoMoeda('valor', 'Valor', x?.valor || '', { direto: true })}
+      <div data-itens-nota>${itens.length ? blocoDeItens(itens, { editar: true }) : ''}</div>
       ${campoTexto('descricao', 'O que foi', x?.descricao, 'Mercado, pousada, gasolina')}
       <div class="campo"><span>Quem pagou</span><div class="grp-chips">${g.pessoas.map((n) => html`<label><input type="radio" name="quem" value="${n}" ${n === x?.quem ? 'checked' : ''}><span>${n}</span></label>`)}</div></div>
       <label class="campo"><span>Dia</span><input type="date" name="data" value="${x?.data || iso(new Date())}"></label>
@@ -135,7 +137,7 @@ export function montarRateio(alvo, dados) {
     const redesenhar = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (l) => { anexos = l; } });
     redesenhar?.();
     const ler = () => ({ descricao: form.elements.descricao.value, valor: paraNumero(form.elements.valor.value || '0'), quem: form.querySelector('[name=quem]:checked')?.value || '', data: form.elements.data.value, modo: form.querySelector('[name=modo]:checked').value,
-      entre: [...form.querySelectorAll('[name=entre]:checked')].map((i) => i.value), partes: Object.fromEntries([...form.querySelectorAll('[name=parte]')].map((i) => [i.dataset.de, paraNumero(i.value || '0')])), anexos });
+      entre: [...form.querySelectorAll('[name=entre]:checked')].map((i) => i.value), partes: Object.fromEntries([...form.querySelectorAll('[name=parte]')].map((i) => [i.dataset.de, paraNumero(i.value || '0')])), anexos, itens });
     const mostrar = () => {
       const f = ler();
       for (const d of form.querySelectorAll('[data-divide]')) d.hidden = d.dataset.divide !== f.modo;
@@ -147,7 +149,17 @@ export function montarRateio(alvo, dados) {
     form.addEventListener('input', () => setTimeout(mostrar));
     form.addEventListener('change', mostrar);
     mostrar();
+    const comItens = (lista) => { itens = lista; montar(form.querySelector('[data-itens-nota]'), itens.length ? blocoDeItens(itens, { editar: true }) : ''); };
+    const porTotal = (total) => { if (total) { form.elements.valor.value = formatarNumero(total); form.elements.valor.dispatchEvent(new Event('input', { bubbles: true })); } };
     folha.corpo.addEventListener('click', async (e) => {
+      const foto = e.target.closest('[data-nota]')?.dataset.nota;
+      if (foto) lerNotaNaFolha(folha, dados, foto, ({ nota, arquivos }) => {
+        comItens(nota.itens); porTotal(nota.total);
+        if (!form.elements.descricao.value.trim()) form.elements.descricao.value = nota.loja || '';
+        if (nota.data) form.elements.data.value = nota.data.split('/').reverse().join('-');
+        if (arquivos.length) redesenhar.enviar(arquivos);
+      }, { grupo: true });
+      if (e.target.closest('[data-editar-itens]')) corrigirItens(folha, dados, { itens, total: paraNumero(form.elements.valor.value || '0') }, ({ nota }) => { comItens(nota.itens); porTotal(nota.total); });
       const b = e.target.closest('[data-apagar-gasto]');
       if (b && confirmar(b, 'Tocar de novo para apagar') && await trocar(g, { gastos: g.gastos.filter((y) => y.id !== x.id) }, 'Gasto apagado.')) folha.fechar();
     });

@@ -2,7 +2,7 @@
 // CNPJs e chaves são inventados; o desenho das linhas é o das notas de verdade.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { lerNota, lerQr, chaveValida, conferirNota, notaRepetida, itensParaGuardar, rascunhoDaNota } from '../../app/js/motor/nota.js';
+import { lerNota, lerQr, chaveValida, conferirNota, notaRepetida, itensParaGuardar, rascunhoDaNota, notaDaIA, leituraRuim } from '../../app/js/motor/nota.js';
 import { buscarLancamentos } from '../../app/js/motor/busca.js';
 import { criarLancamento, editarLancamento } from '../../app/js/motor/lancamentos.js';
 
@@ -190,4 +190,40 @@ test('guardar, buscar pelo item, avisar repetida e não perder ao editar', () =>
   assert.equal(e.docs[0].itens.length, 2);
   assert.equal(e.docs[0].eventoId, 'ev1');
   assert.equal(itensParaGuardar([{ nome: '', valor: null }]).length, 0);
+});
+
+// ---------- Jeitos vistos em cupons reais (loja, documento e valores trocados) ----------
+
+test('página da Fazenda impressa: a data é a da compra, não a da impressão, e o código não entra no nome', () => {
+  const n = lerNota(['20/09/2026, 16:42 Secretaria da Fazenda - Governo do Estado', 'Cupom Fiscal Eletrônico SAT', 'CANTINA EXEMPLO LTDA', 'CNPJ: 00.000.000/0001-00',
+    '# COD DESCRIÇÃO QTD UN VL UN R$ (VL TR R$)* VL ITEM R$', '1 204 GUARANA ZERO 1,0000 Uni X 8,00 (0,00) 8,00', '2 251 LIMONADA 2,0000 Uni X14,00 (0,00) 28,00', '3 999 GORJETA SUGERIDA 3,6000 Uni X 1,00 (0,00) 3,60',
+    'Total de descontos/ acréscimos sobre o item 0,00', 'TOTAL R$ 39,60', 'Cartão de Crédito 39,60', 'SAT Nº 000000000-00', '05/09/2026 - 18:20:02', 'https://exemplo.gov.br/consulta.aspx 1/1'], { hoje: new Date(2026, 11, 21) });
+  assert.deepEqual([n.loja, n.data, n.hora, n.total, n.forma], ['Cantina Exemplo', '05/09/2026', '18:20', 39.6, 'credito']);
+  assert.deepEqual(n.itens.map((x) => [x.nome, x.qtd, x.valor]), [['Guarana zero', 1, 8], ['Limonada', 2, 28], ['Gorjeta sugerida', 1, 3.6]]);
+  assert.equal(conferirNota(n).tipo, 'certo');
+});
+
+test('posto com a conta em duas linhas e nota do site com "Qtde.:1 UN: UN"', () => {
+  const p = lerNota(['AUTO POSTO EXEMPLO LTDA', '001 ETANOL HID COMUM', '44,5110 L', '4,2700 190,06', 'QTD. TOTAL DE ITENS 001', 'VALOR TOTAL R$ 190,06', '21/10/2026 12:10:47'], { hoje: new Date(2026, 11, 21) });
+  assert.deepEqual(p.itens.map((x) => [x.nome, x.qtd, x.un, x.preco, x.valor]), [['Etanol hid comum', 44.511, 'L', 4.27, 190.06]]);
+  const w = lerNota(['RESTAURANTE EXEMPLO LTDA', 'CNPJ: 00.000.000/0001-00', 'FETTUCCINE (Código: 4003 ) Vl. Total', 'Qtde.:1 UN: UN Vl. Unit.: 67 67,00', 'AGUA COM GAS (Código: 1001 ) VI. Total', 'Qtde.:2 ( UN: UN VI. Unit.: 12 24,00', 'Qtd. total de itens: 2', 'Valor a pagar R$: 91,00', 'Tipo de Nota de Débito', 'Cartão de Crédito 91,00']);
+  assert.deepEqual(w.itens.map((x) => [x.nome, x.qtd, x.valor]), [['Fettuccine', 1, 67], ['Agua com gas', 2, 24]]);
+  assert.equal(w.forma, 'credito');
+});
+
+test('pago de dois jeitos não escolhe um; vírgula apagada no preço; total que não bate com o cartão fica em dúvida', () => {
+  const base = ['LOJA EXEMPLO', '001 1 CABO 1 UN X 30,00 30,00'];
+  assert.equal(lerNota([...base, 'TOTAL R$ 30,00', 'Cartão de Débito 10,00', 'Dinheiro 20,00']).forma, '');
+  assert.equal(lerNota([...base, 'TOTAL R$          30 00']).total, 30);
+  const n = lerNota([...base, 'TOTAL R$ 80,00', 'Cartão de Débito 30,00']);
+  assert.deepEqual([n.total, n.duvidas.total], [80, true]);
+});
+
+test('a leitura da IA passa pela mesma desconfiança, e só é oferecida quando a do aparelho saiu ruim', () => {
+  const n = notaDaIA({ loja: 'MERCADO EXEMPLO LTDA', data: '20/12/2026', total: 31.4, itens: [{ nome: 'ARROZ', qtd: 1, un: 'UN', preco: 27.9, valor: 27.9 }, { nome: 'PAO', qtd: 1, un: 'UN', preco: 3.5, valor: 3 }, { nome: 'SAL', qtd: 1, un: '', preco: null, valor: null }] });
+  assert.deepEqual(n.itens.map((x) => x.duvida), [false, true, true]);
+  assert.equal(n.loja, 'Mercado Exemplo');
+  assert.equal(leituraRuim(n), true);
+  assert.equal(leituraRuim({ leu: true, total: 10, desconto: 0, acrescimo: 0, itens: [{ nome: 'A', valor: 10, qtd: 1 }] }), false);
+  assert.equal(notaDaIA({ itens: [], total: null }).leu, false);
 });

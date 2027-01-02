@@ -6,8 +6,9 @@ import { topoFolha } from '../ui/campos.js';
 import { escolherNota } from '../ui/arquivos.js';
 import { verComprovante } from '../ui/comprovantes.js';
 import { semInternet } from '../ui/rede.js';
-import { lerArquivosDaNota } from '../ui/leitor-nota.js';
-import { conferirNota, notaRepetida, itensParaGuardar } from '../motor/nota.js';
+import { lerArquivosDaNota, fotosParaIA } from '../ui/leitor-nota.js';
+import { iaLigada, voltaDaIA, quantoResta, lerNotaPelaIA } from '../dados/ia.js';
+import { conferirNota, notaRepetida, itensParaGuardar, leituraRuim, notaDaIA } from '../motor/nota.js';
 import { formatarMoeda, formatarNumero, paraNumero } from '../motor/dinheiro.js';
 import { lerDataBR, dataISO } from '../motor/datas.js';
 import { FORMAS, contaDoCartao } from '../motor/cartoes.js';
@@ -44,7 +45,7 @@ const linhaItem = (x = {}) => html`<li class="nota-item ${x.duvida ? 'nota-item-
 
 /** O cartão ou a forma que a nota diz, para a pessoa aceitar com um toque. Nunca vem marcado. */
 function pagamentoDaNota(dados, n) {
-  if (!n.forma) return null;
+  if (!n.forma || dados.semPagamento) return null; // no gasto do grupo, quem pagou é outra pergunta
   if (n.forma === 'pix' || n.forma === 'dinheiro') return { forma: n.forma, texto: FORMAS[n.forma] };
   const c = (dados.cartoes || []).find((x) => n.final && x.final === n.final && x.tipo === n.forma);
   return c ? { forma: n.forma, cartaoId: c.id, texto: `${c.apelido || contaDoCartao(dados, c)?.nome || 'Cartão'} •••• ${c.final}` } : { forma: n.forma, soLer: true, texto: `${FORMAS[n.forma]}${n.final ? `, final ${n.final}` : ''}` };
@@ -143,10 +144,11 @@ function conferir(folha, dados, nota, arquivos, aoUsar, { editando = false, troc
 
 const VAZIA = { loja: '', data: '', hora: '', itens: [], total: null, desconto: 0, acrescimo: 0, chave: '', forma: '', final: '' };
 
+const telaLendo = (passo, nota, barra = false) => html`${topoFolha('Lendo a nota')}
+    <div class="nota-lendo" role="status"><div class="nota-lendo__papel" aria-hidden="true"><i></i></div><b data-passo>${passo}</b>${barra ? html`<div class="nota-lendo__barra"><i data-barra></i></div>` : ''}<p class="suave pequeno">${nota}</p></div>`;
+
 async function ler(folha, dados, arquivos, aoUsar, { trocar = false, guardar = '' } = {}) {
-  const lendo = html`${topoFolha('Lendo a nota')}
-    <div class="nota-lendo" role="status"><div class="nota-lendo__papel" aria-hidden="true"><i></i></div><b data-passo>Preparando o leitor…</b><div class="nota-lendo__barra"><i data-barra></i></div><p class="suave pequeno">${NO_APARELHO}</p></div>`;
-  folha[trocar ? 'trocar' : 'avancar'](lendo);
+  folha[trocar ? 'trocar' : 'avancar'](telaLendo('Preparando o leitor…', NO_APARELHO, true));
   const quadro = folha.corpo.querySelector('.nota-lendo'), aqui = () => quadro.isConnected;
   const papel = quadro.querySelector('.nota-lendo__papel');
   let url = '';
@@ -160,7 +162,38 @@ async function ler(folha, dados, arquivos, aoUsar, { trocar = false, guardar = '
     falha = e.codigo === 'rede' || semInternet() ? 'rede' : e.codigo || 'nada';
   } finally { if (url) setTimeout(() => URL.revokeObjectURL(url), 1000); }
   if (!aqui()) return; // a pessoa voltou ou fechou enquanto lia
+  if (falha !== 'rede' && falha !== 'formato' && falha !== 'senha' && podeIA(arquivos) && (falha || leituraRuim(n))) { pedirLicenca(folha, dados, falha ? null : n, arquivos, aoUsar, { guardar }); return; }
   if (!falha) { conferir(folha, dados, n, arquivos, aoUsar, { trocar: true, guardar }); return; }
+  mostrarFalha(folha, dados, falha, arquivos, aoUsar);
+}
+
+/** Até duas fotos: com mais, a IA leria só um pedaço da nota. */
+const podeIA = (arquivos) => arquivos.length <= 2 && iaLigada() && !voltaDaIA() && !semInternet();
+
+/** A leitura no aparelho saiu ruim. A foto só sai daqui se a pessoa deixar, e a pergunta se repete a cada nota. */
+function pedirLicenca(folha, dados, n, arquivos, aoUsar, { guardar }) {
+  const resta = quantoResta();
+  folha.trocar(html`${topoFolha('Posso pedir ajuda à IA?')}
+    <div class="nota-licenca"><p>${n ? 'Li só uma parte desta nota no aparelho.' : 'Não consegui ler esta nota no aparelho.'} A inteligência artificial pode ler melhor, mas para isso a foto precisa sair daqui.</p>
+    <ul><li>A foto vai para a Cloudflare, só para esta leitura.</li><li>Vai tudo o que aparece nela, até um CPF impresso.</li><li>Ela não fica guardada lá.</li></ul>
+    ${resta ? html`<p class="suave pequeno">IA de hoje: restam ${resta.resta}%.</p>` : ''}</div>
+    <div class="folha__acoes"><button type="button" class="botao botao--branco" data-deixar><span class="rot">Mandar esta foto</span></button>
+      <button type="button" class="botao botao--vidro" data-nao-mandar><span class="rot">${n ? 'Não mandar, eu confiro' : 'Não mandar'}</span></button></div>`);
+  const seguir = () => (n ? conferir(folha, dados, n, arquivos, aoUsar, { trocar: true, guardar }) : mostrarFalha(folha, dados, 'nada', arquivos, aoUsar));
+  folha.corpo.querySelector('[data-nao-mandar]').addEventListener('click', seguir);
+  folha.corpo.querySelector('[data-deixar]').addEventListener('click', async () => {
+    folha.trocar(telaLendo('A IA está lendo a nota…', 'A foto foi só para esta leitura.'));
+    const quadro = folha.corpo.querySelector('.nota-lendo');
+    let lida = null;
+    try { lida = notaDaIA(await lerNotaPelaIA(await fotosParaIA(arquivos)), n || {}); } catch (e) { console.warn('Vard: nota pela IA', e?.code || e); }
+    if (!quadro.isConnected) return;
+    if (lida?.leu) { conferir(folha, dados, lida, arquivos, aoUsar, { trocar: true, guardar }); return; }
+    avisar('A IA também não conseguiu ler.', 'erro');
+    seguir();
+  });
+}
+
+function mostrarFalha(folha, dados, falha, arquivos, aoUsar) {
   const [titulo, texto] = FALHAS[falha];
   folha.trocar(html`${topoFolha(titulo)}<p class="suave">${texto}</p>
     <div class="folha__acoes"><button type="button" class="botao botao--branco" data-outra><span class="rot">${falha === 'rede' ? 'Tentar de novo' : 'Tentar outra foto'}</span></button>
@@ -172,8 +205,8 @@ async function ler(folha, dados, arquivos, aoUsar, { trocar = false, guardar = '
   folha.corpo.querySelector('[data-digitar]').addEventListener('click', () => conferir(folha, dados, VAZIA, arquivos, aoUsar, { trocar: true }));
 }
 
-/** Tocaram em "Foto da nota" (`como`: 'camera' ou 'arquivo'). */
-export const lerNotaNaFolha = (folha, dados, como, aoUsar) => escolherNota((arquivos) => ler(folha, dados, arquivos, aoUsar), como);
+/** Tocaram em "Foto da nota" (`como`: 'camera' ou 'arquivo'). `grupo`: é gasto de um grupo do Rateio. */
+export const lerNotaNaFolha = (folha, dados, como, aoUsar, { grupo = false } = {}) => escolherNota((arquivos) => ler(folha, grupo ? { ...dados, semPagamento: true } : dados, arquivos, aoUsar), como);
 
 /** Corrigir os itens de um lançamento que já tem nota. */
 export const corrigirItens = (folha, dados, { itens, nota, total }, aoUsar) => conferir(folha, dados, { ...VAZIA, ...nota, itens, total }, [], aoUsar, { editando: true });

@@ -3,10 +3,11 @@
 // bibliotecas (assets/ocr: Tesseract e jsQR, Apache 2.0) só são baixadas no primeiro uso.
 // O que as linhas querem dizer é com motor/nota.js.
 import { abrirPdf, paginasComoImagem } from './leitor-pdf.js';
-import { lerNota } from '../motor/nota.js';
+import { lerNota, conferirNota } from '../motor/nota.js';
 
 const PASTA = new URL('../assets/ocr/', document.baseURI).href;
 const LADO = 2200; // maior lado da foto na leitura: letra de cupom precisa de uns 25 px
+const PACIENCIA = 20000; // depois disso não tenta outro jeito: fica com a melhor leitura até ali
 const ERRO = (codigo) => Object.assign(new Error(codigo), { codigo });
 
 let pronto = null; // o leitor, montado uma vez e reaproveitado
@@ -107,28 +108,46 @@ const linhasDe = (blocos) => juntarLinhas((blocos || []).flatMap((b) => b.paragr
 const girada = (c, sinal) => { const g = tela(c.height, c.width), x = g.getContext('2d', { willReadFrequently: true }); x.translate(g.width / 2, g.height / 2); x.rotate((sinal * Math.PI) / 2); x.drawImage(c, -c.width / 2, -c.height / 2); return g; };
 
 /** Quanto da nota se aproveitou: serve para escolher entre duas leituras da mesma foto. */
-const nota10 = (n) => (n.total ? 4 : 0) + Math.min(12, n.itens.length) * 1 + n.itens.filter((x) => !x.duvida).length + (n.data ? 1 : 0) + (n.loja ? 1 : 0);
+const fecha = (n) => n.itens.length > 0 && ['certo', 'centavos'].includes(conferirNota(n).tipo);
+const perfeita = (n) => fecha(n) && !!n.data && !n.itens.some((x) => x.duvida);
+const nota10 = (n) => (fecha(n) ? 10 : 0) + (n.total ? 4 : 0) + Math.min(12, n.itens.length) * 1 + n.itens.filter((x) => !x.duvida).length + (n.data ? 1 : 0) + (n.loja ? 1 : 0);
+
+/** O leitor às vezes põe a borda do papel ou a sombra no começo da linha: "| LEITE", "4 PAO". */
+const semRisco = (ls) => ls.map((l) => ({ ...l, t: l.t.replace(/^[|!'`´.,:;~_°*«»\\/()[\]{}=—–-]+\s*/, '') })).filter((l) => l.t);
+
+/** De 0 a 100, quanto o leitor confia no que leu. Foto de lado dá letras soltas e confiança baixa. */
+const confianca = (ls) => { const n = ls.reduce((t, l) => t + l.t.length, 0); return n ? ls.reduce((t, l) => t + l.conf * l.t.length, 0) / n : 0; };
 
 async function lerTela(c, qr) {
-  const w = await leitor();
-  const reconhecer = async (fonte) => linhasDe((await w.recognize(fonte, { rotateAuto: true }, { blocks: true, text: false })).data.blocks);
+  const w = await leitor(), comeco = performance.now(), tarde = () => performance.now() - comeco > PACIENCIA;
+  /** Lê a imagem dos dois jeitos: colunas soltas ('4') e bloco único ('6'). Vale o que fecha a conta; o segundo só roda se precisar. */
+  const reconhecer = async (fonte) => {
+    let melhor = null;
+    for (const modo of ['4', '6']) {
+      await w.setParameters({ tessedit_pageseg_mode: modo });
+      const linhas = semRisco(linhasDe((await w.recognize(fonte, { rotateAuto: true }, { blocks: true, text: false })).data.blocks));
+      const n = lerNota(linhas, { qr }), nota = nota10(n);
+      if (!melhor || nota > melhor.nota) melhor = { linhas, n, nota };
+      if (perfeita(n) || tarde() || confianca(linhas) < 50) break;
+    }
+    return melhor;
+  };
   const limpa = tela(c.width, c.height), x = limpa.getContext('2d', { willReadFrequently: true });
   x.drawImage(c, 0, 0);
   const d = x.getImageData(0, 0, c.width, c.height);
   limpar(d); x.putImageData(d, 0, 0);
-  let linhas = await reconhecer(limpa), melhor = lerNota(linhas, { qr });
-  // saiu pouco: tenta a foto como veio e, se ela estiver deitada, de pé
-  const pouco = () => !melhor.leu || (!melhor.itens.length && !melhor.total);
-  if (pouco()) {
-    for (const outra of [() => c, () => girada(limpa, 1), () => girada(limpa, -1)]) {
-      const fonte = outra(), l2 = await reconhecer(fonte), n2 = lerNota(l2, { qr });
-      if (fonte !== c) soltar(fonte);
-      if (nota10(n2) > nota10(melhor)) { melhor = n2; linhas = l2; }
-      if (!pouco()) break;
-    }
+  const jeitos = [() => limpa, () => girada(limpa, 1), () => girada(limpa, -1), () => c];
+  let melhor = null;
+  // saiu pouco: tenta virar a foto e, por fim, como ela veio
+  for (const jeito of jeitos) {
+    const fonte = jeito(), r = await reconhecer(fonte);
+    if (fonte !== c && fonte !== limpa) soltar(fonte);
+    if (!melhor || r.nota > melhor.nota) melhor = r;
+    if (melhor.n.leu && (melhor.n.itens.length || melhor.n.total)) break;
+    if (tarde()) break;
   }
   soltar(limpa);
-  return linhas;
+  return melhor.linhas;
 }
 
 /** As palavras de uma página do PDF viram linhas: mesma altura, mesma linha. */
@@ -138,11 +157,37 @@ export function linhasDoPdf(palavras) {
     const l = linhas.find((k) => Math.abs(k.y - p.y) <= Math.max(2, (p.h || 8) * 0.45));
     if (l) l.p.push(p); else linhas.push({ y: p.y, p: [p] });
   }
-  return linhas.map(({ p }) => {
-    p.sort((a, b) => a.x - b.x);
-    let t = '', fim = null;
-    for (const k of p) { t += (fim !== null && k.x - fim > (k.h || 8) * 0.12 ? ' ' : '') + k.t; fim = k.x + k.w; }
-    return { t: t.trim(), conf: 100 };
+  return juntarCelulas(linhas).map((p) => ({ t: emTexto(p), conf: 100 }));
+}
+
+/** As palavras de uma linha, com espaço só onde há espaço no papel. */
+function emTexto(p) {
+  let t = '', fim = null;
+  for (const k of p) { t += (fim !== null && (k.x - fim > (k.h || 8) * 0.12 || k.x < fim - (k.h || 8)) ? ' ' : '') + k.t; fim = k.x + k.w; }
+  return t.trim();
+}
+
+/**
+ * Na página da Fazenda o nome do item quebra dentro da célula, acima e abaixo da linha da conta
+ * ("PICADINHO DE", "4 463 3,0000 UN X 78,00 234,00", "FILET MIGNON"). Linhas coladas com uma conta
+ * só no meio são uma célula: o nome volta inteiro para o lugar dele.
+ */
+function juntarCelulas(linhas) {
+  const conta = (l) => /\d,\d{2,4}(?!\d).*\d,\d{2}$/.test(emTexto(l.p)), valor = (l) => /\d,\d{2}(?!\d)/.test(emTexto(l.p));
+  linhas.sort((a, b) => a.y - b.y).forEach((l) => l.p.sort((a, b) => a.x - b.x));
+  const titulos = /^#|^\(?VL\b|^R\$|\bQTD\b/i; // o cabeçalho da tabela não faz parte de nenhum item
+  const grupos = [];
+  for (const l of linhas) {
+    const ant = grupos.at(-1)?.at(-1);
+    if (ant && !titulos.test(emTexto(ant.p)) && !titulos.test(emTexto(l.p)) && l.y - ant.y <= (l.p[0].h || 8) * 1.3) grupos.at(-1).push(l); else grupos.push([l]);
+  }
+  return grupos.flatMap((g) => {
+    const contas = g.filter(conta), resto = g.filter((l) => !conta(l));
+    if (contas.length !== 1 || !resto.length || resto.some(valor)) return g.map((l) => l.p);
+    const de = Math.min(...resto.map((l) => l.p[0].x)), ate = Math.max(...resto.map((l) => l.p.at(-1).x + l.p.at(-1).w));
+    const c = contas[0].p, esq = c.filter((k) => k.x < de - 2), dir = c.filter((k) => k.x > ate), meio = c.filter((k) => !esq.includes(k) && !dir.includes(k));
+    if (!esq.length || !dir.length) return g.map((l) => l.p);
+    return [[...esq, ...g.flatMap((l) => (l === contas[0] ? meio : l.p)), ...dir]];
   });
 }
 
@@ -176,12 +221,15 @@ export async function lerArquivosDaNota(arquivos, { aoAndar = () => {} } = {}) {
         let paginas;
         try { paginas = await abrirPdf(bytes); } catch (e) { throw ERRO(/senha/.test(e.message) ? 'senha' : e.message === 'rede' ? 'rede' : 'formato'); }
         const texto = paginas.slice(0, 5).flatMap(linhasDoPdf);
-        if (texto.reduce((s, l) => s + l.t.length, 0) > 60) linhas.push(...texto);
+        const temTexto = texto.reduce((s, l) => s + l.t.length, 0) > 60, pelo = lerNota(texto);
+        if (temTexto && fecha(pelo)) linhas.push(...texto);
         else {
-          // PDF que é só uma foto do papel: lê como foto
+          // PDF que é só uma foto do papel, ou com o texto embaralhado: lê como foto
           const telas = await paginasComoImagem(bytes, { ate: 3, lado: LADO });
           partes += telas.length - 1;
-          for (const c of telas) { qr ||= await acharQr(c); linhas.push(...await lerTela(c, qr)); soltar(c); feitas++; }
+          const vistas = [];
+          for (const c of telas) { qr ||= await acharQr(c); vistas.push(...await lerTela(c, qr)); soltar(c); feitas++; }
+          linhas.push(...(temTexto && nota10(pelo) >= nota10(lerNota(vistas, { qr })) ? texto : vistas));
           continue;
         }
       } else {

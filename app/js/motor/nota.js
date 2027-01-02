@@ -10,12 +10,13 @@ import { paraNumero } from './dinheiro.js';
 const cent = (n) => Math.round((Number(n) || 0) * 100);
 const V = '\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d+[.,]\\d{2}'; // 1.234,56 · 12,90 · 12.90
 const Q = '\\d+(?:[.,]\\d{1,4})?';
-const UN = 'UNID(?:ADE)?|UND|UNI|UN|UM|U|KG|KL|K6|G|GR|PCT|PC|PÇ|CX|LT|L|ML|MT|M2|M|FD|BD|BJ|DZ|GF|GL|PT|SC|RL|PAR|PR|CJ|KIT|VD|TB|EA|CT|CJT|JG|MC|SV|POR';
+const UN = 'UNID(?:ADE)?|UND|UNI|UN|UM|U|KG|KL|K6|G|GR|PCT|PC|PÇ|CX|LT|L|ML|MT|M2|M|FD|BD|BJ|DZ|GF|GL|PT|SC|RL|PAR|PR|CJ|KIT|VD|TB|EA|CT|CJT|JG|MC|SV|POR|BT|SH|RO|RS|FR|TU|EV|AM|HR|DS|PÇS|PCS';
 const re = (t, f = 'i') => new RegExp(t, f);
 
 /** Letras e números que o leitor confunde, só dentro de pedaços que são número; e "3 , 49" vira "3,49". */
 export function arrumarLinha(t) {
-  return String(t || '').replace(/[|¦]/g, ' ').replace(/[–—−]/g, '-').replace(/[“”„]/g, '"').replace(/×/g, 'x')
+  return String(t || '').replace(/(\s{3,}\d{1,4}) (\d{2})\s*$/, '$1,$2') // vírgula apagada na coluna do preço
+    .replace(/[|¦]/g, ' ').replace(/[–—−]/g, '-').replace(/[“”„]/g, '"').replace(/×/g, 'x')
     .replace(/(\d)\s*([,])\s+(\d{2})(?!\d)/g, '$1$2$3').replace(/(\d)\s+([,])(\d{2})(?!\d)/g, '$1$2$3')
     .replace(/(?<![\p{L}\d])[\dOoQlIS]{1,4}[,.][\dOoQlISB]{2}(?![\p{L}\d])/gu, (x) => (/\d/.test(x) ? x.replace(/[OoQ]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5').replace(/B/g, '8') : x))
     .replace(/R\s?[$S8]\s?(?=\d)/g, 'R$ ').replace(/\s+/g, ' ').trim();
@@ -63,12 +64,12 @@ export function lerQr(texto) {
 
 // ---------- Cabeçalho ----------
 
-const NAO_E_LOJA = /cnpj|cpf|\bie\b|insc|danfe|nfc-?e|nf-?e\b|documento|auxiliar|cupom|extrato|fiscal|\brua\b|\bav\b|avenida|rodovia|\bcep\b|telefone|\bfone\b|\btel\b|consumidor|bem.?vindo|volte sempre|via (?:do )?(?:cliente|estabelecimento)|pedido|mesa\b|comanda|emissao|\bdata\b|recibo|www\.|http|@|nao (?:e|tem) |\bitem\b|descri|codigo|^\W*$|recebemos|operador|caixa\b|^sat\b|homologa|visa|mastercard|\belo\b|credito|debito/;
+const NAO_E_LOJA = /cnpj|cpf|\bie\b|insc|danfe|nfc-?e|nf-?e\b|documento|auxiliar|cupom|extrato|fiscal|\brua\b|\bav\b|avenida|rodovia|\bcep\b|telefone|\bfone\b|\btel\b|consumidor|bem.?vindo|volte sempre|via (?:do )?(?:cliente|estabelecimento)|pedido|mesa\b|comanda|emissao|\bdata\b|recibo|www\.|http|@|nao (?:e|tem) |\bitem\b|descri|codigo|^\W*$|recebemos|operador|caixa\b|^sat\b|homologa|visa|mastercard|\belo\b|credito|debito|secretaria|governo|consulta|eletronic|\bendereco\b|\bbairro\b|scanner|protocolo|autorizacao|^dados |^emitente|^numero/;
 const titulo = (t) => t.toLocaleLowerCase('pt-BR').replace(/(^|[\s/&.-])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('pt-BR')).replace(/ (De|Da|Do|Das|Dos|E|Com|Para|Em)(?= )/g, (x) => x.toLowerCase());
 
 export function limparLoja(t) {
-  const s = String(t || '').replace(/^[^\p{L}\d]+|[^\p{L}\d.)]+$/gu, '').replace(/\b(?:CNPJ|CPF)\b.*$/i, '')
-    .replace(/[\s,.-]*\b(?:LTDA|EIRELI|EPP|ME|MEI|S\s?[./]\s?A\.?|S\.A\.?|CIA)\b\.?(?:\s*[-.]?\s*(?:ME|EPP))?\.?/gi, '').replace(/\s{2,}/g, ' ').trim();
+  const s = String(t || '').replace(/^(?:\p{L}{1,2}\)|[^\p{L}\d])+|[^\p{L}\d.)]+$/gu, '').replace(/\b(?:CNPJ|CPF)\b.*$/i, '')
+    .replace(/[\s,.-]*\b(?:LTDA|EIRELI|EPP|ME|MEI|S\s?[./]\s?A\.?|S\.A\.?|SA(?=\s*$)|LT(?=\s*$)|CIA)\b\.?(?:\s*[-.]?\s*(?:ME|EPP))?\.?/gi, '').replace(/\s{2,}/g, ' ').trim();
   return s === s.toUpperCase() ? titulo(s) : s;
 }
 
@@ -77,6 +78,10 @@ function acharLoja(linhas, ateItem) {
     const m = l.t.match(/recebemos de\s+(.+?)\s+os?\s+produtos/i);
     if (m) return { nome: limparLoja(m[1]), conf: l.conf };
   }
+  // a página da Fazenda diz com todas as letras: o bloco do emitente vem antes do do consumidor
+  const fim = linhas.findIndex((l) => /^destinat/.test(simples(l.t)));
+  const dito = linhas.slice(0, fim < 0 ? 0 : fim).map((l) => l.t.match(/^Nome(?: Fantasia| \/ Raz[ãa]o Social):\s*(.{3,})$/i)?.[1]).filter((x) => x && !/^(?:n[ãa]o informado|x+)$/i.test(x));
+  if (dito.length) return { nome: limparLoja(dito.at(-1)), conf: 100 };
   const topo = linhas.slice(0, Math.min(linhas.length, ateItem > 0 ? ateItem : 12, 14));
   const serve = (l) => letras(l.t) >= 3 && letras(l.t) > l.t.replace(/\s/g, '').length * 0.55 && !NAO_E_LOJA.test(simples(l.t));
   const iCnpj = topo.findIndex((l) => /cnpj|\d{2}\.\d{3}\.\d{3}\/\d{4}/i.test(l.t));
@@ -95,8 +100,13 @@ function acharData(linhas, hoje) {
       if (!d || d > limite || d.getFullYear() < hoje.getFullYear() - 6) continue;
       const s = simples(l.t);
       const hora = m[4] && Number(m[4]) < 24 && Number(m[5]) < 60 ? `${m[4]}:${m[5]}` : '';
-      achadas.push({ data, hora, conf: l.conf, peso: (/emiss|emitid|autoriza/.test(s) ? 3 : 0) + (hora ? 2 : 0) - (/valid|vencim|garantia|fabric|\blei\b|nasc/.test(s) ? 6 : 0) });
+      achadas.push({ data, hora, conf: l.conf, peso: (/emiss|emitid|autoriza/.test(s) ? 3 : 0) + (hora ? 2 : 0) - (/valid|vencim|garantia|fabric|\blei\b|nasc/.test(s) ? 6 : 0) - (/^data ?\/ ?hora ?:/.test(s) ? 1 : 0) });
     }
+  }
+  // 2024-06-25 14:47:50, na página da Fazenda
+  for (const l of linhas) for (const m of l.t.matchAll(/(?<!\d)(20\d{2})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/g)) {
+    const data = lerData(`${m[3]}/${m[2]}/${m[1]}`), d = lerDataBR(data);
+    if (d && d <= limite) achadas.push({ data, hora: m[4], conf: l.conf, peso: /emiss/.test(simples(l.t)) ? 6 : 2 });
   }
   achadas.sort((a, b) => b.peso - a.peso);
   return achadas[0]?.peso > -4 ? achadas[0] : null;
@@ -105,10 +115,11 @@ function acharData(linhas, hoje) {
 function acharPagamento(linhas) {
   const t = linhas.map((l) => simples(l.t)).join('\n');
   const final = t.match(/(?:\*{2,}|x{4,}|final|•{2,})[\s*x.-]*(\d{4})(?!\d)/)?.[1] || '';
-  const forma = /\bpix\b/.test(t) ? 'pix'
-    : /(?:cartao|cart\.?) (?:de )?debito|\bdebito(?: a vista)?\b(?!.*automatico)/.test(t) ? 'debito'
-      : /(?:cartao|cart\.?) (?:de )?credito|\bcredito(?: a vista)?\b(?! (?:de icms|presumido|tribut))/.test(t) ? 'credito'
-        : /\bdinheiro\b/.test(t) ? 'dinheiro' : '';
+  const JEITOS = [['pix', /\bpix\b/], ['debito', /(?:cartao|cart\.?) (?:de )?debito|^\W*debito(?: a vista)?\b(?!.*automatico)/m],
+    ['credito', /(?:cartao|cart\.?) (?:de )?credito|^\W*credito(?: a vista)?\b(?! (?:de icms|presumido|tribut))/m], ['dinheiro', /\b[dbo]inheir[o0]\b/]];
+  // pago com mais de uma forma: nenhuma delas é "a" forma
+  const comValor = JEITOS.filter(([, j]) => linhas.some((l) => j.test(simples(l.t)) && ultimoValor(l.t) > 0));
+  const forma = comValor.length > 1 ? '' : (comValor[0] || JEITOS.find(([, j]) => j.test(t)))?.[0] || '';
   return { forma, final };
 }
 
@@ -117,7 +128,8 @@ function acharPagamento(linhas) {
 const TRIBUTO = /tribut|ibpt|\blei 12|icms|\bpis\b|cofins|\biss\b|\bipi\b|imposto|\bibs\b|\bcbs\b|base de calc/;
 const DESC_ITEM = /^(?:\W*(?:\d{1,3}\s+)?)(?:desc(?:onto)?s?\b)/;
 
-function acharTotais(linhas, aPartir) {
+/** `aPartir`: a primeira linha depois dos itens; `taxas`: a primeira depois do último item lido. */
+function acharTotais(linhas, aPartir, taxas = aPartir) {
   const r = { total: null, bruto: null, desconto: 0, acrescimo: 0, troco: 0, pago: null, conf: 0, linha: -1 };
   let peso = 0;
   linhas.forEach((l, i) => {
@@ -133,7 +145,7 @@ function acharTotais(linhas, aPartir) {
     if (/troco/.test(s)) r.troco = v;
     else if (/qtd|quantidade|itens|volumes/.test(s) && !/r\$|valor/.test(s)) return;
     else if (/a pagar|total da nota|total pago|total geral|total da (?:compra|conta)|valor da (?:compra|venda|nota)|total com servico/.test(s)) por(4);
-    else if (/descont/.test(s)) { if (i >= aPartir && !/total (?:bruto|liquido)/.test(s)) r.desconto = Math.max(r.desconto, v); else if (/liquido/.test(s)) por(3); } else if (/acresc|servico|gorjeta|entrega|frete/.test(s) && !/produtos|total dos servicos/.test(s)) { if (i >= aPartir) r.acrescimo = Math.max(r.acrescimo, v); } else if (/sub ?-?total|total bruto|total dos? (?:produtos|itens)|valor dos produtos/.test(s)) { r.bruto = v; if (peso < 1) por(1); } else if (/valor total|total r?\$|^\W*total\b|total$/.test(s)) por(3);
+    else if (/descont/.test(s)) { if (i >= aPartir && !/total (?:bruto|liquido)/.test(s)) r.desconto = Math.max(r.desconto, v); else if (/liquido/.test(s)) por(3); } else if (/acresc|servico|gorjeta|entrega|frete/.test(s) && !/produtos|total dos servicos/.test(s)) { if (i >= taxas) r.acrescimo = Math.max(r.acrescimo, v); } else if (/sub ?-?total|total bruto|total dos? (?:produtos|itens)|valor dos produtos/.test(s)) { r.bruto = v; if (peso < 1) por(1); } else if (/valor total|total r?\$|^\W*total\b|total$/.test(s)) por(3);
     else if (/valor pago/.test(s)) r.pago = v;
   });
   return r;
@@ -144,17 +156,18 @@ function acharTotais(linhas, aPartir) {
 const CABECA = /(?:^|\b)(?:item|cod\w*|#)\b.*\b(?:desc\w*|produto)|\bdesc(?:ricao|r)?\b.*\b(?:qtd\w*|vl|valor|unit|total|preco)|\bqtd\w*\b.*\b(?:un\w*|vl|valor|preco)\b.*\b(?:total|vl|valor)|^produto\b.*(?:total|valor)/;
 const FIM = /^\W*(?:qtd\.?e?|quantidade)\.? (?:total|de itens)|^\W*(?:valor )?(?:sub ?-?)?total\b|total (?:bruto|geral|de itens|da nota|dos produtos|r\$)|valor a pagar|forma (?:de )?pagamento|^\W*(?:valor )?total\b|calculo do iss|dados adicionais/;
 const NAO_E_ITEM = /^\W*(?:valor|vl|total|cartao|credito|debito|pix|dinheiro|troco|voucher|vale|saldo|parcela|aprovad|aut|nsu|doc|visa|master|elo)\b/;
-const LIXO = /cnpj|cpf|consumidor|inscr|danfe|documento auxiliar|protocolo|chave de acesso|consulte|www|http|tributos|^\W*(?:item|cod)\b|operador|\bcaixa\b:|mesa\b|comanda|garcom|atendente|pessoas|permanencia|\bvia\b (?:cliente|loja)/;
+const TAXA = /^\W*(?:(?:valor d[aoe] )?(?:taxa (?:de )?(?:servico|entrega)|frete|gorjeta|acrescimo)\b|(?:servico|entrega)\W*(?:\(?\d{1,2} ?%\)?\W*)?(?:r\$\s*)?\d)/;
+const LIXO = /rateio de|comete crime|criado no scanner|cnpj|cpf|consumidor|inscr|danfe|documento auxiliar|protocolo|chave de acesso|consulte|www|http|tributos|^\W*(?:item|cod)\b|operador|\bcaixa\b:|mesa\b|comanda|garcom|atendente|pessoas|permanencia|\bvia\b (?:cliente|loja)/;
 
 const limparNome = (t) => semNumeros(t.replace(/^[^\p{L}\d]+/u, '')
   .replace(/^(?:0\d{1,2}\s+\d{1,14}|(?:\d{1,3}\s+)?\d{4,14})\s+(?=.*\p{L}{2})/u, '') // nº do item e código
-  .replace(/^0\d{1,2}\s+(?=\p{L})/u, '')
+  .replace(/^(?:0\d{1,2}|[0Oon]{2}[\dIl])\s+(?=\p{L}{3})/u, '')
   .replace(/^#?\d{1,3}\s*[-.)]\s+/u, '').replace(/\(c[oó]d(?:igo)?\.?:?\s*[\w.-]+\s*\)/i, '')
-  .replace(/\s+V(?:l|alor)\.? ?Total$/i, '').replace(/\s+(?:F|T|I|N|S|ST)\d{0,2}(?:\s*T?\d{1,2}[.,]\d{2}%)?$/u, '') // letra do imposto
+  .replace(/\s+V(?:[lI1]|alor)\.? ?Total\s*$/i, '').replace(/\s+(?:F|T|I|N|S|ST)\d{0,2}(?:\s*T?\d{1,2}[.,]\d{2}%)?$/u, '') // letra do imposto
   .replace(/[\s.:;,_*=-]+$/u, '').replace(/\s{2,}/g, ' ')).trim().slice(0, 80);
 
-const nomeDoItem = (t, temConta = false) => { const n = limparNome(temConta ? t.replace(/^\s*\d{1,3}\s+(?=\p{L}{3})/u, '') : t); return n && n === n.toUpperCase() ? n[0] + n.slice(1).toLocaleLowerCase('pt-BR') : n; };
-const num = (t) => { const s = String(t).replace(/^(\d+)\.(\d{3,4})$/, '$1,$2'); return lerValor(s); }; // quantidade: 1.236 é 1,236 kg
+const nomeDoItem = (t, temConta = false, vez = 0) => { if (temConta && vez) t = t.replace(new RegExp(`^\\s*0{0,2}${vez}\\s+(?:[a-z]?\\d{1,14}\\s+)?(?=\\S*\\p{L})`, 'iu'), ''); if (temConta) t = t.replace(/^\s*(?=\S*\d)(?:[\dOoIlncC()]{2,14}\s+){1,2}(?=\p{L}{4})/u, ''); const n = limparNome(temConta ? t.replace(/^\s*\d{1,3}\s+(?=\p{L}{3})/u, '') : t); return n && n === n.toUpperCase() ? n[0] + n.slice(1).toLocaleLowerCase('pt-BR') : n; };
+const num = (t) => lerValor(String(t).replace(/^(\d+)\.(\d{3,4})$/, '$1,$2').replace(/^(\d{1,2})0000$/, '$1')); // quantidade: 1.236 é 1,236 kg
 
 /** Cada jeito de escrever a linha do item; devolve { antes, qtd, un, preco, valor } ou null. */
 function contaDoItem(t) {
@@ -164,7 +177,7 @@ function contaDoItem(t) {
     // 2 UN x 9,99 (3,10) 19,98 · 1,236 KG X 6,98 8,63 · 2 x 7,50 = 15,00
     re(`^(?<a>.*?)(?<![\\d.,])(?<q>${Q})\\s*(?<u>${UN})?\\.?\\s*[xX*]\\s*(?:R\\$\\s*)?(?<p>${P})${extra}(?:\\s*[=:]?\\s*(?:R\\$\\s*)?(?<v>${V}))?${extra}\\s*\\S{0,3}$`),
     // site da Fazenda: Qtde.:2 UN: UN Vl. Unit.: 3,49 Vl. Total 6,98
-    re(`^(?<a>.*?)Qtde?\\.?\\s*:?\\s*(?<q>${Q})\\s*UN\\s*:?\\s*(?<u>${UN})?\\s*V(?:l|alor)\\.?\\s*Unit\\.?\\s*:?\\s*(?:R\\$\\s*)?(?<p>${P})(?:.*?(?<v>${V}))?\\s*$`),
+    re(`^(?<a>.*?)[QR][a-z]{1,4}\\.?\\s*:\\s*(?<q>${Q})(?:\\s0000)?[\\s(]*UN\\s*:?\\s*(?<u>${UN})?\\s*V(?:[lI1]|alor)\\.?\\s*Unit\\.?\\s*:?\\s*(?:R\\$\\s*)?(?<p>\\d+(?:[.,]\\d{1,4})?)(?:\\s.*?(?<v>${V}))?\\s*$`),
     // 2 UN 9,99 19,98
     re(`^(?<a>.*?)(?<![\\d.,])(?<q>${Q})\\s*(?<u>${UN})\\.?\\s+(?:R\\$\\s*)?(?<p>${P})\\s+(?:R\\$\\s*)?(?<v>${V})\\s*\\S{0,3}$`),
   ];
@@ -172,6 +185,9 @@ function contaDoItem(t) {
     const g = t.match(j)?.groups;
     if (g) return { antes: g.a, qtd: num(g.q), un: (g.u || '').toUpperCase().replace('K6', 'KG').replace(/^(?:UNID\w*|UND|UNI|UM|U)$/, 'UN'), preco: lerValor(g.p), valor: g.v ? lerValor(g.v) : null };
   }
+  // a quantidade se perdeu na leitura (UN X 32,90 65,80): o total diz qual era
+  const s = t.match(re(`^\\W*(?<u>${UN})\\s*[xX*]\\s*(?:R\\$\\s*)?(?<p>${P})(?:\\s+(?:R\\$\\s*)?(?<v>${V}))?\\s*\\S{0,3}$`))?.groups;
+  if (s) { const p = lerValor(s.p), v = s.v ? lerValor(s.v) : null, q = v && p ? Math.round((v / p) * 1000) / 1000 : 1; return { antes: '', qtd: q, un: s.u.toUpperCase(), preco: p, valor: v, duvida: !v || !Number.isInteger(q) }; }
   // COCA ZERO 2 7,50 15,00: só vale se a conta fechar
   const g = t.match(re(`^(?<a>.*\\p{L}.*?)\\s+(?<q>${Q})\\s+(?:R\\$\\s*)?(?<p>${P})\\s+(?:R\\$\\s*)?(?<v>${V})\\s*\\S{0,3}$`, 'iu'))?.groups;
   if (g) { const [q, p, v] = [num(g.q), lerValor(g.p), lerValor(g.v)]; if (Math.abs(cent(q * p) - cent(v)) <= 1) return { antes: g.a, qtd: q, un: '', preco: p, valor: v }; }
@@ -180,11 +196,18 @@ function contaDoItem(t) {
 
 /** Linha da tabela da NF-e: código, descrição, NCM, CST, CFOP, unidade, quantidade, unitário, total e impostos. */
 function itemDaNfe(t) {
-  const g = t.match(re(`^(?:(?<c>\\S*\\d\\S*)\\s+)?(?<d>.*?\\p{L}.*?)\\s+(?:\\d{8}|\\d{4}\\.\\d{2}\\.\\d{2})\\s+(?:\\d\\s?)?\\d{2,3}\\s+\\d[.,]?\\d{3}\\s+(?<u>\\p{L}{1,6}\\d?)\\s+(?<q>[\\d.,]+)\\s+(?<p>[\\d.,]+)\\s+(?<v>[\\d.,]+)`, 'iu'))?.groups;
+  const g = t.match(re(`^(?:(?<c>\\S*\\d\\S*)\\s+)?(?<d>.*?\\p{L}.*?)\\s+(?:\\d{8}|\\d{4}\\.\\d{2}\\.\\d{2})\\s+(?:(?:\\d\\s?)?\\d{2,3}\\s+)?\\d[.,]?\\d{3}\\s+(?<u>\\p{L}{1,6}\\d?)\\s+(?<q>[\\d.,]+)\\s+(?<p>[\\d.,]+)\\s+(?<v>[\\d.,]+)`, 'iu'))?.groups;
   if (!g) return null;
   const casas = (x) => Number(x.replace(/[.,](?=.*[.,])/g, '').replace(',', '.'));
   return { nome: nomeDoItem(g.d), qtd: casas(g.q), un: g.u.toUpperCase(), preco: casas(g.p), valor: lerValor(g.v) };
 }
+
+/** O posto escreve "44,5110 L" numa linha e "4,2700 190,06" na outra: viram uma só. */
+const juntarConta = (linhas) => linhas.reduce((feitas, l) => {
+  const a = feitas.at(-1), q = a?.t.match(re(`^(.*?)(?<![\\d.,])(${Q})\\s*(${UN})\\s*[xX]?$`));
+  if (q && /^\W*\d+[.,]\d{2,4}\s+\d[\d.]*,\d{2}\W*$/.test(l.t)) feitas[feitas.length - 1] = { t: `${a.t} ${l.t}`, conf: Math.min(a.conf, l.conf) }; else feitas.push(l);
+  return feitas;
+}, []);
 
 function acharItens(linhas) {
   const cab = linhas.findIndex((l) => CABECA.test(simples(l.t)));
@@ -194,11 +217,13 @@ function acharItens(linhas) {
   if (semCabeca) de = 1;
   const itens = [];
   let solto = null; // descrição à espera da linha com a conta
-  let nfe = false, i = de;
+  let nfe = false, i = de, ultimo = -1;
   const por = (x, conf) => {
+    if (/^(?:gorjeta|taxa de)/.test(simples(x.nome)) && x.preco === 1) Object.assign(x, { qtd: 1, preco: x.valor }); // 44,07 x 1,00
     const valor = x.valor ?? null;
     const fecha = x.qtd && x.preco && valor !== null ? Math.abs(cent(x.qtd * x.preco) - cent(valor)) <= Math.max(1, Math.ceil(x.qtd * 0.6)) : true;
-    itens.push({ nome: x.nome, qtd: x.qtd || 1, un: x.un || '', preco: x.preco ?? (valor !== null ? Math.round((valor / (x.qtd || 1)) * 100) / 100 : null), valor, duvida: conf < 70 || !fecha || valor === null || letras(x.nome) < 3 });
+    ultimo = i;
+    itens.push({ nome: x.nome, qtd: x.qtd || 1, un: x.un || '', preco: x.preco ?? (valor !== null ? Math.round((valor / (x.qtd || 1)) * 100) / 100 : null), valor, duvida: !!x.duvida || conf < 70 || !fecha || valor === null || letras(x.nome) < 3 });
     solto = null;
   };
   for (; i < linhas.length; i++) {
@@ -218,14 +243,17 @@ function acharItens(linhas) {
       if (ant?.valor && v && v < ant.valor) { ant.valor = Math.round((ant.valor - v) * 100) / 100; ant.desconto = Math.round(((ant.desconto || 0) + v) * 100) / 100; }
       solto = null; continue;
     }
-    if (LIXO.test(s)) { solto = null; continue; }
+    if (LIXO.test(s) || (TAXA.test(s) && ultimoValor(t) !== null)) { solto = null; continue; }
     const c = contaDoItem(t);
     if (c) {
-      const nome = nomeDoItem(c.antes, true);
+      const nome = nomeDoItem(c.antes, true, itens.length + 1);
       const usa = letras(nome) >= 3 ? nome : solto ? nomeDoItem(solto.t, true) : nome;
       // o valor pode ter ficado sozinho na linha de baixo
       if (c.valor === null && linhas[i + 1] && letras(linhas[i + 1].t) < 3 && !contaDoItem(linhas[i + 1].t)) { const v = ultimoValor(linhas[i + 1].t); if (v !== null) { c.valor = v; i++; } }
       if (!usa && !itens.length && !solto) continue;
+      // o nome quebrou em duas linhas e o valor foi com a primeira: é o mesmo item
+      const ant = itens.at(-1);
+      if (c.valor === null && ant?.valor && ant.qtd === 1 && !ant.un && cent(c.qtd * c.preco) === cent(ant.valor)) { Object.assign(ant, { nome: `${ant.nome} ${nomeDoItem(c.antes, true, itens.length).toLocaleLowerCase('pt-BR')}`.trim().slice(0, 80), qtd: c.qtd, un: c.un, preco: c.preco, duvida: conf < 70 }); continue; }
       por({ ...c, nome: usa }, Math.min(conf, letras(nome) >= 3 ? 100 : solto?.conf ?? 0));
       continue;
     }
@@ -246,10 +274,13 @@ function acharItens(linhas) {
       solto = solto && !/^\d{1,3}\s/.test(t) && solto.t.length < 50 ? { t: `${solto.t} ${t}`, conf: Math.min(solto.conf, conf) } : { t, conf };
     } else if (v !== null && solto) por({ nome: nomeDoItem(solto.t), qtd: 1, valor: v }, Math.min(conf, solto.conf));
   }
-  return { itens: itens.filter((x) => x.nome || x.valor !== null), de: semCabeca ? -1 : cab >= 0 ? cab : de, ate: itens.length ? i : 0 };
+  return { itens: itens.filter((x) => (x.nome || x.valor !== null) && !(x.duvida && !x.valor && x.valor !== null)), de: semCabeca ? -1 : cab >= 0 ? cab : de, ate: itens.length ? i : 0, depois: ultimo + 1 };
 }
 
 // ---------- A nota inteira ----------
+
+/** O cabeçalho e o rodapé que o navegador põe na página impressa: a data ali é a da impressão. */
+const DO_NAVEGADOR = /^\d{2}\/\d{2}\/\d{4},? ?\d{2}:\d{2} .*(?:secretaria|fazenda|about:blank|consulta|https?:)|^(?:about:blank|https?:\/\/\S+) \d+\/\d+$/i;
 
 /**
  * `linhas`: [{ t, conf }] (ou textos), de cima para baixo. `qr`: o texto do QR Code, se foi achado.
@@ -257,10 +288,10 @@ function acharItens(linhas) {
  * `leu` é false quando não deu para aproveitar nada.
  */
 export function lerNota(linhas, { qr = '', hoje = new Date() } = {}) {
-  const ls = linhas.map((l) => (typeof l === 'string' ? { t: l, conf: 100 } : l)).map((l) => ({ t: arrumarLinha(l.t), conf: l.conf ?? 100 })).filter((l) => l.t);
+  const ls = juntarConta(linhas.map((l) => (typeof l === 'string' ? { t: l, conf: 100 } : l)).map((l) => ({ t: arrumarLinha(l.t), conf: l.conf ?? 100 })).filter((l) => l.t && !DO_NAVEGADOR.test(l.t)));
   const doQr = qr ? lerQr(qr) : null;
-  const { itens, de, ate } = acharItens(ls);
-  const tot = acharTotais(ls, ate);
+  const { itens, de, ate, depois } = acharItens(ls);
+  const tot = acharTotais(ls, ate, depois);
   // campos do quadro de impostos da NF-e: os valores ficam na linha de baixo, na mesma ordem
   const iNota = ls.findIndex((l) => /total da nota/.test(simples(l.t)));
   if (iNota >= 0 && ultimoValor(ls[iNota].t) === null && ls[iNota + 1]) {
@@ -282,13 +313,17 @@ export function lerNota(linhas, { qr = '', hoje = new Date() } = {}) {
   if (total === null && tot.pago !== null) total = tot.pago - (tot.troco || 0);
   // comprovante de maquininha: um valor só, sem a palavra total
   if (total === null && !itens.length) { const l = ls.find((x) => /valor|r\$/.test(simples(x.t)) && ultimoValor(x.t)); if (l) { total = ultimoValor(l.t); tot.conf = l.conf; } }
+  // o que foi pago no cartão ou no Pix confere o total; sem o total, vale ele, para a pessoa conferir
+  const noCartao = ls.slice(ate).filter((l) => /^\W*(?:cartao|pix|debito|credito)\b/.test(simples(l.t))).map((l) => ultimoValor(l.t)).filter((v) => v > 0);
+  let duvidoso = false;
+  if (noCartao.length === 1) { duvidoso = total === null || cent(total) !== cent(noCartao[0]); total ??= noCartao[0]; }
   const totalDoQr = doQr?.total ?? null;
   const data = doQr?.data || quando?.data || '';
   return {
     loja: loja.nome, data, hora: doQr?.hora || quando?.hora || '', itens,
     total: totalDoQr ?? total, desconto: tot.desconto || 0, acrescimo: tot.acrescimo || 0, troco: tot.troco || 0,
     ...acharPagamento(ls.slice(ate)), chave,
-    duvidas: { loja: !loja.nome || loja.conf < 65, data: !data || (!doQr?.data && (quando?.conf ?? 0) < 65), total: totalDoQr === null && (total === null || tot.conf < 65) },
+    duvidas: { loja: !loja.nome || loja.conf < 65, data: !data || (!doQr?.data && (quando?.conf ?? 0) < 65), total: totalDoQr === null && (total === null || duvidoso || tot.conf < 65) },
     leu: !!(itens.length || (totalDoQr ?? total)),
   };
 }

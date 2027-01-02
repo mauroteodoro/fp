@@ -21,6 +21,9 @@
 .nota-lendo__barra { width: min(220px, 100%); height: 4px; border-radius: 4px; background: var(--campo); overflow: hidden; }
 .nota-lendo__barra i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--tinta); transition: width .25s; }
 
+.nota-licenca { display: grid; gap: 14px; padding-top: 8px; }
+.nota-licenca ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+
 .nota-ver { display: inline-flex; align-items: center; gap: 8px; justify-self: start; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
 .nota-aviso { padding: 12px 14px; border-radius: 16px; border: 1px solid var(--borda-forte); font-size: 14px; }
 .nota-aviso b { font-weight: 600; }
@@ -40,10 +43,10 @@
 .nota-item--duvida .nota-item__aviso { display: block; grid-column: 1 / -1; margin: -6px 0 8px; font-size: 12.5px; color: var(--texto-2); }
 .campo--duvida > span::after, .nota-total--duvida label > span::after { content: ' (confira)'; color: var(--atencao); }
 .nota-mais { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--borda); }
-.nota-total { display: grid; gap: 8px; padding: 14px 16px; border-radius: 20px; background: var(--campo); }
+.nota-total { display: grid; gap: 8px; padding: 14px 16px; border-radius: 20px; border: 1px solid var(--borda-forte); }
 .nota-total label { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 15px; }
 .nota-total label > div { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
-.nota-total input { width: 7ch; min-width: 130px; border: 0; background: none; color: inherit; font: inherit; font-size: 26px; font-weight: 500; text-align: right; outline: none; font-variant-numeric: tabular-nums; }
+.nota-total input { field-sizing: content; width: 7ch; min-width: 4ch; max-width: 100%; border: 0; background: none; color: inherit; font: inherit; font-size: 26px; font-weight: 500; text-align: right; outline: none; font-variant-numeric: tabular-nums; }
 .nota-total p { font-size: 13.5px; color: var(--texto-2); }
 .nota-total p.nota-difere { color: var(--texto); font-weight: 500; }
 .nota-guardar { margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
