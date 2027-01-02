@@ -52,7 +52,8 @@ const IA_FALSA = (ctx) => ctx.route('**/ia', async (r) => {
     await dizer('Lança um gasto de 500 reais, taxa de obra, casa 289T, desde o dia 20 de março de 2027 até o dia 20 de outubro de 2027, categoria Moradia');
     t.conferir(/Taxa de obra - Casa 289T/.test(await ultima()) && /20\/10\/2027, 8 vezes/.test(await ultima()), `período: ${await ultima()}`);
     t.conferir(await p2.locator('[data-campo=subcategoria]').inputValue() === '' && /Compra do imóvel/.test(await t.texto(p2, '.as-sub')), 'a subcategoria é só sugestão');
-    t.conferir(await p2.locator('[data-por][aria-pressed=true]').count() === 0 && await p2.locator('[data-confirmar]').isDisabled(), 'nada pode vir marcado');
+    // a conta sai do uso, dita como sugestão; conta a pagar não traz forma
+    t.conferir(await p2.locator('[data-por=forma][aria-pressed=true]').count() === 0 && await p2.locator('[data-por=conta][aria-pressed=true]').count() === 1 && /conta\? sugestão/.test(await ultima()), `conta pelo uso: ${await ultima()}`);
     await t.print(p2, 'periodo');
     await dizer('o valor é 600');
     t.conferir(/Trocado pelo de baixo/.test(await falas()) && /600,00/.test(await ultima()) && await p2.locator('[data-confirmar]').count() === 1, 'correção antes de confirmar');

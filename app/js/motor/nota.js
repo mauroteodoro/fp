@@ -510,7 +510,7 @@ export const itensParaGuardar = (itens = []) => itens.filter((x) => String(x.nom
   ...(x.preco ? { preco: Math.round(x.preco * 100) / 100 } : {}), valor: cent(x.valor) / 100,
 }));
 
-/** A nota conferida vira o rascunho que o formulário já sabe receber. A forma e o cartão só entram se a pessoa tocou neles. */
+/** A nota conferida vira o rascunho que o formulário já sabe receber. A forma e o cartão são os escritos na nota; o que ela não diz sai do uso da pessoa. */
 export function rascunhoDaNota(dados, nota, { forma = '', cartaoId = '', hoje = new Date() } = {}) {
   const nomes = nota.itens.map((x) => x.nome).join(' ');
   const base = rascunho(dados, { descricao: nota.loja || (nota.itens.length === 1 ? nota.itens[0].nome : 'Compra'), valor: nota.total, data: nota.data || undefined, forma, cartaoId, loja: nota.loja }, '', hoje);

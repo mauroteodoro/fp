@@ -176,7 +176,7 @@ test('guardar, buscar pelo item, avisar repetida e não perder ao editar', () =>
   const dados = { contas: [{ id: 'c1', nome: 'Conta' }], cartoes: [], lancamentos: [], brutos: { raiz: {} }, perfil: {} };
   const nota = { loja: 'Supermercado Exemplo', data: '02/01/2027', hora: '18:42', total: 64.8, desconto: 0, acrescimo: 0, chave: CHAVE, itens: [{ nome: 'Sorvete creme', qtd: 2, un: 'UN', preco: 24.9, valor: 49.8, duvida: true }, { nome: 'Cerveja', qtd: 3, preco: 5, valor: 15 }] };
   const f = rascunhoDaNota(dados, nota, { hoje });
-  assert.equal(f.contaId, '');
+  assert.equal(f.contaId, 'c1'); // a única conta
   assert.equal(f.forma, '');
   assert.deepEqual(f.itens[0], { nome: 'Sorvete creme', qtd: 2, un: 'UN', preco: 24.9, valor: 49.8 });
   const { docs } = criarLancamento({ ...f, categoria: f.categoria || 'Alimentação', contaId: 'c1', tipo: 'A Prazo', parcelas: 2, tipoValor: 'total' });

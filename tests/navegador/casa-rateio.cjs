@@ -45,7 +45,7 @@ const { preparar } = require('./comum.cjs');
       const gravou = await pg.evaluate(() => window.__gravacoes.filter((g) => /despesas/.test(JSON.stringify(g[1] || ''))).length);
       t.conferir(gravou === 0, 'o rateio não pode criar lançamento');
       await pg.click('[data-para-extrato]'); await pg.waitForSelector('.folha [name=categoria]'); await pg.waitForTimeout(400);
-      t.conferir(await pg.locator('.folha [name=forma]:checked').count() === 0 && await pg.inputValue('.folha [name=contaId]') === '', 'mandar a parte não pode marcar conta nem forma');
+      t.conferir(await pg.locator('.folha [name=forma]:checked').count() === 0 && await pg.inputValue('.folha [name=contaId]') !== '', 'mandar a parte: a conta sai do uso e a forma, sem uso, fica por dizer');
       t.conferir(/600,00/.test(await pg.inputValue('.folha [name=valor]')), 'a minha parte');
       await t.fecharFolha(pg);
       await abrir(pg, '[data-acertar]'); await pg.click('[data-arquivar]'); await pg.waitForSelector('.folha', { state: 'detached' });

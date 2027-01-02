@@ -107,6 +107,7 @@ export function lerNotificacao(bruto, dados, quando = new Date()) {
   const f = rascunho(dados, {
     natureza: receita ? 'Receita' : 'Despesa', descricao: nome || (receita ? 'Pix recebido' : forma === 'pix' ? 'Pix enviado' : 'Compra'),
     valor: achado.valor, ...(cat || {}), contaId, forma, cartaoId: usado?.id, parcelas, data: dataBR(quando),
+    deduzir: false, // aqui se lança com um toque: o que o banco não disse, a pessoa diz
   }, '', quando);
   // nunca chutar uma conta de outro banco
   if (!contaId) Object.assign(f, { contaId: '', cartaoId: '' });
