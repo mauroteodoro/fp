@@ -12,6 +12,7 @@ import { confirmarComPin } from '../ui/bloqueio.js';
 import { semInternet } from '../ui/rede.js';
 import { nomeMes, dataBR } from '../motor/datas.js';
 import { montarRecados } from './recados.js';
+import { montarEnsino } from './ensinar.js';
 import { contarPessoas, listarPessoas, congelarPessoa, apagarPessoa } from '../dados/pessoas.js';
 
 const DIA = 864e5;
@@ -196,6 +197,7 @@ export function montarComunidade(alvo) {
     <button type="button" class="botao botao--branco com-convite" data-convidar><span class="rot">Convidar alguém</span></button>
     <button type="button" class="com-recado" data-recado><span><b>Teve um problema ou uma ideia?</b><small>Conte sem se identificar</small></span>${icone('seta', 16)}</button>
     <section class="com-controle" data-recados hidden></section>
+    <section class="com-controle" data-ensino hidden></section>
     <section class="com-controle" data-painel-uso hidden></section>
     <section class="com-controle" data-controle hidden></section>
   </section>`);
@@ -209,6 +211,9 @@ export function montarComunidade(alvo) {
     if (!lugar.hidden) return; // já abertos: eles se atualizam sozinhos
     lugar.hidden = false;
     montarRecados(lugar);
+    const ensino = raiz.querySelector('[data-ensino]');
+    ensino.hidden = false;
+    montarEnsino(ensino);
     montarUso(raiz.querySelector('[data-painel-uso]'));
   }
 
