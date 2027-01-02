@@ -42,6 +42,7 @@ import { avisoAntesDeGastar } from '../motor/cabe.js';
 import { ligarAoEvento, dataDoEvento } from '../motor/eventos.js';
 import { galeria, ligarGaleria } from '../ui/comprovantes.js';
 import { anexosDoDoc } from '../dados/anexos.js';
+import { legendaDoDocumento } from '../motor/documentos.js';
 import { botaoNota, blocoDeItens, lerNotaNaFolha, corrigirItens } from './nota.js';
 import { lerDivisaoFalada } from '../motor/divisao-falada.js';
 import { rascunhoDaNota } from '../motor/nota.js';
@@ -1235,7 +1236,9 @@ export function abrirLancamento(dados, { modo = 'saida', item = null, aoSalvar, 
     aoMudarCota(folha.corpo, () => { const form = folha.corpo.querySelector('form'); if (form) mostrarResto(form); });
     verCota().catch(() => {});
   }
-  const desenharGaleria = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; } });
+  const desenharGaleria = ligarGaleria(folha.corpo, { uid: dados.uid, obter: () => anexos, definir: (lista) => { anexos = lista; anexosMudaram = true; },
+    // com o que já foi escrito no formulário, mesmo antes de salvar
+    legenda: (a) => { const el = folha.corpo.querySelector('form')?.elements; return legendaDoDocumento(a, { descricao: el?.descricao?.value.trim(), valor: el?.valor?.value, dataLancamento: isoParaBR(el?.dataLancamento?.value) }); } });
   if (inicial) preencher(folha, inicial); // rascunho pronto para conferir
   if (rascunho) {
     const form = folha.corpo.querySelector('form');
