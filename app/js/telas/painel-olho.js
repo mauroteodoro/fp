@@ -10,6 +10,7 @@ import { listaDeCategorias } from '../dados/categorias.js';
 import { faturaDoMes, faturaAtual, contaDoCartao } from '../motor/cartoes.js';
 import { aVencer, quandoVence } from '../motor/vencimentos.js';
 import { extratoDoMes } from '../motor/extrato.js';
+import { docsDaDivisao, inteiro } from '../motor/dividir.js';
 import { lerDataBR, nomeMesCurto } from '../motor/datas.js';
 import { paraNumero } from '../motor/dinheiro.js';
 import { parcelasEmAberto } from './painel-resumo.js';
@@ -96,8 +97,10 @@ export function blocoRecentes(dados, hoje, quantas = 3) {
   const vistos = new Set();
   const lista = [0, 1, -1].flatMap((d) => { const s = mes(d); return [...s.feitos, ...s.pendentes]; })
     // no cartão, o dia que conta é o da compra; conta a pagar ainda não é gasto
+    // paga de mais de um jeito: uma linha só, com a compra inteira
+    .map((l) => (l.divisaoId ? { ...l, _valor: paraNumero(inteiro(docsDaDivisao(l, dados.lancamentos)).valor) } : l))
     .map((l) => ({ l, d: l.forma === 'credito' ? lerDataBR(l.dataLancamento || '') : l._pago ? l._data : null }))
-    .filter(({ l, d }) => d && dia(d) <= fim && !l._transferencia && !l.isTransferencia && !l.isAjuste && !vistos.has(l.id) && vistos.add(l.id))
+    .filter(({ l, d }) => d && dia(d) <= fim && !l._transferencia && !l.isTransferencia && !l.isAjuste && !vistos.has(l.divisaoId || l.id) && vistos.add(l.divisaoId || l.id))
     .sort((a, b) => b.d - a.d).slice(0, quantas);
   if (!lista.length) return '';
   const categorias = listaDeCategorias(dados);

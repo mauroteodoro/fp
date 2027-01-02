@@ -1,6 +1,7 @@
 // Mudar e apagar lançamentos conversando: "o valor é 600", "não é fixa, vai só até
 // outubro", "apaga o Uber de ontem". Daqui sai só a proposta, com o antes e o depois;
 // nada é gravado sem a pessoa confirmar na tela (telas/assistente.js). Sem DOM.
+import { docsDaDivisao, inteiro, partesDe, nomesDasFormas } from './dividir.js';
 import { soODito } from './pagamento.js';
 import { semAcento, lerValor, lerDia, lerBanco, rascunho, dinheiro, categoriaDita, numerosFalados, separar } from './assistente.js';
 import { lerIntervalo, semIntervalo } from './intervalo.js';
@@ -188,6 +189,15 @@ export function prepararEdicao(dados, id, mud, hoje = new Date()) {
   const titulo = `${item.descricao || 'Lançamento'}, ${dinheiro(valorDe(item))}`;
   if (item.isTransferencia) { const r = mudarTransferencia(dados, item, mud); return r.erro || r.linhas.length ? { titulo, ...r } : { erro: 'Já está assim. Nada para mudar.' }; }
   mud = { ...mud };
+  if (item.divisaoId) {
+    // paga de mais de um jeito: nome, categoria e observação valem para as partes todas; o dinheiro de cada uma se acerta no formulário
+    const comuns = Object.fromEntries(seguros.filter((k) => mud[k] !== undefined).map((k) => [k, mud[k]]));
+    if (Object.keys(mud).some((k) => mud[k] !== undefined && !(k in comuns))) return { erro: 'Esta compra foi paga de mais de um jeito. Abra ela no Extrato e toque em Editar para acertar cada parte.' };
+    if (comuns.categoria && comuns.categoria !== item.categoria && comuns.subcategoria === undefined) comuns.subcategoria = '';
+    const docs = docsDaDivisao(item, todosDe(dados)).map((d) => ({ ...structuredClone(d), ...comuns, ...(comuns.descricao ? { descricaoOriginal: comuns.descricao } : {}) }));
+    const linhas = comparar(campos(dados, item), campos(dados, docs.find((d) => String(d.id) === String(item.id))));
+    return linhas.length ? { titulo: `${item.descricao || 'Lançamento'}, ${dinheiro(valorDe(inteiro(docs)))}`, docs, apagar: [], linhas, nota: 'Vale para a compra inteira.' } : { erro: 'Já está assim. Nada para mudar.' };
+  }
   const g = todosDe(dados).filter((d) => grupo(d) === grupo(item)).sort((a, b) => (a.parcelaAtual || 0) - (b.parcelaAtual || 0));
   // nas parcelas, a mudança vale da primeira em aberto em diante
   if (g.length > 1) item = g.find((d) => !d.pago) || g.at(-1);
@@ -265,6 +275,7 @@ export function prepararEdicao(dados, id, mud, hoje = new Date()) {
 export function escoposDeApagar(dados, id, onde) {
   const d = docDe(dados, id);
   if (d?.isRecorrente) return [['todas', 'Todos os meses'], ['daqui', `Depois de ${nomeMes(onde.mes)}`], ['unica', `Só em ${nomeMes(onde.mes)}`]];
+  if (d?.divisaoId) return [['todas', 'A compra inteira']];
   if (d?.totalParcelas > 1) return [['todas', 'A compra inteira'], ['unica', `Só a parcela ${d.parcelaAtual}`]];
   return [['todas', d?.isTransferencia ? 'A transferência' : 'Este lançamento']];
 }
@@ -274,8 +285,8 @@ export function prepararExclusao(dados, id, escopo, onde) {
   const d = docDe(dados, id);
   if (!d) return { erro: 'Não achei esse lançamento. Ele pode já ter sido apagado.' };
   const r = escopo === 'daqui' ? { apagar: [], docs: encerrarFixa(d, todosDe(dados), onde) } : apagarLancamento(d, todosDe(dados), { escopo, ...onde });
-  const c = campos(dados, d);
-  const linhas = [['Valor', c.Valor], d.isRecorrente ? ['Repete', 'Todo mês'] : ['Data', quandoE(d)], ...(d.isTransferencia ? [] : [['Categoria', c.Categoria], ['Conta', c.Conta]])];
+  const c = campos(dados, d.divisaoId ? inteiro(docsDaDivisao(d, todosDe(dados))) : d);
+  const linhas = [['Valor', c.Valor], d.isRecorrente ? ['Repete', 'Todo mês'] : ['Data', quandoE(d)], ...(d.isTransferencia ? [] : [['Categoria', c.Categoria], [d.divisaoId ? 'Formas' : 'Conta', d.divisaoId ? nomesDasFormas(partesDe(docsDaDivisao(d, todosDe(dados))).map((p) => p.forma)) : c.Conta]])];
   const pagas = escopo === 'todas' && !d.isTransferencia && (d.isRecorrente ? Object.values(d.pagamentos || {}).filter(Boolean).length : d.totalParcelas > 1 ? todosDe(dados).filter((x) => grupo(x) === grupo(d) && x.pago).length : 0);
   return { ...r, titulo: d.descricao || 'Lançamento', linhas, nota: pagas ? `Inclui ${pagas === 1 ? 'uma que já foi paga' : `${pagas} que já foram pagas`}.` : '' };
 }

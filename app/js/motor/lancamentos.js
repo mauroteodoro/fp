@@ -299,6 +299,8 @@ export function converterLancamento(item, todos, f, { perfil = {}, ano, mes, idB
  */
 export function apagarLancamento(item, todos, { escopo = 'todas', ano, mes }) {
   if (item.isTransferencia && item.transferenciaId) return { apagar: todos.filter((d) => d.transferenciaId === item.transferenciaId).map((d) => d.id), docs: [] };
+  // paga de mais de um jeito: sai a compra inteira, com todas as partes
+  if (item.divisaoId) return { apagar: todos.filter((d) => d.divisaoId === item.divisaoId).map((d) => d.id), docs: [] };
   if (item.isRecorrente && escopo === 'unica') {
     const d = structuredClone(item);
     if (!d.mesesOcultos) d.mesesOcultos = [];

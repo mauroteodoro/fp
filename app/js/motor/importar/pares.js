@@ -41,7 +41,7 @@ function quem(d, perfil) {
 
 /** Este lançamento pode ser um dos lados de uma transferência que ninguém juntou ainda? */
 function serve(d, par) {
-  if (d.isAjuste || d.isRecorrente || d.cartaoId || d.forma === 'credito' || d.totalParcelas > 1 || !d.pago || d.baixaImportada || d.importado?.separado) return false;
+  if (d.isAjuste || d.isRecorrente || d.divisaoId || d.cartaoId || d.forma === 'credito' || d.totalParcelas > 1 || !d.pago || d.baixaImportada || d.importado?.separado) return false;
   if (['fatura'].includes(d.importado?.tipo) || d.importado?.ajuste || d.importado?.par || d.importado?.baixa) return false;
   if (!d.isTransferencia) return true;
   if (d.isTerceiro && d.terceiroNome !== CONTA_FORA) return false;

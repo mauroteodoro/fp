@@ -3,6 +3,7 @@
 // então os totais das duas telas sempre batem. Sem DOM e sem alterar os dados.
 
 import { extratoDoMes } from './extrato.js';
+import { juntarPartes } from './dividir.js';
 import { previstasDoMes } from './recebimentos.js';
 import { diasNoMes } from './datas.js';
 import { situacaoDoEvento, dataDoEvento } from './eventos.js';
@@ -17,7 +18,7 @@ export function agendaDoMes(dados, ano, mes, hoje = new Date()) {
   const total = diasNoMes(ano, mes);
   const dias = [null, ...Array.from({ length: total }, vazio)];
   const por = (lista, campo) => {
-    for (const l of lista) {
+    for (const l of juntarPartes(lista)) {
       const dia = dias[Math.min(total, l._data?.getDate() || 1)];
       dia.itens.push(l);
       // transferência entre as próprias contas e ajuste de saldo não são gasto nem renda
