@@ -57,8 +57,8 @@ const { preparar } = require('./comum.cjs');
     await pg.click('[data-ir-mes="2"]'); await espera(pg); conferir(/Seus ganhos em março/.test(await texto(pg, '.salario')), `${n}: do ano para março`);
 
     // a Carteira segue o mês
-    await ir(pg, 'inicio', '.inicio'); conferir(/Salário/.test(await texto(pg, '.ini-saldos')), `${n}: Carteira de dezembro`);
-    await pg.click('[data-saldos="1"]'); await espera(pg); conferir(/Fechou um negócio/.test(await texto(pg, '.inicio')), `${n}: Carteira de janeiro`);
+    await ir(pg, 'analise/mes', '.ini-saldos'); conferir(/Salário/.test(await texto(pg, '.ini-saldos')), `${n}: sobra de dezembro`);
+    await pg.click('.analise [data-passo="1"]'); await espera(pg); conferir(/Fechou um negócio/.test(await texto(pg, '.analise')), `${n}: sobra de janeiro`);
     await print(pg, `${n}-6-carteira-janeiro`);
 
     // PJ para CLT em abril

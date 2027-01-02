@@ -49,7 +49,7 @@ const ANDROID = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, l
           await pg.click(`[data-ver="${id}"]`);
           const v = await pg.evaluate(async (qual) => {
             const l = [...document.querySelectorAll('[data-painel]')], x = l.map((e) => e.getBoundingClientRect().left), t0 = performance.now(); let dois = 0;
-            while (performance.now() - t0 < 600) { await new Promise(requestAnimationFrame); if (l.filter((e) => +getComputedStyle(e).opacity > .05 && getComputedStyle(e).visibility === 'visible').length > 1) dois += 1; }
+            while (performance.now() - t0 < 1500) { await new Promise(requestAnimationFrame); if (l.filter((e) => +getComputedStyle(e).opacity > .05 && getComputedStyle(e).visibility === 'visible').length > 1) dois += 1; }
             const vistos = l.filter((e) => getComputedStyle(e).visibility === 'visible').map((e) => e.dataset.painel).join();
             return dois ? `dois painéis juntos em ${dois} quadros` : vistos !== qual ? `ficou ${vistos}` : l.some((e, i) => Math.abs(e.getBoundingClientRect().left - x[i]) > .5) ? 'o painel andou' : '';
           }, id);

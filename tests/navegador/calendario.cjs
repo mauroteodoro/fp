@@ -17,7 +17,7 @@ const coluna24 = (pg) => pg.evaluate(() => {
   await Promise.all([['claro', 390], ['escuro', 360], ['claro', 320]].map(async ([tema, largura]) => {
     const n = `${tema}-${largura}`;
     const { ctx, pg } = await abrir({ tema, largura });
-    await pg.click('[data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(300);
+    await pg.click('[data-mais]'); await pg.waitForSelector('.mais-fila'); await pg.waitForTimeout(300);
     await print(pg, `${n}-0-mais`);
     await pg.click('[data-ir="calendario"]'); await pg.waitForSelector('.cal-fita'); await pg.waitForTimeout(500);
     conferir(await pg.locator('.cal-dia').count() === 31, `${n}: 31 dias`);

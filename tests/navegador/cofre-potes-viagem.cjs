@@ -12,7 +12,7 @@ const { preparar } = require('./comum.cjs');
     const { pg } = await t.abrir({ tema, largura, altura, tela: 'inicio', dados: comCartoes });
     const ir = async (hash, sel) => { await pg.evaluate((h) => { location.hash = h; }, hash); await pg.waitForSelector(sel); await pg.waitForTimeout(500); };
     if (largura < 1024) {
-      await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(600);
+      await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais-fila'); await pg.waitForTimeout(600);
       await semVazar(pg, '.mais__item', `${n} mais`);
       await print(pg, `${n}-1-mais`);
       await fecharFolha(pg);

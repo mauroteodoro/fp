@@ -52,11 +52,11 @@ const { preparar } = require('./comum.cjs');
     await salvar(pg);
     conferir(await pg.locator('.cc-mesa img[src*="inter-prime"]').count() === 1, `${n}: aparência salva`);
 
-    // a mesa: cada um na orientação do cartão de verdade, na proporção real, com os números à vista
+    // a mesa: todos em pé, na proporção real, com os números à vista
     await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio');
     await pg.evaluate(() => { location.hash = '#/cartoes'; }); await pg.waitForSelector('.cc-item'); await pg.waitForTimeout(400);
     const mesa = await pg.$$eval('.cc-mesa .cc-item', (els) => els.map((e) => { const q = e.querySelector('.cc').getBoundingClientRect(); return { l: q.width, a: q.height, dentro: q.left >= 0 && q.right <= innerWidth, diz: e.textContent }; }));
-    conferir(mesa.length === 3 && mesa.every((q) => Math.abs(Math.max(q.l, q.a) / Math.min(q.l, q.a) - 1.586) < 0.01 && q.dentro) && mesa[0].a > mesa[0].l && mesa[2].l > mesa[2].a, `${n}: orientação e proporção reais (${JSON.stringify(mesa)})`);
+    conferir(mesa.length === 3 && mesa.every((q) => Math.abs(Math.max(q.l, q.a) / Math.min(q.l, q.a) - 1.586) < 0.01 && q.dentro) && mesa[0].a > mesa[0].l && mesa[2].a > mesa[2].l, `${n}: em pé e na proporção real (${JSON.stringify(mesa)})`);
     conferir(mesa.some((q) => /Fatura/.test(q.diz) && /limite/i.test(q.diz) && /[Vv]ence/.test(q.diz)), `${n}: fatura, limite e vencimento à vista`);
     await semVazar(pg, '.cartoes', `${n} mesa`); await print(pg, `${n}-11-mesa`, true);
     await pg.click('.cc-item >> nth=2'); await pg.waitForSelector('.cc-aberto'); await pg.waitForTimeout(600);
@@ -181,7 +181,7 @@ const { preparar } = require('./comum.cjs');
     conferir((await texto(pg, '.folha')).includes('9876'), `${n}: abre o cartão da conta`);
     await print(pg, `${n}-8-debito`);
     await fecharFolha(pg);
-    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio .ini-tile');
+    await pg.evaluate(() => { location.hash = '#/inicio'; }); await pg.waitForSelector('.inicio .conta-peca');
     conferir(await pg.locator('.inicio [data-nova-conta]').count() === 0, `${n}: Painel sem "Nova conta"`);
     await ctx.close();
   }

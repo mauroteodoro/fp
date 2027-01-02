@@ -32,9 +32,9 @@ const FATURA = Buffer.from('date,title,amount\n2026-11-05,Magalu - Parcela 2/6,1
     const n = `${tema}-${largura}`;
     const { ctx, pg } = await abrir({ tema, largura, altura: largura === 320 ? 568 : largura > 1000 ? 900 : 844, tela: 'extrato' });
     if (largura < 1000) {
-      await pg.click('[data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(350);
+      await pg.click('[data-mais]'); await pg.waitForSelector('.mais-fila'); await pg.waitForTimeout(350);
       await semVazar(pg, '.folha', `${n} Mais`); await print(pg, `mais-${n}`);
-      await pg.click('.mais [data-ir=importar]');
+      await pg.click('.folha [data-ir=importar]');
     } else await pg.click('.barra-telas a[href="#/importar"]');
     await pg.waitForSelector('.importar'); await pg.waitForTimeout(400);
     await semVazar(pg, '.importar', `${n} início`); await print(pg, `1-inicio-${n}`);

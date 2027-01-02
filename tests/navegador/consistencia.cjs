@@ -15,7 +15,7 @@ const { preparar } = require('./comum.cjs');
     const { ctx, pg } = await t.abrir({ tema, largura, altura, dados, quando });
     const nome = (x) => `${x}-${largura}-${tema}`;
     const tem = (onde, s, ...quais) => { for (const q of ['R$ 774,79', ...quais]) t.conferir(s.replace(/\u00a0/g, ' ').includes(q), `${onde} ${largura}: sem ${q} em "${s}"`); };
-    tem('Carteira', await t.texto(pg, '[data-gastar]'), 'R$ 24,99', '31/01');
+    tem('Carteira', await t.texto(pg, '[data-gastar]'), '31 de janeiro de 2027');
     await t.print(pg, nome('1-carteira'));
     await pg.click('[data-gastar]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(400);
     tem('Detalhe', await t.texto(pg, '.folha'), 'R$ 1.674,79', 'R$ 900,00', '31/01', '17/01', 'Livre é', 'Pode gastar é');

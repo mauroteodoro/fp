@@ -8,7 +8,7 @@ import { icone } from '../ui/icones.js';
 import { topoFolha } from '../ui/campos.js';
 import * as safari from './iphone-safari.js';
 import { tocarFilme } from './filme.js';
-import { faltaInstalar, instalaComToque, aoPoderInstalar, instalar, navegador, ehIOS } from '../ui/aparelho.js';
+import { faltaInstalar, instalado, instalaComToque, aoPoderInstalar, instalar, navegador, ehIOS } from '../ui/aparelho.js';
 
 const desenho = (d) => seguro(`<svg class="ic ic--traco" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`);
 const COMPARTILHAR = desenho('<path d="M8 9H6.500A1.500 1.500 0 0 0 5 10.500v9A1.500 1.500 0 0 0 6.500 21h11a1.500 1.500 0 0 0 1.500-1.500v-9A1.500 1.500 0 0 0 17.500 9H16M12 14.500V3M8.500 6.500 12 3l3.500 3.500"/>');
@@ -103,4 +103,30 @@ export function conviteInstalar(dados) {
     <div><button type="button" class="botao botao--branco botao--p" data-instalar><span class="rot">Ver como</span></button>
       <button type="button" class="botao botao--fantasma botao--p" data-instalar-nao><span class="rot">Agora não</span></button></div>
     <button type="button" class="sal-link inst-convite__nunca" data-instalar-nunca>Não mostrar de novo</button></div>`;
+}
+
+// ---------- O ícone mudou ----------
+// O iPhone guarda o ícone do dia em que a pessoa o pôs na tela inicial e não troca mais. O endereço
+// de abertura do manifesto leva o número do ícone (./?icone=14), então o app sabe qual ela tem.
+// Ao trocar a arte do ícone, subir ICONE aqui e nos dois manifestos.
+
+export const ICONE = 14;
+const ICONE_VISTO = 'norte:icone';
+const iconeDaPessoa = () => Number(new URLSearchParams(location.search).get('icone')) || 0;
+export const dispensarIcone = () => { try { localStorage.setItem(ICONE_VISTO, String(ICONE)); } catch { /* sem armazenamento */ } };
+
+/** Uma vez por ícone novo, e só para quem abre pelo ícone antigo no iPhone. */
+export function conviteIcone() {
+  if (!ehIOS() || !instalado() || iconeDaPessoa() >= ICONE) return '';
+  try { if (Number(localStorage.getItem(ICONE_VISTO)) >= ICONE) return ''; } catch { return ''; }
+  return html`<div class="pesq-convite inst-convite"><span class="inst__app" aria-hidden="true">${logo(28)}</span><p><b>O ícone do Vard mudou</b><small>O iPhone não troca o ícone sozinho. Leva um minuto.</small></p>
+    <div><button type="button" class="botao botao--branco botao--p" data-icone-como><span class="rot">Ver como</span></button>
+      <button type="button" class="botao botao--fantasma botao--p" data-icone-nao><span class="rot">Deixar assim</span></button></div></div>`;
+}
+
+export function abrirIconeNovo() {
+  const passo = (t, d, n) => html`<li><span class="inst__ic">${n}</span><span><b>${t}</b><small>${d}</small></span></li>`;
+  abrirFolha(html`${topoFolha('Trocar o ícone')}
+    <div class="inst"><span class="inst__app" aria-hidden="true">${logo(30)}</span><p class="suave">Seus dados ficam na sua conta e continuam lá.</p></div>
+    <ol class="inst__passos">${passo('Abra o Vard no Safari', location.host, 1)}${passo('Adicione à Tela de Início', 'Em Compartilhar, toque em Adicionar à Tela de Início.', 2)}${passo('Entre com a mesma conta', 'O PIN, o Face ID e as notificações podem ser pedidos de novo.', 3)}${passo('Apague o ícone antigo', 'Só depois de abrir o novo e ver suas contas lá.', 4)}</ol>`, { rotulo: 'Trocar o ícone' });
 }

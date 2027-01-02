@@ -16,8 +16,6 @@ import { iaLigada, ligarIA, quantoResta, aoMudarCota, verCota, horaDaVirada } fr
 import { semInternet } from '../ui/rede.js';
 import { quantasAprendidas, esquecerTudo } from '../dados/memoria.js';
 import * as pin from '../dados/pin.js';
-import { participa } from '../dados/pesquisa.js';
-import { usoAceito, responderUso } from '../dados/uso.js';
 import { pedirPinNovo, confirmarPin, confirmarRosto } from '../ui/bloqueio.js';
 import { abrirApagarConta } from './apagar-conta.js';
 import { procurarVersao, recarregar, temAtualizacao } from '../ui/atualizacao.js';
@@ -61,41 +59,31 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
   montar(raiz, html`
   <section class="inicio conf">
     <header class="extrato__topo"><h1 class="extrato__titulo">Ajustes</h1></header>
-    <div class="col"><div class="conf__grupo">
-      ${linha('#/categorias', icone('etiqueta', 20), 'Categorias')}
-      ${ehAndroid() ? '' : linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
-      ${linha('#/backup', icone('guardar', 20), 'Backup')}
-      ${linha('#/comunidade', icone('pessoas', 20), 'Comunidade')}
-      <button type="button" class="conf__linha" data-recado>${icone('alerta', 20)}<span>Problema ou sugestão</span>${icone('seta', 16)}</button>
-      ${linha('#/sobre', logo(18), 'Sobre o Vard')}
-      <button type="button" class="conf__linha" data-apresentar>${icone('bussola', 20)}<span>Rever a apresentação</span>${icone('seta', 16)}</button>
-      ${faltaInstalar() ? html`<button type="button" class="conf__linha" data-instalar>${icone('aparelho', 20)}<span>Pôr na tela inicial</span>${icone('seta', 16)}</button>` : ''}
-      <button type="button" class="conf__linha" data-pesquisa>${icone('enquete', 20)}<span>Pesquisa de público</span><small class="conf__lado">${participa(dados) ? 'Participando' : 'Opcional'}</small>${icone('seta', 16)}</button>
-      ${linha('#/termos', icone('documento', 20), 'Termos de Uso')}
-      ${linha('#/privacidade', icone('escudo', 20), 'Política de Privacidade')}
-    </div>
-    <section class="grp"><h2 class="conf__titulo">Aparência</h2>
+    <div class="col"><section class="grp"><h2 class="conf__titulo">Aparência</h2>
     <div class="conf__temas" role="radiogroup" aria-label="Aparência">
       ${TEMAS.map(([v, nome]) => html`<button type="button" role="radio" data-tema-pref="${v}" aria-checked="${preferenciaTema() === v}">${nome}</button>`)}
     </div></section>
     <section class="grp"><h2 class="conf__titulo">Segurança</h2>
     <div class="conf__seguranca" data-seguranca>${seguranca(true)}</div></section>
-    </div><div class="col col--b"><div class="conf__dir"><section class="grp"><h2 class="conf__titulo">Jeito do assistente falar</h2>
+    <section class="grp"><h2 class="conf__titulo">Assistente</h2>
     <div class="conf__temas conf__temas--2" role="radiogroup" aria-label="Jeito do assistente falar">
       ${Object.entries(TONS).map(([v, nome]) => html`<button type="button" role="radio" data-tom="${v}" aria-checked="${tomAtual() === v}">${nome}</button>`)}
     </div>
-    <p class="suave pequeno conf__dica">O Sincerão é sério e direto: mostra a realidade sem suavizar.</p>
-    <label class="interruptor conf__ia"><span><b>IA no assistente</b><small>Entra sozinha quando o app não sabe responder. Vão a pergunta (e o áudio, se você falar) e um resumo das suas contas para a Cloudflare, sem seu nome nem e-mail. Ela não guarda nem treina com isso.</small></span><input type="checkbox" data-ia ${iaLigada() ? 'checked' : ''}><i></i></label>
+    <label class="interruptor conf__ia"><span><b>Usar IA</b><small>Entra quando o app não sabe responder. A pergunta e um resumo das contas vão para a Cloudflare, sem seu nome nem e-mail, e ela não guarda.</small></span><input type="checkbox" data-ia ${iaLigada() ? 'checked' : ''}><i></i></label>
     <div class="conf__cota" data-cota aria-live="polite" hidden></div>
     <div data-aprendidas>${aprendidas()}</div></section>
-    <section class="grp"><h2 class="conf__titulo">Melhorar o Vard</h2>
-    <label class="interruptor conf__ia"><span><b>Contagem de uso anônima</b><small>Só quantas vezes cada tela e botão foi usado. Sem nome, e-mail, valor nem texto.</small></span><input type="checkbox" data-contagem ${usoAceito(dados) ? 'checked' : ''}><i></i></label></section>
-    <section class="grp"><h2 class="conf__titulo">Avisar contas a pagar</h2>
+    </div><div class="col col--b"><div class="conf__dir"><section class="grp"><h2 class="conf__titulo">Avisar contas a pagar</h2>
     <div class="conf__temas" role="radiogroup" aria-label="Com quanta antecedência avisar">
       ${[[0, 'No dia'], [3, '3 dias antes'], [7, '7 dias antes']].map(([v, nome]) => html`<button type="button" role="radio" data-avisar="${v}" aria-checked="${String(diasDeAviso() === v)}">${nome}</button>`)}
     </div>
-    <p class="suave pequeno conf__dica">O aviso fica no alto da Carteira.</p>
-    ${navigator.setAppBadge && globalThis.Notification?.permission === 'default' ? html`<button type="button" class="conf__linha" data-numero-contas>${icone('sino', 20)}<span>Mostrar o número no ícone</span>${icone('seta', 16)}</button>` : ''}</section></div>
+    ${navigator.setAppBadge && globalThis.Notification?.permission === 'default' ? html`<div class="conf__grupo"><button type="button" class="conf__linha" data-numero-contas>${icone('sino', 20)}<span>Mostrar o número no ícone</span>${icone('seta', 16)}</button></div>` : ''}</section></div>
+    <section class="grp"><h2 class="conf__titulo">Seus dados</h2><div class="conf__grupo">
+      ${linha('#/categorias', icone('etiqueta', 20), 'Categorias')}
+      ${ehAndroid() ? '' : linha('#/notificacoes', icone('sino', 20), 'Notificações do banco', html`<small class="conf__lado" data-atalho="${estadoDoAtalho(dados)}">${ATALHO[estadoDoAtalho(dados)]}</small>`)}
+      ${linha('#/backup', icone('guardar', 20), 'Backup')}
+      ${faltaInstalar() ? html`<button type="button" class="conf__linha" data-instalar>${icone('aparelho', 20)}<span>Pôr na tela inicial</span>${icone('seta', 16)}</button>` : ''}
+    </div></section>
+    <div class="conf__grupo">${linha('#/sobre', logo(18), 'Sobre e ajuda')}</div>
     <div class="conf__grupo">
       <button type="button" class="conf__linha conf__sair" data-sair>${icone('sair', 20)}<span>Sair da conta</span></button>
       <button type="button" class="conf__linha conf__sair" data-apagar-conta>${icone('lixeira', 20)}<span>Apagar a conta</span></button>
@@ -144,9 +132,6 @@ export function montarConfiguracoes(caixa, dados, { sair }) {
   raiz.addEventListener('change', async (e) => {
     const chave = e.target;
     if (chave.hasAttribute('data-ia')) { ligarIA(chave.checked); buscarCota(); }
-    else if (chave.hasAttribute('data-contagem')) {
-      try { await responderUso(dados, chave.checked); avisar(chave.checked ? 'Pronto, obrigado.' : 'Contagem desligada.', 'sucesso'); } catch (erro) { console.error('Vard: uso', erro); chave.checked = !chave.checked; avisar('Não foi possível salvar. Nada foi alterado.', 'erro'); }
-    }
     else if (chave.hasAttribute('data-pin')) {
       if (chave.checked) {
         if (pin.temPin() || await pedirPinNovo()) { pin.pedirPinParaAbrir(true); avisar('Pronto. O Vard vai pedir o PIN ao abrir.', 'sucesso'); }

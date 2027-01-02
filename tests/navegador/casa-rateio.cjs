@@ -20,7 +20,7 @@ const { preparar } = require('./comum.cjs');
     {
       const { ctx, pg } = await t.abrir({ tema, largura, altura });
       const antes = await t.texto(pg, '[data-gastar]');
-      if (largura < 1024) { await pg.click('[data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(400); await t.print(pg, n('0-mais')); await pg.click('[data-ir=rateio]'); } else await pg.click('.barra-telas a[href="#/rateio"]');
+      if (largura < 1024) { await pg.click('[data-mais]'); await pg.waitForSelector('.mais-fila'); await pg.waitForTimeout(400); await t.print(pg, n('0-mais')); await pg.click('[data-ir=rateio]'); } else await pg.click('.barra-telas a[href="#/rateio"]');
       await pg.waitForSelector('.rateio [data-novo-grupo]'); await pg.waitForTimeout(400); await t.print(pg, n('r1-vazio'));
       await abrir(pg, '[data-novo-grupo]');
       await pg.fill('.folha [name=nome]', 'Praia no feriado'); await pg.fill('.folha [name=orcamento]', '1500,00');

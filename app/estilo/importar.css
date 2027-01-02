@@ -6,7 +6,8 @@
 .imp-abre h2 { font-size: 22px; font-weight: 400; letter-spacing: -.01em; line-height: 1.2; }
 .imp-abre p { max-width: 34ch; line-height: 1.5; font-size: 15px; }
 .imp-abre .botao { width: 100%; max-width: 320px; }
-.imp-abre__ic { width: 68px; height: 68px; display: grid; place-items: center; border-radius: 50%; background: var(--sutil-forte); }
+.imp-abre__ic { display: grid; place-items: center; }
+.imp-abre__ic .ic { width: 52px; height: 52px; }
 .imp-abre__ic--ok { color: var(--ganho); }
 .imp-abre small { font-size: 13px; }
 .imp-senha { width: 100%; max-width: 320px; height: 50px; padding: 0 16px; border-radius: 10px; background: var(--campo); border: 1px solid var(--borda-forte); font: inherit; font-size: 17px; text-align: center; color: var(--texto); }

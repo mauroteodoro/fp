@@ -14,8 +14,8 @@ const { preparar } = require('./comum.cjs');
     conferir(/26 de dezembro/.test(await texto(pg, '.folha')), `${n}: não pediu o aceite da versão nova`);
     await print(pg, `${n}-1-aceite`);
     await pg.click('[data-concordo]'); await pg.waitForTimeout(600);
-    if (await pg.locator('[data-folego]').count()) {
-      await pg.click('[data-folego]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
+    if (await pg.locator('[data-partes]').count()) {
+      await pg.click('[data-partes]'); await pg.click('.folha [data-folego]'); await pg.waitForSelector('.folha'); await pg.waitForTimeout(450);
       await print(pg, `${n}-2-reserva`); await fecharFolha(pg);
     }
     if (await pg.locator('[data-gastar]').count()) {
@@ -25,7 +25,7 @@ const { preparar } = require('./comum.cjs');
       await print(pg, `${n}-3-gastar`); await fecharFolha(pg);
     } else conferir(false, `${n}: sem "pode gastar"`);
     if (largura < 1024) {
-    await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais'); await pg.waitForTimeout(700);
+    await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais-fila'); await pg.waitForTimeout(700);
     conferir(await pg.isVisible('.mais__item[data-ir="comunidade"]'), `${n}: Comunidade fora do Mais`);
     conferir(await pg.isVisible('[data-assistente-mais]'), `${n}: Assistente no Mais`);
     await semVazar(pg, '.mais__item', `${n} mais`);

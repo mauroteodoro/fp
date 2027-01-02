@@ -16,6 +16,8 @@ import { CORES } from '../ui/cores-categorias.js';
 import { projecaoMensal } from '../motor/projecao.js';
 import { telaFrente, ligarFrente, faixaPodeGastar } from './frente.js';
 import { quantosSemCategoria } from '../motor/importar/pares.js';
+import { seloRitmo, graficoRitmo } from './painel-resumo.js';
+import { montarSobra } from './painel.js';
 import { irArrumar } from './importar.js';
 import { nomeMes, nomeMesCurto } from '../motor/datas.js';
 
@@ -48,13 +50,13 @@ function rosca(cats) {
   }).join('');
   return html`<div class="ana-rosca">
     ${seguro(`<svg viewBox="0 0 128 128" aria-hidden="true"><g transform="rotate(-90 64 64)">${arcos}</g></svg>`)}
-    <div class="ana-rosca__meio"><span class="ana-ic" style="--cor:${CORES[0]}">${icone(iconeDe(cats[0].nome), 22)}</span><b>${pct(cats[0].parte)}</b><small>${cats[0].nome}</small></div>
+    <div class="ana-rosca__meio"><span class="ana-ic" style="--cor:${CORES[0]}">${icone(iconeDe(cats[0].nome), 30)}</span><b>${pct(cats[0].parte)}</b><small>${cats[0].nome}</small></div>
   </div>`;
 }
 
 const listaCategorias = (cats) => html`<ul class="ana-cats">${cats.map((c, i) => html`
   <li><button type="button" class="ana-cat" data-cat="${c.nome}" style="--cor:${CORES[i % CORES.length]};--atraso:${i * 60}ms">
-    <span class="ana-ic">${icone(iconeDe(c.nome), 20)}</span>
+    <span class="ana-ic">${icone(iconeDe(c.nome), 26)}</span>
     <span class="ana-cat__corpo"><span class="ana-cat__linha"><b>${c.nome}</b>${valor(c.valor)}</span>
       <span class="ana-cat__barra" aria-hidden="true"><i style="width:${Math.max(2, c.parte * 100).toFixed(1)}%"></i></span></span>
     <small>${pct(c.parte)}</small>
@@ -64,13 +66,13 @@ const cartoesDeHabito = (lista, anterior, nomeAntes) => (lista.length ? html`
   <section class="ana-bloco"><h2>Onde vale olhar</h2><ul class="ana-habitos">${lista.map((h, i) => {
     const antes = anterior?.find((a) => a.id === h.id)?.valor || 0;
     return html`<li><button type="button" class="ana-habito" data-habito="${h.id}" style="--cor:${CORES[(i + 1) % CORES.length]};--atraso:${i * 70}ms">
-      <span class="ana-ic">${icone(h.icone, 22)}</span><span>${h.nome}</span><b>${valor(h.valor)}</b>
+      <span class="ana-ic">${icone(h.icone, 28)}</span><span>${h.nome}</span><b>${valor(h.valor)}</b>
       <small>${h.itens.length} ${h.itens.length === 1 ? 'vez' : 'vezes'}</small>${comparacao(h.valor, antes, nomeAntes)}</button></li>`;
   })}</ul></section>` : '');
 
 const maiores = (saidas) => {
   const tres = [...saidas].sort((a, b) => b._valor - a._valor).slice(0, 3);
-  return html`<section class="ana-bloco"><h2>Maiores gastos</h2><ol class="ana-maiores">${tres.map((l, i) => html`
+  return html`<section class="ana-bloco ana-bloco--maiores"><h2>Maiores gastos</h2><ol class="ana-maiores">${tres.map((l, i) => html`
     <li><i>${i + 1}</i><span><b>${l.descricao || 'Sem descrição'}</b><small>${l.categoria || 'Outros'}</small></span>${valor(l._valor)}</li>`)}</ol></section>`;
 };
 
@@ -127,6 +129,10 @@ const navegar = (rotulo) => html`<div class="ext-mes" role="group" aria-label="P
 
 const vazio = (periodo) => desenhoVazio({ ic: 'pizza', titulo: 'Ainda não há para onde olhar', texto: `Nenhum gasto lançado neste ${periodo}. Quando houver, cada categoria aparece aqui.` });
 
+/** O mês até hoje contra o mês passado até o mesmo dia; tocar abre o dia a dia. */
+const blocoRitmo = (r, hoje) => (r.gasto < 0.005 && r.antes.gasto < 0.005 ? '' : html`<a class="ana-bloco ana-ritmo" href="#/ritmo">
+  <header class="ana-bloco__topo"><h2>Ritmo até hoje</h2>${icone('seta', 16)}</header>${seloRitmo(r)}${graficoRitmo(r, hoje)}</a>`);
+
 function telaDoMes(dados, hoje, metas) {
   const r = resumoDoMes(dados, visao.ano, visao.mes, hoje);
   const d = new Date(visao.ano, visao.mes - 1, 1);
@@ -134,13 +140,16 @@ function telaDoMes(dados, hoje, metas) {
   const cats = porCategoria(r.saidas);
   const nomeAntes = nomeMes(d.getMonth());
   // o mesmo "ainda a vencer" do cartão da Carteira; tocar mostra quais são
-  const porVir = visao.ano === hoje.getFullYear() && visao.mes === hoje.getMonth() ? ritmoDoMes(dados, hoje).porVir.valor : 0;
+  const ritmo = visao.ano === hoje.getFullYear() && visao.mes === hoje.getMonth() ? ritmoDoMes(dados, hoje) : null;
+  const porVir = ritmo ? ritmo.porVir.valor : 0;
+  // no mês corrente compara com o mês passado até o mesmo dia: o mês inteiro contra um pedaço assustaria à toa
   return html`${navegar(html`${maiuscula(nomeMes(visao.mes))} <span class="suave">${visao.ano}</span>`)}
-  <div class="col"><div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto)}</div>${comparacao(r.gasto, ant.gasto, nomeAntes)}
+  <div class="col"><div class="ana-total"><span>Gastos do mês</span><div class="ext-saldo__valor">${valorGrande(r.gasto)}</div>${ritmo ? '' : comparacao(r.gasto, ant.gasto, nomeAntes)}
     ${porVir > 0.005 ? html`<a class="ana-por-vir" href="#/ritmo"><span class="rot">${valor(porVir)} ainda a vencer</span>${icone('seta', 14)}</a>` : ''}</div>
+  ${ritmo ? blocoRitmo(ritmo, hoje) : ''}
   ${cats.length ? html`
     <section class="ana-bloco ana-bloco--graf">${rosca(cats)}<div class="ana-lista">${listaCategorias(cats)}${semCategoria(dados, cats)}</div></section>` : vazio('mês')}</div>
-  <div class="col col--b">${blocoLimites(dados)}${cats.length ? html`${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
+  <div class="col col--b"><div data-sobra></div>${blocoLimites(dados)}${cats.length ? html`${cartoesDeHabito(habitos(r.saidas), habitos(ant.saidas), nomeAntes)}
     ${porPessoa(r.saidas)}${maiores(r.saidas)}` : ''}${metas}</div>`;
 }
 
@@ -211,7 +220,12 @@ export function montarAnalise(alvo, dados, { mesAtual = false, frente = false } 
   if (mesAtual || visao.ano === null) { visao.ano = hoje.getFullYear(); visao.mes = hoje.getMonth(); }
   const raiz = document.createElement('div');
   alvo.replaceChildren(raiz);
-  const renderizar = () => { montar(raiz, telaAnalise(dados, new Date())); };
+  const renderizar = () => {
+    const agora = new Date();
+    montar(raiz, telaAnalise(dados, agora));
+    const sobra = raiz.querySelector('[data-sobra]');
+    if (sobra) montarSobra(sobra, dados, (visao.ano - agora.getFullYear()) * 12 + visao.mes - agora.getMonth());
+  };
   ligarFrente(raiz);
   raiz.addEventListener('click', (e) => {
     const prazo = e.target.closest('[data-prazo]')?.dataset.prazo;

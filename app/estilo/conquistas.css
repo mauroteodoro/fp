@@ -32,7 +32,7 @@
 .cq-origem .cq-barra i { background: #D9A23C; }
 
 .cq-desafios li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 14px 0; }
-.cq-desafios__ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--sutil-forte); }
+.cq-desafios__ic { width: 32px; display: grid; place-items: center; }
 .cq-desafios__anda { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 
 .cq-medalhas { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 8px; padding: 22px 8px; border-radius: 14px; background: var(--cartao); }

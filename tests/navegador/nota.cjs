@@ -154,7 +154,7 @@ const ML = `<body style="font:13px Arial;padding:40px"><h3>DANFE - Documento Aux
 
   if (um('assistente')) {
     const { pg } = await abrir({ largura: 390, tema: 'escuro', tela: 'inicio', altura: 844 });
-    await pg.locator('[data-assistente]:visible').first().click(); await pg.waitForSelector('[data-foto-nota]'); await pg.waitForTimeout(700);
+    await pg.click('[data-mais]'); await pg.click('[data-assistente-mais]'); await pg.waitForSelector('[data-foto-nota]'); await pg.waitForTimeout(700);
     await print(pg, 'assistente-0');
     await pg.click('[data-foto-nota]'); await pg.waitForSelector('.opc'); await pg.waitForTimeout(400);
     await print(pg, 'assistente-1');

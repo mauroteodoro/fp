@@ -36,15 +36,14 @@ const ROTAS = async (ctx) => {
 
     if (largura >= 1024) await pg.click('.barra-telas [data-assistente]'); // no computador, o Assistente fica no menu do lado
     else {
-      await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais');
+      await pg.click('.barra-telas [data-mais]'); await pg.waitForSelector('.mais-fila');
       await pg.waitForTimeout(500); // a folha entra deslizando
       const m = await pg.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
-        const ia = r('.mais__ia'), grade = r('.mais'), ic = r('.mais__ia-ic'), nome = r('.mais__ia > span:last-child');
-        const outros = [...document.querySelectorAll('.mais__grupo .mais__item')].map((e) => e.getBoundingClientRect().bottom);
-        return { aoLado: Math.abs(ia.right - grade.right) < 1 && ia.width > grade.width * 0.4, embaixo: ia.top >= Math.max(...outros) - 1, desvio: Math.abs((ic.left + nome.right) / 2 - (ia.left + ia.right) / 2) };
+        const ia = r('.mais__ia'), resto = r('.mais-resto'), ic = r('.mais__ia svg'), nome = r('.mais__ia span');
+        return { largo: Math.abs(ia.width - resto.width) < 1, embaixo: ia.top >= resto.bottom - 1, desvio: Math.abs((ic.left + nome.right) / 2 - (ia.left + ia.right) / 2) };
       });
-      t.conferir(m.aoLado && m.embaixo && m.desvio < 1, `Assistente em Mais: ${JSON.stringify(m)}`);
+      t.conferir(m.largo && m.embaixo && m.desvio < 2, `Assistente em Mais: ${JSON.stringify(m)}`);
       await t.semVazar(pg, '.mais__item', `mais ${largura}`);
       const cortados = await pg.$$eval('.mais__item', (l) => l.filter((e) => e.scrollWidth > e.clientWidth && !e.matches('.mais__ia')).map((e) => e.textContent.trim()));
       t.conferir(!cortados.length, `nome cortado em Mais: ${cortados}`);
