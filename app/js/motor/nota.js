@@ -20,7 +20,7 @@ export function arrumarLinha(t) {
     .replace(/(\d)\s*([,])\s+(\d{2,3})(?!\d)/g, '$1$2$3').replace(/(\d)\s+([,.])(\d{2})(?!\d)/g, '$1$2$3')
     .replace(/(?<![\p{L}\d])(?=[\p{L}0]*\p{L}{2}|\p{L}0\b)[\p{L}0]{2,}(?![\p{L}\d])/gu, (x) => x.replace(/0/g, x === x.toLowerCase() ? 'o' : 'O')) // zero no meio de uma palavra: PA0, 0MO
     .replace(/(?<![\p{L}\d])[\dOoQlIS]{1,4}[,.][\dOoQlISB]{2}(?![\p{L}\d])/gu, (x) => (/\d/.test(x) ? x.replace(/[OoQ]/g, '0').replace(/[lI]/g, '1').replace(/S/g, '5').replace(/B/g, '8') : x))
-    .replace(/R\s?[$S8]\s?(?=\d)/g, 'R$ ').replace(/\s+/g, ' ').trim();
+    .replace(/(?<![\p{L}\d])[lI1|]ota([lI1])(?![\p{L}\d])/gu, 'Total').replace(/R\s?[$S8]\s?(?=\d)/g, 'R$ ').replace(/\s+/g, ' ').trim();
 }
 
 const ultimoValor = (t) => { const m = [...t.matchAll(re(`(?<![\\d.,/])(${V})(?![\\d/]|[.,]\\d)`, 'g'))]; return m.length ? lerValor(m.at(-1)[1]) : null; };
