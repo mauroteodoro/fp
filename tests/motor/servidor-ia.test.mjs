@@ -99,3 +99,12 @@ test('a foto da nota: só formato conhecido volta, e nunca CPF nem texto solto',
   assert.deepEqual([n.loja, n.total, n.forma, n.final, n.cpf], ['MERCADO', 27.9, '', '', undefined]);
   assert.deepEqual(n.itens, [{ nome: 'ARROZ', qtd: 1, un: '', preco: null, valor: 27.9 }]);
 });
+
+test('nota comprida: a resposta da IA cortada no meio ainda vale pelos itens que chegaram inteiros', async () => {
+  const de = (content) => lerFotoDaNota({ async run() { return { choices: [{ message: { content } }] }; } }, ['data:image/jpeg;base64,/9j/AAAA']);
+  const n = await de('```json\n{"loja":"MERCADO","total":276.35,"itens":[["ARROZ",1,"UN",6.8,6.8],["PERA",0.3,"KG",19,5.7],["TOMA');
+  assert.deepEqual([n.total, n.itens], [276.35, [{ nome: 'ARROZ', qtd: 1, un: 'UN', preco: 6.8, valor: 6.8 }, { nome: 'PERA', qtd: 0.3, un: 'KG', preco: 19, valor: 5.7 }]]);
+  const antiga = await de('{"total":5,"itens":[{"nome":"PAO","qtd":1,"valor":5},{"nome":"LEI');
+  assert.deepEqual(antiga.itens.map((x) => x.nome), ['PAO']);
+  await assert.rejects(de('{"loja":"MERC'));
+});

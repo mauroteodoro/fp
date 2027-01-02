@@ -279,3 +279,25 @@ test('nota antiga: a data de emissão entra, marcada para conferir; data antiga 
   assert.deepEqual([n.data, n.hora, n.duvidas.data], ['03/03/2016', '14:15', true]);
   assert.equal(ler('LOJA EXEMPLO\nTOTAL R$ 10,00\nDesde 03/03/2016').data, '');
 });
+
+test('foto pequena: o valor que sumiu ou saiu trocado é o que fecha com o total', () => {
+  const papel = (total) => `MERCADO EXEMPLO
+Cod Descr. Qtd. Unid. Preco Total
+7897517209650 ERVILHA EXEMPLO 1 UN x 2.96
+7896102503814 MOLHO T0M EXEMPLO 1 IN x 4.25 4.25
+790B956528404 SHAMPOO EXEMPLO I UN x 14.99 14.99
+7891515557454 REQUEIJAO EXEMPLO 1 UN x79.50 9.50
+84 QUEIJO EXEMPLO 0.134 XG x 49,90 6.69
+4621 LIMAO NAC10NAL D.544 K6 K 26.99 14.58
+14 ABACAXI 1 UN x 3.95
+VALOR A PAGAR R$ ${total}
+Cartao de debito 26.35
+Carteo de credito 30.69`;
+  const n = ler(papel('57.04'));
+  assert.deepEqual(n.itens.map((x) => [x.nome, x.qtd, x.un, x.valor, x.duvida]), [['Ervilha exemplo', 1, 'UN', 2.98, true], ['Molho tom exemplo', 1, 'UN', 4.25, false], ['Shampoo exemplo', 1, 'UN', 14.99, false],
+    ['Requeijao exemplo', 1, 'UN', 9.5, false], ['Queijo exemplo', 0.134, 'KG', 6.69, false], ['Limao nacional', 0.544, 'KG', 14.68, true], ['Abacaxi', 1, 'UN', 3.95, false]]);
+  assert.deepEqual([conferirNota(n).tipo, n.forma, n.duvidas.total], ['certo', '', false]);
+  // não fecha de jeito nenhum: a conta preenche o que faltou, marcado
+  const m = ler(papel('90.00'));
+  assert.deepEqual([m.itens[6].valor, m.itens[6].duvida, conferirNota(m).tipo], [3.95, true, 'difere']);
+});
