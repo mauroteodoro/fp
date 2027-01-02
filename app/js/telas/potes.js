@@ -14,12 +14,14 @@ import { gravarRaiz } from '../dados/gravacao.js';
 const pote = (p) => html`<li class="pote" data-pote="${p.id}"><button type="button" class="pote__palco" aria-label="Encher de novo o pote ${p.nome}"><canvas width="840" height="1050"></canvas></button>
   <h2>${p.nome}</h2><p class="pote__valor">${p.valor === null ? `${p.pct}%` : valor(p.valor)}</p><p class="pote__o">${p.valor === null ? p.o : `${p.pct}% do que entrou, para ${p.o}`}</p></li>`;
 
-/** Um pote por vez, em tamanho grande: o que chega ao meio enche, e tocar enche de novo. */
+/** Um pote por vez, em tamanho grande: o que chega ao meio enche, e tocar enche de novo. No computador os quatro cabem lado a lado e enchem juntos. */
 function ligarPotes(raiz, potes) {
   const trilho = raiz.querySelector('.potes__trilho'), itens = [...trilho.children], pontos = [...raiz.querySelectorAll('[data-ir-pote]')];
   const vivos = itens.map((li, i) => poteVivo(li.querySelector('canvas'), potes[i].id, potes[i].pct));
   let atual = -1;
+  const todos = () => trilho.scrollWidth <= trilho.clientWidth + 1;
   const marcar = () => {
+    if (todos()) return;
     const i = Math.max(0, Math.min(itens.length - 1, Math.round(trilho.scrollLeft / Math.max(1, trilho.clientWidth))));
     if (i === atual) return;
     atual = i;
@@ -28,8 +30,8 @@ function ligarPotes(raiz, potes) {
   };
   trilho.addEventListener('scroll', marcar, { passive: true });
   trilho.addEventListener('click', (e) => { const li = e.target.closest('.pote__palco')?.parentElement; if (li) vivos[itens.indexOf(li)].encher(); });
-  raiz.querySelector('.potes__partes').addEventListener('click', (e) => { const b = e.target.closest('[data-ir-pote]'); if (b) trilho.scrollTo({ left: Number(b.dataset.irPote) * trilho.clientWidth, behavior: 'smooth' }); });
-  marcar();
+  raiz.querySelector('.potes__partes').addEventListener('click', (e) => { const b = e.target.closest('[data-ir-pote]'); if (!b) return; if (todos()) vivos[Number(b.dataset.irPote)].encher(); else trilho.scrollTo({ left: Number(b.dataset.irPote) * trilho.clientWidth, behavior: 'smooth' }); });
+  if (todos()) { pontos.forEach((b) => b.setAttribute('aria-current', 'true')); vivos.forEach((v) => v.encher()); } else marcar();
 }
 
 export function montarPotes(alvo, dados) {

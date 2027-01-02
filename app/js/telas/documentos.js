@@ -13,7 +13,7 @@ import { dataBR } from '../motor/datas.js';
 const legenda = (d) => [TIPOS_DE_DOC[d.tipo].replace(/s$/, ''), d.data && dataBR(d.data), formatarMoeda(d.valor)].filter(Boolean).join(' · ');
 
 const lista = (itens, todos) => (itens.length ? html`<ul class="docs">${itens.map((d) => html`<li><button type="button" data-doc="${todos.indexOf(d)}">
-  <span class="docs__ic" aria-hidden="true">${icone(d.anexo.tipo === 'pdf' ? 'documento' : 'imagem', 20)}</span>
+  <span class="docs__ic" aria-hidden="true">${icone(d.anexo.tipo === 'pdf' ? 'documento' : 'imagem', 26)}</span>
   <span class="docs__texto"><b>${d.de}</b><small>${d.data ? dataBR(d.data) : ''} · ${TIPOS_DE_DOC[d.tipo].replace(/s$/, '')} · ${d.anexo.nome || 'arquivo'}</small></span>
   <span class="docs__valor">${valor(d.valor)}</span></button></li>`)}</ul>`
   : html`<p class="suave">Nada com esse filtro.</p>`);

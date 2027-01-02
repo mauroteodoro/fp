@@ -127,7 +127,8 @@
 .vazio p { max-width: 340px; font-size: 14.5px; line-height: 1.5; color: var(--texto-2); }
 .vazio .botao { margin-top: 8px; }
 .vazio__arte { position: relative; display: grid; justify-items: center; gap: 4px; margin-bottom: 8px; }
-.vazio__arte b { order: -1; display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--sutil-forte); color: var(--texto); }
+.vazio__arte b { order: -1; display: grid; place-items: center; color: var(--texto); }
+.vazio__arte .ic { width: 52px; height: 52px; }
 
 /* painel de uso, só do dono (telas/uso.js) */
 .uso__titulo { margin: 22px 0 8px; font-size: 14px; font-weight: 600; }

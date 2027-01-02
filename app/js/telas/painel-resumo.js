@@ -2,14 +2,13 @@
 // passado). Só lê os dados.
 import { html } from '../ui/dom.js';
 import { icone } from '../ui/icones.js';
-import { valor, valorGrande } from '../ui/valores.js';
+import { valor } from '../ui/valores.js';
 import { CORES } from '../ui/cores-categorias.js';
 import { listaDeCategorias, iconeDaCategoria } from '../dados/categorias.js';
-import { resumoDoMes, porCategoria, ritmoDoMes } from '../motor/analise.js';
+import { resumoDoMes, porCategoria } from '../motor/analise.js';
 import { lerDataBR, nomeMes } from '../motor/datas.js';
 
 const centavos = (n) => Math.round(n * 100) / 100;
-const seta = () => html`<span class="ini-vidro__seta" aria-hidden="true">${icone('seta', 16)}</span>`;
 
 /** Os gastos do mês em cartões coloridos: as três maiores categorias e o resto. */
 export function blocoCategorias(dados, hoje) {
@@ -49,17 +48,6 @@ export function graficoRitmo(r, hoje) {
       <i class="ini-grafico__ponto" style="top:${((y(r.gasto) / 90) * 100).toFixed(1)}%"></i>
     </span>
     ${compara ? html`<span class="ini-ritmo__legenda"><span><i></i>${nomeMes(hoje.getMonth())}</span><span><i class="antes"></i>${nomeMes(r.antes.mes)} até o dia ${r.antes.dia}</span></span>` : ''}`;
-}
-
-/** Estou gastando mais ou menos que no mês passado? */
-function ritmo(r, hoje) {
-  if (r.gasto < 0.005 && r.antes.gasto < 0.005) return '';
-  return html`<a class="ini-vidro ini-linha-mes" href="#/ritmo">
-    <span class="ini-vidro__rotulo">Ritmo · até hoje</span>${seta()}
-    <b class="ini-vidro__total ini-vidro__total--p">${valorGrande(r.gasto)}</b>
-    ${seloRitmo(r)}
-    ${graficoRitmo(r, hoje)}
-  </a>`;
 }
 
 /** Compras parceladas ainda em aberto, da próxima parcela em diante. */

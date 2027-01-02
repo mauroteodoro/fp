@@ -28,7 +28,7 @@ function tela(dados) {
     <div class="cat-nada" data-nada-cat hidden><p class="suave pequeno">Nada com esse nome.</p>
       <button type="button" class="botao botao--vidro" data-criar-busca><span class="rot">Criar categoria</span></button></div>
     <ul class="cat-lista">${cats.map((c) => html`<li data-nomes="${[c.nome, ...(c.subcategorias || [])].join(' | ')}"><button type="button" class="cat-item" data-categoria="${c.id}">
-      <span class="cat-ic">${icone(iconeDaCategoria(c), 20)}</span>
+      <span class="cat-ic">${icone(iconeDaCategoria(c), 26)}</span>
       <span class="cat-item__texto"><b>${c.nome}</b><small>${dados.orcamentos?.[c.nome] > 0 ? `Limite de ${formatarMoeda(dados.orcamentos[c.nome])} por mês · ` : ''}${c.subcategorias?.length ? c.subcategorias.join(', ') : 'Sem subcategorias'}</small></span>${icone('seta', 16)}</button></li>`)}
     </ul>
     ${novas.length ? html`<h2 class="cat-sub">Sugestões para adicionar</h2>
@@ -55,7 +55,7 @@ const ICONES_SEM_REPETIR = (() => {
 })();
 
 const seletor = (atual) => html`
-  <button type="button" class="cat-escolhido" data-abrir-icones aria-expanded="false"><span class="cat-ic" data-previa>${icone(atual, 20)}</span><span>Trocar o ícone</span>${icone('seta', 16)}</button>
+  <button type="button" class="cat-escolhido" data-abrir-icones aria-expanded="false"><span class="cat-ic" data-previa>${icone(atual, 26)}</span><span>Trocar o ícone</span>${icone('seta', 16)}</button>
   <div data-grade hidden>
   <input type="search" class="cat-busca" placeholder="Buscar ícone" aria-label="Buscar ícone" autocomplete="off" enterkeyhint="search">
   <div class="cat-icones" role="radiogroup" aria-label="Ícone">${ICONES_SEM_REPETIR.map(([assunto, itens]) => html`
@@ -133,7 +133,7 @@ export function montarCategorias(alvo, dados) {
     let escolheu = !!c?.icone;
     const marcar = (i) => {
       folha.corpo.querySelectorAll('[name=icone]').forEach((r) => { r.checked = r.value === i; });
-      folha.corpo.querySelector('[data-previa]').innerHTML = icone(i, 20).__html;
+      folha.corpo.querySelector('[data-previa]').innerHTML = icone(i, 26).__html;
     };
     const grade = (aberta) => {
       folha.corpo.querySelector('[data-grade]').hidden = !aberta;

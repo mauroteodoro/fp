@@ -2,14 +2,14 @@
 // ao cheio, no escuro e no claro. O líquido sobe até a porcentagem da pessoa, e tocar faz subir de novo.
 import { html } from './dom.js';
 
-const QUADROS = 40; // do vazio ao cheio
+const QUADROS = 20; // do vazio ao cheio; os arquivos vão de 2 em 2, de 00 a 40
 const COR = { essenciais: 'ambar', lazer: 'rubi', reserva: 'azul', independencia: 'verde' };
 const claro = () => document.documentElement.dataset.tema === 'claro';
-const quadro = (id, n) => `../assets/potes/${COR[id]}${claro() ? '-claro' : ''}-${String(n).padStart(2, '0')}.webp`;
+const quadro = (id, n) => `../assets/potes/${COR[id]}${claro() ? '-claro' : ''}-${String(n * 2).padStart(2, '0')}.webp`;
 export const quadroDoPote = (pct) => { const p = Math.max(0, Math.min(100, Number(pct) || 0)); return p ? Math.max(1, Math.round((p / 100) * QUADROS)) : 0; };
 
 /** Parado, no nível dele. */
-export const fotoDoPote = (id, pct) => html`<img class="pote__foto" src="${quadro(id, quadroDoPote(pct))}" alt="" width="420" height="525" decoding="async" draggable="false">`;
+export const fotoDoPote = (id, pct) => html`<img class="pote__foto" src="${quadro(id, quadroDoPote(pct))}" alt="" width="560" height="700" decoding="async" draggable="false">`;
 
 const guardados = new Map();
 const carregar = (src) => {
@@ -28,7 +28,7 @@ export function poteVivo(tela, id, pct) {
     if (minha !== vez || !tela.isConnected) return;
     cancelAnimationFrame(pedido);
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { pintar(fotos[alvo]); return; }
-    const dura = 900 + alvo * 45;
+    const dura = 900 + alvo * 90;
     let comeco = 0;
     const passo = (t) => {
       comeco ||= t;
